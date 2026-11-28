@@ -20,7 +20,8 @@ mod cozulmus;
 #[cfg(test)]
 pub(crate) use adim::{test_kancasi, Adim as YazimAdimi};
 pub use cozulmus::{
-    base64_satirlari_sona_ekle, ham_dosyayi_yaz, sinirli_sona_ekle, yeni_dosyaya_yaz,
+    base64_satirlari_sona_ekle, eylemde_ham_dosyayi_yaz, ham_dosyayi_yaz, sinirli_sona_ekle,
+    yeni_dosyaya_yaz, HamKopyaHatasi,
 };
 mod kilitli;
 pub use kilitli::{

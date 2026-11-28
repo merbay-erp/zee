@@ -126,4 +126,8 @@ eylem sınırından çağırır. Kopya en çok 16 MiB; hedef ezilmez, kaynak
 kalır. İçerik doğrulanıp yayımlandıktan sonra eylem mevcut tam içerik
 geri alma kaydını tutar. Kaynak boyu değişirse veya dosya ile PostgreSQL
 yazımı aynı eyleme girerse işlem reddedilir. Eylem dışındaki 32 MiB
-akış yolu ayrı kalır. [Normatif davranış](../spec/26-binary-yukleme-ve-dosya-yasam-dongusu.md#veri-köküne-ham-kopya--k-423).
+akış yolu ayrı kalır. Eylem kopyasında üst dizin eşzamanlaması yayım sonrası
+başarısız olursa yeni hedef aynı yazıcı kilidi altında geri çekilir. Hedef
+silinemiyorsa hata ve yayımlanan içerik eyleme aktarılır. Eylem başarısız
+olduğunda mevcut içerik karşılaştırmalı geri almayı kullanır.
+[Normatif davranış](../spec/26-binary-yukleme-ve-dosya-yasam-dongusu.md#veri-köküne-ham-kopya--k-423).

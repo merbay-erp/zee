@@ -4674,16 +4674,23 @@ impl dil::yorumlayici::GirdiCikti for GercekIo {
             if baytlar.len() as u64 != boy {
                 return Err("okuma sırasında kaynak dosya boyutu değişti".into());
             }
-            dil::kalici_dosya::ham_dosyayi_yaz(&mut baytlar.as_slice(), boy, &hedef_yolu)
-                .map_err(yazim_hatasi)?;
-            self.dosya_eylem_degisimi(
-                &hedef_yolu,
-                dil::kalici_dosya::KilitliDegisim {
-                    onceki: None,
-                    sonraki: Some(baytlar),
-                },
-            );
-            return Ok(boy as i64);
+            let sonuc = dil::kalici_dosya::eylemde_ham_dosyayi_yaz(&baytlar, &hedef_yolu);
+            let hedef_gorunur = match &sonuc {
+                Ok(_) => true,
+                Err(hata) => hata.hedef_gorunur,
+            };
+            if hedef_gorunur {
+                self.dosya_eylem_degisimi(
+                    &hedef_yolu,
+                    dil::kalici_dosya::KilitliDegisim {
+                        onceki: None,
+                        sonraki: Some(baytlar),
+                    },
+                );
+            }
+            return sonuc
+                .map(|bayt| bayt as i64)
+                .map_err(|hata| yazim_hatasi(hata.hata));
         }
         dil::kalici_dosya::ham_dosyayi_yaz(&mut dosya, boy, &hedef_yolu)
             .map(|bayt| bayt as i64)

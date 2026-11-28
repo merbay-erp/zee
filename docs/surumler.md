@@ -15,7 +15,8 @@ Bu kayıt yeni sürüm etiketi değildir.
 - **Eylemde ham dosya kopyası (K-426, ZM-F054).** Bir web yüklemesinin
   özgün baytları en çok 16 MiB boyutta bir tarama dizinine
   kopyalanabilir. Başarısız eylem yeni dosyayı mevcut geri alma
-  mekanizmasıyla kaldırır.
+  mekanizmasıyla kaldırır. Yayım sonrası dizin eşzamanlama hatasında
+  kopya aynı yazıcı kilidi altında geri çekilir.
 
 - **Veri köküne ham dosya kopyası (K-423, ZM-F052).** Linux ve macOS’ta
   `kaynak dosyasını hedef dosyasına akışla kopyalamayı dene` yeni bir
