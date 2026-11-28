@@ -218,6 +218,19 @@ sonucuna eşittir. Metin dışı nesne derlemede tür hatasıdır.
 AÇIK (K-389): Çağrılar arası yarım base64 dörtlüsü saklanmaz; akışlı
 eklemede her çağrı tam dörtlülerden, QP'de tam satırlardan oluşmalıdır.
 
+## Veri köküne ham kopya — K-423
+
+ZORUNLU (K-423): `KAYNAK dosyasını HEDEF dosyasına akışla kopyalamayı dene`,
+Linux ve macOS'ta en çok 32 MiB ham baytı yeni bir `veri:` dosyasına
+aktarır. `Sonuç<TamSayı>` tamamlanan bayt sayısıdır. Kaynağa
+`dosya-okuma` veya `veri-okuma`, hedefe `veri-yazma` gerekir. Kaynak,
+bağ izlenmeden açılmış normal ve tek sert bağlı dosya olmalıdır. Hedef
+ezilmeden bütün içerik eşzamanlandıktan sonra bir adlandırmayla görünür,
+kaynak kalır. Hedefin azami izni 0640'tır ve `umask` daha dar izin
+verebilir. Hedef grubu dosya sistemi tarafından belirlenir. Eylem içi
+çağrı, yerel hedef, taşma ve okuma sırasında boy değişimi C013 ile
+reddedilir. İz yalnız iki uygulama yolunu ve işlem sonucunu taşır.
+
 ## Bellekteki metin ↔ bayt — K-402
 
 Normatif kaynak: RFC-0043 Dilim 2, ADR-167 eki (K-402).

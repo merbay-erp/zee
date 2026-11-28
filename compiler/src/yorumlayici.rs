@@ -400,6 +400,10 @@ pub trait GirdiCikti {
     ) -> Result<i64, String> {
         Err("IO adaptörü base64 satırlarıyla dosyaya eklemeyi desteklemiyor".into())
     }
+    /// Kaynaktan yeni veri dosyasına ham bayt akışı. Hedefin içeriği ize yazılmaz.
+    fn dosya_ham_kopya(&mut self, _kaynak: &str, _hedef: &str) -> Result<i64, String> {
+        Err("IO adaptörü ham dosya kopyalamayı desteklemiyor".into())
+    }
     /// Şimdiki zaman: (yıl, ay, gün, saat, dakika). v0'da UTC.
     fn simdi(&mut self) -> (i64, u32, u32, u32, u32);
     /// Komut satırı argümanları (programa aktarılanlar).

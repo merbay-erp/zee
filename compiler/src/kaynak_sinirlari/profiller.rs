@@ -3,6 +3,9 @@
 //! Sayısal varsayılanların tek sahibi `VARSAYILAN_KAYNAK_SINIRLARI`dır;
 //! tüketici modüller yalnız bu değişmez görünümleri okur.
 
+mod dosya_profili;
+pub use dosya_profili::KaliciDosyaSinirlari;
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct AgSinirlari {
     pub(super) zaman_asimi_ms: i64,
@@ -63,22 +66,6 @@ impl HttpSinirlari {
     /// K-372: yanıt yazım bütçesi `istek_okuma_saniyesi + bayt / bu hız` (bayt/sn).
     pub const fn yanit_yazim_alt_hizi(self) -> u64 {
         self.yanit_yazim_alt_hizi
-    }
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct KaliciDosyaSinirlari {
-    pub(super) kilit_bekleme_ms: u64,
-    pub(super) kilit_yeniden_dene_ms: u64,
-}
-
-impl KaliciDosyaSinirlari {
-    pub const fn kilit_bekleme_ms(self) -> u64 {
-        self.kilit_bekleme_ms
-    }
-
-    pub const fn kilit_yeniden_dene_ms(self) -> u64 {
-        self.kilit_yeniden_dene_ms
     }
 }
 

@@ -30,6 +30,23 @@ pub(super) fn yasam_dongusu_kalibi(tokenlar: &[Token]) -> Result<Option<Ifade>, 
         }));
     }
 
+    // KAYNAK dosyasını HEDEF dosyasına akışla kopyalamayı dene.
+    if n == 7
+        && kelime(1) == Some("dosyasını")
+        && kelime(3) == Some("dosyasına")
+        && kelime(4) == Some("akışla")
+        && kelime(5) == Some("kopyalamayı")
+        && kelime(6) == Some("dene")
+    {
+        return Ok(Some(Ifade::Intrinsic {
+            kimlik: crate::intrinsic::DOSYA_HAM_KOPYA.into(),
+            argumanlar: vec![
+                tekil_ifade(tokenlar[0].clone())?,
+                tekil_ifade(tokenlar[2].clone())?,
+            ],
+        }));
+    }
+
     // YOL dosyasını silmeyi dene.
     if n == 4
         && kelime(1) == Some("dosyasını")

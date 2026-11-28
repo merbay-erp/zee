@@ -92,6 +92,12 @@ impl GirdiCikti for IzYenidenOynatici {
         })
     }
 
+    fn dosya_ham_kopya(&mut self, kaynak: &str, hedef: &str) -> Result<i64, String> {
+        let islem = "dosya_ham_kopya";
+        let sonuc = self.siradaki(islem, vec![kaynak.into(), hedef.into()]);
+        self.tamsayi_sonuc(islem, sonuc)
+    }
+
     fn dosyaya_base64_satirlari_ekle(&mut self, kaynak: &str, hedef: &str) -> Result<i64, String> {
         let islem = "dosyaya_base64_satirlari_ekle";
         let sonuc = self.siradaki(islem, vec![kaynak.into(), hedef.into()]);

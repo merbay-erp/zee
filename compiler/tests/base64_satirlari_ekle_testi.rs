@@ -362,3 +362,63 @@ fn veri_kokunde_okuma_ve_yazma_yetkisi_ayri_istenir() {
     );
     let _ = std::fs::remove_dir_all(&depo);
 }
+
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[test]
+fn surecte_ham_kopya_veri_kokunde_bayt_kesin_ve_ezmesizdir() {
+    use std::os::unix::fs::{symlink, PermissionsExt};
+
+    let ana = r#"işlem kopyala
+    kaynağı Metin olarak al
+    hedefi Metin olarak al
+    değer döndürmez
+    sonuç kaynak dosyasını hedef dosyasına akışla kopyalamayı dene olsun
+    sonuç başarılıysa
+        sonucun değeri yaz
+    değilse
+        hata sonucun hatası olsun
+        hatanın kodu yaz
+
+"k.bin" ve "veri:gelen/yeni.bin" ile kopyala
+"k.bin" ve "veri:gelen/yeni.bin" ile kopyala
+"k.bin" ve "yerel.bin" ile kopyala
+"buyuk.bin" ve "veri:gelen/buyuk.bin" ile kopyala
+"k.bin" ve "veri:gelen/bag.bin" ile kopyala
+"#;
+    let proje = Proje::yeni(
+        "\"dosya-okuma\", \"veri-yazma\"",
+        "veri_kökü \"ZEE_HAM_KOPYA_KOKU\" olsun\n",
+        ana,
+    );
+    let veri = proje.0.join("depo");
+    let gelen = veri.join("gelen");
+    std::fs::create_dir_all(&gelen).unwrap();
+    let kaynak = proje.0.join("k.bin");
+    let icerik = ikili(2 * 1024 * 1024 + 3);
+    std::fs::write(&kaynak, &icerik).unwrap();
+    std::fs::set_permissions(&kaynak, std::fs::Permissions::from_mode(0o600)).unwrap();
+    std::fs::File::create(proje.0.join("buyuk.bin"))
+        .unwrap()
+        .set_len(TAVAN as u64 + 1)
+        .unwrap();
+    symlink("bulunmayan", gelen.join("bag.bin")).unwrap();
+    let (tamam, stdout, stderr) = proje.calistir(&[("ZEE_HAM_KOPYA_KOKU", &veri)]);
+    assert!(tamam, "{stdout}\n{stderr}");
+    assert_eq!(
+        stdout.lines().collect::<Vec<_>>(),
+        ["2097155", "C013", "C013", "C013", "C013"]
+    );
+    let hedef = gelen.join("yeni.bin");
+    assert_eq!(proje.oku("k.bin"), icerik);
+    assert_eq!(std::fs::read(&hedef).unwrap(), icerik);
+    assert_eq!(
+        std::fs::metadata(hedef).unwrap().permissions().mode() & 0o137,
+        0
+    );
+    assert!(!proje.0.join("yerel.bin").exists());
+    assert!(!gelen.join("buyuk.bin").exists());
+    assert_eq!(
+        std::fs::read_link(gelen.join("bag.bin")).unwrap(),
+        PathBuf::from("bulunmayan")
+    );
+}

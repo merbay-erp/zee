@@ -11,6 +11,7 @@ pub(super) const INTRINSICLER: &[&str] = &[
     DOSYA_ILK_BAYTLAR,
     WEB_DOSYA_YANITI,
     DOSYA_BASE64_SATIRLARI_EKLE,
+    crate::intrinsic::DOSYA_HAM_KOPYA,
 ];
 
 pub(super) fn intrinsic_degerlendir(
@@ -27,6 +28,9 @@ pub(super) fn intrinsic_degerlendir(
         (DOSYA_BASE64_SATIRLARI_EKLE, [Deger::Metin(kaynak), Deger::Metin(hedef)]) => io
             .dosyaya_base64_satirlari_ekle(kaynak, hedef)
             .map(Deger::TamSayi),
+        (crate::intrinsic::DOSYA_HAM_KOPYA, [Deger::Metin(kaynak), Deger::Metin(hedef)]) => {
+            io.dosya_ham_kopya(kaynak, hedef).map(Deger::TamSayi)
+        }
         (DOSYA_SIL, [Deger::Metin(yol)]) => io.dosya_sil(yol).map(Deger::TamSayi),
         (DOSYALARI_LISTELE, [Deger::Metin(dizin)]) => io
             .dosyalari_listele(dizin)

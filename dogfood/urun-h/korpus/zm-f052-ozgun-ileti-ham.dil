@@ -1,0 +1,8 @@
+# ZeeMail ZM-F052. 5f8a334fe9b6e54b3f3d7488b0623287ab02a3db
+# ekdeposu/kaynak/ana.dil, özgün iletiyi sakla. Örnek yalnız sentetik yollar taşır.
+test "ham ileti yeni veri dosyasına akıtılır"
+    kaynak ".zee/bağlantı-blokları/iletinin-ham-verisi" olsun
+    hedef "veri:gelen/ozgun.eml" olsun
+    yazım kaynak dosyasını hedef dosyasına akışla kopyalamayı dene olsun
+    yazım başarılıysa
+        yazımın değeri yaz

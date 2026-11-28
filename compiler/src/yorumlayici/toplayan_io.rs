@@ -324,6 +324,28 @@ impl GirdiCikti for ToplayanIo {
         hedef.extend_from_slice(baytlar);
         Ok((crate::guvenlik::sha256_hex(hedef), hedef.len() as u64))
     }
+    fn dosya_ham_kopya(&mut self, kaynak: &str, hedef: &str) -> Result<i64, String> {
+        if !crate::yetkinlik::veri_yolu_mu(hedef) {
+            return Err("ham kopya hedefi veri: yolu olmalı".into());
+        }
+        if !self.eylem_yedekleri.is_empty() {
+            return Err("akışla kopyalamayı dene eylem içinde kullanılamaz".into());
+        }
+        let ham = self
+            .ikili_dosyalar
+            .get(kaynak)
+            .map(Vec::as_slice)
+            .or_else(|| self.dosyalar.get(kaynak).map(String::as_bytes))
+            .ok_or_else(|| format!("\"{kaynak}\" dosyası bulunamadı"))?;
+        if ham.len() as u64 > crate::kaynak_sinirlari::KaliciDosyaSinirlari::HAM_KOPYA_TAVANI {
+            return Err("kaynak dosyası ham kopya tavanını aşıyor".into());
+        }
+        let bayt = ham.len() as i64;
+        let ham = ham.to_vec();
+        self.dosyaya_bayt_yaz(hedef, &ham, false)?;
+        Ok(bayt)
+    }
+
     /// K-408: hermetik taraf aynı saf kodlamayla (`kodlama`) ikili hedefe ekler.
     fn dosyaya_base64_satirlari_ekle(&mut self, kaynak: &str, hedef: &str) -> Result<i64, String> {
         let ham = match self.ikili_dosyalar.get(kaynak) {

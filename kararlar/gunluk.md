@@ -1,5 +1,15 @@
 # Syntax karar günlüğü
 
+## 28 Kasım 2026 — K-423 ve F052, ham veri dosyası kopyası
+
+K-423, ZeeMail ZM-F052 (F052) için [ADR-170](../adr/170-paylasilan-veri-koku.md)
+ve [spec/26](../spec/26-binary-yukleme-ve-dosya-yasam-dongusu.md) altında
+yeni veri hedefine ham akış ekler. Kaynak 0600 kalır, hedef grup izinleri
+dosya sistemi ve 0640 üst sınırıyla belirlenir. Gerçek süreç testi yeni
+hedef, içerik eşitliği, mevcut hedef, yerel hedef, kırık bağ ve boyut sınırını
+ölçtü. Ürün kanıtının kaynağı ZeeMail 5f8a334 ve G/Ç davranışı sentetik
+dosyalarla sınandı.
+
 Golden korpus yazılırken alınan sözdizimi kararları. **Hiçbiri kesin değildir** —
 kesinleşme ilgili RFC ile olur. Her kayıt: karar, gerekçe, durum, ilgili programlar.
 

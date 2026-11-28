@@ -12,6 +12,12 @@ Bu kayıt yeni sürüm etiketi değildir.
 
 ### Eklenenler
 
+- **Veri köküne ham dosya kopyası (K-423, ZM-F052).** Linux ve macOS’ta
+  `kaynak dosyasını hedef dosyasına akışla kopyalamayı dene` yeni bir
+  `veri:` hedefini en çok 32 MiB ham baytla yayımlar. Hedefteki eski
+  dosya korunur. Sonuç yazılan bayt sayısıdır ve medya içeriğini bellekte
+  bir dil değerine dönüştürmez.
+
 - **Durumlu metin yanıtı ve `text/vcard` (RFC-0047 dilim A, ADR-182):** rota
   bellekteki metni kayıtlı metin türüyle birlikte sabit bir durumla
   gönderebilir: `xml metnini "application/xml" türünde 207 durumuyla gönder`.

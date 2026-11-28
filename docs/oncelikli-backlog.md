@@ -2368,6 +2368,13 @@ kararıyla imzalı üç platform ön-sürüm; derleyici `1.0.0-dev`. Etiket aaf9
 RC kapısı ve yayın kanıtı: [kayıt](surum-v1.0.0-rc.1-kaniti.md). Son `v1.0.0`
 için P27, P28 (11.11.2026), P29 Windows ve kısmi ürün kapıları kapanmalı.
 
+## K-423 — ZeeMail ham SMTP verisinin veri köküne akıtılması
+
+Dil yüzeyi ve Linux/macOS dosya sınırı [ADR-170](../adr/170-paylasilan-veri-koku.md)
+ve spec/26'dadır. Yerel gerçek süreç sınaması ham baytları, no-clobber
+davranışını, yol ve boyut retlerini doğruladı. Ürün RSS kabulü ve dağıtım
+kapıları ayrıdır. Kaynak iş ZM-F052.
+
 ## K-421 — HEAD isteği GET rotasını örtük kullanır
 
 **Durum: KAPALI.** RFC-0047 dilim A (#149) yayıldıktan sonra GET-only

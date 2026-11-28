@@ -97,3 +97,22 @@ grammar ya da kalıp gerekmiyor.
 `compiler/tests/veri_koku_testi.rs`, `compiler/src/guvenlik/veri_koku/testler.rs`,
 `dogfood/urun-h/paylasilan-depo/`, spec/07 §Paylaşılan veri kökü, spec/08,
 spec/23, hata kataloğu P023, GB-168.
+
+## Ek — ham veri dosyası kopyası (K-423, ZM-F052)
+
+ZeeMail özel SMTP blok dosyasını okuyucu hizmetlerin eriştiği `veri:`
+köküne yatırır. Blok dosyasının 0600 metadata'sıyla taşınması ayrı
+IMAP/web kullanıcılarını engelliyordu. Dil düzeyinde base64 pencere döngüsü
+girdi ve dönüşüm değerlerini oturum boyunca tutuyordu.
+
+Ham kopya kaynak okunmasını ve yeni veri hedefi yazımını ayrı yetkinliklerle
+denetler. Kaynak tanıtıcısı düzenli ve tek bağlıdır. Kullanılan geçici dosya
+hedef klasöründe 0640 üst sınırlı yaratma iznine tabidir. İçerik parçalarla
+aktarılır. Bayt sayısı doğrulandıktan sonra dosya fsync edilir ve Linux
+`RENAME_NOREPLACE` ya da macOS `RENAME_EXCL` ile yayımlanır. Kaynağın
+metadata'sı yeni dosyaya taşınmaz. Kaynak dosya korunur. Uygulama
+içerik adresini oluşturmadan önce kendi beklediği SHA-256'yı denetler.
+
+Dosya düzeni, sınırlı akış ve retler [spec/26](../spec/26-binary-yukleme-ve-dosya-yasam-dongusu.md)
+ile gerçek süreç sınamasına bağlıdır. K-423 eylem içindeki geri alma
+sözleşmesini genişletmez.

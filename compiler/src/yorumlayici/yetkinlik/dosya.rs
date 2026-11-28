@@ -48,3 +48,28 @@ pub(super) fn yolu_denetle(
     }
     Ok(())
 }
+
+macro_rules! aktarim_yontemleri {
+    () => {
+        /// K-423: kaynak okuma ve veri köküne yazma yetkisi ister.
+        fn dosya_ham_kopya(&mut self, kaynak: &str, hedef: &str) -> Result<i64, String> {
+            self.dosya_yolunu_denetle(kaynak, Yetkinlik::DosyaOkuma)?;
+            self.politika.gerektir(Yetkinlik::VeriYazma)?;
+            if !crate::yetkinlik::veri_yolu_mu(hedef) {
+                return Err("ham kopya hedefi veri: yolu olmalı".into());
+            }
+            self.ic.dosya_ham_kopya(kaynak, hedef)
+        }
+
+        fn dosyaya_base64_satirlari_ekle(
+            &mut self,
+            kaynak: &str,
+            hedef: &str,
+        ) -> Result<i64, String> {
+            self.dosya_yolunu_denetle(kaynak, Yetkinlik::DosyaOkuma)?;
+            self.dosya_yolunu_denetle(hedef, Yetkinlik::DosyaYazma)?;
+            self.ic.dosyaya_base64_satirlari_ekle(kaynak, hedef)
+        }
+    };
+}
+pub(super) use aktarim_yontemleri;

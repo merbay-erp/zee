@@ -4635,6 +4635,30 @@ impl dil::yorumlayici::GirdiCikti for GercekIo {
         // Özet, kilit altında yayımlanan bütün içerikten hesaplanır.
         Ok((hex(&Sha256::digest(&icerik)), icerik.len() as u64))
     }
+    fn dosya_ham_kopya(&mut self, kaynak: &str, hedef: &str) -> Result<i64, String> {
+        use dil::yetkinlik::Yetkinlik;
+
+        self.politika
+            .gerektir(Yetkinlik::dosya_icin(kaynak, false))?;
+        self.politika.gerektir(Yetkinlik::VeriYazma)?;
+        if !dil::yetkinlik::veri_yolu_mu(hedef) {
+            return Err("ham kopya hedefi veri: yolu olmalı".into());
+        }
+        if !self.eylem_yedekleri.is_empty() {
+            return Err("akışla kopyalamayı dene eylem içinde kullanılamaz".into());
+        }
+        let kaynak_yolu = self.dosya_yolu(kaynak, false)?;
+        let hedef_yolu = self.dosya_yolu(hedef, true)?;
+        let mut dosya = dil::guvenlik::veri_koku::okuma_icin_ac(&kaynak_yolu, kaynak)?;
+        let boy = dosya
+            .metadata()
+            .map_err(|hata| format!("\"{kaynak}\" dosyası okunamadı: {hata}"))?
+            .len();
+        dil::kalici_dosya::ham_dosyayi_yaz(&mut dosya, boy, &hedef_yolu)
+            .map(|bayt| bayt as i64)
+            .map_err(|hata| format!("\"{hedef}\" dosyasına yazılamadı: {hata}"))
+    }
+
     /// K-408 (ADR-172 eki): kaynak satırlı base64 olarak akışla hedefe eklenir;
     /// içerik Zee Metin'i olmaz. Kaynak ve hedef toplamı 32 MiB; aşımda,
     /// eylem içinde ya da yetkisiz yolda hiçbir bayt yazılmaz.
