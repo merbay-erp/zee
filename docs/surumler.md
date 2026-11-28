@@ -5,6 +5,24 @@
 Her sürüm: ne eklendi, ne değişti, neyin sözü verildi. Kırıcı değişiklik
 sessizce yapılamaz (master plan bölüm 23) — burada duyurulur.
 
+## 4 Aralık 2026 — rc.2 sonrası geliştirme güncellemeleri
+
+**Durum:** 1.0.0-dev geliştirme hattı; son yayımlanmış etiket v1.0.0-rc.2.
+Bu kayıt yeni sürüm etiketi değildir.
+
+### Değişenler
+
+- **DKIM anahtar listesi 128 öğeye kadar (K-424, ZM-F050).** Çok alanlı
+  kurulumda her alan kendi `dkim_anahtarları` öğesi ve credential'ıyla
+  bildirilebilir; tavan 16'dan 128'e çıktı (ör. 100 alan + döndürme
+  kayıtları). 129. öğe yine `P015` verir. Alan+seçici ve credential
+  tekilliği değişmedi; bir alanın anahtarıyla başka alan adına imza `C034`
+  ile reddedilir. `dns` yetkinliği varsa açılıştaki TXT denetimi en çok 16
+  eşzamanlı sorguyla yapılır.
+
+  **Göç:** Gerekmez. 16 öğe sınırı yüzünden birden çok projeye bölünmüş
+  kurulumlar tek `proje.dil`'de birleştirilebilir.
+
 ## 2 Aralık 2026 — rc.2 sonrası geliştirme güncellemeleri
 
 **Durum:** 1.0.0-dev geliştirme hattı; son yayımlanmış etiket v1.0.0-rc.2.

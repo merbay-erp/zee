@@ -31,7 +31,7 @@ yetkinliğinin depo içi kanıt aynasıdır. Köken: [KOKEN.md](KOKEN.md).
 | Web rotası istemci IP'sini göremiyor; form alanı saldırgan denetiminde (ZM-F027, S015; açık, ADR-036 güvenilir vekil modeli) | `korpus/zm-f027-istemci-ip.dil` | web adaptörü (RFC-0040 dışı) |
 | STARTTLS sonrası yüksek RTT'li MX'e ~880 KB DATA gövdesi yarıda kalıyor; yanıt beklenirken rustls kaydı/giden tampon boşalmıyor, 5 dk sonra `baglanti_koptu 354` (ZM-F056; K-428, çözüldü: ADR-173 eki) | `regression/runtime/giden-tls-geri-basinc-bosaltma.dil` | B4a (giden teslim) |
 | DATA bloğu sonrası saf Zee QP/base64 + UTF-8 çözümü ~40–50 KB kodlanmış Türkçe gövdede 10 M adım bütçesini aşıyor, `C023 satır 1` ile bağlantı kapanıyor, ileti alınamıyor (ZM-F057; K-430, çözüldü: ADR-165 eki, blok baytına doğrusal adım bütçesi) | `regression/runtime/blok-birimi-adim-butcesi.dil` | A2c (blok okuma) |
-| `dkim_anahtarları` 16 öğe tavanı ve credential tekilliği çok kiracılı kurulumu durduruyor (ZM-F050, P015; açık, ADR-174 kararı) | `zm-f050-dkim-16-ustu/`, `zm-f050-dkim-ortak-credential/` | RFC-0044 B3 sınırı |
+| `dkim_anahtarları` 16 öğe tavanı çok kiracılı kurulumu durduruyordu (ZM-F050, P015; K-424, çözüldü: ADR-174 eki, 128 öğe); credential tekilliği bilinçli sınır olarak kalır | `zm-f050-dkim-16-ustu/`, `zm-f050-dkim-ortak-credential/` | RFC-0044 B3 sınırı |
 
 Sürtünmelerin K-164 kataloğuyla karşılaştırması `kararlar/gunluk.md` K-355
 kaydındadır. Korpus vakaları `dogfood/korpus-v1.tsv` içinde exact

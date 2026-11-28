@@ -1,5 +1,15 @@
 # Syntax karar günlüğü
 
+## 4 Aralık 2026 — K-424 ve F050, çok alanlı DKIM bildirimi
+
+ZM-F050 (F050) için 17 öğenin P015 verdiği vaka yeniden üretildi; ürün 100
+alanlı bildirimle aynı reddi alıyordu. Proje sahibinin "RFC-0047 sonrası aç"
+kararı RFC-0047 A–D master'a girdikten sonra uygulandı. ADR-174 ve spec/31
+tavanı 128 olarak belirler. Alan/seçici ve credential tekilliği korunur.
+Bağımsız alanların anahtarları ile çapraz imza reddi gerçek süreçte sınanır.
+Açılış TXT denetimi 16'lık gruplarla eşzamanlıdır. Compiler, grammar, tanı
+kodu, CLI ve dil::api::v1 yüzeyi değişmedi; yalnız sayısal tavan büyüdü.
+
 ## 28 Kasım 2026 — K-423 ve F052, ham veri dosyası kopyası
 
 K-423, ZeeMail ZM-F052 (F052) için [ADR-170](../adr/170-paylasilan-veri-koku.md)

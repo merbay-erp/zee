@@ -10,7 +10,7 @@
 use super::*;
 
 /// Bir projenin bildirebileceği en çok DKIM anahtarı (döndürme + çift imza).
-pub const DKIM_ANAHTARI_AZAMI: usize = 16;
+pub const DKIM_ANAHTARI_AZAMI: usize = 128;
 
 const ORNEK: &str = "Örnek: dkim_anahtarları \"ornek.test z2026a ed25519-sha256 zeemail_dkim_anahtari\" listesi olsun";
 

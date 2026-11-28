@@ -2368,6 +2368,26 @@ kararıyla imzalı üç platform ön-sürüm; derleyici `1.0.0-dev`. Etiket aaf9
 RC kapısı ve yayın kanıtı: [kayıt](surum-v1.0.0-rc.1-kaniti.md). Son `v1.0.0`
 için P27, P28 (11.11.2026), P29 Windows ve kısmi ürün kapıları kapanmalı.
 
+## K-424 — Çok alanlı DKIM anahtar sınırı (ZM-F050)
+
+**Durum: KAPALI.** Ürün H çok kiracılı kurulumda her alan için ayrı
+`dkim_anahtarları` öğesi ve ayrı credential bildirir; 16 öğe tavanı 17.
+alanda P015 veriyordu (`dogfood/urun-h/zm-f050-dkim-16-ustu/`). Proje
+sahibinin "RFC-0047 sonrası aç" kararıyla (RFC-0047 A–D master'da) tavan
+128'e çıktı: 100 etkin alan + 28 döndürme kaydı. 129 kayıt P015 ile
+reddedilir; alan+seçici ve credential tekilliği, yanlış alan eşlemesinde
+C034 ve anahtar baytı taşımayan tanılar aynen kalır. `dns` yetkinliğinde
+açılış TXT denetimi en çok 16 eşzamanlı sorguyla gruplanır (sorgu başına
+5 sn; 128 anahtarda en kötü ~40 sn), sonuçlar bildirim sırasıyla
+değerlendirilir. Yeni grammar, tanı kodu, CLI ya da bağımlılık yok.
+
+Kanıt: `compiler/tests/dkim_imza_testi.rs::dkim_cok_kiracili_anahtar_listesi_ve_ust_sinir`
+(1, 16, 17, 100, 128 kabul; 129 P015),
+`compiler/tests/dkim_imza_testi.rs::gercek_surec_yuz_alanin_anahtarini_ayri_yukler`
+(100 Ed25519 anahtarlı gerçek süreç; çapraz alan C034), dogfood korpusu
+`zm-f050-dkim-16-ustu` başarılı. ADR-174 eki, spec/31 §4, GB-195. Ürünün
+anahtar üretimi, DNS yayılımı ve döndürme sırası ürün işletim adımıdır.
+
 ## K-430 — Blok biriminin adım bütçesi blok boyuyla ölçeklenir (ZM-F057)
 
 **Durum: KAPALI.** Ürün H (üretim posta sunucusu): SMTP `DATA` nokta bloğu

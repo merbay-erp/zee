@@ -87,7 +87,7 @@ AÇIK: Başlık ayrıştırıcısı, `Authentication-Results`, SPF, DMARC, ARC (
 
 ## 4. DKIM imza ilkeli (B3)
 
-ZORUNLU: `dkim_anahtarları` her öğesi `<alan> <seçici> <algoritma> <credential>` olan bir Metin listesidir ve yalnız `kriptografi` yetkinliğiyle geçerlidir. Alan ve seçici küçük harfli DNS adıdır. Algoritma `rsa-sha256` ya da `ed25519-sha256` olur. Credential K-339 güvenli adıdır. En çok 16 öğe yazılır. Aynı alan+seçici ya da aynı credential iki kez, projede başka bir gizli değer için de bildirilmiş credential adı, `rsa-sha1` ve biçimsiz öğe P015'tir.
+ZORUNLU: `dkim_anahtarları` her öğesi `<alan> <seçici> <algoritma> <credential>` olan bir Metin listesidir ve yalnız `kriptografi` yetkinliğiyle geçerlidir. Alan ve seçici küçük harfli DNS adıdır. Algoritma `rsa-sha256` ya da `ed25519-sha256` olur. Credential K-339 güvenli adıdır. En çok 128 öğe yazılır (K-424). Aynı alan+seçici ya da aynı credential iki kez, projede başka bir gizli değer için de bildirilmiş credential adı, `rsa-sha1` ve biçimsiz öğe P015'tir.
 
 ZORUNLU: Çalışma zamanı kaynak yürütülmeden her anahtarı K-339 sözleşmesiyle (önce credential dizini, yoksa ortam; ikisinde birden varsa ret) okur. Anahtar tek blok şifresiz PKCS#8 PEM olmalı ve bildirilen algoritmaya uymalıdır; RSA 2048–4096 bittir. Okunamayan, çözülemeyen ya da sınır dışı anahtar süreci çıkış 2 ile durdurur. Tanı alanı, seçiciyi ve sabit nedeni anar.
 
