@@ -4637,6 +4637,7 @@ impl dil::yorumlayici::GirdiCikti for GercekIo {
     }
     fn dosya_ham_kopya(&mut self, kaynak: &str, hedef: &str) -> Result<i64, String> {
         use dil::yetkinlik::Yetkinlik;
+        use std::io::Read;
 
         self.politika
             .gerektir(Yetkinlik::dosya_icin(kaynak, false))?;
@@ -4644,8 +4645,12 @@ impl dil::yorumlayici::GirdiCikti for GercekIo {
         if !dil::yetkinlik::veri_yolu_mu(hedef) {
             return Err("ham kopya hedefi veri: yolu olmalı".into());
         }
-        if !self.eylem_yedekleri.is_empty() {
-            return Err("akışla kopyalamayı dene eylem içinde kullanılamaz".into());
+        if self
+            .postgresql_yazma_eylemleri
+            .iter()
+            .any(|kullandi| *kullandi)
+        {
+            return Err("aynı eylem dosya ve PostgreSQL yazımını birlikte kullanamaz; dağıtık atomiklik sözü verilmez".into());
         }
         let kaynak_yolu = self.dosya_yolu(kaynak, false)?;
         let hedef_yolu = self.dosya_yolu(hedef, true)?;
@@ -4654,9 +4659,35 @@ impl dil::yorumlayici::GirdiCikti for GercekIo {
             .metadata()
             .map_err(|hata| format!("\"{kaynak}\" dosyası okunamadı: {hata}"))?
             .len();
+        let yazim_hatasi = |hata| format!("\"{hedef}\" dosyasına yazılamadı: {hata}");
+        if !self.eylem_yedekleri.is_empty() {
+            let tavan = dil::kaynak_sinirlari::VARSAYILAN_KAYNAK_SINIRLARI.dosya_okuma_bayti();
+            if boy > tavan as u64 {
+                return Err("kaynak dosyası eylem ham kopya sınırını aşıyor".into());
+            }
+            // Geri alma için tam içerik tutulur. Yayımlama aynı ezmesiz yazıcıyı kullanır.
+            let mut baytlar = Vec::with_capacity(boy as usize);
+            dosya
+                .take(boy + 1)
+                .read_to_end(&mut baytlar)
+                .map_err(|hata| format!("\"{kaynak}\" dosyası okunamadı: {hata}"))?;
+            if baytlar.len() as u64 != boy {
+                return Err("okuma sırasında kaynak dosya boyutu değişti".into());
+            }
+            dil::kalici_dosya::ham_dosyayi_yaz(&mut baytlar.as_slice(), boy, &hedef_yolu)
+                .map_err(yazim_hatasi)?;
+            self.dosya_eylem_degisimi(
+                &hedef_yolu,
+                dil::kalici_dosya::KilitliDegisim {
+                    onceki: None,
+                    sonraki: Some(baytlar),
+                },
+            );
+            return Ok(boy as i64);
+        }
         dil::kalici_dosya::ham_dosyayi_yaz(&mut dosya, boy, &hedef_yolu)
             .map(|bayt| bayt as i64)
-            .map_err(|hata| format!("\"{hedef}\" dosyasına yazılamadı: {hata}"))
+            .map_err(yazim_hatasi)
     }
 
     /// K-408 (ADR-172 eki): kaynak satırlı base64 olarak akışla hedefe eklenir;

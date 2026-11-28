@@ -116,3 +116,14 @@ içerik adresini oluşturmadan önce kendi beklediği SHA-256'yı denetler.
 Dosya düzeni, sınırlı akış ve retler [spec/26](../spec/26-binary-yukleme-ve-dosya-yasam-dongusu.md)
 ile gerçek süreç sınamasına bağlıdır. K-423 eylem içindeki geri alma
 sözleşmesini genişletmez.
+
+
+## K-426 — Web yüklemesi için eylem içinde ham kopya
+
+ZeeMail ZM-F054, istekle sahipliği sınırlandırılan 0600 geçici eki
+tarayıcı için ayrı veri köküne aktarır. Web rotası dosya yazımını
+eylem sınırından çağırır. Kopya en çok 16 MiB; hedef ezilmez, kaynak
+kalır. İçerik doğrulanıp yayımlandıktan sonra eylem mevcut tam içerik
+geri alma kaydını tutar. Kaynak boyu değişirse veya dosya ile PostgreSQL
+yazımı aynı eyleme girerse işlem reddedilir. Eylem dışındaki 32 MiB
+akış yolu ayrı kalır. [Normatif davranış](../spec/26-binary-yukleme-ve-dosya-yasam-dongusu.md#veri-köküne-ham-kopya--k-423).

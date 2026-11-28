@@ -422,3 +422,64 @@ fn surecte_ham_kopya_veri_kokunde_bayt_kesin_ve_ezmesizdir() {
         PathBuf::from("bulunmayan")
     );
 }
+
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[test]
+fn eylemde_ham_kopya_ezmez_sinirlidir_ve_geri_alinir() {
+    use std::os::unix::fs::PermissionsExt;
+
+    let ana = r#"eylem tek kopya
+    kaynağı Metin olarak al
+    hedefi Metin olarak al
+    TamSayı sonucu döndürür
+    kaynak dosyasını hedef dosyasına akışla kopyalamayı dene döndür
+
+eylem yarım kalan kopya
+    TamSayı sonucu döndürür
+    ilk "kaynak.bin" dosyasını "veri:gelen/geri.bin" dosyasına akışla kopyalamayı dene olsun
+    "kaynak.bin" dosyasını "veri:gelen/var.bin" dosyasına akışla kopyalamayı dene döndür
+
+birinci "kaynak.bin" ve "veri:gelen/yeni.bin" ile tek kopya olsun
+birinci başarılıysa
+    birincinin değeri yaz
+ikinci yarım kalan kopya olsun
+ikinci başarısızsa
+    hata ikincinin hatası olsun
+    hatanın kodu yaz
+üçüncü "buyuk.bin" ve "veri:gelen/buyuk.bin" ile tek kopya olsun
+üçüncü başarısızsa
+    hata üçüncünün hatası olsun
+    hatanın kodu yaz
+"#;
+    let proje = Proje::yeni(
+        "\"dosya-okuma\", \"veri-yazma\"",
+        "veri_kökü \"ZEE_HAM_KOPYA_KOKU\" olsun\n",
+        ana,
+    );
+    let veri = proje.0.join("depo");
+    let gelen = veri.join("gelen");
+    std::fs::create_dir_all(&gelen).unwrap();
+    let icerik = ikili(2 * 1024 * 1024 + 3);
+    std::fs::write(proje.0.join("kaynak.bin"), &icerik).unwrap();
+    std::fs::write(gelen.join("var.bin"), b"korunan").unwrap();
+    std::fs::File::create(proje.0.join("buyuk.bin"))
+        .unwrap()
+        .set_len(16 * 1024 * 1024 + 1)
+        .unwrap();
+    let (tamam, stdout, stderr) = proje.calistir(&[("ZEE_HAM_KOPYA_KOKU", &veri)]);
+    assert!(tamam, "{stdout}\n{stderr}");
+    assert_eq!(
+        stdout.lines().collect::<Vec<_>>(),
+        ["2097155", "C013", "C013"]
+    );
+    let hedef = gelen.join("yeni.bin");
+    assert_eq!(proje.oku("kaynak.bin"), icerik);
+    assert_eq!(std::fs::read(&hedef).unwrap(), icerik);
+    assert_eq!(
+        std::fs::metadata(hedef).unwrap().permissions().mode() & 0o137,
+        0
+    );
+    assert_eq!(std::fs::read(gelen.join("var.bin")).unwrap(), b"korunan");
+    assert!(!gelen.join("geri.bin").exists());
+    assert!(!gelen.join("buyuk.bin").exists());
+}

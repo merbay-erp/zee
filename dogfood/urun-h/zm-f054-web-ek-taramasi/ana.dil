@@ -1,0 +1,6 @@
+# ZeeMail ZM-F054: 0600 HTTP geçicisini mevcut eylem sözleşmesiyle tarama dizinine aktar.
+eylem tarama kopyası
+    yolu Metin olarak al
+    hedefi Metin olarak al
+    TamSayı sonucu döndürür
+    yol dosyasını hedef dosyasına akışla kopyalamayı dene döndür

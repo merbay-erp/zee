@@ -6693,3 +6693,10 @@ onam formu. Golden programları üreticiyle senkron (`dogrula.sh` denetler);
   yabancı Origin 403; üretimde ayrı `dav_kökeni` zorunlu; OPTIONS otomatik.
   GB-187.
 
+
+
+## K-426 — K-423 ham kopyasında eylem sınırı
+
+- ZM-F054 yerel örneği ve 16 MiB tavanı ile destek.
+- Eylemde baytlar mevcut dosya geri alma kaydına alınır.
+- K-423 yetkileri, tek-link okuma ve hedefi ezmeden yayın korunur.

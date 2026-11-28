@@ -4855,3 +4855,11 @@ canlı birikimle yeniden yazıldı; regression `runtime/heap-zarfi-cerceve-iades
 ekleri, soak 1800 sn.
 
 Açık: birimler arası yaşayan değer yeni zarfa yeniden sayılmaz (K-381).
+
+
+## K-426 — Eylemde sınırlandırılmış ham dosya kopyası (ZM-F054)
+
+ZeeMail web ek taraması için mevcut K-423 işlemi eylem içinde 16 MiB
+tavanla kullanılabilir. Native test bayt eşitliği, ezmeme, başarısız
+eylemde geri alma ve 16 MiB üstü reddini ölçer. Yayın ve ürün pin
+güncellemesi ayrı kapılardır.

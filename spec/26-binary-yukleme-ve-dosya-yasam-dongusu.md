@@ -227,9 +227,15 @@ aktarır. `Sonuç<TamSayı>` tamamlanan bayt sayısıdır. Kaynağa
 bağ izlenmeden açılmış normal ve tek sert bağlı dosya olmalıdır. Hedef
 ezilmeden bütün içerik eşzamanlandıktan sonra bir adlandırmayla görünür,
 kaynak kalır. Hedefin azami izni 0640'tır ve `umask` daha dar izin
-verebilir. Hedef grubu dosya sistemi tarafından belirlenir. Eylem içi
-çağrı, yerel hedef, taşma ve okuma sırasında boy değişimi C013 ile
-reddedilir. İz yalnız iki uygulama yolunu ve işlem sonucunu taşır.
+verebilir. Hedef grubu dosya sistemi tarafından belirlenir. Yerel hedef,
+taşma ve okuma sırasında boy değişimi C013 ile reddedilir. İz yalnız iki
+uygulama yolunu ve işlem sonucunu taşır.
+
+ZORUNLU (K-426): Eylem içinde aynı ham kopya en çok 16 MiB kaynağa
+uygulanır. Eylem başarısız olursa yeni hedef, aynı bütünlük denetimli
+geri alma yoluyla kaldırılır. Araya başka yazar girmişse onun verisi
+ezilmez. Aynı eylemde PostgreSQL yazımı ve ham dosya kopyası birleştirilmez.
+Sınır aşımında hedef oluşturulmadan C013 döner.
 
 ## Bellekteki metin ↔ bayt — K-402
 
