@@ -46,6 +46,8 @@ mod native_isci_saglik_mirasi_fixture;
 mod native_listener_deadline_fixture;
 #[path = "semantic_regresyon/native_metric_stdio.rs"]
 mod native_metric_stdio_fixture;
+#[path = "semantic_regresyon/native_paylasilan_dizin_kilidi.rs"]
+mod native_paylasilan_dizin_kilidi_fixture;
 #[path = "semantic_regresyon/native_proje_dosya_koku.rs"]
 mod native_proje_dosya_koku_fixture;
 #[path = "semantic_regresyon/native_registry_durum_cekismesi.rs"]
@@ -117,6 +119,7 @@ const KIPLER: &[&str] = &[
     "native-registry-durum-cekismesi",
     "native-unicode-kimlik",
     "native-proje-dosya-koku",
+    "native-paylasilan-dizin-kilidi",
     "native-buyuk-dosya-tasima",
     "native-veri-koku-sert-bag",
     "native-giden-geri-basinc",
@@ -291,6 +294,7 @@ fn faz_kipi_kabul_eder(faz: &str, kip: &str) -> bool {
                 | "native-coken-degistirme"
                 | "native-yedek-artigi"
                 | "native-proje-dosya-koku"
+                | "native-paylasilan-dizin-kilidi"
                 | "native-buyuk-dosya-tasima"
                 | "native-giden-geri-basinc"
         ),
@@ -470,6 +474,15 @@ fn vakayi_calistir(vaka: &Vaka, kaynak: &str) -> Gozlem {
     }
     if vaka.kip == "native-isci-grubu" {
         let (cikis, cikti) = native_isci_grubu_fixture::calistir(&depo().join(&vaka.dosya));
+        return Gozlem {
+            tani: None,
+            cikis,
+            cikti,
+        };
+    }
+    if vaka.kip == "native-paylasilan-dizin-kilidi" {
+        let (cikis, cikti) =
+            native_paylasilan_dizin_kilidi_fixture::calistir(&depo().join(&vaka.dosya));
         return Gozlem {
             tani: None,
             cikis,
@@ -1036,6 +1049,7 @@ fn duzeltilmis_semantic_buglar_tani_span_cikis_ve_ciktiyi_korur() {
                 | "native-coken-degistirme"
                 | "native-yedek-artigi"
                 | "native-proje-dosya-koku"
+                | "native-paylasilan-dizin-kilidi"
                 | "native-buyuk-dosya-tasima"
                 | "native-web-depo-cekismesi"
                 | "native-web-oturum-deposu"
@@ -2037,4 +2051,53 @@ fn native_buyuk_dosya_tasima_regresyonu_gercek_surecle_korunur() {
         assert_eq!(gozlem.cikis, vaka.cikis, "{}: çıkış", vaka.ad);
         assert_eq!(gozlem.cikti, vaka.cikti, "{}: taşıma", vaka.ad);
     }
+}
+
+#[test]
+#[cfg_attr(not(unix), ignore = "Unix flock gerekli")]
+fn native_paylasilan_dizin_kilidi_regresyonu() {
+    if ayricalikli_surec() {
+        // euid 0 / CAP_DAC_OVERRIDE 0440 kilidi okuma-yazma açar; izin hatası
+        // ve K-425 geri dönüşü oluşmaz. Kip/sahiplik koşulları
+        // `kalici_dosya::platform::testler` içinde root altında da sınanır.
+        eprintln!("K-425: ayrıcalıklı süreç; gerçek süreç vakası açıkça atlandı");
+        return;
+    }
+    let vakalar: Vec<_> = vakalari_oku()
+        .into_iter()
+        .filter(|vaka| vaka.kip == "native-paylasilan-dizin-kilidi")
+        .collect();
+    assert_eq!(vakalar.len(), 1);
+    for vaka in vakalar {
+        let kaynak = std::fs::read_to_string(depo().join(&vaka.dosya)).unwrap();
+        let gozlem = vakayi_calistir(&vaka, &kaynak);
+        assert!(gozlem.tani.is_none());
+        assert_eq!(gozlem.cikis, vaka.cikis);
+        assert_eq!(gozlem.cikti, vaka.cikti);
+    }
+}
+
+/// Salt okunur (0400) dosyayı okuma-yazma açabilen süreç izin denetimini
+/// atlıyordur (root ya da CAP_DAC_OVERRIDE).
+#[cfg(unix)]
+fn ayricalikli_surec() -> bool {
+    use std::os::unix::fs::PermissionsExt;
+    let yol = std::env::temp_dir().join(format!(
+        "zee-k425-yoklama-{}-{}",
+        std::process::id(),
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_nanos()
+    ));
+    std::fs::write(&yol, []).unwrap();
+    std::fs::set_permissions(&yol, std::fs::Permissions::from_mode(0o400)).unwrap();
+    let sonuc = std::fs::OpenOptions::new().write(true).open(&yol).is_ok();
+    std::fs::remove_file(&yol).unwrap();
+    sonuc
+}
+
+#[cfg(not(unix))]
+fn ayricalikli_surec() -> bool {
+    false
 }

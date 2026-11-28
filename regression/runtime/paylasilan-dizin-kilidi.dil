@@ -1,0 +1,5 @@
+sonuç "Wg==" base64 çözerek "veri:paylasim/ek.bin" dosyasına eklemeyi dene olsun
+sonuç başarılıysa
+    "ek yazıldı" yaz
+değilse
+    sonucun hatası yaz

@@ -331,6 +331,17 @@ dosya kalmadığı ayrıca denetlenir. Düzeltme öncesi kaynakta çıktı
 replay bu kipi atlar; ayrı native libtest vakası boş listeyi reddeder ve Linux
 dışında görünür ignored durumundadır.
 
+## Native paylaşılan dizin kilidi kipi (K-425)
+
+`runtime` fazındaki `native-paylasilan-dizin-kilidi` kipi Unix üzerinde
+setgid (2770) veri dizininde mevcut salt okunur (0440) kilitle gerçek
+`dil çalıştır` sürecini başlatır. Ekin içeriğini, kilit inode’unun ve kipinin
+korunduğunu, kilit adına konmuş sembolik bağın reddedildiğini doğrular.
+Ayrıcalıklı süreç (root/CAP_DAC_OVERRIDE) salt okunur kilidi okuma-yazma
+açabildiğinden izin hatası oluşmaz; bu koşuda vaka açıkça atlanır, kip ve
+sahiplik koşulları `kalici_dosya::platform::testler` birim testlerinde root
+altında da sınanır.
+
 ## Native proje dosya kökü kipi (K-382)
 
 `runtime` fazındaki `native-proje-dosya-koku` kipi Cargo hedef klasöründe

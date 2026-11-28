@@ -199,9 +199,12 @@ impl DosyaKilidi {
         #[cfg(unix)]
         {
             use std::os::unix::fs::OpenOptionsExt;
-            secenek.custom_flags(crate::kaynak_sinirlari::bagsiz_okuma::kilit_bayraklari());
+            secenek.custom_flags(
+                crate::kaynak_sinirlari::bagsiz_okuma::kilit_bayraklari() | libc::O_NONBLOCK,
+            );
         }
-        let dosya = secenek.open(kilit_yolu)?;
+        // K-425 (ZM-F053): başka hizmetin setgid paylaşılan dizinde bıraktığı kilit.
+        let dosya = platform::kilit_dosyasini_ac(&secenek, klasor, &kilit_yolu)?;
         crate::kaynak_sinirlari::bagsiz_okuma::kilit_dosyasini_denetle(&dosya)?;
         // Hızlı yol: boş kilit iş parçacığı açmadan alınır.
         if platform::kilitlemeyi_dene(&dosya)? {

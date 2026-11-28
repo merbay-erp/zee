@@ -193,3 +193,29 @@ atlanırdı (freeze).
 **Kanıt.** `registry::istemci::testler::eszamanli_guncellemeler_durumu_uzlastirir_ve_geri_gitmez`
 (aynı/ileri/geri/duyuru/çelişki), `zincir_sirasi_karisik_gorunumu_celiski_sayar`;
 regression `registry-durum-cekismesi` (`native-registry-durum-cekismesi`). GB-145.
+
+## Ek — paylaşılan dizinde başka hizmetin kilidi (K-425, ZM-F053)
+
+**Bağlam.** Ürün H'de aynı setgid ek dizinine farklı UID'lerle yazan iki
+hizmet var. İlk yazar `.zee-yazma-kilidi`'ni umask ile 0644 oluşturunca ikinci
+hizmetin okuma-yazma açılışı EACCES (C013) aldı; ekli ileti 452 ile döndü.
+Ürün geçici olarak kilit inode'unu 0660 yapıyordu; kilit yeniden
+oluşturulunca hata dönüyordu.
+
+**Karar.** Unix `flock` tanıtıcının açılış kipinden bağımsızdır. Okuma-yazma
+açılışı izin hatası verirse kilit yalnız setgid + grup yazma + grup geçiş
+izinli dizinde, `O_NOFOLLOW|O_NONBLOCK|O_NOCTTY` ile salt okuma açılır; normal
+dosya, tek sert bağ ve dizinle aynı gid şarttır, aksi hâlde özgün izin hatası
+döner. Kuyruk/adalet davranışı (K-183) aynıdır; kilit kipi ve sahipliği
+değişmez. Kilit açılışı her kipte bloklamaz ve normal dosya olmayan kilit
+reddedilir (önceden yalnız K-422 tek-bağ kipinde).
+
+**Reddedilen.** (1) Kilidi 0666/0660 ile oluşturmak: mevcut 0644 kilitleri
+düzeltmez ve umask'ı aşmak paylaşılmayan dizinlerde gereksiz izin verir.
+(2) Kilidi silip yeniden oluşturmak: tutan yazarın kilidini kırar. (3) Her
+dizinde okuma geri dönüşü: grup paylaşımı olmayan dizinde yabancı dosyayı
+kilit saymak.
+
+**Kanıt.** `kalici_dosya::platform::testler` (kabul, kip/bağ/FIFO/gid reddi;
+root altında da), regression `paylasilan-dizin-kilidi`
+(`native-paylasilan-dizin-kilidi`), spec/08, GB-195.

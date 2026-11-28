@@ -270,7 +270,9 @@ program `veri:` önekiyle adlandırır, okuma `veri-okuma` ve yazma
 değişmeziyle, yaprak bağsız ve tek hard-link'li okunur; spec/08 iç okumaları
 da bağ izlemez (`urun-h` ZM-F038, GB-168). K-422 ile yazımlar tek-bağ
 kipindedir ve `fs.protected_hardlinks` okunamayan (Ubuntu 22.04) hizmet kökü
-kullanabilir (ZM-F051, GB-189). **Açık:** veri kökünde dizin
+kullanabilir (ZM-F051, GB-189). K-425 ile farklı UID'li hizmetler setgid
+paylaşılan dizinde öteki hizmetin 0644 bıraktığı yazma kilidini salt okuma
+tanıtıcısıyla alır (ZM-F053, GB-195). **Açık:** veri kökünde dizin
 listeleme, görsel küçültme, bağlantı blok dosyası, Windows. V1 sözü
 değildir.
 

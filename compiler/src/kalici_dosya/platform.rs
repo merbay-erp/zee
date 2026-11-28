@@ -5,9 +5,11 @@
 
 #[cfg(unix)]
 mod uygulama {
-    use std::fs::File;
+    use std::fs::{self, File, OpenOptions};
     use std::io;
     use std::os::fd::AsRawFd;
+    use std::os::unix::fs::{MetadataExt, OpenOptionsExt};
+    use std::path::Path;
 
     const LOCK_EX: i32 = 2;
     const LOCK_NB: i32 = 4;
@@ -15,6 +17,35 @@ mod uygulama {
 
     extern "C" {
         fn flock(fd: i32, islem: i32) -> i32;
+    }
+
+    /// Paylaşılan setgid dizinde önceki yazar kilidi 0644 açmış olabilir.
+    /// Yerel Unix flock için mevcut normal dosyanın okuma tanıtıcısı yeterli.
+    /// Koşullardan biri tutmazsa ya da okuma açılışı da başarısızsa özgün
+    /// izin hatası döner (hata türü değişmez).
+    pub fn paylasilan_kilidi_ac(klasor: &Path, yol: &Path, hata: io::Error) -> io::Result<File> {
+        if hata.kind() != io::ErrorKind::PermissionDenied {
+            return Err(hata);
+        }
+        const SETGID_GRUP_YAZMA_VE_GECIS: u32 = 0o2030;
+        let Ok(klasor_bilgisi) = fs::metadata(klasor) else {
+            return Err(hata);
+        };
+        if klasor_bilgisi.mode() & SETGID_GRUP_YAZMA_VE_GECIS != SETGID_GRUP_YAZMA_VE_GECIS {
+            return Err(hata);
+        }
+        let Ok(dosya) = OpenOptions::new()
+            .read(true)
+            .custom_flags(libc::O_NOFOLLOW | libc::O_CLOEXEC | libc::O_NONBLOCK | libc::O_NOCTTY)
+            .open(yol)
+        else {
+            return Err(hata);
+        };
+        let bilgi = dosya.metadata()?;
+        if !bilgi.is_file() || bilgi.nlink() != 1 || bilgi.gid() != klasor_bilgisi.gid() {
+            return Err(hata);
+        }
+        Ok(dosya)
     }
 
     pub fn kilitlemeyi_dene(dosya: &File) -> io::Result<bool> {
@@ -342,3 +373,160 @@ mod uygulama {
 }
 
 pub(super) use uygulama::*;
+
+/// K-394/K-422/K-425: yazma kilidini açar. Unix'te okuma-yazma açılışı izin
+/// hatası verirse setgid paylaşılan dizinde mevcut kilit salt okuma
+/// tanıtıcısıyla açılır (`flock` tanıtıcı kipinden bağımsızdır). Açılış
+/// bloklamaz (`O_NONBLOCK`); FIFO/aygıt/dizin kilit sayılmaz.
+pub(super) fn kilit_dosyasini_ac(
+    secenek: &std::fs::OpenOptions,
+    klasor: &std::path::Path,
+    yol: &std::path::Path,
+) -> std::io::Result<std::fs::File> {
+    #[cfg(unix)]
+    let dosya = match secenek.open(yol) {
+        Ok(dosya) => dosya,
+        Err(hata) => uygulama::paylasilan_kilidi_ac(klasor, yol, hata)?,
+    };
+    #[cfg(not(unix))]
+    let dosya = {
+        let _ = klasor;
+        secenek.open(yol)?
+    };
+    if !dosya.metadata()?.is_file() {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "yazma kilidi normal dosya olmalı",
+        ));
+    }
+    Ok(dosya)
+}
+
+/// K-425: paylaşılan kilit açılışının kip/sahiplik koşulları. Okuma geri
+/// dönüşü doğrudan sentetik izin hatasıyla çağrılır; böylece root (CI
+/// konteyneri) altında da koşullar sınanır.
+#[cfg(all(test, unix))]
+mod testler {
+    use super::uygulama::{kilidi_birak, kilitlemeyi_dene, paylasilan_kilidi_ac};
+    use std::fs::{self, Permissions};
+    use std::io;
+    use std::os::unix::fs::{symlink, MetadataExt, PermissionsExt};
+    use std::path::PathBuf;
+
+    struct Dizin(PathBuf);
+    impl Drop for Dizin {
+        fn drop(&mut self) {
+            let _ = fs::set_permissions(&self.0, Permissions::from_mode(0o700));
+            let _ = fs::remove_dir_all(&self.0);
+        }
+    }
+
+    fn dizin(ad: &str, kip: u32) -> Dizin {
+        let zaman = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_nanos();
+        let yol =
+            std::env::temp_dir().join(format!("zee-k425-{ad}-{}-{zaman}", std::process::id()));
+        fs::create_dir_all(&yol).unwrap();
+        fs::set_permissions(&yol, Permissions::from_mode(kip)).unwrap();
+        Dizin(yol)
+    }
+
+    fn red() -> io::Error {
+        io::Error::from(io::ErrorKind::PermissionDenied)
+    }
+
+    #[test]
+    fn setgid_dizinde_salt_okunur_kilit_ayni_inode_ile_kilitlenir() {
+        let d = dizin("kabul", 0o2770);
+        assert_eq!(fs::metadata(&d.0).unwrap().mode() & 0o2000, 0o2000);
+        let kilit = d.0.join(".zee-yazma-kilidi");
+        fs::write(&kilit, []).unwrap();
+        fs::set_permissions(&kilit, Permissions::from_mode(0o440)).unwrap();
+        let dosya = paylasilan_kilidi_ac(&d.0, &kilit, red()).unwrap();
+        assert_eq!(
+            dosya.metadata().unwrap().ino(),
+            fs::metadata(&kilit).unwrap().ino()
+        );
+        assert!(kilitlemeyi_dene(&dosya).unwrap());
+        // Aynı inode'un ikinci tanıtıcısı (öteki hizmet) kilidi alamaz.
+        let ikinci = paylasilan_kilidi_ac(&d.0, &kilit, red()).unwrap();
+        assert!(!kilitlemeyi_dene(&ikinci).unwrap());
+        kilidi_birak(&dosya);
+        assert!(kilitlemeyi_dene(&ikinci).unwrap());
+        assert_eq!(fs::metadata(&kilit).unwrap().mode() & 0o777, 0o440);
+    }
+
+    #[test]
+    fn kosul_tutmazsa_ozgun_hata_doner() {
+        // İzin dışı hata aynen geçer.
+        let d = dizin("tur", 0o2770);
+        let kilit = d.0.join(".zee-yazma-kilidi");
+        let hata = paylasilan_kilidi_ac(&d.0, &kilit, io::Error::from(io::ErrorKind::NotFound));
+        assert_eq!(hata.unwrap_err().kind(), io::ErrorKind::NotFound);
+        // Kilit yoksa okuma açılışı yapılamaz; izin hatası korunur.
+        let hata = paylasilan_kilidi_ac(&d.0, &kilit, red()).unwrap_err();
+        assert_eq!(hata.kind(), io::ErrorKind::PermissionDenied);
+
+        // Setgid olmayan ya da grup yazma/geçiş izni vermeyen dizin.
+        for kip in [0o770, 0o2750, 0o2760] {
+            let d = dizin("kip", 0o700);
+            let kilit = d.0.join(".zee-yazma-kilidi");
+            fs::write(&kilit, []).unwrap();
+            fs::set_permissions(&d.0, Permissions::from_mode(kip)).unwrap();
+            let hata = paylasilan_kilidi_ac(&d.0, &kilit, red()).unwrap_err();
+            assert_eq!(hata.kind(), io::ErrorKind::PermissionDenied, "{kip:o}");
+        }
+
+        // Sert bağlı kilit ve sembolik bağ kilit sayılmaz.
+        let d = dizin("bag", 0o2770);
+        let dis = d.0.join("dis");
+        fs::write(&dis, b"koru").unwrap();
+        let kilit = d.0.join(".zee-yazma-kilidi");
+        fs::hard_link(&dis, &kilit).unwrap();
+        assert!(paylasilan_kilidi_ac(&d.0, &kilit, red()).is_err());
+        fs::remove_file(&kilit).unwrap();
+        symlink(&dis, &kilit).unwrap();
+        assert!(paylasilan_kilidi_ac(&d.0, &kilit, red()).is_err());
+        assert_eq!(fs::read(&dis).unwrap(), b"koru");
+    }
+
+    #[test]
+    fn grup_kimligi_dizinden_farkli_kilit_reddedilir() {
+        let d = dizin("grup", 0o2770);
+        let kilit = d.0.join(".zee-yazma-kilidi");
+        fs::write(&kilit, []).unwrap();
+        let gid = fs::metadata(&d.0).unwrap().gid();
+        let baska = if gid == 0 { 1 } else { 0 };
+        // Başka gruba devretmek yalnız ayrıcalıklı süreçte olur; root
+        // olmayan koşuda bu adım açıkça atlanır (kip denetimleri yukarıda).
+        if std::os::unix::fs::chown(&kilit, None, Some(baska)).is_err() {
+            eprintln!("K-425: grup devri ayrıcalık ister; gid uyuşmazlığı adımı atlandı");
+            return;
+        }
+        let hata = paylasilan_kilidi_ac(&d.0, &kilit, red()).unwrap_err();
+        assert_eq!(hata.kind(), io::ErrorKind::PermissionDenied);
+    }
+
+    #[test]
+    fn fifo_ve_dizin_kilit_sayilmaz_ve_acilis_bloklamaz() {
+        let d = dizin("fifo", 0o2770);
+        let kilit = d.0.join(".zee-yazma-kilidi");
+        let c = std::ffi::CString::new(kilit.as_os_str().as_encoded_bytes()).unwrap();
+        // SAFETY: NUL sonlu geçerli yol.
+        assert_eq!(unsafe { libc::mkfifo(c.as_ptr(), 0o660) }, 0);
+        let mut secenek = fs::OpenOptions::new();
+        secenek.create(true).truncate(false).read(true).write(true);
+        std::os::unix::fs::OpenOptionsExt::custom_flags(
+            &mut secenek,
+            libc::O_NOFOLLOW | libc::O_CLOEXEC | libc::O_NONBLOCK,
+        );
+        let hata = super::kilit_dosyasini_ac(&secenek, &d.0, &kilit).unwrap_err();
+        assert_eq!(hata.kind(), io::ErrorKind::InvalidInput);
+        assert!(paylasilan_kilidi_ac(&d.0, &kilit, red()).is_err());
+        fs::remove_file(&kilit).unwrap();
+        fs::create_dir(&kilit).unwrap();
+        assert!(super::kilit_dosyasini_ac(&secenek, &d.0, &kilit).is_err());
+    }
+}
