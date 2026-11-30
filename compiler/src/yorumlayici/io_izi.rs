@@ -244,9 +244,8 @@ fn olay_semasini_denetle(olay: &IzOlay) -> Result<(), String> {
             birim_semasi(olay, 3)?;
             bool_coz(&olay.argumanlar[2]).map(|_| ())
         }
-        "dosya_atomik_tasi" | "dosyaya_base64_satirlari_ekle" | "dosya_ham_kopya" => {
-            tamsayi_sonuc_semasi(olay, 2)
-        }
+        "dosya_atomik_tasi" | "dosyaya_base64_satirlari_ekle" => tamsayi_sonuc_semasi(olay, 2),
+        "dosya_ham_kopya" => tamsayi_sonuc_semasi(olay, 2),
         "dosya_sil" => tamsayi_sonuc_semasi(olay, 1),
         "dosya_yaniti_gonder" => tamsayi_sonuc_semasi(olay, 3),
         "baglanti_kaydet" | "baglanti_bekle" | "baglanti_islemi" | "baglanti_gunluk" => {
