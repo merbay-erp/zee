@@ -2373,7 +2373,10 @@ için P27, P28 (11.11.2026), P29 Windows ve kısmi ürün kapıları kapanmalı.
 Dil yüzeyi ve Linux/macOS dosya sınırı [ADR-170](../adr/170-paylasilan-veri-koku.md)
 ve spec/26'dadır. Yerel gerçek süreç sınaması ham baytları, no-clobber
 davranışını, yol ve boyut retlerini doğruladı. Ürün RSS kabulü ve dağıtım
-kapıları ayrıdır. Kaynak iş ZM-F052. Güvenlik sınırı GB-191.
+kapıları ayrıdır. Kaynak iş ZM-F052. Güvenlik sınırı GB-191. K-422
+birleştirmesinde (30 Kasım) ham kopya veri kökü tek-bağ kipine bağlandı:
+kip yazıcıda kendiliğinden açılır, sert bağlı kaynak ya da yazma kilidi
+C013 ile reddedilir (`veri_koku_ham_kopya_kendiliginden_tek_bag_kipinde_kosar`).
 
 ## K-427 — curve25519-dalek RustSec yükseltmesi
 

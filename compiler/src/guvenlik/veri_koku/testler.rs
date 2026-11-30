@@ -450,6 +450,38 @@ fn veri_koku_tek_bag_kipinde_kilit_adina_baglanan_dis_dosya_kilit_sayilmaz() {
     sir_aklanmadi(&d);
 }
 
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[test]
+fn veri_koku_ham_kopya_kendiliginden_tek_bag_kipinde_kosar() {
+    // K-423/K-426 + K-422: ham kopyanın hedefi her zaman `veri:` yaprağıdır;
+    // çağıran kipi açmasa da yazma kilidi tek bağ ve normal dosya ister.
+    // Kaynak, geçici dosya ve yayım (no-clobber) bağlı dış içeriği aklamaz.
+    use crate::kalici_dosya as k;
+    let d = Dizin::yeni("hamkopya");
+    sert_bagli(&d, ".zee-yazma-kilidi");
+    let hedef = d.kok().join("ekler/ham.bin");
+    let hata = k::ham_dosyayi_yaz(&mut &b"abc"[..], 3, &hedef).unwrap_err();
+    assert!(hata.to_string().contains("sert bağ"), "{hata}");
+    let hata = k::eylemde_ham_dosyayi_yaz(b"abc", &hedef).unwrap_err();
+    assert!(hata.hata.to_string().contains("sert bağ"), "{}", hata.hata);
+    assert!(!hata.hedef_gorunur);
+    assert!(!hedef.exists());
+    std::fs::remove_file(d.kok().join("ekler/.zee-yazma-kilidi")).unwrap();
+    // Sert bağlı kaynak okuyucuda reddedilir (tanıtıcıda tek bağ).
+    let bagli = sert_bagli(&d, "kaynak");
+    let hata = okuma_icin_ac(&bagli, "veri:ekler/kaynak").unwrap_err();
+    assert!(hata.contains("hard-link"), "{hata}");
+    // Hedef adına bağlı dış dosya ezilmez ve okunmaz.
+    let bagli_hedef = sert_bagli(&d, "hedef");
+    let hata = k::ham_dosyayi_yaz(&mut &b"abc"[..], 3, &bagli_hedef).unwrap_err();
+    assert_eq!(hata.kind(), std::io::ErrorKind::AlreadyExists, "{hata}");
+    assert_eq!(k::ham_dosyayi_yaz(&mut &b"abc"[..], 3, &hedef).unwrap(), 3);
+    assert_eq!(std::fs::read(&hedef).unwrap(), b"abc");
+    sir_aklanmadi(&d);
+    // Kip yalnız çağrı süresince açıktır.
+    assert!(!crate::kaynak_sinirlari::bagsiz_okuma::tek_bag_kipi_acik());
+}
+
 #[test]
 fn veri_koku_tek_bag_kipi_yalniz_veri_yazimini_kapsar() {
     // Kip dışında (proje dosyası) sert bağlı hedefe ekleme önceki davranışta

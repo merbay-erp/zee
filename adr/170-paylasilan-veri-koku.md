@@ -147,6 +147,7 @@ dosyayı bağlayabildiğinden bu kopya ona yeni bir şey vermiyordu.
 | Eylem içi yazma/silme/taşıma izi | iz okuması tanıtıcıda tek bağ |
 | İzsiz taşıma | kaynak `fstatat` tek bağ; yalnız dizin girdisi taşınır, içerik okunmaz; EXDEV kopyası tanıtıcıda tek bağ |
 | İzsiz silme | yalnız dizin girdisi kaldırılır; içerik okunmaz, dış dosya değişmez (serbest) |
+| Ham kopya (K-423/K-426) | kip kendiliğinden açık; kaynak `okuma_icin_ac`, kilit tek bağ, geçici `O_EXCL`, yayım no-clobber; geri çekme yalnız dizin girdisi |
 | Yazma kilidi | `O_NOFOLLOW|O_NONBLOCK|O_NOCTTY`, normal dosya, tek bağ; içine yazılmaz |
 
 **Kalan risk.** Değer gerçekten `0` iken okunamıyorsa, kilit adına bağlanmış
@@ -183,6 +184,17 @@ içerik adresini oluşturmadan önce kendi beklediği SHA-256'yı denetler.
 Dosya düzeni, sınırlı akış ve retler [spec/26](../spec/26-binary-yukleme-ve-dosya-yasam-dongusu.md)
 ile gerçek süreç sınamasına bağlıdır. K-423 eylem içindeki geri alma
 sözleşmesini genişletmez. Bilinçli güvenlik sınırı GB-191'dir.
+
+K-422 tek-bağ kipiyle uyum (birleştirme, 30 Kasım 2026): ham kopya
+yolunun hedefi her zaman `veri:` yaprağıdır; `ham_dosyayi_yaz` ve
+`eylemde_ham_dosyayi_yaz` kipi çağırandan bağımsız kendisi açar. Kaynak
+`okuma_icin_ac` ile (`O_NOFOLLOW|O_NONBLOCK`, `S_ISREG`, `st_nlink == 1`)
+açılır; yazma kilidi tek-bağ kipi bayraklarıyla açılır ve normal, tek bağlı
+dosya ister; geçici dosya `O_EXCL`, yayım no-clobber olduğundan var olan
+hedef (bağlı dış dosya dahil) okunmaz ve ezilmez; eşzamanlama geri çekmesi
+yalnız dizin girdisini kaldırır; eylem geri alması K-422 eki gereği
+kipsiz karşılaştırmadır. Kanıt:
+`compiler/src/guvenlik/veri_koku/testler.rs::veri_koku_ham_kopya_kendiliginden_tek_bag_kipinde_kosar`.
 
 
 ## K-426 — Web yüklemesi için eylem içinde ham kopya

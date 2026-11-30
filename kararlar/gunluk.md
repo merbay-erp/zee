@@ -6742,4 +6742,6 @@ onam formu. Golden programları üreticiyle senkron (`dogrula.sh` denetler);
 - K-423 yetkileri, tek-link okuma ve hedefi ezmeden yayın korunur.
 - master birleştirmesi (30 Kasım 2026): dalın GB-188/189 kayıtları master'daki
   dilim D (GB-188) ve K-422 (GB-189) ile çakıştığından GB-191 (K-423) ve
-  GB-192 (K-426) oldu. Proje sahibi onayı 30.11 16:05.
+  GB-192 (K-426) oldu. K-422 tek-bağ kipi ham kopya yazıcısında
+  kendiliğinden açılır; sert bağlı kilit/kaynak C013, hedef no-clobber,
+  geri çekme yalnız dizin girdisi. Proje sahibi onayı 30.11 16:05.

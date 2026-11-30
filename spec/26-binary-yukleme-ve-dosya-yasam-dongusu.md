@@ -237,6 +237,13 @@ geri alma yoluyla kaldırılır. Araya başka yazar girmişse onun verisi
 ezilmez. Aynı eylemde PostgreSQL yazımı ve ham dosya kopyası birleştirilmez.
 Sınır aşımında hedef oluşturulmadan C013 döner.
 
+ZORUNLU (K-423, K-422): Ham kopya hedefi her zaman `veri:` yaprağı
+olduğundan işlem veri kökü tek-bağ kipinde koşar. Hedef klasördeki yazma
+kilidi bağ izlenmeden ve bloklamadan açılan, normal ve tek sert bağlı
+dosya olmalıdır; aksi hâlde C013 döner ve hedef oluşmaz. Geçici dosya
+yalnız yeni yaratılır, yayım var olan hedefi (sert bağlı dış dosya dahil)
+ne ezer ne okur. Yayım sonrası geri çekme yalnız dizin girdisini kaldırır.
+
 ## Bellekteki metin ↔ bayt — K-402
 
 Normatif kaynak: RFC-0043 Dilim 2, ADR-167 eki (K-402).

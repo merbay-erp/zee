@@ -59,6 +59,10 @@ fn ham_dosyayi_yaz_uygula(
 ) -> Result<u64, HamKopyaHatasi> {
     use std::os::unix::fs::OpenOptionsExt;
 
+    // K-422 (ADR-170 eki): hedef her zaman `veri:` yaprağıdır; çağıran kipi
+    // açmasa da yazma kilidi `O_NONBLOCK|O_NOCTTY`, normal dosya ve tek sert
+    // bağ ister. Geçici dosya `O_EXCL`, yayım no-clobber; hedef içeriği okunmaz.
+    let _kip = crate::kaynak_sinirlari::bagsiz_okuma::TekBagKipi::ac();
     if boy > crate::kaynak_sinirlari::KaliciDosyaSinirlari::HAM_KOPYA_TAVANI {
         return Err(io::Error::new(
             io::ErrorKind::InvalidData,
