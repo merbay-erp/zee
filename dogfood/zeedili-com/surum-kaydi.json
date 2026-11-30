@@ -1,7 +1,7 @@
 {
   "schema": "zee-site-release-note-1",
-  "kayit": "28 Kasım 2026 — rc.2 sonrası geliştirme güncellemeleri",
+  "kayit": "30 Kasım 2026 — rc.2 sonrası geliştirme güncellemeleri",
   "sayfa": "/belge/surumler/",
-  "kaynak_sha256": "26d8bf503966852449e34710a5dc5bd01cf3c97e71c8e318b14ce9accd08fd1a",
-  "surum_notlari_sha256": "451bd7fa571906825bfbd6270ac621de91e0271be743f46a20d8f03d6c5073ba"
+  "kaynak_sha256": "1d6aab2bc060650b0fe6c2589f81f60cff62ccbcabe02099b2f8cc4dfc615871",
+  "surum_notlari_sha256": "a2329d9fdd89453c94247595674ae86e263837259b9b1b9062df10517b4e8a9e"
 }
