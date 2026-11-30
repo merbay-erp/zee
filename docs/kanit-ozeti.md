@@ -78,13 +78,13 @@ Kaynak: `docs/spec-madde-kaniti-v1.tsv`
 | spec/23-yetkinlik-ve-outbound-guvenligi.md | 51 | 1 | 2 | 54 | 94 |
 | spec/24-kaynak-guvenlik-profili.md | 10 | 0 | 0 | 10 | 100 |
 | spec/25-postgresql-veri-erisimi.md | 12 | 0 | 1 | 13 | 92 |
-| spec/26-binary-yukleme-ve-dosya-yasam-dongusu.md | 28 | 0 | 2 | 30 | 93 |
+| spec/26-binary-yukleme-ve-dosya-yasam-dongusu.md | 29 | 0 | 2 | 31 | 93 |
 | spec/27-uyumluluk-ve-surumleme.md | 11 | 1 | 1 | 13 | 84 |
 | spec/28-gorunum-blogu.md | 2 | 0 | 0 | 2 | 100 |
 | spec/29-test-kapsami.md | 5 | 0 | 0 | 5 | 100 |
 | spec/30-editor-analizi-ve-lint.md | 12 | 0 | 1 | 13 | 92 |
 | spec/31-dns-ve-posta-kimlik-dogrulama.md | 41 | 0 | 3 | 44 | 93 |
-| **Toplam** | 472 | 6 | 23 | 501 | 94 |
+| **Toplam** | 473 | 6 | 23 | 502 | 94 |
 
 ## Dogfood ürünleri ve korpusu
 
@@ -149,16 +149,16 @@ Kaynak: `docs/compiler-degisiklik-beyanlari-v1.tsv + docs/core-freeze-beyanlari-
 
 | Değişiklik sınıfı | Beyan |
 | --- | --- |
-| maintenance | 174 |
+| maintenance | 175 |
 | semantic-bugfix | 49 |
-| semantic-change | 93 |
+| semantic-change | 94 |
 
 | Freeze sınıfı | Beyan |
 | --- | --- |
 | bugfix | 3 |
 | correctness | 48 |
 | dogfood-change | 64 |
-| maintenance | 171 |
-| security | 26 |
+| maintenance | 172 |
+| security | 27 |
 
-Toplam: 316 compiler değişiklik beyanı, 312 core freeze beyanı.
+Toplam: 318 compiler değişiklik beyanı, 314 core freeze beyanı.
