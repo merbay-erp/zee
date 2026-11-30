@@ -6717,3 +6717,11 @@ onam formu. Golden programları üreticiyle senkron (`dogrula.sh` denetler);
   kullanır. Regresyon vakası `regression/security/veri-koku-sert-bag-ekleme.dil`
   (yeni `native-veri-koku-sert-bag` kipi); ADR-170 eki, RFC-0045 T11, GB-189.
 
+## K-427 — RUSTSEC-2026-0620 curve25519-dalek 5.1.0 (30 Kasım 2026)
+
+- cargo-deny advisories adımı yeni duyuruyla bütün dallarda kırıldı.
+  compiler ve fuzz kilitlerinde `cargo update -p curve25519-dalek` (5.0.0 →
+  5.1.0); ignore yok. AVX-512 arka ucu zee'de etkin değil (cfg/target-cpu
+  yok), davranış değişmez. GB-190. #154 (K-422) dalına ayrı commit olarak
+  eklendi; GB sırası çakışmasın diye ayrı PR açılmadı.
+

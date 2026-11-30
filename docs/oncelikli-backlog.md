@@ -2368,6 +2368,15 @@ kararıyla imzalı üç platform ön-sürüm; derleyici `1.0.0-dev`. Etiket aaf9
 RC kapısı ve yayın kanıtı: [kayıt](surum-v1.0.0-rc.1-kaniti.md). Son `v1.0.0`
 için P27, P28 (11.11.2026), P29 Windows ve kısmi ürün kapıları kapanmalı.
 
+## K-427 — curve25519-dalek RustSec yükseltmesi
+
+**Durum: KAPALI.** 30 Kasım'da yayımlanan RUSTSEC-2026-0620 (curve25519-dalek
+5.0.0: AVX-512 arka ucunda saldırganın seçtiği noktayla skaler çarpım yanlış
+sonuç verebilir) güvenlik kapısının advisories adımını master dahil bütün
+dallarda kırıyordu. zee AVX-512 arka ucunu etkinleştirmez; compiler ve fuzz
+kilitlerinde curve25519-dalek 5.1.0, ignore yok (GB-190, ADR-038). Kanıt:
+`guvenlik-kapisi.sh --surekli`, `tedarik` iş akışı.
+
 ## K-422 — Veri kökü: `protected_hardlinks` okunamazsa koruma bilinmiyor, yazımlar tek-bağ kipinde
 
 **Durum: KAPALI.** Ürün H (ZM-F051): Ubuntu 22.04'te

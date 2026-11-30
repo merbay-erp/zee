@@ -5,6 +5,20 @@
 Her sürüm: ne eklendi, ne değişti, neyin sözü verildi. Kırıcı değişiklik
 sessizce yapılamaz (master plan bölüm 23) — burada duyurulur.
 
+## 30 Kasım 2026 — rc.2 sonrası geliştirme güncellemeleri
+
+**Durum:** 1.0.0-dev geliştirme hattı; son yayımlanmış etiket v1.0.0-rc.2.
+Bu kayıt yeni sürüm etiketi değildir.
+
+### Güvenlik
+
+- **Ed25519 eğri bağımlılığı güncellendi (K-427):** `ed25519-dalek`'in
+  kullandığı `curve25519-dalek` 5.1.0'a yükseltildi (RUSTSEC-2026-0620:
+  AVX-512 arka ucunda skaler çarpım yanlış sonuç verebiliyordu). zee bu arka
+  ucu etkinleştirmez; dil davranışı ve çıktılar değişmez.
+
+  **Göç:** Gerekmez.
+
 ## 28 Kasım 2026 — rc.2 sonrası geliştirme güncellemeleri
 
 **Durum:** 1.0.0-dev geliştirme hattı; son yayımlanmış etiket v1.0.0-rc.2.
