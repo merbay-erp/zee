@@ -16,7 +16,7 @@ Kaynak: `regression/v2.tsv`
 | morphology | 2 |
 | parser | 5 |
 | runtime | 23 |
-| security | 33 |
+| security | 34 |
 
 | Tanı | Vaka |
 | --- | --- |
@@ -29,9 +29,9 @@ Kaynak: `regression/v2.tsv`
 | T017 | 1 |
 | T036 | 1 |
 | T054 | 2 |
-| - | 76 |
+| - | 77 |
 
-Toplam 89 vaka; `-` tanısız çalışma/eşzamanlılık vakasıdır. Tam 40 karakterlik `fixed_by` commit'i taşıyan vaka: 89/89.
+Toplam 90 vaka; `-` tanısız çalışma/eşzamanlılık vakasıdır. Tam 40 karakterlik `fixed_by` commit'i taşıyan vaka: 90/90.
 
 ## Güvenlik bulguları
 
@@ -41,11 +41,11 @@ Kaynak: `docs/guvenlik-bulgulari-v1.tsv`
 | --- | --- | --- | --- | --- |
 | kritik | 1 | 0 | 0 | 1 |
 | yuksek | 20 | 0 | 0 | 20 |
-| orta | 59 | 16 | 4 | 79 |
-| dusuk | 58 | 30 | 1 | 89 |
+| orta | 61 | 16 | 4 | 81 |
+| dusuk | 59 | 30 | 1 | 90 |
 
 Kapı: açık kritik/yüksek bulgu 0 → **GEÇTİ** (ADR-066 sürekli kapı koşulu).
-Toplam bulgu: 189.
+Toplam bulgu: 192.
 
 ## Spec maddeleri
 
@@ -59,12 +59,12 @@ Kaynak: `docs/spec-madde-kaniti-v1.tsv`
 | spec/04-turler.md | 15 | 0 | 0 | 15 | 100 |
 | spec/05-degerlendirme.md | 9 | 0 | 0 | 9 | 100 |
 | spec/06-hata-modeli.md | 7 | 0 | 0 | 7 | 100 |
-| spec/07-birimler.md | 20 | 1 | 2 | 23 | 86 |
+| spec/07-birimler.md | 21 | 1 | 2 | 24 | 87 |
 | spec/08-kalici-dosya.md | 8 | 1 | 0 | 9 | 88 |
 | spec/09-son-tarih-ve-iptal.md | 1 | 0 | 0 | 1 | 100 |
 | spec/10-disari-acik-islem-sozlesmesi.md | 4 | 0 | 0 | 4 | 100 |
-| spec/11-uygulama-eylemleri-ve-web-adaptoru.md | 43 | 0 | 1 | 44 | 97 |
-| spec/12-web-guvenlik-profili.md | 93 | 0 | 9 | 102 | 91 |
+| spec/11-uygulama-eylemleri-ve-web-adaptoru.md | 47 | 0 | 0 | 47 | 100 |
+| spec/12-web-guvenlik-profili.md | 94 | 0 | 9 | 103 | 91 |
 | spec/13-surumlu-morfoloji-profili.md | 8 | 0 | 1 | 9 | 88 |
 | spec/14-yapilandirilmis-eszamanlilik.md | 2 | 0 | 0 | 2 | 100 |
 | spec/15-yapilandirilmis-hata-degeri.md | 3 | 0 | 0 | 3 | 100 |
@@ -84,7 +84,7 @@ Kaynak: `docs/spec-madde-kaniti-v1.tsv`
 | spec/29-test-kapsami.md | 5 | 0 | 0 | 5 | 100 |
 | spec/30-editor-analizi-ve-lint.md | 12 | 0 | 1 | 13 | 92 |
 | spec/31-dns-ve-posta-kimlik-dogrulama.md | 41 | 0 | 3 | 44 | 93 |
-| **Toplam** | 466 | 6 | 24 | 496 | 93 |
+| **Toplam** | 472 | 6 | 23 | 501 | 94 |
 
 ## Dogfood ürünleri ve korpusu
 
@@ -149,16 +149,16 @@ Kaynak: `docs/compiler-degisiklik-beyanlari-v1.tsv + docs/core-freeze-beyanlari-
 
 | Değişiklik sınıfı | Beyan |
 | --- | --- |
-| maintenance | 173 |
-| semantic-bugfix | 48 |
-| semantic-change | 92 |
+| maintenance | 174 |
+| semantic-bugfix | 49 |
+| semantic-change | 93 |
 
 | Freeze sınıfı | Beyan |
 | --- | --- |
 | bugfix | 3 |
 | correctness | 48 |
-| dogfood-change | 63 |
-| maintenance | 170 |
-| security | 25 |
+| dogfood-change | 64 |
+| maintenance | 171 |
+| security | 26 |
 
-Toplam: 313 compiler değişiklik beyanı, 309 core freeze beyanı.
+Toplam: 316 compiler değişiklik beyanı, 312 core freeze beyanı.

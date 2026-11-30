@@ -5,6 +5,20 @@
 Her sürüm: ne eklendi, ne değişti, neyin sözü verildi. Kırıcı değişiklik
 sessizce yapılamaz (master plan bölüm 23) — burada duyurulur.
 
+## 30 Kasım 2026 — rc.2 sonrası geliştirme güncellemeleri
+
+**Durum:** 1.0.0-dev geliştirme hattı; son yayımlanmış etiket v1.0.0-rc.2.
+Bu kayıt yeni sürüm etiketi değildir.
+
+### Güvenlik
+
+- **Ed25519 eğri bağımlılığı güncellendi (K-427):** `ed25519-dalek`'in
+  kullandığı `curve25519-dalek` 5.1.0'a yükseltildi (RUSTSEC-2026-0620:
+  AVX-512 arka ucunda skaler çarpım yanlış sonuç verebiliyordu). zee bu arka
+  ucu etkinleştirmez; dil davranışı ve çıktılar değişmez.
+
+  **Göç:** Gerekmez.
+
 ## 28 Kasım 2026 — rc.2 sonrası geliştirme güncellemeleri
 
 **Durum:** 1.0.0-dev geliştirme hattı; son yayımlanmış etiket v1.0.0-rc.2.
@@ -51,6 +65,18 @@ Bu kayıt yeni sürüm etiketi değildir.
   **Göç:** Gerekmez. `PROPFIND`/`REPORT` artık kayıtlı yöntemdir: DAV
   rotası olmayan ama tanımlı bir adreste 501 yerine 405 + `Allow`, tanımsız
   adreste 404 alır.
+- **DAV başlıkları, istek gövdesi ve ETag (RFC-0047 dilim D):** DAV rotası
+  `derinlik isteğin "Depth" başlığı olsun`, `koşul isteğin "If-Match"
+  başlığı olsun` (liste; `*` ayrı değer) ve `takvim isteğin ham gövdesi
+  olsun` ile isteği okur; `yanıta "ETag" başlığını etiket olarak ekle` ile
+  yanıta ETag yazar. Yalnız `Depth`, `If-Match`, `If-None-Match` okunabilir;
+  `Authorization`, `Cookie`, `Origin` gibi güven başlıkları derlemede
+  reddedilir (S052). `Depth`'siz ya da `infinity` PROPFIND 403'tür. PUT
+  gövdesi en çok 1 MiB (`text/calendar`, `text/vcard`), REPORT/PROPFIND 256
+  KiB (`application/xml`, `text/xml`); gövde satır sonu dahil olduğu gibi
+  gelir. Böylece RFC-0047'nin dört dilimi tamamlandı.
+
+  **Göç:** Gerekmez.
 
 ### Değişenler
 
@@ -66,6 +92,20 @@ Bu kayıt yeni sürüm etiketi değildir.
 
 ### Düzeltilenler
 
+- **Veri kökü Ubuntu 22.04'te ayrıcalıksız hizmette çalışır (K-422):**
+  `/proc/sys/fs/protected_hardlinks` dosyası Ubuntu 22.04'te yalnız root'a
+  okunur; root olmayan hizmet `veri:` yolunu kullanınca C013
+  "`fs.protected_hardlinks` okunamadı (/proc bağlı değil)" alıyordu. Değer
+  okunamıyorsa kök artık kabul edilir; değer `0` ise ("çekirdek koruması
+  kapalı") ya da `/proc` gerçekten yoksa yine reddedilir ve ileti hangisi
+  olduğunu söyler. Bunun güvencesi olarak `veri:` yazımları (ekleme, üzerine
+  yazma, çözerek/base64 ekleme, taşıma, eylem içi silme) birden çok sert bağ
+  (hard-link) taşıyan hedefi C013 ile reddeder; başka hizmetin paylaşılan
+  klasöre bağladığı dış dosya okunmaz ya da kopyalanmaz. İzsiz silme yalnız
+  bağ girdisini kaldırır.
+
+  **Göç:** Gerekmez. Veri kökündeki dosyalar zee'nin yazdığı tek bağlı
+  dosyalardır; elle sert bağ kurulmuş dosya varsa kopyayla değiştirin.
 - **HEAD isteği GET rotasını kullanır (K-421):** GET rotası olan her adres
   HEAD isteğine de GET ile aynı durum ve başlıklarla, gövdesiz yanıt verir
   (RFC 9110 §9.3.2); statik, önekli, dosya ve metin yanıtlı rotalar dahil.

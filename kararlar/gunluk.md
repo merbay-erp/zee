@@ -6693,10 +6693,53 @@ onam formu. Golden programları üreticiyle senkron (`dogrula.sh` denetler);
   yabancı Origin 403; üretimde ayrı `dav_kökeni` zorunlu; OPTIONS otomatik.
   GB-187.
 
+## K-364 — RFC-0047 dilim D uygulandı; RFC-0047 kabul, uygulandı (28 Kasım 2026)
 
+- `isteğin "<ad>" başlığı` (Depth → Metin, If-Match/If-None-Match →
+  Liste<Metin>), S051/S052/T068; ham DAV gövdesi (PUT 1 MiB, REPORT/PROPFIND
+  256 KiB, içerik türü 415); ETag cümlesi (S053/T069, güçlü etiket, C022).
+- Korpus: `rfc0040-b-depth-basligi` T068, `rfc0040-c-etag-basligi` T069,
+  `rfc0040-e-basic-kimlik` S052; dokuz vakanın hepsi beklenen sonucunda.
+  Çözüm vakaları ZeeMail'den istendi (ürün provenance'ı gelince eklenir).
+- D dalı #152 birleşmeden onun üstüne kuruldu (B'deki gibi); birleşince
+  master merge ile alınır. GB-188.
+
+## K-422 — Veri kökü `protected_hardlinks` izin hatası ve tek-bağ yazımı (28 Kasım 2026)
+
+- Ürün H bildirimi (ZM-F051): `sudo -u zeemail-smtp env ZEEMAIL_VERI_KOKU=…
+  dil çalıştır .` Ubuntu 22.04'te C013 "`fs.protected_hardlinks` okunamadı
+  (/proc bağlı değil)" verdi; dosya orada `0600 root`, 24.04'te `0644`. Ekli
+  gelen ileti saklanamıyordu (452). Kök neden K-394'ten (77cf4c78) beri her
+  okuma hatasının aynı retle karşılanması.
+- İnceleme: çekirdek korumasının kapattığı tehdit eş hizmetin paylaşılan
+  klasöre dış dosyayı sert bağlamasıdır. Okuyucu tanıtıcıda tek bağ istiyordu;
+  yazarın iç okumaları (ekleme, çözerek/base64 ekleme, eylem yedeği,
+  taşıma/silme izi, EXDEV kopyası) ve metadata kaynağı istemiyordu — bağlı
+  içerik tek bağlı yeni dosyaya aklanabilirdi (RFC-0045'te macOS kalan riski).
+  Yalnız izni kaldırmak bu yolu Linux'ta da açardı.
+- Düzeltme (semantic-bugfix, correctness/security): okuma sonucu ayrılır (`0`
+  ve ENOENT/ENOTDIR ayrı iletiyle ret, başka hata gerçek nedenle ret,
+  EACCES/EPERM bilinmiyor kipinde kabul); `veri:` yazımları
+  `kalici_dosya::tek_bag_kipinde` altında koşar ve her içerik okuyan açılış
+  tanıtıcıda tek sert bağ ister; kilit ayrıca bloklamaz ve normal dosya
+  ister. İzsiz silme yalnız dizin girdisini kaldırır (serbest). Proje
+  dosyası yazımı değişmez. Testler `/proc` yerine enjekte okuma sonucu
+  kullanır. Regresyon vakası `regression/security/veri-koku-sert-bag-ekleme.dil`
+  (yeni `native-veri-koku-sert-bag` kipi); ADR-170 eki, RFC-0045 T11, GB-189.
+
+## K-427 — RUSTSEC-2026-0620 curve25519-dalek 5.1.0 (30 Kasım 2026)
+
+- cargo-deny advisories adımı yeni duyuruyla bütün dallarda kırıldı.
+  compiler ve fuzz kilitlerinde `cargo update -p curve25519-dalek` (5.0.0 →
+  5.1.0); ignore yok. AVX-512 arka ucu zee'de etkin değil (cfg/target-cpu
+  yok), davranış değişmez. GB-190. #154 (K-422) dalına ayrı commit olarak
+  eklendi; GB sırası çakışmasın diye ayrı PR açılmadı.
 
 ## K-426 — K-423 ham kopyasında eylem sınırı
 
 - ZM-F054 yerel örneği ve 16 MiB tavanı ile destek.
 - Eylemde baytlar mevcut dosya geri alma kaydına alınır.
 - K-423 yetkileri, tek-link okuma ve hedefi ezmeden yayın korunur.
+- master birleştirmesi (30 Kasım 2026): dalın GB-188/189 kayıtları master'daki
+  dilim D (GB-188) ve K-422 (GB-189) ile çakıştığından GB-191 (K-423) ve
+  GB-192 (K-426) oldu. Proje sahibi onayı 30.11 16:05.

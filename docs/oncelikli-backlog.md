@@ -2373,7 +2373,31 @@ için P27, P28 (11.11.2026), P29 Windows ve kısmi ürün kapıları kapanmalı.
 Dil yüzeyi ve Linux/macOS dosya sınırı [ADR-170](../adr/170-paylasilan-veri-koku.md)
 ve spec/26'dadır. Yerel gerçek süreç sınaması ham baytları, no-clobber
 davranışını, yol ve boyut retlerini doğruladı. Ürün RSS kabulü ve dağıtım
-kapıları ayrıdır. Kaynak iş ZM-F052.
+kapıları ayrıdır. Kaynak iş ZM-F052. Güvenlik sınırı GB-191.
+
+## K-427 — curve25519-dalek RustSec yükseltmesi
+
+**Durum: KAPALI.** 30 Kasım'da yayımlanan RUSTSEC-2026-0620 (curve25519-dalek
+5.0.0: AVX-512 arka ucunda saldırganın seçtiği noktayla skaler çarpım yanlış
+sonuç verebilir) güvenlik kapısının advisories adımını master dahil bütün
+dallarda kırıyordu. zee AVX-512 arka ucunu etkinleştirmez; compiler ve fuzz
+kilitlerinde curve25519-dalek 5.1.0, ignore yok (GB-190, ADR-038). Kanıt:
+`guvenlik-kapisi.sh --surekli`, `tedarik` iş akışı.
+
+## K-422 — Veri kökü: `protected_hardlinks` okunamazsa koruma bilinmiyor, yazımlar tek-bağ kipinde
+
+**Durum: KAPALI.** Ürün H (ZM-F051): Ubuntu 22.04'te
+`/proc/sys/fs/protected_hardlinks` `0600 root`; ayrıcalıksız hizmet EACCES
+alınca veri kökü "okunamadı (/proc bağlı değil)" C013'üyle reddediliyor, ekli
+gelen ileti saklanamıyordu (452). Okuma hatası artık ayrılır: `0` ve `/proc`
+yokluğu ayrı iletiyle ret, izin yokluğu koruma bilinmiyor kipinde kabul.
+Güvence: `veri:` yazımları değerden bağımsız tek-bağ kipinde koşar; kilit,
+mevcut içerik, metadata, eylem/taşıma/silme izi ve EXDEV kopyası
+tanıtıcıda tek sert bağ ister (RFC-0045 macOS kalan riski de kapandı).
+Kanıt: `compiler/src/guvenlik/veri_koku/testler.rs` (beş yeni test, `/proc`
+yerine enjekte okuma), `compiler/tests/veri_koku_testi.rs::sert_bagli_veri_yapragi_yazim_yollarinda_aklanamaz`,
+`regression/security/veri-koku-sert-bag-ekleme.dil`. ADR-170 eki, spec/07,
+GB-189.
 
 ## K-421 — HEAD isteği GET rotasını örtük kullanır
 
@@ -4231,8 +4255,13 @@ ayrımı P015) ve doğrulama kitaplığı (sabit zamanlı özet, katı Basic, AS
 katlama). **Dilim C kapandı** (GB-187): `dav istemcisi gerekli`,
 PROPFIND/REPORT, T064–T067, `dav_kimlik_çözücüsü`, çerezsiz Basic kimlik
 kararı, DAV kovaları, salt okuma, CSRF/Origin muafiyeti + `Sec-Fetch-Site`
-reddi, ayrı `dav_kökeni`, otomatik OPTIONS; `rfc0040-a-*` S036 → T064. Açık:
-D (başlık okuma, ham gövde, ETag, korpus geçişi ve çözüm vakaları).
+reddi, ayrı `dav_kökeni`, otomatik OPTIONS; `rfc0040-a-*` S036 → T064.
+**Dilim D kapandı** (GB-188): `isteğin "<ad>" başlığı` (Depth/If-Match/
+If-None-Match; S051/S052/T068), ham DAV gövdesi (yöntem tavanları, 415),
+ETag (S053/T069); korpus dokuz vakanın hepsi beklenen sonucunda. RFC-0047
+**kabul, uygulandı**. K-364 açık kalır: ürün çözüm vakaları, saha kabulü
+(Thunderbird/DAVx5/iOS, süre ve kova ölçümü) ve RFC-0040 D/G (XML ağacı,
+well-known) alt RFC'si.
 
 Önceki durum (taslak): [RFC-0040](../rfcs/0040-webdav-caldav-carddav-adaptoru.md):
 `urun-h` takvim/kişi verisini standart masaüstü/telefon istemcilerine CalDAV
@@ -4862,4 +4891,4 @@ Açık: birimler arası yaşayan değer yeni zarfa yeniden sayılmaz (K-381).
 ZeeMail web ek taraması için mevcut K-423 işlemi eylem içinde 16 MiB
 tavanla kullanılabilir. Native test bayt eşitliği, ezmeme, başarısız
 eylemde geri alma ve 16 MiB üstü reddini ölçer. Yayın ve ürün pin
-güncellemesi ayrı kapılardır.
+güncellemesi ayrı kapılardır. Güvenlik kaydı GB-192.
