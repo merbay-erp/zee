@@ -10,6 +10,23 @@ sessizce yapılamaz (master plan bölüm 23) — burada duyurulur.
 **Durum:** 1.0.0-dev geliştirme hattı; son yayımlanmış etiket v1.0.0-rc.2.
 Bu kayıt yeni sürüm etiketi değildir.
 
+### Eklenenler
+
+- **Eylemde ham dosya kopyası (K-426, ZM-F054).** Bir web yüklemesinin
+  özgün baytları en çok 16 MiB boyutta bir tarama dizinine
+  kopyalanabilir. Başarısız eylem yeni dosyayı mevcut geri alma
+  mekanizmasıyla kaldırır. Yayım sonrası dizin eşzamanlama hatasında
+  kopya aynı yazıcı kilidi altında geri çekilir.
+
+- **Veri köküne ham dosya kopyası (K-423, ZM-F052).** Linux ve macOS’ta
+  `kaynak dosyasını hedef dosyasına akışla kopyalamayı dene` yeni bir
+  `veri:` hedefini en çok 32 MiB ham baytla yayımlar. Hedefteki eski
+  dosya korunur. Sonuç yazılan bayt sayısıdır ve medya içeriğini bellekte
+  bir dil değerine dönüştürmez. Veri kökü tek-bağ kuralına (K-422) uyar:
+  sert bağlı kaynak ya da yazma kilidi C013 ile reddedilir.
+
+  **Göç:** Gerekmez; yeni yüzeydir.
+
 ### Güvenlik
 
 - **Ed25519 eğri bağımlılığı güncellendi (K-427):** `ed25519-dalek`'in

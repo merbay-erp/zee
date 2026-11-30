@@ -147,6 +147,7 @@ dosyayı bağlayabildiğinden bu kopya ona yeni bir şey vermiyordu.
 | Eylem içi yazma/silme/taşıma izi | iz okuması tanıtıcıda tek bağ |
 | İzsiz taşıma | kaynak `fstatat` tek bağ; yalnız dizin girdisi taşınır, içerik okunmaz; EXDEV kopyası tanıtıcıda tek bağ |
 | İzsiz silme | yalnız dizin girdisi kaldırılır; içerik okunmaz, dış dosya değişmez (serbest) |
+| Ham kopya (K-423/K-426) | kip kendiliğinden açık; kaynak `okuma_icin_ac`, kilit tek bağ, geçici `O_EXCL`, yayım no-clobber; geri çekme yalnız dizin girdisi |
 | Yazma kilidi | `O_NOFOLLOW|O_NONBLOCK|O_NOCTTY`, normal dosya, tek bağ; içine yazılmaz |
 
 **Kalan risk.** Değer gerçekten `0` iken okunamıyorsa, kilit adına bağlanmış
@@ -165,3 +166,47 @@ kendi önceki içeriği yayımlanır (dış içerik kopyalanmaz).
 `veri_koku_tek_bag_kipi_yalniz_veri_yazimini_kapsar`),
 `compiler/tests/veri_koku_testi.rs::sert_bagli_veri_yapragi_yazim_yollarinda_aklanamaz`,
 `regression/security/veri-koku-sert-bag-ekleme.dil`, spec/07, GB-189.
+## Ek — ham veri dosyası kopyası (K-423, ZM-F052)
+
+ZeeMail özel SMTP blok dosyasını okuyucu hizmetlerin eriştiği `veri:`
+köküne yatırır. Blok dosyasının 0600 metadata'sıyla taşınması ayrı
+IMAP/web kullanıcılarını engelliyordu. Dil düzeyinde base64 pencere döngüsü
+girdi ve dönüşüm değerlerini oturum boyunca tutuyordu.
+
+Ham kopya kaynak okunmasını ve yeni veri hedefi yazımını ayrı yetkinliklerle
+denetler. Kaynak tanıtıcısı düzenli ve tek bağlıdır. Kullanılan geçici dosya
+hedef klasöründe 0640 üst sınırlı yaratma iznine tabidir. İçerik parçalarla
+aktarılır. Bayt sayısı doğrulandıktan sonra dosya fsync edilir ve Linux
+`RENAME_NOREPLACE` ya da macOS `RENAME_EXCL` ile yayımlanır. Kaynağın
+metadata'sı yeni dosyaya taşınmaz. Kaynak dosya korunur. Uygulama
+içerik adresini oluşturmadan önce kendi beklediği SHA-256'yı denetler.
+
+Dosya düzeni, sınırlı akış ve retler [spec/26](../spec/26-binary-yukleme-ve-dosya-yasam-dongusu.md)
+ile gerçek süreç sınamasına bağlıdır. K-423 eylem içindeki geri alma
+sözleşmesini genişletmez. Bilinçli güvenlik sınırı GB-191'dir.
+
+K-422 tek-bağ kipiyle uyum (birleştirme, 30 Kasım 2026): ham kopya
+yolunun hedefi her zaman `veri:` yaprağıdır; `ham_dosyayi_yaz` ve
+`eylemde_ham_dosyayi_yaz` kipi çağırandan bağımsız kendisi açar. Kaynak
+`okuma_icin_ac` ile (`O_NOFOLLOW|O_NONBLOCK`, `S_ISREG`, `st_nlink == 1`)
+açılır; yazma kilidi tek-bağ kipi bayraklarıyla açılır ve normal, tek bağlı
+dosya ister; geçici dosya `O_EXCL`, yayım no-clobber olduğundan var olan
+hedef (bağlı dış dosya dahil) okunmaz ve ezilmez; eşzamanlama geri çekmesi
+yalnız dizin girdisini kaldırır; eylem geri alması K-422 eki gereği
+kipsiz karşılaştırmadır. Kanıt:
+`compiler/src/guvenlik/veri_koku/testler.rs::veri_koku_ham_kopya_kendiliginden_tek_bag_kipinde_kosar`.
+
+
+## K-426 — Web yüklemesi için eylem içinde ham kopya
+
+ZeeMail ZM-F054, istekle sahipliği sınırlandırılan 0600 geçici eki
+tarayıcı için ayrı veri köküne aktarır. Web rotası dosya yazımını
+eylem sınırından çağırır. Kopya en çok 16 MiB; hedef ezilmez, kaynak
+kalır. İçerik doğrulanıp yayımlandıktan sonra eylem mevcut tam içerik
+geri alma kaydını tutar. Kaynak boyu değişirse veya dosya ile PostgreSQL
+yazımı aynı eyleme girerse işlem reddedilir. Eylem dışındaki 32 MiB
+akış yolu ayrı kalır. Eylem kopyasında üst dizin eşzamanlaması yayım sonrası
+başarısız olursa yeni hedef aynı yazıcı kilidi altında geri çekilir. Hedef
+silinemiyorsa hata ve yayımlanan içerik eyleme aktarılır. Eylem başarısız
+olduğunda mevcut içerik karşılaştırmalı geri almayı kullanır. GB-192.
+[Normatif davranış](../spec/26-binary-yukleme-ve-dosya-yasam-dongusu.md#veri-köküne-ham-kopya--k-423).

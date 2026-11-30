@@ -22,6 +22,169 @@ pub fn yeni_dosyaya_yaz(yol: &Path, icerik: &[u8]) -> io::Result<()> {
     atomik_icerik_yaz(yol, icerik, atomik_degistir)
 }
 
+/// Eylemli ham kopya hatası. Geri çekilemeyen hedef, eylem yedeğine alınır.
+#[derive(Debug)]
+pub struct HamKopyaHatasi {
+    pub hata: io::Error,
+    pub hedef_gorunur: bool,
+}
+
+impl From<io::Error> for HamKopyaHatasi {
+    fn from(hata: io::Error) -> Self {
+        Self {
+            hata,
+            hedef_gorunur: false,
+        }
+    }
+}
+
+/// Yeni bir veri dosyasına ham baytları akıtır. Kaynak dosya korunur.
+/// Hedefin adı yalnız bütün içerik yazılıp eşzamanlandığında görünür olur.
+pub fn ham_dosyayi_yaz(kaynak: &mut dyn Read, boy: u64, hedef: &Path) -> io::Result<u64> {
+    ham_dosyayi_yaz_uygula(kaynak, boy, hedef, false).map_err(|hata| hata.hata)
+}
+
+/// Eylem içi ham kopyada, yayım sonrası eşzamanlama hatası yeni hedefi geri çeker.
+pub fn eylemde_ham_dosyayi_yaz(icerik: &[u8], hedef: &Path) -> Result<u64, HamKopyaHatasi> {
+    let mut kaynak = icerik;
+    ham_dosyayi_yaz_uygula(&mut kaynak, icerik.len() as u64, hedef, true)
+}
+
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+fn ham_dosyayi_yaz_uygula(
+    kaynak: &mut dyn Read,
+    boy: u64,
+    hedef: &Path,
+    eylemde: bool,
+) -> Result<u64, HamKopyaHatasi> {
+    use std::os::unix::fs::OpenOptionsExt;
+
+    // K-422 (ADR-170 eki): hedef her zaman `veri:` yaprağıdır; çağıran kipi
+    // açmasa da yazma kilidi `O_NONBLOCK|O_NOCTTY`, normal dosya ve tek sert
+    // bağ ister. Geçici dosya `O_EXCL`, yayım no-clobber; hedef içeriği okunmaz.
+    let _kip = crate::kaynak_sinirlari::bagsiz_okuma::TekBagKipi::ac();
+    if boy > crate::kaynak_sinirlari::KaliciDosyaSinirlari::HAM_KOPYA_TAVANI {
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidData,
+            "kaynak dosyası ham kopya tavanını aşıyor",
+        )
+        .into());
+    }
+    let _kilit = DosyaKilidi::al(hedef)?;
+    match hedef.symlink_metadata() {
+        Ok(_) => {
+            return Err(
+                io::Error::new(io::ErrorKind::AlreadyExists, "hedef dosya zaten var").into(),
+            )
+        }
+        Err(hata) if hata.kind() == io::ErrorKind::NotFound => {}
+        Err(hata) => return Err(hata.into()),
+    }
+    let (mut dosya, mut gecici) = super::gecici_dosyayi_acarak(hedef, |yol| {
+        std::fs::OpenOptions::new()
+            .create_new(true)
+            .write(true)
+            .mode(0o640)
+            .open(yol)
+    })?;
+    let yazilan = io::copy(&mut kaynak.take(boy + 1), &mut dosya)?;
+    if yazilan != boy {
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidData,
+            "okuma sırasında kaynak dosya boyutu değişti",
+        )
+        .into());
+    }
+    dosya.sync_all()?;
+    drop(dosya);
+    let gecici_yol = gecici
+        .yol
+        .as_deref()
+        .ok_or_else(|| io::Error::other("geçici yol yok"))?;
+    ezmeden_adlandir(gecici_yol, hedef)?;
+    gecici.yol = None;
+    let klasor = super::ebeveyn(hedef);
+    let eszamanlama =
+        nokta(Adim::KlasorEszamanlama).and_then(|()| super::klasoru_eszamanla(klasor));
+    if let Err(hata) = eszamanlama {
+        if !eylemde {
+            return Err(HamKopyaHatasi {
+                hata,
+                hedef_gorunur: true,
+            });
+        }
+
+        let hata = super::adim::baglamla(Adim::KlasorEszamanlama, hata);
+
+        // Hedefi yalnız bu yazar yayımladı. Başka Zee yazarları kilidi bekler.
+        match std::fs::remove_file(hedef) {
+            Ok(()) => {
+                if let Err(geri_cekme) = super::klasoru_eszamanla(klasor) {
+                    return Err(io::Error::new(
+                        hata.kind(),
+                        format!("{hata}; hedef kaldırıldı ancak klasör yeniden eşzamanlanamadı: {geri_cekme}"),
+                    )
+                    .into());
+                }
+            }
+            Err(geri_cekme) if geri_cekme.kind() == io::ErrorKind::NotFound => {}
+            Err(geri_cekme) => {
+                return Err(HamKopyaHatasi {
+                    hata: io::Error::new(
+                        hata.kind(),
+                        format!("{hata}; yayımlanan hedef silinemedi: {geri_cekme}"),
+                    ),
+                    hedef_gorunur: true,
+                });
+            }
+        }
+        return Err(hata.into());
+    }
+    Ok(yazilan)
+}
+
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+fn ezmeden_adlandir(eski: &Path, yeni: &Path) -> io::Result<()> {
+    use std::ffi::CString;
+    use std::os::unix::ffi::OsStrExt;
+
+    let eski = CString::new(eski.as_os_str().as_bytes())?;
+    let yeni = CString::new(yeni.as_os_str().as_bytes())?;
+    // SAFETY: İki yol da sonlandırılmış C dizgeleri, çağrı boyunca canlı.
+    #[cfg(target_os = "linux")]
+    let sonuc = unsafe {
+        libc::renameat2(
+            libc::AT_FDCWD,
+            eski.as_ptr(),
+            libc::AT_FDCWD,
+            yeni.as_ptr(),
+            libc::RENAME_NOREPLACE,
+        )
+    };
+    // SAFETY: İki yol da sonlandırılmış C dizgeleri, çağrı boyunca canlı.
+    #[cfg(target_os = "macos")]
+    let sonuc = unsafe { libc::renamex_np(eski.as_ptr(), yeni.as_ptr(), libc::RENAME_EXCL) };
+    if sonuc == 0 {
+        Ok(())
+    } else {
+        Err(io::Error::last_os_error())
+    }
+}
+
+#[cfg(not(any(target_os = "linux", target_os = "macos")))]
+fn ham_dosyayi_yaz_uygula(
+    _kaynak: &mut dyn Read,
+    _boy: u64,
+    _hedef: &Path,
+    _eylemde: bool,
+) -> Result<u64, HamKopyaHatasi> {
+    Err(io::Error::new(
+        io::ErrorKind::Unsupported,
+        "bu platformda veri köküne ham kopya yok",
+    )
+    .into())
+}
+
 /// Kilit altında sona ekler ve hedefin yayımlanan bütün yeni içeriğini
 /// döndürür. spec/08 eklemesiyle aynı model: mevcut içerik + yeni baytlar tek
 /// atomik replace ile görünür (okuyucu eski ya da yeni bütünü görür). Hedef
@@ -167,6 +330,49 @@ where
 #[cfg(test)]
 mod testler {
     use super::*;
+
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    #[test]
+    fn ham_kopya_kismi_hatalarda_yeni_hedef_birakmaz_ve_mevcut_hedefi_ezmez() {
+        let klasor = super::super::tests::GeciciKlasor::yeni();
+        let hedef = klasor.0.join("ham.bin");
+        for boy in [2, 4] {
+            let hata = ham_dosyayi_yaz(&mut b"abc".as_slice(), boy, &hedef).unwrap_err();
+            assert_eq!(hata.kind(), io::ErrorKind::InvalidData);
+            assert!(!hedef.exists());
+        }
+        assert_eq!(
+            ham_dosyayi_yaz(&mut b"abc".as_slice(), 3, &hedef).unwrap(),
+            3
+        );
+        assert_eq!(std::fs::read(&hedef).unwrap(), b"abc");
+        let gecici = klasor.0.join("rakip");
+        std::fs::write(&gecici, b"xyz").unwrap();
+        assert_eq!(
+            ezmeden_adlandir(&gecici, &hedef).unwrap_err().kind(),
+            io::ErrorKind::AlreadyExists
+        );
+        assert_eq!(std::fs::read(&hedef).unwrap(), b"abc");
+        assert_eq!(std::fs::read(&gecici).unwrap(), b"xyz");
+
+        let eylem_hedefi = klasor.0.join("eylem.bin");
+        use super::super::adim::{hata_adimi, test_kancasi};
+        let yayimlanan = eylem_hedefi.clone();
+        test_kancasi::kur(
+            Adim::KlasorEszamanlama,
+            test_kancasi::Enjeksiyon::Eylem(Box::new(move || {
+                assert_eq!(std::fs::read(yayimlanan).unwrap(), b"eylem");
+                Err(io::Error::from_raw_os_error(libc::EIO))
+            })),
+        );
+        let hata = eylemde_ham_dosyayi_yaz(b"eylem", &eylem_hedefi).unwrap_err();
+        assert_eq!(hata_adimi(&hata.hata), Some(Adim::KlasorEszamanlama));
+        assert!(!hata.hedef_gorunur);
+        assert!(!eylem_hedefi.exists());
+        assert_eq!(eylemde_ham_dosyayi_yaz(b"eylem", &eylem_hedefi).unwrap(), 5);
+        assert_eq!(std::fs::read(eylem_hedefi).unwrap(), b"eylem");
+        assert_eq!(std::fs::read(hedef).unwrap(), b"abc");
+    }
 
     #[test]
     fn yeni_dosya_ezilmez_ve_ekleme_siniri_yazmadan_reddeder() {

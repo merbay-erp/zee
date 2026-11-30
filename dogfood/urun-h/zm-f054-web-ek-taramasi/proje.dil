@@ -1,0 +1,7 @@
+proje "zm-f054-web-ek-taramasi" olsun
+sürüm "0.1.0" olsun
+giriş "ana.dil" olsun
+yetkinlikler "dosya-okuma", "veri-yazma" listesi olsun
+veri_kökü "ZEE_ZM_F054_DATA_ROOT" olsun
+ağ_hedefleri boş liste olsun
+yerel_bağımlılıklar boş liste olsun

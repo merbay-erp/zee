@@ -4,6 +4,35 @@ use super::*;
 
 mod metin_kodlama;
 
+/// İki dosya yolu alan kalıplar: atomik taşıma ve akışlı ham kopya (K-423).
+fn iki_dosyali_kalip(tokenlar: &[Token]) -> Result<Option<Ifade>, Tani> {
+    let kelime = |i: usize| -> Option<&str> {
+        match &tokenlar[i].tur {
+            TokenTur::Kelime(k) => Some(k.as_str()),
+            _ => None,
+        }
+    };
+    if tokenlar.len() != 7 || kelime(1) != Some("dosyasını") || kelime(6) != Some("dene") {
+        return Ok(None);
+    }
+    let kimlik = match (kelime(3), kelime(4), kelime(5)) {
+        // KAYNAK dosyasını HEDEF yoluna atomik taşımayı dene.
+        (Some("yoluna"), Some("atomik"), Some("taşımayı")) => DOSYA_ATOMIK_TASI,
+        // KAYNAK dosyasını HEDEF dosyasına akışla kopyalamayı dene.
+        (Some("dosyasına"), Some("akışla"), Some("kopyalamayı")) => {
+            crate::intrinsic::DOSYA_HAM_KOPYA
+        }
+        _ => return Ok(None),
+    };
+    Ok(Some(Ifade::Intrinsic {
+        kimlik: kimlik.into(),
+        argumanlar: vec![
+            tekil_ifade(tokenlar[0].clone())?,
+            tekil_ifade(tokenlar[2].clone())?,
+        ],
+    }))
+}
+
 pub(super) fn yasam_dongusu_kalibi(tokenlar: &[Token]) -> Result<Option<Ifade>, Tani> {
     let n = tokenlar.len();
     let kelime = |i: usize| -> Option<&str> {
@@ -13,21 +42,8 @@ pub(super) fn yasam_dongusu_kalibi(tokenlar: &[Token]) -> Result<Option<Ifade>, 
         }
     };
 
-    // KAYNAK dosyasını HEDEF yoluna atomik taşımayı dene.
-    if n == 7
-        && kelime(1) == Some("dosyasını")
-        && kelime(3) == Some("yoluna")
-        && kelime(4) == Some("atomik")
-        && kelime(5) == Some("taşımayı")
-        && kelime(6) == Some("dene")
-    {
-        return Ok(Some(Ifade::Intrinsic {
-            kimlik: DOSYA_ATOMIK_TASI.into(),
-            argumanlar: vec![
-                tekil_ifade(tokenlar[0].clone())?,
-                tekil_ifade(tokenlar[2].clone())?,
-            ],
-        }));
+    if let Some(ifade) = iki_dosyali_kalip(tokenlar)? {
+        return Ok(Some(ifade));
     }
 
     // YOL dosyasını silmeyi dene.

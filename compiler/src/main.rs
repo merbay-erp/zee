@@ -4666,6 +4666,68 @@ impl dil::yorumlayici::GirdiCikti for GercekIo {
         // Özet, kilit altında yayımlanan bütün içerikten hesaplanır.
         Ok((hex(&Sha256::digest(&icerik)), icerik.len() as u64))
     }
+    fn dosya_ham_kopya(&mut self, kaynak: &str, hedef: &str) -> Result<i64, String> {
+        use dil::yetkinlik::Yetkinlik;
+        use std::io::Read;
+
+        self.politika
+            .gerektir(Yetkinlik::dosya_icin(kaynak, false))?;
+        self.politika.gerektir(Yetkinlik::VeriYazma)?;
+        if !dil::yetkinlik::veri_yolu_mu(hedef) {
+            return Err("ham kopya hedefi veri: yolu olmalı".into());
+        }
+        if self
+            .postgresql_yazma_eylemleri
+            .iter()
+            .any(|kullandi| *kullandi)
+        {
+            return Err("aynı eylem dosya ve PostgreSQL yazımını birlikte kullanamaz; dağıtık atomiklik sözü verilmez".into());
+        }
+        let kaynak_yolu = self.dosya_yolu(kaynak, false)?;
+        let hedef_yolu = self.dosya_yolu(hedef, true)?;
+        let mut dosya = dil::guvenlik::veri_koku::okuma_icin_ac(&kaynak_yolu, kaynak)?;
+        let boy = dosya
+            .metadata()
+            .map_err(|hata| format!("\"{kaynak}\" dosyası okunamadı: {hata}"))?
+            .len();
+        let yazim_hatasi = |hata| format!("\"{hedef}\" dosyasına yazılamadı: {hata}");
+        if !self.eylem_yedekleri.is_empty() {
+            let tavan = dil::kaynak_sinirlari::VARSAYILAN_KAYNAK_SINIRLARI.dosya_okuma_bayti();
+            if boy > tavan as u64 {
+                return Err("kaynak dosyası eylem ham kopya sınırını aşıyor".into());
+            }
+            // Geri alma için tam içerik tutulur. Yayımlama aynı ezmesiz yazıcıyı kullanır.
+            let mut baytlar = Vec::with_capacity(boy as usize);
+            dosya
+                .take(boy + 1)
+                .read_to_end(&mut baytlar)
+                .map_err(|hata| format!("\"{kaynak}\" dosyası okunamadı: {hata}"))?;
+            if baytlar.len() as u64 != boy {
+                return Err("okuma sırasında kaynak dosya boyutu değişti".into());
+            }
+            let sonuc = dil::kalici_dosya::eylemde_ham_dosyayi_yaz(&baytlar, &hedef_yolu);
+            let hedef_gorunur = match &sonuc {
+                Ok(_) => true,
+                Err(hata) => hata.hedef_gorunur,
+            };
+            if hedef_gorunur {
+                self.dosya_eylem_degisimi(
+                    &hedef_yolu,
+                    dil::kalici_dosya::KilitliDegisim {
+                        onceki: None,
+                        sonraki: Some(baytlar),
+                    },
+                );
+            }
+            return sonuc
+                .map(|bayt| bayt as i64)
+                .map_err(|hata| yazim_hatasi(hata.hata));
+        }
+        dil::kalici_dosya::ham_dosyayi_yaz(&mut dosya, boy, &hedef_yolu)
+            .map(|bayt| bayt as i64)
+            .map_err(yazim_hatasi)
+    }
+
     /// K-408 (ADR-172 eki): kaynak satırlı base64 olarak akışla hedefe eklenir;
     /// içerik Zee Metin'i olmaz. Kaynak ve hedef toplamı 32 MiB; aşımda,
     /// eylem içinde ya da yetkisiz yolda hiçbir bayt yazılmaz.

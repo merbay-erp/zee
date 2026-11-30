@@ -44,6 +44,10 @@ impl GirdiCikti for PaylasilanIo<'_> {
     ) -> Result<(String, u64), String> {
         self.ic.borrow_mut().dosyaya_bayt_yaz(yol, baytlar, ekleme)
     }
+    fn dosya_ham_kopya(&mut self, kaynak: &str, hedef: &str) -> Result<i64, String> {
+        self.ic.borrow_mut().dosya_ham_kopya(kaynak, hedef)
+    }
+
     fn dosyaya_base64_satirlari_ekle(&mut self, kaynak: &str, hedef: &str) -> Result<i64, String> {
         self.ic
             .borrow_mut()

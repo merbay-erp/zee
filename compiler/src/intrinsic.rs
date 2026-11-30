@@ -63,6 +63,8 @@ pub const DOSYA_QP_EKLE: &str = "dosya.qp_cozerek_ekle";
 /// <hedef> dosyasına eklemeyi dene` — K-396 bağlantı aktarımının dosya
 /// hedefli aynası; RFC 2045 satırları akışla hedefin sonuna → TamSayı Sonucu.
 pub const DOSYA_BASE64_SATIRLARI_EKLE: &str = "dosya.base64_satirlari_ekle";
+/// ZM-F052: kaynak dosyadan veri köküne ham akışlı kopya.
+pub const DOSYA_HAM_KOPYA: &str = "dosya.ham_kopya";
 /// K-378: `<yol> dosyasını <tür> türünde <ad> adıyla ek olarak göndermeyi dene`
 /// — rota yanıtını kayıtlı içerik türüyle `Content-Disposition: attachment`
 /// dosya yanıtı yapar → TamSayı Sonucu (bayt).
@@ -104,6 +106,7 @@ pub fn dosya_da_okur(kimlik: &str) -> bool {
     baglantiya_dosya_aktarir(kimlik)
         || kimlik == POSTA_DKIM_DOSYA_GOVDE_OZETI
         || kimlik == DOSYA_BASE64_SATIRLARI_EKLE
+        || kimlik == DOSYA_HAM_KOPYA
 }
 
 pub fn baglantiya_dosya_aktarir(kimlik: &str) -> bool {
@@ -700,6 +703,14 @@ pub const TANIMLAR: &[IntrinsicTanimi] = &[
         donus_turu: IntrinsicTuru::MetinSozlukSonucu,
         etki: IntrinsicEtkisi::DisYazma,
         tur_hatasi: "Çözülecek içerik ve hedef dosya yolu Metin olmalı.",
+    },
+    IntrinsicTanimi {
+        kimlik: DOSYA_HAM_KOPYA,
+        yetkinlik: Yetkinlik::VeriYazma,
+        arguman_turleri: IKI_METIN,
+        donus_turu: IntrinsicTuru::TamSayiSonucu,
+        etki: IntrinsicEtkisi::DisYazma,
+        tur_hatasi: "Kaynak ve hedef dosya yolları Metin olmalı.",
     },
     IntrinsicTanimi {
         kimlik: DOSYA_BASE64_SATIRLARI_EKLE,

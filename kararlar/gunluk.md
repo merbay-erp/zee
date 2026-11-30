@@ -1,5 +1,15 @@
 # Syntax karar günlüğü
 
+## 28 Kasım 2026 — K-423 ve F052, ham veri dosyası kopyası
+
+K-423, ZeeMail ZM-F052 (F052) için [ADR-170](../adr/170-paylasilan-veri-koku.md)
+ve [spec/26](../spec/26-binary-yukleme-ve-dosya-yasam-dongusu.md) altında
+yeni veri hedefine ham akış ekler. Kaynak 0600 kalır, hedef grup izinleri
+dosya sistemi ve 0640 üst sınırıyla belirlenir. Gerçek süreç testi yeni
+hedef, içerik eşitliği, mevcut hedef, yerel hedef, kırık bağ ve boyut sınırını
+ölçtü. Ürün kanıtının kaynağı ZeeMail 5f8a334 ve G/Ç davranışı sentetik
+dosyalarla sınandı.
+
 Golden korpus yazılırken alınan sözdizimi kararları. **Hiçbiri kesin değildir** —
 kesinleşme ilgili RFC ile olur. Her kayıt: karar, gerekçe, durum, ilgili programlar.
 
@@ -6725,3 +6735,13 @@ onam formu. Golden programları üreticiyle senkron (`dogrula.sh` denetler);
   yok), davranış değişmez. GB-190. #154 (K-422) dalına ayrı commit olarak
   eklendi; GB sırası çakışmasın diye ayrı PR açılmadı.
 
+## K-426 — K-423 ham kopyasında eylem sınırı
+
+- ZM-F054 yerel örneği ve 16 MiB tavanı ile destek.
+- Eylemde baytlar mevcut dosya geri alma kaydına alınır.
+- K-423 yetkileri, tek-link okuma ve hedefi ezmeden yayın korunur.
+- master birleştirmesi (30 Kasım 2026): dalın GB-188/189 kayıtları master'daki
+  dilim D (GB-188) ve K-422 (GB-189) ile çakıştığından GB-191 (K-423) ve
+  GB-192 (K-426) oldu. K-422 tek-bağ kipi ham kopya yazıcısında
+  kendiliğinden açılır; sert bağlı kilit/kaynak C013, hedef no-clobber,
+  geri çekme yalnız dizin girdisi. Proje sahibi onayı 30.11 16:05.

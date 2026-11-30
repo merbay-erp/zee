@@ -2368,6 +2368,16 @@ kararıyla imzalı üç platform ön-sürüm; derleyici `1.0.0-dev`. Etiket aaf9
 RC kapısı ve yayın kanıtı: [kayıt](surum-v1.0.0-rc.1-kaniti.md). Son `v1.0.0`
 için P27, P28 (11.11.2026), P29 Windows ve kısmi ürün kapıları kapanmalı.
 
+## K-423 — ZeeMail ham SMTP verisinin veri köküne akıtılması
+
+Dil yüzeyi ve Linux/macOS dosya sınırı [ADR-170](../adr/170-paylasilan-veri-koku.md)
+ve spec/26'dadır. Yerel gerçek süreç sınaması ham baytları, no-clobber
+davranışını, yol ve boyut retlerini doğruladı. Ürün RSS kabulü ve dağıtım
+kapıları ayrıdır. Kaynak iş ZM-F052. Güvenlik sınırı GB-191. K-422
+birleştirmesinde (30 Kasım) ham kopya veri kökü tek-bağ kipine bağlandı:
+kip yazıcıda kendiliğinden açılır, sert bağlı kaynak ya da yazma kilidi
+C013 ile reddedilir (`veri_koku_ham_kopya_kendiliginden_tek_bag_kipinde_kosar`).
+
 ## K-427 — curve25519-dalek RustSec yükseltmesi
 
 **Durum: KAPALI.** 30 Kasım'da yayımlanan RUSTSEC-2026-0620 (curve25519-dalek
@@ -4877,3 +4887,11 @@ canlı birikimle yeniden yazıldı; regression `runtime/heap-zarfi-cerceve-iades
 ekleri, soak 1800 sn.
 
 Açık: birimler arası yaşayan değer yeni zarfa yeniden sayılmaz (K-381).
+
+
+## K-426 — Eylemde sınırlandırılmış ham dosya kopyası (ZM-F054)
+
+ZeeMail web ek taraması için mevcut K-423 işlemi eylem içinde 16 MiB
+tavanla kullanılabilir. Native test bayt eşitliği, ezmeme, başarısız
+eylemde geri alma ve 16 MiB üstü reddini ölçer. Yayın ve ürün pin
+güncellemesi ayrı kapılardır. Güvenlik kaydı GB-192.
