@@ -91,6 +91,21 @@ class PublicPrivacyTests(unittest.TestCase):
         self.assertTrue(INSPECT("assets/example-client.ttf", ikili, rules(), {}))
         self.assertTrue(INSPECT("a", "Example Client".encode("utf-16"), rules(), {}))
 
+    def test_gomulu_wasm_base64_ikili_sayilir_diger_literal_taranir(self):
+        # K-429: kısa terim base64 alfabesinde rastlantısal eşleşir. Katı çözülen ve
+        # `\0asm` ile başlayan WASM_B64 literal'i ikili dosya gibi atlanır; satırın
+        # geri kalanı, wasm olmayan ya da geçersiz base64 literal'i taranmaya devam eder.
+        wasm = "AGFzbQEAAAAA" + "ExampleClientAAA"
+        satir = 'const WASM_B64 = "{}";'
+        self.assertFalse(INSPECT("p.html", satir.format(wasm).encode(), rules(), {}))
+        self.assertTrue(INSPECT("p.html", (satir.format(wasm) + " // Example Client").encode(),
+                                rules(), {}))
+        self.assertTrue(INSPECT("p.html", satir.format("QUFBQUFBQUFB" + "ExampleClientAAA")
+                                .encode(), rules(), {}))
+        self.assertTrue(INSPECT("p.html", satir.format("AGFzbQEAAAAA" + "ExampleClientAA")
+                                .encode(), rules(), {}))
+        self.assertTrue(INSPECT("p.html", f'const BASKA = "{wasm}";'.encode(), rules(), {}))
+
     def test_kisa_ad_sozcuk_siniri_ve_ayiricilarla_taranir(self):
         short = dict(rules(), words={DIGEST("xyz")}, word_lengths={3})
         for text in ["XYZ", "X-Y-Z", "xyz.example", "prefix_xyz"]:

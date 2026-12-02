@@ -331,3 +331,257 @@ fn cabi_bozuk_cagridan_sonra_tekrar_kullanilabilir() {
         }
     }
 }
+
+// K-429: çevrimdışı playground'un gömülü derleyicisi. K-214 tarihçe yeniden
+// yazımı metin değişimini base64 içine de uyguladı; `atob` reddetti ve sayfa
+// hiç açılmadı. Üretilmiş dosya burada katı base64, wasm başlığı, şablon
+// birebirliği ve canlı site wasm'ıyla aynı ABI sürümü yönünden denetlenir.
+
+fn depo_dosyasi(yol: &str) -> Vec<u8> {
+    let tam = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("..")
+        .join(yol);
+    std::fs::read(&tam).unwrap_or_else(|hata| panic!("{} okunamadı: {hata}", tam.display()))
+}
+
+fn depo_metni(yol: &str) -> String {
+    String::from_utf8(depo_dosyasi(yol)).unwrap_or_else(|_| panic!("{yol} UTF-8 değil"))
+}
+
+/// RFC 4648 standart alfabe; satır sonu, boşluk ve URL-güvenli alfabe yok.
+fn kati_base64_coz(metin: &str) -> Result<Vec<u8>, String> {
+    let baytlar = metin.as_bytes();
+    if baytlar.is_empty() || !baytlar.len().is_multiple_of(4) {
+        return Err(format!("uzunluk 4'ün katı değil: {}", baytlar.len()));
+    }
+    let deger = |b: u8| -> Option<u32> {
+        match b {
+            b'A'..=b'Z' => Some(u32::from(b - b'A')),
+            b'a'..=b'z' => Some(u32::from(b - b'a') + 26),
+            b'0'..=b'9' => Some(u32::from(b - b'0') + 52),
+            b'+' => Some(62),
+            b'/' => Some(63),
+            _ => None,
+        }
+    };
+    let dolgu = baytlar.iter().rev().take_while(|&&b| b == b'=').count();
+    if dolgu > 2 {
+        return Err("en çok iki '=' dolgusu olabilir".into());
+    }
+    let govde = &baytlar[..baytlar.len() - dolgu];
+    if let Some(konum) = govde.iter().position(|&b| deger(b).is_none()) {
+        let son = (konum + 12).min(metin.len());
+        let bas = konum.saturating_sub(12);
+        return Err(format!(
+            "geçersiz karakter, bayt {konum}: {:?}",
+            String::from_utf8_lossy(&baytlar[bas..son])
+        ));
+    }
+    let mut cikti = Vec::with_capacity(baytlar.len() / 4 * 3);
+    for parca in baytlar.chunks(4) {
+        let mut toplam = 0u32;
+        let mut gecerli = 0;
+        for &b in parca {
+            toplam <<= 6;
+            if b != b'=' {
+                toplam |= deger(b).unwrap_or(0);
+                gecerli += 1;
+            }
+        }
+        let tam = [(toplam >> 16) as u8, (toplam >> 8) as u8, toplam as u8];
+        cikti.extend_from_slice(&tam[..gecerli - 1]);
+    }
+    Ok(cikti)
+}
+
+fn leb_u32(baytlar: &[u8], i: &mut usize) -> u32 {
+    let mut sonuc = 0u32;
+    let mut kaydir = 0;
+    loop {
+        let b = baytlar[*i];
+        *i += 1;
+        sonuc |= u32::from(b & 0x7f) << kaydir;
+        if b & 0x80 == 0 {
+            return sonuc;
+        }
+        kaydir += 7;
+        assert!(kaydir < 35, "LEB128 u32 taşması");
+    }
+}
+
+fn wasm_adi(baytlar: &[u8], i: &mut usize) -> String {
+    let uzunluk = leb_u32(baytlar, i) as usize;
+    let ad = String::from_utf8(baytlar[*i..*i + uzunluk].to_vec()).expect("wasm adı UTF-8");
+    *i += uzunluk;
+    ad
+}
+
+fn wasm_sinirlari(baytlar: &[u8], i: &mut usize) {
+    let bayrak = baytlar[*i];
+    *i += 1;
+    leb_u32(baytlar, i);
+    if bayrak & 1 != 0 {
+        leb_u32(baytlar, i);
+    }
+}
+
+/// Fonksiyon export'larını ve `dil_abi_surumu` gövdesinin döndürdüğü sabiti çıkarır.
+fn wasm_abi_ozeti(wasm: &[u8]) -> (std::collections::BTreeSet<String>, i32) {
+    assert!(
+        wasm.starts_with(b"\0asm\x01\0\0\0"),
+        "wasm sihirli baytı/sürümü yok: {:02x?}",
+        &wasm[..wasm.len().min(8)]
+    );
+    let mut i = 8;
+    let mut ice_alinan_fonksiyon = 0u32;
+    let mut disa_aktarimlar = std::collections::BTreeMap::new();
+    let mut govdeler = Vec::new();
+    while i < wasm.len() {
+        let kimlik = wasm[i];
+        i += 1;
+        let boyut = leb_u32(wasm, &mut i) as usize;
+        let bolum = &wasm[i..i + boyut];
+        i += boyut;
+        let mut j = 0;
+        match kimlik {
+            2 => {
+                for _ in 0..leb_u32(bolum, &mut j) {
+                    wasm_adi(bolum, &mut j);
+                    wasm_adi(bolum, &mut j);
+                    let tur = bolum[j];
+                    j += 1;
+                    match tur {
+                        0 => {
+                            leb_u32(bolum, &mut j);
+                            ice_alinan_fonksiyon += 1;
+                        }
+                        1 => {
+                            j += 1;
+                            wasm_sinirlari(bolum, &mut j);
+                        }
+                        2 => wasm_sinirlari(bolum, &mut j),
+                        3 => j += 2,
+                        diger => panic!("bilinmeyen import türü {diger}"),
+                    }
+                }
+            }
+            7 => {
+                for _ in 0..leb_u32(bolum, &mut j) {
+                    let ad = wasm_adi(bolum, &mut j);
+                    let tur = bolum[j];
+                    j += 1;
+                    disa_aktarimlar.insert(ad, (tur, leb_u32(bolum, &mut j)));
+                }
+            }
+            10 => {
+                for _ in 0..leb_u32(bolum, &mut j) {
+                    let uzunluk = leb_u32(bolum, &mut j) as usize;
+                    govdeler.push(&bolum[j..j + uzunluk]);
+                    j += uzunluk;
+                }
+            }
+            _ => {}
+        }
+    }
+    let (tur, indeks) = disa_aktarimlar["dil_abi_surumu"];
+    assert_eq!(tur, 0, "dil_abi_surumu fonksiyon olarak dışa aktarılmalı");
+    let govde = govdeler[(indeks - ice_alinan_fonksiyon) as usize];
+    // Yerel yok; `i32.const N; end`. N küçük pozitif sabittir (tek bayt sLEB128).
+    assert!(
+        govde.len() == 4
+            && govde[0] == 0
+            && govde[1] == 0x41
+            && govde[2] < 0x40
+            && govde[3] == 0x0b,
+        "dil_abi_surumu gövdesi beklenen sabit dönüş değil: {govde:02x?}"
+    );
+    (disa_aktarimlar.into_keys().collect(), i32::from(govde[2]))
+}
+
+#[test]
+fn cevrimdisi_playground_gomulu_wasmi_gecerli_ve_site_abisiyle_uyumlu() {
+    let html = depo_metni("playground/zee-playground.html");
+    let b64 = html
+        .split_once("const WASM_B64 = \"")
+        .and_then(|(_, kalan)| kalan.split_once('"'))
+        .expect("zee-playground.html içinde WASM_B64 literal'i")
+        .0;
+    let gomulu = kati_base64_coz(b64).unwrap_or_else(|hata| {
+        panic!("WASM_B64 geçerli standart base64 değil ({hata}); tarayıcı atob reddeder")
+    });
+    let (gomulu_aktarimlar, gomulu_abi) = wasm_abi_ozeti(&gomulu);
+
+    let sablon = depo_metni("playground/sablon.html");
+    let (sablon_bas, sablon_kalan) = sablon.split_once("__SURUM__").expect("şablonda __SURUM__");
+    let (sablon_orta, sablon_son) = sablon_kalan
+        .split_once("__WASM_B64__")
+        .expect("şablonda __WASM_B64__");
+    let bayat = "zee-playground.html güncel sablon.html'den üretilmemiş (playground/olustur.sh)";
+    let (surum, kalan) = html
+        .strip_prefix(sablon_bas)
+        .and_then(|kalan| kalan.split_once(sablon_orta))
+        .expect(bayat);
+    assert_eq!(kalan.strip_suffix(sablon_son), Some(b64), "{bayat}");
+    assert_eq!(
+        surum,
+        env!("CARGO_PKG_VERSION"),
+        "çevrimdışı playground bayat: playground/olustur.sh ile yeniden üretin"
+    );
+
+    let site = depo_dosyasi("dogfood/zeedili-com/static/playground/dil.wasm");
+    let (site_aktarimlar, site_abi) = wasm_abi_ozeti(&site);
+
+    let beklenen = dil::wasm_api::DIL_ABI_SURUMU as i32;
+    assert_eq!(gomulu_abi, beklenen, "gömülü wasm ABI sürümü");
+    assert_eq!(site_abi, beklenen, "canlı site wasm ABI sürümü");
+    let host_kosulu = format!("wasm.dil_abi_surumu() !== {beklenen}");
+    assert!(sablon.contains(&host_kosulu), "şablon host ABI sürümü");
+    let motor = depo_metni("dogfood/zeedili-com/static/zee-motor.js");
+    assert!(
+        motor.contains(&format!("exports.dil_abi_surumu() !== {beklenen}")),
+        "site motoru host ABI sürümü"
+    );
+
+    let liste = sablon
+        .split_once("gerekliDisAktarimlar = [")
+        .and_then(|(_, k)| k.split_once("];"))
+        .expect("şablonda gerekli export listesi")
+        .0;
+    let gerekli: Vec<&str> = liste
+        .split(',')
+        .map(|ad| ad.trim().trim_matches('"'))
+        .filter(|ad| !ad.is_empty())
+        .collect();
+    assert!(
+        gerekli.len() >= 9,
+        "gerekli export listesi eksik: {gerekli:?}"
+    );
+    for ad in &gerekli {
+        assert!(
+            gomulu_aktarimlar.contains(*ad),
+            "gömülü wasm export'u eksik: {ad}"
+        );
+        assert!(
+            site_aktarimlar.contains(*ad),
+            "site wasm export'u eksik: {ad}"
+        );
+    }
+}
+
+#[test]
+fn kati_base64_cozucu_bozuk_ve_gecerli_girdiyi_ayirir() {
+    assert_eq!(kati_base64_coz("AGFzbQ==").unwrap(), b"\0asm");
+    assert_eq!(kati_base64_coz("AGFzbQE=").unwrap(), b"\0asm\x01");
+    assert_eq!(kati_base64_coz("AGFzbQEA").unwrap(), b"\0asm\x01\0");
+    for bozuk in [
+        "",
+        "AGFzbQ=",
+        "AGFz bQ==",
+        "AGFzb\u{fc}==",
+        "AGFz-Q==",
+        "A===",
+        "AG=zbQ==",
+    ] {
+        assert!(kati_base64_coz(bozuk).is_err(), "{bozuk:?} reddedilmeli");
+    }
+}

@@ -12,6 +12,21 @@ Bu kayıt yeni sürüm etiketi değildir.
 
 ### Düzeltilenler
 
+- **Çevrimdışı playground yeniden açılır (K-429).** Depodaki
+  `playground/zee-playground.html` v1.0.0-rc.2 dahil Ekim 2026'dan beri
+  açılmıyordu: gömülü derleyici base64 dizisi Ekim tarihçe
+  anonimleştirmesindeki metin değişimiyle bozulmuştu, tarayıcı `atob`
+  adımında reddediyordu. Dosya güncel derleyiciden (`1.0.0-dev`, WASM ABI 3)
+  yeniden üretildi; yeni `playground_testi` kapısı dizinin katı base64 ve
+  geçerli wasm olduğunu, şablonla ve Cargo sürümüyle eş olduğunu, canlı site
+  wasm'ıyla aynı ABI sürümünü taşıdığını denetler. Açık depo denetleyicisi
+  geçerli wasm'a çözülen gömülü diziyi ikili dosya gibi metin saymaz.
+
+  **Göç:** v1.0.0-rc.2 etiketi değiştirilmez; o etiketteki dosya açılmaz.
+  RC2 kullanıcıları [canlı playground](https://zeedili.com/playground/)
+  kullanır ya da `bash playground/olustur.sh` ile yerelde üretir. Bir
+  sonraki sürüm adayında düzeltilmiş dosya yer alır.
+
 - **Yanıt beklerken giden bağlantı çıktısı boşalır (K-428, ZM-F056).**
   STARTTLS sonrası yavaş ya da uzak (yüksek gecikmeli) bir alıcıya büyük
   gövde yazıp ardından yanıt satırı bekleyen program, gönderilemeyen son
