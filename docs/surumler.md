@@ -12,6 +12,20 @@ Bu kayıt yeni sürüm etiketi değildir.
 
 ### Düzeltilenler
 
+- **Büyük blok, bloğu işleyen birime boyuyla orantılı adım bütçesi verir
+  (K-430, ZM-F057).** Bağlantıdan nokta bloğu ya da bayt bloğu olarak
+  dosyaya alınan iletiyi saf Zee ile bayt bayt çözen program (ör.
+  quoted-printable/base64 + UTF-8), sabit 10 000 000 adımlık birim bütçesine
+  sığmadığından ~40–50 KB kodlanmış Türkçe gövdede `C023` ile kesiliyor,
+  bağlantı kapanıyordu. Başarılı blok birimi artık 10 000 000 adıma ek
+  olarak alınan bayt başına 1 024 adım alır; bütçe yine sonludur (blok
+  `bağlantı_blok_sınırı` ile, görev `bağlantı_ömrü` ile sınırlı) ve küçük
+  bloktan sonra sonlanmayan döngü eskisi gibi `C023` ile durur. Satır
+  okuması, web isteği, heap ve çıktı bütçeleri değişmedi.
+
+  **Göç:** Gerekmez; mevcut programlar değişmeden düzelir. İşi parçalara
+  bölmek için eklenen geçici çözümler kaldırılabilir.
+
 - **Çevrimdışı playground yeniden açılır (K-429).** Depodaki
   `playground/zee-playground.html` v1.0.0-rc.2 dahil Ekim 2026'dan beri
   açılmıyordu: gömülü derleyici base64 dizisi Ekim tarihçe

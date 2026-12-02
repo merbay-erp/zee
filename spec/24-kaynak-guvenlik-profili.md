@@ -70,6 +70,13 @@ kapatır.
 Sınır olmayan dönüşler (anında `kapandı`, okumadan `boyut_aşımı`, yazma,
 `bekle`) bütçeyi yenilemez.
 
+Dosyaya alınan blok ya da literal birimi (K-430) taban 10.000.000 adıma ek
+olarak alınan blok baytı başına 1.024 adım almak ZORUNDADIR; pay profilin
+`blok_bayti_adimi` görünümündendir ve blok boyu `bağlantı_blok_sınırı` ile
+tavanlı olduğundan bütçe girdi baytına doğrusal ve sonludur. Heap ve çıktı
+bütçesi blok birimi için de tabandır; satır okuması ve web isteği payı
+almaz.
+
 ## HTTP isteği
 
 Native web başlığı en çok 16 KiB, gövdesi 64 KiB'dır. Başlık sonu ham baytta

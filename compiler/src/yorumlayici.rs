@@ -1046,6 +1046,14 @@ fn calistirma_butcesini_yenile() {
     CALISTIRMA_BUTCESI.with(|yuva| *yuva.borrow_mut() = Some(CalistirmaButcesi::yeni()));
 }
 
+/// K-430 (ZM-F057): dosyaya alınmış `bayt` baytlık blok/literal birimi.
+/// Adım bütçesi blok boyuyla doğrusal büyür; heap ve çıktı bütçesi tabandır.
+fn calistirma_butcesini_blokla_yenile(bayt: u64) {
+    let mut butce = CalistirmaButcesi::yeni();
+    butce.kalan_adim = crate::kaynak_sinirlari::VARSAYILAN_KAYNAK_SINIRLARI.blok_birimi_adimi(bayt);
+    CALISTIRMA_BUTCESI.with(|yuva| *yuva.borrow_mut() = Some(butce));
+}
+
 pub(super) fn calistirma_adimi_tuket(satir: usize) -> Result<(), Tani> {
     CALISTIRMA_BUTCESI.with(|yuva| {
         let mut yuva = yuva.borrow_mut();

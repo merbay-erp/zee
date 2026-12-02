@@ -31,6 +31,7 @@ pub struct KaynakSinirlari {
     cagri_derinligi: usize,
     calistirma_yigin_bayti: usize,
     calistirma_adimi: usize,
+    blok_bayti_adimi: usize,
     koleksiyon_ogesi: usize,
     eszamanli_gorev: usize,
     calisma_heap_bayti: usize,
@@ -77,6 +78,26 @@ impl KaynakSinirlari {
 
     pub const fn calistirma_adimi(self) -> usize {
         self.calistirma_adimi
+    }
+
+    /// K-430 (ZM-F057): bağlantıdan dosyaya alınan blok ya da literal
+    /// baytı başına birime eklenen adım (spec/24, spec/12 §9).
+    pub const fn blok_bayti_adimi(self) -> usize {
+        self.blok_bayti_adimi
+    }
+
+    /// K-430: blok/literal birimi sonrasında taze adım bütçesi. Taban
+    /// [`Self::calistirma_adimi`]'na alınan blok baytıyla doğrusal pay eklenir;
+    /// pay girdi baytına bağlıdır ve blok boyu `bağlantı_blok_sınırı` ile
+    /// tavanlı olduğundan bütçe de tavanlıdır. Taşma doymayla sınırlanır.
+    pub const fn blok_birimi_adimi(self, bayt: u64) -> usize {
+        let pay = (bayt as u128).saturating_mul(self.blok_bayti_adimi as u128);
+        let toplam = (self.calistirma_adimi as u128).saturating_add(pay);
+        if toplam > usize::MAX as u128 {
+            usize::MAX
+        } else {
+            toplam as usize
+        }
     }
 
     pub const fn calistirma_yigin_bayti(self) -> usize {
@@ -184,6 +205,11 @@ pub const VARSAYILAN_KAYNAK_SINIRLARI: KaynakSinirlari = KaynakSinirlari {
     // Yalnız adres alanı rezervasyonu (spec/05 taşma değil C019 sözü).
     calistirma_yigin_bayti: 256 * 1024 * 1024,
     calistirma_adimi: 10_000_000,
+    // K-430 (ZM-F057): üretimde saf Zee QP/base64 + UTF-8 çözümü kodlanmış
+    // bayt başına en az ~190–220 adım harcadı (53 KB QP ve 45 KB base64
+    // gövde 10 M tabanı aştı); 1024 bu yolu en az ~4,6 kat payla taşır. Pay
+    // yalnız gerçekten alınmış blok baytından gelir.
+    blok_bayti_adimi: 1_024,
     koleksiyon_ogesi: 1_000_000,
     eszamanli_gorev: 1_024,
     calisma_heap_bayti: 64 * 1024 * 1024,

@@ -2368,6 +2368,24 @@ kararıyla imzalı üç platform ön-sürüm; derleyici `1.0.0-dev`. Etiket aaf9
 RC kapısı ve yayın kanıtı: [kayıt](surum-v1.0.0-rc.1-kaniti.md). Son `v1.0.0`
 için P27, P28 (11.11.2026), P29 Windows ve kısmi ürün kapıları kapanmalı.
 
+## K-430 — Blok biriminin adım bütçesi blok boyuyla ölçeklenir (ZM-F057)
+
+**Durum: KAPALI.** Ürün H (üretim posta sunucusu): SMTP `DATA` nokta bloğu
+dosyaya alındıktan sonra ileti saf Zee ile bayt bayt çözülürken
+(quoted-printable/base64 + UTF-8) ~40–50 KB kodlanmış Türkçe HTML gövdede
+`C023 satır 1` ile bağlantı kapanıyor, gönderen her denemede düşüyordu
+(53 KB QP ve 45 KB base64 koptu; 33 KB 8bit ve 55 KB ASCII geçti). Kök
+neden: K-388 blok başarısında bütçeyi sabit 10 M adımla yeniliyordu; çözüm
+işi girdi boyuna doğrusal. Başarılı nokta/bayt bloğu birimi artık
+`10 M + 1024 × bayt` adım alır (`KaynakSinirlari::blok_bayti_adimi`);
+heap/çıktı, başarısız blok, satır okuması ve web isteği değişmez. Kanıt:
+`compiler/tests/ag_baglantisi_surec_testi.rs` iki gerçek süreç vakası
+(~880 KB QP Türkçe gövde düzeltme öncesi C023 ile kırmızı, sonrası `250`;
+küçük blok sonrası sonsuz döngü C023), `kaynak_sinirlari::testler`,
+spec/12 ve spec/24 yeni ZORUNLU maddeler, ADR-165/ADR-033 ekleri, GB-194,
+`regression/runtime/blok-birimi-adim-butcesi.dil`. Açık (öneri, yeni yüzey):
+yerleşik bellek içi QP/base64 → Metin çözücüsü ayrı RFC ister.
+
 ## K-429 — Çevrimdışı playground gömülü wasm'ının bozulması
 
 **Durum: KAPALI.** `playground/zee-playground.html` içindeki `WASM_B64`

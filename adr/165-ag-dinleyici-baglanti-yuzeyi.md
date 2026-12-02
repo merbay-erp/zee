@@ -228,6 +228,52 @@ döngüsü ve okumadan `boyut_aşımı` olumsuz), regression
 `regression/runtime/baglanti-idle-butce-yenileme.dil` (`baglanti` kipi).
 Web istek bütçesi değişmedi (`web_testi` 503 vakaları).
 
+## Ek karar — Blok birimi adım bütçesi blok boyuyla ölçeklenir (2 Aralık 2026, K-430)
+
+Ürün ölçümü (`urun-h` ZM-F057, üretim posta sunucusu): SMTP `DATA` nokta
+bloğu dosyaya alındıktan sonra ürün iletiyi saf Zee ile bayt bayt çözüyor
+(quoted-printable/base64 + UTF-8). ~40–50 KB kodlanmış Türkçe HTML gövdede
+blok birimi 10 M adım tabanını aşıyor, `C023 satır 1` ile bağlantı
+kapanıyor, gönderen her yeniden denemede aynı yerde düşüyordu. Ölçüt
+kodlanmış ASCII dışı bayttır: 53 KB QP ve 45 KB base64 koptu, 33 KB 8bit ve
+55 KB ASCII geçti; ürünün metin sınırı 256 KB. Çözüm işi girdi boyuna
+doğrusaldır, sabit taban büyük ama meşru iletiyi her zaman keser.
+
+Karar: başarılı nokta bloğu ya da bayt bloğu dönüşünde birimin adım bütçesi
+`calistirma_adimi + blok_bayti_adimi × b` olur (`b` dosyaya alınan bayt;
+`KaynakSinirlari` profilinde `blok_bayti_adimi = 1024`). Çıktı ve heap
+bütçesi tabanda kalır. Başarısız blok dönüşü, satır/bayt okuması ve web
+isteği değişmez.
+
+N seçimi: üretimdeki kopma noktaları ürün yolunun kodlanmış bayt başına en
+az ~190 (QP) ve ~220 (base64) adım harcadığını gösterir. Depo içi üç geçişli
+başvuru çözücüsü (QP → bayt listesi, UTF-8 → HTML kaçışlı metin, ASCII
+katlamalı arama metni) yakma eşiği ikili aramasıyla kodlanmış bayt başına
+18,1 adım ölçüldü. 1024, ürünün gözlenen alt sınırının ~4,6 katıdır; 256 KB
+metin (QP ile ~410 KB kodlanmış) gövde ~430 M adıma kadar taşınır.
+
+DoS: pay yalnız Zee'nin gerçekten aldığı (dosyaya yazılmış) bloktan gelir;
+blok `bağlantı_blok_sınırı` (en çok 1 GiB) ile ve süresi `boşta + bayt/64
+KiB/sn` ile sınırlıdır, saldırgan bütçeyi göndermediği baytla büyütemez.
+Bütçe girdi baytına doğrusaldır (istemci baytı başına en çok 1024 cümle),
+taşma doymayla sınırlanır, görev toplamı `bağlantı_ömrü` son tarihine
+bağlıdır (her blok yürütmesinde denetlenir). Küçük blok sonrası sonlanmayan
+döngü taban + küçük payla C023'tür.
+
+Reddedilen: (1) tabanı yükseltmek (sonsuz döngü güvenlik ağı bütün
+birimlerde zayıflar, 256 KB yine yetmeyebilir); (2) `proje.dil` ile adım
+yükseltme bildirimi — mevcut mekanizma yok, yeni alan dil yüzeyidir
+(K-167/ADR-064) ve core freeze altında kanıtsız açılmaz; (3) yerleşik QP/
+base64 → Metin çözücüsü (ürünün 2. seçeneği) yeni kalıp/intrinsic yüzeyi
+ister, ayrı RFC konusudur ve bu dilimde açılmadı.
+
+Kanıt: `compiler/tests/ag_baglantisi_surec_testi.rs` gerçek süreç vakaları
+(~880 KB QP Türkçe HTML gövde düzeltme öncesi `C023 satır 1` ile kırmızı,
+sonrası `250 <harf sayısı>`; küçük blok sonrası sonsuz döngü C023),
+`kaynak_sinirlari::testler` formül/doyma vakası, regression
+`regression/runtime/blok-birimi-adim-butcesi.dil` (`baglanti` kipi).
+Güvenlik sınırı GB-194.
+
 ## Reddedilen seçenekler
 
 - **Bağlantı başına süreç (inetd modeli):** yalıtım güçlü ama üst düzey kod

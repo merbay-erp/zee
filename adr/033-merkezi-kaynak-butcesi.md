@@ -90,6 +90,14 @@ Yukarıdaki "silme veya yeniden bağlamada bütçeyi geri vermez" açık sınır
 K-388 ekindeki "birim içinde atılan değer zarftan geri alınmaz" cümlesi bu
 tarihten sonra geçerli değildir; gerekçe ve kanıt ADR-171'dedir.
 
+## Ek — Blok birimi adımı blok boyuyla ölçeklenir (2 Aralık 2026, K-430)
+
+Profil yeni `blok_bayti_adimi` (1024) görünümünü taşır: bağlantıdan dosyaya
+alınan blok ya da literal biriminin adım bütçesi 10 M taban artı alınan
+bayt başına 1024 adımdır (ADR-165 K-430 eki, spec/24). Sayı yine yalnız bu
+profilde durur; program, paket ya da `proje.dil` yükseltemez. Heap ve çıktı
+zarfı değişmez.
+
 ## Kanıt
 
 - 8 MiB üstü bellek kaynağı S045 ile reddedilir;
