@@ -2368,6 +2368,23 @@ kararıyla imzalı üç platform ön-sürüm; derleyici `1.0.0-dev`. Etiket aaf9
 RC kapısı ve yayın kanıtı: [kayıt](surum-v1.0.0-rc.1-kaniti.md). Son `v1.0.0`
 için P27, P28 (11.11.2026), P29 Windows ve kısmi ürün kapıları kapanmalı.
 
+## K-429 — Çevrimdışı playground gömülü wasm'ının bozulması
+
+**Durum: KAPALI.** `playground/zee-playground.html` içindeki `WASM_B64`
+dizisinde 12 yerde 3'er geçersiz karakter vardı; `atob` reddettiği için
+v1.0.0-rc.2 ve master'da çevrimdışı playground açılmıyordu (canlı site ayrı
+`dil.wasm` kullandığı için sağlamdı). Kök neden K-214/K-215 tarihçe
+anonimleştirmesinin metin değişimi: NUL içermeyen her blob'a uygulandı,
+base64'teki rastlantısal kısa terim eşleşmeleri anonim etiketle değişti;
+K-039'dan K-143'e her sürümde bozulma vardır. Dosya güncel master'dan
+yeniden üretildi (aynı kaynakta iki derleme bayt bayt eş). Açık depo
+denetleyicisi katı çözülen ve `\0asm` ile başlayan `WASM_B64` literal'ini
+ikili dosya gibi metin saymaz (rastgele 2,4 MB base64'te kısa terim
+eşleşmesi 5 örnekte 4); başka her literal ve satırın kalanı taranır
+(GB-193). Kanıt: `compiler/tests/playground_testi.rs::cevrimdisi_playground_gomulu_wasmi_gecerli_ve_site_abisiyle_uyumlu`
+(bozuk dosyada bayt 191540'ta kırmızı), `scripts/tests/acik-depo-test.py`.
+Derleyici değişmediğinden regression/beyan kaydı yok.
+
 ## K-428 — Yanıt beklerken giden bağlantı çıktısının boşaltılması (ZM-F056)
 
 **Durum: KAPALI.** Ürün H (üretim posta sunucusu, Ubuntu 24.04, MX RTT ~180 ms):

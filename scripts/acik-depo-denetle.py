@@ -7,6 +7,8 @@ depo dışındadır: `ZEE_ACIK_DEPO_ANAHTARI` ortam değişkeni ya da
 yalnız `--politika-uret` ile HMAC politikasına çevrilir.
 """
 import argparse
+import base64
+import binascii
 from collections import Counter
 from functools import lru_cache
 import hashlib
@@ -249,6 +251,23 @@ def skipped(reason):
                 handle.write(f"### ⚠️ {message}\n")
 
 
+GOMULU_WASM = re.compile(r'(const WASM_B64 = ")([A-Za-z0-9+/]*={0,2})(")')
+
+
+def _gomulu_wasm_kalibi(match):
+    # K-429: playground'un gömülü derleyicisi tek satırlık base64'tür. Kısa terim
+    # kuralları rastgele base64 alfabesinde sık eşleşir (K-214 yeniden yazımı bu
+    # yüzden ikiliyi bozdu). Yalnız katı çözülen ve `\0asm` ile başlayan değer,
+    # ikili dosya kuralıyla aynı biçimde metin sayılmaz; diğer her literal taranır.
+    try:
+        payload = base64.b64decode(match.group(2), validate=True)
+    except (binascii.Error, ValueError):
+        return match.group(0)
+    if not payload.startswith(b"\0asm"):
+        return match.group(0)
+    return match.group(1) + match.group(3)
+
+
 def inspect(path, contents, rules, allowances):
     text = contents.decode("utf-8-sig", "replace")
     if contents.startswith((b"\xff\xfe", b"\xfe\xff")):
@@ -257,6 +276,8 @@ def inspect(path, contents, rules, allowances):
         # NUL baytlı ikili dosya (font, görsel, wasm): rastgele bayt dizisi kısa sözcük
         # kurallarına yanlış eşleşir; içerik metin sayılmaz, yalnız dosya yolu taranır.
         text = ""
+    else:
+        text = GOMULU_WASM.sub(_gomulu_wasm_kalibi, text)
     used = Counter()
     findings = []
     for number, line in [(0, path)] + list(enumerate(text.splitlines(), 1)):

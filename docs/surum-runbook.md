@@ -6,7 +6,10 @@ atlanmaz.
 1. **Uyumluluk ve sürüm kaydını önce hazırla.** `docs/deprecation-kayitlari-v1.tsv`
    ve `dil-yuzeyi-v1.tsv` bu sürümde giren/kaldırılan yüzeyi taşır; sürüm notu
    `docs/surumler.md` içinde “Yolda” bölümünden sürüm başlığına taşınır. Bu
-   değişiklikler kaynak S dondurulmadan önce commitlenir.
+   değişiklikler kaynak S dondurulmadan önce commitlenir. Çevrimdışı
+   playground aynı commit dizisinde `bash playground/olustur.sh` ile güncel
+   kaynaktan yenilenir; `playground_testi` gömülü wasm'ın geçerliliğini,
+   ABI sürümünü ve Cargo sürümüyle eşliğini ister (K-429).
 2. **Temiz exact kaynak ve kapılar.** `bash scripts/guvenlik-kapisi.sh --surum-adayi`
    (exact HEAD için RC fuzz kanıtı, clippy, tam test, koruklar; explicit dış paket
    seçimi aşağıdaki K-265 akışındadır). Ayrıca `tani_kalitesi`, `spec_drift`,

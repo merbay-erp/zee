@@ -6767,3 +6767,32 @@ onam formu. Golden programları üreticiyle senkron (`dogrula.sh` denetler);
   `regression/runtime/giden-tls-geri-basinc-bosaltma.dil` (yeni
   `native-giden-geri-basinc` kipi); düzeltme öncesi `yanıt hatası:
   zaman_aşımı`. Güvenlik sınırı değişmediği için GB kaydı yok.
+
+## K-429 — Çevrimdışı playground gömülü wasm'ının bozulması (2 Aralık 2026)
+
+- Bulgu: `playground/zee-playground.html` `WASM_B64` (1 547 580 karakter)
+  içinde 36 geçersiz karakter; tarayıcı `atob` InvalidCharacterError ile
+  reddediyor, v1.0.0-rc.2 dahil çevrimdışı playground açılmıyor. Canlı
+  zeedili.com playground'u ayrı `dil.wasm` kullandığı için etkilenmedi.
+- Kök neden: K-214/K-215 tarihçe anonimleştirmesindeki metin değişimi NUL
+  içermeyen her blob'a uygulandı; base64 dizisindeki rastlantısal kısa
+  terim eşleşmeleri anonim etiketle değişti. İkili `dil.wasm` NUL taşıdığı
+  için atlandı. `git log -S` ilk üretimden (K-039) son üretime (K-143) her
+  sürümde bozulmayı gösterir; tarihçe yeniden yazımıyla tutarlı. Bugün
+  hiçbir CI/kanca içerik değiştirmez; denetleyici salt okurdur.
+- Yeniden üretim: `playground/olustur.sh`, güncel master, `1.0.0-dev`, ABI 3.
+  Aynı kaynakta `lib.rs` dokunup iki derleme: wasm SHA-256 eş (deterministik).
+- Kalıcı kapı: `playground_testi` katı RFC 4648 çözer, `\0asm` başlığı,
+  `dil_abi_surumu` gövdesinin döndürdüğü sabit = `DIL_ABI_SURUMU` (gömülü ve
+  site wasm'ı), şablon/motor host koşulu, gerekli export'lar, şablon
+  birebirliği ve Cargo sürümü eşliği. Bozuk dosyada bayt 191540'ta kırmızı.
+  Faz matrisi seçicisi `test|playground_testi` aynı; yeni faz ilişkisi yok.
+- Açık depo kapısı: rastgele 2,4 MB base64 örneklerinin 5'te 4'ü kısa terim
+  kurallarına takıldı; yeni dosya şans eseri geçti. Seçenekler: yol istisnası
+  (tarihçe taramasında yol yok, reddedildi), wasm'ı ayrı dosyaya taşımak
+  (çift tıkla açılan tek dosya sözü bozulur, reddedildi), içerikten doğrulanan
+  `\0asm` base64 literal'ini ikili sayma (seçildi; ikili dosya kuralıyla aynı
+  sınır, GB-193). Literal dışı metin ve wasm olmayan literal taranır.
+- Regression korpusu: derleyici hatası değil, üretilmiş artefakt bozulması;
+  `compiler/src` değişmedi, beyan/regression kaydı gerekmez.
+- RC2 etiketi değiştirilmez; geçici yol canlı playground ya da yerel üretim.

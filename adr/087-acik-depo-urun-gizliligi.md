@@ -136,7 +136,21 @@ eklendi; artık ağaçta, tarihçede ya da commit mesajında yeniden görünürs
 reddeder. Kuruluş adının kendisi (ayna referansları) bilinçli olarak terim
 değildir.
 
-Kanıt: `scripts/tests/acik-depo-test.py` (18 sentetik vaka: yanlış anahtar,
+Kanıt: `scripts/tests/acik-depo-test.py` (19 sentetik vaka: yanlış anahtar,
 anahtarsız hata/ATLANDI, düz metin ve tuzsuz hash taşımayan üretim, şema/kural
 reddi) ve
 `compiler/tests/guvenlik_kapisi_testi.rs::acik_depo_kapisi_anonim_politikayi_ve_ci_kablosunu_korur`.
+
+K-429/GB-193 (2 Aralık 2026): NUL baytlı ikili dosya içerik olarak taranmaz;
+aynı ikilinin metin içine gömülü base64 hâli de artık aynı kuralla ele
+alınır. Yalnız katı çözülen ve `\0asm` ile başlayan `const WASM_B64 = "..."`
+literal'i metin sayılmaz; satırın kalanı, wasm'a çözülmeyen ya da geçersiz
+literal ve başka her dize taranmaya devam eder. Gerekçe: kısa terim kuralları
+rastgele base64 alfabesinde olağan biçimde eşleşir; K-214/K-215 yeniden
+yazımındaki metin değişimi çevrimdışı playground'un gömülü derleyicisini bu
+yüzden bozdu. Yol istisnası seçilmedi (tarihçe taramasında içerik yoldan
+bağımsız önbelleklenir); karar içerikten doğrulanır. Kanıt:
+`scripts/tests/acik-depo-test.py::test_gomulu_wasm_base64_ikili_sayilir_diger_literal_taranir`
+ve `compiler/tests/playground_testi.rs::cevrimdisi_playground_gomulu_wasmi_gecerli_ve_site_abisiyle_uyumlu`.
+Gelecekteki tarihçe yeniden yazımları metin değişimini bu literal'e
+uygulamamalıdır; uygularsa playground kapısı kırmızıya döner.
