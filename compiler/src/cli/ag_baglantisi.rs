@@ -199,6 +199,17 @@ fn bekleyen_cikti(kanal: &Kanal, giden: &[u8]) -> bool {
     !giden.is_empty() || kanal.yazma_bekliyor()
 }
 
+/// `poll` olay maskesi: beklenen yön, K-428 ile bekleyen çıktı varken
+/// her durumda yazılabilirlik.
+fn olay_maskesi(okuma: bool, cikti: bool) -> libc::c_short {
+    let temel = if okuma { libc::POLLIN } else { libc::POLLOUT };
+    if cikti {
+        temel | libc::POLLOUT
+    } else {
+        temel
+    }
+}
+
 fn poll_et(olaylar: &mut [libc::pollfd], zaman_asimi_ms: i64) {
     // SAFETY: poll receives a live, correctly sized slice of initialized
     // pollfd records for the entire synchronous call; every fd is owned by
@@ -488,14 +499,12 @@ impl Reaktor {
         (pollfd, sahip)
     }
 
+    /// K-428: okuma beklerken de bekleyen çıktı (düz giden tampon ya da TLS
+    /// kaydı) varsa yazılabilirlik istenir; yoksa geri basınçta kalan kuyruk
+    /// yanıt beklenirken hiç boşalmaz.
     fn ilgi(b: &Baglanti) -> libc::c_short {
         let okuma = b.bekleme.as_ref().is_none_or(|w| w.ilgi == Ilgi::Okuma);
-        let temel = if okuma { libc::POLLIN } else { libc::POLLOUT };
-        if b.kanal.yazma_bekliyor() {
-            temel | libc::POLLOUT
-        } else {
-            temel
-        }
+        olay_maskesi(okuma, bekleyen_cikti(&b.kanal, &b.giden))
     }
 
     /// Implicit TLS el sıkışmalarını ilerletir; biten `Yeni` olur, süresi
@@ -545,6 +554,25 @@ impl Reaktor {
         sinir.saturating_duration_since(simdi).as_millis() as i64
     }
 
+    /// K-428: hazır soketi işler; önce bekleyen çıktıyı boşaltır, okuma
+    /// bekleniyorsa ve soket okunabilirse doldurur. `false`: yalnız
+    /// yazılabilirlik geldi, okuma bekleyen görev uyandırılmaz.
+    fn hazirligi_isle(b: &mut Baglanti, revents: libc::c_short) -> bool {
+        let okuma = b.bekleme.as_ref().is_none_or(|w| w.ilgi == Ilgi::Okuma);
+        if (bekleyen_cikti(&b.kanal, &b.giden) || !okuma) && !bosalt(&mut b.kanal, &mut b.giden) {
+            b.kirik = true;
+            return true;
+        }
+        if !okuma {
+            return true;
+        }
+        if revents & !libc::POLLOUT == 0 {
+            return false;
+        }
+        Self::doldur(b);
+        true
+    }
+
     /// `poll` sonucunu işler: yeni bağlantıları kabul eder, hazır bekleyenleri doldurur.
     fn poll_sonucu(&mut self, pollfd: &[libc::pollfd], sahip: &[u64]) -> Vec<BaglantiOlayi> {
         let mut olaylar = Vec::new();
@@ -562,10 +590,8 @@ impl Reaktor {
                 if b.el_sikisma.is_some() {
                     continue;
                 }
-                if b.bekleme.as_ref().is_none_or(|w| w.ilgi == Ilgi::Okuma) {
-                    Self::doldur(b);
-                } else if !bosalt(&mut b.kanal, &mut b.giden) {
-                    b.kirik = true;
+                if !Self::hazirligi_isle(b, olay.revents) {
+                    continue;
                 }
             }
             olaylar.push(BaglantiOlayi::Hazir(*kimlik));
@@ -799,14 +825,16 @@ impl Reaktor {
         }
     }
 
+    /// İç içe görevin engelleyici beklemesi (scheduler yok, ör. yalnız giden
+    /// bağlantılı program). K-428: okuma beklenirken bekleyen çıktı varsa
+    /// POLLOUT da istenir ve önce boşaltılır; yalnız yazılabilirlik gelirse
+    /// okuma için beklemeye aynı son anla devam edilir.
     fn engelle(&mut self, kimlik: u64, son_ms: Option<i64>) -> BaglantiSonucu {
         let son = son_ms.map(|ms| self.an(ms));
         let Some(b) = self.baglantilar.get(&kimlik) else {
             return BaglantiSonucu::Tamam(0);
         };
-        let ilgi = b.bekleme.as_ref().map_or(Ilgi::Okuma, |w| w.ilgi);
         let bekleme_sonu = b.bekleme.as_ref().map(|w| w.son);
-        let fd = b.kanal.akis.as_raw_fd();
         let mut sinir = bekleme_sonu
             .unwrap_or_else(|| Instant::now() + Duration::from_millis(AZAMI_POLL_MS as u64));
         if let Some(son) = son {
@@ -817,33 +845,26 @@ impl Reaktor {
             if simdi >= sinir || self.sigterm_geldi() {
                 break false;
             }
+            let Some(b) = self.baglantilar.get_mut(&kimlik) else {
+                return BaglantiSonucu::Tamam(0);
+            };
             let mut olay = [libc::pollfd {
-                fd,
-                events: if ilgi == Ilgi::Okuma {
-                    libc::POLLIN
-                } else {
-                    libc::POLLOUT
-                },
+                fd: b.kanal.akis.as_raw_fd(),
+                events: Self::ilgi(b),
                 revents: 0,
             }];
             poll_et(
                 &mut olay,
                 sinir.saturating_duration_since(simdi).as_millis() as i64,
             );
-            if olay[0].revents != 0 {
+            if olay[0].revents != 0 && Self::hazirligi_isle(b, olay[0].revents) {
                 break true;
             }
         };
         let Some(b) = self.baglantilar.get_mut(&kimlik) else {
             return BaglantiSonucu::Tamam(0);
         };
-        if hazir {
-            if ilgi == Ilgi::Okuma {
-                Self::doldur(b);
-            } else if !bosalt(&mut b.kanal, &mut b.giden) {
-                b.kirik = true;
-            }
-        } else if bekleme_sonu.is_some_and(|an| Instant::now() >= an) {
+        if !hazir && bekleme_sonu.is_some_and(|an| Instant::now() >= an) {
             b.zaman_asti = true;
         }
         BaglantiSonucu::Tamam(0)

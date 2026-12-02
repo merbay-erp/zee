@@ -487,3 +487,224 @@ sonuç başarılıysa
         "DATA\r\nKonu: deneme\r\n\r\ngövde\r\nSON\r\n"
     );
 }
+
+/// Kütüphaneden bağımsız başvuru: bit tamponlu kodlama, 76'da bir CRLF.
+fn basvuru_base64_satirli(veri: &[u8]) -> Vec<u8> {
+    const A: &[u8] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    let (mut kod, mut tampon, mut bit) = (Vec::with_capacity(veri.len() / 3 * 4 + 4), 0u32, 0u32);
+    for &b in veri {
+        tampon = ((tampon << 8) | u32::from(b)) & 0xffff;
+        bit += 8;
+        while bit >= 6 {
+            bit -= 6;
+            kod.push(A[((tampon >> bit) & 63) as usize]);
+        }
+    }
+    if bit > 0 {
+        kod.push(A[((tampon << (6 - bit)) & 63) as usize]);
+    }
+    while kod.len() % 4 != 0 {
+        kod.push(b'=');
+    }
+    let mut cikti = Vec::with_capacity(kod.len() + kod.len() / 38 + 2);
+    for satir in kod.chunks(76) {
+        cikti.extend_from_slice(satir);
+        cikti.extend_from_slice(b"\r\n");
+    }
+    cikti
+}
+
+/// K-428 (ZM-F056): gövde boyu; base64 çıktısı ~8,1 MB. Yerel döngüde
+/// çekirdek gönderme tamponu kendiliğinden 4 MB'a kadar büyür (macOS
+/// `autosndbufmax`, Linux `tcp_wmem`); gövde ondan büyük olmalı ki istemci
+/// son parçada da geri basınç altında kalsın.
+const GERI_BASINC_GOVDESI: usize = 6 * 1024 * 1024;
+
+/// Yavaş okuyan alıcının davranışı.
+#[derive(Clone, Copy, PartialEq)]
+enum Alici {
+    /// Bütün gövdeyi yavaş okur, `.` satırından sonra `250` yanıtı verir.
+    Tam,
+    /// İlk 64 KiB'tan sonra okumadan bağlantıyı kapatır.
+    ErkenKapat,
+}
+
+/// K-428 (ZM-F056): küçük alma tamponlu, önce susan sonra yavaş okuyan
+/// SMTP benzeri alıcı (yüksek RTT'li MX'in yerel benzeri). `tls` doluysa
+/// `STARTTLS` sonrası TLS üstünden okur. Dönen: alınan gövde ve sonlandırıcı
+/// görüldü mü.
+fn yavas_alici(
+    tls: Option<Arc<rustls::ServerConfig>>,
+    davranis: Alici,
+) -> (SocketAddr, JoinHandle<(Vec<u8>, bool)>) {
+    use std::os::fd::AsRawFd;
+    let dinleyici = TcpListener::bind("127.0.0.1:0").unwrap();
+    let boy: libc::c_int = 16 * 1024;
+    // SAFETY: setsockopt receives a live listener fd and a pointer/size pair
+    // describing a local c_int that outlives the call.
+    let sonuc = unsafe {
+        libc::setsockopt(
+            dinleyici.as_raw_fd(),
+            libc::SOL_SOCKET,
+            libc::SO_RCVBUF,
+            (&boy as *const libc::c_int).cast(),
+            std::mem::size_of::<libc::c_int>() as libc::socklen_t,
+        )
+    };
+    assert_eq!(sonuc, 0, "SO_RCVBUF");
+    let adres = dinleyici.local_addr().unwrap();
+    let is = std::thread::spawn(move || {
+        let (mut akis, _) = dinleyici.accept().unwrap();
+        akis.set_read_timeout(Some(Duration::from_secs(30)))
+            .unwrap();
+        akis.write_all(b"220 mx.zee.test ESMTP\r\n").unwrap();
+        let mut akis: Box<dyn ReadWrite> = match tls {
+            None => Box::new(akis),
+            Some(yapilandirma) => {
+                let mut okuyucu = BufReader::new(akis.try_clone().unwrap());
+                assert_eq!(satir(&mut okuyucu), "STARTTLS");
+                akis.write_all(b"220 2.0.0 hazir\r\n").unwrap();
+                let oturum = rustls::ServerConnection::new(yapilandirma).unwrap();
+                Box::new(rustls::StreamOwned::new(oturum, akis))
+            }
+        };
+        // Önce sus: istemcinin soket, TLS ve giden tamponları dolsun.
+        std::thread::sleep(Duration::from_millis(1500));
+        let mut alinan = Vec::new();
+        let mut parca = [0u8; 4 * 1024];
+        let sonlandi = loop {
+            if alinan.ends_with(b"\r\n.\r\n") {
+                break true;
+            }
+            if davranis == Alici::ErkenKapat && alinan.len() >= 64 * 1024 {
+                return (alinan, false);
+            }
+            match akis.read(&mut parca) {
+                Ok(0) | Err(_) => break false,
+                Ok(n) => alinan.extend_from_slice(&parca[..n]),
+            }
+            // Yavaş okuyucu: istemci kalıcı olarak geri basınç altında kalır.
+            std::thread::sleep(Duration::from_millis(2));
+        };
+        if sonlandi {
+            let _ = akis.write_all(b"250 2.0.0 kabul\r\n");
+            let _ = akis.flush();
+            std::thread::sleep(Duration::from_millis(300));
+        }
+        (alinan, sonlandi)
+    });
+    (adres, is)
+}
+
+trait ReadWrite: Read + Write {}
+impl<T: Read + Write> ReadWrite for T {}
+
+/// ZeeMail DATA akışı: (STARTTLS →) gövde base64 satırlarıyla, `.` satırı,
+/// sonra yanıt satırı. Yanıt beklemesi 15 sn; geri basınçta kalan çıktı bu
+/// sürede boşalmazsa `zaman_aşımı` görülür.
+fn geri_basinc_kaynagi(adres: SocketAddr, tls: bool) -> String {
+    let yukseltme = if tls {
+        "    bağlantıya \"STARTTLS\" satırını yaz\n    hazır bağlantıdan satır okumayı dene olsun\n    tls bağlantıda TLS istemcisi başlatmayı dene \"mx.zee.test\" ile olsun\n    tls başarılıysa\n        \"tls tamam\" yaz\n"
+    } else {
+        ""
+    };
+    format!(
+        r#"sonuç "{adres}" adresine bağlanmayı dene olsun
+sonuç başarılıysa
+    selam bağlantıdan satır okumayı dene olsun
+{yukseltme}    aktarım "ileti.bin" dosyasını base64 satırlarıyla bağlantıya aktarmayı dene olsun
+    aktarım başarılıysa
+        "aktarılan " ile aktarımın değeri yaz
+    değilse
+        hata aktarımın hatası olsun
+        veri hatanın verisi olsun
+        "aktarım hatası: " ile verinin "tür" değeri yaz
+    bağlantıya "." satırını yaz
+    yanıt bağlantıdan satır okumayı 15 saniye içinde dene olsun
+    yanıt başarılıysa
+        yanıtın değeri yaz
+    değilse
+        hata yanıtın hatası olsun
+        veri hatanın verisi olsun
+        "yanıt hatası: " ile verinin "tür" değeri yaz
+    bağlantıyı kapat
+"#
+    )
+}
+
+fn geri_basinc_kosusu(tls: bool, davranis: Alici) -> (Vec<String>, Vec<u8>, bool, Vec<u8>) {
+    let k = kimlikler();
+    let yapilandirma = tls.then(|| sunucu_yapilandirmasi(&k, "gecerli"));
+    let (adres, is) = yavas_alici(yapilandirma, davranis);
+    let p = proje(
+        &format!("\"tcp://{adres}\""),
+        &geri_basinc_kaynagi(adres, tls),
+    );
+    let govde: Vec<u8> = (0..GERI_BASINC_GOVDESI as u64)
+        .map(|i| (i.wrapping_mul(2_654_435_761) >> 13) as u8)
+        .collect();
+    std::fs::write(p.kok.join("ileti.bin"), &govde).unwrap();
+    let (cikti, hata) = calistir(&p, tls.then(|| k.yol("ca.pem")).as_deref());
+    let (alinan, sonlandi) = is.join().unwrap();
+    assert!(!cikti.is_empty(), "çıktı yok; stderr: {hata}");
+    (cikti, alinan, sonlandi, basvuru_base64_satirli(&govde))
+}
+
+fn geri_basinc_tam_ulasir(tls: bool) {
+    let (cikti, alinan, sonlandi, kodlu) = geri_basinc_kosusu(tls, Alici::Tam);
+    let mut beklenen = Vec::new();
+    if tls {
+        beklenen.push("tls tamam".into());
+    }
+    beklenen.push(format!("aktarılan {}", kodlu.len()));
+    beklenen.push("250 2.0.0 kabul".into());
+    assert_eq!(cikti, beklenen, "tls={tls}");
+    assert!(sonlandi, "alıcı `.` satırını görmedi");
+    let mut tam = kodlu;
+    tam.extend_from_slice(b".\r\n");
+    assert_eq!(alinan.len(), tam.len(), "tls={tls}: alınan bayt");
+    assert!(
+        alinan == tam,
+        "tls={tls}: alınan gövde base64 başvurusundan farklı"
+    );
+}
+
+/// K-428 (ZM-F056): STARTTLS sonrası yavaş okuyan alıcıya ~8 MB base64
+/// gövde + `.` satırı; yanıt beklenirken rustls'te ve giden tamponda kalan
+/// kayıtlar boşalır. Düzeltme öncesi istemci yalnız POLLIN beklerdi: gövde
+/// yarıda kalır, yanıt `zaman_aşımı` olurdu.
+#[test]
+fn starttls_sonrasi_yavas_aliciya_buyuk_govde_yanit_beklerken_bosalir() {
+    geri_basinc_tam_ulasir(true);
+}
+
+/// K-428: aynı açık düz TCP'de giden tamponda kalan son parça için.
+#[test]
+fn duz_tcp_yavas_aliciya_buyuk_govde_yanit_beklerken_bosalir() {
+    geri_basinc_tam_ulasir(false);
+}
+
+/// K-428 olumsuz: alıcı gövdenin ortasında kapatırsa istemci yanıt için
+/// süresini beklemez (`zaman_aşımı` değil); kırık bağlantı hatası görünür
+/// ve sahte `250` yoktur.
+#[test]
+fn yavas_alici_govde_ortasinda_kapatirsa_hata_doner_asili_kalmaz() {
+    for tls in [true, false] {
+        let (cikti, alinan, sonlandi, kodlu) = geri_basinc_kosusu(tls, Alici::ErkenKapat);
+        assert!(!sonlandi);
+        assert!(alinan.len() < kodlu.len());
+        assert!(
+            !cikti.iter().any(|satir| satir.starts_with("250")),
+            "tls={tls}: {cikti:?}"
+        );
+        let son = cikti.last().unwrap();
+        assert!(
+            son.starts_with("yanıt hatası: ") || son.starts_with("aktarım hatası: "),
+            "tls={tls}: {cikti:?}"
+        );
+        assert!(
+            !son.ends_with("zaman_aşımı"),
+            "tls={tls}: kapanış zaman aşımı beklemeden görülmeli: {cikti:?}"
+        );
+    }
+}

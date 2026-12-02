@@ -146,3 +146,46 @@ giden TCP yüksek riskli bir yüzeydir: SSRF ve DNS yeniden bağlama bu kararın
   testleri kesik, bozuk, kanonik olmayan ve rastgele çevrilmiş DER'i kapsar.
 - Soak gerekmez: süreç içi önbellek yoktur. Kök deposu süreç başına bir kez
   kurulan sabit `OnceLock`'tur; bağlantı durumu bağlantıyla yaşar.
+
+## Ek — K-428: okuma beklerken bekleyen çıktının boşaltılması (2 Aralık 2026)
+
+**Bulgu (ZeeMail ZM-F056).** Ubuntu 24.04'te RTT'si ~180 ms olan bir MX'e
+STARTTLS sonrası ~880 KB ileti `… satırını yaz` ve `… base64 satırlarıyla
+bağlantıya aktarmayı dene` ile gönderilirken yazım yarıda kalıyordu: çekirdek
+kuyruğu boş (`bytes_sent ≈ bytes_acked`), süreç yalnız
+`poll([{fd, POLLIN}], 1, 250)` döngüsündeydi ve beş dakika sonra
+`baglanti_koptu 354` görüldü. Yerel alıcıda (RTT ≈ 0) sorun yoktu.
+
+**Kök neden.** Yazma ve aktarım, son parça sokete sığmasa da başarıyla
+döner; kalan bayt düz `giden` tamponunda ya da rustls'in gönderilmemiş
+kaydında (`wants_write`) kalır. Ardından yanıt okunurken scheduler'sız
+programın engelleyici beklemesi (`engelle`) yalnız `POLLIN` istiyor ve
+hazırlıkta yalnız okuyordu; karşı taraf gövdenin kalanını beklediği için
+hiçbir zaman okunabilirlik gelmiyor, kalan çıktı hiç gönderilmiyordu.
+Dinleyici reaktörü her turda boşalttığı için asılmıyordu, ancak düz tamponu
+yazılabilirlik maskesine katmadığından en çok 250 ms'lik turlarla
+ilerliyordu. Açık K-381'deki engelleyici beklemeden gelir; K-397 giden
+bağlantı ve istemci STARTTLS'iyle (ad84995) üretim yoluna çıktı.
+
+**Karar.** Bekleyen çıktı (düz tampon ya da TLS kaydı) varken her bekleme
+yolu (`engelle`, reaktör `ilgi`) okunabilirliğin yanında yazılabilirliği de
+ister. Hazırlıkta önce boşaltılır, okuma bekleniyorsa ve soket okunabilirse
+sonra doldurulur; boşaltma hatası bağlantıyı kırık sayar. Yalnız
+yazılabilirlik gelirse okuma bekleyen görev uyandırılmaz, engelleyici bekleme
+aynı son anla sürer; okuma/yazma zaman aşımı ve boşta süresi semantiği
+değişmez. Yeni kalıp, tanı, CLI ya da `dil::api::v1` yüzeyi yoktur.
+
+**Reddedilen.** (1) Her okuma çağrısının başında ayrıca `bosalt`: bekleme
+yolu zaten boşalttığı için gereksiz; tek başına da yetmez (çekirdek kuyruğu
+boşaldıktan sonra yeniden denenmez). (2) Yazma/aktarımın çıktı tamamen
+çekirdeğe geçene dek dönmemesi: geri basınç sözleşmesini (64 KiB giden
+tampon, çağrının başından mutlak bütçe) değiştirir ve yanıtla bindirmeli
+(pipelining) akışı yavaşlatır.
+
+**Kanıt.** `compiler/tests/giden_baglanti_surec_testi.rs`:
+`starttls_sonrasi_yavas_aliciya_buyuk_govde_yanit_beklerken_bosalir`
+(düzeltme öncesi `yanıt hatası: zaman_aşımı` ile kırmızı),
+`duz_tcp_yavas_aliciya_buyuk_govde_yanit_beklerken_bosalir`,
+`yavas_alici_govde_ortasinda_kapatirsa_hata_doner_asili_kalmaz`; spec/12
+yeni ZORUNLU maddesi; regresyon vakası
+`regression/runtime/giden-tls-geri-basinc-bosaltma.dil`.

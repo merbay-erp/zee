@@ -249,7 +249,9 @@ bağlantı kalıpları bu bağlantıda çalışır. `bağlantıda TLS istemcisi
 başlatmayı dene "<ad>" ile` rustls istemci STARTTLS'idir; PKIX sonucu açık
 alan, SPKI/sertifika özetleri DANE için. MTA-STS ilkesi `https://mta-sts.*`
 ile mevcut HTTP istemcisinden. MX → IP yolu K-390 B1a çözücüsüdür; IP
-değişmeziyle bağlanma ikinci ad çözümü yapmaz. Giden DKIM imzası da
+değişmeziyle bağlanma ikinci ad çözümü yapmaz. K-428 (ZM-F056) ile yanıt
+beklerken geri basınçta kalan TLS kaydı ve giden tampon boşalır; yüksek
+gecikmeli MX'e büyük DATA gövdesi artık kilitlenmez. Giden DKIM imzası da
 **gerçekleşti** (K-397 Dilim 2, [ADR-174](../adr/174-dkim-imza-ilkeli.md)):
 `dkim_anahtarları` credential anahtarı ve imza kâhini önlemiyle
 `imzalamayı dene`. **Açık:** gerçek internette DANE/MTA-STS teslim ve
