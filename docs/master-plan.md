@@ -194,7 +194,10 @@ alınmadan bağlantıya akar (IMAP `BODY[n]`, `BODY[n]<o.n>`; kaynak en çok 32 
 protokol birimi sınırında (girdi tüketen ya da süresini dolduran okuma
 dönüşü) yenilenir; uzun IDLE oturumu C024'e yürümez, tek birimde 64 MiB
 zarfı aynen geçerlidir. K-393 (ADR-171) ile zarf düşen değerin payını iade
-eder; C024 artık iş miktarını değil canlı saklanan değerleri sınırlar. Bağlantılar arası uyandırma ve diğer katmanlar
+eder; C024 artık iş miktarını değil canlı saklanan değerleri sınırlar. K-430
+(ZM-F057) ile başarılı blok birimi taban 10 M adıma ek olarak alınan bayt
+başına 1024 adım alır; saf Zee QP/base64 çözümü büyük iletide C023'e
+düşmez, bütçe blok sınırıyla tavanlı kalır. Bağlantılar arası uyandırma ve diğer katmanlar
 açıktır.
 
 Standart takvim/kişi istemcileri için CalDAV/CardDAV yüzeyi (WebDAV

@@ -1,0 +1,164 @@
+# K-430 (ZM-F057): saf Zee ile bayt bayt QP + UTF-8 çözen SMTP benzeri alıcı.
+# DATA gövdesi nokta bloğu olarak dosyaya alınır; gövde üç geçişte işlenir
+# (QP → bayt listesi, UTF-8 → HTML kaçışlı metin, ASCII katlamalı arama
+# metni) ve `250 <harf sayısı>` yanıtlanır. `DONGU` komutunun bloğundan sonra
+# sonlanmayan döngü çalışır; adım bütçesi blok boyundan bağımsız kaçamaz.
+işlem onaltılık
+    harfi Metin olarak al
+    TamSayı döndürür
+    kod harfin kod noktası olsun
+    kod 58 den küçükse
+        kod ile 48 in farkı döndür
+    kod ile 55 in farkı döndür
+
+işlem html kaçışı
+    harfi Metin olarak al
+    Metin döndürür
+    harf "<" e eşitse
+        "&lt;" döndür
+    harf ">" e eşitse
+        "&gt;" döndür
+    harf "&" e eşitse
+        "&amp;" döndür
+    harf döndür
+
+işlem qp baytlarını çöz
+    govdeyi Metin olarak al
+    TamSayı listesi döndürür
+    baytlar boş liste olsun
+    harfler govdenin harfleri olsun
+    son harflerin adedi ile 1 in toplamı olsun
+    i 1 olsun
+    i sondan küçük olduğu sürece
+        karakter harflerin i. öğesi olsun
+        karakter "=" e eşitse
+            j i ile 1 in toplamı olsun
+            sonraki harflerin j. öğesi olsun
+            ak sonrakinin kod noktası olsun
+            ak 13 e eşitse
+                i i ile 3 ün toplamı olsun
+            değilse
+                k i ile 2 nin toplamı olsun
+                ikinci harflerin k. öğesi olsun
+                yuksek sonraki ile onaltılık olsun
+                dusuk ikinci ile onaltılık olsun
+                deger yuksek ile 16 nın çarpımı olsun
+                deger deger ile dusuk un toplamı olsun
+                baytlara deger ekle
+                i i ile 3 ün toplamı olsun
+        değilse
+            deger karakterin kod noktası olsun
+            baytlara deger ekle
+            i i ile 1 in toplamı olsun
+    baytları döndür
+
+işlem utf8 metnini kur
+    baytları TamSayı listesi olarak al
+    Metin döndürür
+    sonuc "" olsun
+    kod_noktasi 0 olsun
+    bekleyen 0 olsun
+    her bayt için
+        bayt 128 den küçükse
+            cozulen bayt kod noktası harfini almayı dene olsun
+            cozulen başarılıysa
+                harf cozulenin değeri olsun
+                kacis harf ile html kaçışı olsun
+                sonuc sonuc ile kacis olsun
+        değilse
+            bayt 192 den küçükse
+                kod_noktasi kod_noktasi ile 64 ün çarpımı olsun
+                kod_noktasi kod_noktasi ile bayt ın toplamı olsun
+                kod_noktasi kod_noktasi ile 128 in farkı olsun
+                bekleyen bekleyen ile 1 in farkı olsun
+                bekleyen 0 a eşitse
+                    cozulen kod_noktasi kod noktası harfini almayı dene olsun
+                    cozulen başarılıysa
+                        harf cozulenin değeri olsun
+                        kacis harf ile html kaçışı olsun
+                        sonuc sonuc ile kacis olsun
+            değilse
+                bayt 224 den küçükse
+                    kod_noktasi bayt ile 192 nin farkı olsun
+                    bekleyen 1 olsun
+                değilse
+                    kod_noktasi bayt ile 224 ün farkı olsun
+                    bekleyen 2 olsun
+    sonucu döndür
+
+işlem ascii katla
+    harfi Metin olarak al
+    Metin döndürür
+    harf "ç" e eşitse
+        "c" döndür
+    harf "ğ" e eşitse
+        "g" döndür
+    harf "ı" e eşitse
+        "i" döndür
+    harf "ö" e eşitse
+        "o" döndür
+    harf "ş" e eşitse
+        "s" döndür
+    harf "ü" e eşitse
+        "u" döndür
+    harf "Ç" e eşitse
+        "C" döndür
+    harf "İ" e eşitse
+        "I" döndür
+    harf döndür
+
+işlem arama metni kur
+    metni Metin olarak al
+    Metin döndürür
+    arama "" olsun
+    harfler metnin harfleri olsun
+    her harf için
+        katli harf ile ascii katla olsun
+        arama arama ile katli olsun
+    aramayı döndür
+
+işlem gövdeyi çöz
+    yolu Metin olarak al
+    boyu TamSayı olarak al
+    TamSayı döndürür
+    okuma yolu dosyasının 0 baytından boyu baytını metin olarak okumayı dene olsun
+    sonuc -1 olsun
+    okuma başarılıysa
+        govde okumanın değeri olsun
+        baytlar govde ile qp baytlarını çöz olsun
+        metin baytlar ile utf8 metnini kur olsun
+        arama metin ile arama metni kur olsun
+        uzunluk metnin uzunluğu olsun
+        arama_uzunlugu aramanın uzunluğu olsun
+        sonuc uzunluk ile arama_uzunlugunun toplamı olsun
+    sonucu döndür
+
+"smtp_v4" dinleyicisinde bağlantı geldiğinde
+    bağlantıya "220 zee.test ESMTP" satırını yaz
+    açık doğru olsun
+    açık olduğu sürece
+        komut bağlantıdan satır okumayı dene olsun
+        komut başarılıysa
+            metin komutun değeri olsun
+            metin "QUIT" e eşitse
+                bağlantıya "221 hoşça kal" satırını yaz
+                açık yanlış olsun
+            değilse
+                bağlantıya "354 bitir" satırını yaz
+                ileti bağlantıdan nokta bloğunu dosyaya almayı dene olsun
+                ileti başarılıysa
+                    bilgi iletinin değeri olsun
+                    yol bilginin "yol" değeri olsun
+                    boy_metni bilginin "bayt" değeri olsun
+                    boy boy_metninin sayısı olsun
+                    metin "DONGU" e eşitse
+                        sayac 0 olsun
+                        doğru olduğu sürece
+                            sayac sayac ile 1 in toplamı olsun
+                    harf_sayisi yol ve boy ile gövdeyi çöz olsun
+                    bağlantıya "250 " ile harf_sayisi satırını yaz
+                değilse
+                    bağlantıya "554 hata" satırını yaz
+        değilse
+            açık yanlış olsun
+    bağlantıyı kapat

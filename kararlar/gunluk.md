@@ -6796,3 +6796,33 @@ onam formu. Golden programları üreticiyle senkron (`dogrula.sh` denetler);
 - Regression korpusu: derleyici hatası değil, üretilmiş artefakt bozulması;
   `compiler/src` değişmedi, beyan/regression kaydı gerekmez.
 - RC2 etiketi değiştirilmez; geçici yol canlı playground ya da yerel üretim.
+
+## K-430 — Blok birimi adım bütçesi blok boyuyla ölçeklenir, ZM-F057 (2 Aralık 2026)
+
+- Ürün H bildirimi (ZM-F057, üretim posta sunucusu; K-426 ve K-428
+  derleyicilerinde aynı): DATA bloğu sonrası saf Zee QP/base64 + UTF-8
+  çözümü ~40–50 KB kodlanmış Türkçe HTML gövdede `C023 satır 1` ile
+  bağlantıyı kapatıyor; yeniden denemeler aynı yerde düşüyor. Yerel ölçüm:
+  300 paragraf QP 53 KB ve base64 45 KB koptu, 8bit 33 KB ve ASCII 55 KB
+  geçti. Ürünün metin sınırı 256 KB.
+- Kök neden doğrulandı: `yorumlayici/baglanti.rs` `blok_al` başarıda
+  `calistirma_butcesini_yenile()` ile sabit 10 M adım kuruyordu (K-388);
+  `C023 satır 1` adım sayacının sabit satır argümanıdır. Gerçek dil süreciyle
+  ~880 KB QP gövde düzeltme öncesi stderr'de aynı ileti ile kapandı.
+- Düzeltme (ürünün 1. seçeneği): başarılı blok birimi
+  `10 M + 1024 × bayt` adım; pay `KaynakSinirlari::blok_bayti_adimi`
+  profil sabiti, u128 doymalı. Başarısız blok, satır/bayt okuması
+  (satır sınırı ≤ 64 KiB, taban yeterli), heap/çıktı ve web isteği
+  (gövde 64/256 KiB, ayrı iş) değişmedi; kapsam bilinçli dar.
+- N ölçümü: depo içi üç geçişli başvuru çözücüsü yakma eşiği ikili
+  aramasıyla 18,1 adım/kodlanmış bayt (35 230 baytlık Türkçe QP'de
+  637 161 adım); ürünün gözlenen alt sınırı ~190 (QP) / ~220 (base64).
+  1024 ≈ 4,6 kat pay; 256 KB metin (~410 KB QP) için ~430 M adım. Yayın
+  derlemesinde basit döngü ~0,6 µs/adım.
+- DoS: pay yalnız dosyaya alınmış bayttan; blok `bağlantı_blok_sınırı`
+  (≤ 1 GiB) ve `boşta + bayt/64 KiB/sn` süresiyle sınırlı, görev
+  `bağlantı_ömrü` ile; küçük blokta sonsuz döngü C023. GB-194.
+- `proje.dil` ile adım yükseltme mekanizması yok; yeni alan dil yüzeyi
+  olduğundan açılmadı. Yerleşik bellek içi QP/base64 → Metin çözücüsü
+  (ürünün 2. seçeneği) yeni kalıp/intrinsic ister; RFC-0043 çizgisinde ayrı
+  RFC ve gerçek ürün kanıtıyla değerlendirilmeli.

@@ -594,7 +594,9 @@ kuralı yoktur (rota kalıbının bağlantı karşılığı, `dene` ailesi):
   sınırı girdi tüketen ya da süresini dolduran her okuma dönüşüdür
   (başarı, `zaman_aşımı`, `satır_uzun`, `satır_sonu`, `kodlama`, nokta
   bloğunda `boyut_aşımı`); anında dönen `kapandı` ve okumadan dönen
-  `boyut_aşımı` yenilemez (spec/12 §9, ADR-165 eki).
+  `boyut_aşımı` yenilemez (spec/12 §9, ADR-165 eki). K-430 (ZM-F057):
+  başarılı nokta/bayt bloğu birimi taban adıma ek olarak alınan bayt başına
+  1024 adım alır (ADR-165 K-430 eki); heap/çıktı tabanı aynı.
 - **Bellek.** Bağlantı başına gelen tampon ≤ satır sınırı + 4 KiB, giden
   tampon ≤ 64 KiB; sınırsız kuyruk yoktur (geri basınç: yazma görevi
   askıya alır).

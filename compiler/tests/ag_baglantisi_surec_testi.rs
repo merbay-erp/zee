@@ -1052,3 +1052,116 @@ fn base64_satirlari_dosyaya_ekleme_baglanti_aktarimiyla_bayt_bayt_ayni() {
     let (kod, stderr) = sunucu.bitir(Duration::from_secs(30));
     assert_eq!(kod, Some(0), "{stderr}");
 }
+
+/// K-430 (ZM-F057): saf Zee ile QP + UTF-8 çözen alıcı (fixture başlığına bak).
+const BLOK_ADIM_SUNUCUSU: &str = include_str!("fixtures/blok-adim-butcesi/ana.dil");
+const BLOK_ADIM_AYARLARI: &str = "yetkinlikler \"ağ-dinleyici\", \"dosya-okuma\" listesi olsun\nbağlantı_boşta_süresi 1200 olsun\n";
+
+/// Türkçe yoğun HTML gövdesi: her paragraf ~110 harf, ~25'i iki baytlık.
+fn turkce_html(paragraf: usize) -> String {
+    let p = "<p>Değerli müşterimiz, şubemizdeki işlemlerinizi güvenle sürdürebilmeniz için ödeme çizelgenizi güncelledik; ağır yük taşıyan özgün gümüş çiçekli çekmeceler İğdır ve Çorum şubelerinde.</p>\n";
+    format!("<html><body>\n{}</body></html>\n", p.repeat(paragraf))
+}
+
+/// RFC 2045 quoted-printable (76 sütun, `=\r\n` yumuşak kırma, CRLF satır
+/// sonu) ve SMTP nokta doldurma; `.\r\n` sonlandırıcısı dahil.
+fn qp_data_blogu(metin: &str) -> Vec<u8> {
+    let mut qp = Vec::new();
+    let mut sutun = 0;
+    for &b in metin.as_bytes() {
+        if b == b'\n' {
+            qp.extend_from_slice(b"\r\n");
+            sutun = 0;
+            continue;
+        }
+        let parca = if (b == b' ' || b.is_ascii_graphic()) && b != b'=' {
+            vec![b]
+        } else {
+            format!("={b:02X}").into_bytes()
+        };
+        if sutun + parca.len() > 75 {
+            qp.extend_from_slice(b"=\r\n");
+            sutun = 0;
+        }
+        sutun += parca.len();
+        qp.extend(parca);
+    }
+    let mut blok = Vec::new();
+    for satir in qp.split_inclusive(|&b| b == b'\n') {
+        if satir.first() == Some(&b'.') {
+            blok.push(b'.');
+        }
+        blok.extend_from_slice(satir);
+    }
+    blok.extend_from_slice(b".\r\n");
+    blok
+}
+
+/// Zee çözücüsünün yanıtı: HTML kaçışlı metin + ASCII katlamalı arama metni
+/// harf sayısı (CRLF iki harf, `<`/`>` dört, `&` beş).
+fn beklenen_harf_sayisi(metin: &str) -> usize {
+    let kacisli: usize = metin
+        .chars()
+        .map(|h| match h {
+            '\n' => 2,
+            '<' | '>' => 4,
+            '&' => 5,
+            _ => 1,
+        })
+        .sum();
+    2 * kacisli
+}
+
+fn yavas_istemci(sunucu: &mut Sunucu) -> Istemci {
+    let a = sunucu.baglan();
+    // Debug derlemede ve yavaş CI'da on milyonlarca adım dakikalar sürebilir.
+    a.akis
+        .set_read_timeout(Some(Duration::from_secs(900)))
+        .unwrap();
+    a
+}
+
+#[test]
+fn blok_birimi_buyuk_kodlanmis_turkce_govdeyi_saf_zee_ile_cozer() {
+    let mut sunucu = Sunucu::baslat(BLOK_ADIM_AYARLARI, BLOK_ADIM_SUNUCUSU, None);
+    let mut a = yavas_istemci(&mut sunucu);
+    assert_eq!(a.satir(), "220 zee.test ESMTP");
+    // ~880 KB QP; çözücü kodlanmış bayt başına ~18 adım harcar (~16 M adım).
+    let html = turkce_html(2500);
+    let blok = qp_data_blogu(&html);
+    assert!(blok.len() >= 800 * 1024, "{}", blok.len());
+    assert_eq!(a.komut("DATA"), "354 bitir");
+    a.gonder(&blok);
+    // Düzeltme öncesi tek bloğun işlenmesi 10 000 000 adımı aşar: C023,
+    // bağlantı yanıtsız kapanır.
+    let yanit = a.satir();
+    if yanit != format!("250 {}", beklenen_harf_sayisi(&html)) {
+        sunucu.sigterm();
+        let (_, stderr) = sunucu.bitir(Duration::from_secs(60));
+        panic!("blok birimi çözüm adımlarını taşımalı; yanıt {yanit:?}: {stderr}");
+    }
+    assert_eq!(a.komut("QUIT"), "221 hoşça kal");
+    sunucu.sigterm();
+    let (kod, stderr) = sunucu.bitir(Duration::from_secs(60));
+    assert_eq!(kod, Some(0), "{stderr}");
+    assert!(!stderr.contains("C023"), "{stderr}");
+}
+
+#[test]
+fn kucuk_bloktan_sonra_sonlanmayan_dongu_yine_c023_ile_kesilir() {
+    let mut sunucu = Sunucu::baslat(BLOK_ADIM_AYARLARI, BLOK_ADIM_SUNUCUSU, None);
+    let mut a = yavas_istemci(&mut sunucu);
+    assert_eq!(a.satir(), "220 zee.test ESMTP");
+    assert_eq!(a.komut("DONGU"), "354 bitir");
+    a.gonder(b"kisa govde\r\n.\r\n");
+    // Bütçe 10 000 000 + 1024 x 12 adımdır; döngü onu tüketip yalnız bu
+    // bağlantıyı kapatır, yanıt yazılmaz.
+    assert!(a.kapandi_mi(), "sonsuz döngü adım bütçesiyle kesilmeli");
+    sunucu.sigterm();
+    let (kod, stderr) = sunucu.bitir(Duration::from_secs(60));
+    assert_eq!(kod, Some(0), "{stderr}");
+    assert!(
+        stderr.contains("C023") && stderr.contains("çalışma adımı"),
+        "{stderr}"
+    );
+}

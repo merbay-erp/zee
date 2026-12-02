@@ -66,3 +66,24 @@ fn buyuk_bellek_kaynagi_s045_ile_reddedilir() {
     let hata = kaynak_boyutunu_denetle(&kaynak).expect_err("sınır aşımı");
     assert_eq!(hata.kod, "S045");
 }
+
+#[test]
+fn blok_birimi_adimi_taban_ustune_bayt_ile_dogrusal_ve_tavanlidir() {
+    // K-430 (ZM-F057): taban değişmez; pay alınan bayta doğrusaldır.
+    let sinirlar = VARSAYILAN_KAYNAK_SINIRLARI;
+    let taban = sinirlar.calistirma_adimi();
+    let n = sinirlar.blok_bayti_adimi();
+    assert_eq!(taban, 10_000_000);
+    assert_eq!(n, 1_024);
+    assert_eq!(sinirlar.blok_birimi_adimi(0), taban);
+    assert_eq!(sinirlar.blok_birimi_adimi(1), taban + n);
+    // Ürünün 256 KiB metin sınırı en pahalı QP/UTF-8 yolunda (≥ ~220 adım/bayt)
+    // payla taşınır.
+    let govde = 256 * 1024;
+    assert!(sinirlar.blok_birimi_adimi(govde) >= taban + 4 * 220 * govde as usize);
+    // `bağlantı_blok_sınırı` üst değeri (1 GiB) ile bütçe sonludur; taşma doyar.
+    let ust: u64 = 1024 * 1024 * 1024;
+    let beklenen = (taban as u128 + n as u128 * ust as u128).min(usize::MAX as u128);
+    assert_eq!(sinirlar.blok_birimi_adimi(ust) as u128, beklenen);
+    assert_eq!(sinirlar.blok_birimi_adimi(u64::MAX), usize::MAX);
+}

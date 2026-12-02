@@ -371,7 +371,10 @@ async fn blok_al(
     let nokta_blogu = matches!(islem, BaglantiIslemi::NoktaBlogu);
     Ok(match islemi_yurut(io, islem, satir).await? {
         BaglantiSonucu::Blok { yol, sha256, bayt } => {
-            calistirma_butcesini_yenile();
+            // K-430: bloğu işleyen birim, alınan baytla doğrusal adım alır;
+            // blok `bağlantı_blok_sınırı`nı (en çok BLOK_SINIRI_UST) aşamaz.
+            let tavan = crate::ag_satiri::BLOK_SINIRI_UST;
+            calistirma_butcesini_blokla_yenile(u64::try_from(bayt).unwrap_or(0).min(tavan));
             basari(Deger::Sozluk(vec![
                 ("yol".into(), Deger::Metin(yol)),
                 ("sha256".into(), Deger::Metin(sha256)),
