@@ -1,0 +1,183 @@
+//! K-428 (ZM-F056, ADR-173 eki): STARTTLS sonrası yavaş okuyan alıcıya büyük
+//! gövde yazıp yanıt bekleyen gerçek native `dil` süreci. Harness kendinden
+//! imzalı test sertifikasını `openssl` ile üretir (fırsatçı TLS: doğrulama
+//! sonucu açık alandır, el sıkışma tamamlanır), alma tamponu küçük, önce
+//! susan sonra yavaş okuyan rustls alıcısı kurar ve manifestin kaynağındaki
+//! `127.0.0.1:0`ı onun adresiyle değiştirir. Çıktı program satırları ile
+//! `alınan <bayt>` satırıdır. Düzeltme öncesi son TLS kaydı yanıt beklenirken
+//! gönderilmez: `yanıt hatası: zaman_aşımı`. Giden bağlantı reaktörü unix
+//! dışında yoktur; kip orada ignored.
+#![allow(dead_code)]
+
+use std::path::Path;
+
+/// Gövde: 6 MiB; satırlı base64'ü (~8,2 MB) yerel döngünün 4 MB'a kadar
+/// büyüyen gönderme tamponunu aşar.
+const GOVDE: usize = 6 * 1024 * 1024;
+
+#[cfg(not(unix))]
+pub fn calistir(_kaynak: &Path) -> (i64, Vec<String>) {
+    panic!("giden bağlantı reaktörü unix dışında yok; sahte başarı yok")
+}
+
+#[cfg(unix)]
+pub fn calistir(kaynak: &Path) -> (i64, Vec<String>) {
+    use std::io::{BufRead, BufReader, Read, Write};
+    use std::net::TcpListener;
+    use std::os::fd::AsRawFd;
+    use std::process::Command;
+    use std::sync::Arc;
+    use std::time::Duration;
+
+    struct Temizle(std::path::PathBuf);
+    impl Drop for Temizle {
+        fn drop(&mut self) {
+            let _ = std::fs::remove_dir_all(&self.0);
+        }
+    }
+    let alan = std::env::temp_dir().join(format!(
+        "zee-k428-{}-{}",
+        std::process::id(),
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .expect("saat")
+            .as_nanos()
+    ));
+    std::fs::create_dir_all(&alan).expect("alan");
+    let _temizle = Temizle(alan.clone());
+    let openssl = Command::new("openssl")
+        .args([
+            "req",
+            "-x509",
+            "-newkey",
+            "ec",
+            "-pkeyopt",
+            "ec_paramgen_curve:prime256v1",
+            "-nodes",
+            "-keyout",
+            "k.key",
+            "-out",
+            "k.pem",
+            "-days",
+            "2",
+            "-subj",
+            "/CN=mx.zee.test",
+            "-addext",
+            "subjectAltName=DNS:mx.zee.test",
+            "-addext",
+            "basicConstraints=critical,CA:FALSE",
+        ])
+        .current_dir(&alan)
+        .output()
+        .expect("openssl bulunamadı");
+    assert!(openssl.status.success(), "openssl test sertifikası");
+    let yapilandirma = {
+        use rustls::pki_types::pem::PemObject;
+        use rustls::pki_types::{CertificateDer, PrivateKeyDer};
+        let zincir: Vec<CertificateDer<'static>> =
+            CertificateDer::pem_file_iter(alan.join("k.pem"))
+                .expect("pem")
+                .collect::<Result<_, _>>()
+                .expect("sertifika");
+        let anahtar = PrivateKeyDer::from_pem_file(alan.join("k.key")).expect("anahtar");
+        Arc::new(
+            rustls::ServerConfig::builder_with_provider(Arc::new(
+                rustls::crypto::ring::default_provider(),
+            ))
+            .with_safe_default_protocol_versions()
+            .expect("sürüm")
+            .with_no_client_auth()
+            .with_single_cert(zincir, anahtar)
+            .expect("kimlik"),
+        )
+    };
+
+    let dinleyici = TcpListener::bind("127.0.0.1:0").expect("dinleyici");
+    let boy: libc::c_int = 16 * 1024;
+    // SAFETY: setsockopt receives a live listener fd and a pointer/size pair
+    // describing a local c_int that outlives the call.
+    let sonuc = unsafe {
+        libc::setsockopt(
+            dinleyici.as_raw_fd(),
+            libc::SOL_SOCKET,
+            libc::SO_RCVBUF,
+            (&boy as *const libc::c_int).cast(),
+            std::mem::size_of::<libc::c_int>() as libc::socklen_t,
+        )
+    };
+    assert_eq!(sonuc, 0, "SO_RCVBUF");
+    let adres = dinleyici.local_addr().expect("adres");
+    let alici = std::thread::spawn(move || {
+        let (mut akis, _) = dinleyici.accept().expect("kabul");
+        akis.set_read_timeout(Some(Duration::from_secs(30)))
+            .expect("süre");
+        akis.write_all(b"220 mx.zee.test ESMTP\r\n").expect("selam");
+        let mut okuyucu = BufReader::new(akis.try_clone().expect("klon"));
+        let mut satir = String::new();
+        let _ = okuyucu.read_line(&mut satir);
+        assert_eq!(satir.trim_end(), "STARTTLS");
+        akis.write_all(b"220 2.0.0 hazir\r\n").expect("hazır");
+        let oturum = rustls::ServerConnection::new(yapilandirma).expect("oturum");
+        let mut tls = rustls::StreamOwned::new(oturum, akis);
+        std::thread::sleep(Duration::from_millis(1500));
+        let (mut alinan, mut son) = (0usize, Vec::new());
+        let mut parca = [0u8; 4 * 1024];
+        let sonlandi = loop {
+            if son.ends_with(b"\r\n.\r\n") {
+                break true;
+            }
+            match tls.read(&mut parca) {
+                Ok(0) | Err(_) => break false,
+                Ok(n) => {
+                    alinan += n;
+                    son.extend_from_slice(&parca[..n]);
+                    let fazla = son.len().saturating_sub(5);
+                    son.drain(..fazla);
+                }
+            }
+            std::thread::sleep(Duration::from_millis(2));
+        };
+        if sonlandi {
+            let _ = tls.write_all(b"250 2.0.0 kabul\r\n");
+            let _ = tls.flush();
+            std::thread::sleep(Duration::from_millis(300));
+        }
+        alinan
+    });
+
+    let proje = alan.join("proje");
+    std::fs::create_dir_all(&proje).expect("proje");
+    std::fs::write(
+        proje.join("proje.dil"),
+        format!(
+            "proje \"k428\" olsun\nsürüm \"0.1.0\" olsun\ngiriş \"ana.dil\" olsun\nyetkinlikler \"ağ\", \"yerel-ağ\", \"dosya-okuma\" listesi olsun\nağ_hedefleri \"tcp://{adres}\" listesi olsun\n"
+        ),
+    )
+    .expect("proje bildirimi");
+    let metin = std::fs::read_to_string(kaynak).expect("kaynak");
+    std::fs::write(
+        proje.join("ana.dil"),
+        metin.replace("127.0.0.1:0", &adres.to_string()),
+    )
+    .expect("kaynak kopyası");
+    let govde: Vec<u8> = (0..GOVDE as u64)
+        .map(|i| (i.wrapping_mul(2_654_435_761) >> 13) as u8)
+        .collect();
+    std::fs::write(proje.join("ileti.bin"), govde).expect("gövde");
+
+    let cikti = Command::new(env!("CARGO_BIN_EXE_dil"))
+        .args(["çalıştır", "."])
+        .current_dir(&proje)
+        .env_remove("CREDENTIALS_DIRECTORY")
+        .env_remove("ZEE_TEST_TLS_KOKLERI")
+        .output()
+        .expect("dil süreci");
+    let alinan = alici.join().expect("alıcı");
+    let mut satirlar: Vec<String> = String::from_utf8_lossy(&cikti.stdout)
+        .lines()
+        .filter(|satir| !satir.is_empty())
+        .map(str::to_string)
+        .collect();
+    satirlar.push(format!("alınan {alinan}"));
+    (i64::from(cikti.status.code().unwrap_or(-1)), satirlar)
+}

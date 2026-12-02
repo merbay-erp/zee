@@ -1,0 +1,21 @@
+# K-428 (ZM-F056): harness yavaş okuyan STARTTLS alıcısı kurar ve
+# `127.0.0.1:0`ı onun adresiyle değiştirir; `ileti.bin` 6 MiB'tır. Son parça
+# TLS kaydında kalırken yanıt beklenir; çıktı boşalmazsa yanıt zaman aşar.
+sonuç "127.0.0.1:0" adresine bağlanmayı dene olsun
+sonuç başarılıysa
+    selam bağlantıdan satır okumayı dene olsun
+    bağlantıya "STARTTLS" satırını yaz
+    hazır bağlantıdan satır okumayı dene olsun
+    tls bağlantıda TLS istemcisi başlatmayı dene "mx.zee.test" ile olsun
+    aktarım "ileti.bin" dosyasını base64 satırlarıyla bağlantıya aktarmayı dene olsun
+    aktarım başarılıysa
+        "aktarılan " ile aktarımın değeri yaz
+    bağlantıya "." satırını yaz
+    yanıt bağlantıdan satır okumayı 15 saniye içinde dene olsun
+    yanıt başarılıysa
+        yanıtın değeri yaz
+    değilse
+        hata yanıtın hatası olsun
+        veri hatanın verisi olsun
+        "yanıt hatası: " ile verinin "tür" değeri yaz
+    bağlantıyı kapat

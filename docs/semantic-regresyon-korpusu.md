@@ -78,6 +78,7 @@ hatası kaynak tanısı üretmediği için tanı/span alanı `-` kalır.
 | `lsp-utf16` | LSP mesaj işleyicisinde BMP dışı önek sonrası hover, definition ve iki imleçten aynı rename aralıkları; süreç/taşıma kabulü değildir |
 | `lsp-uri` | LSP fazında gerçek stdio ikilisi, yüzde UTF-8 dosya URI'si ve hermetik disk birimi |
 | `native-veri-koku-sert-bag` | Security fazında gerçek `dil` ikilisi, geçici paylaşılan veri kökü ve kök dışı dosyaya sert bağlı yaprak (K-422) |
+| `native-giden-geri-basinc` | Runtime fazında gerçek `dil` ikilisi, giden bağlantı + istemci STARTTLS ve küçük alma tamponlu, önce susan sonra yavaş okuyan rustls alıcısı (K-428) |
 
 K-248 `lsp-uri`, iki satırlık kaynağı ve aynı dizindeki `yardimci.birim`
 girdisini geçici Türkçe/emoji klasörüne kopyalar. Initialize, didOpen,
@@ -96,6 +97,17 @@ taşıyan tek bağlı dosya sayısı) ve `dış aynı|değişti`dir. Düzeltme �
 `eklendi` ve `aklanan 1` görülür. `protected_hardlinks` okuma izni kararı
 (Ubuntu 22.04) hermetik değildir; birim testinde enjekte okuma sonucuyla
 sınanır. Veri kökü unix dışında yoktur; libtest vakası orada ignored.
+
+K-428 `native-giden-geri-basinc`, `openssl` ile kendinden imzalı test
+sertifikası üretir (fırsatçı TLS; doğrulama sonucu açık alandır), `SO_RCVBUF`
+16 KiB dinleyicide STARTTLS sonrası 1,5 sn susup 4 KiB/2 ms okuyan rustls
+alıcısı kurar ve manifestin kaynağındaki `127.0.0.1:0`ı onun adresiyle
+değiştirir; harness `proje.dil` (`ağ`, `yerel-ağ`, `dosya-okuma`, tek
+`tcp://` hedefi) ve 6 MiB `ileti.bin` yazar. Çıktı program satırları ve
+`alınan <bayt>` (alıcıya ulaşan TLS düz metni)dir. Düzeltme öncesi son TLS
+kaydı yanıt beklenirken gönderilmez: `yanıt hatası: zaman_aşımı` ve eksik
+`alınan`. Giden bağlantı reaktörü unix dışında yoktur; libtest vakası orada
+ignored.
 
 ## Yeni bug düzeltme protokolü
 
