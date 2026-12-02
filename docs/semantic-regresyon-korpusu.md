@@ -188,7 +188,11 @@ bağlantının giden satırları ve bağlantı görevi hatasının operatör
 günlüğü (`[günlük] <kod> satır <n>: <ileti>`) satırlarıdır. [K-388
 reproducer'ı](../regression/runtime/baglanti-idle-butce-yenileme.dil) IDLE
 yoklamasının zaman aşımında bütçenin yenilenmesini korur; eski davranış
-üçüncü yoklamada `[günlük] C024 …` yazıyordu.
+üçüncü yoklamada `[günlük] C024 …` yazıyordu. [K-430
+reproducer'ı](../regression/runtime/blok-birimi-adim-butcesi.dil) 2000
+baytlık nokta bloğundan sonra 10 500 000 adımlık işlemi `250 2000` ile
+bitirir; eski sabit 10 M birim bütçesi `[günlük] C023 satır 1: …` yazıyordu
+(blok birimi bütçesi `10 M + 1024 × bayt`).
 
 `postgresql`, `runtime` fazına aittir. Kaynakta tam bir
 `# postgresql-sorgu-suresi-ms: N` yorum satırı bulunur; hermetik `ToplayanIo`
