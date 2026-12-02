@@ -34,6 +34,8 @@ mod native_eszamanli_ekleme_fixture;
 mod native_eszamanli_paket_ekle_fixture;
 #[path = "semantic_regresyon/native_eszamanli_tasima.rs"]
 mod native_eszamanli_tasima_fixture;
+#[path = "semantic_regresyon/native_giden_geri_basinc.rs"]
+mod native_giden_geri_basinc_fixture;
 #[path = "semantic_regresyon/native_isci_grubu.rs"]
 mod native_isci_grubu_fixture;
 #[path = "semantic_regresyon/native_isci_kabul_term.rs"]
@@ -117,6 +119,7 @@ const KIPLER: &[&str] = &[
     "native-proje-dosya-koku",
     "native-buyuk-dosya-tasima",
     "native-veri-koku-sert-bag",
+    "native-giden-geri-basinc",
 ];
 
 #[derive(Debug, Clone)]
@@ -289,6 +292,7 @@ fn faz_kipi_kabul_eder(faz: &str, kip: &str) -> bool {
                 | "native-yedek-artigi"
                 | "native-proje-dosya-koku"
                 | "native-buyuk-dosya-tasima"
+                | "native-giden-geri-basinc"
         ),
         "concurrency" => kip == "run",
         "security" => matches!(
@@ -523,6 +527,14 @@ fn vakayi_calistir(vaka: &Vaka, kaynak: &str) -> Gozlem {
     }
     if vaka.kip == "native-buyuk-dosya-tasima" {
         let (cikis, cikti) = native_buyuk_dosya_tasima_fixture::calistir(&depo().join(&vaka.dosya));
+        return Gozlem {
+            tani: None,
+            cikis,
+            cikti,
+        };
+    }
+    if vaka.kip == "native-giden-geri-basinc" {
+        let (cikis, cikti) = native_giden_geri_basinc_fixture::calistir(&depo().join(&vaka.dosya));
         return Gozlem {
             tani: None,
             cikis,
@@ -1033,6 +1045,7 @@ fn duzeltilmis_semantic_buglar_tani_span_cikis_ve_ciktiyi_korur() {
                 | "native-registry-durum-cekismesi"
                 | "native-unicode-kimlik"
                 | "native-veri-koku-sert-bag"
+                | "native-giden-geri-basinc"
         )
     }) {
         let kaynak = std::fs::read_to_string(depo().join(&vaka.dosya))
@@ -1961,6 +1974,38 @@ fn native_web_yukleme_regresyonu_gercek_worker_ile_korunur() {
             vaka.ad
         );
         assert_eq!(gozlem.cikti, vaka.cikti, "{}: yükleme sonucu", vaka.ad);
+    }
+}
+
+#[test]
+fn native_giden_geri_basinc_kipi_yalniz_runtime_fazina_aittir() {
+    assert!(KIPLER.contains(&"native-giden-geri-basinc"));
+    assert!(faz_kipi_kabul_eder("runtime", "native-giden-geri-basinc"));
+    for faz in FAZLAR.iter().filter(|faz| **faz != "runtime") {
+        assert!(!faz_kipi_kabul_eder(faz, "native-giden-geri-basinc"));
+    }
+}
+
+/// K-428 (ZM-F056): STARTTLS sonrası yavaş okuyan alıcıya büyük gövde yazan
+/// gerçek native `dil`, yanıt beklerken kalan TLS kaydını boşaltır. Giden
+/// bağlantı reaktörü unix dışında yoktur; orada görünür ignored durumundadır.
+#[test]
+#[cfg_attr(not(unix), ignore = "native outgoing connection reactor is Unix-only")]
+fn native_giden_geri_basinc_regresyonu_gercek_surecle_korunur() {
+    let vakalar: Vec<_> = vakalari_oku()
+        .into_iter()
+        .filter(|vaka| vaka.kip == "native-giden-geri-basinc")
+        .collect();
+    assert!(
+        !vakalar.is_empty(),
+        "giden geri basınç regresyonu gerçek manifest vakası olmadan geçemez"
+    );
+    for vaka in vakalar {
+        let kaynak = std::fs::read_to_string(depo().join(&vaka.dosya)).expect("fixture kaynağı");
+        let gozlem = vakayi_calistir(&vaka, &kaynak);
+        assert!(gozlem.tani.is_none());
+        assert_eq!(gozlem.cikis, vaka.cikis, "{}: çıkış", vaka.ad);
+        assert_eq!(gozlem.cikti, vaka.cikti, "{}: boşaltma", vaka.ad);
     }
 }
 

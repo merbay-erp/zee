@@ -5,6 +5,24 @@
 Her sürüm: ne eklendi, ne değişti, neyin sözü verildi. Kırıcı değişiklik
 sessizce yapılamaz (master plan bölüm 23) — burada duyurulur.
 
+## 2 Aralık 2026 — rc.2 sonrası geliştirme güncellemeleri
+
+**Durum:** 1.0.0-dev geliştirme hattı; son yayımlanmış etiket v1.0.0-rc.2.
+Bu kayıt yeni sürüm etiketi değildir.
+
+### Düzeltilenler
+
+- **Yanıt beklerken giden bağlantı çıktısı boşalır (K-428, ZM-F056).**
+  STARTTLS sonrası yavaş ya da uzak (yüksek gecikmeli) bir alıcıya büyük
+  gövde yazıp ardından yanıt satırı bekleyen program, gönderilemeyen son
+  parçayı TLS kaydında ya da giden tamponda bırakıp yanıtı boşta süresi
+  dolana dek bekliyordu; alıcı gövdenin kalanını beklediği için iki taraf
+  da kilitleniyordu. Okuma beklemesi artık bekleyen çıktıyı karşı taraf
+  okudukça boşaltır; düz TCP için de aynı kural geçerlidir. Okuma ve yazma
+  süreleri değişmedi.
+
+  **Göç:** Gerekmez; mevcut programlar değişmeden düzelir.
+
 ## 30 Kasım 2026 — rc.2 sonrası geliştirme güncellemeleri
 
 **Durum:** 1.0.0-dev geliştirme hattı; son yayımlanmış etiket v1.0.0-rc.2.

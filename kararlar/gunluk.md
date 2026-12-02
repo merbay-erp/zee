@@ -6745,3 +6745,25 @@ onam formu. Golden programları üreticiyle senkron (`dogrula.sh` denetler);
   GB-192 (K-426) oldu. K-422 tek-bağ kipi ham kopya yazıcısında
   kendiliğinden açılır; sert bağlı kilit/kaynak C013, hedef no-clobber,
   geri çekme yalnız dizin girdisi. Proje sahibi onayı 30.11 16:05.
+
+## K-428 — Yanıt beklerken bekleyen çıktının boşaltılması, ZM-F056 (2 Aralık 2026)
+
+- Ürün H bildirimi (ZM-F056, üretim posta sunucusu, Ubuntu 24.04, MX RTT ~180 ms):
+  STARTTLS sonrası DATA'da ~880 KB ileti satır yazımı ve satırlı base64
+  aktarımıyla gönderilirken yazım yarıda kaldı; `ss` kuyruğu boş, `strace`
+  yalnız `poll([{fd, POLLIN}], 1, 250)`, beş dakika sonra
+  `baglanti_koptu 354`. Yerel alıcıda (RTT ≈ 0) sorun yok.
+- Kök neden: yazma/aktarım son parça sokete sığmasa da döner, kalan bayt
+  rustls kaydında ya da düz giden tamponda kalır. Scheduler'sız
+  engelleyici bekleme (`engelle`, K-381'den) okuma beklerken yalnız `POLLIN`
+  istiyor ve yalnız dolduruyordu; reaktör `ilgi()` düz tamponu saymıyordu.
+  Üretim yoluna K-397 giden bağlantısıyla (ad84995) çıktı.
+- Düzeltme (semantic-bugfix, correctness): bekleyen çıktı varken her bekleme
+  POLLOUT da ister; hazırlıkta önce boşaltılır (hata → kırık), okuma
+  bekleniyorsa ve soket okunabilirse doldurulur. Yalnız yazılabilirlik okuma
+  görevini uyandırmaz; süreler değişmez. Her okuma başında ayrı boşaltma
+  reddedildi (bekleme yolu yeterli, tek başına yetersiz). spec/12 yeni
+  ZORUNLU madde, ADR-173 eki. Regresyon vakası
+  `regression/runtime/giden-tls-geri-basinc-bosaltma.dil` (yeni
+  `native-giden-geri-basinc` kipi); düzeltme öncesi `yanıt hatası:
+  zaman_aşımı`. Güvenlik sınırı değişmediği için GB kaydı yok.

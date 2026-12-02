@@ -2368,6 +2368,22 @@ kararıyla imzalı üç platform ön-sürüm; derleyici `1.0.0-dev`. Etiket aaf9
 RC kapısı ve yayın kanıtı: [kayıt](surum-v1.0.0-rc.1-kaniti.md). Son `v1.0.0`
 için P27, P28 (11.11.2026), P29 Windows ve kısmi ürün kapıları kapanmalı.
 
+## K-428 — Yanıt beklerken giden bağlantı çıktısının boşaltılması (ZM-F056)
+
+**Durum: KAPALI.** Ürün H (üretim posta sunucusu, Ubuntu 24.04, MX RTT ~180 ms):
+STARTTLS sonrası DATA'da ~880 KB ileti satır yazımı ve satırlı base64
+aktarımıyla gönderilirken yazım yarıda kalıyor, süreç yalnız `POLLIN`
+bekliyor, beş dakika sonra `baglanti_koptu 354` görülüyordu. Kök neden:
+yazma/aktarım son parça sokete sığmasa da döner; yanıt okunurken
+scheduler'sız engelleyici bekleme yazılabilirlik istemiyor ve boşaltmıyordu
+(rustls kaydı ya da düz giden tampon kalıcı olarak kullanıcı alanında).
+Bekleyen çıktı varken her bekleme yolu POLLOUT da ister, hazırlıkta önce
+boşaltır; yalnız yazılabilirlik okuma görevini uyandırmaz, süreler aynı.
+Kanıt: `compiler/tests/giden_baglanti_surec_testi.rs` üç gerçek süreç
+vakası (STARTTLS ~8 MB base64 düzeltme öncesi `zaman_aşımı` ile kırmızı,
+düz TCP, alıcı ortada kapatınca hızlı hata), spec/12 yeni ZORUNLU madde,
+ADR-173 eki, `regression/runtime/giden-tls-geri-basinc-bosaltma.dil`.
+
 ## K-423 — ZeeMail ham SMTP verisinin veri köküne akıtılması
 
 Dil yüzeyi ve Linux/macOS dosya sınırı [ADR-170](../adr/170-paylasilan-veri-koku.md)
