@@ -18,6 +18,7 @@
 use dil::dkim_imza::{DkimAnahtarDeposu, DkimImzaAnahtari, AZAMI_PEM_BAYTI};
 use dil::dkim_kripto::DkimAlgoritmasi;
 use dil::guvenlik::sir_dizini::{gizli_deger_oku, SatirProfili};
+use std::collections::HashMap;
 use std::sync::OnceLock;
 
 /// Süreçte tek proje; açılışta bir kez kurulur.
@@ -56,13 +57,53 @@ pub(crate) fn hazirla(
         );
     }
     if let Some(ayar) = dns {
-        for tani in depo.yayimlananlarla_denetle(|ad| txt_sorgula(ayar, ad)) {
+        let mut kayitlar = txt_sorgulari(ayar, bildirimler)?;
+        for tani in depo.yayimlananlarla_denetle(|ad| {
+            kayitlar
+                .remove(ad)
+                .unwrap_or_else(|| Err("DKIM DNS sonucu yok".into()))
+        }) {
             eprintln!("{tani}");
         }
     }
     DKIM_ANAHTARLARI
         .set(depo)
         .map_err(|_| "DKIM anahtarları iki kez kuruldu".to_string())
+}
+
+type TxtSonucu = Result<Vec<Vec<u8>>, String>;
+
+/// Çok alanlı kurulumda aynı anda en çok 16 TXT sorgusu açılır. Her
+/// bildirimin sonucu yine özgün bildirim sırasıyla değerlendirilir.
+fn txt_sorgulari(
+    ayar: &dil::dns_teli::DnsAyari,
+    bildirimler: &[dil::proje::DkimAnahtarBildirimi],
+) -> Result<HashMap<String, TxtSonucu>, String> {
+    const PARALEL_SORGU: usize = 16;
+    let adlar: Vec<_> = bildirimler
+        .iter()
+        .map(|b| format!("{}._domainkey.{}", b.secici, b.alan))
+        .collect();
+    let mut kayitlar = HashMap::with_capacity(adlar.len());
+    for grup in adlar.chunks(PARALEL_SORGU) {
+        std::thread::scope(|scope| -> Result<(), String> {
+            let mut isler = Vec::with_capacity(grup.len());
+            for ad in grup {
+                let is = std::thread::Builder::new()
+                    .spawn_scoped(scope, move || txt_sorgula(ayar, ad))
+                    .map_err(|hata| format!("DKIM DNS işçisi başlatılamadı: {}", hata.kind()))?;
+                isler.push((ad, is));
+            }
+            for (ad, is) in isler {
+                let sonuc = is
+                    .join()
+                    .map_err(|_| "DKIM DNS işçisi tamamlanamadı".to_string())?;
+                kayitlar.insert(ad.clone(), sonuc);
+            }
+            Ok(())
+        })?;
+    }
+    Ok(kayitlar)
 }
 
 /// K-413: tek TXT sorgusu (K-390 B1a istemcisi, 5 sn); hata yalnız türdür.

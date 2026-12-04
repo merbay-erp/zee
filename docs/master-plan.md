@@ -259,7 +259,8 @@ gecikmeli MX'e büyük DATA gövdesi artık kilitlenmez. Giden DKIM imzası da
 `dkim_anahtarları` credential anahtarı ve imza kâhini önlemiyle
 `imzalamayı dene`. **Açık:** gerçek internette DANE/MTA-STS teslim ve
 `dkim=pass` kanıtı. Açılışta yayımlanmış DKIM anahtarı denetimi K-413 ile
-gerçekleşti. V1 sözü değildir.
+gerçekleşti; K-424 (ZM-F050) ile çok alanlı kurulum 128 anahtara kadar
+bildirilir, TXT denetimi 16'lık eşzamanlı gruplarla yapılır. V1 sözü değildir.
 
 Projeler arası paylaşılan veri kökü **gerçekleşti**: K-394
 ([ADR-170](../adr/170-paylasilan-veri-koku.md),

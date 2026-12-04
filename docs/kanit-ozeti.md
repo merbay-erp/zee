@@ -42,10 +42,10 @@ Kaynak: `docs/guvenlik-bulgulari-v1.tsv`
 | kritik | 1 | 0 | 0 | 1 |
 | yuksek | 20 | 0 | 0 | 20 |
 | orta | 62 | 16 | 4 | 82 |
-| dusuk | 60 | 30 | 1 | 91 |
+| dusuk | 61 | 30 | 1 | 92 |
 
 Kapı: açık kritik/yüksek bulgu 0 → **GEÇTİ** (ADR-066 sürekli kapı koşulu).
-Toplam bulgu: 194.
+Toplam bulgu: 195.
 
 ## Spec maddeleri
 
@@ -110,7 +110,7 @@ Kaynak: `docs/dogfood-projeleri-v1.tsv + dogfood/korpus-v1.tsv`
 | legacy-panel | 6 | 4 | 0 | 7 | 3 | 10 |
 | urun-e | 1 | 0 | 0 | 1 | 0 | 1 |
 | urun-g | 1 | 0 | 0 | 1 | 0 | 1 |
-| urun-h | 34 | 8 | 2 | 30 | 14 | 44 |
+| urun-h | 34 | 8 | 2 | 31 | 13 | 44 |
 | urun-i | 2 | 0 | 0 | 2 | 0 | 2 |
 | zeedili-com | 0 | 0 | 1 | 1 | 0 | 1 |
 | zee-cekirdek | 16 | 1 | 5 | 22 | 0 | 22 |
@@ -151,14 +151,14 @@ Kaynak: `docs/compiler-degisiklik-beyanlari-v1.tsv + docs/core-freeze-beyanlari-
 | --- | --- |
 | maintenance | 177 |
 | semantic-bugfix | 51 |
-| semantic-change | 94 |
+| semantic-change | 95 |
 
 | Freeze sınıfı | Beyan |
 | --- | --- |
 | bugfix | 3 |
 | correctness | 50 |
-| dogfood-change | 64 |
+| dogfood-change | 65 |
 | maintenance | 174 |
 | security | 27 |
 
-Toplam: 322 compiler değişiklik beyanı, 318 core freeze beyanı.
+Toplam: 323 compiler değişiklik beyanı, 319 core freeze beyanı.

@@ -1,6 +1,6 @@
 # ZM-F050 — çok kiracılı kurulumda alanlar veritabanında; dış teslim hizmeti her alan için
-# ayrı dkim_anahtarları öğesi ister, en çok 16. 17. kurum alanı imzalanamaz, kurulum betiği
-# durmak zorunda. Beklenen: P015 "17 DKIM anahtarı bildirildi; en çok 16 olabilir.", exit 1.
+# ayrı dkim_anahtarları öğesi ister. K-424 öncesi tavan 16'ydı ve 17. kurum alanı P015
+# veriyordu; K-424 (ADR-174 eki) tavanı 128 yaptı, bu bildirim artık kabul edilir.
 proje "zm-f050-dkim-16-ustu" olsun
 sürüm "0.1.0" olsun
 morfoloji "zee-tr-1" olsun
