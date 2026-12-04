@@ -2368,6 +2368,24 @@ kararıyla imzalı üç platform ön-sürüm; derleyici `1.0.0-dev`. Etiket aaf9
 RC kapısı ve yayın kanıtı: [kayıt](surum-v1.0.0-rc.1-kaniti.md). Son `v1.0.0`
 için P27, P28 (11.11.2026), P29 Windows ve kısmi ürün kapıları kapanmalı.
 
+## K-431 — Yank'lenen pin-project-lite yükseltmesi
+
+**Durum: KAPALI.** 2 Aralık'ta pin-project-lite 0.2.17 ve 0.2.18 yank'lendi
+(üst akış 0.2.19 notu: makro ayrıştırıcısı `project_replace` ile
+`PinnedDrop`'u birlikte, cfg ile kapatılmış `PinnedDrop` yanında elle
+yazılmış `Drop`'u kabul ediyordu; drop garantisi/denetim atlatma sınıfı
+soundness hatası, RustSec duyurusu yok). cargo-deny `yanked` denetimi
+advisories adımını master dahil bütün dallarda kırdı. compiler ve fuzz
+kilitlerinde yalnız `cargo update -p pin-project-lite --precise 0.2.19`;
+başka paket değişmedi, ignore yok. Paket yalnız geçişli (tokio,
+futures-util → postgres istemcisi) ve zee kaynağından makroya girdi yoktur;
+0.2.19 aynı bağımlılık ağacını derlediğinden reddedilen sözdizimi
+kullanılmıyordu. Bu nedenle güvenlik bulgusu (GB) açılmadı. SBOM/provenance
+`surum-artefakti` tarafından kilitten üretilir; izlenen beklenti dosyası
+yok (`docs/incelemeler/k206` arşiv kilit/SBOM'ları tarihsel kanıttır,
+değiştirilmedi). Kanıt: `cargo deny --locked check -D warnings` (compiler
+ve fuzz), `tedarik_kapisi_testi`, `guvenlik-kapisi.sh --surekli`.
+
 ## K-424 — Çok alanlı DKIM anahtar sınırı (ZM-F050)
 
 **Durum: KAPALI.** Ürün H çok kiracılı kurulumda her alan için ayrı

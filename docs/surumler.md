@@ -23,6 +23,15 @@ Bu kayıt yeni sürüm etiketi değildir.
   **Göç:** Gerekmez. 16 öğe sınırı yüzünden birden çok projeye bölünmüş
   kurulumlar tek `proje.dil`'de birleştirilebilir.
 
+### Güvenlik
+
+- **Yank'lenen bağımlılık güncellendi (K-431):** geçişli `pin-project-lite`
+  0.2.17 üst akışta yank'lendiği (makro ayrıştırıcısı soundness düzeltmesi)
+  için 0.2.19'a yükseltildi; başka bağımlılık değişmedi. Dil davranışı ve
+  çıktılar değişmez.
+
+  **Göç:** Gerekmez.
+
 ## 2 Aralık 2026 — rc.2 sonrası geliştirme güncellemeleri
 
 **Durum:** 1.0.0-dev geliştirme hattı; son yayımlanmış etiket v1.0.0-rc.2.

@@ -6737,6 +6737,15 @@ onam formu. Golden programları üreticiyle senkron (`dogrula.sh` denetler);
   kullanır. Regresyon vakası `regression/security/veri-koku-sert-bag-ekleme.dil`
   (yeni `native-veri-koku-sert-bag` kipi); ADR-170 eki, RFC-0045 T11, GB-189.
 
+## K-431 — pin-project-lite 0.2.19, yank'lenen sürüm (4 Aralık 2026)
+
+- cargo-deny `yanked` denetimi 0.2.17'nin yank'lenmesiyle bütün dallarda
+  kırıldı. compiler ve fuzz kilitlerinde yalnız `cargo update -p
+  pin-project-lite --precise 0.2.19`; ignore yok. Hata makro ayrıştırıcısında
+  (soundness; RustSec duyurusu yok), paket yalnız geçişli ve 0.2.19 ağacı
+  derliyor; GB açılmadı. #159 (K-424) dalına ayrı commit olarak eklendi
+  (K-427 emsali).
+
 ## K-427 — RUSTSEC-2026-0620 curve25519-dalek 5.1.0 (30 Kasım 2026)
 
 - cargo-deny advisories adımı yeni duyuruyla bütün dallarda kırıldı.
