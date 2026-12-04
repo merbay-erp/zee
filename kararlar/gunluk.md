@@ -1,6 +1,6 @@
 # Syntax karar günlüğü
 
-## 4 Aralık 2026 — K-425 ve F053, paylaşılan dizin yazma kilidi
+## K-425 — Paylaşılan dizin yazma kilidi (F053, 4 Aralık 2026)
 
 ZM-F053 (F053) gerçek Ubuntu 24.04 kurulumunda iki hizmet hesabının aynı ek
 dizinini kullandığı sınamada görüldü: ilk hesabın 0644 oluşturduğu kilidi
