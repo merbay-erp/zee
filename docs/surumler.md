@@ -32,6 +32,20 @@ Bu kayıt yeni sürüm etiketi değildir.
 
   **Göç:** Gerekmez.
 
+### Düzeltilenler
+
+- **Paylaşılan dizinde başka hizmetin yazma kilidi (K-425, ZM-F053).**
+  Unix'te aynı setgid dizine farklı kullanıcılarla yazan iki hizmetten
+  ilki `.zee-yazma-kilidi` dosyasını gruba yalnız okuma izniyle (ör. 0644)
+  oluşturduğunda ikinci hizmet kilidi açamıyor, yazım `C013` ile
+  düşüyordu. Artık dizin setgid, gruba yazma ve geçiş izinliyse mevcut
+  kilit salt okuma tanıtıcısıyla açılır ve iki hizmet aynı kilitte
+  sıralanır; kilidin kipi ve sahipliği değişmez. Kilit dosyası sembolik
+  bağ, sert bağ, FIFO ya da dizin olamaz.
+
+  **Göç:** Gerekmez. Kilit dosyasının iznini elle 0660 yapan geçici
+  kurulum adımları kaldırılabilir.
+
 ## 2 Aralık 2026 — rc.2 sonrası geliştirme güncellemeleri
 
 **Durum:** 1.0.0-dev geliştirme hattı; son yayımlanmış etiket v1.0.0-rc.2.

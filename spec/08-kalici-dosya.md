@@ -44,6 +44,17 @@ değilse işlem hedefe dokunmadan C013 ile başarısız olur. Böylece aynı
 klasöre yazan başka bir süreç yaprağı bağa çevirip geri alarak kök dışı
 içeriği hedefe kopyalatamaz (RFC-0045 §Tehdit T5).
 
+ZORUNLU (K-425): Unix'te yazma kilidi (`.zee-yazma-kilidi`) okuma-yazma
+açılışında izin hatası verirse (başka bir hizmet onu gruba yalnız okuma
+izniyle oluşturmuştur) Zee yalnız setgid, gruba yazma ve geçiş izni veren
+dizinde mevcut kilidi sembolik bağ izlemeden ve bloklamadan salt okuma
+tanıtıcısıyla açar; dosya normal, tek sert bağlı ve dizinle aynı grup
+kimliğinde olmalıdır, aksi hâlde özgün izin hatası döner. Kilit aynı inode
+üzerinde tekil `flock` ile alınır, kilit dosyasının kipi ve sahipliği
+değişmez. Kilit açılışı her kipte bloklamaz; normal dosya olmayan kilit
+(FIFO, dizin, aygıt) reddedilir. Dizin ve hedef dosya üzerindeki yazma
+izinleri olağan biçimde denetlenir.
+
 - Linux/macOS mode, uid ve gid'yi korumak ZORUNDADIR.
 - ZORUNLU (K-376): Geçici dosyanın uid/gid'i eski hedefinkiyle zaten aynıysa
   sahiplik değiştirme çağrısı (`fchown`) yapılmaz; farklıysa eski sahiplik

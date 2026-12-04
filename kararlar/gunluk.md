@@ -1,5 +1,17 @@
 # Syntax karar günlüğü
 
+## K-425 — Paylaşılan dizin yazma kilidi (F053, 4 Aralık 2026)
+
+ZM-F053 (F053) gerçek Ubuntu 24.04 kurulumunda iki hizmet hesabının aynı ek
+dizinini kullandığı sınamada görüldü: ilk hesabın 0644 oluşturduğu kilidi
+ikinci yazar O_RDWR ile açamadı. Master'daki K-422/K-426/K-427 bunu
+karşılamıyordu (kilit yalnız okuma-yazma açılıyordu). Yerel Unix'te izin
+reddinden sonra, grup yazma ve geçiş izinli setgid dizinde mevcut normal,
+tek bağlantılı ve aynı gruptaki kilit O_RDONLY ile açılır; aynı inode
+üzerinde tekil flock korunur. Sembolik bağ izlenmez, hedef dosya izinleri
+olağan biçimde uygulanır. Bkz. [ADR-075 eki](../adr/075-adil-kalici-yazma-kilidi.md),
+[spec/08](../spec/08-kalici-dosya.md). Grammar, tanı kodu, CLI ve
+dil::api::v1 değişmedi.
 ## 4 Aralık 2026 — K-424 ve F050, çok alanlı DKIM bildirimi
 
 ZM-F050 (F050) için 17 öğenin P015 verdiği vaka yeniden üretildi; ürün 100

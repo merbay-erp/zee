@@ -2368,6 +2368,24 @@ kararıyla imzalı üç platform ön-sürüm; derleyici `1.0.0-dev`. Etiket aaf9
 RC kapısı ve yayın kanıtı: [kayıt](surum-v1.0.0-rc.1-kaniti.md). Son `v1.0.0`
 için P27, P28 (11.11.2026), P29 Windows ve kısmi ürün kapıları kapanmalı.
 
+## K-425 — Paylaşılan setgid dizinde mevcut yazma kilidi (ZM-F053)
+
+**Durum: KAPALI.** Ürün H'de MX ve gönderim hizmetleri (farklı UID, ortak
+grup) aynı setgid ek dizinine yazar. İlk hizmet `.zee-yazma-kilidi`'ni 0644
+oluşturunca ikinci hizmetin okuma-yazma açılışı EACCES → C013 aldı, ekli
+iletiler 452 ile döndü; ürünün 0660 geçici önlemi kilit yeniden
+oluşturulunca etkisizdi. K-422/K-426/K-427 bu durumu karşılamıyordu.
+Düzeltme: izin hatasından sonra yalnız setgid + grup yazma/geçiş izinli
+dizinde, normal, tek sert bağlı ve dizinle aynı gid'li mevcut kilit salt
+okuma tanıtıcısıyla (`O_NOFOLLOW|O_NONBLOCK|O_NOCTTY`) açılır, aynı inode'da
+`flock` alınır; koşul tutmazsa özgün hata döner. Kilit açılışı artık her
+kipte bloklamaz, normal dosya olmayan kilit reddedilir.
+
+Kanıt: `compiler/src/kalici_dosya/platform.rs` testleri (kabul, kip, sert
+bağ, sembolik bağ, FIFO/dizin, gid; root altında da),
+`regression/runtime/paylasilan-dizin-kilidi.dil`
+(`native-paylasilan-dizin-kilidi`; ayrıcalıklı süreçte açıkça atlanır).
+ADR-075 eki, spec/08, GB-196.
 ## K-431 — Yank'lenen pin-project-lite yükseltmesi
 
 **Durum: KAPALI.** 2 Aralık'ta pin-project-lite 0.2.17 ve 0.2.18 yank'lendi
