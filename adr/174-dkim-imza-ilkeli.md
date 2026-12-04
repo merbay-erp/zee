@@ -33,7 +33,7 @@ olursa sızar.
    - Alan ve seçici küçük harfli DNS adıdır; algoritma `rsa-sha256` ya da
      `ed25519-sha256` olur, `rsa-sha1` adıyla reddedilir.
    - Credential adı K-339 güvenli adıdır.
-   - En çok 16 anahtar bildirilir. Aynı alan+seçici ya da aynı credential
+   - En çok 128 anahtar bildirilir (K-424). Aynı alan+seçici ya da aynı credential
      iki kez yazılamaz.
    - Credential, projedeki başka bir gizli değerin adıyla aynı olamaz:
      TLS sertifikası/anahtarı, gizli anahtar, HTTP gizlileri, e-posta ve
@@ -233,3 +233,29 @@ olursa sızar.
   - Gerçek alıcıda `dkim=pass` ve DMARC `pass` (insan adımı, RFC-0044 B3
     kabul 2).
   - `dil dkim-denetle` adayı.
+
+## Ek — çok alanlı anahtar kapasitesi (K-424, ZM-F050)
+
+Ürün H'nin (urun-h) 17 ve 100 alanlı bildirimindeki gerçek ret, her alan
+için farklı credential kullanılmasını 16 kayıtla sınırlıyordu. Yeni sınır 128 kayıttır.
+Kapasite, 100 etkin alan ve 28 ek rotasyon kaydı sağlar. Alan, seçici ve
+credential tekillikleri korunur. İmzalama isteğinin alan ve seçici değerleri
+yüklenen anahtarla eşleşmelidir.
+
+Açılıştaki TXT sorguları 16’lık gruplar halinde çalışır. Sorgu başına
+5 saniyelik süre korunur ve sonuçlar bildirim sırasıyla değerlendirilir.
+DNS uyuşmazlığında ilgili anahtar devre dışı kalır. Eksik veya bozuk özel
+anahtarla kaynak yürütülmez. Ürün tarafında anahtar üretimi, DNS yayılımı,
+kuyrukta kalan iletiler ve rotasyon sırası ayrı işletim adımlarıdır.
+
+Kaynak etkisi (GB-195): Her PEM en çok 16 KiB okunur ve çözüldükten sonra
+sıfırlanır; bellekte kalan yalnız çözülmüş anahtar nesnesidir (RSA-4096
+için birkaç KiB). 128 anahtar açılışta en çok ~2 MiB PEM okuması ve 128
+anahtar doğrulaması demektir; bu iş kaynak yürütülmeden ve bir kez yapılır.
+İmzalama yolu istek başına tek anahtar kullanır, credential adıyla 128
+kayıtlık listede arar; imza maliyeti anahtar sayısından bağımsızdır. TXT
+denetiminde 16 iş parçacıklı grup başına en kötü 5 sn beklenir; 128 anahtar
+en kötü ~40 sn açılış gecikmesidir (önceki sıralı 16 sorgunun en kötü 80
+sn'sinden kısa). İş parçacığı başlatılamazsa ya da işçi tamamlanamazsa süreç
+kaynak yürütülmeden durur. Sınır yalnız proje sahibinin yazdığı `proje.dil`
+ile aşılabilir; ağdan gelen girdi anahtar sayısını büyütemez.

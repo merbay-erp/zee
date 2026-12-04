@@ -218,4 +218,4 @@ kilit saymak.
 
 **Kanıt.** `kalici_dosya::platform::testler` (kabul, kip/bağ/FIFO/gid reddi;
 root altında da), regression `paylasilan-dizin-kilidi`
-(`native-paylasilan-dizin-kilidi`), spec/08, GB-195.
+(`native-paylasilan-dizin-kilidi`), spec/08, GB-196.

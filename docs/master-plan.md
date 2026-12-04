@@ -259,7 +259,8 @@ gecikmeli MX'e büyük DATA gövdesi artık kilitlenmez. Giden DKIM imzası da
 `dkim_anahtarları` credential anahtarı ve imza kâhini önlemiyle
 `imzalamayı dene`. **Açık:** gerçek internette DANE/MTA-STS teslim ve
 `dkim=pass` kanıtı. Açılışta yayımlanmış DKIM anahtarı denetimi K-413 ile
-gerçekleşti. V1 sözü değildir.
+gerçekleşti; K-424 (ZM-F050) ile çok alanlı kurulum 128 anahtara kadar
+bildirilir, TXT denetimi 16'lık eşzamanlı gruplarla yapılır. V1 sözü değildir.
 
 Projeler arası paylaşılan veri kökü **gerçekleşti**: K-394
 ([ADR-170](../adr/170-paylasilan-veri-koku.md),
@@ -272,7 +273,7 @@ da bağ izlemez (`urun-h` ZM-F038, GB-168). K-422 ile yazımlar tek-bağ
 kipindedir ve `fs.protected_hardlinks` okunamayan (Ubuntu 22.04) hizmet kökü
 kullanabilir (ZM-F051, GB-189). K-425 ile farklı UID'li hizmetler setgid
 paylaşılan dizinde öteki hizmetin 0644 bıraktığı yazma kilidini salt okuma
-tanıtıcısıyla alır (ZM-F053, GB-195). **Açık:** veri kökünde dizin
+tanıtıcısıyla alır (ZM-F053, GB-196). **Açık:** veri kökünde dizin
 listeleme, görsel küçültme, bağlantı blok dosyası, Windows. V1 sözü
 değildir.
 

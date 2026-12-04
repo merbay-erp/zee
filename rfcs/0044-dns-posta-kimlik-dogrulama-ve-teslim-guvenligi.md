@@ -801,7 +801,7 @@ b dkim_girdisi metninin "ornek.test" alanı "z2026a" seçicisiyle dkim imzasın�
 
 **Dilim 2 uygulama notu (25 Kasım 2026, ADR-174).** Taslaktan sapmalar:
 - Bildirim `dkim_anahtarları "<alan> <seçici> <algoritma> <credential>", …
-  listesi olsun` olur (en çok 16).
+  listesi olsun` olur (en çok 16; K-424 ile 128, ADR-174 eki).
 - Kalıp K-390 doğrulama kalıbının aynasıdır: `VERİ verisi için AD özel
   anahtarıyla A olarak imzalamayı dene` → `Sonuç<Metin>`. AD, bildirimdeki
   credential adıdır.

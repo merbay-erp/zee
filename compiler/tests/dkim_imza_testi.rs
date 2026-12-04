@@ -410,6 +410,102 @@ fn proje_dkim_anahtarlari_kriptografi_ile_ve_tekil_bildirilir() {
     }
 }
 
+#[test]
+fn dkim_cok_kiracili_anahtar_listesi_ve_ust_sinir() {
+    let bildirim_metni = |adet| {
+        let girdiler = (0..adet)
+            .map(|i| format!("\"alan-{i}.test s2026 ed25519-sha256 ZEE_DKIM_{i}\""))
+            .collect::<Vec<_>>()
+            .join(", ");
+        format!("yetkinlikler \"kriptografi\" listesi olsun\ndkim_anahtarları {girdiler} listesi olsun\n")
+    };
+    for adet in [1, 16, 17, 100, 128] {
+        let sonuc = bildirim(&bildirim_metni(adet)).expect("kiracı anahtarları ayrı ayrı tanınır");
+        assert_eq!(sonuc.dkim_anahtarlari.len(), adet);
+        let adlar = sonuc
+            .dkim_anahtarlari
+            .iter()
+            .map(|anahtar| anahtar.credential.as_str())
+            .collect::<std::collections::BTreeSet<_>>();
+        assert_eq!(adlar.len(), adet);
+    }
+    let tani = bildirim(&bildirim_metni(129)).expect_err("kaynak tavanı");
+    assert_eq!(tani.kod, "P015");
+    assert!(tani.mesaj.contains("en çok 128"));
+}
+
+#[test]
+fn gercek_surec_yuz_alanin_anahtarini_ayri_yukler() {
+    use ring::signature::KeyPair;
+
+    let dizin = gecici_dizin("yuz-alan");
+    let mut komut = Command::new(env!("CARGO_BIN_EXE_dil"));
+    komut
+        .arg("çalıştır")
+        .arg(&dizin)
+        .env_remove("CREDENTIALS_DIRECTORY");
+    let mut acik = Vec::new();
+    let mut girdiler = Vec::new();
+    for i in 0..100 {
+        let ad = format!("ZEE_DKIM_{i}");
+        let rng = ring::rand::SystemRandom::new();
+        let pkcs8 = ring::signature::Ed25519KeyPair::generate_pkcs8(&rng).unwrap();
+        let cift = ring::signature::Ed25519KeyPair::from_pkcs8(pkcs8.as_ref()).unwrap();
+        acik.push(cift.public_key().as_ref().to_vec());
+        let pem = format!(
+            "-----BEGIN {PEM_ETIKETI}\n{}\n-----END {PEM_ETIKETI}\n",
+            base64(pkcs8.as_ref())
+        );
+        komut.env(&ad, pem);
+        girdiler.push(format!("\"alan-{i}.test s2026 ed25519-sha256 {ad}\""));
+    }
+    let tekil = acik.iter().collect::<std::collections::BTreeSet<_>>();
+    assert_eq!(tekil.len(), 100);
+    std::fs::write(
+        dizin.join("proje.dil"),
+        format!(
+            "proje \"dkim\" olsun\nsürüm \"0.1.0\" olsun\ngiriş \"ana.dil\" olsun\n\
+             yetkinlikler \"kriptografi\" listesi olsun\ndkim_anahtarları {} listesi olsun\n",
+            girdiler.join(", ")
+        ),
+    )
+    .unwrap();
+    let girdi_alan = |i| {
+        girdi("ed25519-sha256")
+            .replace(
+                "d=ornek.test; s=z2026a;",
+                &format!("d=alan-{i}.test; s=s2026;"),
+            )
+            .replace(
+                "gonderen@posta.ornek.test",
+                &format!("gonderen@posta.alan-{i}.test"),
+            )
+    };
+    for (i, credential) in [(0, 0), (99, 99), (99, 0)] {
+        let veri = girdi_alan(i);
+        let kaynak = format!(
+            "sonuç {} verisi için \"ZEE_DKIM_{credential}\" özel anahtarıyla \"ed25519-sha256\" olarak imzalamayı dene olsun\n\
+sonuç başarılıysa\n    sonucun değerini yaz\ndeğilse\n    hata sonucun hatası olsun\n    hatanın kodunu yaz\n",
+            zee_metni(&veri)
+        );
+        std::fs::write(dizin.join("ana.dil"), kaynak).unwrap();
+        let cikti = komut.output().unwrap();
+        assert!(cikti.status.success(), "yüz anahtarlı süreç, alan-{i}");
+        let stdout = std::str::from_utf8(&cikti.stdout).unwrap().trim();
+        if i != credential {
+            assert_eq!(stdout, "C034");
+            continue;
+        }
+        assert!(openssl_dogrular(Anahtar::Ed25519(&acik[i]), &veri, stdout));
+        assert!(!openssl_dogrular(
+            Anahtar::Ed25519(&acik[99 - i]),
+            &veri,
+            stdout
+        ));
+    }
+    std::fs::remove_dir_all(&dizin).unwrap();
+}
+
 /// Gerçek süreç: anahtar ortamdan (ya da credential dizininden) okunur,
 /// imza atılır; kötü anahtar çıkış 2 ve tanı yalnız seçiciyi anar.
 fn surec(pem: Option<&str>, credential_dizini: Option<&Path>, ad: &str) -> (i32, String, String) {

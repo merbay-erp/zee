@@ -81,7 +81,7 @@ Güvenlik/mimari sınır değişikliği ADR ister (master plan bölüm 25).
 | ADR-072 | [İkinci gerçek ürün; elmas birim içe alımı ve birim kökenli tanılar](072-ikinci-urun-ve-birim-kokenli-tanilar.md) | **kabul** (K-164) |
 | ADR-073 | [Aynı aracın Zee, Rust ve Go gerçeklemeleriyle karşılaştırma](073-zee-rust-go-karsilastirmasi.md) | **kabul** (K-165) |
 | ADR-074 | [Üçüncü ürün: sürtünme tekrarı dil tasarımının sinyalidir](074-ucuncu-urun-ve-surtunme-tekrari.md) | **kabul** (K-179) |
-| ADR-075 | [Adil kalıcı yazma kilidi: bekleyen yazar kuyrukta bloklanır](075-adil-kalici-yazma-kilidi.md) | **kabul** (K-183; ek K-346, K-347, K-361, K-425/GB-195) |
+| ADR-075 | [Adil kalıcı yazma kilidi: bekleyen yazar kuyrukta bloklanır](075-adil-kalici-yazma-kilidi.md) | **kabul** (K-183; ek K-346, K-347, K-361, K-425/GB-196) |
 | ADR-076 | [Doğrulanmış oturum bilgisi rota ortamında okunur](076-dogrulanmis-oturum-bilgisi.md) | **kabul** (K-185/GB-026) |
 | ADR-077 | [Request-bound PostgreSQL tenant bağlamı](077-request-bound-postgresql-tenant-baglami.md) | **kabul** (K-186/GB-027) |
 | ADR-078 | [Migration SQL seviye ayrıştırması](078-migration-sql-seviye-ayristirma.md) | **kabul** (K-187) |
@@ -178,7 +178,7 @@ Güvenlik/mimari sınır değişikliği ADR ister (master plan bölüm 25).
 | ADR-171 | [C024 heap zarfı düşen değerin payını iade eder](171-heap-zarfi-iadesi.md) | **kabul** (K-393/GB-170; ADR-033 iade-yok ilkesini değiştirir) |
 | ADR-172 | [Bağlantıya satırlı base64 aktarımı ve kodlanmış çıktı aralığı](172-baglantiya-satirli-base64-aktarimi.md) | **kabul** (K-396/GB-171; RFC-0039 A2d; ek K-408/GB-181 dosya hedefli ayna) |
 | ADR-173 | [Giden TCP, `ağ_hedefleri` `tcp://` politikası ve istemci STARTTLS](173-giden-tcp-ve-istemci-starttls.md) | **kabul** (K-397 Dilim 1, RFC-0044 B4a) |
-| ADR-174 | [DKIM imza ilkeli ve `dkim_anahtarları` bildirimi](174-dkim-imza-ilkeli.md) | **kabul** (K-397 Dilim 2/GB-177; RFC-0044 B3) |
+| ADR-174 | [DKIM imza ilkeli ve `dkim_anahtarları` bildirimi](174-dkim-imza-ilkeli.md) | **kabul** (K-397 Dilim 2/GB-177; RFC-0044 B3; K-424/GB-195 eki 128 anahtar) |
 | ADR-175 | [Parametre bağlama adı sözlük köküne bağlanır (profil değişmeden)](175-parametre-baglama-adi-sozluk-koku.md) | **kabul** (K-398; ZM-F030, K-164/F006) |
 | ADR-176 | [Deneysel web yalnız localhost; üretim yalnız proxy/worker yolu](176-deneysel-web-yalniz-localhost-uretim-sozlesmesi.md) | **kabul** (K-400/GB-173) |
 | ADR-177 | [Kamu son ek listesi (PSL) ve DKIM imza doğrulama ilkeli](177-kamu-son-ekleri-ve-dkim-dogrulama-ilkeli.md) | **kabul** (K-390/GB-174; RFC-0044 B1b, B2b) |

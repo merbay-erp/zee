@@ -10,6 +10,28 @@ sessizce yapılamaz (master plan bölüm 23) — burada duyurulur.
 **Durum:** 1.0.0-dev geliştirme hattı; son yayımlanmış etiket v1.0.0-rc.2.
 Bu kayıt yeni sürüm etiketi değildir.
 
+### Değişenler
+
+- **DKIM anahtar listesi 128 öğeye kadar (K-424, ZM-F050).** Çok alanlı
+  kurulumda her alan kendi `dkim_anahtarları` öğesi ve credential'ıyla
+  bildirilebilir; tavan 16'dan 128'e çıktı (ör. 100 alan + döndürme
+  kayıtları). 129. öğe yine `P015` verir. Alan+seçici ve credential
+  tekilliği değişmedi; bir alanın anahtarıyla başka alan adına imza `C034`
+  ile reddedilir. `dns` yetkinliği varsa açılıştaki TXT denetimi en çok 16
+  eşzamanlı sorguyla yapılır.
+
+  **Göç:** Gerekmez. 16 öğe sınırı yüzünden birden çok projeye bölünmüş
+  kurulumlar tek `proje.dil`'de birleştirilebilir.
+
+### Güvenlik
+
+- **Yank'lenen bağımlılık güncellendi (K-431):** geçişli `pin-project-lite`
+  0.2.17 üst akışta yank'lendiği (makro ayrıştırıcısı soundness düzeltmesi)
+  için 0.2.19'a yükseltildi; başka bağımlılık değişmedi. Dil davranışı ve
+  çıktılar değişmez.
+
+  **Göç:** Gerekmez.
+
 ### Düzeltilenler
 
 - **Paylaşılan dizinde başka hizmetin yazma kilidi (K-425, ZM-F053).**
