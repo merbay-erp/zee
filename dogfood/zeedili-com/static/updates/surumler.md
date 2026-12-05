@@ -5,6 +5,33 @@
 Her sürüm: ne eklendi, ne değişti, neyin sözü verildi. Kırıcı değişiklik
 sessizce yapılamaz (master plan bölüm 23) — burada duyurulur.
 
+## 5 Aralık 2026 — rc.2 sonrası geliştirme güncellemeleri
+
+**Durum:** 1.0.0-dev geliştirme hattı; son yayımlanmış etiket v1.0.0-rc.2.
+Bu kayıt yeni sürüm etiketi değildir.
+
+### Eklenenler
+
+- **Bellekteki MIME gövdesinin yerleşik çözümü (K-432, RFC-0048).** E-posta
+  gövdesi artık tek kalıpla çözülür; karakter kümesi isteğe bağlıdır
+  (yazılmazsa katı UTF-8; `latin1`, `latin5`, `cp1254`):
+
+  ```text
+  düz gövdenin quoted_printable çözümünü almayı dene olsun
+  düz gövdenin mime base64 çözümünü latin5 olarak almayı dene olsun
+  kod metnin quoted_printable karşılığı olsun
+  ```
+
+  Satırlı base64'te satır sonu ve boşluk atlanır; quoted-printable'da satır
+  sonu CRLF ya da LF olabilir. Bozuk girdi çalışmayı durdurmaz, `C032`
+  hata değeri (`tür`, `konum`) döner; sonuç 16 MiB metin sınırına bağlıdır.
+  Aynı 531 KB gövdede saf Zee çözücü ~30 sn, yerleşik çözüm ~10 ms sürer.
+
+  **Göç:** Gerekmez. Gövdeyi bayt listesi kurarak çözen kod yerleşik kalıba
+  geçebilir; başarısız çözümde eski yavaş yola dönmeyin (bozuk bir bayt
+  yavaş yolu yeniden seçtirir). Eski çözücüler CR'yi atıp denetim
+  karakterlerini `�` yapıyorsa aynı süzgeci çözülmüş metne uygulayın.
+
 ## 4 Aralık 2026 — rc.2 sonrası geliştirme güncellemeleri
 
 **Durum:** 1.0.0-dev geliştirme hattı; son yayımlanmış etiket v1.0.0-rc.2.
