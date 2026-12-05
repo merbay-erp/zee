@@ -4,6 +4,11 @@
 //! çözme yakalanabilir C032 `Sonuç`tur; `harfin kod noktası` tek harf
 //! olmayan girdide programcı hatası olarak C032 çalışma hatası verir. Hata
 //! mesajı girdiyi taşımaz (AUTH PLAIN parolası olabilir).
+//!
+//! K-432 (RFC-0048): MIME gövdesinin (`mime base64`/`quoted_printable`)
+//! karakter kümesiyle tek çağrıda çözümü; ara bayt ve sonuç metni spec/24
+//! metin sınırına (16 MiB) bağlıdır, aşım C032 `boyut_aşımı` Sonucudur. QP
+//! kodlama toplamdır, çıktı boyu ayırmadan önce C024 ile denetlenir.
 
 use super::kodlanmis_dosya::kodlama_hatasi;
 use super::*;
@@ -19,6 +24,9 @@ pub(super) fn kapsar(ozellik: &Ozellik) -> bool {
             | Ozellik::Base64Cozumu
             | Ozellik::KodNoktasi
             | Ozellik::KodNoktasiHarfi
+            | Ozellik::MimeBase64Cozumu(_)
+            | Ozellik::QpCozumu(_)
+            | Ozellik::QpKarsiligi
     )
 }
 
@@ -51,6 +59,18 @@ pub(super) fn ozellik(ozellik: Ozellik, deger: Deger, satir: usize) -> Result<De
             }
         }
         (Ozellik::KodNoktasiHarfi, Deger::TamSayi(sayi)) => Ok(kod_noktasi_harfi(sayi)),
+        (Ozellik::MimeBase64Cozumu(kume), Deger::Metin(m)) => {
+            Ok(govde_coz(&m, kodlama::AktarimKodlamasi::MimeBase64, kume))
+        }
+        (Ozellik::QpCozumu(kume), Deger::Metin(m)) => Ok(govde_coz(
+            &m,
+            kodlama::AktarimKodlamasi::QuotedPrintable,
+            kume,
+        )),
+        (Ozellik::QpKarsiligi, Deger::Metin(m)) => {
+            metin_sinirini_denetle(kodlama::qp_kodla_boyu(&m), satir)?;
+            Ok(Deger::Metin(kodlama::qp_kodla(&m)))
+        }
         _ => Err(ic_hata(satir)),
     }
 }
@@ -73,6 +93,25 @@ fn base64_coz(kod: &str) -> Deger {
             mesaj: "çözülen baytlar geçerli UTF-8 metin değil".into(),
             ..hata
         }),
+    }
+}
+
+fn govde_coz(
+    govde: &str,
+    aktarim: kodlama::AktarimKodlamasi,
+    kume: crate::agac::KarakterKumesi,
+) -> Deger {
+    use crate::agac::KarakterKumesi as K;
+    let kume = match kume {
+        K::Utf8 => kodlama::KarakterKumesi::Utf8,
+        K::Latin1 => kodlama::KarakterKumesi::Latin1,
+        K::Latin5 => kodlama::KarakterKumesi::Latin5,
+        K::Cp1254 => kodlama::KarakterKumesi::Cp1254,
+    };
+    let azami = crate::kaynak_sinirlari::VARSAYILAN_KAYNAK_SINIRLARI.metin_bayti();
+    match kodlama::mime_govdesini_coz(govde, aktarim, kume, azami) {
+        Ok(metin) => basarili(metin),
+        Err(hata) => kodlama_hatasi(hata),
     }
 }
 

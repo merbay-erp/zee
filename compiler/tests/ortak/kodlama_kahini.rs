@@ -12,7 +12,12 @@
 //! - çözülen çıktı istenen tavanı aşmaz; quoted-printable çıktısı girdiden
 //!   uzun olamaz; hata konumu girdi içindedir;
 //! - `utf8_coz` standart kitaplıkla aynı kabul/ret ve hata konumunu verir;
-//! - satırlı base64 penceresi, bütün çıktının aynı dilimine eşittir.
+//! - satırlı base64 penceresi, bütün çıktının aynı dilimine eşittir;
+//! - K-432 bellek içi MIME gövde çözümü Latin-1 kümesinde dosya çözücüsünün
+//!   baytlarına harf harf, UTF-8 kümesinde standart kitaplığa eşittir; tek
+//!   baytlık kümeler her baytı tek harfe çevirir; QP kodlaması boyu önceden
+//!   bilinen, satırı ≤ 76 olan ve geri çözülünce aynı metni veren tek
+//!   yazımdır.
 //!
 //! Aynı dosya `tests/kodlama_fuzz_testi.rs` ve
 //! `fuzz/fuzz_targets/kodlama.rs` tarafından `#[path]` ile kullanılır.
@@ -30,6 +35,73 @@ pub fn denetle(baytlar: &[u8]) {
     qp(&metin, tavan);
     utf8(baytlar);
     pencere(baytlar);
+    bellek(&metin, tavan);
+    qp_kodla(&metin);
+}
+
+fn kumeli(
+    metin: &str,
+    aktarim: kodlama::AktarimKodlamasi,
+    kume: kodlama::KarakterKumesi,
+) -> Option<String> {
+    kodlama::mime_govdesini_coz(metin, aktarim, kume, usize::MAX).ok()
+}
+
+fn bellek(metin: &str, tavan: usize) {
+    use kodlama::{AktarimKodlamasi as A, KarakterKumesi as K};
+    for (aktarim, dosya) in [
+        (
+            A::MimeBase64,
+            kodlama::base64_mime_coz(metin, usize::MAX).ok(),
+        ),
+        (A::QuotedPrintable, kodlama::qp_coz(metin, usize::MAX).ok()),
+    ] {
+        let latin1 = kumeli(metin, aktarim, K::Latin1);
+        if let Some(baytlar) = &dosya {
+            // CRLF'li girdide bellek kipi dosya kipinin baytlarını verir.
+            let harfler: Vec<u8> = latin1
+                .as_deref()
+                .unwrap()
+                .chars()
+                .map(|c| c as u8)
+                .collect();
+            assert_eq!(&harfler, baytlar);
+        }
+        let Some(latin1) = latin1 else { continue };
+        let baytlar: Vec<u8> = latin1.chars().map(|c| c as u8).collect();
+        assert_eq!(
+            kumeli(metin, aktarim, K::Utf8),
+            std::str::from_utf8(&baytlar).ok().map(str::to_string)
+        );
+        for kume in [K::Latin5, K::Cp1254] {
+            let m = kumeli(metin, aktarim, kume).unwrap();
+            assert_eq!(m.chars().count(), baytlar.len());
+        }
+        match kodlama::mime_govdesini_coz(metin, aktarim, K::Latin1, tavan) {
+            Ok(m) => assert!(m.len() <= tavan),
+            Err(hata) => assert_eq!(hata.tur, "boyut_aşımı"),
+        }
+    }
+}
+
+fn qp_kodla(metin: &str) {
+    let kod = kodlama::qp_kodla(metin);
+    assert_eq!(kod.len(), kodlama::qp_kodla_boyu(metin));
+    assert!(kod
+        .split('\n')
+        .all(|s| s.trim_end_matches('\r').len() <= 76));
+    let geri = kumeli(
+        &kod,
+        kodlama::AktarimKodlamasi::QuotedPrintable,
+        kodlama::KarakterKumesi::Utf8,
+    )
+    .expect("QP kodlaması geri çözülmeli");
+    let beklenen = if metin.contains("\r\n") {
+        metin.replace("\r\n", "\n").replace('\n', "\r\n")
+    } else {
+        metin.to_string()
+    };
+    assert_eq!(geri, beklenen);
 }
 
 fn konum_girdide(hata: &KodlamaHatasi, uzunluk: usize) {

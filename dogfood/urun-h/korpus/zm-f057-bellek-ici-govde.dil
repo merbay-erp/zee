@@ -1,0 +1,29 @@
+# K-432 (RFC-0048) — ürün H ZM-F057 sonrası: gelen iletinin MIME gövdesi saf
+# Zee ile bayt bayt çözülüyordu (ürün c729a6d `motor/kaynak/kodlamalar.dil`
+# blob 36239e9, `mime.dil` blob 25d5e20 `gövdeyi çöz`); üretimde 531 KB QP
+# gövdenin kabulü ≈45 sn, 458 KB base64 ≈70 sn CPU. Ürünün dört gövde biçimi
+# (UTF-8 QP, UTF-8 base64, ISO-8859-9 QP, Windows-1254 QP) yerleşik çözümle;
+# bozuk gövde çökme değil C032 Sonucu. Değişiklik öncesi S015.
+
+qp "Say=C4=B1n m=C3=BC=C5=9Fterimiz,=\n hesab=C4=B1n=C4=B1z g=C3=BCncellendi." olsun
+düz qpnin quoted_printable çözümünü almayı dene olsun
+düz başarılıysa
+    düzün değeri yaz
+b64 "SUJBTiBkZcSfacWfdGk=\n" olsun
+iban b64nin mime base64 çözümünü almayı dene olsun
+iban başarılıysa
+    ibanın değeri yaz
+eski "=DEube: =DDzmir, =F6deme =E7izelgesi" olsun
+latin eskinin quoted_printable çözümünü latin5 olarak almayı dene olsun
+latin başarılıysa
+    latinin değeri yaz
+cp "=80 1.250,00 =93KDV dahil=94" olsun
+tutar cpnin quoted_printable çözümünü cp1254 olarak almayı dene olsun
+tutar başarılıysa
+    tutarın değeri yaz
+bozuk "fatura=ZZ" olsun
+sonuç bozuğun quoted_printable çözümünü almayı dene olsun
+sonuç başarısızsa
+    hata sonucun hatası olsun
+    hatanın kodu yaz
+    hatanın verisi yaz

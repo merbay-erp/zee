@@ -2368,6 +2368,33 @@ kararıyla imzalı üç platform ön-sürüm; derleyici `1.0.0-dev`. Etiket aaf9
 RC kapısı ve yayın kanıtı: [kayıt](surum-v1.0.0-rc.1-kaniti.md). Son `v1.0.0`
 için P27, P28 (11.11.2026), P29 Windows ve kısmi ürün kapıları kapanmalı.
 
+## K-432 — Bellek içi MIME gövde çözümü ve QP kodlama (RFC-0048, ZM-F057 sonrası)
+
+**Durum: KAPALI.** Ürün H (üretim posta sunucusu) gelen gövdeyi saf Zee ile
+bayt bayt çözüyordu (ürün c729a6d `kodlamalar.dil`/`mime.dil`); K-430
+kopmayı bitirdi ama 531 KB QP gövdenin kabulü ≈45 sn, 458 KB base64 ≈70 sn
+CPU sürüyordu — gönderen denetiminde hizmet reddi yolu. Proje sahibi kararı
+(5 Aralık 2026), freeze sınıfı `dogfood-change`. Üç saf `Ozellik` kalıbı:
+`<gövde>nin mime base64 çözümünü [<küme> olarak] almayı dene`,
+`<gövde>nin quoted_printable çözümünü [<küme> olarak] almayı dene`
+(Sonuç<Metin>; küme `latin1`/`latin5`/`cp1254`, yazılmazsa katı UTF-8) ve
+`<metin>in quoted_printable karşılığı`. K-389 katı çözücüleri yeniden
+kullanılır; QP'ye LF satır sonlu bellek kipi eklendi, dosya kipi değişmedi.
+Sınır spec/24 metin bütçesi, aşım yakalanabilir C032 `boyut_aşımı`; adım
+çağrı başına. Yeni tür, yetkinlik, tanı kodu ve crate yok; bilinmeyen küme
+S015 önerili. Ölçüm (`dogfood/urun-h/govde-cozumu/olc.py`, M4 Pro, release,
+aynı gövde): 176 KB QP 9,76 → 0,010 sn; 531 KB QP 29,60 → 0,010 sn;
+458 KB base64 30,89 → 0,020 sn; UTF-8 bayt + SHA-256 eşit.
+
+Kanıt: `compiler/tests/bellek_ici_kodlama_testi.rs` (9 vaka),
+`compiler/src/kodlama/bellek/testler.rs` (5 vaka), K-412 kâhinine bellek
+kipi/QP kodlama değişmezleri (`tests/ortak/kodlama_kahini.rs`), dogfood
+`zm-f057-bellek-ici-govde` ve `zm-f057-govde-cozumu-olcumu` (eski/yeni
+eşitlik testleri), spec/26 §Bellekteki MIME gövdesi, ADR-167 K-432 eki,
+GB-197, K-167 dört kalıp kelimesi. Açık: onarımlı UTF-8, başka kümeler,
+RFC 2047 başlık çözümü, bellekte satırlı base64 kodlama; ürünün geçişi
+ürün deposunda.
+
 ## K-425 — Paylaşılan setgid dizinde mevcut yazma kilidi (ZM-F053)
 
 **Durum: KAPALI.** Ürün H'de MX ve gönderim hizmetleri (farklı UID, ortak
@@ -2439,8 +2466,8 @@ heap/çıktı, başarısız blok, satır okuması ve web isteği değişmez. Kan
 (~880 KB QP Türkçe gövde düzeltme öncesi C023 ile kırmızı, sonrası `250`;
 küçük blok sonrası sonsuz döngü C023), `kaynak_sinirlari::testler`,
 spec/12 ve spec/24 yeni ZORUNLU maddeler, ADR-165/ADR-033 ekleri, GB-194,
-`regression/runtime/blok-birimi-adim-butcesi.dil`. Açık (öneri, yeni yüzey):
-yerleşik bellek içi QP/base64 → Metin çözücüsü ayrı RFC ister.
+`regression/runtime/blok-birimi-adim-butcesi.dil`. Açık madde K-432
+(RFC-0048) ile kapandı: yerleşik bellek içi QP/base64 → Metin çözücüsü.
 
 ## K-429 — Çevrimdışı playground gömülü wasm'ının bozulması
 

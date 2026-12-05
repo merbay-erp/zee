@@ -1,0 +1,9 @@
+# K-432 (RFC-0048): ürün H gövde çözümü ölçüm kesiti.
+proje "govde-cozumu" olsun
+sürüm "0.1.0" olsun
+morfoloji "zee-tr-1" olsun
+giriş "ana.dil" olsun
+yetkinlikler "ağ-dinleyici", "dosya-okuma" listesi olsun
+ağ_hedefleri boş liste olsun
+dinleyiciler "smtp_v4 127.0.0.1:47525" listesi olsun
+bağlantı_boşta_süresi 1200 olsun

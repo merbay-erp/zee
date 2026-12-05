@@ -1,0 +1,100 @@
+# K-432 (RFC-0048) ölçüm kesiti: ürün H'nin SMTP alıcısı gibi DATA gövdesini
+# nokta bloğu olarak dosyaya alır, ürün gibi CRLF'yi LF'ye çevirir ve gövdeyi
+# çözer; `250 <utf8 bayt> <sha256>` yanıtlar. Komut çözüm yolunu seçer:
+# ESKIQP/ESKIB64 ürünün saf Zee çözücüsü (eski_cozucu.dil, ürün c729a6d'den
+# birebir), YENIQP/YENIB64 yerleşik bellek içi çözüm. Ölçüm: olc.py.
+eski_cozucu birimini kullan
+
+işlem yerleşikle çöz
+    gövdeyi Metin olarak al
+    kodlamayı Metin olarak al
+    Metin döndürür
+
+    sonuç "!" olsun
+    kodlama "base64" e eşitse
+        çözüm gövdenin mime base64 çözümünü almayı dene olsun
+        çözüm başarılıysa
+            sonuç çözümün değeri olsun
+    değilse
+        çözüm gövdenin quoted_printable çözümünü almayı dene olsun
+        çözüm başarılıysa
+            sonuç çözümün değeri olsun
+    sonucu döndür
+
+işlem bloğu çöz
+    yolu Metin olarak al
+    boyu TamSayı olarak al
+    komutu Metin olarak al
+    Metin döndürür
+
+    okuma yolu dosyasının 0 baytından boyu baytını metin olarak okumayı dene olsun
+    yanıt "554 okunamadı" olsun
+    okuma başarılıysa
+        ham okumanın değeri olsun
+        cr_deneme 13 kod noktası harfini almayı dene olsun
+        cr "" olsun
+        cr_deneme başarılıysa
+            cr cr_denemenin değeri olsun
+        gövde hamın cr yerine "" değişmişi olsun
+        kodlama "quoted-printable" olsun
+        komut "ESKIB64" e eşitse veya komut "YENIB64" e eşitse
+            kodlama "base64" olsun
+        çözülen "" olsun
+        komut "ESKIQP" e eşitse veya komut "ESKIB64" e eşitse
+            çözülen gövde ve kodlama ve "utf-8" ile gövdeyi çöz olsun
+        değilse
+            çözülen gövde ve kodlama ile yerleşikle çöz olsun
+        oktet çözülenin utf8 bayt sayısı olsun
+        özet çözülenin sha256 özeti olsun
+        yanıt "250 " ile oktet ile " " ile özet olsun
+    yanıtı döndür
+
+"smtp_v4" dinleyicisinde bağlantı geldiğinde
+    bağlantıya "220 zee.test ESMTP" satırını yaz
+    açık doğru olsun
+    açık olduğu sürece
+        komut bağlantıdan satır okumayı dene olsun
+        komut başarılıysa
+            metin komutun değeri olsun
+            metin "QUIT" e eşitse
+                bağlantıya "221 hoşça kal" satırını yaz
+                açık yanlış olsun
+            değilse
+                bağlantıya "354 bitir" satırını yaz
+                ileti bağlantıdan nokta bloğunu dosyaya almayı dene olsun
+                ileti başarılıysa
+                    bilgi iletinin değeri olsun
+                    yol bilginin "yol" değeri olsun
+                    boy_metni bilginin "bayt" değeri olsun
+                    boy boy_metninin sayısı olsun
+                    yanıt yol ve boy ve metin ile bloğu çöz olsun
+                    bağlantıya yanıt satırını yaz
+                değilse
+                    bağlantıya "554 hata" satırını yaz
+        değilse
+            açık yanlış olsun
+    bağlantıyı kapat
+
+test "eski ve yerleşik çözüm QP gövdede aynı metni verir"
+    gövde "<p>Say=C4=B1n m=C3=BC=C5=9Fterimiz, =C3=B6deme =3D tamam=\n d=C4=B1r.</p>\nson sat=C4=B1r" olsun
+    eski gövde ve "quoted-printable" ve "utf-8" ile gövdeyi çöz olsun
+    yeni gövde ve "quoted-printable" ile yerleşikle çöz olsun
+    yeni eski ye eşit olmalı
+    yeni "<p>Sayın müşterimiz, ödeme = tamam dır.</p>\nson satır" e eşit olmalı
+
+test "eski ve yerleşik çözüm satırlı base64 gövdede aynı metni verir"
+    düz "<p>Değerli müşterimiz, ağır yük taşıyan özgün gümüş çiçekli çekmeceler İğdır ve Çorum şubelerinde.</p>" olsun
+    kod düzün base64 karşılığı olsun
+    harfler kodun harfleri olsun
+    gövde "" olsun
+    sütun 0 olsun
+    her harf için
+        gövde gövde ile harf olsun
+        sütunu 1 artır
+        sütun 76 ya eşitse
+            gövde gövde ile "\n" olsun
+            sütun 0 olsun
+    eski gövde ve "base64" ve "utf-8" ile gövdeyi çöz olsun
+    yeni gövde ve "base64" ile yerleşikle çöz olsun
+    yeni eski ye eşit olmalı
+    yeni düz e eşit olmalı

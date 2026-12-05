@@ -654,6 +654,26 @@ pub enum Ozellik {
     /// TamSayı: skaler değerin tek harfli Metin'i → `Sonuç<Metin>`, C032
     /// ("sayının kod noktası harfini almayı dene").
     KodNoktasiHarfi,
+    /// Metin: satırlı MIME base64 gövdesinin karakter kümesiyle çözümü →
+    /// `Sonuç<Metin>`, C032 ("gövdenin mime base64 çözümünü [latin5 olarak]
+    /// almayı dene"; K-432, RFC-0048).
+    MimeBase64Cozumu(KarakterKumesi),
+    /// Metin: quoted-printable gövdenin karakter kümesiyle çözümü →
+    /// `Sonuç<Metin>`, C032 ("gövdenin quoted_printable çözümünü almayı dene").
+    QpCozumu(KarakterKumesi),
+    /// Metin: UTF-8 baytlarının RFC 2045 quoted-printable'ı
+    /// ("metnin quoted_printable karşılığı"; K-432).
+    QpKarsiligi,
+}
+
+/// K-432 (RFC-0048): bellek içi MIME çözümünün kapalı karakter kümesi;
+/// kalıpta yazılmazsa UTF-8, yoksa `latin1|latin5|cp1254 olarak`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum KarakterKumesi {
+    Utf8,
+    Latin1,
+    Latin5,
+    Cp1254,
 }
 
 #[derive(Debug, Clone)]

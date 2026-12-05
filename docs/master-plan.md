@@ -288,7 +288,13 @@ tutamağı RFC-0041 dosya yanıtına bağlanır; `metnin sha256 özeti` bellekte
 ZM-F024). Dilim 2 de **gerçekleşti** (K-402, ADR-167 eki, ZM-F023): saf
 `utf8 bayt sayısı`, `base64 karşılığı`, katı tek satır `base64 çözümünü
 almayı dene`, `kod noktası` ve `kod noktası harfini almayı dene`.
-**Açık:** onaltılık ↔ metin/base64 ve base64url (ürün kanıtı yok), DNS ve posta kimlik doğrulama/teslim güvenliği
+Bellek içi MIME gövdesi de **gerçekleşti** (K-432,
+[RFC-0048](../rfcs/0048-bellek-ici-mime-govde-cozumu.md), ADR-167 eki,
+ZM-F057 sonrası): satırlı `mime base64` ve `quoted_printable` çözümü
+UTF-8/latin1/latin5/cp1254 kümesiyle `Sonuç<Metin>` verir,
+`quoted_printable karşılığı` kodlar; 531 KB QP gövdenin kabulü saf Zee'de
+~30 sn'den ~10 ms'ye indi. **Açık:** onarımlı UTF-8, başka kümeler ve RFC
+2047 başlık çözümü (ürün kaydı yok); onaltılık ↔ metin/base64 ve base64url (ürün kanıtı yok), DNS ve posta kimlik doğrulama/teslim güvenliği
 (loopback doğrulayıcı çözücüye MX/TXT/TLSA sorgusu ve DNSSEC durumu,
 sürümlü PSL ile kurumsal alan, gelen SPF/DKIM/DMARC/ARC değerlendirmesi ve
 sahte `Authentication-Results` temizliği, giden DKIM imzası ve anahtar
