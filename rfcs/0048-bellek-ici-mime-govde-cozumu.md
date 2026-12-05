@@ -147,6 +147,13 @@ sessizce UTF-8 sayılmaz.
   dönülmemelidir: saldırgan bozuk tek bir bayt ekleyerek yavaş yolu
   yeniden seçtirebilir. Ürün başarısızlığı mevcut `base64_bozuk` gibi bir
   uyarıyla gösterir.
+- Kesik girdi katı reddedilir: ürün gövdeyi bir bayt sınırında kesiyorsa
+  kesim `=XY` kaçışının, base64 dörtlüsünün ya da çok baytlı UTF-8
+  harfinin ortasına düşebilir ve bütün gövde C032 olur. Kesme, çözümden
+  önce satır sınırına (QP) ya da 4 karakterin katına (base64) çekilmeli;
+  hoşgörülü yol gerekiyorsa yalnız sınırlı bir kuyruğa uygulanmalıdır.
+- QP içinde ham 8-bit bayt (RFC 2045 dışı) `alfabe` ile reddedilir; gerçek
+  postada görülür. Ürün bunu da sınırsız yavaş yola düşürmemelidir.
 - Hata mesajı ve verisi girdiyi ya da çözülmüş içeriği taşımaz (K-402 ile
   aynı); `konum` yalnız sayıdır.
 - Kontrol karakteri politikası ürünündür: yerleşik çözüm CR, NUL ve C1
