@@ -178,8 +178,10 @@ fn ifade_denetle_ic(
                     Ozellik::HataVerisi => "verisi",
                     Ozellik::Sha256Ozeti => "özeti",
                     Ozellik::Utf8BaytSayisi => "sayısı",
-                    Ozellik::Base64Karsiligi => "karşılığı",
-                    Ozellik::Base64Cozumu => "çözümünü",
+                    Ozellik::Base64Karsiligi | Ozellik::QpKarsiligi => "karşılığı",
+                    Ozellik::Base64Cozumu | Ozellik::MimeBase64Cozumu(_) | Ozellik::QpCozumu(_) => {
+                        "çözümünü"
+                    }
                     Ozellik::KodNoktasi => "noktası",
                     Ozellik::KodNoktasiHarfi => "harfini",
                 };
@@ -211,7 +213,10 @@ fn ifade_denetle_ic(
                 (Ozellik::Base64Cozumu, Tur::Metin) | (Ozellik::KodNoktasiHarfi, Tur::TamSayi) => {
                     Ok(Tur::Sonuc(VeriTuru::Metin))
                 }
-                (Ozellik::Kirpilmis, Tur::Metin) => Ok(Tur::Metin),
+                (Ozellik::Kirpilmis | Ozellik::QpKarsiligi, Tur::Metin) => Ok(Tur::Metin),
+                (Ozellik::MimeBase64Cozumu(_) | Ozellik::QpCozumu(_), Tur::Metin) => {
+                    Ok(Tur::Sonuc(VeriTuru::Metin))
+                }
                 (Ozellik::Siralanmis, Tur::Liste(oge))
                     if matches!(oge, VeriTuru::TamSayi | VeriTuru::Ondalik | VeriTuru::Metin) =>
                 {

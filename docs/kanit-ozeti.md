@@ -41,11 +41,11 @@ Kaynak: `docs/guvenlik-bulgulari-v1.tsv`
 | --- | --- | --- | --- | --- |
 | kritik | 1 | 0 | 0 | 1 |
 | yuksek | 20 | 0 | 0 | 20 |
-| orta | 62 | 16 | 4 | 82 |
+| orta | 63 | 16 | 4 | 83 |
 | dusuk | 62 | 30 | 1 | 93 |
 
 Kapı: açık kritik/yüksek bulgu 0 → **GEÇTİ** (ADR-066 sürekli kapı koşulu).
-Toplam bulgu: 196.
+Toplam bulgu: 197.
 
 ## Spec maddeleri
 
@@ -78,13 +78,13 @@ Kaynak: `docs/spec-madde-kaniti-v1.tsv`
 | spec/23-yetkinlik-ve-outbound-guvenligi.md | 51 | 1 | 2 | 54 | 94 |
 | spec/24-kaynak-guvenlik-profili.md | 11 | 0 | 0 | 11 | 100 |
 | spec/25-postgresql-veri-erisimi.md | 12 | 0 | 1 | 13 | 92 |
-| spec/26-binary-yukleme-ve-dosya-yasam-dongusu.md | 29 | 0 | 2 | 31 | 93 |
+| spec/26-binary-yukleme-ve-dosya-yasam-dongusu.md | 35 | 0 | 3 | 38 | 92 |
 | spec/27-uyumluluk-ve-surumleme.md | 11 | 1 | 1 | 13 | 84 |
 | spec/28-gorunum-blogu.md | 2 | 0 | 0 | 2 | 100 |
 | spec/29-test-kapsami.md | 5 | 0 | 0 | 5 | 100 |
 | spec/30-editor-analizi-ve-lint.md | 12 | 0 | 1 | 13 | 92 |
 | spec/31-dns-ve-posta-kimlik-dogrulama.md | 41 | 0 | 3 | 44 | 93 |
-| **Toplam** | 477 | 6 | 23 | 506 | 94 |
+| **Toplam** | 483 | 6 | 24 | 513 | 94 |
 
 ## Dogfood ürünleri ve korpusu
 
@@ -110,13 +110,13 @@ Kaynak: `docs/dogfood-projeleri-v1.tsv + dogfood/korpus-v1.tsv`
 | legacy-panel | 6 | 4 | 0 | 7 | 3 | 10 |
 | urun-e | 1 | 0 | 0 | 1 | 0 | 1 |
 | urun-g | 1 | 0 | 0 | 1 | 0 | 1 |
-| urun-h | 34 | 8 | 2 | 31 | 13 | 44 |
+| urun-h | 34 | 9 | 3 | 33 | 13 | 46 |
 | urun-i | 2 | 0 | 0 | 2 | 0 | 2 |
 | zeedili-com | 0 | 0 | 1 | 1 | 0 | 1 |
 | zee-cekirdek | 16 | 1 | 5 | 22 | 0 | 22 |
 | zee-erp | 2 | 0 | 0 | 2 | 0 | 2 |
 
-Toplam korpus vakası: 111.
+Toplam korpus vakası: 113.
 
 ## Deprecation kayıtları
 

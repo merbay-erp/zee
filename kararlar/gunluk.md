@@ -1,5 +1,24 @@
 # Syntax karar günlüğü
 
+## K-432 — Bellek içi MIME gövde çözümü, F057 sonrası (5 Aralık 2026)
+
+ZM-F057 (F057) K-430 ile C023 kopmasından kurtuldu, ama ürün H gelen
+gövdeyi hâlâ saf Zee ile bayt bayt çözüyor: üretimde 531 KB QP ≈45 sn,
+458 KB base64 ≈70 sn CPU; gönderen denetimindeki girdiyle hizmet reddi yolu.
+Proje sahibi (Mustafa) yerleşik çözümü açıkça onayladı. Karar
+([RFC-0048](../rfcs/0048-bellek-ici-mime-govde-cozumu.md), ADR-167 K-432
+eki, spec/26): K-402 `çözümünü almayı dene` / `karşılığı` ailesine üç saf
+kalıp — `<gövde>nin mime base64 çözümünü [<küme> olarak] almayı dene`,
+`<gövde>nin quoted_printable çözümünü [<küme> olarak] almayı dene`,
+`<metin>in quoted_printable karşılığı`. Küme kapalı kelimedir (`latin1`,
+`latin5`, `cp1254`; yazılmazsa katı UTF-8): derlemede denetlenir, iki
+argümanlı yeni ifade türü gerekmez; çalışma zamanı `Metin` küme argümanı
+reddedildi. QP bellek kipinde LF satır sonu da kabul edilir (ürünün metni
+LF'li); dosya kipi CRLF katılığını korur. Sınır spec/24 metin bütçesi,
+aşım yakalanabilir C032. Yeni değer türü, yetkinlik, tanı kodu, grammar
+kuralı ve crate yok. Ölçüm (aynı gövde, gerçek süreç): 531 KB QP 29,6 sn →
+0,01 sn.
+
 ## K-425 — Paylaşılan dizin yazma kilidi (F053, 4 Aralık 2026)
 
 ZM-F053 (F053) gerçek Ubuntu 24.04 kurulumunda iki hizmet hesabının aynı ek

@@ -208,6 +208,7 @@ kalip	birleşmişi	aktif	0.7.0	compiler/src/lsp.rs	-
 kalip	bitir	aktif	0.7.0	compiler/src/lsp.rs	-
 kalip	bloğunu	aktif	1.0.0-dev	compiler/src/lsp.rs	-
 kalip	böl	aktif	0.7.0	compiler/src/lsp.rs	-
+kalip	cp1254	aktif	1.0.0-dev	compiler/src/lsp.rs	-
 kalip	dakika	aktif	0.7.0	compiler/src/lsp.rs	-
 kalip	dav	aktif	1.0.0-dev	compiler/src/lsp.rs	-
 kalip	dene	aktif	0.7.0	compiler/src/lsp.rs	-
@@ -264,11 +265,14 @@ kalip	kurumsal	aktif	1.0.0-dev	compiler/src/lsp.rs	-
 kalip	kuruşlusu	aktif	0.7.0	compiler/src/lsp.rs	-
 kalip	küçültmeyi	aktif	0.8.0-dev	compiler/src/lsp.rs	-
 kalip	kırpılmışı	aktif	0.7.0	compiler/src/lsp.rs	-
+kalip	latin1	aktif	1.0.0-dev	compiler/src/lsp.rs	-
+kalip	latin5	aktif	1.0.0-dev	compiler/src/lsp.rs	-
 kalip	listelemeyi	aktif	0.8.0-dev	compiler/src/lsp.rs	-
 kalip	makine	aktif	1.0.0-dev	compiler/src/lsp.rs	-
 kalip	mesajı	aktif	0.8.0-dev	compiler/src/lsp.rs	-
 kalip	metni	aktif	0.7.0	compiler/src/lsp.rs	-
 kalip	metnini	aktif	1.0.0-dev	compiler/src/lsp.rs	-
+kalip	mime	aktif	1.0.0-dev	compiler/src/lsp.rs	-
 kalip	nedeni	aktif	0.8.0-dev	compiler/src/lsp.rs	-
 kalip	nedeniyle	aktif	0.8.0-dev	compiler/src/lsp.rs	-
 kalip	nokta	aktif	1.0.0-dev	compiler/src/lsp.rs	-

@@ -2,7 +2,7 @@
 
 - **Durum:** kabul
 - **Tarih:** 24 Kasım 2026
-- **İlgili kayıt:** K-389, K-402 (Dilim 2 eki), RFC-0043 (Dilim 1–2), ADR-059 (core freeze),
+- **İlgili kayıt:** K-389, K-402 (Dilim 2 eki), K-432 (bellek içi MIME gövdesi eki, RFC-0048), RFC-0043 (Dilim 1–2), ADR-059 (core freeze),
   ADR-159 (ilk bayt imzası), ADR-163 (dosya yanıtı ve ek türü kaydı),
   ADR-165 (A2c blok dosyası), ADR-064 (dil yüzeyi), ADR-067 (dogfood
   korpusu), spec/26, spec/08, spec/21, GB-163
@@ -175,6 +175,36 @@ Karar (spec/26 §Bellekteki metin ↔ bayt):
   ikili veri dosya tutamağıyla taşınır (tür modeli C + D).
 - **Gizlilik.** Hata mesajı ve `Hata` verisi girdiyi ya da çözülmüş
   içeriği taşımaz (AUTH PLAIN parolası); GB-178.
+
+## Ek — K-432: bellek içi MIME gövde çözümü (5 Aralık 2026, RFC-0048)
+
+Ürün H gelen gövdeyi saf Zee ile bayt bayt çözüyordu (ürün `c729a6d`
+`kodlamalar.dil`/`mime.dil`); K-430 kopmayı bitirdi ama 531 KB QP gövdenin
+kabulü ≈45 sn CPU kaldı (DoS yolu, GB-197). Proje sahibi kararı:
+
+- **Üç saf kalıp, yeni tür/yetkinlik/tanı yok.** `<gövde>nin mime base64
+  çözümünü [<küme> olarak] almayı dene`, `<gövde>nin quoted_printable
+  çözümünü [<küme> olarak] almayı dene` (Sonuç<Metin>) ve `<metin>in
+  quoted_printable karşılığı` (Metin). `Ozellik` ailesine katılır.
+- **Kapalı küme.** UTF-8 (yazılmazsa, katı), `latin1`, `latin5`,
+  `cp1254`; ürünün tek baytlık tablosuyla aynı üç küme. Küme `Metin`
+  argümanı değil kelimedir: derlemede denetlenir (S015), iki argümanlı yeni
+  ifade türü gerekmez.
+- **Tek iç çözücü.** `kodlama.rs` K-389 base64/QP çözücüleri yeniden
+  kullanılır; QP'ye yalnız bellek kipi (LF satır sonu da kabul) eklendi,
+  dosya kipi davranışı değişmedi. Yeni modül `kodlama/bellek.rs` (küme
+  tabloları ve QP kodlayıcı); yeni crate yok.
+- **Sınır.** Çıktı spec/24 metin sınırına bağlı ve aşım yakalanabilir C032
+  `boyut_aşımı`dır (K-402'nin 1 MiB tek satır tavanı protokol alanı için
+  kalır). Adım çağrı başınadır.
+- **Geri dönüş yok.** Ürün yerleşik çözüm başarısız olunca saf Zee yola
+  dönmemeli; aksi hâlde saldırgan bozuk bir baytla yavaş yolu seçtirir.
+
+Kanıt: `compiler/tests/bellek_ici_kodlama_testi.rs` (9 vaka),
+`compiler/src/kodlama/bellek/testler.rs`, `tests/ortak/kodlama_kahini.rs`
+(K-412 kâhinine bellek kipi ve QP kodlama değişmezleri), dogfood
+`korpus/zm-f057-bellek-ici-govde.dil` ve `govde-cozumu` ölçüm kesiti
+(531 KB QP: eski 29,6 sn → yeni 0,01 sn, aynı UTF-8 + SHA-256).
 
 ## Değerlendirilen seçenekler
 

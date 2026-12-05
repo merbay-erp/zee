@@ -1,0 +1,420 @@
+# K-432 (RFC-0048) ölçüm kesiti — eski yol: ürün H'nin (üretim posta sunucusu)
+# saf Zee MIME gövde çözücüsü. Ürün commit'i
+# c729a6d951b2b9933fc12e0d2be2499fcc9f02e3 kaynaklarından BİREBİR alınan
+# işlemler (yalnız bu başlık ve bölüm ayraçları eklendi):
+# motor/kaynak/metin_yardimcilari.dil (blob 3f3312f) `ascii büyüt`, `ascii küçült`
+# motor/kaynak/kodlamalar.dil (blob 36239e9) `kodun harfini bul` … `quoted printable baytlarını çöz`
+# motor/kaynak/mime.dil (blob 25d5e20) `gövdeyi çöz`
+
+# --- metin_yardimcilari.dil ---
+işlem ascii büyüt
+    girdiyi Metin olarak al
+    Metin döndürür
+
+    eşlemeler "a:A,b:B,c:C,d:D,e:E,f:F,g:G,h:H,i:I,j:J,k:K,l:L,m:M,n:N,o:O,p:P,q:Q,r:R,s:S,t:T,u:U,v:V,w:W,x:X,y:Y,z:Z" olsun
+    çiftler eşlemelerin "," ile parçaları olsun
+    sonuç girdi olsun
+    her çift için
+        parçalar çiftin ":" ile parçaları olsun
+        küçük parçaların ilki olsun
+        büyük parçaların sonu olsun
+        sonuç sonucun küçük yerine büyük değişmişi olsun
+    sonucu döndür
+
+işlem ascii küçült
+    girdiyi Metin olarak al
+    Metin döndürür
+
+    eşlemeler "A:a,B:b,C:c,D:d,E:e,F:f,G:g,H:h,I:i,J:j,K:k,L:l,M:m,N:n,O:o,P:p,Q:q,R:r,S:s,T:t,U:u,V:v,W:w,X:x,Y:y,Z:z" olsun
+    çiftler eşlemelerin "," ile parçaları olsun
+    sonuç girdi olsun
+    her çift için
+        parçalar çiftin ":" ile parçaları olsun
+        büyük parçaların ilki olsun
+        küçük parçaların sonu olsun
+        sonuç sonucun büyük yerine küçük değişmişi olsun
+    sonucu döndür
+
+# --- kodlamalar.dil ---
+işlem kodun harfini bul
+    kodu TamSayı olarak al
+    Metin döndürür
+
+    # Kod noktası → harf (K-402, tüm Unicode). LF "\n"; CR atılır (""); sekme korunur;
+    # C0 / C1 denetim karakterleri, vekil ve aralık dışı U+FFFD.
+    sonuç "�" olsun
+    kod 10 a eşitse
+        sonuç "\n" olsun
+    değilse kod 13 e eşitse
+        sonuç "" olsun
+    değilse kod 9 a eşitse
+        sonuç "	" olsun
+    değilse kod 32 den küçükse
+        sonuç "�" olsun
+    değilse kod 126 dan büyükse ve kod 160 tan küçükse
+        sonuç "�" olsun
+    değilse
+        deneme kodun kod noktası harfini almayı dene olsun
+        deneme başarılıysa
+            sonuç denemenin değeri olsun
+    sonucu döndür
+
+işlem ascii kodunu bul
+    girdiyi Metin olarak al
+    TamSayı döndürür
+
+    # Tek harf ve ASCII (0..127) ise kod noktası; değilse -1.
+    bulunan -1 olsun
+    adet girdinin uzunluğu olsun
+    adet 1 e eşitse
+        kod girdinin kod noktası olsun
+        kod 128 den küçükse
+            bulunan kod olsun
+    bulunanı döndür
+
+işlem onaltılık değerini bul
+    girdiyi Metin olarak al
+    TamSayı döndürür
+
+    # "0".."F" (küçük harf de kabul) → 0..15; değilse -1.
+    büyük girdi için ascii büyüt olsun
+    dizi "0123456789ABCDEF" olsun
+    rakamlar dizinin harfleri olsun
+    bulunan -1 olsun
+    sıra 0 olsun
+    her rakam için
+        rakam büyüğe eşitse
+            bulunan sıra olsun
+        sırayı 1 artır
+    bulunanı döndür
+
+işlem base64 değerini bul
+    girdiyi Metin olarak al
+    TamSayı döndürür
+
+    alfabe "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/" olsun
+    simgeler alfabenin harfleri olsun
+    bulunan -1 olsun
+    sıra 0 olsun
+    her simge için
+        simge girdiye eşitse
+            bulunan sıra olsun
+        sırayı 1 artır
+    bulunanı döndür
+
+işlem ikinin kuvvetini bul
+    üssü TamSayı olarak al
+    TamSayı döndürür
+
+    sonuç 1 olsun
+    sayaç 0 olsun
+    sayaç üsten küçük olduğu sürece
+        sonuç sonuç ile 2 nin çarpımı olsun
+        sayacı 1 artır
+    sonucu döndür
+
+işlem base64 baytlarını çöz
+    girdiyi Metin olarak al
+    TamSayı listesi döndürür
+
+    # Boşluk / satır sonu yok sayılır. Alfabe dışı harf ya da dolgudan
+    # sonra veri → hata: tek öğeli [-1] listesi döner.
+    baytlar boş liste olsun
+    harfler girdinin harfleri olsun
+    birikim 0 olsun
+    bit 0 olsun
+    dolgu 0 olsun
+    hata yanlış olsun
+    sekme "	" olsun
+    her harf için
+        harf "=" e eşitse
+            dolguyu 1 artır
+        değilse harf " " e eşitse veya harf "\n" e eşitse veya harf sekmeye eşitse
+            sayaç 0 olsun
+        değilse dolgu 0 dan büyükse
+            hata doğru olsun
+        değilse
+            değer harf için base64 değerini bul olsun
+            değer 0 dan küçükse
+                hata doğru olsun
+            değilse
+                birikim birikim ile 64 ün çarpımı olsun
+                birikim birikim ile değerin toplamı olsun
+                bit bit ile 6 nın toplamı olsun
+                bit 7 den büyükse
+                    bit bit ile 8 in farkı olsun
+                    bölen bit için ikinin kuvvetini bul olsun
+                    çıkan birikimin bölene bölümü olsun
+                    baytlara çıkan ekle
+                    birikim birikimin bölene bölümünden kalanı olsun
+    dolgu 2 den büyükse
+        hata doğru olsun
+    sonuç baytlar olsun
+    hata ise
+        sonuç boş liste olsun
+        sonuca -1 ekle
+    sonucu döndür
+
+işlem utf8 baytlarını çöz
+    baytları TamSayı listesi olarak al
+    Metin döndürür
+
+    # RFC 3629 katı çözücü. Geçersiz dizi, aşırı uzun kodlama (C0/C1, E0 80..,
+    # F0 80..), vekil (U+D800..DFFF) ve U+10FFFF üstü → U+FFFD.
+    sonuç "" olsun
+    kalan 0 olsun
+    kod 0 olsun
+    en_az 0 olsun
+    her bayt için
+        devam yanlış olsun
+        bayt 127 den büyükse ve bayt 192 den küçükse
+            devam doğru olsun
+        öncü yanlış olsun
+        kalan 0 dan büyükse
+            devam ise
+                kod kod ile 64 ün çarpımı olsun
+                kod kod ile bayt ın toplamı olsun
+                kod kod ile 128 in farkı olsun
+                kalanı 1 azalt
+                kalan 0 a eşitse
+                    kod en_az dan küçükse
+                        sonuç sonuç ile "�" olsun
+                    değilse kod 55295 ten büyükse ve kod 57344 ten küçükse
+                        sonuç sonuç ile "�" olsun
+                    değilse kod 1114111 den büyükse
+                        sonuç sonuç ile "�" olsun
+                    değilse
+                        harf kod için kodun harfini bul olsun
+                        sonuç sonuç ile harf olsun
+            değilse
+                sonuç sonuç ile "�" olsun
+                kalan 0 olsun
+                öncü doğru olsun
+        değilse devam ise
+            sonuç sonuç ile "�" olsun
+        değilse
+            öncü doğru olsun
+        öncü ise
+            bayt 128 den küçükse
+                harf bayt için kodun harfini bul olsun
+                sonuç sonuç ile harf olsun
+            değilse bayt 194 ten küçükse
+                sonuç sonuç ile "�" olsun
+            değilse bayt 224 ten küçükse
+                kod bayt ile 192 nin farkı olsun
+                kalan 1 olsun
+                en_az 128 olsun
+            değilse bayt 240 tan küçükse
+                kod bayt ile 224 ün farkı olsun
+                kalan 2 olsun
+                en_az 2048 olsun
+            değilse bayt 245 ten küçükse
+                kod bayt ile 240 ın farkı olsun
+                kalan 3 olsun
+                en_az 65536 olsun
+            değilse
+                sonuç sonuç ile "�" olsun
+    kalan 0 dan büyükse
+        sonuç sonuç ile "�" olsun
+    sonucu döndür
+
+işlem tek baytlık kümeyle çöz
+    baytları TamSayı listesi olarak al
+    kümeyi Metin olarak al
+    Metin döndürür
+
+    # iso-8859-1: bayt = kod noktası. iso-8859-9 Latin-1'den altı konumda
+    # ayrılır (Ğ İ Ş ğ ı ş). windows-1254 = 8859-9 + 0x80..0x9F bölgesi
+    # (tablo dışında kalanlar U+FFFD).
+    türkçe yanlış olsun
+    küme "iso-8859-9" a eşitse veya küme "windows-1254" e eşitse
+        türkçe doğru olsun
+    sonuç "" olsun
+    her bayt için
+        kod bayt olsun
+        türkçe ise
+            bayt 208 e eşitse
+                kod 286 olsun
+            değilse bayt 221 e eşitse
+                kod 304 olsun
+            değilse bayt 222 ye eşitse
+                kod 350 olsun
+            değilse bayt 240 a eşitse
+                kod 287 olsun
+            değilse bayt 253 e eşitse
+                kod 305 olsun
+            değilse bayt 254 e eşitse
+                kod 351 olsun
+        küme "windows-1254" e eşitse
+            bayt 138 e eşitse
+                kod 352 olsun
+            değilse bayt 140 a eşitse
+                kod 338 olsun
+            değilse bayt 154 e eşitse
+                kod 353 olsun
+            değilse bayt 156 ya eşitse
+                kod 339 olsun
+            değilse bayt 159 a eşitse
+                kod 376 olsun
+            değilse bayt 131 e eşitse
+                kod 402 olsun
+        harf kod için kodun harfini bul olsun
+        sonuç sonuç ile harf olsun
+    sonucu döndür
+
+işlem baytları kümeyle çöz
+    baytları TamSayı listesi olarak al
+    kümeyi Metin olarak al
+    Metin döndürür
+
+    # Bilinmeyen küme UTF-8 sayılır (geçersiz baytlar U+FFFD olur; tahmin
+    # yürütülmez). "us-ascii" UTF-8'in alt kümesidir.
+    küçük küme için ascii küçült olsun
+    temiz küçüğün kırpılmışı olsun
+    sonuç "" olsun
+    temiz "iso-8859-1" e eşitse veya temiz "latin1" e eşitse veya temiz "iso-8859-9" a eşitse veya temiz "windows-1254" e eşitse
+        tek_küme temiz olsun
+        temiz "latin1" e eşitse
+            tek_küme "iso-8859-1" olsun
+        sonuç baytlar ve tek_küme ile tek baytlık kümeyle çöz olsun
+    değilse
+        sonuç baytlar için utf8 baytlarını çöz olsun
+    sonucu döndür
+
+işlem q baytlarını çöz
+    girdiyi Metin olarak al
+    alt_çizgiyi Mantıksal olarak al
+    TamSayı listesi döndürür
+
+    # Tek satır quoted-printable / RFC 2047 "Q". "=XX" bayt; bozuk "="
+    # dizisi olduğu gibi kalır (RFC 2045 §6.7 not 1). alt_çizgi ise "_" boşluk.
+    # ASCII dışı ham harf (kurala aykırı) 63 ("?") olur.
+    baytlar boş liste olsun
+    harfler girdinin harfleri olsun
+    bekleyen "" olsun
+    her harf için
+        bekleyen "=" e eşitse
+            değer harf için onaltılık değerini bul olsun
+            değer 0 dan küçükse
+                baytlara 61 ekle
+                kod harf için ascii kodunu bul olsun
+                kod 0 dan küçükse
+                    kod 63 olsun
+                baytlara kod ekle
+                bekleyen "" olsun
+            değilse
+                bekleyen "=" ile harf olsun
+        değilse bekleyen boşsa
+            harf "=" e eşitse
+                bekleyen "=" olsun
+            değilse harf "_" ye eşitse
+                alt_çizgi ise
+                    baytlara 32 ekle
+                değilse
+                    baytlara 95 ekle
+            değilse
+                kod harf için ascii kodunu bul olsun
+                kod 0 dan küçükse
+                    kod 63 olsun
+                baytlara kod ekle
+        değilse
+            ilk_harfler bekleyenin harfleri olsun
+            yüksek_harf ilk_harflerin sonu olsun
+            yüksek yüksek_harf için onaltılık değerini bul olsun
+            düşük harf için onaltılık değerini bul olsun
+            düşük 0 dan küçükse
+                baytlara 61 ekle
+                kod yüksek_harf için ascii kodunu bul olsun
+                baytlara kod ekle
+                kod harf için ascii kodunu bul olsun
+                kod 0 dan küçükse
+                    kod 63 olsun
+                baytlara kod ekle
+            değilse
+                çıkan yüksek ile 16 nın çarpımı olsun
+                çıkan çıkan ile düşüğün toplamı olsun
+                baytlara çıkan ekle
+            bekleyen "" olsun
+    bekleyen boşsa
+        sayaç 0 olsun
+    değilse
+        baytlara 61 ekle
+        bekleyen "=" e eşitse
+            sayaç 0 olsun
+        değilse
+            ilk_harfler bekleyenin harfleri olsun
+            yüksek_harf ilk_harflerin sonu olsun
+            kod yüksek_harf için ascii kodunu bul olsun
+            baytlara kod ekle
+    baytları döndür
+
+işlem sağ boşluğu kırp
+    girdiyi Metin olarak al
+    Metin döndürür
+
+    # Yalnız sondaki boşluk / sekme (RFC 2045 §6.7 kural 3); baştaki korunur.
+    sekme "	" olsun
+    harfler girdinin harfleri olsun
+    sonuç "" olsun
+    bekleyen "" olsun
+    her harf için
+        harf " " e eşitse veya harf sekmeye eşitse
+            bekleyen bekleyen ile harf olsun
+        değilse
+            sonuç sonuç ile bekleyen ile harf olsun
+            bekleyen "" olsun
+    sonucu döndür
+
+işlem quoted printable baytlarını çöz
+    girdiyi Metin olarak al
+    TamSayı listesi döndürür
+
+    satırlar girdinin "\n" ile parçaları olsun
+    adet satırların adedi olsun
+    baytlar boş liste olsun
+    sıra 0 olsun
+    her satır için
+        sırayı 1 artır
+        temiz satır için sağ boşluğu kırp olsun
+        yumuşak yanlış olsun
+        temiz "=" ile bitiyorsa
+            yumuşak doğru olsun
+            harfler temizin harfleri olsun
+            temiz "" olsun
+            n harflerin adedi olsun
+            konum 0 olsun
+            her harf için
+                konumu 1 artır
+                konum n den küçükse
+                    temiz temiz ile harf olsun
+        yeni_baytlar temiz ve yanlış ile q baytlarını çöz olsun
+        her yeni_bayt için
+            baytlara yeni_bayt ekle
+        yumuşak ise
+            sayaç 0 olsun
+        değilse sıra adetten küçükse
+            baytlara 10 ekle
+    baytları döndür
+
+# --- mime.dil ---
+işlem gövdeyi çöz
+    gövdeyi Metin olarak al
+    kodlamayı Metin olarak al
+    kümeyi Metin olarak al
+    Metin döndürür
+
+    # 7bit/8bit/binary gövde zaten metindir. Bozuk base64 "!" döner.
+    sonuç gövde olsun
+    kodlama "base64" e eşitse
+        baytlar gövde için base64 baytlarını çöz olsun
+        ilk baytların ilki olsun
+        baytlar boşsa
+            sonuç "" olsun
+        değilse ilk 0 dan küçükse
+            sonuç "!" olsun
+        değilse
+            sonuç baytlar ve küme ile baytları kümeyle çöz olsun
+    değilse kodlama "quoted-printable" e eşitse
+        baytlar gövde için quoted printable baytlarını çöz olsun
+        sonuç baytlar ve küme ile baytları kümeyle çöz olsun
+    sonucu döndür

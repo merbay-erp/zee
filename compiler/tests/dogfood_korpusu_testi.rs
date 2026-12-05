@@ -317,7 +317,17 @@ fn dogfood_korpusu_basari_ve_basarisizlik_beklentilerini_korur() {
                     .unwrap_or_else(|hata| panic!("{}: proje derlenmeli: {hata:?}", vaka.vaka));
                 dil::cozumleyici::yetkinlikleri_denetle(&program, &politika)
                     .unwrap_or_else(|hata| panic!("{}: ürün politikası: {hata:?}", vaka.vaka));
-                let sonuclar = dil::programi_dene(&program);
+                // K-178 emsali: proje testleri resmî CLI yığınında koşar; debug
+                // yorumlayıcı çerçeveleri 2 MiB test iş parçacığına sığmaz (K-432
+                // ölçüm projesinin birebir eski saf Zee çözücüsü).
+                let sonuclar = std::thread::Builder::new()
+                    .stack_size(
+                        dil::kaynak_sinirlari::VARSAYILAN_KAYNAK_SINIRLARI.calistirma_yigin_bayti(),
+                    )
+                    .spawn(move || dil::programi_dene(&program))
+                    .expect("proje testi iş parçacığı açılamadı")
+                    .join()
+                    .expect("proje testi iş parçacığı düştü");
                 assert!(!sonuclar.is_empty(), "{}: proje test taşımalı", vaka.vaka);
                 for sonuc in &sonuclar {
                     assert!(

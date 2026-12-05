@@ -32,6 +32,7 @@ yetkinliğinin depo içi kanıt aynasıdır. Köken: [KOKEN.md](KOKEN.md).
 | STARTTLS sonrası yüksek RTT'li MX'e ~880 KB DATA gövdesi yarıda kalıyor; yanıt beklenirken rustls kaydı/giden tampon boşalmıyor, 5 dk sonra `baglanti_koptu 354` (ZM-F056; K-428, çözüldü: ADR-173 eki) | `regression/runtime/giden-tls-geri-basinc-bosaltma.dil` | B4a (giden teslim) |
 | DATA bloğu sonrası saf Zee QP/base64 + UTF-8 çözümü ~40–50 KB kodlanmış Türkçe gövdede 10 M adım bütçesini aşıyor, `C023 satır 1` ile bağlantı kapanıyor, ileti alınamıyor (ZM-F057; K-430, çözüldü: ADR-165 eki, blok baytına doğrusal adım bütçesi) | `regression/runtime/blok-birimi-adim-butcesi.dil` | A2c (blok okuma) |
 | `dkim_anahtarları` 16 öğe tavanı çok kiracılı kurulumu durduruyordu (ZM-F050, P015; K-424, çözüldü: ADR-174 eki, 128 öğe); credential tekilliği bilinçli sınır olarak kalır | `zm-f050-dkim-16-ustu/`, `zm-f050-dkim-ortak-credential/` | RFC-0044 B3 sınırı |
+| K-430 sonrası gelen gövde yine saf Zee ile bayt bayt çözülüyor: 531 KB QP ≈45 sn, 458 KB base64 ≈70 sn CPU, eşzamanlı büyük iletilerle hizmet reddi yolu (ZM-F057 sonrası; K-432, çözüldü: RFC-0048, ölçümde 29,6 sn → 0,01 sn) | `govde-cozumu/`, `korpus/zm-f057-bellek-ici-govde.dil` | D (RFC-0048) |
 
 Sürtünmelerin K-164 kataloğuyla karşılaştırması `kararlar/gunluk.md` K-355
 kaydındadır. Korpus vakaları `dogfood/korpus-v1.tsv` içinde exact

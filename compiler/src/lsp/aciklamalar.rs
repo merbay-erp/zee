@@ -4,7 +4,7 @@
 /// Hover açıklamaları: kalıp kelimesi → tek satır Türkçe açıklama + örnek.
 /// (Kaynak: spec/02-dizim ve dil turu; kelime kalıbın son ya da ayırt edici
 /// parçasıdır.)
-pub(super) const KELIME_ACIKLAMALARI: [(&str, &str); 94] = [
+pub(super) const KELIME_ACIKLAMALARI: [(&str, &str); 95] = [
     ("yaz", "Cümleyi bitirir: değeri ekrana (ya da `X dosyasına`) yazar.\n\n`\"Merhaba\" ile isim yaz`"),
     ("olsun", "Ad tanımlar ya da var olan ada atar; tür ilk değerden çıkar ve sonra değişmez.\n\n`yaş 10 olsun`"),
     ("ise", "Koşul dalı açar; koşul yüklem-sonludur (`...se/...sa`).\n\n`yaş 8 veya daha büyükse`"),
@@ -89,7 +89,8 @@ pub(super) const KELIME_ACIKLAMALARI: [(&str, &str); 94] = [
     ("onaltılık", "Dosyanın ilk 1–64 baytını küçük harf onaltılık Metin Sonucu olarak okur (dosya-okuma); içerik imzası denetimi içindir, dosya daha kısaysa olan kadar.\n\n`imza yol dosyasının ilk 8 baytını onaltılık okumayı dene olsun`"),
     ("baytından", "Dosyanın verilen bayt konumundan en çok 1 MiB'lık aralığını okur (dosya-okuma): `metin olarak` katı UTF-8 Metin, `base64` ikili içeriği base64 Metin olarak verir; dosya sonunda olan kadar.\n\n`bölüm yol dosyasının 0 baytından 65536 baytını metin olarak okumayı dene olsun`"),
     ("base64", "Kodlama adı: aralıklı okumada ikili içeriği RFC 4648 base64 Metin olarak verir; `çözerek` kalıbında MIME base64'ü (CRLF/boşluk atlanır, dolgu zorunlu) baytlara çözer.\n\n`ek parça base64 çözerek yol dosyasına yazmayı dene olsun`"),
-    ("quoted_printable", "Kodlama adı: RFC 2045 quoted-printable gövdeyi baytlara çözer; yumuşak satır sonu birleşir, bozuk `=` dizisi C032 `kaçış`.\n\n`ek parça quoted_printable çözerek yol dosyasına yazmayı dene olsun`"),
+    ("quoted_printable", "Kodlama adı: RFC 2045 quoted-printable gövdeyi baytlara çözer; yumuşak satır sonu birleşir, bozuk `=` dizisi C032 `kaçış`. Bellekte `gövdenin quoted_printable çözümünü [latin1|latin5|cp1254 olarak] almayı dene` → Sonuç<Metin> (CRLF ya da LF satır sonu); `metnin quoted_printable karşılığı` UTF-8 metni QP'ye kodlar.\n\n`ek parça quoted_printable çözerek yol dosyasına yazmayı dene olsun`"),
+    ("mime", "Satırlı MIME base64 gövdesi (CR/LF/boşluk/sekme atlanır, dolgu zorunlu): `gövdenin mime base64 çözümünü [latin1|latin5|cp1254 olarak] almayı dene` → Sonuç<Metin>; UTF-8 varsayılan ve katı, sonuç ≤ 16 MiB, bozuk girdi C032 (`tür`, `konum`); yetkinlik istemez.\n\n`düz gövdenin mime base64 çözümünü latin5 olarak almayı dene olsun`"),
     ("çözerek", "Kodlanmış Metni (base64 ya da quoted_printable) çözüp dosyaya bayt-kesin yazar (dosya-yazma): `yazmayı dene` yeni dosya (var olan hedef ezilmez), `eklemeyi dene` sona ekler; sonuç `yol`/`sha256`/`bayt` sözlüğüdür. Bozuk kodlama C032.\n\n`ek parça base64 çözerek \"ek.bin\" dosyasına eklemeyi dene olsun`"),
     ("özeti", "Metnin UTF-8 baytlarının SHA-256 özeti: 64 küçük harf onaltılık Metin; dosya özetiyle aynı biçim, yetkinlik istemez.\n\n`özet gövdenin sha256 özeti olsun`"),
     ("utf8", "Metnin UTF-8 oktet sayısı (TamSayı): `uzunluğu` harf sayar, bu bayt sayar — SMTP/IMAP oktet sınırları için; yetkinlik istemez.\n\n`oktet satırın utf8 bayt sayısı olsun`"),

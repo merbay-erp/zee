@@ -31,13 +31,13 @@ Bu rapor K-171/ADR-065 kapısının güncel görünümüdür. Madde; `spec/` alt
 | `spec/23-yetkinlik-ve-outbound-guvenligi.md` | 54 | 51 | 1 | 2 |
 | `spec/24-kaynak-guvenlik-profili.md` | 11 | 11 | 0 | 0 |
 | `spec/25-postgresql-veri-erisimi.md` | 13 | 12 | 0 | 1 |
-| `spec/26-binary-yukleme-ve-dosya-yasam-dongusu.md` | 31 | 29 | 0 | 2 |
+| `spec/26-binary-yukleme-ve-dosya-yasam-dongusu.md` | 38 | 35 | 0 | 3 |
 | `spec/27-uyumluluk-ve-surumleme.md` | 13 | 11 | 1 | 1 |
 | `spec/28-gorunum-blogu.md` | 2 | 2 | 0 | 0 |
 | `spec/29-test-kapsami.md` | 5 | 5 | 0 | 0 |
 | `spec/30-editor-analizi-ve-lint.md` | 13 | 12 | 0 | 1 |
 | `spec/31-dns-ve-posta-kimlik-dogrulama.md` | 44 | 41 | 0 | 3 |
-| **Toplam** | **506** | **477** | **6** | **23** |
+| **Toplam** | **513** | **483** | **6** | **24** |
 
 ## Kısmi kanıtlı maddeler
 
@@ -68,6 +68,7 @@ Bu rapor K-171/ADR-065 kapısının güncel görünümüdür. Madde; `spec/` alt
 - `spec/25-postgresql-veri-erisimi.md#f94f82cb0245cf0a` — Managed-provider sertifika rotasyonu, birden çok worker'ın toplam bütçe … — K-169/K-173 release tatbikatı ve çok-worker toplam bütçe provası bekliyor; async driver, PostgreSQL dışı DB ve ORM vaat edilmiyor.
 - `spec/26-binary-yukleme-ve-dosya-yasam-dongusu.md#c542d15269525148` — AÇIK (K-389): Çağrılar arası yarım base64 dörtlüsü saklanmaz; akışlı ekl… — K-389: çağrılar arası yarım base64 dörtlüsü bilinçli olarak tutulmaz (K-173 uzun ömürlü durum yok); akışlı eklemede tam dörtlü/tam satır.
 - `spec/26-binary-yukleme-ve-dosya-yasam-dongusu.md#8bd8221304660d77` — AÇIK (K-402): Onaltılık ↔ metin/base64 dönüşümü ve `base64url` ürün kanı… — K-402: onaltılık ↔ metin/base64 ve base64url için ürün sürtünme kaydı yok (DKIM K-390 host yüzeyinde); ihtiyaç doğarsa RFC-0043 eki.
+- `spec/26-binary-yukleme-ve-dosya-yasam-dongusu.md#119abb6eb135a6ee` — AÇIK (K-432): Onarımlı UTF-8, başka karakter kümeleri, RFC 2047 başlık ç… — K-432: ürün kaydı yok; RFC-0048 Açık bölümü.
 - `spec/27-uyumluluk-ve-surumleme.md#285d87941dc0c3ba` — 1.0 sonrasında dondurulmuş yüzeylerde kırıcı değişiklik yalnız yeni ana … — Edition alanının `proje.dil` sözdizimi ayrı RFC ister; 1.0 öncesi bağlayıcı yalnız RFC-0028 çerçevesidir.
 - `spec/30-editor-analizi-ve-lint.md#38480ce75d9537ab` — Kapsam ve performans (AÇIK) — K-287: artımlı HIR ve genel gerçek ürün gecikmesi açık; tarihsel S3 66e4149e53451111d153f47283c219079a8d1cab kaynağındaki kabul korunur. S4 4b7dd76ad5e10bdf1b16bded82b3ea20ad55a9e2 kaynağında ayrı 1800sn RSS ve lint açık/kapalı 1/41 belge stdio gözlemi vardır; 41 belge lint açık p95 223,698ms ile 200ms hedefi açıktır, UI/ürün SLA'sı değildir.
 - `spec/31-dns-ve-posta-kimlik-dogrulama.md#f6da609c2bdaca46` — AÇIK: Zee yüzeyinde NXDOMAIN/NODATA ayrımı, olumsuz yanıtın doğrulanmışl… — K-390: NXDOMAIN/NODATA Zee ayrımı ve CNAME adı B4; dil dene bölge dosyası, PTR, SRV ve SVCB, U-label, süreç/oturum bütçesi B2 açık.

@@ -5,7 +5,7 @@ baslangic	2026-10-14
 bitis	2026-11-11
 yuzey_fixture	compiler/tests/fixtures/dil-yuzeyi-v1.tsv
 dondurulmus_yuzeyler	kalip,kosul,komut
-dondurulmus_sha256	9363d2216f6b0be6dd8df6047c380ae1c724c74b9b2ab3abdcd364c66bc10508
+dondurulmus_sha256	875e435a44f9d8c8edd478c50df0f03eb928e782403e4c49080784580ff59e11
 
 # K-209/ADR-082 gerçek ürün IP talebiyle iki contextual kalıp eklendi; dört haftalık syntax gözlem penceresi bu değişiklikte yeniden başladı. Core freeze yürürlükte, B-001/B-002 insan kanıtı kapatılmaz.
 
@@ -43,3 +43,4 @@ dondurulmus_sha256	9363d2216f6b0be6dd8df6047c380ae1c724c74b9b2ab3abdcd364c66bc10
 # K-364/ADR-182 dilim B (RFC-0047 E): urun-h (ZeeMail DAV/IMAP uygulama parolası) için `yeni uygulama parolası` değer kalıbı pencere SONRASI eklendi; yeni kalıp kelimeleri `uygulama`, `parolası` (`yeni` K-210 kelimesi). Dönüş `{görünen, önek, özet}` Metin sözlüğüdür; yeni anahtar kelime, koşul grameri, AST değer türü ya da komut yoktur. Tek yeni tanı T063 (üretim yeri).
 # K-364/ADR-182 dilim C (RFC-0047 A/E/F): urun-h (ZeeMail CalDAV/CardDAV) için rota politikası `dav istemcisi gerekli` ve iki rota yöntemi `PROPFIND`, `REPORT` pencere SONRASI eklendi; yeni kalıp kelimeleri `dav`, `PROPFIND`, `REPORT` (`istemcisi`, `gerekli` mevcut). Yöntemler yalnız DAV rotasında (T064), DAV politikası POST/PATCH'te yasak (T065). Yeni anahtar kelime, koşul grameri, AST değer türü ya da komut yoktur; kimlik kararı çalışma zamanınındır.
 # K-364/ADR-182 dilim D (RFC-0047 B/C/D): urun-h için değer kalıbı `isteğin "<ad>" başlığı` (Depth/If-Match/If-None-Match) ve cümle `yanıta "ETag" başlığını <ifade> olarak ekle` pencere SONRASI eklendi; yeni kalıp kelimesi yok (mevcut kelimelerle). Yeni AST cümlesi `YanitEtagi`; tanılar S051–S053, T068, T069. Koşul grameri, değer türü ve komut değişmedi.
+# K-432/ADR-167 eki/RFC-0048 (5 Aralık 2026 Mustafa kararı, dogfood-change): urun-h (ZM-F057 sonrası; 531 KB QP gövdenin saf Zee çözümü ≈45 sn CPU) için üç özellik kalıbı (`<gövde>nin mime base64 çözümünü [<küme> olarak] almayı dene`, `<gövde>nin quoted_printable çözümünü [<küme> olarak] almayı dene`, `<metin>in quoted_printable karşılığı`) pencere SONRASI eklendi; yeni kalıp kelimeleri `mime`, `latin1`, `latin5`, `cp1254` (`olarak`, `quoted_printable`, `çözümünü`, `karşılığı` mevcut). Hepsi mevcut iyelik/özellik ailesidir; yeni değer türü, koşul, komut, yetkinlik ve tanı kodu yoktur (bilinmeyen küme S015 önerili).

@@ -289,6 +289,55 @@ AÇIK (K-402): Onaltılık ↔ metin/base64 dönüşümü ve `base64url` ürün 
 olmadığından açılmadı (DKIM anahtar/özet biçimleri K-390 host yüzeyindedir);
 ikili veri Zee'ye ham bayt olarak girmez, dosya tutamağıyla taşınır.
 
+## Bellekteki MIME gövdesi — K-432
+
+Normatif kaynak: RFC-0048, ADR-167 K-432 eki.
+
+ZORUNLU (K-432): `<gövde>nin mime base64 çözümünü almayı dene` satırlı
+MIME base64 gövdesini (RFC 2045 §6.8) çözer ve `Sonuç<Metin>` verir. CR,
+LF, boşluk ve sekme her yerde atlanır; başka alfabe dışı karakter, ortada
+ya da fazla dolgu, 4'e bölünmeyen uzunluk ve kanonik olmayan dolgu bitleri
+C032 başarısız Sonuç'tur (`tür`: `alfabe`, `dolgu`, `uzunluk`; `konum`
+girdi içi bayt konumu).
+
+ZORUNLU (K-432): `<gövde>nin quoted_printable çözümünü almayı dene`
+quoted-printable gövdeyi (RFC 2045 §6.7) çözer ve `Sonuç<Metin>` verir.
+Satır sonu CRLF ya da LF'dir; sert satır sonu girdideki biçimiyle çıktıya
+geçer, `=` ve ardından satır sonu yumuşak satır sonudur, satır sonundaki
+boşluk ve sekme atılır. Bozuk `=` dizisi (`kaçış`), çıplak CR
+(`satır_sonu`) ve yazdırılabilir ASCII dışı karakter (`alfabe`) C032
+başarısız Sonuç'tur. Dosyaya çözerek yazma (K-389) CRLF katılığını korur.
+
+ZORUNLU (K-432): İki çözümde de karakter kümesi kalıpta yazılmazsa UTF-8
+katıdır: geçersiz dizi `U+FFFD` ile onarılmaz, C032 `tür: utf8` ve
+çözülmüş baytlardaki ilk geçersiz konumu verir. `latin1 olarak`
+(ISO-8859-1: bayt = kod noktası), `latin5 olarak` (ISO-8859-9: Latin-1'den
+0xD0 Ğ, 0xDD İ, 0xDE Ş, 0xF0 ğ, 0xFD ı, 0xFE ş) ve `cp1254 olarak`
+(Windows-1254: ISO-8859-9 ve 0x80–0x9F için WHATWG `index-windows-1254`)
+toplamdır; her bayt tek harftir. Başka küme adı derlemede S015'tir.
+
+ZORUNLU (K-432): Çözülen bayt dizisi ve sonuç metni spec/24 metin sınırını
+aşamaz; tek baytlık kümede sonuç boyu ayırmadan önce hesaplanır. Aşım
+çalışma hatası değil C032 `tür: boyut_aşımı` başarısız Sonuç'tur. Hata
+mesajı ve verisi girdiyi ya da çözülmüş içeriği taşımaz.
+
+ZORUNLU (K-432): `<metin>in quoted_printable karşılığı` metnin UTF-8
+baytlarını quoted-printable'a kodlar ve toplamdır: 33–126 (`=` hariç)
+aynen, satır sonundaki boşluk/sekme ve diğer her bayt büyük harf `=XY`
+yazılır; kodlanmış satır yumuşak satır sonu dahil en çok 76 karakterdir ve
+`=XY` bölünmez. Girdide CRLF varsa bütün satır sonları CRLF, yoksa LF
+yazılır; çıplak CR `=0D` olur. Çıktı `quoted_printable çözümü` ile aynı
+metne döner. Çıktı spec/24 metin sınırını aşacaksa ayırmadan önce C024
+çalışma hatası olur.
+
+ZORUNLU (K-432): Bu bölümün dönüşümleri saftır: yetkinlik istemez, IO
+izine olay yazmaz, adım bütçesinden bayt başına değil çağrı başına pay
+alır. `Metin` dışı nesne derlemede tür hatasıdır.
+
+AÇIK (K-432): Onarımlı UTF-8, başka karakter kümeleri, RFC 2047 başlık
+çözümü ve bellekte satırlı base64 kodlama ürün kaydı olmadığından
+açılmadı.
+
 ## Açık sınır
 
 Dosya sistemi ile PostgreSQL arasında dağıtık ACID sözü yoktur. Ürün

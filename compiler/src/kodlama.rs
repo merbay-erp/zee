@@ -15,6 +15,12 @@
 /// Tek çağrıda çözülen içeriğin ve aralıklı okumanın üst sınırı (1 MiB).
 pub const AZAMI_PARCA_BAYTI: usize = 1024 * 1024;
 
+mod bellek;
+pub use bellek::{
+    karakter_kumesiyle_coz, mime_govdesini_coz, qp_kodla, qp_kodla_boyu, AktarimKodlamasi,
+    KarakterKumesi,
+};
+
 /// Kodlama hatası: C032 `Hata` verisinin `tür` ve `konum` alanları.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct KodlamaHatasi {
@@ -209,11 +215,18 @@ fn onaltilik_degeri(bayt: u8) -> Option<u8> {
 /// sonundaki boşluk/sekme atılır. Bozuk `=` dizisi (`kaçış`), çıplak CR/LF
 /// (`satır_sonu`) ve yazdırılabilir ASCII dışı karakter (`alfabe`) ret.
 pub fn qp_coz(girdi: &str, azami: usize) -> Result<Vec<u8>, KodlamaHatasi> {
+    qp_coz_kipli(girdi, azami, false)
+}
+
+/// `lf_kabul` iken (K-432 bellek içi çözüm) çıplak LF de satır sonudur; sert
+/// satır sonu girdideki biçimiyle (CRLF ya da LF) yazılır. Çıplak CR her
+/// kipte ret.
+fn qp_coz_kipli(girdi: &str, azami: usize, lf_kabul: bool) -> Result<Vec<u8>, KodlamaHatasi> {
     let baytlar = girdi.as_bytes();
     let mut cikti = Vec::with_capacity(baytlar.len().min(azami));
     let mut bas = 0usize;
     while bas < baytlar.len() {
-        let (son, sonraki, sert) = satir_siniri(baytlar, bas)?;
+        let (son, sonraki) = satir_siniri(baytlar, bas, lf_kabul)?;
         let mut satir_sonu = son;
         while satir_sonu > bas && matches!(baytlar[satir_sonu - 1], b' ' | b'\t') {
             satir_sonu -= 1;
@@ -221,35 +234,45 @@ pub fn qp_coz(girdi: &str, azami: usize) -> Result<Vec<u8>, KodlamaHatasi> {
         let yumusak = satir_sonu > bas && baytlar[satir_sonu - 1] == b'=';
         let icerik_sonu = if yumusak { satir_sonu - 1 } else { satir_sonu };
         qp_satiri_coz(baytlar, bas, icerik_sonu, &mut cikti, azami)?;
-        if sert && !yumusak {
-            if cikti.len() + 2 > azami {
+        if sonraki > son && !yumusak {
+            if cikti.len() + (sonraki - son) > azami {
                 return Err(boyut_asimi(azami));
             }
-            cikti.extend_from_slice(b"\r\n");
+            cikti.extend_from_slice(&baytlar[son..sonraki]);
         }
         bas = sonraki;
     }
     Ok(cikti)
 }
 
-/// `bas`tan başlayan satırın içerik sonunu, sonraki satır başını ve satırın
-/// CRLF ile bitip bitmediğini verir; çıplak CR ya da LF ret.
-fn satir_siniri(baytlar: &[u8], bas: usize) -> Result<(usize, usize, bool), KodlamaHatasi> {
+/// `bas`tan başlayan satırın içerik sonunu ve sonraki satır başını verir
+/// (aradaki baytlar satır sonudur; son satırda ikisi eşittir). Çıplak CR ve
+/// `lf_kabul` değilse çıplak LF ret.
+fn satir_siniri(
+    baytlar: &[u8],
+    bas: usize,
+    lf_kabul: bool,
+) -> Result<(usize, usize), KodlamaHatasi> {
     let mut i = bas;
     while i < baytlar.len() {
         match baytlar[i] {
-            b'\r' if baytlar.get(i + 1) == Some(&b'\n') => return Ok((i, i + 2, true)),
+            b'\r' if baytlar.get(i + 1) == Some(&b'\n') => return Ok((i, i + 2)),
+            b'\n' if lf_kabul => return Ok((i, i + 1)),
             b'\r' | b'\n' => {
                 return Err(KodlamaHatasi::yeni(
                     "satır_sonu",
                     Some(i),
-                    "quoted-printable satır sonu yalnız CRLF olabilir",
+                    if lf_kabul {
+                        "quoted-printable satır sonu CRLF ya da LF olabilir; çıplak CR olamaz"
+                    } else {
+                        "quoted-printable satır sonu yalnız CRLF olabilir"
+                    },
                 ))
             }
             _ => i += 1,
         }
     }
-    Ok((baytlar.len(), baytlar.len(), false))
+    Ok((baytlar.len(), baytlar.len()))
 }
 
 fn qp_satiri_coz(
