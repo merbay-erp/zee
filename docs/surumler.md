@@ -45,6 +45,15 @@ Bu kayıt yeni sürüm etiketi değildir. Dil davranışı değişmedi.
 
   **Göç:** Gerekmez.
 
+### Site
+
+- **zeedili.com 28 Kasım–7 Aralık haberleri:** Gelişmeler bölümüne dokuz
+  kart eklendi: sözlük/değişken okuması hızı, yerleşik MIME gövde çözümü
+  (RFC-0048), 128 öğeli DKIM anahtar listesi, paylaşılan dizinde yazma
+  kilidi, blok adım bütçesi ile giden çıktının boşalması, çevrimdışı
+  playground, ham dosya kopyası, RFC-0047 takvim/kişi dilimleri ve HTTP
+  405/501/HEAD yanıtları. Rakamlar bu sayfadaki kayıtlardan alındı.
+
 ## 5 Aralık 2026 — rc.2 sonrası geliştirme güncellemeleri
 
 **Durum:** 1.0.0-dev geliştirme hattı; son yayımlanmış etiket v1.0.0-rc.2.
