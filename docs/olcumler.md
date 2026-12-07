@@ -565,6 +565,16 @@ okumasında kopya kalır (değer semantiği), yalnız ikinci ölçüm düşer
 zamanlamadan ayrı olarak `sozluk_okuma_bellek_testi` sayan ayırıcısıyla
 deterministik sınanır.
 
+Depo aracı (`olcum`, aynı makine, kirli ağaç, sırayla): `yurutme_gecikmesi`
+(100 bin turluk `toplamı 1 artır` sayacı) p50 `--hizli` 26,474→27,185 ms,
+`--tur 11` 25,659→27,462 ms (ikinci sonra koşusu 27,360 ms). Bu iş yükü
+değişen yolları (değişken ifadesi, sözlük okuması) yürütmez; aynı programın
+2 milyon turluk CLI hâli dönüşümlü 9 örnekte 0,447→0,454 sn (+%1,6), değişken
+okuyan 1 milyon turluk sayaç 0,585→0,574 sn verdi. Fark kod yerleşimi ya da
+paylaşımlı makine gürültüsüyle ayrıştırılamadı; iyileşme ya da gerileme iddiası
+yoktur, temiz exact koşuda yeniden bakılmalıdır. Diğer `olcum` satırları
+(parse/typecheck/HIR/LSP) değişmeyen kodu ölçer.
+
 ADR-045/049 etkisi: sabit `olcum` korpusu, örnek/ısınma semantiği, araç ve
 eşik sözleşmesi değişmedi. Ölçüm kirli ağaçtan alındığı için
 `performans-gecmisi-v2.tsv` yeni satır almadı; kalıcı kayıt ancak temiz exact
