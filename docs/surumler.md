@@ -25,6 +25,14 @@ Bu kayıt yeni sürüm etiketi değildir. Dil davranışı değişmedi.
   **Göç:** Elle dağıtım yerine
   `DIL_BIN=<dil> dogfood/zeedili-com/scripts/dagit.sh [--kuru] <host>`.
   Sunucuda değişiklik gerekmez.
+- **Sözlük okuması ve değişken okuması hızlandı.** `X'in "k" değeri` ve
+  `X'te "k" varsa`/`yoksa` artık sözlüğün ya da listenin tamamını
+  kopyalamaz; yalnız bulunan öğe kopyalanır. Değişken okuması saklı değeri
+  ikinci kez ölçmez. 1.000 anahtarlı sözlükte 20.000 okuma yerel ölçümde
+  ~0,50 sn'den ~0,02 sn'ye indi. Çıktılar, tanılar ve C024 kaynak sınırı
+  aynıdır ([ADR-171 eki](../adr/171-heap-zarfi-iadesi.md)).
+
+  **Göç:** Gerekmez.
 
 ## 5 Aralık 2026 — rc.2 sonrası geliştirme güncellemeleri
 

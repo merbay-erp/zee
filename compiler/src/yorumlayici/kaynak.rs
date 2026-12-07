@@ -81,6 +81,29 @@ pub(super) fn gorev_ortami_butcesini_tuket(
     Ok(toplam)
 }
 
+/// Web isteği: taze zarf açılır ve devralınan ortam bu zarfa yeniden sayılır;
+/// böylece canlı her değer yeni zarfta tüketilmiştir (K-393 ölçü ≤ tüketim).
+pub(super) fn calistirma_butcesini_ortamla_yenile(
+    ortam: &HashMap<String, Deger>,
+    satir: usize,
+) -> Result<(), Tani> {
+    CALISTIRMA_BUTCESI.with(|yuva| *yuva.borrow_mut() = Some(CalistirmaButcesi::yeni()));
+    gorev_ortami_butcesini_tuket(ortam, 0, satir).map(|_| ())
+}
+
+/// Değişken okumasının yeniden ölçümü atlanabilir mi? Yalnız etkin zarf
+/// ortamdaki her canlı değeri saymışsa: o zaman her saklı değerin ölçüsü
+/// tüketilmiş paydan, o da zarftan küçüktür; kopya (kapasite = uzunluk)
+/// asıldan büyük ölçülemez. Zarf yoksa ya da bağlantı birimi yenilemesiyle
+/// canlı değerler sayılmamışsa eski tam ölçüm korunur.
+pub(super) fn canli_degerler_sayili() -> bool {
+    CALISTIRMA_BUTCESI.with(|yuva| {
+        yuva.borrow()
+            .as_ref()
+            .is_some_and(|butce| butce.canli_degerler_sayili)
+    })
+}
+
 fn ortam_heap_bayti(ortam: &HashMap<String, Deger>, satir: usize) -> Result<usize, Tani> {
     let mut toplam = ortam
         .len()

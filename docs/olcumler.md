@@ -531,3 +531,43 @@ ve `performans-gecmisi-v2.tsv` tabanını değiştirmez. W2 kabulü ayrı gözle
 iş yüküyle ölçülür: [K-336 kanıtı](incelemeler/k336/README.md). Yönetici
 sabit boyutlu yuva dizisi tutar; derleyici/LSP önbelleği ya da büyüyen tampon
 eklenmediğinden ADR-069 soak koşusu gerekmez. Shared CI'da eşik yoktur.
+
+## Yorumlayıcı kopya maliyeti — değişken ve sözlük okuması (7 Aralık 2026)
+
+Canlı bir sitenin yerel `sample` profilinde ayırıcı + memmove + kopya öz
+sürenin ~%40'ıydı; `deger_sinirini_denetle`/`ortama_yaz` %12,9 kapsayıcı.
+[ADR-171 eki](../adr/171-heap-zarfi-iadesi.md) iki kopyayı daraltır: sözlük
+değeri ve üyelik okuması düz değişken kaynağı ödünç alır; düz değişken
+okuması, etkin zarf canlı her değeri saymışsa saklı değeri yeniden ölçmez.
+Anlam, tanı ve C024 sınırı aynıdır.
+
+Gözlemsel mikro ölçüm: aynı makinede `fc751a75` (önce) ve bu dalın kirli
+ağacından (sonra) `cargo build --locked --release --bin dil`; her vaka 1
+ısınma + 5 örnek, süreç başlatma dahil duvar saati medyanı (saniye). Her
+program N öğeli kabı kurar, sonra 20.000 kez okur:
+`sözlük` = `d tablonun "k5" değeri olsun`, `üyelik` = `tabloda "k5" varsa`,
+`değişken` = `kopya liste olsun` (N öğeli liste).
+
+| Vaka | N=10 | N=100 | N=1.000 | N=10.000 |
+|---|---|---|---|---|
+| sözlük önce | 0,027 | 0,070 | 0,496 | 4,815 |
+| sözlük sonra | 0,018 | 0,017 | 0,020 | 0,114 |
+| üyelik önce | 0,034 | 0,120 | 0,975 | 9,542 |
+| üyelik sonra | 0,016 | 0,017 | 0,019 | 0,113 |
+| değişken önce | 0,019 | 0,030 | 0,136 | 1,237 |
+| değişken sonra | 0,018 | 0,028 | 0,121 | 1,065 |
+
+Okuma maliyeti artık sözlük boyundan bağımsızdır; N=10.000'deki kalan süre
+kabı kuran 10.000 doğrusal anahtar eklemesidir (arama `Vec` üzerinde
+doğrusal kalır). Üyelik eskiden değişkeni iki kez kopyalıyordu. Değişken
+okumasında kopya kalır (değer semantiği), yalnız ikinci ölçüm düşer
+(N=10.000'de ~%14). Okuma başına ayrılan baytın kap boyundan bağımsızlığı
+zamanlamadan ayrı olarak `sozluk_okuma_bellek_testi` sayan ayırıcısıyla
+deterministik sınanır.
+
+ADR-045/049 etkisi: sabit `olcum` korpusu, örnek/ısınma semantiği, araç ve
+eşik sözleşmesi değişmedi. Ölçüm kirli ağaçtan alındığı için
+`performans-gecmisi-v2.tsv` yeni satır almadı; kalıcı kayıt ancak temiz exact
+commit checkout'unda yazılır. Önbellek, kalıcı durum ya da uzun ömürlü tampon
+eklenmediğinden ADR-069 soak koşusu gerekmez. Makine macOS / Apple M4 Pro,
+shared; diğer yük değerlendirilmedi.

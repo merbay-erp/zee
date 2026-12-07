@@ -196,3 +196,57 @@ fn okumadan_donen_boyut_asimi_butceyi_yenilemez() {
     assert!(c024_var(&io), "{:?}", gunluk(&io));
     assert!(io.baglanti.baglantilar[0].giden.is_empty());
 }
+
+/// Birim başına canlı veriyi büyüten oturum; `{okuma}` döngüden sonra okur.
+/// Liste birimi ~22 MiB (`çalkala`), sözlük birimi 12 MiB metin değeri ekler.
+fn buyuyen_oturum(okuma: &str, birim: usize) {
+    let mut io = ToplayanIo::yeni(Vec::new());
+    let komutlar = vec!["NOOP"; birim];
+    io.baglanti.bekleyenler.push_back(SahteBaglanti::satirlarla(
+        "smtp_v4",
+        "192.0.2.10",
+        &komutlar,
+    ));
+    calistir(
+        &format!(
+            r#"
+"smtp_v4" dinleyicisinde bağlantı geldiğinde
+    tutulan boş liste olsun
+    defter boş sözlük olsun
+    sayaç 0 olsun
+    açık doğru olsun
+    açık olduğu sürece
+        komut bağlantıdan satır okumayı dene olsun
+        komut başarılıysa
+            sayacı 1 artır
+            anahtar "k" ile sayaç olsun
+            {okuma_hazirligi}
+            bağlantıya "250 tamam" satırını yaz
+        değilse
+            açık yanlış olsun
+    boyut 0 olsun
+    {okuma}
+    bağlantıya "yanlış: okuma geçti" satırını yaz
+"#,
+            okuma_hazirligi = if okuma.contains("tutulan") {
+                "t \"x\" için çalkala olsun\n            tutulana t ekle"
+            } else {
+                "m \"xxx\" olsun\n            22 kez tekrarla\n                m m ile m olsun\n            defterin anahtar değeri m olsun"
+            },
+        ),
+        &mut io,
+    );
+    assert!(c024_var(&io), "{okuma}: {:?}", gunluk(&io));
+    assert_eq!(io.baglanti.baglantilar[0].giden.len(), birim, "{okuma}");
+}
+
+/// Değişken okumasının yeniden ölçümü yalnız canlı her değeri sayan zarfta
+/// atlanır. Birim yenilemesi canlı değeri yeni zarfa saymadığından birimler
+/// arasında 64 MiB'ı geçen değer okunurken eskisi gibi C024 vermelidir:
+/// düz değişken, sözlük değeri ve üyelik okuması aynı tanıyı korur.
+#[test]
+fn birimler_arasi_buyuyen_deger_okunurken_c024_korunur() {
+    buyuyen_oturum("boyut tutulanın adedi olsun", 4);
+    buyuyen_oturum("ilk defterin \"k1\" değeri olsun", 6);
+    buyuyen_oturum("defterde \"k1\" varsa\n        boyut 1 olsun", 6);
+}
