@@ -10,6 +10,17 @@ sessizce yapılamaz (master plan bölüm 23) — burada duyurulur.
 **Durum:** 1.0.0-dev geliştirme hattı; son yayımlanmış etiket v1.0.0-rc.2.
 Bu kayıt yeni sürüm etiketi değildir. Dil davranışı değişmedi.
 
+### Güvenlik
+
+- **JSON bağımlılığı güncellendi (K-433):** `serde_json` 1.0.157'ye
+  yükseltildi (RUSTSEC-2026-0649: RawValue'nun Map üzerinden doğrulamayı
+  atlaması; RUSTSEC-2026-0650: özel RawValue anahtarıyla derinlik sınırını
+  atlayan yığın taşması). zee RawValue kullanmaz ve bu özellikleri
+  etkinleştirmez; HTTP yanıtı JSON'unda derinlik sınırı önceki sürümde de
+  geçerliydi. Dil davranışı ve çıktılar değişmez.
+
+  **Göç:** Gerekmez.
+
 ### Değişenler
 
 - **zeedili.com dağıtım betikleri canlı kuruluma uyduruldu.** `scripts/dagit.sh`

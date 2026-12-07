@@ -1,5 +1,14 @@
 # Syntax karar günlüğü
 
+## K-433 — RUSTSEC-2026-0649/0650 serde_json 1.0.157 (7 Aralık 2026)
+
+- cargo-deny advisories adımı iki yeni serde_json duyurusuyla bütün dallarda
+  kırıldı. compiler ve fuzz kilitlerinde `cargo update -p serde_json --precise
+  1.0.157`, `Cargo.toml` alt sınırı 1.0.157; ignore yok. zee RawValue
+  kullanmaz, `raw_value`/`arbitrary_precision` kapalı; HTTP yanıt JSON'u
+  `Value` ayrıştırmasında 128 derinlik sınırı geçerliydi (yerel reproducer
+  ile doğrulandı). Davranış değişmez. GB-198 (düşük).
+
 ## K-432 — Bellek içi MIME gövde çözümü, F057 sonrası (5 Aralık 2026)
 
 ZM-F057 (F057) K-430 ile C023 kopmasından kurtuldu, ama ürün H gelen

@@ -2368,6 +2368,25 @@ kararıyla imzalı üç platform ön-sürüm; derleyici `1.0.0-dev`. Etiket aaf9
 RC kapısı ve yayın kanıtı: [kayıt](surum-v1.0.0-rc.1-kaniti.md). Son `v1.0.0`
 için P27, P28 (11.11.2026), P29 Windows ve kısmi ürün kapıları kapanmalı.
 
+## K-433 — serde_json RustSec yükseltmesi
+
+**Durum: KAPALI.** 6 Aralık'ta yayımlanan RUSTSEC-2026-0649 (RawValue,
+`Map<String, Value>` üzerinden çözülürken JSON doğrulamasını atlıyordu) ve
+RUSTSEC-2026-0650 (`$serde_json::private::RawValue` anahtarlı girdi 128
+derinlik sınırını atlayıp `Value` ayrıştırmasında yığın taşmasına yol
+açabiliyordu) cargo-deny advisories adımını master dahil bütün dallarda kırdı.
+compiler ve fuzz kilitlerinde serde_json 1.0.151 → 1.0.157, `Cargo.toml` alt
+sınırı 1.0.157; başka paket değişmedi, ignore yok. Etki: güvenilmeyen JSON
+yalnız native HTTP istemcisinin yanıt sözlüğünde `Value` olarak ayrıştırılır;
+zee RawValue kullanmaz, serde_json `raw_value`/`arbitrary_precision`
+özellikleri kapalıdır, bu yüzden özel anahtar sıradan dizedir ve derinlik
+sınırı geçerlidir. Yerel reproducer 1.0.151 default özelliklerle danışma
+yükünü (400/2000 katman) çökmeden, düz derin diziyi sınırla reddetti;
+`raw_value` açıkken aynı yük süreci düşürdü. Sömürülebilir değildi (GB-198,
+düşük, ADR-038). `docs/incelemeler/k206` arşiv kilitleri tarihsel kanıttır,
+değiştirilmedi. Kanıt: `cargo deny --locked check -D warnings` (compiler ve
+fuzz), `guvenlik-kapisi.sh --surekli`, `tedarik` iş akışı.
+
 ## K-432 — Bellek içi MIME gövde çözümü ve QP kodlama (RFC-0048, ZM-F057 sonrası)
 
 **Durum: KAPALI.** Ürün H (üretim posta sunucusu) gelen gövdeyi saf Zee ile
