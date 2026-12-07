@@ -28,7 +28,7 @@ site uğruna core freeze'i açmak için yeterli kanıt değildir.
 3. Zee production worker yalnız `--web-proxy https://zeedili.com` ile
    `127.0.0.1:8126` üzerinde çalışır; doğrudan internet listener'ı değildir.
    Yerel `.zee` çalışma durumu dağıtım staging alanına aktarılmaz; üretim
-   durumu yalnız `/opt/zeedili/.zee` altında sunucu A'te oluşur.
+   durumu yalnız `<site-kökü>/.zee` altında sunucu A'te oluşur.
 4. CSP dışarıdan script/style kaynağı açmaz. Inline JSON-LD exact içerikten
    deploy anında SHA-256 hash'lenir; diğer JavaScript ayrı dosyadır.
 5. SEO gerçeği sayfa testi + gerçek HTTP smoke + sitemap/robots/XML/JS

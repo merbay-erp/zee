@@ -73,6 +73,10 @@ jobs:
           python3 scripts/tests/kaynak-ci-esleme-test.py
           python3 scripts/tests/build-kimligi-test.py
           python3 -I scripts/tests/dkim-alici-kaniti-test.py
+      - name: zeedili.com dağıtım betikleri (hermetik; sunucuya bağlanmaz)
+        if: matrix.os == 'ubuntu-24.04'
+        shell: bash
+        run: python3 -I scripts/tests/zeedili-dagitim-test.py
       - name: Faza özgü test matrisi
         working-directory: compiler
         shell: bash

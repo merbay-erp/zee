@@ -238,17 +238,53 @@ dogfood/zeedili-com/scripts/dogrula.sh
 ## Dağıtım
 
 ```bash
-dogfood/zeedili-com/scripts/dagit.sh
+# Önce salt okur prova: yerel önkoşullar + sunucudaki drop-in/birim/site kökü.
+DIL_BIN=compiler/target/release/dil dogfood/zeedili-com/scripts/dagit.sh --kuru <host>
+# Gerçek dağıtım (host argümanla ya da ZEE_SUNUCU=<host> ile):
+DIL_BIN=compiler/target/release/dil dogfood/zeedili-com/scripts/dagit.sh <host>
 ```
 
-Betik önce kaynak/test/statik kapılarını çalıştırır, dosyaları `sunucu A` staging
-alanına taşır ve idempotent sunucu kurulumunu çağırır. `zeedili.service`
-işçi grubunu `zeedili` sistem kullanıcısıyla ve yalnız `/opt/zeedili/.zee` kalıcı
-web durumuna yazabilen sıkı systemd sandbox'ında koşar. Nginx yapılandırması
-yalnız sertifika mevcutsa etkinleştirilir. Yerel geliştirme durumunu taşıyan
-`.zee` klasörü staging aktarımından açıkça dışlanır; üretim durumu yalnız sunucu A
-üzerinde doğar ve korunur. Staging alanında önceki koşudan kalmış dışlanan
-durum da her aktarımda silinir.
+`<host>` SSH yapılandırmasındaki bağlantı adıdır; açık depoya sunucu adı ya da
+adresi yazılmaz. Canlı düzen:
+
+| Öğe | Değer |
+| --- | --- |
+| Site kökü | `<site-kökü>`, sahibi `zeedili`; yol drop-in ExecStart'ındaki `--web-systemd-soketi` değeridir |
+| Kalıcı web durumu | `<site-kökü>/.zee` (dağıtım dokunmaz) |
+| `dil` ikilisi | sürümlü `/usr/local/lib/zee/dil-<sha7>`; yol yalnız drop-in'de |
+| Drop-in | `/etc/systemd/system/zeedili.service.d/dil.conf` (`ExecStart=` sıfırlar, sonra ikili + K-343 bayrakları + site kökü) |
+| Yedek | `/var/backups/zeedili-icerik-<UTC zaman>` (`.zee` hariç) |
+
+`dagit.sh` sırası:
+
+1. Yerel kapılar: `scripts/dogrula.sh` (`DIL_BIN` ile) ve `scripts/belgeleri-uret.sh`.
+2. `rsync -az --delete --delete-excluded --exclude .zee` ile `<host>:/tmp/zeedili-release/`.
+3. Sunucuda `sudo deploy/sunucu-kur.sh --zaman <T>`: drop-in'den ikiliyi okur,
+   etkin ExecStart'ın o ikiliyi ve K-343 bayraklarını taşıdığını, soketin
+   etkin olduğunu denetler; yedek alır; `rsync -a --delete --exclude .zee`
+   ile site köküne yazar; `.zee` dışında sahipliği `zeedili`ye verir;
+   `sudo -u zeedili <ikili> denetle <site-kökü>`; `systemctl restart
+   zeedili.service`; `127.0.0.1:8126/canli` hazırlığını bekler; Nginx CSP'deki
+   JSON-LD hash'ini çalışan sayfadan yeniler (değiştiyse `nginx -t` + reload).
+4. Yerelde `scripts/canli-dogrula.sh`.
+
+Yedekten sonraki herhangi bir adım ya da canlı doğrulama düşerse içerik
+yedekten geri yüklenir ve hizmet yeniden başlatılır; elle geri alma:
+`sudo bash /tmp/zeedili-release/deploy/sunucu-kur.sh --geri-al <T>`.
+Eksik önkoşul (host, `DIL_BIN`, araç, drop-in, çalıştırılabilir ikili,
+site kökü/kullanıcısı, etkin soket) açık `HATA:` iletisiyle çıkar; hiçbir şey
+değiştirilmez. `--kuru` yerel kapıları ve aktarımı çalıştırmaz, sunucuda
+`sunucu-kur.sh --kuru`yu (root gerektirmez) yalnız okuma için koşar.
+İkili güncellemesi dağıtımın parçası değildir: yeni `dil-<sha7>` kurulur,
+drop-in güncellenir, `systemctl daemon-reload` yapılır.
+
+`zeedili.service` işçi grubunu `zeedili` sistem kullanıcısıyla ve yalnız
+`<site-kökü>/.zee` kalıcı web durumuna yazabilen sıkı systemd sandbox'ında
+koşar. Yerel geliştirme durumunu taşıyan `.zee` klasörü staging aktarımından
+açıkça dışlanır; üretim durumu yalnız sunucuda doğar ve korunur. Staging
+alanında önceki koşudan kalmış dışlanan durum da her aktarımda silinir.
+Betik sözleşmesi hermetik olarak `python3 scripts/tests/zeedili-dagitim-test.py`
+ile sınanır (sahte ssh/systemctl/sudo; sunucuya bağlanmaz).
 
 ### Kesintisiz yeniden başlatma (K-343)
 
@@ -259,10 +295,11 @@ tutar ([çok işçi systemd soketi](../../docs/cok-isci-systemd-soketi.md)).
 gelen bağlantılar soket kuyruğunda bekler ve yeni grup tarafından yanıtlanır;
 Nginx 502 görmez. Soket birimi yeniden başlatılmaz.
 
-- `sunucu-kur.sh` iki birimi kurar ve `daemon-reload` sonrası etkin
+- Birimleri `deploy/yayina-al.sh` kurar; drop-in yoksa `ZEE_DIL_IKILISI`
+  ile yazar, varsa ikiliyi değiştirmez. `sunucu-kur.sh` her dağıtımda etkin
   `ExecStart`'ın `--web-isci-sayisi`, `--web-systemd-soketi` ve
-  `--web-worker-port 8126` taşıdığını denetler; ExecStart'ı ezen bir
-  drop-in bunları taşımıyorsa hiçbir şey durdurmadan çıkar.
+  `--web-worker-port 8126` taşıdığını denetler; drop-in bunları taşımıyorsa
+  hiçbir şey değiştirmeden çıkar.
 - `.zee/` çalışan işçilerin kalıcı web durumudur; kurulum betiği onu
   özyinelemeli `chown`/`chmod` dışında tutar. Önceki sürüm canlı trafikte
   işçinin atomik geçici dosyasıyla yarışıp dağıtımı düşürüyordu (VM
@@ -298,22 +335,28 @@ kapalıdır; yalnız Cloudflare kenarı origin'e ulaşır. Bu yüzden:
 İlk yayın ve sertifika yenileme:
 
 ```bash
-dogfood/zeedili-com/scripts/yayina-al.sh
+ZEE_CF_KIMLIGI=<sunucudaki-kimlik-dosyası> ZEE_ORIGIN_IP=<origin> \
+  ZEE_DIL_IKILISI=/usr/local/lib/zee/dil-<sha7> ZEE_SITE_KOKU=<site-kökü> \
+  DIL_BIN=compiler/target/release/dil dogfood/zeedili-com/scripts/yayina-al.sh <host>
 ```
 
 Bu betik site kapılarını çalıştırır, iki adın çözüldüğünü doğrular, DNS-01
-sertifikasını alır, sıkı HTTPS vhost'unu etkinleştirir ve
+sertifikasını alır, ilk kurulumda `zeedili` kullanıcısını, site kökünü, eksik birimleri ve dil
+drop-in'ini kurar (var olan birim/drop-in değiştirilmez), içeriği `sunucu-kur.sh` ile dağıtır, sıkı
+HTTPS vhost'unu şablondan yeniden yazıp etkinleştirir ve
 `scripts/canli-dogrula.sh` ile public uçları Cloudflare üzerinden doğrular.
 Sonraki içerik dağıtımları için `scripts/dagit.sh` yeterlidir; o da sonunda
 aynı canlı doğrulamayı koşar.
 
 ## K-217 taşınabilir kurulum şablonu
 
-Depodaki yollar örnek `/opt/zeedili` ve `/opt/zee/bin/dil` kurulumudur.
-Ürün ekibi canlı envantere göre uyarlar; bu değişiklik canlı sunucuya
-dağıtılmaz. `ZEE_SUNUCU` SSH bağlantısını; `ZEE_ORIGIN_IP` origin adresini;
-`ZEE_CF_KIMLIGI` özel DNS-01 kimlik dosyasını verir. Bu değerler açık
-kaynakta saklanmaz. Bash söz dizimi site doğrulamasının parçasıdır.
+Depoda kuruluma özgü yol yoktur: site kökü ve sürümlü `dil` drop-in'den
+okunur. Başka bir kurulum `ZEE_SITE_KOKU`, `ZEE_SITE_KULLANICI`,
+`ZEE_DIL_DROPIN`, `ZEE_YEDEK_KOKU` ve `ZEE_NGINX_HEDEF` ile sunucu
+betiklerini uyarlar. Hedef host argümanla ya da `ZEE_SUNUCU` ile;
+`ZEE_ORIGIN_IP` origin adresini; `ZEE_CF_KIMLIGI` özel DNS-01 kimlik dosyasını
+verir. Bu değerler açık kaynakta saklanmaz. Bash söz dizimi site
+doğrulamasının parçasıdır.
 
 ## Sürüm notları yayın kapısı
 
@@ -329,8 +372,12 @@ Site kaynakları, statik dosyaları veya dağıtım betikleri değişince:
 2. `scripts/belgeleri-uret.sh` ile sayfaları ve aynı origin'deki ham kaynağı üret.
 3. `python3 dogfood/zeedili-com/scripts/surum-notlarini-denetle.py --yaz --kayit "17 Ekim 2026 — Geliştirme güncellemeleri"`
    ile incelenen kayıt/kaynak eşleşmesini yenile (yeni günde yeni başlık kullan).
-4. `scripts/dogrula.sh` çalıştır. Dağıtım bu kapıyı zorunlu çağırır;
-   içerik veya kaynak hash'i bayatsa dağıtım durur.
+4. `DIL_BIN=<dil> bash scripts/dogrula.sh` çalıştır. Dağıtım bu kapıyı
+   zorunlu çağırır; içerik veya kaynak hash'i bayatsa dağıtım durur.
+5. Dağıtım betikleri değiştiyse `python3 scripts/tests/zeedili-dagitim-test.py`
+   (depo kökünden) geçmelidir.
+6. `scripts/dagit.sh --kuru <host>` ile sunucu önkoşullarını salt okur denetle,
+   ardından `scripts/dagit.sh <host>` ile dağıt (bkz. [Dağıtım](#dağıtım)).
 
 Bu kapı site ağacının kaydını denetler; dilin tüm değişikliklerinin editoryal
 olarak eksiksiz anlatıldığını kanıtlamaz. Compiler değişikliklerinde kök
