@@ -5,6 +5,27 @@
 Her sürüm: ne eklendi, ne değişti, neyin sözü verildi. Kırıcı değişiklik
 sessizce yapılamaz (master plan bölüm 23) — burada duyurulur.
 
+## 7 Aralık 2026 — rc.2 sonrası geliştirme güncellemeleri
+
+**Durum:** 1.0.0-dev geliştirme hattı; son yayımlanmış etiket v1.0.0-rc.2.
+Bu kayıt yeni sürüm etiketi değildir. Dil davranışı değişmedi.
+
+### Değişenler
+
+- **zeedili.com dağıtım betikleri canlı kuruluma uyduruldu.** `scripts/dagit.sh`
+  ve `deploy/sunucu-kur.sh` artık sabit `/opt/zeedili` ve `/opt/zee/bin/dil`
+  beklemez; `dil` ikilisi (sürümlü) ve site kökü `zeedili.service`
+  drop-in'indeki ExecStart'tan okunur. Hedef host argümanla
+  ya da `ZEE_SUNUCU` ile verilir; eksik önkoşul sessiz çıkış yerine açık
+  hata verir. Dağıtım her seferinde `/var/backups/zeedili-icerik-<zaman>`
+  yedeği alır; `dil denetle`, yeniden başlatma, hazırlık ya da canlı doğrulama
+  düşerse içerik yedeğe geri alınır. `--kuru` hiçbir şeyi değiştirmeden
+  sunucu önkoşullarını okur ve planı yazar.
+
+  **Göç:** Elle dağıtım yerine
+  `DIL_BIN=<dil> dogfood/zeedili-com/scripts/dagit.sh [--kuru] <host>`.
+  Sunucuda değişiklik gerekmez.
+
 ## 5 Aralık 2026 — rc.2 sonrası geliştirme güncellemeleri
 
 **Durum:** 1.0.0-dev geliştirme hattı; son yayımlanmış etiket v1.0.0-rc.2.

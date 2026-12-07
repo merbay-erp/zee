@@ -8,8 +8,16 @@ Wants=network-online.target
 Type=simple
 User=zeedili
 Group=zeedili
-WorkingDirectory=/opt/zeedili
-ExecStart=/opt/zee/bin/dil çalıştır --web-proxy https://zeedili.com --web-worker-port 8126 --web-isci-sayisi 4 --web-systemd-soketi /opt/zeedili
+# Kuruluma özgü üç satır bilerek burada yok; drop-in'den gelir
+# (/etc/systemd/system/zeedili.service.d/dil.conf). deploy/yayina-al.sh ilk
+# kurulumda ZEE_SITE_KOKU ve ZEE_DIL_IKILISI ile şöyle yazar:
+#   [Service]
+#   WorkingDirectory=<site-kökü>
+#   ReadWritePaths=<site-kökü>/.zee
+#   ExecStart=
+#   ExecStart=/usr/local/lib/zee/dil-<sha7> çalıştır --web-proxy https://zeedili.com --web-worker-port 8126 --web-isci-sayisi 4 --web-systemd-soketi <site-kökü>
+# sunucu-kur.sh ikiliyi ve site kökünü bu ExecStart'tan okur. İkili
+# güncellemesi yalnız drop-in + daemon-reload'dur; içerik dağıtımı dokunmaz.
 Restart=on-failure
 RestartSec=3
 # SIGTERM yalnız yöneticiye gider; yönetici işçileri boşaltır (K-336/K-360).
@@ -22,7 +30,6 @@ NoNewPrivileges=true
 PrivateTmp=true
 ProtectSystem=strict
 ProtectHome=true
-ReadWritePaths=/opt/zeedili/.zee
 ProtectKernelTunables=true
 ProtectKernelModules=true
 ProtectControlGroups=true

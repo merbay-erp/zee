@@ -1,20 +1,95 @@
 #!/usr/bin/env bash
+# Uzak komutlardaki değerler bilerek istemci tarafında genişletilir; biçimleri
+# aşağıda doğrulanır.
+# shellcheck disable=SC2029
+# zeedili.com içerik dağıtımı — yerel taraf.
+#
+# Kullanım:
+#   DIL_BIN=<dil> dagit.sh [--kuru] <host>
+#   ZEE_SUNUCU=<host> DIL_BIN=<dil> dagit.sh [--kuru]
+#
+# <host> bir SSH bağlantı adıdır (ssh yapılandırmandaki takma ad); açık depoya
+# yazılmaz. Akış:
+#   1. yerel kapılar: scripts/dogrula.sh, scripts/belgeleri-uret.sh
+#   2. rsync (… .zee hariç) → <host>:/tmp/zeedili-release/
+#   3. sunucuda sudo deploy/sunucu-kur.sh: yedek, içerik, sahiplik, denetle,
+#      zeedili.service yeniden başlatma, yerel hazırlık (hata → yedeğe dönüş)
+#   4. scripts/canli-dogrula.sh; düşerse sunucu-kur.sh --geri-al ile yedeğe dönülür
+#
+# --kuru: yerel kapıları ve aktarımı çalıştırmaz; yerel önkoşulları denetler,
+# sunucuda salt okur `sunucu-kur.sh --kuru` önkoşul denetimini (drop-in'deki
+# dil ikilisi, birim bayrakları, site kökü) koşar ve planı yazar.
 set -euo pipefail
 
 BETIK_KOKU="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 SITE_KOKU="$(cd -- "$BETIK_KOKU/.." && pwd)"
-SUNUCU="${ZEE_SUNUCU:?SSH bağlantı adını ZEE_SUNUCU ile belirt}"
-UZAK_KOK="/tmp/zeedili-release"
+DEPO_KOKU="$(cd -- "$SITE_KOKU/../.." && pwd)"
+UZAK_KOK="${ZEE_UZAK_KOK:-/tmp/zeedili-release}"
+[[ "$UZAK_KOK" =~ ^/[A-Za-z0-9._/-]+$ ]] || { echo "dagit.sh: HATA: geçersiz ZEE_UZAK_KOK: '$UZAK_KOK'" >&2; exit 1; }
 
-"$BETIK_KOKU/dogrula.sh"
-"$BETIK_KOKU/belgeleri-uret.sh"
+hata() {
+  echo "dagit.sh: HATA: $*" >&2
+  exit 1
+}
 
-ssh "$SUNUCU" "mkdir -p '$UZAK_KOK'"
-rsync -az --delete --delete-excluded --exclude .zee "$SITE_KOKU/" "$SUNUCU:$UZAK_KOK/"
-ssh -t "$SUNUCU" "sudo bash '$UZAK_KOK/deploy/sunucu-kur.sh' '$UZAK_KOK'"
+KURU=0
+SUNUCU=""
+while (($#)); do
+  case "$1" in
+    --kuru) KURU=1 ;;
+    -h | --yardim)
+      sed -n '5,21p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+      exit 0
+      ;;
+    -*) hata "bilinmeyen seçenek: $1 (yardım: --yardim)" ;;
+    *)
+      [[ -z "$SUNUCU" ]] || hata "tek hedef host verilebilir."
+      SUNUCU="$1"
+      ;;
+  esac
+  shift
+done
+SUNUCU="${SUNUCU:-${ZEE_SUNUCU:-}}"
+[[ -n "$SUNUCU" ]] || hata "hedef host yok: 'dagit.sh <host>' ya da ZEE_SUNUCU=<host> ver."
+[[ "$SUNUCU" != -* && "$SUNUCU" != *[[:space:]]* ]] || hata "geçersiz host: '$SUNUCU'"
 
-if [[ -n "$(dig +short @"${ZEE_DNS_COZUCU:-1.1.1.1}" A zeedili.com | head -1)" ]]; then
-  "$BETIK_KOKU/canli-dogrula.sh"
-else
-  echo "sunucu A worker kuruldu; zeedili.com henüz çözülmüyor."
+export DIL_BIN="${DIL_BIN:-$DEPO_KOKU/compiler/target/release/dil}"
+[[ -x "$DIL_BIN" ]] || hata "dil ikilisi yok ya da çalıştırılamaz: $DIL_BIN (DIL_BIN=<dil> ver ya da 'cargo build --release')."
+for komut in ssh rsync curl dig python3 node xmllint; do
+  command -v "$komut" >/dev/null 2>&1 || hata "gerekli komut yok: $komut"
+done
+for dosya in scripts/dogrula.sh scripts/belgeleri-uret.sh scripts/canli-dogrula.sh deploy/sunucu-kur.sh; do
+  [[ -f "$SITE_KOKU/$dosya" ]] || hata "eksik dosya: $SITE_KOKU/$dosya"
+done
+
+ZAMAN="$(date -u +%Y%m%dT%H%M%SZ)"
+UZAK_KUR="$UZAK_KOK/deploy/sunucu-kur.sh"
+
+if [[ "$KURU" -eq 1 ]]; then
+  echo "[kuru] yerel: DIL_BIN=$DIL_BIN bash scripts/dogrula.sh; bash scripts/belgeleri-uret.sh"
+  echo "[kuru] aktarım: rsync -az --delete --delete-excluded --exclude .zee ./ $SUNUCU:$UZAK_KOK/"
+  echo "[kuru] sunucu: sudo bash $UZAK_KUR --zaman $ZAMAN $UZAK_KOK"
+  echo "[kuru] sonra: bash scripts/canli-dogrula.sh (düşerse sunucu-kur.sh --geri-al $ZAMAN)"
+  echo "[kuru] sunucu önkoşul denetimi (salt okur):"
+  ssh "$SUNUCU" "bash -s -- --kuru --zaman '$ZAMAN' '$UZAK_KOK'" <"$SITE_KOKU/deploy/sunucu-kur.sh" ||
+    hata "sunucu önkoşulları sağlanmıyor (yukarıdaki sunucu-kur.sh iletisine bak)."
+  echo "[kuru] tamam; hiçbir şey değiştirilmedi."
+  exit 0
 fi
+
+bash "$BETIK_KOKU/dogrula.sh" || hata "scripts/dogrula.sh başarısız; dağıtım yapılmadı."
+bash "$BETIK_KOKU/belgeleri-uret.sh" || hata "scripts/belgeleri-uret.sh başarısız; dağıtım yapılmadı."
+
+ssh "$SUNUCU" "mkdir -p '$UZAK_KOK'" || hata "$SUNUCU üzerinde $UZAK_KOK açılamadı."
+rsync -az --delete --delete-excluded --exclude .zee "$SITE_KOKU/" "$SUNUCU:$UZAK_KOK/" ||
+  hata "aktarım başarısız: $SUNUCU:$UZAK_KOK"
+ssh -t "$SUNUCU" "sudo bash '$UZAK_KUR' --zaman '$ZAMAN' '$UZAK_KOK'" ||
+  hata "sunucu-kur.sh başarısız; sunucu betiği yedeğe döndüyse çıktısında 'Geri alındı' yazar."
+
+if ! bash "$BETIK_KOKU/canli-dogrula.sh"; then
+  echo "dagit.sh: canlı doğrulama düştü; yedeğe dönülüyor ($ZAMAN)." >&2
+  ssh -t "$SUNUCU" "sudo bash '$UZAK_KUR' --geri-al '$ZAMAN'" ||
+    hata "geri alma da başarısız; elle müdahale gerekli (yedek zamanı $ZAMAN)."
+  hata "canlı doğrulama başarısız; içerik $ZAMAN yedeğine geri alındı."
+fi
+echo "zeedili.com dağıtımı tamam ($SUNUCU, yedek zamanı $ZAMAN)."
