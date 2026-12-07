@@ -1010,6 +1010,10 @@ struct CalistirmaButcesi {
     kalan_heap_bayti: usize,
     cikti_bayti: usize,
     cikti_olayi: usize,
+    /// Ortamdaki her canlı değer bu zarfta tüketilmiş mi (K-393 ölçü ≤
+    /// tüketim)? Bağlantı birimi yenilemesi canlı değerleri yeniden saymadığı
+    /// için orada `false` olur ve değişken okuması eski tam ölçüme döner.
+    canli_degerler_sayili: bool,
 }
 
 impl CalistirmaButcesi {
@@ -1020,6 +1024,15 @@ impl CalistirmaButcesi {
             kalan_heap_bayti: sinirlar.calisma_heap_bayti(),
             cikti_bayti: 0,
             cikti_olayi: 0,
+            canli_degerler_sayili: true,
+        }
+    }
+
+    /// Bağlantı birimi sınırı: canlı değerler yeni zarfa sayılmaz (spec/24).
+    fn birim_icin_yeni() -> Self {
+        Self {
+            canli_degerler_sayili: false,
+            ..Self::yeni()
         }
     }
 }
@@ -1042,14 +1055,15 @@ impl Drop for CalistirmaButcesiNobetcisi {
     }
 }
 
+/// Bağlantı birimi sınırı (spec/24): canlı değerler yeni zarfa sayılmaz.
 fn calistirma_butcesini_yenile() {
-    CALISTIRMA_BUTCESI.with(|yuva| *yuva.borrow_mut() = Some(CalistirmaButcesi::yeni()));
+    CALISTIRMA_BUTCESI.with(|yuva| *yuva.borrow_mut() = Some(CalistirmaButcesi::birim_icin_yeni()));
 }
 
 /// K-430 (ZM-F057): dosyaya alınmış `bayt` baytlık blok/literal birimi.
 /// Adım bütçesi blok boyuyla doğrusal büyür; heap ve çıktı bütçesi tabandır.
 fn calistirma_butcesini_blokla_yenile(bayt: u64) {
-    let mut butce = CalistirmaButcesi::yeni();
+    let mut butce = CalistirmaButcesi::birim_icin_yeni();
     butce.kalan_adim = crate::kaynak_sinirlari::VARSAYILAN_KAYNAK_SINIRLARI.blok_birimi_adimi(bayt);
     CALISTIRMA_BUTCESI.with(|yuva| *yuva.borrow_mut() = Some(butce));
 }

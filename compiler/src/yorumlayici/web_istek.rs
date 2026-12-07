@@ -12,8 +12,7 @@ pub(super) fn web_istegini_calistir(
     io: &mut dyn GirdiCikti,
     ham: &str,
 ) -> Result<Option<i64>, Tani> {
-    calistirma_butcesini_yenile();
-    gorev_ortami_butcesini_tuket(ortam, 0, 1)?;
+    calistirma_butcesini_ortamla_yenile(ortam, 1)?;
     let (ham, ham_govde) = match makine_istegi::ayir(program.program(), ham) {
         Ok(Some((zarf, govde))) => (std::borrow::Cow::Owned(zarf), Some(govde)),
         Ok(None) => (std::borrow::Cow::Borrowed(ham), None),

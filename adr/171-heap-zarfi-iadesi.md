@@ -107,3 +107,64 @@ spec/24'ün güvenlik niyeti canlı belleği sınırlamaktır, iş miktarını d
 - regression `runtime/heap-zarfi-cerceve-iadesi`,
   `runtime/heap-zarfi-uzerine-yazma-iadesi` (`run`);
 - K-173 soak 1800 sn.
+
+## Ek — Değişken okumasında yeniden ölçüm ve ödünç okuma (7 Aralık 2026)
+
+Canlı bir sitenin yerel profilinde ayırıcı + memmove + kopya maliyeti öz
+sürenin ~%40'ıydı. İki kaynak vardı: her değişken okuması saklı değerin tam
+kopyasını alıp her ifade sonundaki C024 ölçümüyle baştan sona yeniden
+ölçüyordu; `X'in "k" değeri` ve `X'te "k" varsa` sözlüğün (üyelikte iki kez)
+tamamını kopyalayıp doğrusal arıyordu. Bu ek anlamı değiştirmeden ikisini
+daraltır (core freeze: maintenance).
+
+1. **Ödünç okuma.** `X'in "k" değeri` ve `X'te "k" varsa`/`yoksa` (sözlük
+   anahtarı ve K-058 liste üyeliği) kaynak düz bir değişkense değeri
+   ortamdan ödünç alır; yalnız bulunan öğe kopyalanır (K-386 sıra
+   erişimiyle aynı model). Değerlendirme sırası (ad → C001 → tür → anahtar
+   → C010) ve tanılar aynıdır. Üyelikteki ikinci değerlendirme yalnız
+   değişken kaynakta kalkar; değişken okuması yan etkisizdir. Değişken
+   olmayan kaynak eski yoldan geçer. Arama doğrusal kalır.
+2. **Yeniden ölçümü atlayan tek ifade türü düz değişken okumasıdır** ve
+   yalnız etkin zarf ortamdaki her canlı değeri saymışsa
+   (`canli_degerler_sayili`). Gerekçe Karar 2'deki değişmezdir: saklı her
+   değer için `ölçü ≤ tüketim ≤ 64 MiB`; tek değer metin sınırı da yazımda
+   ve yerinde büyümede denetlenir; kopya (kapasite = uzunluk) asıldan büyük
+   ölçülemez. Bayrak `true`: program/test koşusu, bağlantı görevinin ilk
+   birimi (görev ortamı yeni zarfa sayılır) ve web isteği (devralınan ortam
+   taze zarfa yeniden sayılır). Bayrak `false`: zarf yoksa ve bağlantı
+   birimi yenilemesinden sonra — birimler arası yaşayan değer yeni zarfa
+   sayılmadığı için (K-381 açık sınırı) değer 64 MiB'ı geçebilir; orada
+   değişken ve ödünç okuma eski kopya + tam ölçüme döner ve C024 aynı
+   noktada çıkar.
+3. **Ölçüm korunan ifade türleri (tek tek).** Değer kuran ya da büyütebilen:
+   metin/ondalık sabiti, intrinsic ve IO sonuçları (dosya, tablo, veri,
+   satırlar, HTTP, PostgreSQL, bağlantı), liste sabiti, boş liste/sözlük,
+   yeni yapı, komut argümanları, `Birlestir`, `Degistir`, `ListeBirlestir`,
+   `Parcala`, büyük/küçük harf dönüşümü (Türkçe `i`→`İ` bayt büyütür),
+   aritmetik (keyfî hassasiyetli Ondalık), işlem çağrısı dönüşü, `sayıyı/
+   ondalığı dene` (Sonuç sarmalı + girdiyi taşıyan hata metni), özellikler
+   (`metni`, `kuruşlu`, `sıralanmış`, `ters`, `csv/json metni`, `harfler`,
+   `kelimeler`, `html güvenlisi`, metin kodlamaları). Var olan değerin
+   parçasını veren izdüşümler de (sözlük değeri, sıra öğesi, yapı alanı,
+   iç değer, Sonuç hatası, `ilki/sonu`, hata alanları, gövde) ölçülmeye
+   devam eder: maliyetleri parça kadardır ve `hatanın verisi` anahtarları
+   üst değerde metin sınırıyla ölçülmez. Sabit boyutlu sonuçlar
+   (TamSayı/Mantıksal/Tarih/Saat/Süre/Yok) ölçümü O(1)'dir ve olduğu gibi
+   kalır. Ortama yazma, `ekle`, öğe değişimi ve dönüş değeri tüketimi
+   değişmez.
+4. **Sınır davranışı değişmez, GB kaydı açılmaz.** 64 MiB, 16 MiB metin,
+   C024 kimliği, mesajı, sayısı ve konumu her yolda aynıdır; yeni kabul
+   edilen ya da reddedilen program yoktur. Bu nedenle
+   `docs/guvenlik-bulgulari-v1.tsv` satırı gerekmez; güvenlik gerekçesi bu
+   ektedir.
+
+Kanıt: `kaynak_sinirlari_testi::degisken_okumasini_buyuten_her_islem_c024_ile_durur`
+(~42 MiB canlı listeyi okuyup kopyalayan, liste sabitine koyan, işlemden
+döndüren, birleştiren, değiştiren, araya koyan ve JSON'a çeviren her yol
+C024); `baglanti_butce_yenileme_testi::birimler_arasi_buyuyen_deger_okunurken_c024_korunur`
+(birimler arası 64 MiB'ı geçen liste/sözlük değişken, sözlük değeri ve
+üyelik okumasında C024; bayrak `true` yapılınca test düşer);
+`sozluk_okuma_bellek_testi` (sayan ayırıcı: okuma başına ayrılan bayt kap
+boyundan bağımsız; kap kopyası geri konunca düşer);
+`koleksiyon_testi::buyuk_sozluk_ve_liste_okumasi_dogru_sonuc_verir`.
+Ölçüm `docs/olcumler.md` içindedir; performans tarihçesine taban yazılmadı.

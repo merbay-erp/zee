@@ -501,3 +501,51 @@ kucuğun binlikli kuruşlusu yaz
         vec!["1.234.567,89", "42,50"]
     );
 }
+
+#[test]
+fn buyuk_sozluk_ve_liste_okumasi_dogru_sonuc_verir() {
+    // Kaynak düz değişkense sözlük/liste ödünç okunur; sonuç, tanı ve değer
+    // kopyası anlamı aynı kalır.
+    let kaynak = "\
+tablo boş sözlük olsun
+1 den 3000 e kadar her i için
+    anahtar \"k\" ile i olsun
+    tablonun anahtar değeri i olsun
+tablonun \"k1\" değeri yaz
+tablonun \"k2999\" değeri yaz
+tabloda \"k3000\" varsa
+    \"var\" yaz
+tabloda \"k3001\" yoksa
+    \"yok\" yaz
+sayılar boş liste olsun
+1 den 3000 e kadar her i için
+    sayılara i ekle
+sayılarda 2500 varsa
+    \"liste var\" yaz
+sayılarda 3001 yoksa
+    \"liste yok\" yaz
+kopya tablo olsun
+kopyanın \"k1\" değeri 0 olsun
+tablonun \"k1\" değeri yaz
+kopyanın \"k1\" değeri yaz
+x tablonun \"k9999\" değeri olsun
+";
+    let mut io = dil::yorumlayici::ToplayanIo::yeni(Vec::new());
+    let program = dil::kaynagi_derle(kaynak).expect("derlenmeli");
+    let hata = dil::yorumlayici::calistir_io_kodla(&program, &mut io).expect_err("C010");
+    assert_eq!(hata.kod, "C010", "{hata:?}");
+    assert!(hata.mesaj.contains("k9999"), "{hata:?}");
+    assert_eq!(
+        io.cikti,
+        vec![
+            "1",
+            "2999",
+            "var",
+            "yok",
+            "liste var",
+            "liste yok",
+            "1",
+            "0"
+        ]
+    );
+}

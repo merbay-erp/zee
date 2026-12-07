@@ -174,3 +174,31 @@ fn iade_canli_birikimi_zarftan_kacirmaz() {
         assert!(hata.mesaj.contains("heap sınırını"), "{hata:?}");
     }
 }
+
+/// ~42 MiB canlı liste (`depo`) ve 12 MiB metin (`metin`) kuran önek.
+const BUYUK_ONEK: &str = "parça \"0123456789abcdef\" olsun\n6 kez tekrarla\n    parça parça ile parça olsun\ndizi boş liste olsun\n1000 kez tekrarla\n    diziye parçayı ekle\ndepo boş liste olsun\n40 kez tekrarla\n    depoya diziyi ekle\nmetin \"xxx\" olsun\n22 kez tekrarla\n    metin metin ile metin olsun\n";
+
+#[test]
+fn degisken_okumasini_buyuten_her_islem_c024_ile_durur() {
+    // Değişken okuması saklı değeri yeniden ölçmez (zarfta tüketilmiştir);
+    // okunan değeri büyüten ya da yeniden saklayan her yol yine C024 verir.
+    let vakalar = [
+        ("kopya depo olsun\n", "heap sınırını"),
+        ("altılı metin, metin, metin, metin, metin, metin listesi olsun\n", "heap sınırını"),
+        ("işlem ver\n    m Metin olarak al\n    Metin döndürür\n    m döndür\n\nONEK\na metin için ver olsun\nb metin için ver olsun\nc metin için ver olsun\nd metin için ver olsun\n", "heap sınırını"),
+        ("uzun metin ile metin olsun\n", "Metin"),
+        ("uzun metinin \"x\" yerine \"yy\" değişmişi olsun\n", "Metin"),
+        ("harfler \"a\", \"b\", \"c\" listesi olsun\nuzun harflerin metin ile birleşmişi olsun\n", "Metin"),
+        ("uzun deponun json metni olsun\n", "Metin"),
+    ];
+    for (vaka, mesaj) in vakalar {
+        let kaynak = if vaka.contains("ONEK\n") {
+            vaka.replace("ONEK\n", BUYUK_ONEK)
+        } else {
+            format!("{BUYUK_ONEK}{vaka}")
+        };
+        let hata = dil::kaynagi_calistir(&kaynak).expect_err(vaka);
+        assert_eq!(hata.kod, "C024", "{hata:?}\n{vaka}");
+        assert!(hata.mesaj.contains(mesaj), "{hata:?}\n{vaka}");
+    }
+}

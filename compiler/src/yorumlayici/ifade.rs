@@ -1,6 +1,7 @@
 use super::*;
 
 mod sira;
+mod sozluk;
 pub(super) mod web;
 
 pub(super) fn degerlendir_async<'a>(
@@ -240,30 +241,7 @@ pub(super) fn degerlendir_async<'a>(
             }
             Ifade::BosSozluk => Ok(Deger::Sozluk(Vec::new())),
             Ifade::SozlukDegeri { sozluk, anahtar } => {
-                let girdiler =
-                    match degerlendir_async(sozluk, ortam, program, io, derinlik, satir).await? {
-                        Deger::Sozluk(girdiler) => girdiler,
-                        _ => return Err(ic_hata(satir)),
-                    };
-                let anahtar =
-                    match degerlendir_async(anahtar, ortam, program, io, derinlik, satir).await? {
-                        Deger::Metin(m) => m,
-                        _ => return Err(ic_hata(satir)),
-                    };
-                girdiler
-                    .into_iter()
-                    .find(|(a, _)| *a == anahtar)
-                    .map(|(_, d)| d)
-                    .ok_or_else(|| {
-                        Tani::yeni(
-                            "C010",
-                            format!("Sözlükte \"{}\" anahtarı yok.", anahtar),
-                            satir,
-                            1,
-                            1,
-                        )
-                        .onerili("Önce \"sözlükte <anahtar> varsa\" ile kontrol et.".into())
-                    })
+                sozluk::deger(sozluk, anahtar, ortam, program, io, derinlik, satir).await
             }
             Ifade::ListeOgesi { liste, sira, dene } => {
                 sira::oge(liste, sira, *dene, ortam, program, io, derinlik, satir).await
@@ -273,29 +251,10 @@ pub(super) fn degerlendir_async<'a>(
                 anahtar,
                 olumsuz,
             } => {
-                {
-                    // K-058: liste üyeliği — aynı yüzey.
-                    let kap =
-                        degerlendir_async(sozluk, ortam, program, io, derinlik, satir).await?;
-                    if let Deger::Liste(ogeler) = kap {
-                        let aranan =
-                            degerlendir_async(anahtar, ortam, program, io, derinlik, satir).await?;
-                        let var = ogeler.iter().any(|o| degerler_esit(o, &aranan));
-                        return Ok(Deger::Mantiksal(var != *olumsuz));
-                    }
-                }
-                let girdiler =
-                    match degerlendir_async(sozluk, ortam, program, io, derinlik, satir).await? {
-                        Deger::Sozluk(girdiler) => girdiler,
-                        _ => return Err(ic_hata(satir)),
-                    };
-                let anahtar =
-                    match degerlendir_async(anahtar, ortam, program, io, derinlik, satir).await? {
-                        Deger::Metin(m) => m,
-                        _ => return Err(ic_hata(satir)),
-                    };
-                let var = girdiler.iter().any(|(a, _)| *a == anahtar);
-                Ok(Deger::Mantiksal(var != *olumsuz))
+                sozluk::var_mi(
+                    sozluk, anahtar, *olumsuz, ortam, program, io, derinlik, satir,
+                )
+                .await
             }
             Ifade::MetinDonusum { nesne, buyuk } => {
                 let metin =
@@ -671,18 +630,17 @@ pub(super) fn degerlendir_async<'a>(
                 Ok(Deger::TamSayi(deger))
             }
             Ifade::Degisken { cozulmus, ham, .. } => {
-                let ad = program
-                    .sembol_adi(ifade, cozulmus.as_deref())
-                    .ok_or_else(|| ic_hata(satir))?;
-                ortam.get(&ad).cloned().ok_or_else(|| {
-                    Tani::yeni(
-                        "C001",
-                        format!("\"{}\" için değer bulunamadı.", ham),
-                        satir,
-                        1,
-                        1,
-                    )
-                })
+                // Saklı değer zarfta tüketilmiştir; sayılmamışsa yardımcı
+                // kopyayı zaten ölçer. Sondaki ölçüm tekrarlanmaz.
+                let deger = sozluk::degisken_degeri(
+                    ifade,
+                    cozulmus.as_deref(),
+                    ham,
+                    ortam,
+                    program,
+                    satir,
+                )?;
+                return Ok(deger.into_owned());
             }
             Ifade::Birlestir(parcalar) => {
                 let mut metin = String::new();
