@@ -90,6 +90,54 @@
     if (sekmeler[0]) goster(sekmeler[0].dataset.defter);
   }
 
+  /* ---------- Döngüler: yalnız tam kart, oklarla sayfa sayfa ---------- */
+
+  document.querySelectorAll('[data-dongu]').forEach(kutu => {
+    const iz = kutu.querySelector('[data-dongu-iz]');
+    const geri = kutu.querySelector('[data-dongu-geri]');
+    const ileri = kutu.querySelector('[data-dongu-ileri]');
+    if (!iz) return;
+    const adim = () => {
+      const kart = iz.firstElementChild;
+      if (!kart) return iz.clientWidth;
+      const aralik = parseFloat(getComputedStyle(iz).columnGap) || 0;
+      const sayi = Math.max(1, Math.round((iz.clientWidth + aralik) / (kart.getBoundingClientRect().width + aralik)));
+      return sayi * (kart.getBoundingClientRect().width + aralik);
+    };
+    const guncelle = () => {
+      if (geri) geri.disabled = iz.scrollLeft <= 2;
+      if (ileri) ileri.disabled = iz.scrollLeft + iz.clientWidth >= iz.scrollWidth - 2;
+    };
+    geri?.addEventListener('click', () => iz.scrollBy({ left: -adim() }));
+    ileri?.addEventListener('click', () => iz.scrollBy({ left: adim() }));
+    iz.addEventListener('keydown', olay => {
+      if (olay.key === 'ArrowRight') { olay.preventDefault(); iz.scrollBy({ left: adim() }); }
+      if (olay.key === 'ArrowLeft') { olay.preventDefault(); iz.scrollBy({ left: -adim() }); }
+    });
+    iz.addEventListener('scroll', guncelle, { passive: true });
+    addEventListener('resize', guncelle);
+    guncelle();
+  });
+
+  /* ---------- Yumuşak belirme ---------- */
+
+  if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const secici = '.bolum-basligi, .sol-baslik, .karo, .komut, .kitle article, .defter, .iki-sutun > *, .cagri, .kartlar > *, .zaman li, .manifesto-seridi .kabuk > *, .gelismeler > *, .manifesto-govde > *';
+    const gozcu = new IntersectionObserver(girdiler => {
+      girdiler.forEach(girdi => {
+        if (!girdi.isIntersecting) return;
+        girdi.target.classList.add('gorundu');
+        gozcu.unobserve(girdi.target);
+      });
+    }, { rootMargin: '0px 0px -8% 0px' });
+    document.querySelectorAll(secici).forEach((oge, sira) => {
+      oge.classList.add('belir');
+      oge.style.transitionDelay = `${(sira % 4) * 70}ms`;
+      gozcu.observe(oge);
+    });
+    document.documentElement.classList.add('js');
+  }
+
   /* ---------- Belge araması ---------- */
 
   const search = document.querySelector('#belge-arama');

@@ -5,6 +5,29 @@
 Her sürüm: ne eklendi, ne değişti, neyin sözü verildi. Kırıcı değişiklik
 sessizce yapılamaz (master plan bölüm 23) — burada duyurulur.
 
+## 9 Aralık 2026 — rc.2 sonrası geliştirme güncellemeleri
+
+**Durum:** 1.0.0-dev geliştirme hattı; son yayımlanmış etiket v1.0.0-rc.2.
+Bu kayıt yeni sürüm etiketi değildir. Dil davranışı değişmedi.
+
+### Site
+
+- **zeedili.com görsel cila ve tam ekran bölümler.** Selçuklu yıldızı, İznik
+  bordürü, lale ve kağıt zemin korunarak logo altınından yaldız geçişi,
+  katmanlı gölgeler, giriş ve başlık bantlarında yavaş dönen büyük yıldız ve
+  yumuşak belirme eklendi (`prefers-reduced-motion` açıkken hareket yok).
+  Bütün ölçüler akışkan `rem` ölçeğine geçti; masaüstünde (≥861 px) her
+  bölüm ve sayfa başlık bandı tam bir ekran yüksekliğindedir. Ana sayfadaki
+  Gelişmeler ve Örnekler sayfası, oklarla ilerleyen ve yalnız tam kart
+  gösteren döngüye dönüştü. Dil turu, Öğren ve Kurulum bölümleri ızgara ya
+  da iki sütunla tek ekrana sığar. Yol haritası yatay zaman çizgisi, Manifesto
+  iki sütun oldu. 2560×1310'dan 412×780'e altı görünür alanda bölüm taşması,
+  yarım kart ve yatay taşma ölçümü temiz. `/belge/` altındaki uzun belge
+  sayfaları bilinçli olarak akışla uzar. Gelişmeler'e bu yenilemenin kartı
+  eklendi.
+
+  **Göç:** Gerekmez.
+
 ## 7 Aralık 2026 — rc.2 sonrası geliştirme güncellemeleri
 
 **Durum:** 1.0.0-dev geliştirme hattı; son yayımlanmış etiket v1.0.0-rc.2.

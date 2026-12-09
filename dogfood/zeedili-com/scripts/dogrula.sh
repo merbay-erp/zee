@@ -39,7 +39,7 @@ done
 grep -Fq '#2b2f36' "$SITE_KOKU/static/brand/zee-mark-koyu.svg"
 grep -Fq '#d9b877' "$SITE_KOKU/static/brand/zee-mark-koyu.svg"
 grep -Fq '/assets/brand/zee-mark-koyu.svg?v=k190a1' "$SITE_KOKU/kaynak/gorunum.dil"
-grep -Fq '/assets/site.css?v=k192a2' "$SITE_KOKU/kaynak/gorunum.dil"
+grep -Fq '/assets/site.css?v=k434a1' "$SITE_KOKU/kaynak/gorunum.dil"
 grep -Fq '/assets/zee-motor.js?v=k190a1' "$SITE_KOKU/kaynak/gorunum.dil"
 grep -Fq '/assets/playground.js?v=k192a1' "$SITE_KOKU/kaynak/gorunum.dil"
 grep -Fq "/assets/playground/dil.wasm?v=k188p2" "$SITE_KOKU/static/zee-motor.js"
