@@ -77,6 +77,18 @@ kuruldu:
 - Depo bağlantıları özel ana kaynağın varsayılan dalı `master`'a gider;
   `scripts/dogrula.sh` `blob/main` bağlantısını reddeder.
 - Ana CSS/JS ve kimlik varlıkları sürümlü URL (`?v=k190a1`) ile çağrılır.
+- **Yerleşim ve cila (09.12.2026):** bütün ölçüler `rem`; kök yazı boyu
+  861–1439 px'te `clamp(13px, 100vh/45, 16px)`, ≥1440 px'te
+  `max(16px, min(100vw/90, 100vh/50))`. Sabit genişlikli kabuk yoktur
+  (`--kenar`). Masaüstünde her `main > section`, sayfa başlık bandı ve belge
+  düzenindeki `.icerik > section` tam bir ekrandır; kod blokları `vh` ile
+  sınırlanır, uzun bölümler ızgara ya da iki sütuna geçer. Gelişmeler ve
+  Örnekler `[data-dongu]` döngüsüdür: `--gorunen` kadar tam kart, oklar sayfa
+  sayfa ilerler. Kaydırma `proximity` hizalamalıdır. `/belge/` belge sayfaları
+  uzun belge istisnasıdır. Cila logo altınından `--yaldiz` geçişi, katmanlı
+  gölgeler, giriş ve başlık bandında yavaş dönen Selçuklu yıldızı ve
+  `prefers-reduced-motion`'a uyan yumuşak belirmedir. Teslimden önce altı
+  görünür alanda (2560×1310 … 412×780) taşma ölçümü temiz olmalıdır.
 
 ## Belgeler sitede (`/belge/`)
 
