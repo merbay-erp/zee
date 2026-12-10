@@ -2603,15 +2603,14 @@ zamanlama davranışı (gerçek süreç testlerinde) ve veritabanı TLS'i (nativ
 
 ## K-434 — V1 üçüncü sürüm adayı (v1.0.0-rc.3)
 
-**Durum: SÜRÜYOR — kaynak hazırlanıyor, etiket yok.** Proje sahibi 9 Aralık
-2026'da adayın hazırlanmasını onayladı. İlk deneme kaynağı
-`804c67e2ac419e984c8178abcac7eafd655ec708` on hedefli kampanyayı geçti, ama
-runbook 1. adımı (çevrimdışı playground ve sürüm notu) dondurmadan önce
-yapılmadığından aday sayılmadı ([kayıt](fuzz-rc.md)). Bu iş playground'u
-güncel derleyiciyle yeniden üretir ve [sürüm notunu](surumler.md) açar. Kalan:
-yeni exact kaynakta on ASan hedefi + iki Miri grubu,
-`guvenlik-kapisi.sh --surum-adayi`, proje sahibinin etiket onayı, üç platform
-imzalı ön-sürüm ve kurulum tatbikatı.
+**Durum: SÜRÜYOR — aday yayımlandı (10 Aralık 2026), son V1 kapıları açık.**
+Proje sahibi onayıyla etiket `63be6e2115070e6c5d6316cc5677821f508cae11`;
+derleyici `1.0.0-dev`. Aynı temiz kaynakta on ASan hedefi, iki Miri grubu ve
+`guvenlik-kapisi.sh --surum-adayi` geçti (RC paketi `d1632795…2307`, tam test
+1644/0/36). `surum-adayi` 48538991070 üç platform imzalı ön-sürümü yayımladı;
+`kurulum-tatbikati` 48538991086 yeşil. İlk deneme kaynağı `804c67e2` aday
+olmadı; geçersiz ilk kapı koşusuyla birlikte [kayıtta](fuzz-rc.md). Son `v1.0.0`
+için P27, P29, bağımsız güvenlik incelemesi ve kısmi ürün kapıları açık.
 
 ## K-420 — V1 ikinci sürüm adayı (v1.0.0-rc.2)
 
