@@ -159,6 +159,12 @@ dosyada toplar; yapay zekâ aracına bağlam olarak verilebilir. Aynı içerik
 SMTP/IMAP akışı, PostgreSQL bağlantısı ve TLS oturumu günlük fuzz koşusuna
 eklendi. İlk bulgusu yukarıdaki düzeltmedir. Dil davranışı değişmez.
 
+### zeedili.com
+
+Sürüm rozeti, yol haritası ve Gelişmeler v1.0.0-rc.3'e güncellendi; rc.3'ün
+bilinen PostgreSQL sorunu ana sayfada da yazar. Yol haritasındaki kısmi madde
+sayısı planla eşlendi (23), site haritasının tarihleri yenilendi.
+
 ## v1.0.0-rc.3 — 10 Aralık 2026 (sürüm adayı)
 
 **Durum:** V1'in üçüncü sürüm adayı; GitHub'da ön-sürüm olarak yayımlandı. Bu
