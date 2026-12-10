@@ -45,6 +45,8 @@ mod dav_ucu;
 mod dil_registry;
 #[path = "cli/dkim.rs"]
 mod dkim;
+#[path = "cli/kosulmayan_testler.rs"]
+mod kosulmayan_testler;
 #[path = "cli/makine_ucu.rs"]
 mod makine_ucu;
 #[path = "cli/systemd_bildirim.rs"]
@@ -1092,7 +1094,9 @@ fn belge_komutu(argumanlar: &[String]) -> ExitCode {
     };
     println!("birim: {} ({})", ad, koken);
     print!("{}", dil::birim_ozeti(&kaynak));
-    println!("Kaynağı oku: kitaplik/{}.dil — zee'yle yazılmıştır.", ad);
+    if koken == "gömülü kitaplık" {
+        println!("Kaynağı oku: kitaplik/{}.dil — zee'yle yazılmıştır.", ad);
+    }
     ExitCode::SUCCESS
 }
 
@@ -1122,7 +1126,8 @@ fn yeni_komutu(argumanlar: &[String]) -> ExitCode {
         "# {}\n\nTürkçe programlama diliyle yazılmış bir proje. `proje.dil` giriş dosyasını, sürümü, morfoloji profilini, dış dünya yetkinliklerini ve yerel bağımlılıkları tanımlar; `proje.kilit` bağımlılık kararını sabitler. Ağ erişimi gerekiyorsa hem `ağ` yetkinliğini hem tam şema+host+port `ağ_hedefleri` listesini açıkça bildir.\n\n```bash\ndil çalıştır .\n```\n\n```bash\ndil dene .\n```\n\nDenetim: `dil denetle .` · Bütün projeyi biçimle: `dil biçimle .` · Bağımlılıkları sabitle: `dil kilitle .` · Hata açıklama: `dil hata <kod>`\n",
         ad
     );
-    let git_yoksay = ".zee/\n.zee-yazma-kilidi\n*.zee-gecici-*\n*.zee-anahtar\n*.zee-io-izi\n";
+    let git_yoksay =
+        ".zee/\n.zee-yazma-kilidi\n*.zee-gecici-*\n*.zee-anahtar\n*.zee-io-izi\nhedef/\n";
     let sonuc = std::fs::create_dir(klasor)
         .and_then(|_| std::fs::write(klasor.join("program.dil"), program))
         .and_then(|_| std::fs::write(klasor.join("proje.dil"), bildirim))
@@ -6292,11 +6297,13 @@ fn dene_komutu(girdi: &KaynakGirdisi) -> ExitCode {
             return ExitCode::FAILURE;
         }
     }
+    let mut yuklenenler = std::collections::BTreeSet::from([girdi.koken.clone().into()]);
     let mut yukleyici = |istek: dil::BirimIstegi<'_>| {
         let birim = girdi.birim_yukle(istek)?;
         if let Some(m) = &mut kaynaklar {
             dil_kapsam::kaynak_ekle(m, &birim.koken, &birim.kaynak)?;
         }
+        yuklenenler.insert(birim.koken.clone().into());
         Ok(birim)
     };
     let program =
@@ -6307,6 +6314,9 @@ fn dene_komutu(girdi: &KaynakGirdisi) -> ExitCode {
                 return ExitCode::FAILURE;
             }
         };
+    if let Some(proje) = &girdi.proje {
+        kosulmayan_testler::uyar(proje.ana_kok(), &yuklenenler);
+    }
     // `dene` toplayan IO ile koşar, gerçek ağa çıkmaz (K-387 öncesi profil).
     if let Err(tani) =
         dil::cozumleyici::yetkinlikleri_denetle(&program, &girdi.yan_etkisiz_politika())
