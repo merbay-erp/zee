@@ -131,9 +131,10 @@ impl GirdiCikti for IzYenidenOynatici {
         &mut self,
         sorgu: &str,
         parametreler: &[String],
+        bicim: OkumaBicimi,
         _zaman_asimi_ms: Option<i64>,
     ) -> Result<Vec<Vec<(String, String)>>, VeritabaniHatasi> {
-        tasima::postgresql_oku_oynat(self, sorgu, parametreler)
+        tasima::postgresql_oku_oynat(self, sorgu, parametreler, bicim)
     }
 
     fn postgresql_degistir(

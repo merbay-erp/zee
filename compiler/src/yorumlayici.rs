@@ -81,9 +81,10 @@ use crate::intrinsic::{
     self, CSRF_BELIRTECI, DOSYALARI_LISTELE, DOSYA_ATOMIK_TASI, DOSYA_BASE64_SATIRLARI_EKLE,
     DOSYA_ILK_BAYTLAR, DOSYA_ILK_BAYT_SINIRI, DOSYA_SHA256, DOSYA_SIL, EPOSTA_GONDER,
     EPOSTA_GONDER_BAGLANTILI, EPOSTA_MIME_GONDER, GIZLI_COZ, GIZLI_SIFRELE, GORSEL_KUCULT,
-    HTTP_GETIR, ISTEMCI_ADRESI, PAROLA_DOGRULA, PAROLA_OZETI, POSTGRESQL_DEGISTIR, POSTGRESQL_OKU,
-    SENSOR_ACIK_MI, TOTP_ADIMI, TOTP_ANAHTARI, TOTP_DOGRULA, UYGULAMA_PAROLASI, WEB_BIRINCIL_SUREC,
-    WEB_DOSYA_YANITI, WEB_OTURUMLARINI_LISTELE, WEB_OTURUMUNU_IPTAL_ET,
+    HTTP_GETIR, ISTEMCI_ADRESI, PAROLA_DOGRULA, PAROLA_OZETI, POSTGRESQL_DEGISTIR,
+    POSTGRESQL_JSON_OKU, POSTGRESQL_OKU, SENSOR_ACIK_MI, TOTP_ADIMI, TOTP_ANAHTARI, TOTP_DOGRULA,
+    UYGULAMA_PAROLASI, WEB_BIRINCIL_SUREC, WEB_DOSYA_YANITI, WEB_OTURUMLARINI_LISTELE,
+    WEB_OTURUMUNU_IPTAL_ET,
 };
 use crate::ondalik::Ondalik;
 use crate::tani::Tani;
@@ -117,7 +118,7 @@ const IC_OTURUM_SON_ERISIM_MS: &str = "__zee_ic_oturum_son_erisim_ms";
 const IC_OTURUM_SON_GECERLILIK_MS: &str = "__zee_ic_oturum_son_gecerlilik_ms";
 
 /// PostgreSQL adaptörünün dilde yapılandırılmış `Hata`ya çevrilen sonucu.
-pub use crate::veritabani_modeli::VeritabaniHatasi;
+pub use crate::veritabani_modeli::{OkumaBicimi, VeritabaniHatasi};
 
 /// Ham istek metnini çözer (K-051). Biçim: "YÖNTEM yol?sorgu\ngövde" ya da
 /// yalnız "/yol" (= GET). Bozuk form kodlaması 400 sınıfı hatadır.
@@ -435,6 +436,7 @@ pub trait GirdiCikti {
         &mut self,
         _sorgu: &str,
         _parametreler: &[String],
+        _bicim: OkumaBicimi,
         _zaman_asimi_ms: Option<i64>,
     ) -> Result<Vec<Vec<(String, String)>>, VeritabaniHatasi> {
         Err(veritabani::desteklenmeyen())

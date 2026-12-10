@@ -437,6 +437,7 @@ impl GirdiCikti for ToplayanIo {
         &mut self,
         sorgu: &str,
         parametreler: &[String],
+        _bicim: OkumaBicimi,
         zaman_asimi_ms: Option<i64>,
     ) -> Result<Vec<Vec<(String, String)>>, VeritabaniHatasi> {
         if let Some(hata) = self.postgresql_suresini_isle(zaman_asimi_ms) {

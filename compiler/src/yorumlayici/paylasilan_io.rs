@@ -86,11 +86,12 @@ impl GirdiCikti for PaylasilanIo<'_> {
         &mut self,
         sorgu: &str,
         parametreler: &[String],
+        bicim: OkumaBicimi,
         zaman_asimi_ms: Option<i64>,
     ) -> Result<Vec<Vec<(String, String)>>, VeritabaniHatasi> {
         self.ic
             .borrow_mut()
-            .postgresql_oku(sorgu, parametreler, zaman_asimi_ms)
+            .postgresql_oku(sorgu, parametreler, bicim, zaman_asimi_ms)
     }
     fn postgresql_degistir(
         &mut self,

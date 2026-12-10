@@ -4855,11 +4855,12 @@ impl dil::yorumlayici::GirdiCikti for GercekIo {
         &mut self,
         sorgu: &str,
         parametreler: &[String],
+        bicim: dil::yorumlayici::OkumaBicimi,
         zaman_asimi_ms: Option<i64>,
     ) -> Result<Vec<Vec<(String, String)>>, dil::yorumlayici::VeritabaniHatasi> {
         let bitis = postgresql_bitisi(zaman_asimi_ms);
         let db = self.postgresql_oturumunu_al()?;
-        let result = db.oku_son_tarihli(sorgu, parametreler, bitis);
+        let result = db.oku_bicimli(sorgu, parametreler, bicim, bitis);
         db.metrik_ozetini_yayinla();
         result
     }

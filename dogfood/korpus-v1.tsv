@@ -119,3 +119,4 @@ j002-json-alan	urun-j	K-448/F002	calistir	basarili	-	1234-abcd|2|boş|bulunmadı
 j003-yeniden-dene	urun-j	K-450/F003	calistir	basarili	-	120|dur|varsayılan	dogfood/urun-j/korpus/j003-yeniden-dene.dil	Tekrar kararı genel hata iletisi yerine sabit sınıf ve Retry-After süresiyle verilir.
 j004-url-bileseni	urun-j	K-448/F004	calistir	basarili	-	/cihazlar?ara=A%26B%20%C5%9E%2F1|1%2B1	dogfood/urun-j/korpus/j004-url-bileseni.dil	Kullanıcı araması sorgu dizgisine güvenle konur.
 j005-totp-adimi	urun-j	K-451/F005	calistir	basarili	-	kabul|yeniden kullanım|kabul|geçersiz|1	dogfood/urun-j/korpus/j005-totp-adimi.dil	Aynı TOTP kodu bir kez kabul edilir, sonraki adım bekletilmez; hesap beklemesi gerekmez.
+j006-null-ve-sayac	urun-j	K-452/F006	denetle	basarili	-	-	dogfood/urun-j/korpus/j006-null-ve-sayac.dil	NULL boş metinden ayrılır ve sayaç sayı olarak karşılaştırılır; SQL kullanıcı metni üretmez.

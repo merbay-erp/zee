@@ -68,11 +68,20 @@ pub(super) fn desteklenmeyen() -> VeritabaniHatasi {
     }
 }
 
+/// Değişiklik intrinsic'inde `None`.
+pub(super) fn okuma_bicimi(kimlik: &str) -> Option<OkumaBicimi> {
+    match kimlik {
+        POSTGRESQL_OKU => Some(OkumaBicimi::Metin),
+        POSTGRESQL_JSON_OKU => Some(OkumaBicimi::Json),
+        _ => None,
+    }
+}
+
 pub(super) fn intrinsic_degerlendir(
     degerler: &[Deger],
     io: &mut dyn GirdiCikti,
     satir: usize,
-    yazma: bool,
+    okuma: Option<OkumaBicimi>,
 ) -> Result<Deger, Tani> {
     let [Deger::Metin(sorgu), Deger::Liste(parametreler)] = degerler else {
         return Err(ic_hata(satir));
@@ -85,12 +94,14 @@ pub(super) fn intrinsic_degerlendir(
     // son tarih yoksa `None` ve adaptör davranışı (round trip sayısı) değişmez.
     let son = son_tarih_kalani(io, satir)?;
     let zaman_asimi_ms = son.map(|(_, kalan)| kalan);
-    let sonuc = if yazma {
-        io.postgresql_degistir(sorgu, &parametreler, zaman_asimi_ms)
-            .map(VeritabaniSonucu::Adet)
-    } else {
-        io.postgresql_oku(sorgu, &parametreler, zaman_asimi_ms)
-            .map(VeritabaniSonucu::Satirlar)
+    // Biçim yoksa çağrı değişikliktir.
+    let sonuc = match okuma {
+        None => io
+            .postgresql_degistir(sorgu, &parametreler, zaman_asimi_ms)
+            .map(VeritabaniSonucu::Adet),
+        Some(bicim) => io
+            .postgresql_oku(sorgu, &parametreler, bicim, zaman_asimi_ms)
+            .map(VeritabaniSonucu::Satirlar),
     };
     // Süre dolmuş sorgu değere dönüşmez (HTTP/SMTP modeli): sunucu iptali
     // `db.deadline` ya da dönüşte dolmuş son tarih, sahibine Ç001 olarak gider.

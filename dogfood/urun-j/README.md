@@ -11,6 +11,7 @@ makine istemcisi yüzeylerinin depo içi kanıt aynasıdır. Köken:
 | F003: ajan süre aşımını, yanlış sertifikayı ve yoğunluk yanıtını aynı genel iletiye indiriyor; gerçek istemci yerel CA ile sınanamıyor | `korpus/j003-yeniden-dene.dil`, `compiler/tests/http_test_koku_testi.rs` | D ve E (K-450, uygulandı) |
 | F004: kullanıcı metni sorgu dizgisine güvenle konamıyor, arama bağlantısı formla dolanıyor | `korpus/j004-url-bileseni.dil` | A (K-448, uygulandı) |
 | F005: TOTP doğrulaması adımı vermediği için hesap her girişten sonra 90 saniye bekletiliyor | `korpus/j005-totp-adimi.dil` | F (K-451, uygulandı) |
+| F006: sorgular sayacı `::text` yapıyor, eksik zamanı SQL'de kullanıcı metnine çeviriyor | `korpus/j006-null-ve-sayac.dil` | G (K-452, uygulandı) |
 
 Korpus vakaları `dogfood/korpus-v1.tsv` içindedir. K-164 kataloğundaki
 F001–F016 dil ve tanı sürtünmeleriyle örtüşen madde yoktur.

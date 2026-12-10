@@ -48,7 +48,7 @@ class StrictGateTests(unittest.TestCase):
             CHECK(transcript("5 passed; 0 failed; 0 ignored", TESTS[:5]), 0)
 
     def test_original_eight_or_missing_same_backend_case_cannot_pass(self):
-        self.assertEqual(len(TESTS), 11)
+        self.assertEqual(len(TESTS), 12)
         for tests in [TESTS[:8], TESTS[:8] + TESTS[8:9], TESTS[:8] + TESTS[9:]]:
             with self.subTest(tests=tests):
                 with self.assertRaises(ValueError):

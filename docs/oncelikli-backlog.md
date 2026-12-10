@@ -2566,6 +2566,13 @@ HEAD rotası olmayan yolda HEAD artık GET rotasıyla eşleşir, gövde yazılma
 `compiler/tests/dosya_yaniti_testi.rs::head_get_rotasinda_gercek_surecte_200_govdesiz`,
 `regression/security/head-get-ortuk.dil`. GB-185 eki.
 
+## K-452 — JSON biçimli PostgreSQL okuması (RFC-0049 G)
+
+**Durum: KAPALI.** Ürün J kanıtı; freeze sınıfı `dogfood-change`. Kanıt:
+`compiler/tests/postgresql_testi.rs` (gerçek PostgreSQL 16 vakası dahil),
+`compiler/src/postgresql/sonuc/json.rs`, spec/25, ADR-060 eki. Zaman ve `json`
+türleri açılmadı.
+
 ## K-451 — Doğrulanan TOTP kodunun zaman adımı (RFC-0049 F)
 
 **Durum: KAPALI.** Ürün J kanıtı; freeze sınıfı `dogfood-change`. Kanıt:

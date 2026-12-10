@@ -93,11 +93,9 @@ pub(super) fn degerlendir_async<'a>(
                         }
                         http_istek::getir(url, io, satir)
                     }
-                    POSTGRESQL_OKU => {
-                        veritabani::intrinsic_degerlendir(&degerler, io, satir, false)
-                    }
-                    POSTGRESQL_DEGISTIR => {
-                        veritabani::intrinsic_degerlendir(&degerler, io, satir, true)
+                    POSTGRESQL_OKU | POSTGRESQL_JSON_OKU | POSTGRESQL_DEGISTIR => {
+                        let okuma = veritabani::okuma_bicimi(kimlik);
+                        veritabani::intrinsic_degerlendir(&degerler, io, satir, okuma)
                     }
                     k if dosya::INTRINSICLER.contains(&k) => {
                         dosya::intrinsic_degerlendir(kimlik, &degerler, io, satir)

@@ -2,7 +2,7 @@
 
 use dil::yorumlayici::{
     calistir_io, EylemHataSinifi, EylemHatasi, GirdiCikti, IzKaydedenIo, IzYenidenOynatici,
-    ToplayanIo, VeritabaniHatasi,
+    OkumaBicimi, ToplayanIo, VeritabaniHatasi,
 };
 
 #[test]
@@ -214,7 +214,12 @@ fn postgresql_okuma_yazma_ve_yapilandirilmis_hata_izden_aynen_oynatilir() {
         }));
     let mut kaydeden = IzKaydedenIo::yeni(taban);
     let okuma = kaydeden
-        .postgresql_oku("SELECT slug::text", &["anasayfa".into()], None)
+        .postgresql_oku(
+            "SELECT slug::text",
+            &["anasayfa".into()],
+            OkumaBicimi::Metin,
+            None,
+        )
         .expect("okuma kaydedilmeli");
     let hata = kaydeden
         .postgresql_degistir("INSERT INTO sayfa VALUES ($1)", &["anasayfa".into()], None)
@@ -226,7 +231,12 @@ fn postgresql_okuma_yazma_ve_yapilandirilmis_hata_izden_aynen_oynatilir() {
     let mut oynatici = IzYenidenOynatici::yeni(&iz).expect("iz okunmalı");
     assert_eq!(
         oynatici
-            .postgresql_oku("SELECT slug::text", &["anasayfa".into()], None)
+            .postgresql_oku(
+                "SELECT slug::text",
+                &["anasayfa".into()],
+                OkumaBicimi::Metin,
+                None
+            )
             .expect("okuma oynatılmalı"),
         okuma
     );

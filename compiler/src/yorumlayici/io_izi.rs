@@ -24,7 +24,7 @@ use super::io_izi_veritabani::{
 use super::io_izi_web::{
     rota_arguman_semasi, rota_argumanlari, sonuc_coz as web_sonuc_coz, sonuc_yaz as web_sonuc_yaz,
 };
-use super::{EylemHatasi, GirdiCikti, VeritabaniHatasi};
+use super::{EylemHatasi, GirdiCikti, OkumaBicimi, VeritabaniHatasi};
 use crate::agac::RotaErisimi;
 use crate::guvenlik::sha256_hex;
 use crate::web_guvenligi::WebReddi;
@@ -73,6 +73,7 @@ fn gecerli_islem(islem: &str) -> bool {
             | "baglanti_islemi"
             | "baglanti_gunluk"
             | "postgresql_oku"
+            | "postgresql_json_oku"
             | "postgresql_degistir"
             | "simdi"
             | "argumanlar"
@@ -258,11 +259,11 @@ fn olay_semasini_denetle(olay: &IzOlay) -> Result<(), String> {
         "dosya_ilk_baytlari" | "dosya_araligi_oku" | "dosyaya_bayt_yaz" => {
             kodlanmis::semayi_denetle(olay)
         }
-        "postgresql_oku" | "postgresql_degistir" => {
+        "postgresql_oku" | "postgresql_json_oku" | "postgresql_degistir" => {
             if olay.argumanlar.is_empty() {
                 return Err("PostgreSQL izi sorgu argümanı taşımalı".into());
             }
-            if olay.islem == "postgresql_oku" {
+            if olay.islem != "postgresql_degistir" {
                 veritabani_okuma_coz(&olay.sonuc).map(|_| ())
             } else {
                 veritabani_degistirme_coz(&olay.sonuc).map(|_| ())
@@ -585,13 +586,16 @@ impl<T: GirdiCikti> GirdiCikti for IzKaydedenIo<T> {
         &mut self,
         sorgu: &str,
         parametreler: &[String],
+        bicim: OkumaBicimi,
         zaman_asimi_ms: Option<i64>,
     ) -> Result<Vec<Vec<(String, String)>>, VeritabaniHatasi> {
         // K-375: son tarih bütçesi iz argümanı değildir; replay deterministik kalır.
-        let sonuc = self.ic.postgresql_oku(sorgu, parametreler, zaman_asimi_ms);
+        let sonuc = self
+            .ic
+            .postgresql_oku(sorgu, parametreler, bicim, zaman_asimi_ms);
         let mut argumanlar = vec![sorgu.into()];
         argumanlar.extend(parametreler.iter().cloned());
-        self.kaydet("postgresql_oku", argumanlar, veritabani_okuma_yaz(&sonuc));
+        self.kaydet(bicim.iz_adi(), argumanlar, veritabani_okuma_yaz(&sonuc));
         sonuc
     }
 

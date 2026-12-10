@@ -25,6 +25,25 @@ impl VeritabaniHatasi {
     }
 }
 
+/// Okuma hücresinin Zee'ye nasıl verileceği.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum OkumaBicimi {
+    /// NULL olmayan metin sütunu, olduğu gibi.
+    Metin,
+    /// K-452 (RFC-0049 G): hücrenin kanonik JSON metni; NULL `null` olur.
+    Json,
+}
+
+impl OkumaBicimi {
+    /// IO izindeki olay adı.
+    pub const fn iz_adi(self) -> &'static str {
+        match self {
+            Self::Metin => "postgresql_oku",
+            Self::Json => "postgresql_json_oku",
+        }
+    }
+}
+
 pub type VeritabaniSatiri = Vec<(String, String)>;
 pub type VeritabaniSatirlari = Vec<VeritabaniSatiri>;
 pub type VeritabaniOkumaSonucu = Result<VeritabaniSatirlari, VeritabaniHatasi>;

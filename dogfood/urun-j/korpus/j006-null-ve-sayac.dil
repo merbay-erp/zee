@@ -1,0 +1,29 @@
+# K-452 (RFC-0049 G) — liste sorgusu eksik zamanı SQL'de kullanıcı metnine,
+# sayacı ::text'e çevirmeden okur: NULL `null`, boş metin `""` kalır, sayaç
+# sayı olarak karşılaştırılır. Yalnız derleme kanıtıdır; gerçek sunucu kanıtı
+# compiler/tests/postgresql_testi.rs içindeki izole TLS vakasıdır.
+
+işlem durum_metni
+    satırı Metin sözlüğü olarak al
+    Metin döndürür
+    görülme satırın "son_gorulme" değeri olsun
+    tür görülmenin json türünü almayı dene olsun
+    tür başarılıysa
+        ad türün değeri olsun
+        null_türü "boş" olsun
+        ad null_türüne eşitse
+            "hiç bağlanmadı" döndür
+    hücre satırın "bekleyen" değeri olsun
+    sayı hücrenin json tam sayısını almayı dene olsun
+    sayı başarılıysa
+        bekleyen sayının değeri olsun
+        bekleyen 9 dan büyükse
+            "yoğun" döndür
+    "olağan" döndür
+
+parametreler "1" listesi olsun
+okuma "SELECT son_gorulme::text AS son_gorulme, bekleyen FROM cihaz WHERE grup::text = $1" sorgusunu parametreler ile json olarak okumayı dene olsun
+okuma başarılıysa
+    satırlar okumanın değeri olsun
+    satırlardaki her satır için
+        satır ile durum_metni yaz

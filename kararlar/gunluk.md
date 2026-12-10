@@ -1,5 +1,11 @@
 # Syntax karar günlüğü
 
+## K-452 — Sorgu `json olarak` okunur (10 Aralık 2026)
+
+Seçilen: `sorgusunu parametreler ile json olarak okumayı dene` (RFC-0049 G,
+ADR-060 eki). Bütün kelimeler vardır; hücre K-448'in kanonik JSON metnidir.
+Elenen: karışık türlü sözlük, NULL sütununu atlamak.
+
 ## K-451 — TOTP adımı değer olarak döner (10 Aralık 2026)
 
 Seçilen: `kod gizli anahtarıyla totp adımını almayı dene` (RFC-0049 F, ADR-083

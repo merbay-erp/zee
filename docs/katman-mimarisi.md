@@ -134,6 +134,11 @@ taşır; `ag_istemcisi`, `yorumlayici` ve `dil_cli` ona, o yalnız `zaman`a
 bağlıdır. Tür WASM derlemesinde de gerektiği için native `ag_istemcisi` içinde
 duramaz. Yeni SCC ve ters katman geçişi yoktur.
 
+## K-452 kenarı
+
+`postgresql → kodlama` (`altyapi` → `temel`): JSON biçimli okuma hücreyi tek
+kanonik JSON yazıcısıyla verir. Yeni SCC ve ters katman geçişi yoktur.
+
 ## Değişiklik protokolü
 
 ```bash

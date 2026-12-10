@@ -1,6 +1,6 @@
 # RFC-0049 — Makine istemcisi yüzeyleri
 
-- **Durum:** **kabul, dilim A–F uygulandı** — 10 Aralık 2026. Proje sahibi ürün
+- **Durum:** **kabul, dilim A–G uygulandı** — 10 Aralık 2026. Proje sahibi ürün
   J raporundaki dil maddelerinin yapılmasını istedi. Her dilim ayrı K işi,
   test ve sürüm notuyla kapanır; aşağıdaki tabloda "uygulandı" yazmayan dilim
   dilde yoktur.
@@ -8,7 +8,8 @@
 - **İş:** K-448 (dilim A), K-449 (dilim B ve C,
   [ADR-184](../adr/184-makine-anahtari-siniri.md)), K-450 (dilim D ve E,
   [ADR-091](../adr/091-http-post-baslik-ve-gizli-ortam.md) eki),
-  K-451 (dilim F, [ADR-083](../adr/083-urun-e-kriptografi-iletisim-gorsel.md) eki)
+  K-451 (dilim F, [ADR-083](../adr/083-urun-e-kriptografi-iletisim-gorsel.md) eki),
+  K-452 (dilim G, [ADR-060](../adr/060-postgresql-adaptor-siniri.md) eki)
 - **İlgili belgeler:** [RFC-0033](0033-http-post-baslik-ve-gizli-ortam.md),
   [RFC-0046](0046-makine-uc-noktasi.md),
   [RFC-0048](0048-bellek-ici-mime-govde-cozumu.md),
@@ -33,7 +34,7 @@ JSON'u PostgreSQL çözüyor, ajan tırnakları harf harf denetliyor.
 | D | Tek test hedefine özgü CA ile gerçek CLI HTTPS istemcisi | uygulandı (K-450) |
 | E | HTTPS hata sınıfı ve `Retry-After` | uygulandı (K-450) |
 | F | TOTP'nin kabul ettiği zaman adımı | uygulandı (K-451) |
-| G | NULL'ı boş metinden ayıran tipli PostgreSQL okuması | sırada |
+| G | NULL'ı boş metinden ayıran tipli PostgreSQL okuması | uygulandı (K-452) |
 
 ## Dilim A — JSON okuma ve URL bileşeni
 
@@ -123,6 +124,15 @@ numarasını verir.
 
 **Elenen:** runtime'ın kullanılan kodları kendisinin saklaması (çok süreçte
 paylaşılan kalıcı durum ister) ve koşul kalıbının anlamını değiştirmek.
+
+## Dilim G — JSON biçimli PostgreSQL okuması
+
+`okuma "SELECT …" sorgusunu parametreler ile json olarak okumayı dene olsun`
+satırları Metin sözlüğü verir; her hücre dilim A'nın okuduğu kanonik JSON
+metnidir. NULL `null`, boş metin `""`, sayaç `9` olur.
+
+**Elenen:** karışık türlü sözlük ve NULL sütunu sözlükten atmak. Zaman, `json`
+ve kayan nokta türleri sorguda `::text` yapılır.
 
 ## Dört soru süzgeci
 

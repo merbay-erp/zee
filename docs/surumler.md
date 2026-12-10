@@ -10,6 +10,18 @@ sessizce yapılamaz (master plan bölüm 23) — burada duyurulur.
 **Durum:** 1.0.0-dev geliştirme hattı. Bu kayıttaki değişiklikler
 v1.0.0-rc.3 adayının kaynağında yoktur.
 
+### PostgreSQL'den NULL ve sayı okuma (K-452)
+
+```text
+okuma "SELECT ad, bekleyen FROM cihaz" sorgusunu parametreler ile json olarak okumayı dene olsun
+```
+
+Her hücre kanonik JSON metnidir: NULL `null`, boş metin `""`, sayı `9`. Hücreyi
+`json türünü`, `json metnini` ve `json tam sayısını almayı dene` ile aç; NULL'ı
+SQL'de `COALESCE` ile metne çevirmek gerekmez. Metin, `uuid`, tam sayı,
+`numeric` ve `boolean` desteklenir; diğer türlere sorguda `::text` yaz.
+`okumayı dene` aynı sonucu vermeyi sürdürür, göç gerekmez.
+
 ### TOTP kodunun zaman adımı (K-451)
 
 Doğrulanan kodun hangi 30 saniyelik adıma ait olduğu artık okunur:

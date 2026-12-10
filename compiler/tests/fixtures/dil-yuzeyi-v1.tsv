@@ -58,6 +58,8 @@ api	io-izi.gorsel_kucult	aktif	0.8.0-dev	compiler/src/yorumlayici/io_izi.rs	"gor
 api	io-izi.istemci_adresi	aktif	0.8.0-dev	compiler/src/yorumlayici/io_izi.rs	"istemci_adresi"
 api	io-izi.makine_anahtari	aktif	1.0.0-dev	compiler/src/yorumlayici/io_izi.rs	"makine_anahtari"
 api	io-izi.parola_ozeti_uret	aktif	0.8.0-dev	compiler/src/yorumlayici/io_izi.rs	"parola_ozeti_uret"
+api	io-izi.postgresql_json_oku	aktif	1.0.0-dev	compiler/src/yorumlayici/io_izi.rs	"postgresql_json_oku"
+api	io-izi.totp_adimi	aktif	1.0.0-dev	compiler/src/yorumlayici/io_izi.rs	"totp_adimi"
 api	io-izi.totp_anahtari_uret	aktif	0.8.0-dev	compiler/src/yorumlayici/io_izi.rs	"totp_anahtari_uret"
 api	io-izi.totp_dogrula	aktif	0.8.0-dev	compiler/src/yorumlayici/io_izi.rs	"totp_dogrula"
 api	io-izi.turlu_durumlu_yanit_gonder	aktif	1.0.0-dev	compiler/src/yorumlayici/io_izi.rs	"turlu_durumlu_yanit_gonder"
@@ -68,6 +70,7 @@ api	posta.dkim_govde_ozeti	aktif	1.0.0-dev	compiler/src/intrinsic.rs	pub const P
 api	posta.dkim_imzala	aktif	1.0.0-dev	compiler/src/intrinsic.rs	pub const POSTA_DKIM_IMZALA: &str = "posta.dkim_imzala";
 api	posta.kurumsal_alan	aktif	1.0.0-dev	compiler/src/intrinsic.rs	pub const POSTA_KURUMSAL_ALAN: &str = "posta.kurumsal_alan";
 api	rust	aktif	0.8.0-dev	compiler/src/api.rs	pub mod v1 {
+api	veritabani.postgresql_json_oku	aktif	1.0.0-dev	compiler/src/intrinsic.rs	pub const POSTGRESQL_JSON_OKU: &str = "veritabani.postgresql_json_oku";
 api	web.birincil_surec	aktif	1.0.0-dev	compiler/src/intrinsic.rs	pub const WEB_BIRINCIL_SUREC: &str = "web.birincil_surec";
 api	web.dosya_yaniti	aktif	1.0.0-dev	compiler/src/intrinsic.rs	pub const WEB_DOSYA_YANITI: &str = "web.dosya_yaniti";
 api	web.istek_derinligi	aktif	1.0.0-dev	compiler/src/intrinsic.rs	pub const WEB_ISTEK_DERINLIGI: &str = "web.istek_derinligi";

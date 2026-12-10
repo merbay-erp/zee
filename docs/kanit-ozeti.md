@@ -77,14 +77,14 @@ Kaynak: `docs/spec-madde-kaniti-v1.tsv`
 | spec/22-deterministik-io-profili.md | 4 | 1 | 0 | 5 | 80 |
 | spec/23-yetkinlik-ve-outbound-guvenligi.md | 53 | 1 | 2 | 56 | 94 |
 | spec/24-kaynak-guvenlik-profili.md | 11 | 0 | 0 | 11 | 100 |
-| spec/25-postgresql-veri-erisimi.md | 12 | 0 | 1 | 13 | 92 |
+| spec/25-postgresql-veri-erisimi.md | 13 | 0 | 1 | 14 | 92 |
 | spec/26-binary-yukleme-ve-dosya-yasam-dongusu.md | 41 | 0 | 4 | 45 | 91 |
 | spec/27-uyumluluk-ve-surumleme.md | 11 | 1 | 1 | 13 | 84 |
 | spec/28-gorunum-blogu.md | 2 | 0 | 0 | 2 | 100 |
 | spec/29-test-kapsami.md | 5 | 0 | 0 | 5 | 100 |
 | spec/30-editor-analizi-ve-lint.md | 12 | 0 | 1 | 13 | 92 |
 | spec/31-dns-ve-posta-kimlik-dogrulama.md | 41 | 0 | 3 | 44 | 93 |
-| **Toplam** | 498 | 6 | 26 | 530 | 93 |
+| **Toplam** | 499 | 6 | 26 | 531 | 93 |
 
 ## Dogfood ürünleri ve korpusu
 
@@ -113,12 +113,12 @@ Kaynak: `docs/dogfood-projeleri-v1.tsv + dogfood/korpus-v1.tsv`
 | urun-g | 1 | 0 | 0 | 1 | 0 | 1 |
 | urun-h | 34 | 9 | 3 | 33 | 13 | 46 |
 | urun-i | 2 | 0 | 0 | 2 | 0 | 2 |
-| urun-j | 2 | 4 | 0 | 5 | 1 | 6 |
+| urun-j | 3 | 4 | 0 | 6 | 1 | 7 |
 | zeedili-com | 0 | 0 | 1 | 1 | 0 | 1 |
 | zee-cekirdek | 16 | 1 | 5 | 22 | 0 | 22 |
 | zee-erp | 2 | 0 | 0 | 2 | 0 | 2 |
 
-Toplam korpus vakası: 119.
+Toplam korpus vakası: 120.
 
 ## Deprecation kayıtları
 
@@ -153,14 +153,14 @@ Kaynak: `docs/compiler-degisiklik-beyanlari-v1.tsv + docs/core-freeze-beyanlari-
 | --- | --- |
 | maintenance | 181 |
 | semantic-bugfix | 53 |
-| semantic-change | 101 |
+| semantic-change | 102 |
 
 | Freeze sınıfı | Beyan |
 | --- | --- |
 | bugfix | 4 |
 | correctness | 52 |
-| dogfood-change | 69 |
+| dogfood-change | 70 |
 | maintenance | 178 |
 | security | 28 |
 
-Toplam: 335 compiler değişiklik beyanı, 331 core freeze beyanı.
+Toplam: 336 compiler değişiklik beyanı, 332 core freeze beyanı.

@@ -1407,7 +1407,7 @@
   {
    "kod": "C025",
    "ne_oldu": "PostgreSQL sorgusu veya değişikliği başarısız",
-   "cozum": "Hatanın `sqlstate`, `kısıt` ve `tablo` verisini incele; sorgu ve parametreyi düzelt. `db.response_frame_limit` için yanıtı küçült; geçersiz transaction’ı temizleyip yeni bir işlem başlat"
+   "cozum": "Hatanın `sqlstate`, `kısıt` ve `tablo` verisini incele; sorgu ve parametreyi düzelt. NULL ve sayı sütunu için `json olarak okumayı dene` kullan (K-452). `db.response_frame_limit` için yanıtı küçült; geçersiz transaction’ı temizleyip yeni bir işlem başlat"
   },
   {
    "kod": "C026",
