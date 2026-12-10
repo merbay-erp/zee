@@ -1,5 +1,14 @@
 # Syntax karar günlüğü
 
+## K-443 — Paket yazarı yolu ve koşulmayan testler (10 Aralık 2026)
+
+- Paket sıfırdan yazılıp tüketildi ve imzalandı. Asıl sürtünme: girişin
+  kullanmadığı birimdeki yanlış test koşmuyor, sonuç yeşil görünüyordu. Aynı
+  gözlem bir üründen de geldi.
+- Ulaşılmayan dosyalar otomatik koşulmaz: örnek ya da ayrı program olabilirler
+  ve bugün geçen projeler kalırdı. `dil dene` onları uyarıyla sayar.
+- Herkese açık registry açılmadı; işletme ve güven kararıdır.
+
 ## K-442 — Makine okunur dil referansı (10 Aralık 2026)
 
 - Dış inceleme önerisi: yapay zekâ araçları Zee'yi tek kaynaktan öğrenebilmeli.

@@ -2566,6 +2566,13 @@ HEAD rotası olmayan yolda HEAD artık GET rotasıyla eşleşir, gövde yazılma
 `compiler/tests/dosya_yaniti_testi.rs::head_get_rotasinda_gercek_surecte_200_govdesiz`,
 `regression/security/head-get-ortuk.dil`. GB-185 eki.
 
+## K-443 — Paket yazarı rehberi ve koşulmayan test uyarısı
+
+**Durum: KAPALI.** [Rehber](paket-yazma.md) yazma, sınama, kullanma ve imzalama
+adımlarını gerçek komutlarla verir; `dil dene` koşulmayan testleri bildirir.
+Açık: herkese açık registry ve metadata üretim aracı (ayrı karar), dışarıdan
+bir geliştiricinin rehberi yardımsız izlemesi.
+
 ## K-442 — Makine okunur dil referansı
 
 **Durum: KAPALI.** [Markdown](zee-dil-referansi.md) ve
