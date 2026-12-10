@@ -1,5 +1,11 @@
 # Syntax karar günlüğü
 
+## K-456 — Kapanan çıktı panik metni basmaz (10 Aralık 2026)
+
+Seçilen: `dil … | head` sessizce durur, çıkış kodu 1 korunur (spec/05). Elenen:
+SIGPIPE'ı varsayılana döndürmek (web ve soket yazımlarını da öldürür, Windows'ta
+karşılığı yoktur) ve 0 ile çıkmak (yarım çıktı başarı sayılırdı). Syntax aynıdır.
+
 ## K-452 — Sorgu `json olarak` okunur (10 Aralık 2026)
 
 Seçilen: `sorgusunu parametreler ile json olarak okumayı dene` (RFC-0049 G,
