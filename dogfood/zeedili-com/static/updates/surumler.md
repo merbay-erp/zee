@@ -5,6 +5,23 @@
 Her sürüm: ne eklendi, ne değişti, neyin sözü verildi. Kırıcı değişiklik
 sessizce yapılamaz (master plan bölüm 23) — burada duyurulur.
 
+## 10 Aralık 2026 — rc.3 sonrası geliştirme güncellemeleri
+
+**Durum:** 1.0.0-dev geliştirme hattı. Bu kayıttaki değişiklikler
+v1.0.0-rc.3 adayının kaynağında yoktur.
+
+### PostgreSQL okuması özel türde takılmaz (K-437)
+
+`enum` gibi özel türde bir sütunu `::text` olmadan seçen sorgu, sonuç
+büyüdüğünde sonsuza dek bekliyordu. Artık sonucun boyundan bağımsız olarak
+hemen şu hata döner: `"durum" sütunu Metin değil; sorguda açık ::text dönüşümü
+kullan`. Göç gerekmez; sütunu `durum::text AS durum` ile seç.
+
+### Ağ oturumları için sürekli fuzz denetimi (K-435)
+
+SMTP/IMAP akışı, PostgreSQL bağlantısı ve TLS oturumu günlük fuzz koşusuna
+eklendi. İlk bulgusu yukarıdaki düzeltmedir. Dil davranışı değişmez.
+
 ## v1.0.0-rc.3 — hazırlanıyor (sürüm adayı)
 
 **Durum:** V1'in üçüncü sürüm adayı hazırlanıyor; henüz etiketlenmedi ve

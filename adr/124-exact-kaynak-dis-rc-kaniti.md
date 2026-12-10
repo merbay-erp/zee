@@ -44,3 +44,10 @@ exact ister. `campaign-1` paketi reddedilir ama geçersiz ilan edilmez: o paket
 yalnız kendi exact kaynak commit'indeki `scripts/rc-kaniti.py` ile doğrulanır.
 Paket exact kaynak SHA'sına bağlı olduğundan bu ayrım güvenlik sınırını
 gevşetmez. Protokol testi 28 vakadır.
+
+## Ek — on üç hedef (10 Aralık 2026, K-435)
+
+`posta_akisi`, `postgresql_teli` ve `tls_oturumu` RC listesine eklendi. Kampanya
+kanıtı `zee-local-asan-miri-campaign-3` ve `zee-rc-fuzz-hedefleri-13` taşır;
+on hedefli `campaign-2` paketi yalnız kendi kaynak commit'inin doğrulayıcısıyla
+geçerlidir. Önceki ekin geriye dönük uygulamama kuralı aynen sürer.

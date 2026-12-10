@@ -1,5 +1,22 @@
 # Syntax karar günlüğü
 
+## K-437 — Tanınmayan PostgreSQL türü oturumu kilitlemez (10 Aralık 2026)
+
+- K-435 `postgresql_teli` kâhininin ilk bulgusu. Gerçek PostgreSQL 16'da
+  enum sütunu 5 satırda "Metin değil" hatası verdi, 9.000 satırda süreç
+  öldürülene dek bekledi. Neden: sürücü iç içe katalog sorgusunu ilk yanıtın
+  dolu kuyruğu arkasında bekliyor.
+- Düzeltme yamalı protokolde: yerelde bilinmeyen tür `unknown`. Syntax,
+  tanı metni ve desteklenen türler değişmez. ADR-060 eki, GB-199.
+
+## K-435 — Oturum düzeyinde üç fuzz hedefi (10 Aralık 2026)
+
+- Proje sahibi onayıyla `posta_akisi`, `postgresql_teli` ve `tls_oturumu`
+  eklendi. Üçü de üretim kodunu bağımsız referans ya da oturum özelliğiyle
+  karşılaştırır; dil yüzeyi değişmez.
+- Günlük ve RC listesi birebir aynı kalır; üç hedef ikisine birlikte girer.
+  Kural geriye dönük değildir: rc.3 kaynağı on hedefle doğrulanır.
+
 ## K-434 — v1.0.0-rc.3 kaynağı yeniden donduruluyor (10 Aralık 2026)
 
 - `804c67e2` on hedefli RC kampanyasını geçti, ancak playground 2 Aralık

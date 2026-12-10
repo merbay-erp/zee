@@ -26,7 +26,14 @@ kanonik yazımı dışında girdi kabul etmemesini ve satırlı pencerenin büt�
 RFC-0044 B1b, ADR-177) e-posta başlığından gelen güvenilmez alan adının ve
 isteğe bağlı küçük kamu son ek listesinin ayrıştırıcıyı ve kurumsal alan
 hesabını paniğe sokmamasını, sonucun naif referans uygulamayla ve spec/31 §2
-değişmezleriyle uyuşmasını arar (27 Kasım 2026'dan beri RC kapısında da). `wasm_abi` hedefi kayıtlı/kayıt dışı pointer,
+değişmezleriyle uyuşmasını arar (27 Kasım 2026'dan beri RC kapısında da). Oturum hedefleri (K-435, günlük koşuda ve RC kapısında): `posta_akisi`
+SMTP/IMAP satır, `DATA` nokta bloğu ve literal akışının parça sınırından
+bağımsız ve referans okuyucuyla aynı olmasını; `postgresql_teli` düşman
+PostgreSQL sunucusunun yamalı çerçeve okuyucusunu ve sürücü oturumunu paniğe
+ya da sonsuz beklemeye sokamamasını (ilk bulgusu K-437); `tls_oturumu` üretim
+TLS adaptöründe sahte ucun el sıkışmayı tamamlayamamasını ve bozulan akışta
+teslim edilen düz metnin gönderilenin öneki kalmasını arar.
+`wasm_abi` hedefi kayıtlı/kayıt dışı pointer,
 uzunluk, UTF-8 ve tampon bırakma dizilerini hasım native host olarak zorlar.
 
 ## Kalıcı katmanlar
@@ -101,6 +108,14 @@ uzunluk, UTF-8 ve tampon bırakma dizilerini hasım native host olarak zorlar.
   `compiler/tests/giden_baglanti_testi.rs` korpusu ve tohum başına 3.000
   bozulmuş girdiyi yeniden oynatır, gerçek sertifikalarda SPKI'yi openssl'in
   çıkardığı açık anahtarla karşılaştırır.
+- `compiler/fuzz/fuzz_targets/{posta_akisi,postgresql_teli,tls_oturumu}.rs`:
+  K-435 oturum hedefleri; kâhinler `compiler/tests/ortak/` altında
+  `posta_akisi_kahini.rs`, `postgresql_teli_kahini.rs`, `tls_oturumu_kahini.rs`.
+  TLS hedefi `src/cli/ag_tls.rs` kaynağının kendisini derler, ağ yerine Unix
+  soket çifti kullanır ve kimliğini süreç başında `openssl` ile üretir (depoda
+  özel anahtar yok). Girdinin ilk baytları sınır, parça boyu ve kip seçer.
+  `compiler/tests/oturum_fuzz_testi.rs` üç korpusu ve deterministik bozulmuş
+  girdileri her ana testte oynatır; her tohumun vardığı aşama da denetlenir.
 - `compiler/fuzz/fuzz_targets/kodlama.rs`: ham baytları ortak
   `compiler/tests/ortak/kodlama_kahini.rs` sözleşme kâhininden geçirir (yeni
   bağımlılık yok): her bayt dizisinin tek satır, MIME ve satırlı base64
@@ -175,6 +190,12 @@ cargo +nightly-2026-08-31 fuzz run kodlama fuzz/corpus/kodlama -- \
   -max_len=65536 -timeout=5
 cargo +nightly-2026-08-31 fuzz run psl fuzz/corpus/psl -- \
   -dict=fuzz/dictionaries/zee.dict -max_len=16384 -timeout=5
+cargo +nightly-2026-08-31 fuzz run posta_akisi fuzz/corpus/posta_akisi -- \
+  -max_len=16384 -timeout=5
+cargo +nightly-2026-08-31 fuzz run postgresql_teli fuzz/corpus/postgresql_teli -- \
+  -max_len=16384 -timeout=5
+cargo +nightly-2026-08-31 fuzz run tls_oturumu fuzz/corpus/tls_oturumu -- \
+  -max_len=4096 -timeout=5
 cargo +nightly-2026-08-31 fuzz run wasm_abi fuzz/corpus/wasm_abi -- \
   -dict=fuzz/dictionaries/zee.dict -max_len=4097 -timeout=5
 ```

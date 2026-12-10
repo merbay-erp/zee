@@ -1,0 +1,9 @@
+# K-437: harness yerel PostgreSQL sunucusu kurar; `durum` sürücünün tanımadığı
+# türdedir ve 9.000 satır birkaç parçada gelir. Okuma kilitlenmeden Hata döner.
+parametreler "acik" listesi olsun
+satırlar "SELECT durum FROM isler WHERE ad = $1" sorgusunu parametreler ile okumayı dene olsun
+satırlar başarılıysa
+    "okundu" yaz
+değilse
+    hata satırların hatası olsun
+    hatanın mesajı yaz

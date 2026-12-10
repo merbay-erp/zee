@@ -362,10 +362,18 @@ dependencies = [
 name = "dil-fuzz"
 version = "0.0.0"
 dependencies = [
+ "bytes",
  "dil",
  "hickory-proto",
  "httparse",
  "libfuzzer-sys",
+ "postgres",
+ "postgres-protocol",
+ "rustls",
+ "sha2",
+ "tokio",
+ "tokio-postgres",
+ "webpki-roots",
 ]
 
 [[package]]

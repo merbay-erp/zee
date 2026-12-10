@@ -48,6 +48,8 @@ mod native_listener_deadline_fixture;
 mod native_metric_stdio_fixture;
 #[path = "semantic_regresyon/native_paylasilan_dizin_kilidi.rs"]
 mod native_paylasilan_dizin_kilidi_fixture;
+#[path = "semantic_regresyon/native_postgresql_ozel_tur.rs"]
+mod native_postgresql_ozel_tur_fixture;
 #[path = "semantic_regresyon/native_proje_dosya_koku.rs"]
 mod native_proje_dosya_koku_fixture;
 #[path = "semantic_regresyon/native_registry_durum_cekismesi.rs"]
@@ -123,6 +125,7 @@ const KIPLER: &[&str] = &[
     "native-buyuk-dosya-tasima",
     "native-veri-koku-sert-bag",
     "native-giden-geri-basinc",
+    "native-postgresql-ozel-tur",
 ];
 
 #[derive(Debug, Clone)]
@@ -297,6 +300,7 @@ fn faz_kipi_kabul_eder(faz: &str, kip: &str) -> bool {
                 | "native-paylasilan-dizin-kilidi"
                 | "native-buyuk-dosya-tasima"
                 | "native-giden-geri-basinc"
+                | "native-postgresql-ozel-tur"
         ),
         "concurrency" => kip == "run",
         "security" => matches!(
@@ -540,6 +544,15 @@ fn vakayi_calistir(vaka: &Vaka, kaynak: &str) -> Gozlem {
     }
     if vaka.kip == "native-buyuk-dosya-tasima" {
         let (cikis, cikti) = native_buyuk_dosya_tasima_fixture::calistir(&depo().join(&vaka.dosya));
+        return Gozlem {
+            tani: None,
+            cikis,
+            cikti,
+        };
+    }
+    if vaka.kip == "native-postgresql-ozel-tur" {
+        let (cikis, cikti) =
+            native_postgresql_ozel_tur_fixture::calistir(&depo().join(&vaka.dosya));
         return Gozlem {
             tani: None,
             cikis,
@@ -1060,6 +1073,7 @@ fn duzeltilmis_semantic_buglar_tani_span_cikis_ve_ciktiyi_korur() {
                 | "native-unicode-kimlik"
                 | "native-veri-koku-sert-bag"
                 | "native-giden-geri-basinc"
+                | "native-postgresql-ozel-tur"
         )
     }) {
         let kaynak = std::fs::read_to_string(depo().join(&vaka.dosya))
@@ -1988,6 +2002,31 @@ fn native_web_yukleme_regresyonu_gercek_worker_ile_korunur() {
             vaka.ad
         );
         assert_eq!(gozlem.cikti, vaka.cikti, "{}: yükleme sonucu", vaka.ad);
+    }
+}
+
+/// K-437: tanınmayan türde sütun döndüren çok parçalı PostgreSQL sonucu gerçek
+/// native `dil` sürecini kilitlemez; mevcut "Metin değil" hatası döner.
+#[test]
+fn native_postgresql_ozel_tur_regresyonu_gercek_surecle_korunur() {
+    assert!(KIPLER.contains(&"native-postgresql-ozel-tur"));
+    for faz in FAZLAR {
+        assert_eq!(
+            faz_kipi_kabul_eder(faz, "native-postgresql-ozel-tur"),
+            *faz == "runtime"
+        );
+    }
+    let vakalar: Vec<_> = vakalari_oku()
+        .into_iter()
+        .filter(|vaka| vaka.kip == "native-postgresql-ozel-tur")
+        .collect();
+    assert!(!vakalar.is_empty(), "gerçek manifest vakası gerekli");
+    for vaka in vakalar {
+        let kaynak = std::fs::read_to_string(depo().join(&vaka.dosya)).expect("fixture kaynağı");
+        let gozlem = vakayi_calistir(&vaka, &kaynak);
+        assert!(gozlem.tani.is_none());
+        assert_eq!(gozlem.cikis, vaka.cikis, "{}: çıkış", vaka.ad);
+        assert_eq!(gozlem.cikti, vaka.cikti, "{}: okuma sonucu", vaka.ad);
     }
 }
 

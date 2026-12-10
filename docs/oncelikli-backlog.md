@@ -2566,6 +2566,22 @@ HEAD rotası olmayan yolda HEAD artık GET rotasıyla eşleşir, gövde yazılma
 `compiler/tests/dosya_yaniti_testi.rs::head_get_rotasinda_gercek_surecte_200_govdesiz`,
 `regression/security/head-get-ortuk.dil`. GB-185 eki.
 
+## K-437 — Tanınmayan PostgreSQL türünde kilitlenme
+
+**Durum: KAPALI.** K-435 bulgusu, GB-199. Enum gibi yerelde bilinmeyen türde
+sütun seçen çok parçalı okuma sonsuza dek bekliyordu; artık sonucun boyundan
+bağımsız olarak "Metin değil" hatası döner ([ADR-060](../adr/060-postgresql-adaptor-siniri.md)).
+Kanıt: `regression/runtime/postgresql-ozel-tur-kilidi.dil` (gerçek `dil`
+süreci), `oturum_fuzz_testi` ve gerçek PostgreSQL 16 denemesi.
+
+## K-435 — Oturum fuzz hedefleri: posta akışı, PostgreSQL teli, TLS oturumu
+
+**Durum: SÜRÜYOR.** Üç hedef, tohum korpusu ve stable yeniden oynatma hazır
+([rehber](fuzzing.md)); ilk bulgu K-437 ile kapandı. Hedefler
+günlük koşuya ve RC kapısına birlikte girdi (on üç hedef). Kalan: yerel ASan
+denemesi ve ilk temiz günlük koşu. Kapsam dışı: soket reaktörünün
+zamanlama davranışı (gerçek süreç testlerinde) ve veritabanı TLS'i (native-tls).
+
 ## K-434 — V1 üçüncü sürüm adayı (v1.0.0-rc.3)
 
 **Durum: SÜRÜYOR — kaynak hazırlanıyor, etiket yok.** Proje sahibi 9 Aralık
