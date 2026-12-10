@@ -1,5 +1,10 @@
 # Syntax karar günlüğü
 
+## K-446 — tokio 1.53.3 (10 Aralık 2026)
+
+- RUSTSEC-2026-0386 (GB-201) PR kapısını durdurdu. `AsyncFd` kullanılmıyor;
+  muafiyet yerine sürüm yükseltildi. Kilitte yalnız `tokio` değişti.
+
 ## K-441 — Yamalı bağımlılık RustSec denetimine girer (10 Aralık 2026)
 
 - cargo-deny path kaynaklı crate'i uyarılarla eşleştirmiyor; gerçek denemeyle

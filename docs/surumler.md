@@ -25,6 +25,11 @@ yazıp çıkış 2 ile durur. Önceden hizmet açılıyor, hata ilk parola üret
 çıkıyordu. **Göç:** yükseltmeden önce listedeki her anahtarın sunucuda tanımlı
 olduğunu denetle; artık kullanılmayanları listeden çıkar.
 
+### Bağımlılık: tokio 1.53.3 (K-446)
+
+RUSTSEC-2026-0386 uyarısı için yükseltildi. Zee uyarılı işlevleri kullanmıyor;
+davranış değişmez, göç gerekmez.
+
 ### Anahtarlar çökme dökümüne yazılmaz (K-440)
 
 `--web-proxy` ile çalışan ya da DKIM, TLS veya uygulama parolası anahtarı
