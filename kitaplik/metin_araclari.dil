@@ -33,6 +33,24 @@ işlem baş harfini bul
     ilk harflerin ilki olsun
     ilki döndür
 
+# Boş satırları ve "#" ile başlayan açıklama satırlarını atar; kalan satır
+# olduğu gibi döner, baştaki ve sondaki boşluğu korunur.
+işlem açıklamasız satırları seç
+    satırları Metin listesi olarak al
+    Metin listesi döndürür
+
+    seçilenler boş liste olsun
+    her satır için
+        temiz satırın kırpılmışı olsun
+        atlanır yanlış olsun
+        temiz boşsa
+            atlanır doğru olsun
+        temiz "#" ile başlıyorsa
+            atlanır doğru olsun
+        atlanır değilse
+            seçilenlere satırı ekle
+    seçilenleri döndür
+
 test "ters çevirme Türkçe harflerle"
     ters "çilek" için tersini hesapla olsun
     ters "keliç" e eşit olmalı
@@ -44,3 +62,9 @@ test "ünlü sayımı"
 test "baş harf kırpar"
     harf "  zeynep" için baş harfini bul olsun
     harf "z" ye eşit olmalı
+
+test "açıklama ve boş satır atlanır"
+    satırlar "# başlık", "", "  ", "  # girintili", " elma ", "ar#mut" listesi olsun
+    seçilenler satırlar için açıklamasız satırları seç olsun
+    birleşik seçilenlerin "|" ile birleşmişi olsun
+    birleşik " elma |ar#mut" a eşit olmalı

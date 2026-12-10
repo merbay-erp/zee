@@ -99,7 +99,11 @@ için gömülü birimleri de listeler.
   DAİMA Ondalık döner — K-070).
 - **`metin_araclari`** (K-053 harf erişimi doğunca): `tersini hesapla` ·
   `ünlülerini say` · `baş harfini bul`.
-- **`sozluk_araclari`**: `en çok geçeni bul` (eşitlikte ilk eklenen).
+- **`sozluk_araclari`**: `en çok geçeni bul` (eşitlikte ilk eklenen) ·
+  `anahtarlarını sırala` (K-445).
+- **K-445 eki:** `metin_araclari` içine `açıklamasız satırları seç` girdi. İki
+  işlem de iki üründe ayrı ayrı yazılmış saf yardımcıydı; yeni işlem eşiği
+  budur.
 
 ## 8. Açık sorular
 

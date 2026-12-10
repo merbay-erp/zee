@@ -5,6 +5,7 @@
 
 tsv_araclari birimini kullan
 sayim_araclari birimini kullan
+sozluk_araclari birimini kullan
 markdown_araclari birimini kullan
 
 işlem dogfood bölümünü üret
@@ -34,7 +35,7 @@ işlem dogfood bölümünü üret
     kip_sayaçları kip_çiftleri için değerleri say olsun
     beklenti_sayaçları beklenti_çiftleri için değerleri say olsun
     ürün_sayaçları vaka_ürünleri için değerleri say olsun
-    sıralı_ürünler ürün_sayaçları için sıralı anahtarları ver olsun
+    sıralı_ürünler ürün_sayaçları için anahtarlarını sırala olsun
     vaka_sütunları "Ürün", "denetle", "calistir", "proje", "basarili", "basarisiz", "Toplam" listesi olsun
     tablo vaka_sütunları için tablo başlığını yap olsun
     tablodaki her çizgi için

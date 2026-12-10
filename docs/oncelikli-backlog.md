@@ -2566,6 +2566,11 @@ HEAD rotası olmayan yolda HEAD artık GET rotasıyla eşleşir, gövde yazılma
 `compiler/tests/dosya_yaniti_testi.rs::head_get_rotasinda_gercek_surecte_200_govdesiz`,
 `regression/security/head-get-ortuk.dil`. GB-185 eki.
 
+## K-445 — Standart kitaplık: tekrar eden iki yardımcı
+
+**Durum: KAPALI.** `açıklamasız satırları seç` ve `anahtarlarını sırala`
+kitaplıkta, iki üründe kullanımda. Yeni işlem eşiği: en az iki üründe tekrar.
+
 ## K-444 — Çalışma zamanı ve alan modüllerinin sınırı
 
 **Durum: KARAR BEKLİYOR.** [ADR-183](../adr/183-calisma-zamani-alan-sinirlari.md)

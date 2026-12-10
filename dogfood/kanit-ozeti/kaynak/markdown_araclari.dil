@@ -5,6 +5,7 @@
 # alınmaz); parametre adları sert ünsüzle bitmeyecek biçimde seçildi.
 
 sayim_araclari birimini kullan
+sozluk_araclari birimini kullan
 
 işlem hücreleri birleştir
     hücreleri Metin listesi olarak al
@@ -36,7 +37,7 @@ işlem sayım tablosunu yap
 
     sütunlar etiket, ölçü listesi olsun
     çıktı sütunlar için tablo başlığını yap olsun
-    anahtarlar sayaçlar için sıralı anahtarları ver olsun
+    anahtarlar sayaçlar için anahtarlarını sırala olsun
     her anahtar için
         değer sayaçlar ve anahtar ile sayımı oku olsun
         hücreler boş liste olsun

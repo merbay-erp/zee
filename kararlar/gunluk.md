@@ -1,5 +1,14 @@
 # Syntax karar günlüğü
 
+## K-445 — Kitaplığa yalnız tekrar eden yardımcı girer (10 Aralık 2026)
+
+- Depodaki ürünlerin saf işlemleri anlamlarına göre karşılaştırıldı. Yalnız iki
+  yardımcı iki üründe tekrar ediyordu (`kanit-ozeti`, `kelime-avi`): açıklama
+  satırı ayıklama ve sıralı sözlük anahtarları. İkisi Zee ile kitaplığa yazıldı,
+  ürünlerdeki kopyalar kalktı; kanıt sayfası bayt bayt aynı kaldı.
+- Tek ürünün ihtiyacı (sağdan kırpma, baştan atma, yüzde) eklenmedi. Sözdizimi
+  ve derleyici kaynağı değişmedi.
+
 ## K-444 — Çalışma zamanı alan sınırı önerisi (10 Aralık 2026)
 
 - Ölçüm: dil çekirdeği alan modüllerinden ayrı; sıkışma yorumlayıcı, 77 işlevli

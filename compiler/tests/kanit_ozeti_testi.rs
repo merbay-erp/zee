@@ -44,6 +44,15 @@ fn urunu_derle() -> dil::agac::Program {
                 kaynak,
                 koken: yol.to_string_lossy().into_owned(),
             })
+            // CLI sırası: yerel dosya yoksa gömülü kitaplık (K-445).
+            .or_else(|hata| {
+                dil::gomulu_birim(istek.ad)
+                    .map(|kaynak| dil::YuklenenBirim {
+                        kaynak: kaynak.to_string(),
+                        koken: format!("gömülü:{}", istek.ad),
+                    })
+                    .ok_or(hata)
+            })
             .map_err(|hata| hata.to_string())
     };
     let program =

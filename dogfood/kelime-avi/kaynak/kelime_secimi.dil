@@ -3,6 +3,7 @@
 # `kelimelerin sıra. öğesi` ile alınır (RFC-0029); sayaçlı yardımcı kalktı.
 
 harf_araclari birimini kullan
+metin_araclari birimini kullan
 
 işlem sözlüğü ayıkla
     satırları Metin listesi olarak al
@@ -10,17 +11,13 @@ işlem sözlüğü ayıkla
     Metin listesi döndürür
 
     kelimeler boş liste olsun
-    her satır için
-        temiz satırın kırpılmışı olsun
-        temiz boşsa
-            atla doğru olsun
-        değilse temiz "#" ile başlıyorsa
-            atla doğru olsun
-        değilse
-            küçük temizin küçük harflisi olsun
-            uzunluk küçük için harf boyunu ölç olsun
-            uzunluk boya eşitse
-                kelimelere küçüğü ekle
+    adaylar satırlar için açıklamasız satırları seç olsun
+    her aday için
+        temiz adayın kırpılmışı olsun
+        küçük temizin küçük harflisi olsun
+        uzunluk küçük için harf boyunu ölç olsun
+        uzunluk boya eşitse
+            kelimelere küçüğü ekle
     kelimeleri döndür
 
 test "sözlük yorum, boş ve boyu tutmayan satırları eler"

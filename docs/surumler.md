@@ -36,6 +36,14 @@ gerekmez; çökme incelemesi için döküm alan kurulumda döküm artık oluşma
 `özetini al` yazıp gövdede `özeti` kullanınca çıkan A001, artık çalışan yazımı
 gösterir: parametre satırına da `özeti al` yaz. Dil davranışı değişmez.
 
+### Kitaplıkta iki yeni işlem (K-445)
+
+`metin_araclari` birimine `açıklamasız satırları seç` (boş ve `#` ile başlayan
+satırları atar), `sozluk_araclari` birimine `anahtarlarını sırala` eklendi.
+
+Göç: bu birimlerden birini kullanan programda aynı adlı kendi işlemin varsa
+A008 alırsın; kendi işlemini sil ya da adını değiştir.
+
 ### `dil dene` koşulmayan testleri bildirir (K-443)
 
 Proje klasöründe `dil dene`, giriş dosyasının kullanmadığı dosyalardaki testleri

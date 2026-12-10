@@ -146,3 +146,12 @@ fn en_cok_geceni_bulur() {
     );
     assert_eq!(cikti, vec!["armut"]);
 }
+
+/// K-445: iki üründe tekrar eden saf yardımcılar ortak birimden gelir.
+#[test]
+fn aciklamasiz_satirlar_ve_sirali_anahtarlar() {
+    let cikti = gomulu_kostur(
+        "metin_araclari birimini kullan\nsozluk_araclari birimini kullan\n\nsatırlar \"# not\", \"\", \"elma\" listesi olsun\nkalan satırlar için açıklamasız satırları seç olsun\nkalanın \"|\" ile birleşmişi yaz\nsayaçlar boş sözlük olsun\nsayaçların \"tut\" değeri 1 olsun\nsayaçların \"çay\" değeri 2 olsun\nadlar sayaçlar için anahtarlarını sırala olsun\nadların \"|\" ile birleşmişi yaz\n",
+    );
+    assert_eq!(cikti, vec!["elma", "çay|tut"]);
+}

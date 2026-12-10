@@ -30,6 +30,15 @@ fn urunu_derle() -> dil::agac::Program {
                 kaynak,
                 koken: yol.to_string_lossy().into_owned(),
             })
+            // CLI sırası: yerel dosya yoksa gömülü kitaplık (K-445).
+            .or_else(|hata| {
+                dil::gomulu_birim(istek.ad)
+                    .map(|kaynak| dil::YuklenenBirim {
+                        kaynak: kaynak.to_string(),
+                        koken: format!("gömülü:{}", istek.ad),
+                    })
+                    .ok_or(hata)
+            })
             .map_err(|hata| hata.to_string())
     };
     let program =
@@ -64,7 +73,16 @@ fn urun_derlenir_ve_birim_testleri_gecer() {
         })
         .collect();
     assert!(kalan.is_empty(), "birim testleri geçmeli: {kalan:?}");
-    assert_eq!(sonuclar.len(), 7, "üç birimin yedi testi koşmalı");
+    // Kullanılan gömülü birimlerin testleri de koşar; ürününkiler ayrı sayılır.
+    let urun_testi = sonuclar
+        .iter()
+        .filter(|s| {
+            !dil::gomulu_birim_adlari()
+                .iter()
+                .any(|ad| s.ad.contains(&format!("{ad}: ")))
+        })
+        .count();
+    assert_eq!(urun_testi, 7, "üç birimin yedi testi koşmalı");
 }
 
 #[test]

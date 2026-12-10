@@ -784,7 +784,7 @@ doğrulamalı ve salt-okunur kurulur (K-136/spec-07/19).
 
 **Gömülü standart kitaplık** (RFC-0014, deneysel): `matematik` (mutlak, üs,
 tam karekök, obeb, okek), `liste_araclari` (toplam, uçlar, ortalama) ve
-`metin_araclari` (tersi, ünlü sayımı, baş harf) ve `sozluk_araclari`
+`metin_araclari` (tersi, ünlü sayımı, baş harf, açıklamasız satırlar) ve `sozluk_araclari`
 (`en çok geçeni bul`)
 derleyicinin içindedir — kurulum gerektirmez, playground'da bile çalışır:
 
