@@ -159,12 +159,12 @@ dosyada toplar; yapay zekâ aracına bağlam olarak verilebilir. Aynı içerik
 SMTP/IMAP akışı, PostgreSQL bağlantısı ve TLS oturumu günlük fuzz koşusuna
 eklendi. İlk bulgusu yukarıdaki düzeltmedir. Dil davranışı değişmez.
 
-## v1.0.0-rc.3 — hazırlanıyor (sürüm adayı)
+## v1.0.0-rc.3 — 10 Aralık 2026 (sürüm adayı)
 
-**Durum:** V1'in üçüncü sürüm adayı hazırlanıyor; henüz etiketlenmedi ve
-yayımlanmadı. Son yayımlanmış etiket v1.0.0-rc.2. Etiket kaynağı, kapı kanıtı
-ve indirme bağlantısı yayınla birlikte buraya yazılır. Bu bir V1 yayını
-değildir; derleyici kimliği `1.0.0-dev` serisindedir.
+**Durum:** V1'in üçüncü sürüm adayı; GitHub'da ön-sürüm olarak yayımlandı. Bu
+bir V1 yayını değildir. Etiket kaynağı
+`63be6e2115070e6c5d6316cc5677821f508cae11`; derleyici kimliği `1.0.0-dev`
+serisindedir.
 
 ### Ne var
 
@@ -182,6 +182,37 @@ v1.0.0-rc.2'den sonraki tarihli kayıtların hepsi (27 Kasım – 9 Aralık 2026
 - Çevrimdışı playground güncel derleyiciyle yeniden üretildi (K-434). Dosya
   2 Aralık kaynağından kalmıştı. Üretim betiği artık derleyen makinenin dosya
   yollarını wasm'a yazmaz.
+
+### Bilinen sorun
+
+Enum gibi Zee'nin tanımadığı türde sütun seçen ve yanıtı birkaç parçada gelen
+PostgreSQL okuması sonsuza dek bekleyebilir. Sütunu sorguda `::text` ile seç.
+Düzeltme geliştirme dalındadır, bu adayda yoktur.
+
+### Sürüm kapısı kanıtı
+
+Aynı temiz kaynakta `scripts/guvenlik-kapisi.sh --surum-adayi` geçti: on
+AddressSanitizer fuzz hedefi, iki Miri grubu, clippy, uyumluluk korukları ve tam
+test (1644 geçti, 0 kaldı, 36 yok sayıldı). RC kanıt paketi
+`d1632795acae27a99e46173bc7381c361844cfa02a573c6a0bacc3ed45362307`;
+ayrıntı [fuzz kaydında](fuzz-rc.md).
+
+### Kurulum
+
+Linux (x86_64), macOS (arm64) ve Windows (x86_64) paketleri
+[GitHub ön-sürüm sayfasındadır](https://github.com/merbay-erp/zee/releases/tag/v1.0.0-rc.3).
+İndirdiğin paketi aç, önce imzayı doğrula, sonra kur
+([runbook](surum-runbook.md)):
+`bash scripts/imza-dogrula.sh <klasör>` (OpenSSL 3+; macOS'ta
+`brew install openssl@3`) → `bash scripts/kur.sh --artefakt <klasör>` →
+`dil sürüm`. Windows: `powershell -File scripts/kur.ps1 -Artefakt <klasör>`.
+
+### V1 öncesi açık kapılar
+
+- İnsan kullanılabilirlik oturumları (P27): 10 öğrenci/çocuk ve 5 profesyonel.
+- Fiziksel Windows cihaz kabulü (P29).
+- Bağımsız güvenlik incelemesi.
+- Kısmi ürün kapıları: P05, P06, P24, P31, P34.
 
 ### Uyumluluk ve göç
 

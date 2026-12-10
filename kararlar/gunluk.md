@@ -122,6 +122,14 @@ kayan noktaya hiç çevrilmez, yinelenen alan her derinlikte reddedilir. Eski
 - Günlük ve RC listesi birebir aynı kalır; üç hedef ikisine birlikte girer.
   Kural geriye dönük değildir: rc.3 kaynağı on hedefle doğrulanır.
 
+## K-434 — v1.0.0-rc.3 etiketlendi (10 Aralık 2026)
+
+- Proje sahibi onayı: "kapı yeşilse rc.3 etiketini onaylıyorum". Etiket
+  S=`63be6e2115070e6c5d6316cc5677821f508cae11`; bu belge commit'i E'dir ve
+  etiketlenebilir kaynak sayılmaz (ADR-124). Cargo sürümü `1.0.0-dev` kalır.
+- Geliştirme dalındaki PostgreSQL bekleme düzeltmesi adaya alınmadı; sürüm
+  notunda bilinen sorundur.
+
 ## K-434 — v1.0.0-rc.3 kaynağı yeniden donduruluyor (10 Aralık 2026)
 
 - `804c67e2` on hedefli RC kampanyasını geçti, ancak playground 2 Aralık

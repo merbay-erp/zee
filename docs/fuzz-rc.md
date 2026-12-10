@@ -189,6 +189,26 @@ playground yenilemesi ve sürüm notu dondurmadan önce yapılmamıştı. İkisi
 kaynakta tamamlanır ve on hedef orada yeniden koşulur; bu kayıt o kaynağın
 kanıtı yerine geçmez.
 
+## On hedefli kampanya, `63be6e21` — v1.0.0-rc.3 kaynağı (10 Aralık 2026)
+
+`63be6e2115070e6c5d6316cc5677821f508cae11` üzerinde yerel kampanyanın sonucu
+`passed-local-technical-campaign`: hedef başına 1.801 sn, toplam 75.990.432
+yürütme, kaynak boyunca temiz. GitHub `fuzz-rc` koşusu 48507106683 yeşil (11/11
+iş): hedef başına 3.601 sn, toplam 3.574.807.742 yürütme. İki ortamda da çökme,
+zaman aşımı ve sanitizer bulgusu yok; iki Miri grubu (3 test) geçti.
+
+`--surum-adayi` kapısı iki kez koştu. İlki **geçersizdir**: başka dalın derlemesi
+aynı Cargo hedef klasörünü kullandığı için ikili o dalın kaynak kimliğini taşıdı ve
+`build_kimligi_testi` kaldı. İkincisi boş klasörle koştu ve geçti; ikilinin
+`source_sha` değeri adayla aynıdır. Aday kapısı başka worktree ile hedef klasör
+paylaşmaz.
+
+Yayımlanan `dil` ve `dillsp` özetleri üç platformda `surum-adayi` (48538991070) ile
+`kurulum-tatbikati` (48538991086) arasında birebir aynıdır. Yerel macOS iki-klon
+derlemesi kendi içinde eş, CI ikilisinden farklıdır (yerel SDK 27.2). Olası neden
+SDK/bağlayıcı farkıdır; ayrıca incelenmedi. Yayından indirilen paketle yerel kurulum
+bu kayıtta yapılmadı.
+
 ## K-265 explicit dış RC kanıtı
 
 [Exact kaynak dış kanıt rehberi](rc-kaniti.md) ve [ADR-124](../adr/124-exact-kaynak-dis-rc-kaniti.md) temiz S’ye bağlı dış paketi tanımlar. Explicit geçersiz paket fallback yapmaz; etiket/build S’de, append-only arşiv commit’i E’de S kimliğini korur. Default tracked yolun self-reference sınırı açıkça korunur. Gerçek uzun kampanya henüz bu kısa entegrasyon testlerinden tamamlanmış sayılamaz.
