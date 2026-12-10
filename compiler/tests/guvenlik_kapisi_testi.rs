@@ -190,6 +190,7 @@ fn guvenlik_kapisi_betigi_ci_ve_surum_adayi_adimlarini_tasir() {
         "--surum-adayi",
         "cargo deny --locked check -D warnings",
         "--manifest-path fuzz/Cargo.toml --config deny.toml --locked check -D warnings",
+        "scripts/yamali-bagimlilik-denetle.py --advisory",
         "cargo check --manifest-path fuzz/Cargo.toml --locked --bins",
         "--test guvenlik_kapisi_testi --test tedarik_kapisi_testi",
         "docs/fuzz-rc-gecmisi-v1.tsv",
@@ -203,6 +204,8 @@ fn guvenlik_kapisi_betigi_ci_ve_surum_adayi_adimlarini_tasir() {
     }
     let tedarik = oku(".github/workflows/tedarik.yml");
     assert!(tedarik.contains("bash scripts/guvenlik-kapisi.sh --surekli"));
+    assert!(tedarik.contains("scripts/tests/yamali-bagimlilik-test.py --ag"));
+    assert!(tedarik.contains("scripts/yamali-bagimlilik-denetle.py --ust-surum"));
     assert!(tedarik.contains("python3 scripts/tests/sir-yanlis-pozitif-test.py"));
     let scanner = oku("scripts/sir-taramasi.sh");
     assert!(scanner.contains("--ignore-gitleaks-allow"));

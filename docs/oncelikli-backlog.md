@@ -2566,6 +2566,20 @@ HEAD rotası olmayan yolda HEAD artık GET rotasıyla eşleşir, gövde yazılma
 `compiler/tests/dosya_yaniti_testi.rs::head_get_rotasinda_gercek_surecte_200_govdesiz`,
 `regression/security/head-get-ortuk.dil`. GB-185 eki.
 
+## K-440, K-441 — Çekirdek dökümü ve yamalı bağımlılık denetimi
+
+**Durum: KAPALI.** Anahtar taşıyan süreç çökme dökümü bırakmaz; GB-174 ve
+GB-177 gerekçeli kabule geçti. Yamalı `postgres-protocol` üst sürümü her
+güvenlik kapısında RustSec ile, günlük koşuda yeni sürüme karşı denetlenir
+(GB-200, [bakım adımları](tedarik-zinciri.md#yamalı-bağımlılık-bakımı-k-441)).
+
+## K-438, K-439 — Açılışta anahtar denetimi ve parametre adı önerisi
+
+**Durum: KAPALI.** Ürün geri bildiriminin iki maddesi. Üretim profili eksik ya
+da biçimsiz uygulama parolası anahtarıyla başlamaz (çıkış 2); iyelikli
+parametre adında A001 çalışan yazımı gösterir. Kanıt: `dosya_yaniti_testi`
+(gerçek `dil` süreci) ve `parametre_baglama_adi_testi`.
+
 ## K-437 — Tanınmayan PostgreSQL türünde kilitlenme
 
 **Durum: KAPALI.** K-435 bulgusu, GB-199. Enum gibi yerelde bilinmeyen türde

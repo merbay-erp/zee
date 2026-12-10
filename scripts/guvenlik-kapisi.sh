@@ -53,6 +53,9 @@ echo "-- RustSec/lisans/ban/kaynak (compiler + fuzz)"
     cargo deny --manifest-path fuzz/Cargo.toml --config deny.toml --locked check -D warnings
 )
 
+echo "-- Yamalı crate'lerin üst sürümünde RustSec (K-441)"
+python3 -I -B scripts/yamali-bagimlilik-denetle.py --advisory
+
 echo "-- Fuzz hedefleri stable araç zincirinde derlenir"
 (cd compiler && cargo check --manifest-path fuzz/Cargo.toml --locked --bins)
 

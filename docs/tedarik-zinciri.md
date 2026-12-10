@@ -114,6 +114,30 @@ Hareketli RustSec verisinin dün yeşil olan commit'i bugün kırması beklenen
 güvenlik davranışıdır. Tekrar üretilebilir olan dependency çözümü ve vendor
 içeriğidir; güvenlik bilgisini geçmiş tarihe dondurmak değildir.
 
+## Yamalı bağımlılık bakımı (K-441)
+
+`cargo deny`, depo içi `path` kaynaklı crate'i RustSec ile eşleştirmez: uyarılı
+bir sürüm aynı adla yamalanınca sonuç "advisories ok" çıkar (GB-200). Bu yüzden
+`scripts/yamali-bagimlilik-denetle.py`, `patches-v2.tsv` içindeki her crate'in
+dayandığı **üst sürümü** ayrıca denetler:
+
+- `--advisory` her güvenlik kapısında koşar; üst sürümde uyarı varsa kapı kalır.
+- `--ust-surum` günlük zamanlı koşudadır; incelenmemiş yeni üst sürüm varsa
+  koşu kalır. PR'ları üst kaynağın yayın günü durdurmaz.
+
+Yeni üst sürümde:
+
+1. Değişiklik listesini ve kaynak farkını oku.
+2. Güvenlik ya da kullandığımız yolu etkileyen düzeltme varsa tabanı yükselt:
+   Zee yamalarını yeni kaynağa taşı, `UPSTREAM.json`, `patches-v2.tsv` ve iki
+   lock dosyasını yenile, `oturum_fuzz_testi` ile PostgreSQL testlerini koş.
+3. Düzeltme yoksa tabanda kalma gerekçesini yaz.
+4. Her iki durumda `docs/yamali-bagimlilik-incelemeleri-v1.tsv` satırını yenile.
+
+Üst sürümde uyarı çıkarsa 2. adım aynı gün yapılır; düzeltme henüz yoksa
+düzeltme Zee yamasına alınır ve yama kalkana kadar bulgu kaydı açık tutulur.
+Yama, üst kaynak aynı davranışı sunduğunda kaldırılır.
+
 ## K-184: Public kaynakta sır taraması
 
 Public görünürlük bilinçli tercihtir. `tedarik.yml` geçmişi tam indirir ve

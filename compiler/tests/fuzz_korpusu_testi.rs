@@ -270,7 +270,8 @@ fn rc_kapisi_on_uc_hedefi_gecelik_matris_ve_rc_betikleriyle_hizalar() {
         );
     }
     assert!(
-        kanit.contains("('zee-local-asan-miri-campaign-1', 'zee-local-asan-miri-campaign-2')"),
+        kanit.contains("LEGACY_CAMPAIGN_SCHEMA = 'zee-local-asan-miri-campaign-1'")
+            && kanit.contains("TEN_TARGET_CAMPAIGN_SCHEMA = 'zee-local-asan-miri-campaign-2'"),
         "eski sekiz ve on hedefli paketler yeni kuralla yeniden yargılanmaz"
     );
 }

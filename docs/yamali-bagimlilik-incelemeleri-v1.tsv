@@ -1,0 +1,3 @@
+# zee-yamali-bagimlilik-incelemeleri-1
+# crate	incelenen_ust_surum	tarih	karar	gerekce
+postgres-protocol	0.6.13	2026-12-10	0.6.12 tabanında kal	Tek değişiklik base64 0.23 yükseltmesi; güvenlik ya da davranış düzeltmesi yok. Bilinen iki uyarı (RUSTSEC-2026-0179, RUSTSEC-2026-0180) 0.6.12'de düzeltilmiş. Sonraki sürücü yükseltmesinde iki Zee yaması yeni tabana taşınır.

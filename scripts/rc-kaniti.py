@@ -17,7 +17,9 @@ TARGETS = {'lexer_parser':65536,'morfoloji':128,'http_istegi':81920,'dns_yaniti'
 # it validates only with the rc-kaniti.py of its own exact source commit.
 CAMPAIGN_SCHEMA = 'zee-local-asan-miri-campaign-3'
 TARGET_POLICY = 'zee-rc-fuzz-hedefleri-13'
-LEGACY_CAMPAIGN_SCHEMAS = ('zee-local-asan-miri-campaign-1', 'zee-local-asan-miri-campaign-2')
+LEGACY_CAMPAIGN_SCHEMA = 'zee-local-asan-miri-campaign-1'
+TEN_TARGET_CAMPAIGN_SCHEMA = 'zee-local-asan-miri-campaign-2'
+TEN_TARGET_POLICY = 'zee-rc-fuzz-hedefleri-10'
 MIRI = ('ondalik','zaman')
 MAX_FILE = 64 * 1024 * 1024
 MAX_TOTAL = 256 * 1024 * 1024
@@ -223,7 +225,7 @@ def validate(root,current,m,data):
     producer=digest(query(root,'show',current['sha']+':scripts/rc-kampanyasi.py'))
     require(m['producer_sha256']==producer,'producer source differs')
     p=decode(data.get('campaign-proof.json',b''))
-    if p.get('schema') in LEGACY_CAMPAIGN_SCHEMAS:raise Legacy('legacy campaign proof')
+    if p.get('schema')==LEGACY_CAMPAIGN_SCHEMA or (p.get('schema'),p.get('target_policy'))==(TEN_TARGET_CAMPAIGN_SCHEMA,TEN_TARGET_POLICY):raise Legacy('legacy campaign proof')
     require(p.get('schema')==CAMPAIGN_SCHEMA and p.get('result')=='passed-local-technical-campaign','campaign incomplete')
     require(p.get('target_policy')==TARGET_POLICY and p.get('target_set')==list(TARGETS),'campaign target policy differs')
     require(p.get('producer_path')=='scripts/rc-kampanyasi.py' and p.get('producer_sha256')==producer,'campaign producer differs')

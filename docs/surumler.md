@@ -17,6 +17,25 @@ büyüdüğünde sonsuza dek bekliyordu. Artık sonucun boyundan bağımsız ola
 hemen şu hata döner: `"durum" sütunu Metin değil; sorguda açık ::text dönüşümü
 kullan`. Göç gerekmez; sütunu `durum::text AS durum` ile seç.
 
+### Eksik uygulama parolası anahtarı açılışta görünür (K-438)
+
+`--web-proxy` ile çalışan proje, `uygulama_parolası_anahtarları` listesindeki
+her anahtarı başlarken okur. Biri eksik ya da biçimsizse süreç anahtarın adını
+yazıp çıkış 2 ile durur. Önceden hizmet açılıyor, hata ilk parola üretiminde
+çıkıyordu. **Göç:** yükseltmeden önce listedeki her anahtarın sunucuda tanımlı
+olduğunu denetle; artık kullanılmayanları listeden çıkar.
+
+### Anahtarlar çökme dökümüne yazılmaz (K-440)
+
+`--web-proxy` ile çalışan ya da DKIM, TLS veya uygulama parolası anahtarı
+bildiren proje, Linux ve macOS'ta çekirdek dökümünü başlarken kapatır. Göç
+gerekmez; çökme incelemesi için döküm alan kurulumda döküm artık oluşmaz.
+
+### İyelikli parametre adında daha açık öneri (K-439)
+
+`özetini al` yazıp gövdede `özeti` kullanınca çıkan A001, artık çalışan yazımı
+gösterir: parametre satırına da `özeti al` yaz. Dil davranışı değişmez.
+
 ### Ağ oturumları için sürekli fuzz denetimi (K-435)
 
 SMTP/IMAP akışı, PostgreSQL bağlantısı ve TLS oturumu günlük fuzz koşusuna

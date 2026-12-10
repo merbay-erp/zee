@@ -15,7 +15,7 @@ class Protocol(unittest.TestCase):
     def setUp(self):
         self.temp=tempfile.TemporaryDirectory(prefix='zee-rc-protocol-only-');self.home=Path(self.temp.name).resolve();self.root=self.home/'repo';self.root.mkdir();self.c=self.home/'campaign';self.c.mkdir();self.bundle=self.home/'bundle'
         put(self.root/'scripts/rc-kampanyasi.py',(ROOT/'scripts/rc-kampanyasi.py').read_bytes())
-        for name in ('rc-kaniti.py','guvenlik-kapisi.sh'):put(self.root/'scripts'/name,(ROOT/'scripts'/name).read_bytes())
+        for name in ('scripts/rc-kaniti.py','scripts/guvenlik-kapisi.sh','scripts/yamali-bagimlilik-denetle.py','compiler/third_party/patches-v2.tsv'):put(self.root/name,(ROOT/name).read_bytes())
         put(self.root/'docs/fuzz-rc-gecmisi-v1.tsv',b'# deliberately no current source rows\n')
         put(self.root/'compiler/fixture-only',b'not a compiler')
         for target in V.TARGETS:put(self.root/('compiler/fuzz/corpus/'+target+'/seed'),b'synthetic-fixture')
@@ -73,12 +73,12 @@ class Protocol(unittest.TestCase):
     def test_legacy_campaigns_not_rejudged_by_thirteen_target_rule(self):
         # campaign-1 (e.g. the eight-target 106d939c bundle) validates only with its own source commit's checker.
         ten=[t for t in V.TARGETS if t not in ('posta_akisi','postgresql_teli','tls_oturumu')];self.assertEqual(len(ten),10)
-        saved=copy.deepcopy(self.proof);self.proof.update(schema=V.LEGACY_CAMPAIGN_SCHEMAS[1],target_policy='zee-rc-fuzz-hedefleri-10',target_set=ten)
+        saved=copy.deepcopy(self.proof);self.proof.update(schema=V.TEN_TARGET_CAMPAIGN_SCHEMA,target_policy=V.TEN_TARGET_POLICY,target_set=ten)
         self.proof['targets']=[r for r in self.proof['targets'] if r['target'] in ten];self.save()
         with self.assertRaises(V.Legacy):self.export()
         self.proof=saved
         legacy=[t for t in ten if t not in ('psl','dkim_anahtari')];self.assertEqual(len(legacy),8)
-        self.proof['schema']=V.LEGACY_CAMPAIGN_SCHEMAS[0];del self.proof['target_policy'];del self.proof['target_set']
+        self.proof['schema']=V.LEGACY_CAMPAIGN_SCHEMA;del self.proof['target_policy'];del self.proof['target_set']
         self.proof['targets']=[r for r in self.proof['targets'] if r['target'] in legacy];self.save()
         with self.assertRaises(V.Legacy):self.export()
     def test_wrong_build_target_and_run_operation_rejected(self):
@@ -178,7 +178,7 @@ class GateRouting(unittest.TestCase):
         return result,trace.read_text() if trace.exists() else ''
     def test_external_route_keeps_old_checks_and_fixed_default_rejects(self):
         receipt=self.export();result,trace=self.invoke_gate('--surum-adayi','--rc-kanit',str(self.bundle),'--rc-kanit-sha256',receipt['manifest_sha256']);self.assertEqual(result.returncode,0,result.stderr)
-        self.assertIn('clippy --locked --all-targets -- -D warnings',trace);self.assertIn('test --locked --no-fail-fast',trace)
+        self.assertIn('clippy --locked --all-targets -- -D warnings',trace);self.assertIn('test --locked --no-fail-fast',trace);self.assertIn('deny --locked check -D warnings advisories',trace)
         result,_=self.invoke_gate('--surum-adayi');self.assertNotEqual(result.returncode,0)
     def test_source_pinned_before_first_tool_command(self):
         receipt=self.export();source=self.source['sha'];put(self.root/'different-tree',b'not fuzzed')
