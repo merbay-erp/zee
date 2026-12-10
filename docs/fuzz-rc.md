@@ -160,6 +160,31 @@ Bu değişiklikten sonraki ilk RC adayı on hedefin hepsini aynı exact SHA'da i
 bu kayıt yazılırken on hedefli bir RC kampanyası henüz koşulmadı. Yukarıdaki
 sekiz hedefli satırlar tarihsel kalır.
 
+## İlk on hedefli kampanya, `804c67e2` (9–10 Aralık 2026, K-434)
+
+`804c67e2ac419e984c8178abcac7eafd655ec708` üzerinde üç koşu yapıldı:
+
+- GitHub `fuzz-rc` koşusu 48303482518 yeşil (11/11 iş): hedef başına 3.601 sn,
+  toplam 3.388.093.017 yürütme, iki Miri grubu geçti.
+- İlk yerel kampanya (9 Aralık) **kaldı**. Makine koşu sırasında uykuya geçti;
+  libFuzzer duvar saatiyle ölçtüğü için `lexer_parser`, `dns_yaniti`,
+  `dkim_anahtari` ve `psl` 366–498 saniyelik `slow-unit` dosyası yazdı. Çökme
+  ve sanitizer bulgusu yok; dört girdi yeniden çalıştırıldığında 2–4 ms sürdü.
+  Üretici her artefaktı ret saydığı için sonuç geçerli kanıt sayılmadı;
+  satırlar tarihçede `kaldi` olarak durur.
+- Uyku engellenerek yinelenen yerel kampanya (10 Aralık) sonucu
+  `passed-local-technical-campaign`: hedef başına 1.801 sn, toplam
+  79.424.350 yürütme, çökme, zaman aşımı ve sanitizer bulgusu yok; iki Miri
+  grubu (3 test) geçti.
+
+Yerel kampanya boyunca makine şarjda ve uyanık kalmalıdır (macOS:
+`caffeinate -dims`; kapak kapanırsa yine uyuyabilir).
+
+Bu SHA v1.0.0-rc.3 kaynağı **olmadı**: runbook'un 1. adımındaki çevrimdışı
+playground yenilemesi ve sürüm notu dondurmadan önce yapılmamıştı. İkisi yeni
+kaynakta tamamlanır ve on hedef orada yeniden koşulur; bu kayıt o kaynağın
+kanıtı yerine geçmez.
+
 ## K-265 explicit dış RC kanıtı
 
 [Exact kaynak dış kanıt rehberi](rc-kaniti.md) ve [ADR-124](../adr/124-exact-kaynak-dis-rc-kaniti.md) temiz S’ye bağlı dış paketi tanımlar. Explicit geçersiz paket fallback yapmaz; etiket/build S’de, append-only arşiv commit’i E’de S kimliğini korur. Default tracked yolun self-reference sınırı açıkça korunur. Gerçek uzun kampanya henüz bu kısa entegrasyon testlerinden tamamlanmış sayılamaz.

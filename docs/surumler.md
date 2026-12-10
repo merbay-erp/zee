@@ -5,6 +5,36 @@
 Her sürüm: ne eklendi, ne değişti, neyin sözü verildi. Kırıcı değişiklik
 sessizce yapılamaz (master plan bölüm 23) — burada duyurulur.
 
+## v1.0.0-rc.3 — hazırlanıyor (sürüm adayı)
+
+**Durum:** V1'in üçüncü sürüm adayı hazırlanıyor; henüz etiketlenmedi ve
+yayımlanmadı. Son yayımlanmış etiket v1.0.0-rc.2. Etiket kaynağı, kapı kanıtı
+ve indirme bağlantısı yayınla birlikte buraya yazılır. Bu bir V1 yayını
+değildir; derleyici kimliği `1.0.0-dev` serisindedir.
+
+### Ne var
+
+v1.0.0-rc.2'den sonraki tarihli kayıtların hepsi (27 Kasım – 9 Aralık 2026):
+
+- Takvim ve kişi istemcileri için DAV rotaları: uygulama parolası,
+  PROPFIND/REPORT, ETag ve 207 yanıtı (RFC-0047).
+- Bellekteki MIME gövdesinin yerleşik base64/quoted-printable çözümü (K-432,
+  RFC-0048) ve veri köküne ham dosya kopyası (K-423, K-426).
+- 128 öğeye kadar DKIM anahtar listesi (K-424), paylaşılan dizinde yazma kilidi
+  (K-425), giden bağlantı çıktısının boşalması (K-428) ve büyük blokta boyla
+  orantılı adım bütçesi (K-430) düzeltmeleri.
+- HEAD isteğinin GET rotasını kullanması (K-421), daha hızlı sözlük ve değişken
+  okuması, bağımlılık güvenlik güncellemeleri (K-427, K-431, K-433).
+- Çevrimdışı playground güncel derleyiciyle yeniden üretildi (K-434). Dosya
+  2 Aralık kaynağından kalmıştı. Üretim betiği artık derleyen makinenin dosya
+  yollarını wasm'a yazmaz.
+
+### Uyumluluk ve göç
+
+Kaldırılan ya da yeniden adlandırılan dil yüzeyi yoktur. Bilinmeyen HTTP
+yöntemine artık 501, yanlış yönteme `Allow` başlıklı 405 döner; ayrıntı
+28 Kasım kaydındadır. Diğer değişikliklerin göç notu kendi tarihli kaydındadır.
+
 ## 9 Aralık 2026 — rc.2 sonrası geliştirme güncellemeleri
 
 **Durum:** 1.0.0-dev geliştirme hattı; son yayımlanmış etiket v1.0.0-rc.2.
