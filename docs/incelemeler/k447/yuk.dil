@@ -1,0 +1,18 @@
+# K-447 ölçüm iş yükü: küçük yanıt, 200 satırlık sayfa ve sabit CPU işi.
+18300 kapısında sunucu başlat
+
+GET "/sade" adresine istek geldiğinde
+    "tamam" yanıtını gönder
+
+GET "/liste" adresine istek geldiğinde
+    satırlar boş liste olsun
+    1 den 200 e kadar her sayı için
+        satırlara "Ürün " ile sayı ile " stokta" ekle
+    sayfa satırların "\n" ile birleşmişi olsun
+    sayfa yanıtını gönder
+
+GET "/hesap" adresine istek geldiğinde
+    toplam 0 olsun
+    1 den 10000 e kadar her sayı için
+        toplamı sayıyla artır
+    "toplam " ile toplam yanıtını gönder

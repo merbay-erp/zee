@@ -2566,6 +2566,11 @@ HEAD rotası olmayan yolda HEAD artık GET rotasıyla eşleşir, gövde yazılma
 `compiler/tests/dosya_yaniti_testi.rs::head_get_rotasinda_gercek_surecte_200_govdesiz`,
 `regression/security/head-get-ortuk.dil`. GB-185 eki.
 
+## K-447 — Uzun ömürlü web süreci ölçümü
+
+**Durum: SÜRÜYOR.** Kaynak: dış inceleme ZEE-A06. [Araç ve yöntem](incelemeler/k447/README.md)
+hazır. Kalan: temiz commit'ten release ikiliyle, boş makinede ölçüm.
+
 ## K-446 — tokio 1.53.3 (RUSTSEC-2026-0386)
 
 **Durum: KAPALI.** GB-201. Uyarılı `AsyncFd` kurucuları kullanılmıyordu; sürüm
