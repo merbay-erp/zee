@@ -18,6 +18,8 @@ bağını bu kaynak yüzeyine eklemiştir.
 - Kullanan dosya, birimin **tanımlarını** (işlem, yapı) görür; birimin
   **üst düzey cümleleri kapsüllüdür** — kullananın çıktısına karışmaz.
 - Birimin testleri `dil dene` kapsamına `birim: <ad>` önekiyle katılır.
+  Proje kipinde girişten ulaşılmayan dosyalardaki testler koşmaz; `dil dene`
+  bunları stderr'de `UYARI` ile sayar, çıkış kodu değişmez (K-443).
 - Dışa çıkan her işlem tam, monomorfik public sözleşme taşır: bütün parametre
   türleriyle birlikte `<Tür> döndürür` ya da `değer döndürmez` (T039, spec/10).
 - Birimin kendi aldığı işlem, bir üst kaynağa örtük yeniden açılmaz. Birim

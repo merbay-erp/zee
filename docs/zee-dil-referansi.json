@@ -1,0 +1,1675 @@
+{
+ "sema": "zee-dil-referansi-1",
+ "dil_surumu": "1.0.0-dev",
+ "kurallar": [
+  "Cümlenin türünü son kelimesi belirler: `\"Merhaba\" yaz`, `yaş 10 olsun`.",
+  "Parantez, noktalı virgül ve sembolik işleç yoktur; işlemler kelimeyle yazılır.",
+  "Bloklar 4 boşluk girintiyle kurulur; sekme hatadır (S003).",
+  "Yorum `#` ile başlar. Metin sabiti çift tırnaktadır.",
+  "Ondalık ayırıcı virgüldür: `3,14`. Liste ayracı virgül ve boşluktur: `3, 14 listesi`.",
+  "Ad, hâl eki alarak kullanılır: `sayı` için `sayıyı`, `sayının`, `sayıya`. Kök kapsamdaki adla eşleşir.",
+  "Türler: TamSayı, Ondalık, Metin, Mantıksal, Tarih, Saat, Süre, Hata ve `yapı` türleri; `T listesi`, `T sözlüğü`, `T seçeneği`, `T sonucu`. Tür ilk değerden çıkar ve değişmez.",
+  "Beklenen hata değerdir: `... dene` Sonuç üretir; `değeri` yalnız `başarılıysa`, `hatası` yalnız `başarısızsa` dalında okunur (T036).",
+  "Projede dış dünya `proje.dil` yetkinliği ister: `dosya-okuma`, `dosya-yazma`, `ağ`, `veritabanı`, `kriptografi` gibi. `ağ` ayrıca `ağ_hedefleri` listesi ister. Tek dosyada dış ağ kapalıdır; `--izin ağ` açar (T054).",
+  "Emin olmadığın kalıbı uydurma: `dil denetle --json <dosya>` ile doğrula ve tanının önerisini uygula."
+ ],
+ "kaliplar": [
+  {
+   "kelime": "yaz",
+   "aciklama": "Cümleyi bitirir: değeri ekrana (ya da `X dosyasına`) yazar.\n\n`\"Merhaba\" ile isim yaz`"
+  },
+  {
+   "kelime": "olsun",
+   "aciklama": "Ad tanımlar ya da var olan ada atar; tür ilk değerden çıkar ve sonra değişmez.\n\n`yaş 10 olsun`"
+  },
+  {
+   "kelime": "ise",
+   "aciklama": "Koşul dalı açar; koşul yüklem-sonludur (`...se/...sa`).\n\n`yaş 8 veya daha büyükse`"
+  },
+  {
+   "kelime": "değilse",
+   "aciklama": "Bir `... ise` bloğunun aksi dalı; `değilse <koşul>` ile zincirlenir.\n\n`değilse tahmin gizliden büyükse`"
+  },
+  {
+   "kelime": "tekrarla",
+   "aciklama": "Döngü açar: `10 kez tekrarla` ya da `bildi doğru olana kadar tekrarla`."
+  },
+  {
+   "kelime": "için",
+   "aciklama": "İki iş görür: `her sayı için` (gezinme) ve `4 için karesini hesapla` (işlem çağrısı)."
+  },
+  {
+   "kelime": "sürece",
+   "aciklama": "Koşullu döngü: `sayaç 0 dan büyük olduğu sürece`."
+  },
+  {
+   "kelime": "sor",
+   "aciklama": "Kullanıcıya sorar; cevap `yanıt` adına gelir.\n\n`\"Adın ne?\" diye sor`"
+  },
+  {
+   "kelime": "yanıt",
+   "aciklama": "Son `diye sor` cevabı. Sayı gerekiyorsa: `yanıtın sayısı`."
+  },
+  {
+   "kelime": "ile",
+   "aciklama": "Değerleri birleştirir: metinde ekleme, aritmetik kalıpta ilk terim, çağrıda ayraç."
+  },
+  {
+   "kelime": "işlem",
+   "aciklama": "İşlem tanımı açar; başlangıç parametresi `... al`dır. Birim/paket sözleşmesinde `... <Tür> olarak al` ve ardından `<Tür> döndürür` ya da `değer döndürmez` yazılır; değer `... döndür` ile çıkar.\n\n`işlem karesini hesapla`"
+  },
+  {
+   "kelime": "eylem",
+   "aciklama": "HTTP protokolünden bağımsız, açık imzalı uygulama iş kuralı ve transaction sınırı tanımlar. Web, CLI ya da görevden aynı biçimde çağrılır.\n\n`eylem notu kaydet`"
+  },
+  {
+   "kelime": "al",
+   "aciklama": "İşlem parametresi bildirir. Başlangıç: `sayıyı al`; açık API: `sayıyı Ondalık olarak al`."
+  },
+  {
+   "kelime": "döndür",
+   "aciklama": "İşlemden değer döndürür. `yok döndür` Seçenek, `\"...\" hatasını döndür` Sonuç üretir. Yapılandırılmış biçim: `\"KOD\" kodlu \"mesaj\" hatasını döndür`."
+  },
+  {
+   "kelime": "kodlu",
+   "aciklama": "Kararlı etiketli Hata üretir. Kod A-Z ile başlar; A-Z, 0-9 ve `_` kullanır.\n\n`\"DOSYA_YOK\" kodlu \"Dosya bulunamadı\" hatasını döndür`"
+  },
+  {
+   "kelime": "nedeniyle",
+   "aciklama": "Yeni bir Hata'yı başka bir Hata ile sararak neden zinciri kurar."
+  },
+  {
+   "kelime": "verisiyle",
+   "aciklama": "Hata'ya Metin sözlüğü biçiminde makinece okunabilir bağlam ekler."
+  },
+  {
+   "kelime": "kodu",
+   "aciklama": "Hata'nın kararlı etiketini verir; `göre` ile eşlenebilir.\n\n`hatanın kodu`"
+  },
+  {
+   "kelime": "yapı",
+   "aciklama": "Alanları türleriyle bildirilen kayıt türü tanımlar; `yeni <Ad>` ile kurulur."
+  },
+  {
+   "kelime": "yeni",
+   "aciklama": "Bir yapıdan değer oluşturur.\n\n`ayşe yeni Öğrenci olsun`"
+  },
+  {
+   "kelime": "test",
+   "aciklama": "Test bloğu açar; `dil dene` (ve playground) koşar. Doğrulama: `... olmalı`."
+  },
+  {
+   "kelime": "olmalı",
+   "aciklama": "Test doğrulaması: `kare 16 ya eşit olmalı`. Tutmazsa D001 beklenen/bulunanı gösterir."
+  },
+  {
+   "kelime": "ekle",
+   "aciklama": "Listeye öğe ekler ya da dosya sonuna satır ekler.\n\n`sayılara 5 ekle`"
+  },
+  {
+   "kelime": "artır",
+   "aciklama": "Sayıyı yerinde artırır.\n\n`toplamı notla artır`"
+  },
+  {
+   "kelime": "azalt",
+   "aciklama": "Sayıyı yerinde azaltır.\n\n`sayacı 1 azalt`"
+  },
+  {
+   "kelime": "böl",
+   "aciklama": "Bölme cümlesi: `ortalamayı toplamı adede böl`."
+  },
+  {
+   "kelime": "göre",
+   "aciklama": "Desen eşleştirme açar; kollar `\"kare\" ise`, varsayılan `değilse`."
+  },
+  {
+   "kelime": "dene",
+   "aciklama": "Başarabilir işi Sonuç'a çevirir: `dosyasını okumayı dene`, `sayısını almayı dene`."
+  },
+  {
+   "kelime": "varsa",
+   "aciklama": "Seçenek sorgusu; bu dalda `değeri` erişimi güvenlidir (T036 daraltması)."
+  },
+  {
+   "kelime": "başarılıysa",
+   "aciklama": "Sonuç sorgusu; bu dalda `değeri` güvenlidir, `değilse` dalında `hatası`."
+  },
+  {
+   "kelime": "yok",
+   "aciklama": "Değerin yokluğu (Seçenek). Koleksiyon boşluğu ayrıdır: `boşsa`."
+  },
+  {
+   "kelime": "kullan",
+   "aciklama": "Kaynak bağlar: `hesap_araclari birimini kullan` aynı klasördeki dosyayı, `grafik paketini kullan` proje bağımlılığını alır (RFC-0009)."
+  },
+  {
+   "kelime": "bitir",
+   "aciklama": "`programı bitir` — programı o noktada sonlandırır."
+  },
+  {
+   "kelime": "bekle",
+   "aciklama": "`yarım saniye bekle` ya da eşzamanlı bloktan sonra `hepsini bekle`."
+  },
+  {
+   "kelime": "listesi",
+   "aciklama": "Liste sabiti: `3, 7, 1, 9 listesi`. Virgülden sonra boşluk liste ayracıdır."
+  },
+  {
+   "kelime": "sil",
+   "aciklama": "Listeden ilk eşleşen öğeyi ya da sözlükten anahtarı siler; yoksa sessizdir.\n\n`sayılardan 5 i sil`"
+  },
+  {
+   "kelime": "yönlendir",
+   "aciklama": "Web: tarayıcıyı başka adrese gönderir (303).\n\n`\"/liste\" adresine yönlendir`"
+  },
+  {
+   "kelime": "çerezine",
+   "aciklama": "Web: yanıtla Set-Cookie gönderir; okumak için rota içinde `çerezler` sözlüğü hazırdır.\n\n`\"oturum\" çerezine kimlik yaz`"
+  },
+  {
+   "kelime": "herkese",
+   "aciklama": "Durum değiştiren rotanın açık erişim politikasıdır; CSRF yine zorunludur.\n\n`herkese açık`"
+  },
+  {
+   "kelime": "önbelleklenebilir",
+   "aciklama": "GET/HEAD rotasının açık politikası: oturum/CSRF/çerez kullanmayan 200 yanıtı paylaşılan önbelleğe `public, max-age=0, s-maxage=N` ile açar; Set-Cookie'li yanıt `no-store` kalır.\n\n`herkese açık önbelleklenebilir 300 saniye`"
+  },
+  {
+   "kelime": "makine",
+   "aciklama": "POST rotasının açık politikası: CSRF/Origin istemeyen makine ucu (ör. Outlook autodiscover). Oturum, çerez ve CSRF belirteci derlemede yasaktır (T061), yanıt Set-Cookie taşımaz; gövde yalnız XML/JSON, en çok 8 KiB.\n\n`herkese açık makine uç noktası`"
+  },
+  {
+   "kelime": "oturum",
+   "aciklama": "Kimliği doğrulanmış kullanıcı isteyen rota politikasıdır.\n\n`oturum gerekli`"
+  },
+  {
+   "kelime": "yetkisi",
+   "aciklama": "Sunucu tarafı rozet denetimi yapan rota politikasıdır.\n\n`\"yönetici\" yetkisi gerekli`"
+  },
+  {
+   "kelime": "istemci",
+   "aciklama": "Handler için oran sınırıyla aynı trusted IP metni.\n\n`ip istemci adresi olsun`"
+  },
+  {
+   "kelime": "birincil",
+   "aciklama": "Açılış işinin sahibi mi: tek süreçte ve çok işçi grubunun ilk birincil işçisinde doğru, ikincil/yeniden başlatılan işçide yanlış.\n\n`açılış_sahibi birincil süreç olsun`"
+  },
+  {
+   "kelime": "belirteci",
+   "aciklama": "Form için sunucu oturumuna bağlı CSRF değeri üretir.\n\n`csrf csrf belirteci olsun`"
+  },
+  {
+   "kelime": "doğrulanıyorsa",
+   "aciklama": "Parolayı Argon2id veya maliyeti 4–14 olan legacy bcrypt özetiyle doğrular; düz parola karşılaştırması yapmaz.\n\n`verilen özet ile doğrulanıyorsa`"
+  },
+  {
+   "kelime": "rolüyle",
+   "aciklama": "Başarılı girişte yeni, döndürülmüş sunucu oturumu açar.\n\n`\"Zeynep\" kullanıcısını \"yönetici\" rolüyle oturuma al`"
+  },
+  {
+   "kelime": "HTTP",
+   "aciklama": "Native HTTPS GET/POST: başlık ve gövdeyle, süre milisaniye; Metin sözlüğü Sonucu.\n\n`sonuç adres \"POST\" başlıklar gövde 5000 ile HTTP isteğini dene olsun`"
+  },
+  {
+   "kelime": "JSON",
+   "aciklama": "HTTP JSON alanları kanonik JSON metni olarak Metin sözlüğü Sonucu’nda döner; bool true ile metin true ayrıdır.\n\n`sonuç metin HTTP JSON sözlüğünü okumayı dene olsun`"
+  },
+  {
+   "kelime": "ortam",
+   "aciklama": "Yalnız ana projenin http_gizli_değişkenleri listesinde izinli adı okur; iz kaydında kapalıdır.\n\n`sonuç \"TURNSTILE_SECRET\" gizli ortam değerini okumayı dene olsun`"
+  },
+  {
+   "kelime": "isteğini",
+   "aciklama": "HTTP istek adaptörünün başarısızlığı Sonuç olur; yeni çağrı eylem transaction’ında kapalıdır."
+  },
+  {
+   "kelime": "sözlüğünü",
+   "aciklama": "HTTP JSON nesnesini sınırlı, kanonik değerli Metin sözlüğü Sonucu olarak okur."
+  },
+  {
+   "kelime": "argon2",
+   "aciklama": "Parolanın Argon2id PHC özetini üretir (kriptografi yetkinliği); düz parola saklanmaz.\n\n`özet parolanın argon2 özeti olsun`"
+  },
+  {
+   "kelime": "totp",
+   "aciklama": "160 bit Base32 TOTP gizli anahtarı üretir; otpauth bağlantısında kullanılır.\n\n`gizli yeni totp anahtarı olsun`"
+  },
+  {
+   "kelime": "anahtarıyla",
+   "aciklama": "RFC 6238 TOTP kodunu adaptörün saatiyle ±30 saniye penceresinde doğrular.\n\n`kod gizli anahtarıyla doğrulanıyorsa`"
+  },
+  {
+   "kelime": "göndermeyi",
+   "aciklama": "SMTP ile düz metin e-posta gönderir (ağ yetkinliği + `e_posta_bağlantı_değişkeni`); geri alınamaz, eylem içinde kullanılmaz.\n\n`sonuç alıcı konu gövde ile ileti göndermeyi dene olsun`"
+  },
+  {
+   "kelime": "ekli",
+   "aciklama": "SMTP MIME e-posta: Metin alıcı/konu/gövde/HTML/yanıt-adresi/bağlantı ve Metin yol listesi. Boş bağlantı proje ortam ayarını kullanır; ekler için dosya-okuma gerekir. Geri alınamaz; eylem ve iz kaydı kapalıdır.\n\n`sonuç alıcı konu düz html yanıt ekler bağlantı ile ekli ileti göndermeyi dene olsun`"
+  },
+  {
+   "kelime": "görünüm",
+   "aciklama": "`<ad> görünüm olsun` + girintili HTML ağacı: her satır `etiket öznitelik değer …`, `\"sabit\"`, `metin ifade` (kaçışlı) ya da `ham ifade` (kaçışsız); sonuç Metin.\n\n`form_html görünüm olsun\n    form method \"post\" action adres\n        input type \"email\" name \"eposta\" value eposta`"
+  },
+  {
+   "kelime": "üzerinden",
+   "aciklama": "E-postayı ortam değişkeni yerine verilen SMTP bağlantı metniyle gönderir (panelden ayarlanan SMTP); ağ hedefi denetimi aynen uygulanır.\n\n`sonuç alıcı konu gövde ile bağlantı üzerinden ileti göndermeyi dene olsun`"
+  },
+  {
+   "kelime": "rotalarını",
+   "aciklama": "Birimin üst düzey rotalarını bu satırın yerine, kendi sırasıyla ana programa katar (rota birimleri; büyük ana.dil'i bölmek için). Birimin tanımları da alınır.\n\n`panel_guvenlik rotalarını kullan`"
+  },
+  {
+   "kelime": "parolası",
+   "aciklama": "RFC-0047: `yeni uygulama parolası` — cihaz başına uygulama parolası (kriptografi + `uygulama_parolası_anahtarları`); `{görünen, önek, özet}` sözlüğü. `görünen` yalnız bir kez gösterilir, depoya önek ve özet yazılır. Yalnız oturumlu, durum değiştiren rotada ya da rota dışı kodda üretilir (T063); IO izi kaydı açıkken üretilmez.\n\n`parola yeni uygulama parolası olsun`"
+  },
+  {
+   "kelime": "şifrelenmişi",
+   "aciklama": "Gizli değeri XChaCha20-Poly1305 ile şifreler (kriptografi yetkinliği + `gizli_anahtar_değişkeni`); çıktı `zee1:` metnidir, veritabanında saklanabilir.\n\n`sifreli parolanın gizli şifrelenmişi olsun`"
+  },
+  {
+   "kelime": "çözmeyi",
+   "aciklama": "`zee1:` metnini gizli anahtarla çözer; anahtar farklı ya da veri bozuksa başarısız Sonuç.\n\n`sonuç sifreli gizli çözmeyi dene olsun`"
+  },
+  {
+   "kelime": "sorgulamayı",
+   "aciklama": "Bildirilmiş loopback çözücüye DNS sorgusu (`dns` yetkinliği, `dns_çözücü`, `dns_dnssec`): MX, TXT, TLSA ya da adres (A + AAAA) → kayıt başına satırlı Metin sözlük listesi Sonucu (`ad`, `ttl`, `doğrulanmış` + türe özgü alanlar). Kayıt/alan yoksa boş liste; geçici hata C033 `tür` verisiyle.\n\n`kayıtlar \"ornek.test\" için MX kayıtlarını sorgulamayı dene olsun`"
+  },
+  {
+   "kelime": "kurumsal",
+   "aciklama": "Alan adının RFC 7489 kurumsal alanı (DMARC hizalaması): proje `kamu_son_ekleri` listesi + bir etiket, küçük harfli; ad geçersizse ya da kamu son ekinin kendisiyse boş Metin. `dns` yetkinliği; liste exact SHA-256 ile açılışta yüklenir.\n\n`kök gönderen_alanı alanının kurumsal alanı olsun`"
+  },
+  {
+   "kelime": "dinleyicisinde",
+   "aciklama": "Adlı dinleyiciden (proje.dil `dinleyiciler`, systemd soket devri) kabul edilen her bağlantı için bloğu taze ortamda koşar; blok `bağlantı` Sözlüğünü (dinleyici, uzak_adres, uzak_kapı, yerel_kapı) görür. `ağ-dinleyici` yetkinliği ister.\n\n`\"smtp_v4\" dinleyicisinde bağlantı geldiğinde`"
+  },
+  {
+   "kelime": "bağlantıdan",
+   "aciklama": "O anki bağlantıdan CRLF ile biten tek satırı okur → Metin Sonucu; çıplak CR/LF, uzun satır, kodlama, zaman aşımı, kapanma ve kapanış C030 Hata verisinde `tür` ile ayrılır.\n\n`komut bağlantıdan satır okumayı dene olsun`"
+  },
+  {
+   "kelime": "bağlantıda",
+   "aciklama": "STARTTLS: ara bellekte bekleyen düz metin yoksa o anki bağlantıyı TLS'e yükseltir → Metin Sonucu (sürüm ve şifre takımı); aynı pakette gelen komut varsa bağlantı kapanır (`tür=tls`). Önce protokolün hazır satırını yaz.\n\n`sonuç bağlantıda TLS başlatmayı dene olsun`"
+  },
+  {
+   "kelime": "bloğunu",
+   "aciklama": "SMTP DATA gövdesini (nokta doldurma çözülür, yalnız birebir CRLF.CRLF biter) belleğe almadan `0600` geçici dosyaya akıtır → Sözlük Sonucu (`yol`, `sha256`, `bayt`); çıplak CR/LF `satır_sonu`, sınır `boyut_aşımı` (blok sonlandırıcıya kadar tüketilir, dosya silinir).\n\n`ileti bağlantıdan nokta bloğunu dosyaya almayı dene olsun`"
+  },
+  {
+   "kelime": "baytı",
+   "aciklama": "IMAP literal'inin tam n baytını geçici dosyaya akıtır → Sözlük Sonucu (`yol`, `sha256`, `bayt`); n `bağlantı_blok_sınırı`nı aşarsa hiç bayt okunmadan `boyut_aşımı`.\n\n`ek bağlantıdan uzunluk baytı dosyaya almayı dene olsun`"
+  },
+  {
+   "kelime": "parçasını",
+   "aciklama": "O anki bağlantıya satır sonu EKLEMEDEN yazar (ör. IMAP `+ `); CR/LF/NUL reddedilir, satır sonunu yalnız `satırını yaz` üretir. Cümle biçiminde hata görevi bitirir, `… yazmayı dene` Sonuç verir.\n\n`bağlantıya \"+ \" parçasını yaz`"
+  },
+  {
+   "kelime": "satırlarıyla",
+   "aciklama": "Dosyayı RFC 2045 base64 satırları olarak (76 karakter + CRLF, son satır dahil) belleğe almadan bağlantıya akıtır → TamSayı Sonucu (yazılan bayt = e + 2·⌈e/76⌉, e = 4·⌈b/3⌉); `dosya-okuma`/`veri-okuma` ister. Aralıklı biçim `satırlarının K baytından N baytını` kodlanmış çıktıda konumlanır (IMAP `BODY[n]<K.N>`). Aynı satırlar `… satırlarıyla \"<hedef>\" dosyasına eklemeyi dene` ile hedef dosyanın sonuna akar (K-408; `dosya-yazma`/`veri-yazma`, kaynak ve hedef ≤ 32 MiB, spec/08 atomik ekleme).\n\n`n yol dosyasını base64 satırlarıyla bağlantıya aktarmayı dene olsun`"
+  },
+  {
+   "kelime": "aktarmayı",
+   "aciklama": "Dosyayı belleğe almadan bağlantıya akıtır → TamSayı Sonucu (kuyruğa alınan bayt); `dosya-okuma` da ister, `bağlantı_blok_sınırı`nı aşan dosya `boyut_aşımı`.\n\n`sonuç bağlantıya yol dosyasını aktarmayı dene olsun`"
+  },
+  {
+   "kelime": "öğesi",
+   "aciklama": "Listede 1 tabanlı sıra ile öğenin kopyası (RFC-0029); sıra tek ad ya da TamSayı sabitidir, aralık dışı C031. Olmayabilecek öğe için `… öğesini almayı dene` → Sonuç (`SIRA_DISI`).\n\n`harf harflerin sıra. öğesi olsun`"
+  },
+  {
+   "kelime": "bağlanmayı",
+   "aciklama": "Giden TCP: `ağ` + proje.dil `ağ_hedefleri` içindeki `tcp://<konak>:<kapı>` ya da `tcp://*:25` (yalnız public IP) hedefine bağlanır → Sözlük Sonucu (`uzak_adres`, `uzak_kapı`, `yerel_kapı`); ad bir kez çözülür, bağlantı denetlenen IP'ye açılır. Başarıda görevin bağlantısı olur ve satır/parça/blok kalıpları onun üzerinde çalışır. Ret `tür`: hedef_yasak, çözülemedi, bağlanamadı, zaman_aşımı, zaten_bağlı, sınır, geçersiz.\n\n`sonuç \"mx1.alici.ornek:25\" adresine bağlanmayı dene olsun`"
+  },
+  {
+   "kelime": "istemcisi",
+   "aciklama": "Giden bağlantıda istemci STARTTLS → Sözlük Sonucu (`doğrulandı` evet/hayır, `doğrulama_hatası`, `sürüm`, `takım`, `sunucu_adı`, `sertifika_sha256`, `spki_sha256`, `zincir_sha256`, `zincir_spki_sha256`). PKIX hatası el sıkışmayı durdurmaz ama açıkça raporlanır (DANE/fırsatçı TLS); MTA-STS `enforce` için `doğrulandı` denetlenmeli.\n\n`tls bağlantıda TLS istemcisi başlatmayı dene \"mx1.alici.ornek\" ile olsun`"
+  },
+  {
+   "kelime": "bağlantıya",
+   "aciklama": "O anki bağlantıya bir satır yazar; CRLF'yi çalışma zamanı ekler, CR/LF/NUL içeren metin reddedilir. Cümle biçiminde hata bağlantı görevini C030 ile bitirir, `... yazmayı dene` Sonuç verir.\n\n`bağlantıya \"220 hazır\" satırını yaz`"
+  },
+  {
+   "kelime": "türünde",
+   "aciklama": "Dosya yanıtının kayıtlı içerik türü (application/pdf, image/png, text/csv, application/zip, OOXML, application/xml, application/x-apple-aspen-config, application/octet-stream …); kayıtta olmayan tür C013 Sonucu. K-406 metin yanıtında (`metnini … türünde gönder`) yalnız metin satırları, başka tür S037.\n\n`sonuç yol dosyasını \"application/pdf\" türünde \"fatura.pdf\" adıyla ek olarak göndermeyi dene olsun`"
+  },
+  {
+   "kelime": "metnini",
+   "aciklama": "K-406: bellekteki metni kayıtlı metin türüyle (text/plain, text/csv, text/calendar, text/vcard, application/xml) 200 yanıtı olarak gönderir; nosniff + no-store + sandbox CSP, ek (attachment) yok, gövde bayt bayt aynı. RFC-0047: `… türünde <durum> durumuyla gönder` durumu kapalı kümeden seçer (200, 201, 207, 400, 403, 404, 409, 412, 415). Rotayı bitirir; başka tür ya da durum S037.\n\n`xml metnini \"application/xml\" türünde 207 durumuyla gönder`"
+  },
+  {
+   "kelime": "adıyla",
+   "aciklama": "Dosya yanıtında tarayıcıya önerilen ad; çalışma zamanı `Content-Disposition: attachment` + RFC 6266 `filename*` kurar, CR/LF, tırnak, yol ve yön karakterli ad C013.\n\n`sonuç yol dosyasını \"text/csv\" türünde \"kişiler.csv\" adıyla ek olarak göndermeyi dene olsun`"
+  },
+  {
+   "kelime": "onaltılık",
+   "aciklama": "Dosyanın ilk 1–64 baytını küçük harf onaltılık Metin Sonucu olarak okur (dosya-okuma); içerik imzası denetimi içindir, dosya daha kısaysa olan kadar.\n\n`imza yol dosyasının ilk 8 baytını onaltılık okumayı dene olsun`"
+  },
+  {
+   "kelime": "baytından",
+   "aciklama": "Dosyanın verilen bayt konumundan en çok 1 MiB'lık aralığını okur (dosya-okuma): `metin olarak` katı UTF-8 Metin, `base64` ikili içeriği base64 Metin olarak verir; dosya sonunda olan kadar.\n\n`bölüm yol dosyasının 0 baytından 65536 baytını metin olarak okumayı dene olsun`"
+  },
+  {
+   "kelime": "base64",
+   "aciklama": "Kodlama adı: aralıklı okumada ikili içeriği RFC 4648 base64 Metin olarak verir; `çözerek` kalıbında MIME base64'ü (CRLF/boşluk atlanır, dolgu zorunlu) baytlara çözer.\n\n`ek parça base64 çözerek yol dosyasına yazmayı dene olsun`"
+  },
+  {
+   "kelime": "quoted_printable",
+   "aciklama": "Kodlama adı: RFC 2045 quoted-printable gövdeyi baytlara çözer; yumuşak satır sonu birleşir, bozuk `=` dizisi C032 `kaçış`. Bellekte `gövdenin quoted_printable çözümünü [latin1|latin5|cp1254 olarak] almayı dene` → Sonuç<Metin> (CRLF ya da LF satır sonu); `metnin quoted_printable karşılığı` UTF-8 metni QP'ye kodlar.\n\n`ek parça quoted_printable çözerek yol dosyasına yazmayı dene olsun`"
+  },
+  {
+   "kelime": "mime",
+   "aciklama": "Satırlı MIME base64 gövdesi (CR/LF/boşluk/sekme atlanır, dolgu zorunlu): `gövdenin mime base64 çözümünü [latin1|latin5|cp1254 olarak] almayı dene` → Sonuç<Metin>; UTF-8 varsayılan ve katı, sonuç ≤ 16 MiB, bozuk girdi C032 (`tür`, `konum`); yetkinlik istemez.\n\n`düz gövdenin mime base64 çözümünü latin5 olarak almayı dene olsun`"
+  },
+  {
+   "kelime": "çözerek",
+   "aciklama": "Kodlanmış Metni (base64 ya da quoted_printable) çözüp dosyaya bayt-kesin yazar (dosya-yazma): `yazmayı dene` yeni dosya (var olan hedef ezilmez), `eklemeyi dene` sona ekler; sonuç `yol`/`sha256`/`bayt` sözlüğüdür. Bozuk kodlama C032.\n\n`ek parça base64 çözerek \"ek.bin\" dosyasına eklemeyi dene olsun`"
+  },
+  {
+   "kelime": "özeti",
+   "aciklama": "Metnin UTF-8 baytlarının SHA-256 özeti: 64 küçük harf onaltılık Metin; dosya özetiyle aynı biçim, yetkinlik istemez.\n\n`özet gövdenin sha256 özeti olsun`"
+  },
+  {
+   "kelime": "utf8",
+   "aciklama": "Metnin UTF-8 oktet sayısı (TamSayı): `uzunluğu` harf sayar, bu bayt sayar — SMTP/IMAP oktet sınırları için; yetkinlik istemez.\n\n`oktet satırın utf8 bayt sayısı olsun`"
+  },
+  {
+   "kelime": "karşılığı",
+   "aciklama": "Metnin UTF-8 baytlarının dolgulu RFC 4648 base64'ü (Metin, satır kırmadan); yetkinlik istemez.\n\n`kod alanın base64 karşılığı olsun`"
+  },
+  {
+   "kelime": "çözümünü",
+   "aciklama": "Tek satır base64'ü katı çözer → Sonuç<Metin>: dolgu zorunlu, boşluk/satır sonu yok, çıktı ≤ 1 MiB ve geçerli UTF-8; bozuk girdi C032 (`tür`, `konum`), mesaj girdiyi taşımaz.\n\n`düz kodun base64 çözümünü almayı dene olsun`"
+  },
+  {
+   "kelime": "noktası",
+   "aciklama": "`harfin kod noktası` tek harfin Unicode değeri (TamSayı; tek harf değilse C032 çalışma hatası); `sayının kod noktası harfini almayı dene` ters yön → Sonuç<Metin> (vekil ve 1114111 üstü C032).\n\n`nul 0 kod noktası harfini almayı dene olsun`"
+  },
+  {
+   "kelime": "küçültmeyi",
+   "aciklama": "Görseli azami kenara küçültüp .jpg/.png/.webp olarak yazar; büyütmez.\n\n`sonuç kaynak görselini hedef dosyasına 1600 piksele küçültmeyi dene olsun`"
+  },
+  {
+   "kelime": "imzasını",
+   "aciklama": "DKIM imzasını (`b=`) Zee'nin kanonikleştirdiği veri ve `p=` açık anahtarıyla doğrular (`kriptografi`): `rsa-sha256` (1024–4096 bit) ya da `ed25519-sha256`; veride satır sonu `\\n` yazılır, imza girdisinde CRLF olur. Başarı `doğrulandı`/`algoritma`/`anahtar_biti` sözlüğü; `rsa-sha1`, kısa/uzun/iptal anahtar ve bozuk imza C034. İmzalamak için: `veri verisi için \"<credential>\" özel anahtarıyla \"ed25519-sha256\" olarak imzalamayı dene` (`dkim_anahtarları`; kâhin denetimi, C034).\n\n`sonuç b dkim imzasını veri verisi için p anahtarıyla a olarak doğrulamayı dene olsun`"
+  },
+  {
+   "kelime": "gövdesinin",
+   "aciklama": "DKIM gövde özeti (`bh=`): Zee'nin kanonikleştirdiği gövdenin SHA-256'sı, base64 (`kriptografi`). Satır sonunu `\\n` yaz; özet CRLF baytları üzerinde alınır, gövdede CR varsa yürütme C034 ile durur. Boş simple gövde `\"\\n\"`, boş relaxed gövde `\"\"`dir. Büyük ya da ham CRLF ileti için dosyadan akışlı: `blok dosyasının <baş> baytından \"relaxed\" kipinde dkim gövde özetini almayı dene` (simple/relaxed, ≤ 32 MiB).\n\n`bh gövde gövdesinin dkim gövde özeti olsun`"
+  }
+ ],
+ "ornekler": [
+  {
+   "dosya": "golden/01-merhaba-dunya.dil",
+   "kaynak": "# 01 — Merhaba Dünya\n# İlk milestone programı. Tek satır, tırnak dışında hiç noktalama yok.\n# Sınanan: metin sabiti + \"yaz\" (nesne→eylem akışı, K-002).\n\n\"Dünyaya merhaba\" yaz\n"
+  },
+  {
+   "dosya": "golden/02-degiskenler.dil",
+   "kaynak": "# 02 — Değişkenler ve yazma\n# Sınanan: \"olsun\" ile değer bağlama (K-003), \"ile\" ile metin birleştirme (K-004),\n# Türkçe karakterli tanımlayıcılar (ç ğ ı İ ö ş ü).\n\nisim \"Ayşe\" olsun\nyaş 10 olsun\nşehir \"İzmir\" olsun\n\n\"Benim adım \" ile isim yaz\nisim ile \" \" ile yaş ile \" yaşında\" yaz\nisim ile \" \" ile şehir ile \" şehrinde yaşıyor\" yaz\n"
+  },
+  {
+   "dosya": "golden/03-girdi-alma.dil",
+   "kaynak": "# 03 — Kullanıcıdan girdi alma\n# Sınanan: \"diye sor\" ve son yanıtı taşıyan \"yanıt\" değeri (K-007).\n# AÇIK: \"yanıt\" adı 24-http-istemcisi ile çakışıyor — bkz. günlük K-007.\n\n\"Adın ne?\" diye sor\nad yanıt olsun\n\n\"Merhaba \" ile ad yaz\n"
+  },
+  {
+   "dosya": "golden/04-hesap-makinesi.dil",
+   "kaynak": "# 04 — Hesap makinesi (v0.1 kabul programı)\n# Sınanan: dört işlem kalıpları — genitif yapı (K-008),\n# metinden sayıya dönüşüm: \"yanıtın sayısı\" (K-009).\n\n\"Birinci sayı?\" diye sor\nbirinci yanıtın sayısı olsun\n\n\"İkinci sayı?\" diye sor\nikinci yanıtın sayısı olsun\n\ntoplam birinci ile ikincinin toplamı olsun\nfark birinci ile ikincinin farkı olsun\nçarpım birinci ile ikincinin çarpımı olsun\nbölüm birincinin ikinciye bölümü olsun\n\n\"Toplam: \" ile toplam yaz\n\"Fark: \" ile fark yaz\n\"Çarpım: \" ile çarpım yaz\n\"Bölüm: \" ile bölüm yaz\n"
+  },
+  {
+   "dosya": "golden/05-kosullar.dil",
+   "kaynak": "# 05 — Koşullar ve zincirleme\n# Sınanan: \"... ise / değilse\" (K-005), zincir: \"değilse <koşul> ise\",\n# karşılaştırma kalıpları: \"veya daha büyükse\" = >= (K-010).\n\npuan 85 olsun\n\npuan 90 veya daha büyükse\n    \"Pekiyi\" yaz\ndeğilse puan 70 veya daha büyükse\n    \"İyi\" yaz\ndeğilse puan 50 veya daha büyükse\n    \"Orta\" yaz\ndeğilse\n    \"Geçmedi\" yaz\n"
+  },
+  {
+   "dosya": "golden/06-donguler.dil",
+   "kaynak": "# 06 — Döngüler\n# Sınanan: \"N kez tekrarla\", \"1 den 100 e kadar her sayı için\" (aralık),\n# \"olduğu sürece\" = while (K-006). Sayı sabitlerinde ekler ayrı yazılır: \"1 den\" (K-011).\n\n10 kez tekrarla\n    \"Merhaba\" yaz\n\n1 den 100 e kadar her sayı için\n    sayı çiftse\n        sayıyı yaz\n\nsayaç 3 olsun\nsayaç 0 dan büyük olduğu sürece\n    sayacı yaz\n    sayacı 1 azalt\n"
+  },
+  {
+   "dosya": "golden/07-sayi-tahmini.dil",
+   "kaynak": "# 07 — Sayı tahmini oyunu (v0.1 kabul programı)\n# Sınanan: rastgele sayı, \"olana kadar tekrarla\" = until (K-006),\n# koşul zinciri + girdi + dönüşüm birlikte.\n\ngizli 1 ile 100 arasında rastgele sayı olsun\nbildi yanlış olsun\n\nbildi doğru olana kadar tekrarla\n    \"Tahminin?\" diye sor\n    tahmin yanıtın sayısı olsun\n\n    tahmin gizliden küçükse\n        \"Daha büyük söyle\" yaz\n    değilse tahmin gizliden büyükse\n        \"Daha küçük söyle\" yaz\n    değilse\n        \"Bildin!\" yaz\n        bildi doğru olsun\n"
+  },
+  {
+   "dosya": "golden/08-listeler.dil",
+   "kaynak": "# 08 — Listeler\n# Sınanan: liste sabiti \"3, 7, 1, 9 listesi\" (K-012), \"ekle\",\n# \"adedi/ilki/sonu\" erişimleri, çoğuldan tekile gezinme:\n# \"her sayı için\" → gezilen koleksiyon \"sayılar\" (K-013).\n\nsayılar 3, 7, 1, 9 listesi olsun\nsayılara 5 ekle\n\n\"Adet: \" ile sayıların adedi yaz\n\"İlk: \" ile sayıların ilki yaz\n\"Son: \" ile sayıların sonu yaz\n\nher sayı için\n    sayıyı yaz\n"
+  },
+  {
+   "dosya": "golden/09-liste-isleme.dil",
+   "kaynak": "# 09 — Liste işleme: süzme ve toplam\n# Sınanan: boş liste, döngü içinde biriktirme (\"toplamı notla artır\"),\n# koşulla süzüp başka listeye ekleme.\n# NOT: \"not\" tanımlayıcısı ile mantıksal değilleme çakışabilir — bkz. günlük K-014.\n\nnotlar 45, 90, 72, 38, 100 listesi olsun\n\ngeçenler boş liste olsun\ntoplam 0 olsun\n\nher not için\n    toplamı notla artır\n    not 50 veya daha büyükse\n        geçenlere notu ekle\n\n\"Toplam: \" ile toplam yaz\n\"Geçen sayısı: \" ile geçenlerin adedi yaz\n"
+  },
+  {
+   "dosya": "golden/10-sozlukler.dil",
+   "kaynak": "# 10 — Sözlükler\n# Sınanan: \"boş sözlük\", anahtar-değer atama/okuma: \"yaşların X değeri\" (K-015),\n# üyelik: \"yaşlarda X varsa\", sözlük üzerinde gezinme: \"yaşlardaki her ad için\".\n\nyaşlar boş sözlük olsun\n\nyaşların \"Ayşe\" değeri 10 olsun\nyaşların \"Ali\" değeri 12 olsun\n\nyaşlarda \"Ayşe\" varsa\n    \"Ayşe \" ile yaşların \"Ayşe\" değeri ile \" yaşında\" yaz\n\nyaşlardaki her ad için\n    ad ile \": \" ile yaşların ad değeri yaz\n"
+  },
+  {
+   "dosya": "golden/11-metin-islemleri.dil",
+   "kaynak": "# 11 — Metin işlemleri\n# Sınanan: metin özellikleri (uzunluğu, büyük/küçük harflisi, kelimeleri),\n# \"içeriyorsa\" koşulu.\n\ncümle \"Türkçe düşün, Türkçe yaz\" olsun\n\n\"Uzunluk: \" ile cümlenin uzunluğu yaz\ncümlenin büyük harflisi yaz\ncümlenin küçük harflisi yaz\n\ncümle \"Türkçe\" içeriyorsa\n    \"Geçiyor\" yaz\n\nkelimeler cümlenin kelimeleri olsun\nher kelime için\n    kelimeyi yaz\n"
+  },
+  {
+   "dosya": "golden/12-islem-tanimi.dil",
+   "kaynak": "# 12 — İşlem tanımı (master plandaki örnek, bölüm 6)\n# Sınanan: \"işlem <eylem cümlesi adı>\", parametre bildirimi \"sayıları al\",\n# \"sonucu döndür\". İşlem ÇAĞRISI sözdizimi AÇIK KARARDIR (K-016).\n\nişlem ortalamayı hesapla\n    sayıları al\n\n    toplam 0 olsun\n    her sayı için\n        toplamı sayıyla artır\n\n    sonucu toplamı sayıların adedine böl\n    sonucu döndür\n\nnotlar 80, 90, 100 listesi olsun\n\n# AÇIK (K-016): aşağıdaki çağrı biçimi geçici öneridir.\nortalama notlar için ortalamayı hesapla olsun\nortalamayı yaz\n"
+  },
+  {
+   "dosya": "golden/13-islem-parametreleri.dil",
+   "kaynak": "# 13 — Parametreli işlem\n# Sınanan: birden çok parametre (\"adı al\" / \"yaşı al\"), değer döndürmeyen işlem,\n# çok argümanlı çağrı — AÇIK (K-016).\n\nişlem selamla\n    adı al\n    yaşı al\n\n    yaş 18 den küçükse\n        \"Merhaba genç \" ile ad yaz\n    değilse\n        \"Merhaba \" ile ad yaz\n\n\"Ayşe\" ve 10 ile selamla\n\"Mustafa\" ve 35 ile selamla\n"
+  },
+  {
+   "dosya": "golden/14-not-ortalamasi.dil",
+   "kaynak": "# 14 — Not ortalaması (v0.1 kabul programı)\n# Sınanan: işlem + liste + koşul birlikte; uçtan uca küçük program.\n\nişlem ortalamayı hesapla\n    sayıları al\n\n    toplam 0 olsun\n    her sayı için\n        toplamı sayıyla artır\n\n    sonucu toplamı sayıların adedine böl\n    sonucu döndür\n\nnotlar 70, 85, 90, 60 listesi olsun\nortalama notlar için ortalamayı hesapla olsun\n\n\"Ortalama: \" ile ortalama yaz\nortalama 50 veya daha büyükse\n    \"Geçtin\" yaz\ndeğilse\n    \"Kaldın\" yaz\n"
+  },
+  {
+   "dosya": "golden/15-secenek-turu.dil",
+   "kaynak": "# 15 — Seçenek türü: değer var ya da yok\n# Sınanan: null yerine Seçenek<T> — \"yok döndür\", \"varsa/yoksa\" kontrolü,\n# \"bulunanın değeri\" ile içteki değere erişim (K-017).\n\nişlem ilk çift sayıyı bul\n    sayıları al\n\n    her sayı için\n        sayı çiftse\n            sayıyı döndür\n    yok döndür\n\nsayılar 3, 7, 8, 11 listesi olsun\nbulunan sayılar için ilk çift sayıyı bul olsun\n\nbulunan varsa\n    \"Bulundu: \" ile bulunanın değeri yaz\ndeğilse\n    \"Çift sayı yok\" yaz\n"
+  },
+  {
+   "dosya": "golden/16-sonuc-ve-hata.dil",
+   "kaynak": "# 16 — Sonuç türü ve hata yönetimi\n# Sınanan: beklenen hatalar Sonuç<T,Hata> ile taşınır — \"…meyi dene\" ifadesi\n# Sonuç üretir (K-018); \"başarılıysa\", \"sonucun değeri / sonucun hatası\".\n\nsonuç \"veriler.txt\" dosyasını okumayı dene olsun\n\nsonuç başarılıysa\n    sonucun değerini yaz\ndeğilse\n    \"Okunamadı: \" ile sonucun hatası yaz\n"
+  },
+  {
+   "dosya": "golden/17-dosya-okuma.dil",
+   "kaynak": "# 17 — Dosya okuma\n# Sınanan: dosyanın satırları üzerinde gezinme. Hata durumunda varsayılan\n# davranış (panic mi Sonuç mu?) AÇIK — bkz. günlük K-018.\n\nsatırlar \"siir.txt\" dosyasının satırları olsun\n\nher satır için\n    satırı yaz\n\n\"Toplam \" ile satırların adedi ile \" satır\" yaz\n"
+  },
+  {
+   "dosya": "golden/18-dosya-yazma.dil",
+   "kaynak": "# 18 — Dosya yazma\n# Sınanan: \"yaz\" eyleminin hedef alması — \"X dosyasına yaz\" (K-019).\n# Hedefsiz \"yaz\" ekrana yazar; \"ekle\" dosyanın sonuna ekler.\n\n\"günlük.txt\" dosyasına \"Bugün hava güzeldi\" yaz\n\"günlük.txt\" dosyasına \"Yarın da güzel olsun\" ekle\n\n\"Günlük kaydedildi\" yaz\n"
+  },
+  {
+   "dosya": "golden/19-csv-analizi.dil",
+   "kaynak": "# 19 — CSV analizi\n# Sınanan: tablo verisi okuma, satırın sütun değerine erişim\n# (\"satırın not değeri\" — sözlük erişimiyle aynı kalıp, K-015).\n# Revizyon (1 Eyl, K-062): hücreler artık METİN okunur — gerçek tablolar\n# isim taşır; sayı gereken sütun `değerin sayısı` ile bilinçli çevrilir.\n\ntablo \"notlar.csv\" dosyasından okunan tablo olsun\n\ntoplam 0 olsun\ntablodaki her satır için\n    ham satırın \"not\" değeri olsun\n    puan hamın sayısı olsun\n    toplamı puanla artır\n\nortalamayı toplamı tablonun adedine böl\n\"Ortalama: \" ile ortalama yaz\n"
+  },
+  {
+   "dosya": "golden/20-json-verisi.dil",
+   "kaynak": "# 20 — JSON verisi\n# Sınanan: JSON okuma ve alan erişimi — sözlük kalıbıyla aynı: \"kişinin ad değeri\".\n# v0 kısıtı: düz (iç içe olmayan) nesne + metin değerler; tür bağlama Faz 2.\n# Revizyon (31 Ağu): sayısal alan yerine metin alanlar (Sözlük<Metin,Metin>).\n\nkişi \"kisi.json\" dosyasından okunan veri olsun\n\n\"Ad: \" ile kişinin \"ad\" değeri yaz\n\"Şehir: \" ile kişinin \"şehir\" değeri yaz\n"
+  },
+  {
+   "dosya": "golden/21-tarih-ve-saat.dil",
+   "kaynak": "# 21 — Tarih ve saat\n# Sınanan: Tarih/Saat/Süre türleri, \"bugünün yılı\" gibi özellik erişimi,\n# tarih aritmetiği: \"1 gün sonrası\".\n\nbugün bugünün tarihi olsun\nşimdi şu anın saati olsun\n\n\"Bugün: \" ile bugün yaz\n\"Yıl: \" ile bugünün yılı yaz\n\"Saat: \" ile şimdi yaz\n\nyarın bugünün 1 gün sonrası olsun\n\"Yarın: \" ile yarın yaz\n"
+  },
+  {
+   "dosya": "golden/22-yapilar.dil",
+   "kaynak": "# 22 — Yapılar\n# Sınanan: \"yapı\" tanımı, açık tür bildirimi (public yüzeyde tür yazılır),\n# \"yeni\" ile oluşturma, iyelik ekiyle alan erişimi: \"ayşenin adı\" (K-020).\n\nyapı Öğrenci\n    ad Metin\n    yaş TamSayı\n\nayşe yeni Öğrenci olsun\nayşenin adı \"Ayşe\" olsun\nayşenin yaşı 10 olsun\n\nayşenin adı ile \" \" ile ayşenin yaşı ile \" yaşında\" yaz\n"
+  },
+  {
+   "dosya": "golden/23-desen-eslestirme.dil",
+   "kaynak": "# 23 — Desen eşleştirme\n# Sınanan: \"X e göre / ... ise\" eşleştirme yüzeyi (K-021), varsayılan kol \"değilse\".\n# Exhaustiveness denetimi tür sistemine bağlanacak (master plan bölüm 8).\n\nşekil \"kare\" olsun\n\nşekle göre\n    \"daire\" ise\n        \"Köşesi yok\" yaz\n    \"kare\" ise\n        \"4 köşesi var\" yaz\n    \"üçgen\" ise\n        \"3 köşesi var\" yaz\n    değilse\n        \"Bu şekli tanımıyorum\" yaz\n"
+  },
+  {
+   "dosya": "golden/24-http-istemcisi.dil",
+   "kaynak": "# 24 — HTTP istemcisi\n# Sınanan: ağ isteği ifadesi \"adresinden gelen yanıt\", durum kodu ve gövde erişimi.\n# NOT: \"yanıt\" adı girdi almadaki (03) örtük \"yanıt\" ile çakışıyor —\n# burada bilerek \"cevap\" kullanıldı; çözüm K-007'de tartışılıyor.\n\ncevap \"https://ornek.dev/durum\" adresinden gelen yanıt olsun\n\n\"Durum: \" ile cevabın durum kodu yaz\ncevabın gövdesini yaz\n"
+  },
+  {
+   "dosya": "golden/25-web-sunucusu.dil",
+   "kaynak": "# 25 — Deneysel mini web sunucusu yüzeyi (master plan bölüm 6, K-082)\n# Sınanan: \"8080 kapısında sunucu başlat\", olay bloğu:\n# \"GET X adresine istek geldiğinde\", \"yanıtını gönder\" (K-022/K-087).\n# Gerçek TCP yalnız `dil çalıştır --deneysel-web ...` ile localhost'ta açılır.\n\n8080 kapısında sunucu başlat\n\nGET \"/durum\" adresine istek geldiğinde\n    \"çalışıyor\" yanıtını gönder\n\nGET \"/selam\" adresine istek geldiğinde\n    \"Merhaba ziyaretçi\" yanıtını gönder\n"
+  },
+  {
+   "dosya": "golden/26-paralel-gorevler.dil",
+   "kaynak": "# 26 — Eşzamanlı görevler (RFC-0011/spec-14 gerçeklemesi)\n# Revizyon (31 Ağu): master plandaki örnekte \"sonucu döndür\" tanımsızdı\n# (K-023). RFC-0011 §1 kuralı: eşzamanlı bloktaki her satır bir görev\n# bağlamasıdır; adlar \"hepsini bekle\"den SONRA sıradan değerdir, önce\n# erişim derleme hatasıdır (T033).\n# K-090: `hepsini bekle` görevleri kaynak sıralı tek-thread scheduler'da\n# ilerletir; bu iki saf görev bekleme noktası taşımadan aynı dilimde tamamlanır.\n\nişlem profili getir\n    kimi al\n    birleşik kim ile \" profili\" olsun\n    birleşiği döndür\n\nişlem faturaları getir\n    kimi al\n    birleşik kim ile \" faturaları\" olsun\n    birleşiği döndür\n\neşzamanlı olarak\n    profil \"Ayşe\" için profili getir\n    faturalar \"Ayşe\" için faturaları getir\n\nhepsini bekle\nprofil yaz\nfaturalar yaz\n"
+  },
+  {
+   "dosya": "golden/27-zaman-asimi.dil",
+   "kaynak": "# 27 — Zaman aşımı ve iptal\n# Sınanan: sahipli işbirlikli iptal — \"5 saniye içinde ... yetişmezse\"\n# (K-023/K-085); süre dolunca kalan gövde çalışmaz.\n# Süre sabitleri: \"5 saniye\", \"yarım saniye\" (29'da).\n\n5 saniye içinde\n    veri \"https://ornek.dev/rapor\" adresinden gelen yanıt olsun\n    verinin gövdesini yaz\nyetişmezse\n    \"Zaman aşımı, sonra tekrar dene\" yaz\n"
+  },
+  {
+   "dosya": "golden/28-cli-araci.dil",
+   "kaynak": "# 28 — CLI aracı\n# Sınanan: komut satırı argümanları, \"boşsa\" kontrolü, \"programı bitir\" (K-024).\n\nargümanlar komut satırından gelenler olsun\n\nargümanlar boşsa\n    \"Kullanım: selamla <isim> <isim> ...\" yaz\n    programı bitir\n\nher argüman için\n    \"Merhaba \" ile argüman yaz\n"
+  },
+  {
+   "dosya": "golden/29-esp32-led.dil",
+   "kaynak": "# 29 — ESP32: kapı sensörü ve LED (master plandaki örnek, bölüm 17)\n# Sınanan: fiziksel dünya kalıpları — sensör okuma koşulu, eyleyici komutları,\n# \"yarım saniye bekle\". Donanım isimleri kart tanım paketinden gelir.\n\nkapı açıksa\n    kırmızı ışığı yak\ndeğilse\n    yeşil ışığı yak\n\n10 kez tekrarla\n    mavi ışığı yak\n    yarım saniye bekle\n    mavi ışığı söndür\n    yarım saniye bekle\n"
+  },
+  {
+   "dosya": "golden/30-testler.dil",
+   "kaynak": "# 30 — Test yazma\n# Sınanan: \"test <açıklama>\" bloğu, doğrulama kalıbı \"... olmalı\" (K-025).\n# NOT: işlem adında \"al\" kullanmaktan kaçınıldı (\"karesini al\" deseydik\n# parametre bildirimi \"sayıyı al\" ile çakışırdı — bkz. günlük K-014).\n\nişlem karesini hesapla\n    sayıyı al\n    sonucu sayı ile sayının çarpımı olsun\n    sonucu döndür\n\ntest \"kare doğru hesaplanır\"\n    kare 4 için karesini hesapla olsun\n    kare 16 ya eşit olmalı\n\ntest \"sıfırın karesi sıfırdır\"\n    kare 0 için karesini hesapla olsun\n    kare 0 a eşit olmalı\n"
+  },
+  {
+   "dosya": "golden/31-birimler.dil",
+   "kaynak": "# 31 — Birimler (korpus genişletmesi, RFC-0009 §2)\n# Sınanan: \"X birimini kullan\" — tanımlar görünür, üst düzey kapsüllü,\n# birim testleri \"dil dene\" kapsamında.\n\nhesap_araclari birimini kullan\n\netiket 49,90 olsun\nöde etiket için kdvli fiyatı hesapla olsun\n\"Ödenecek: \" ile öde ile \" lira\" yaz\n"
+  },
+  {
+   "dosya": "golden/32-ondalik-market.dil",
+   "kaynak": "# 32 — Ondalık market hesabı (korpus genişletmesi, RFC-0013)\n# Sınanan: bitişik virgül (3,14), onluk tam aritmetik (0,1+0,2=0,3 sözü),\n# tam kısmı / yuvarlanmışı, TamSayı→Ondalık örtük genişleme.\n\nkilo 2,5 olsun\nbirim_fiyat 19,99 olsun\ntutar kilo ile birim_fiyatın çarpımı olsun\n\n\"Tutar: \" ile tutar ile \" lira\" yaz\n\"Yuvarlak: \" ile tutarın yuvarlanmışı ile \" lira\" yaz\n\nkontrol 0,1 ile 0,2 nin toplamı olsun\nkontrol 0,3 e eşitse\n    \"Ondalıklar tam: sürpriz yok\" yaz\n"
+  },
+  {
+   "dosya": "golden/33-acik-islem-imzasi.dil",
+   "kaynak": "# 33 — Açık işlem imzası (K-083/K-086)\n# Sınanan: açık parametre + `<Tür> döndürür`; public sözleşme çağrı sırasından\n# bağımsızdır.\n\nişlem yarısını bul\n    sayıyı Ondalık olarak al\n    Ondalık döndürür\n    sonuç sayının 2 ye bölümü olsun\n    sonucu döndür\n\ntam_sonuç 5 için yarısını bul olsun\nondalık_sonuç 7,0 için yarısını bul olsun\n\ntam_sonucu yaz\nondalık_sonucu yaz\n"
+  },
+  {
+   "dosya": "golden/34-liste-sira-erisimi.dil",
+   "kaynak": "# 34 — Liste sıra erişimi (RFC-0029, K-386)\n# Sınanan: \"harflerin 3. öğesi\" (sabit sıra), \"sayıların orta. öğesi\"\n# (değişken sıra), 1 tabanlı sayım, \"… öğesini almayı dene\" → Sonuç ve\n# sıra erişimli ikili arama (her yoklama O(1), arama O(log n)).\n\nharfler \"z\", \"e\", \"e\" listesi olsun\n\"Üçüncü harf: \" ile harflerin 3. öğesi yaz\n\nsayılar 3, 8, 15, 21, 34, 42, 57, 63, 70, 88 listesi olsun\naranan 57 olsun\nalt 1 olsun\nüst sayıların adedi olsun\nbulunan 0 olsun\nadım 0 olsun\nalt üstten büyük olana kadar tekrarla\n    adımı 1 artır\n    toplam alt ile üst ün toplamı olsun\n    orta toplamın 2 ye bölümü olsun\n    değer sayıların orta. öğesi olsun\n    değer aranana eşitse\n        bulunan orta olsun\n        alt üst ile 1 in toplamı olsun\n    değilse değer aranandan küçükse\n        alt orta ile 1 in toplamı olsun\n    değilse\n        üst orta ile 1 in farkı olsun\naranan ile \" → \" ile bulunan ile \". sırada, \" ile adım ile \" adımda\" yaz\n\ndeneme sayıların 11. öğesini almayı dene olsun\ndeneme başarısızsa\n    hata denemenin hatası olsun\n    \"Yok: \" ile hatanın mesajı yaz\n"
+  }
+ ],
+ "karsi_ornekler": [
+  {
+   "dosya": "anti-ornekler/A01-ingilizce-karisimi.md",
+   "baslik": "A01 — İngilizce anahtar kelime karışımı"
+  },
+  {
+   "dosya": "anti-ornekler/A02-ceviri-makyaji.md",
+   "baslik": "A02 — Çeviri makyajı (if→eğer katmanı)"
+  },
+  {
+   "dosya": "anti-ornekler/A03-sembol-corbasi.md",
+   "baslik": "A03 — Sembol çorbası"
+  },
+  {
+   "dosya": "anti-ornekler/A04-serbest-dogal-dil.md",
+   "baslik": "A04 — Serbest doğal dil / niyet tahmini"
+  },
+  {
+   "dosya": "anti-ornekler/A05-belirsiz-kapsam.md",
+   "baslik": "A05 — Belirsiz kapsam ve iki okunuşlu cümle"
+  },
+  {
+   "dosya": "anti-ornekler/A06-parantezli-blok.md",
+   "baslik": "A06 — Girinti yerine parantezli blok"
+  },
+  {
+   "dosya": "anti-ornekler/A07-buyuk-kucuk-harf-tuzagi.md",
+   "baslik": "A07 — Büyük/küçük harf ve İ/ı tuzakları"
+  },
+  {
+   "dosya": "anti-ornekler/A08-homoglyph.md",
+   "baslik": "A08 — Homoglyph / confusable tanımlayıcı"
+  },
+  {
+   "dosya": "anti-ornekler/A09-ai-yorumu.md",
+   "baslik": "A09 — \"AI anlar\" varsayımı"
+  },
+  {
+   "dosya": "anti-ornekler/A10-ingilizce-api-yuzeyi.md",
+   "baslik": "A10 — Türkçe keyword, İngilizce API yüzeyi"
+  },
+  {
+   "dosya": "anti-ornekler/A11-nokta-ondalik.md",
+   "baslik": "A11 — Nokta ile ondalık yazımı"
+  }
+ ],
+ "tanilar": [
+  {
+   "kod": "S001",
+   "ne_oldu": "Beklenmeyen karakter (sembolik işleç, parantez...)",
+   "cozum": "Kalıpları kelimelerle yaz; bkz. anti-örnek A03/A06"
+  },
+  {
+   "kod": "S002",
+   "ne_oldu": "Metin sabiti kapanmadan satır bitti",
+   "cozum": "Kapatan `\"` ekle"
+  },
+  {
+   "kod": "S003",
+   "ne_oldu": "Girintide sekme (tab)",
+   "cozum": "4 boşluk kullan (RFC-0003)"
+  },
+  {
+   "kod": "S004",
+   "ne_oldu": "Cümle tanınmadı — satır bilinen bir eylemle bitmiyor",
+   "cozum": "Desteklenen kalıplar öneride listelenir; işlem çağrısıysa işlem önce tanımlanmalı; gövde dışına düşen `sayıyı al` parametre satırında öneri satırı işlem başlığının altına almayı söyler"
+  },
+  {
+   "kod": "S005",
+   "ne_oldu": "Girinti hizası hiçbir açık blokla eşleşmiyor",
+   "cozum": "Satırı bloklardan birinin hizasına getir"
+  },
+  {
+   "kod": "S006",
+   "ne_oldu": "Sayı TamSayı sınırından büyük",
+   "cozum": "Daha küçük değer kullan (i64 sınırı)"
+  },
+  {
+   "kod": "S007",
+   "ne_oldu": "Blok bekleyen satırdan sonra girinti yok",
+   "cozum": "Alt satırları 4 boşluk içeriden yaz"
+  },
+  {
+   "kod": "S008",
+   "ne_oldu": "`olsun` tanımında ad ya da değer eksik",
+   "cozum": "Örnek: `isim \"Ayşe\" olsun`"
+  },
+  {
+   "kod": "S009",
+   "ne_oldu": "Döngü biçimi tanınmadı",
+   "cozum": "`10 kez tekrarla` ya da `... olana kadar tekrarla`"
+  },
+  {
+   "kod": "S010",
+   "ne_oldu": "`için` döngüsü tanınmadı",
+   "cozum": "`her sayı için` ya da `1 den 100 e kadar her sayı için`"
+  },
+  {
+   "kod": "S011",
+   "ne_oldu": "Koşullu döngü biçimi",
+   "cozum": "`<koşul> olduğu sürece`"
+  },
+  {
+   "kod": "S012",
+   "ne_oldu": "Artır/azalt eksik parça",
+   "cozum": "`toplamı sayıyla artır` · `sayacı 1 azalt`"
+  },
+  {
+   "kod": "S013",
+   "ne_oldu": "Değer bekleniyordu",
+   "cozum": "İfade konumu boş kalmış"
+  },
+  {
+   "kod": "S014",
+   "ne_oldu": "`ile`nin önü/arkası boş",
+   "cozum": "`a ile b` biçiminde iki taraf da dolu olmalı"
+  },
+  {
+   "kod": "S015",
+   "ne_oldu": "İki değer yan yana, kalıp yok",
+   "cozum": "Araya `ile` koy ya da bilinen kalıp kullan (`sayıların adedi`)"
+  },
+  {
+   "kod": "S016",
+   "ne_oldu": "Koşul tanınmadı",
+   "cozum": "Örnekler: `yaş 8 veya daha büyükse` · `sayı çiftse`"
+  },
+  {
+   "kod": "S017",
+   "ne_oldu": "Soru biçimi",
+   "cozum": "`\"Adın ne?\" diye sor`"
+  },
+  {
+   "kod": "S018",
+   "ne_oldu": "Ekleme cümlesi eksik parça",
+   "cozum": "`sayılara 5 ekle`"
+  },
+  {
+   "kod": "S019",
+   "ne_oldu": "İşlem çağrısında ayraç yok",
+   "cozum": "Argümanlardan sonra `için` ya da `ile` gelir"
+  },
+  {
+   "kod": "S020",
+   "ne_oldu": "Çağrı argümanı tek değer değil",
+   "cozum": "Argümanları `ve` ile ayır: `\"Ayşe\" ve 10 ile selamla`"
+  },
+  {
+   "kod": "S021",
+   "ne_oldu": "işlem/yapı/test tanımı yanlış yerde",
+   "cozum": "Tanımlar en dış düzeyde olmalı"
+  },
+  {
+   "kod": "S022",
+   "ne_oldu": "İşlem adı geçersiz",
+   "cozum": "Ad yalnız kelimelerden oluşur: `işlem ortalamayı hesapla`"
+  },
+  {
+   "kod": "S023",
+   "ne_oldu": "Bölme cümlesi eksik parça",
+   "cozum": "`sonucu toplamı adede böl`"
+  },
+  {
+   "kod": "S024",
+   "ne_oldu": "Eşleştirme biçimi",
+   "cozum": "Başlık `şekle göre`; kollar `\"kare\" ise` / `değilse`"
+  },
+  {
+   "kod": "S025",
+   "ne_oldu": "Yapı tanımı biçimi",
+   "cozum": "`yapı Öğrenci` + alanlar `yaş TamSayı`"
+  },
+  {
+   "kod": "S026",
+   "ne_oldu": "Test bloğu biçimi",
+   "cozum": "`test \"toplama doğru çalışır\"`"
+  },
+  {
+   "kod": "S027",
+   "ne_oldu": "Sonlandırma biçimi",
+   "cozum": "`programı bitir` ya da `programı 1 ile bitir` (çıkış kodu, K-069)"
+  },
+  {
+   "kod": "S028",
+   "ne_oldu": "Türkçe/Latin dışı karakter (homoglyph koruması)",
+   "cozum": "Tanı kod noktasını gösterir (örn. Kiril а = U+0430); yalnız Türkçe/Latin harf kullan"
+  },
+  {
+   "kod": "S029",
+   "ne_oldu": "Birleştirici im (U+0300–U+036F)",
+   "cozum": "Birleşik karakteri kullan: g + ˘ değil ğ (RFC-0002 §2)"
+  },
+  {
+   "kod": "S030",
+   "ne_oldu": "`ve` ile `veya` aynı koşulda karıştı",
+   "cozum": "Öncelik parantezsiz belirsizdir: tek tür bağlaç kullan ya da koşulu ayrı `ise` basamaklarına böl (K-027)"
+  },
+  {
+   "kod": "S031",
+   "ne_oldu": "`değilse` tek başına",
+   "cozum": "`değilse` bir `... ise` bloğunun hemen ardından, aynı hizada gelir"
+  },
+  {
+   "kod": "S032",
+   "ne_oldu": "**ayrılmış** — eski 9 hane Ondalık sınırı",
+   "cozum": "K-092 keyfî hassasiyet kararıyla üretimden kaldırıldı; kod başka anlamda kullanılamaz"
+  },
+  {
+   "kod": "S033",
+   "ne_oldu": "Boşluk-virgül-rakam dizisi belirsiz",
+   "cozum": "Ondalıksa bitişik yaz (`3,14`); liste ayracıysa virgülden sonra boşluk bırak (`3, 14`)"
+  },
+  {
+   "kod": "S041",
+   "ne_oldu": "Yönlendirme biçimi",
+   "cozum": "`\"/liste\" adresine yönlendir` (K-051)"
+  },
+  {
+   "kod": "S042",
+   "ne_oldu": "Silme biçimi",
+   "cozum": "`sayılardan 5 i sil` · `defterden \"elma\" yı sil` (K-059)"
+  },
+  {
+   "kod": "S040",
+   "ne_oldu": "Bilinmeyen kaçış dizisi",
+   "cozum": "Metinde yalnız \\\" (tırnak), \\\\\\\\ (ters bölü) ve \\\\n (yeni satır) geçerli"
+  },
+  {
+   "kod": "S034",
+   "ne_oldu": "Birim/paket kullanımı biçimi",
+   "cozum": "`hesaplar birimini kullan` — aynı klasördeki dosyayı; `grafik paketini kullan` — proje bağımlılığını alır"
+  },
+  {
+   "kod": "S035",
+   "ne_oldu": "Sunucu açma biçimi",
+   "cozum": "`8080 kapısında sunucu başlat`"
+  },
+  {
+   "kod": "S036",
+   "ne_oldu": "Olay/zaman aşımı bloğu biçimi",
+   "cozum": "`\"/durum\" adresine istek geldiğinde` · `yetişmezse` tek başına satır"
+  },
+  {
+   "kod": "S037",
+   "ne_oldu": "Yanıt gönderme biçimi",
+   "cozum": "`\"çalışıyor\" yanıtını gönder` veya `\"hazır değil\" yanıtını 503 durumuyla gönder`; durum kaynakta görünen 100..599 literalidir. K-384: adı `gönder` ile biten işlemi cümle olarak çağırınca öneri çakışan işlemi anar — işleme başka ad ver. K-406: `takvim metnini \"text/calendar\" türünde gönder` türü tırnaklı literal ve yalnız `text/plain`, `text/csv`, `text/calendar`, `text/vcard`, `application/xml`; HTML/SVG/betik, ikili tür ya da değişken tür S037 — ikili içerik için dosya yanıtı kullan. RFC-0047: `xml metnini \"application/xml\" türünde 207 durumuyla gönder` durumu yalnız 200, 201, 207, 400, 403, 404, 409, 412, 415 literalidir; başka durum (204, 3xx, 5xx) ya da değişken S037 — gövdesiz yanıt için `\"\" yanıtını 204 durumuyla gönder`"
+  },
+  {
+   "kod": "S038",
+   "ne_oldu": "Eşzamanlı blok biçimi",
+   "cozum": "`eşzamanlı olarak` + girintide `<ad> <ifade>` görev satırları"
+  },
+  {
+   "kod": "S039",
+   "ne_oldu": "Işık komutu biçimi",
+   "cozum": "`kırmızı ışığı yak` / `mavi ışığı söndür`"
+  },
+  {
+   "kod": "S043",
+   "ne_oldu": "Web güvenlik cümlesi biçimi",
+   "cozum": "Rota önsözünü, oturum açmayı veya kapatmayı tanıda gösterilen tam kalıpla yaz"
+  },
+  {
+   "kod": "S044",
+   "ne_oldu": "Yapılandırılmış hata biçimi/kodu geçersiz",
+   "cozum": "`\"DOSYA_YOK\" kodlu \"Dosya bulunamadı\" hatasını döndür`; neden önce, veri sonra yazılır"
+  },
+  {
+   "kod": "S045",
+   "ne_oldu": "Kaynak metni ya da token akışı güvenli profil sınırını aştı",
+   "cozum": "Kaynağı sorumluluğu açık daha küçük birimlere böl"
+  },
+  {
+   "kod": "S046",
+   "ne_oldu": "Görünüm bloğu satırı biçimi geçersiz",
+   "cozum": "Satır `etiket ad değer …`, `\"sabit\"`, `metin ifade` ya da `ham ifade` olmalı; öznitelikler çift, çocuklar öğe altında (K-212)"
+  },
+  {
+   "kod": "S047",
+   "ne_oldu": "Lint: erişilemeyen cümle veya sabit koşul dalı",
+   "cozum": "Kesin `döndür`/`programı bitir` sonrasını ya da literal yanlış dalı gözden geçir; uygun dala taşı veya kaldır. Rota gövdesinde `yanıtını gönder`/`yönlendir` rotayı bitirir (K-403): sonrası ulaşılamaz, yanıttan sonra yapılacak işi yanıttan önceye taşı. Yalnız isteğe bağlı uyarıdır"
+  },
+  {
+   "kod": "S048",
+   "ne_oldu": "Lint: rotanın yanıt üretmeyen yolu olabilir",
+   "cozum": "Her dala yanıt veya yönlendirme ekle. Örnek: `değilse` altında `\"Geçersiz istek\" yanıtını 400 durumuyla gönder`. Belirsiz çağrı etkisinde tahmin yapılmaz; yalnız isteğe bağlı uyarıdır"
+  },
+  {
+   "kod": "S049",
+   "ne_oldu": "Sıra eki noktası RFC-0029 kalıbına oturmuyor",
+   "cozum": "Kalıp `<liste>nin <sıra>. öğesi` ya da `… öğesini almayı dene`; sıra tek ad ya da TamSayı sabitidir, hesaplanan sırayı önce bir ada ver: `konum sıra ile 1 in toplamı olsun` (K-386). Bitişik olmayan, `öğe…` öncesi olmayan ya da `3.14` gibi nokta S001 kalır"
+  },
+  {
+   "kod": "S050",
+   "ne_oldu": "Makine uç noktası `herkese açık makine uç noktası` dışında yazılmış",
+   "cozum": "Rotanın ilk satırı tam olarak `herkese açık makine uç noktası` olmalı; oturumlu/yetkili rota ya da tek başına `makine uç noktası` makine ucu olamaz (K-405)"
+  },
+  {
+   "kod": "S051",
+   "ne_oldu": "Okunamayan ya da hesaplanmış istek başlığı adı",
+   "cozum": "`isteğin \"<ad>\" başlığı` yalnız tırnaklı `\"Depth\"`, `\"If-Match\"`, `\"If-None-Match\"` okur (büyük/küçük harf duyarsız); öteki başlıkları çalışma zamanı işler (RFC-0047, ADR-182)"
+  },
+  {
+   "kod": "S052",
+   "ne_oldu": "Güven başlığı okuma girişimi",
+   "cozum": "`Authorization`, `Cookie`, `Forwarded`, `X-Forwarded-For`, `Host`, `Origin`, `X-Zee-CSRF` Zee'ye kapalıdır; kimlik `dav istemcisi gerekli` ile çalışma zamanından gelir, `oturumun \"kullanıcı\" değeri` ile oku (RFC-0047, ADR-182)"
+  },
+  {
+   "kod": "S053",
+   "ne_oldu": "Yanıta ETag dışında başlık yazma girişimi",
+   "cozum": "Keyfi başlık yazımı yoktur; yalnız `yanıta \"ETag\" başlığını <ifade> olarak ekle`; `Allow`, `DAV`, `WWW-Authenticate`, `Retry-After` gibi başlıkları çalışma zamanı yazar (RFC-0047, ADR-182)"
+  },
+  {
+   "kod": "A001",
+   "ne_oldu": "Ad bu kapsamda tanımlı değil",
+   "cozum": "Önce `<ad> <değer> olsun`; tanı tanımlı adları listeler. K-384: işlemde örtük `bağlantı` Sözlüğü görünmez (alanı parametre olarak geçir); adı yerleşik `yaz` ile biten işlemi cümle olarak çağırınca tanı çakışan işlemi anar — işleme başka ad ver. K-439: `özetini al` parametreyi `özetin` adıyla bağlar; gövdede `özeti` için parametre satırına da `özeti al` yaz"
+  },
+  {
+   "kod": "A002",
+   "ne_oldu": "Ad birden çok köke çözülüyor (belirsizlik)",
+   "cozum": "Adlardan birini değiştir — belirsizlik dilde hatadır. K-398: parametre gövdede sözlük köküyle (`başlık … olsun`) yeniden atandıktan sonra K-398 öncesi yumuşamış yazımla (`başlığ`) başvurmak da A002'dir; parametre için sözlük kökünü yaz, ayrı yerele başka ad ver"
+  },
+  {
+   "kod": "A003",
+   "ne_oldu": "`her X için` gezilecek listeyi bulamadı",
+   "cozum": "Kapsamda `Xlar`/`Xler` adlı liste olmalı (örtük çoğul, K-013)"
+  },
+  {
+   "kod": "A004",
+   "ne_oldu": "**ayrılmış** — eski ad çözümleme yuvası",
+   "cozum": "Bu kod yeni bir anlam için kullanılamaz"
+  },
+  {
+   "kod": "A005",
+   "ne_oldu": "Aynı adla ikinci işlem tanımı",
+   "cozum": "İşlem adları benzersizdir"
+  },
+  {
+   "kod": "A006",
+   "ne_oldu": "Aynı adla ikinci yapı tanımı",
+   "cozum": "Yapı adları benzersizdir"
+  },
+  {
+   "kod": "A007",
+   "ne_oldu": "`yeni <Ad>` — yapı tanımlı değil",
+   "cozum": "Yapıyı kullanmadan önce tanımla"
+  },
+  {
+   "kod": "A008",
+   "ne_oldu": "Ad iki kaynaktan geliyor (birim çakışması)",
+   "cozum": "Sessiz gölgeleme yoktur: adlardan birini değiştir ya da tek kaynakta topla (RFC-0009). Aynı tanımın elmas yoldan iki kez gelmesi çakışma değildir (ADR-072)"
+  },
+  {
+   "kod": "A009",
+   "ne_oldu": "Birimler döngüsel kullanıyor",
+   "cozum": "Ortak tanımları üçüncü bir birime taşı"
+  },
+  {
+   "kod": "A010",
+   "ne_oldu": "Birim yüklenemedi",
+   "cozum": "Aynı klasörde adı birebir `<ad>.dil` olan dosya olmalı; yalnız büyük/küçük harfi farklı dosya (`Çay.dil`) bağlanmaz (RFC-0009 §4, K-363)"
+  },
+  {
+   "kod": "A011",
+   "ne_oldu": "Paket yüklenemedi",
+   "cozum": "Paketi `yerel_bağımlılıklar` listesine ekle, ardından `dil kilitle .` çalıştır"
+  },
+  {
+   "kod": "A012",
+   "ne_oldu": "Lint: ad tanımlanıyor ama okunmuyor",
+   "cozum": "Adı kullan veya gereksiz bağlamayı kaldır; değer ifadesinin etkisini incelemeden satırı silme. Örnek: `adet 3 olsun` ardından `adedi yaz`. Yalnız `--lint`/LSP lint açıkken uyarıdır"
+  },
+  {
+   "kod": "T001",
+   "ne_oldu": "Karşılaştırma tür uyuşmazlığı",
+   "cozum": "Büyüklük sayılar arasında; eşitlik aynı türler arasında"
+  },
+  {
+   "kod": "T002",
+   "ne_oldu": "Değerin türü değiştirilmeye çalışıldı",
+   "cozum": "Tür sonradan değişmez; yeni ad kullan. K-398: `başlığı al` parametresi `başlık` adıyla bağlanır; gövdedeki `başlık … olsun` artık parametreye atamadır, öneri bunu söyler — yerel değere başka ad ver"
+  },
+  {
+   "kod": "T003",
+   "ne_oldu": "Tekrar adedi TamSayı değil",
+   "cozum": "`10 kez tekrarla`"
+  },
+  {
+   "kod": "T004",
+   "ne_oldu": "Aralık uçları TamSayı değil",
+   "cozum": "`1 den 100 e kadar`"
+  },
+  {
+   "kod": "T005",
+   "ne_oldu": "ise/döngü/olmalı koşul istiyor",
+   "cozum": "Koşul kalıbı kullan (K-010)"
+  },
+  {
+   "kod": "T006",
+   "ne_oldu": "Artır/azalt sayı istiyor",
+   "cozum": "Hedef ve miktar TamSayı olmalı"
+  },
+  {
+   "kod": "T007",
+   "ne_oldu": "Çift/tek sorgusu TamSayı ister",
+   "cozum": "—"
+  },
+  {
+   "kod": "T008",
+   "ne_oldu": "Aritmetik sayılar arasında",
+   "cozum": "Metni sayıya çevir: `<metnin> sayısı`"
+  },
+  {
+   "kod": "T009",
+   "ne_oldu": "`sayısı` kalıbı Metin ister",
+   "cozum": "—"
+  },
+  {
+   "kod": "T010",
+   "ne_oldu": "Rastgele uçları TamSayı değil",
+   "cozum": "`1 ile 100 arasında rastgele sayı`"
+  },
+  {
+   "kod": "T011",
+   "ne_oldu": "Liste öğe türü uyuşmazlığı",
+   "cozum": "Bir listenin bütün öğeleri aynı türden"
+  },
+  {
+   "kod": "T012",
+   "ne_oldu": "Ekleme hedefi liste değil",
+   "cozum": "Önce `boş liste olsun`"
+  },
+  {
+   "kod": "T013",
+   "ne_oldu": "`her ... için` kaynağı liste/sözlük değil",
+   "cozum": "—"
+  },
+  {
+   "kod": "T014",
+   "ne_oldu": "Özellik bu türe uygulanamaz",
+   "cozum": "adedi/ilki/sonu → liste; uzunluğu/kelimeleri → metin; yılı → tarih"
+  },
+  {
+   "kod": "T015",
+   "ne_oldu": "Çağrı argüman sayısı yanlış",
+   "cozum": "İşlemin parametre sayısına bak"
+  },
+  {
+   "kod": "T016",
+   "ne_oldu": "Checker semantic kaydı bulunamadı",
+   "cozum": "İşlem/sembol/yapı/HIR iç tutarlılık hatası olabilir — bildir (özyineleme v0.2'de serbest)"
+  },
+  {
+   "kod": "T017",
+   "ne_oldu": "Argüman türleri işlem imzasına uymuyor",
+   "cozum": "Çıkarımlı imzayı aynı türle çağır; public API'de `<ad> <Tür> olarak al` sözleşmesine uy"
+  },
+  {
+   "kod": "T018",
+   "ne_oldu": "Dönüş türleri tutarsız",
+   "cozum": "Tek tür döndür; `yok` + tür → Seçenek olur"
+  },
+  {
+   "kod": "T019",
+   "ne_oldu": "Değer döndürmeyen işlem ifade konumunda",
+   "cozum": "İşleme `... döndür` ekle ya da cümle olarak çağır"
+  },
+  {
+   "kod": "T020",
+   "ne_oldu": "`döndür` işlem dışında",
+   "cozum": "Yalnız işlem gövdesinde geçerli"
+  },
+  {
+   "kod": "T021",
+   "ne_oldu": "Sözlük işlemi tür uyuşmazlığı",
+   "cozum": "v0: anahtar Metin; değer türü sözlüğün türüne uymalı"
+  },
+  {
+   "kod": "T022",
+   "ne_oldu": "Metin işlemi Metin ister",
+   "cozum": "harflisi/içeriyorsa"
+  },
+  {
+   "kod": "T023",
+   "ne_oldu": "`varsa` Seçenek ister",
+   "cozum": "Seçenek, `yok döndür` içeren işlemden doğar"
+  },
+  {
+   "kod": "T024",
+   "ne_oldu": "değeri/hatası/başarılıysa yanlış türde",
+   "cozum": "Seçenek ya da Sonuç üzerinde kullan"
+  },
+  {
+   "kod": "T025",
+   "ne_oldu": "Dosya yolu Metin değil",
+   "cozum": "—"
+  },
+  {
+   "kod": "T026",
+   "ne_oldu": "`göre` eşleştirme türleri",
+   "cozum": "Konu TamSayı/Metin; kollar konuyla aynı türde"
+  },
+  {
+   "kod": "T027",
+   "ne_oldu": "Yapı alanının türü tanınmadı",
+   "cozum": "Kullanılabilir: TamSayı, Ondalık, Metin, Mantıksal"
+  },
+  {
+   "kod": "T028",
+   "ne_oldu": "Yapı alanı yok / yanlış tür",
+   "cozum": "Tanı mevcut alanları listeler"
+  },
+  {
+   "kod": "T029",
+   "ne_oldu": "`gün sonrası` Tarih + TamSayı ister",
+   "cozum": "—"
+  },
+  {
+   "kod": "T030",
+   "ne_oldu": "`boşsa` liste/sözlük/metin ister",
+   "cozum": "—"
+  },
+  {
+   "kod": "T031",
+   "ne_oldu": "ve/veya parçası ya da `değilse` içi koşul değil",
+   "cozum": "Her parça Mantıksal olmalı"
+  },
+  {
+   "kod": "T032",
+   "ne_oldu": "Hata mesajı Metin değil",
+   "cozum": "`\"sıfıra bölünmez\" hatasını döndür` (RFC-0008 §4.1)"
+  },
+  {
+   "kod": "T033",
+   "ne_oldu": "Görev sonucuna erken erişim",
+   "cozum": "Eşzamanlı görev adları `hepsini bekle`den sonra kullanılır (RFC-0011 §1)"
+  },
+  {
+   "kod": "T034",
+   "ne_oldu": "Ağ/süre/sunucu kalıbı tür uyuşmazlığı",
+   "cozum": "Kapı TamSayı, yol/adres Metin, `içinde`/`bekle` Süre ister"
+  },
+  {
+   "kod": "T035",
+   "ne_oldu": "Özyinelemeden önce temel durum yok",
+   "cozum": "Temel durumu üste yaz: önce bir dalda döndür, sonra özyinelemeli adım"
+  },
+  {
+   "kod": "T036",
+   "ne_oldu": "Korumasız Seçenek/Sonuç erişimi",
+   "cozum": "`değeri` ancak `varsa`/`başarılıysa`, `hatası` ancak `başarısızsa` dalında (RFC-0008 §4.2)"
+  },
+  {
+   "kod": "T037",
+   "ne_oldu": "Bir işlemde açık ve çıkarımlı parametre türleri karışık",
+   "cozum": "Bütün parametreleri `<ad> <Tür> olarak al` yaz ya da hepsini çıkarımlı bırak"
+  },
+  {
+   "kod": "T038",
+   "ne_oldu": "Açık parametre türü tanınmadı",
+   "cozum": "Örn. `TamSayı`, `Ondalık listesi`, `Metin sözlüğü` ya da tanımlı bir yapı adı kullan"
+  },
+  {
+   "kod": "T039",
+   "ne_oldu": "Birim/paket işleminin public sözleşmesi eksik",
+   "cozum": "Bütün parametre türlerini ve `<Tür> döndürür` / `değer döndürmez` satırını yaz"
+  },
+  {
+   "kod": "T040",
+   "ne_oldu": "Açık dönüş türü tanınmadı",
+   "cozum": "Örn. `TamSayı döndürür`, `Metin seçeneği döndürür` ya da `değer döndürmez`"
+  },
+  {
+   "kod": "T041",
+   "ne_oldu": "Bildirilen dönüş ile gövde uyuşmuyor",
+   "cozum": "Dönüş bildirimi ve bütün `döndür` dalları aynı türü üretmeli"
+  },
+  {
+   "kod": "T042",
+   "ne_oldu": "Değer döndüren işlemin bir yolu gövde sonuna düşebilir",
+   "cozum": "Her koşul/eşleştirme yolunda döndür veya sona ortak dönüş ekle"
+  },
+  {
+   "kod": "T043",
+   "ne_oldu": "Eylemin açık girdi/dönüş sözleşmesi eksik",
+   "cozum": "Bütün girdileri türleriyle yaz; dönüş türünü ya da değer döndürmediğini bildir"
+  },
+  {
+   "kod": "T044",
+   "ne_oldu": "Eylem HTTP adaptörüne bağımlı",
+   "cozum": "Yanıt/yönlendirme/çerezi rotada bırak; eylem yalnız iş kuralını taşısın"
+  },
+  {
+   "kod": "T045",
+   "ne_oldu": "GET/HEAD durum değiştirebilir",
+   "cozum": "Değişikliği POST/PUT/PATCH/DELETE rotasından açık bir eylemle çağır"
+  },
+  {
+   "kod": "T046",
+   "ne_oldu": "Rota uygulama durumunu doğrudan ya da yazıcı işlemle değiştiriyor",
+   "cozum": "Yazmayı açık imzalı bir eylem içine taşı"
+  },
+  {
+   "kod": "T047",
+   "ne_oldu": "Aynı yöntem ve yol birden çok rotaya bağlı",
+   "cozum": "Her yöntem+yol çiftini yalnız bir kez tanımla"
+  },
+  {
+   "kod": "T048",
+   "ne_oldu": "Eylem geri alınamayan ekran/girdi/donanım etkisi taşıyor",
+   "cozum": "Bu etkiyi çağıran adaptöre taşı; eylemde transaction destekli kaynakları kullan"
+  },
+  {
+   "kod": "T049",
+   "ne_oldu": "Durum değiştiren rota açık erişim politikası taşımıyor",
+   "cozum": "İlk satıra `herkese açık`, `oturum gerekli` ya da `\"rol\" yetkisi gerekli` yaz"
+  },
+  {
+   "kod": "T050",
+   "ne_oldu": "Rota güvenlik önsözü yanlış yerde veya yinelenmiş",
+   "cozum": "Tek erişim politikasını ilk satıra, zorunlu alanları hemen arkasına koy"
+  },
+  {
+   "kod": "T051",
+   "ne_oldu": "Eşzamanlı görev grubunun sözcüksel sahipliği kapanmadı ya da boş birleştirme yapıldı",
+   "cozum": "Her `eşzamanlı olarak` grubunu aynı kapsamda tek `hepsini bekle` ile kapat; açık görevlerle dönme/bitirme"
+  },
+  {
+   "kod": "T052",
+   "ne_oldu": "Hata nedeni/verisi yanlış türde ya da yeniden yayma zenginleştiriliyor",
+   "cozum": "Neden `Hata`, veri `Metin sözlüğü` olmalı; zenginleştirmek için yeni kodlu hata ile sar"
+  },
+  {
+   "kod": "T053",
+   "ne_oldu": "Gezilen kaynak koleksiyonun kendisi değiştiriliyor ya da aynı kaynak iç içe geziliyor",
+   "cozum": "Öğeyi döngü adıyla güncelle; ekleme/silmeyi ayrı listede toplayıp gezme bitince uygula"
+  },
+  {
+   "kod": "T054",
+   "ne_oldu": "Program çalışma politikasında açılmayan yetkinliği ya da outbound origin'i kullanıyor",
+   "cozum": "Yetkiyi ve gerekiyorsa tam şema+host+port hedefini `proje.dil` içinde bilinçli olarak bildir; tek dosya kipinde dış ağ varsayılan kapalıdır, `dil çalıştır --izin ağ dosya.dil` ile açılır (K-387)"
+  },
+  {
+   "kod": "T055",
+   "ne_oldu": "Görünüm metni/özniteliği Metin (ya da bayrak için Mantıksal) değil",
+   "cozum": "Sayıyı metne çevir; bayrak öznitelik için `doğru`/`yanlış` ver"
+  },
+  {
+   "kod": "T056",
+   "ne_oldu": "Önbelleklenebilir rota politikası GET/HEAD dışı rotada",
+   "cozum": "Durum değiştiren rotada `herkese açık` yaz; önbellek iznini salt-okuma GET/HEAD rotasına taşı (K-335)"
+  },
+  {
+   "kod": "T057",
+   "ne_oldu": "Önbelleklenebilir rota oturum, CSRF belirteci ya da çerez kullanıyor",
+   "cozum": "Gövdede ya da çağırdığı işlemde olabilir; oturuma bağlı parçayı ayrı rotaya taşı ya da `önbelleklenebilir` iznini kaldır; paylaşılan yanıt kimliğe bağlanamaz (K-335)"
+  },
+  {
+   "kod": "T058",
+   "ne_oldu": "Sıra ile öğe erişiminde tür uyuşmuyor: nesne liste değil, listenin öğe türü belli değil ya da sıra TamSayı değil",
+   "cozum": "Sıra 1, 2, 3 gibi TamSayıdır (metinse önce `metnin sayısı`); metnin harfleri için `metnin harfleri` listesini al; boş başlayan listeye önce öğe ekle ya da `… öğesini almayı dene` kullan (K-386)"
+  },
+  {
+   "kod": "T059",
+   "ne_oldu": "Sabit sıra 1'den küçük",
+   "cozum": "Sıra 1 tabanlıdır: ilk öğe `listenin 1. öğesi` (ya da `listenin ilki`), son öğe `listenin sonu`; 0 ve negatif sıra yoktur (K-386)"
+  },
+  {
+   "kod": "T060",
+   "ne_oldu": "Makine uç noktası POST dışı rotada ya da sabit öneksiz yolda değil",
+   "cozum": "Makine ucunu `POST \"/tam/yol\" adresine istek geldiğinde` biçiminde sabit, öneksiz yollu ayrı bir rota yap; adaptör yolu gövdeyi okumadan tanır (K-405)"
+  },
+  {
+   "kod": "T061",
+   "ne_oldu": "Makine uç noktası oturum, CSRF belirteci ya da çerez kullanıyor",
+   "cozum": "Gövdede ya da çağırdığı işlemde olabilir; CSRF'siz rota tarayıcı kimliğine ulaşamaz, oturuma bağlı işi ayrı CSRF korumalı rotaya taşı (K-405)"
+  },
+  {
+   "kod": "T062",
+   "ne_oldu": "`isteğin ham gövdesi` makine uç noktası rotası dışında okunuyor",
+   "cozum": "Gövdeyi makine rotasında `gövde isteğin ham gövdesi olsun` ile al, işleme argüman olarak geçir; sıradan rotada form alanlarını `istek` sözlüğünden oku (K-405)"
+  },
+  {
+   "kod": "T063",
+   "ne_oldu": "`yeni uygulama parolası` herkese açık, salt okuma (GET/HEAD) ya da makine/önbellekli rotada üretiliyor",
+   "cozum": "Parolayı `\"kullanıcı\" yetkisi gerekli` ya da `oturum gerekli` ile başlayan POST/PUT/PATCH/DELETE (CSRF korumalı) rotasında ya da rota dışı kodda üret; gövdede ya da çağrılan işlemde olabilir (RFC-0047 E, ADR-182)"
+  },
+  {
+   "kod": "T064",
+   "ne_oldu": "PROPFIND ya da REPORT rotası `dav istemcisi gerekli` dışında",
+   "cozum": "PROPFIND/REPORT kimlikli DAV istemci yöntemleridir; rotanın ilk satırına `dav istemcisi gerekli` yaz; makine ucu ya da oturumlu rota olamaz (RFC-0047, ADR-182)"
+  },
+  {
+   "kod": "T065",
+   "ne_oldu": "`dav istemcisi gerekli` POST/PATCH rotasında ya da sabit olmayan yolda",
+   "cozum": "DAV yalnız GET, HEAD, PROPFIND, REPORT, PUT ve DELETE'tedir; durum değiştiren işi PUT/DELETE'e taşı, yolu sabit (tam ya da önekli) metin yap (RFC-0047, ADR-182)"
+  },
+  {
+   "kod": "T066",
+   "ne_oldu": "DAV istemci rotası çerez oturumu, CSRF belirteci ya da çerez kullanıyor",
+   "cozum": "Gövdede ya da çağırdığı işlemde olabilir; kimliği `oturumun \"kullanıcı\" değeri` ile oku, oturum/çerez/CSRF işini ayrı CSRF korumalı rotaya taşı (RFC-0047, ADR-182)"
+  },
+  {
+   "kod": "T067",
+   "ne_oldu": "DAV kimlik çözücüsü bildirilmemiş, tanımsız ya da salt okuma değil",
+   "cozum": "Proje kipinde `dav_kimlik_çözücüsü \"kimlik_coz\" olsun` yaz; işlem iki Metin parametreli, değer döndüren ve durum/web etkisiz olmalı, kayıt yoksa sözlüğün alanlarını boş bırak (RFC-0047, ADR-182)"
+  },
+  {
+   "kod": "T068",
+   "ne_oldu": "DAV istek başlığı `dav istemcisi gerekli` rotası dışında okunuyor",
+   "cozum": "Başlığı DAV rotasının kendi gövdesinde `derinlik isteğin \"Depth\" başlığı olsun` ile al ve işleme argüman olarak geçir; işlem, eylem ve rota dışı kod başlık okuyamaz (RFC-0047, ADR-182)"
+  },
+  {
+   "kod": "T069",
+   "ne_oldu": "ETag DAV rotası dışında ya da bir rotada iki kez yazılıyor",
+   "cozum": "ETag'i DAV rotasının kendi gövdesinde, yanıttan önce bir kez yaz; değer güçlü entity-tag (`\"...\"`) olmalı, `W/` ve CR/LF içeren değer çalışma zamanında C022 (RFC-0047, ADR-182)"
+  },
+  {
+   "kod": "C000",
+   "ne_oldu": "İç tutarlılık hatası; AST/HIR invariant ihlalinde faz ve yapısal düğüm yolu da gösterilir",
+   "cozum": "Derleyici hatasıdır — lütfen bildir"
+  },
+  {
+   "kod": "C001",
+   "ne_oldu": "Değer bulunamadı",
+   "cozum": "(İç duruma yakın; görülmesi beklenmez)"
+  },
+  {
+   "kod": "C002",
+   "ne_oldu": "TamSayı taşması",
+   "cozum": "Değerleri küçült; taşma sessizce sarmalanmaz (RFC-0001 §7)"
+  },
+  {
+   "kod": "C003",
+   "ne_oldu": "Sıfıra bölme",
+   "cozum": "Önce böleni kontrol et"
+  },
+  {
+   "kod": "C004",
+   "ne_oldu": "Metin sayıya çevrilemedi",
+   "cozum": "`sayısı` yalnız rakam içeren metni çevirir"
+  },
+  {
+   "kod": "C005",
+   "ne_oldu": "Soruya verilecek girdi kalmadı",
+   "cozum": "Etkileşimsiz koşuda girdi sayısı sorulardan az"
+  },
+  {
+   "kod": "C006",
+   "ne_oldu": "Rastgele aralığı ters",
+   "cozum": "Alt uç üstten büyük olamaz"
+  },
+  {
+   "kod": "C007",
+   "ne_oldu": "Boş listenin ilki/sonu",
+   "cozum": "Önce `adedi` ile kontrol et"
+  },
+  {
+   "kod": "C008",
+   "ne_oldu": "Boş Seçenek'in değeri (çalışma zamanı savunması)",
+   "cozum": "Normalde T036 derlemede yakalar; görülürse bildir"
+  },
+  {
+   "kod": "C009",
+   "ne_oldu": "Sonuç'un yanlış tarafı (iç savunma — korumasız erişim derlemede T036 ile yakalanır)",
+   "cozum": "başarılıysa → değeri; değilse → hatası"
+  },
+  {
+   "kod": "C010",
+   "ne_oldu": "Sözlükte anahtar yok",
+   "cozum": "Önce `sözlükte <anahtar> varsa`"
+  },
+  {
+   "kod": "C011",
+   "ne_oldu": "Biçimleyici token güvencesi bozuldu",
+   "cozum": "Dosya yazılmadı; derleyici hatasıdır — bildir"
+  },
+  {
+   "kod": "C012",
+   "ne_oldu": "Dosya okunamadı (düz biçim)",
+   "cozum": "Hata yönetilecekse `... okumayı dene` ile Sonuç al"
+  },
+  {
+   "kod": "C013",
+   "ne_oldu": "Dosyaya yazılamadı",
+   "cozum": "Yol/izin, var olan no-clobber hedef ve owner/group/ACL/xattr desteğini kontrol et. `... dene` yaşam döngüsü yüzeyleri de bu kararlı dosya hata ailesini yapılandırılmış Hata olarak döndürür; doğrudan yazma arızasında web adaptörü ayrıntı sızdırmayan 503 ile worker'ı yaşatır. Ayrı bağlama noktaları arasındaki taşıma (EXDEV) hata değildir; runtime kopya + atomik adlandırmayla tamamlar (K-329). İmza okumasında (`ilk N baytını onaltılık okumayı dene`, K-333) 1–64 dışı bayt sayısı, normal dosya olmayan hedef ve proje sınırı reddi de C013'tür. Dosya yanıtında (`… adıyla ek olarak göndermeyi dene`, K-378) kayıtsız içerik türü, geçersiz ad (CR/LF, tırnak, yön karakteri, yol), proje sınırı, sembolik bağ/dizin, 32 MiB aşımı (K-401 öncesi 16 MiB) ve yanıtı zaten belirlenmiş istek yanıt yazılmadan C013 başarısız Sonuç'tur. Aralıklı okumada (`… baytından … baytını metin olarak|base64 okumayı dene`, K-389) negatif konum, 1–1048576 dışı bayt sayısı ve normal dosya olmayan hedef; çözerek yazmada (`… çözerek … dosyasına yazmayı|eklemeyi dene`) var olan hedef (`hedef dosyası zaten var`), 32 MiB toplam tavanı (K-395 öncesi 16 MiB), eylem içinde ekleme ve proje sınırı reddi de C013'tür; kodlama hatası C032. Satırlı base64 eklemede (`… dosyasını base64 satırlarıyla … dosyasına eklemeyi dene`, K-408) 32 MiB kaynak tavanı, 32 MiB hedef toplam tavanı, normal dosya olmayan kaynak/hedef, okuma sırasında boyu değişen kaynak, eylem içinde çağrı ve kaynak/hedef proje sınırı reddi hiçbir bayt yayımlanmadan C013'tür. Atomik yazım arızasının iletisi düştüğü adımı (ör. `yazma kilidi`, `ReplaceFileW`) taşır (K-351). Proje kipinde göreli yol giriş dosyasının klasöründen çözülür (spec/07); hedef klasör yoksa ileti `hedef klasör \"…\" yok`, kaynak yoksa `\"…\" bulunamadı` der, `dosya yolu güvenle çözülemedi` yalnız yokluk dışı çözüm hatasıdır (K-382). Paylaşılan veri kökünde (`veri:`, K-394) eksik `veri_kökü` ortam/credential değeri, göreli/bağlı/başkalarınca yazılabilir kök, `..`/mutlak/boş bileşenli yol, ara ya da yaprak sembolik bağ, çok hard-link'li okuma, paylaşılan yazılabilir ata klasörü, `veri-*` yetkinlik reddi ve desteklenmeyen işlem (listeleme, görsel küçültme) de C013'tür; ileti kökün mutlak yolunu taşımaz"
+  },
+  {
+   "kod": "C014",
+   "ne_oldu": "**ayrılmış** — eski çalışma zamanı yuvası",
+   "cozum": "Bu kod yeni bir anlam için kullanılamaz"
+  },
+  {
+   "kod": "C015",
+   "ne_oldu": "CSV biçim hatası (boş dosya ya da sütun sayısı uyuşmazlığı)",
+   "cozum": "Başlık satırı + eşit hücreli veri satırları (K-062: hücreler Metin okunur)"
+  },
+  {
+   "kod": "C016",
+   "ne_oldu": "JSON biçim hatası",
+   "cozum": "v0: düz nesne + metin değerler"
+  },
+  {
+   "kod": "C017",
+   "ne_oldu": "Sunucu kurulamadı",
+   "cozum": "Kapı boşta mı? Düşük kapılar (<1024) yönetici ister"
+  },
+  {
+   "kod": "C018",
+   "ne_oldu": "Ağ isteği başarısız",
+   "cozum": "HTTPS adresini, proje yetkinliğini, tam origin allowlist'ini, DNS sonucunu ve zaman aşımını denetle; düz HTTP yalnız açık `yerel-ağ` içindir"
+  },
+  {
+   "kod": "C019",
+   "ne_oldu": "Çağrı derinliği 500'ü aştı",
+   "cozum": "Özyinelemeli adım her seferinde temel duruma yaklaşmalı"
+  },
+  {
+   "kod": "C020",
+   "ne_oldu": "Çıkış kodu 0–255 dışında",
+   "cozum": "`programı 0 ile bitir` … `programı 255 ile bitir` (K-069)"
+  },
+  {
+   "kod": "C021",
+   "ne_oldu": "Eylem transaction'ı başlatılamadı, tamamlanamadı ya da geri alınamadı",
+   "cozum": "Kalıcı kaynağın yol/izin/bağlantı durumunu denetle; write'ı otomatik tekrarlama. Web adaptörü isteği 503 ile kapatıp worker'ı yaşatır; CLI tanıyı yayar"
+  },
+  {
+   "kod": "C022",
+   "ne_oldu": "Web güvenlik adaptörü işlemi reddetti",
+   "cozum": "Güvenli oturum/CSRF desteğini ve başlığa yazılan çerez ya da yerel yönlendirme değerini denetle. Rotadaki ret yalnız o isteği 500 ile bitirir; oturum deposunun yeni kaydı reddetmesi (kapasite, depo IO, kilit) ise C022 değil 503 `web güvenlik durumu güvenle kaydedilemedi` yanıtıdır (spec/12, K-370). İstemcinin yanıt yazımı sırasında kopması C022 değildir: stderr'e tek satır yazılır, worker yaşar (K-327)"
+  },
+  {
+   "kod": "C023",
+   "ne_oldu": "Çalışma adımı, çıktı, koleksiyon ya da eşzamanlı görev kaynak bütçesi aşıldı",
+   "cozum": "Sonsuz döngüyü düzelt; işi, çıktıyı veya koleksiyonu daha küçük sonlu parçalara böl"
+  },
+  {
+   "kod": "C024",
+   "ne_oldu": "Metin ya da saklanan değer heap bütçesi aşıldı",
+   "cozum": "Zarf canlı saklanan değerleri sayar; düşen değerin payı iade edilir (K-393). Büyük metin ve değer grafiklerini daha küçük çalışma adımlarına böl; canlı tuttuğun liste/sözlük birikimini küçült; döngüde metin biriktirirken parçaları listeye ekleyip sonda `parçaların \"\" ile birleşmişi` kullan. Web rotasında aşım yalnız o isteği 503 ile bitirir"
+  },
+  {
+   "kod": "C025",
+   "ne_oldu": "PostgreSQL sorgusu veya değişikliği başarısız",
+   "cozum": "Hatanın `sqlstate`, `kısıt` ve `tablo` verisini incele; sorgu ve parametreyi düzelt. `db.response_frame_limit` için yanıtı küçült; geçersiz transaction’ı temizleyip yeni bir işlem başlat"
+  },
+  {
+   "kod": "C026",
+   "ne_oldu": "PostgreSQL migration veya bağlantı işlemi başarısız",
+   "cozum": "Exact hedefi, `sslmode`, pinned CA ortam değişkenini, havuz kapasitesini ve değişmez migration geçmişini doğrula"
+  },
+  {
+   "kod": "C027",
+   "ne_oldu": "COMMIT sonucu istemci tarafından doğrulanamadı; otomatik tekrar güvenli değil",
+   "cozum": "Aynı write'ı körlemesine tekrarlama. Yeni bağlantıda kararlı iş anahtarıyla sonucu uzlaştır; varsa mevcut sonucu benimse, yoksa ürünün idempotency politikasına göre yeni girişim başlat"
+  },
+  {
+   "kod": "C028",
+   "ne_oldu": "Kriptografi adaptörü parola özeti ya da TOTP anahtarı üretemedi",
+   "cozum": "`kriptografi` yetkinliğini aç; playground üretmez; web'de giriş kovası aşımı C028 değil 429/503 yanıtıdır (spec/12 §5, K-365); \"gizli değeri okunamadı\" nedeninde systemd credential dosyasını/dizinini spec/23 §K-339'a göre düzelt"
+  },
+  {
+   "kod": "C029",
+   "ne_oldu": "E-posta gönderimi başarısız veya teslim sonucu belirsiz; SMTP/host ayrıntıları maskelenir",
+   "cozum": "`e_posta_bağlantı_değişkeni`, exact `ağ_hedefleri`, alıcı ve ekli iletide readonly dosya/başlık sınırlarını denetle; başarısız `dene` sonucu teslim edilmedi garantisi değildir, otomatik tekrar yapma"
+  },
+  {
+   "kod": "C030",
+   "ne_oldu": "Ağ bağlantısı işlemi başarısız ya da bağlantı kalıbı bağlamı dışında",
+   "cozum": "Okuma/yazma ret Sonuç'unda Hata verisinin `tür` değerine bak: `kapandı`, `zaman_aşımı`, `satır_uzun`, `satır_sonu` (çıplak CR/LF), `kodlama`, `kapanıyor` (SIGTERM), `yazılamadı`, `tls` (STARTTLS reddi: aynı pakette gelen düz metin — bağlantı kapanır —, zaten TLS, kimlik yok, el sıkışma başarısız); K-384 blok/bayt/aktarım: `boyut_aşımı` (`bağlantı_blok_sınırı` ya da bellekte satır sınırı; nokta bloğu sonlandırıcıya kadar tüketilir, literal hiç okunmaz; base64 aktarımında ayrıca 32 MiB kaynak dosya tavanı, bayt yazılmaz), `geçersiz` (negatif bayt sayısı, 1 sn'den kısa okuma süresi), `dosya` (blok dosyası açılamadı/yazılamadı, aktarılacak dosya yok, normal değil ya da dosya sınırı dışında); K-396 satırlı base64 aktarımı (`… dosyasını base64 satırlarıyla bağlantıya aktarmayı dene`, aralıklı `… satırlarının K baytından N baytını …`) aynı türleri kullanır, negatif konum/bayt sayısı `geçersiz`, kodlanmış çıktının sonunu aşan konum hata değil 0 bayttır. Zaman aşımı bağlantıyı kapatmaz; yarıda kalan blok okuma yönünü kapatır (sonraki okumalar `kapandı`). Protokolün uygun yanıtını yaz. `bağlantıya … satırını yaz` cümlesinin hatası yalnız o bağlantıyı kapatır. Kayıtsız dinleyici, ikinci blok, web sunucusuyla birlikte kullanım ve blok dışı kullanım yürütmeyi durdurur (K-381). K-397 giden bağlantı (`adresine bağlanmayı dene`, ADR-173): `hedef_yasak` (`ağ` kapalı, hedef `ağ_hedefleri` `tcp://` listesinde değil, joker 25 dışında ya da çözülen IP'lerden biri public değil/IPv4-mapped — hiç bağlantı açılmaz), `çözülemedi`, `bağlanamadı`, `zaman_aşımı` (bağlanma en çok 30 sn), `zaten_bağlı` (görevin açık giden bağlantısı var; önce `bağlantıyı kapat`), `sınır` (süreçte 16 giden bağlantı), `geçersiz` (`<ana>:<kapı>` biçimi değil; dinleyici görevinde giden bağlantı; TLS istemcisinde sunucu adı ASCII DNS adı değil). İstemci TLS'inde `tls` ayrıca STARTTLS yanıtından sonra gelen şifresiz veriyi (bağlantı kapanır) ve el sıkışma hatasını kapsar; sertifika doğrulama hatası ret değildir, başarı sözlüğünde `doğrulandı=hayır` + `doğrulama_hatası` olarak döner"
+  },
+  {
+   "kod": "C031",
+   "ne_oldu": "Listede o sırada öğe yok (sıra 1 ile adet aralığı dışında)",
+   "cozum": "Sırayı `listenin adedi` ile sınırla ya da olmayabilecek öğe için `listenin sıra. öğesini almayı dene` kullan; ret Sonuç'unda Hata kodu `SIRA_DISI` (K-386)"
+  },
+  {
+   "kod": "C032",
+   "ne_oldu": "Kodlanmış içerik çözülemedi",
+   "cozum": "`Hata` verisinin `tür` değerine bak (K-389, RFC-0043 Dilim 1): `alfabe` (base64 alfabesi dışında ya da QP'de yazdırılabilir ASCII dışı karakter), `dolgu` (ortada/fazla dolgu, kanonik olmayan dolgu bitleri), `uzunluk` (4'e bölünmeyen base64 — dolgu zorunlu), `kaçış` (QP `=` ardından iki onaltılık hane yok), `satır_sonu` (QP'de çıplak CR/LF), `utf8` (aralıklı metin okumada geçersiz UTF-8 ya da bölünen çok baytlı dizi; ikili içerik için `base64 okumayı dene`), `boyut_aşımı` (çağrı başına çözülen çıktı 1 MiB'ı aşıyor; parçalara bölüp `eklemeyi dene` kullan). `konum` ilk hatalı baytın girdi (utf8'de dosya) içi konumudur; mesaj girdiyi taşımaz. Hedef dosyaya dokunulmamıştır. K-402 (Dilim 2): `base64 çözümünü almayı dene` tek satır alanında CR/LF/boşluk/sekmeyi de `alfabe` sayar, çözülen baytlar geçersiz UTF-8 ise `utf8` ve girdi içi konum; `kod noktası harfini almayı dene` aralık dışı ya da vekil değerde `kod_noktası`; `harfin kod noktası` boş ya da çok harfli metinde yakalanamaz çalışma hatasıdır (metni `harfleri` ile ayır)"
+  },
+  {
+   "kod": "C033",
+   "ne_oldu": "DNS sorgusu geçici olarak başarısız (RFC-0044 B1)",
+   "cozum": "Hata verisinin `tür` değerine bak: `zaman_aşımı` (5 sn ya da son tarihin kalanı), `sunucu_hatası` (SERVFAIL — DNSSEC doğrulaması başarısız yanıt dahil —, FORMERR, NOTIMP), `ret` (REFUSED), `ağ` (yerel çözücüye ulaşılamadı ya da `dns_çözücü` bildirilmedi), `boyut_aşımı` (64 kayıt, 4 KiB TXT/TLSA, 8 CNAME), `bütçe`, `geçersiz_ad` (ASCII harf/rakam/`-`/`_`, etiket 1–63, ≤ 253 oktet; paket gönderilmez), `bozuk_yanıt`. Geçici hata \"kayıt yok\" değildir: posta akışında `451 4.4.3` gibi yeniden dene yanıtı ver. Kayıt yok/alan yok başarılı boş listedir (K-390)"
+  },
+  {
+   "kod": "C034",
+   "ne_oldu": "Posta kimlik doğrulama ilkeli girdiyi reddetti ya da kamu son ek listesi yok (RFC-0044 B1b/B2b)",
+   "cozum": "DKIM doğrulama ret `Sonuç`unda Hata verisinin `tür` değerine bak: `algoritma_reddedildi` (`rsa-sha1`, RFC 8301), `algoritma_bilinmiyor` (yalnız `rsa-sha256`, `ed25519-sha256`), `anahtar_iptal` (boş `p=`), `anahtar_bozuk` (SPKI/PKCS#1 DER ya da 32 baytlık Ed25519 değil), `anahtar_kısa` (< 1024 bit), `anahtar_uzun` (> 4096 bit), `imza_bozuk` (`b=` base64 değil ya da boyu anahtara uymuyor), `veri_bozuk` (veride CR: satır sonunu `\\n` yaz, imza girdisinde CRLF olur). Bunlar DKIM `permerror`dır; imzanın tutmaması ret değil, başarı sözlüğünde `doğrulandı=yanlış` (DKIM `fail`) olarak döner. `kurumsal alanı` proje `kamu_son_ekleri` bildirmeden kullanılırsa yürütme C034 ile durur: listeyi `dns` bildirimiyle birlikte ekle. `dkim gövde özeti` CR içeren gövdede yürütmeyi C034 ile durdurur: kanonik gövdede satır sonunu `\\n` yaz (K-390). DKIM imzası (`imzalamayı dene`, K-397) ret `tür` değerleri: `geçersiz` (imza girdisi kâhin önlemini geçmedi: son alan boş `b=` ile biten DKIM-Signature, `v=1`, `bh=` dolu, `h=` `from` içerir, `l=` yok, tek From ve alanı `d=` altında; mesaj nedeni söyler), `anahtar_uyuşmuyor` (`d=`/`s=`/`a=` bildirime uymuyor), `anahtar_bilinmiyor` (ad `dkim_anahtarları`nda yok ya da anahtar yüklenmedi, ör. `dil dene`), `anahtar_dns_uyuşmuyor` ve `anahtar_iptal` (K-413: açılışta DNS'te yayımlanan `p=` uymadığı ya da boş olduğu için anahtar devre dışı; DNS kaydını düzelt, süreci yeniden başlat). Dosyadan gövde özeti (`dosyasının <baş> baytından <kip> kipinde dkim gövde özetini almayı dene`) ret `tür` değerleri: `geçersiz` (kip `simple`/`relaxed` değil ya da baş dosya dışında), `veri_bozuk` (LF'siz CR), `sınır` (gövde 32 MiB üstü), `dosya` (yok, okunamaz ya da izin dışı)"
+  },
+  {
+   "kod": "D001",
+   "ne_oldu": "`olmalı` koşulu tutmadı",
+   "cozum": "Tanı beklenen/bulunan değerleri gösterir; `dil dene` testte raporlar"
+  },
+  {
+   "kod": "P001",
+   "ne_oldu": "`proje.dil` bilinmeyen/tekrarlı alan ya da değer tanımı dışında cümle içeriyor",
+   "cozum": "`proje`, `sürüm`, `morfoloji`, `giriş`, `yetkinlikler`, `ağ_hedefleri`, `yerel_bağımlılıklar`, registry root alanları ve `uzak_bağımlılıklar` alanlarını kullan"
+  },
+  {
+   "kod": "P002",
+   "ne_oldu": "Zorunlu proje alanı eksik",
+   "cozum": "Eksik `proje`, `sürüm` veya `giriş` satırını ekle"
+  },
+  {
+   "kod": "P003",
+   "ne_oldu": "Proje adı ya da `X.Y.Z` sürümü geçersiz",
+   "cozum": "Boş olmayan ad ve üç sayılı sürüm kullan: `0.1.0`"
+  },
+  {
+   "kod": "P004",
+   "ne_oldu": "Giriş mutlak, proje dışına çıkan veya `.dil` olmayan yol",
+   "cozum": "Proje içinde kalan göreli `.dil` yolu kullan"
+  },
+  {
+   "kod": "P005",
+   "ne_oldu": "Yerel bağımlılık listesi ya da yollarından biri geçersiz",
+   "cozum": "Göreli proje klasörlerini Metin listesiyle yaz: `yerel_bağımlılıklar \"../ortak\" listesi olsun`"
+  },
+  {
+   "kod": "P006",
+   "ne_oldu": "Yerel bağımlılık klasörü/bildirimi okunamadı",
+   "cozum": "Yolun `proje.dil` taşıyan erişilebilir bir zee projesi olduğunu doğrula"
+  },
+  {
+   "kod": "P007",
+   "ne_oldu": "Bağımlılık döngüsü, yinelenen paket adı veya kaynakta kullanılamayan paket adı",
+   "cozum": "Döngüyü kır; her pakete benzersiz, küçük harfli tek Türkçe/Latin tanımlayıcı ad ver (başka alfabe harfi, birleştirici im yok — K-363)"
+  },
+  {
+   "kod": "P008",
+   "ne_oldu": "`proje.kilit` eksik ya da kaynak/bildirim grafiğiyle uyuşmuyor",
+   "cozum": "Değişikliği incele, sonra `dil kilitle .` çalıştır"
+  },
+  {
+   "kod": "P009",
+   "ne_oldu": "Paket/proje girişi güvenli ve gerçek bir `.dil` kaynağına çözülemedi",
+   "cozum": "Girişi proje içindeki sembolik bağ olmayan bir kaynağa yönelt"
+  },
+  {
+   "kod": "P010",
+   "ne_oldu": "Kaldırılmak istenen paket en az bir proje kaynağında hâlâ kullanılıyor",
+   "cozum": "Önce `<ad> paketini kullan` satırını ve pakete bağlı çağrıları kaldır"
+  },
+  {
+   "kod": "P011",
+   "ne_oldu": "Projenin sabitlediği morfoloji profili bu derleyicide desteklenmiyor",
+   "cozum": "Derleyiciyi/projeyi uyumlu sürüme getir; v1 için `morfoloji \"zee-tr-1\" olsun` kullan"
+  },
+  {
+   "kod": "P012",
+   "ne_oldu": "Yayıncı anahtarı veya tekrar üretilebilir paket/imza/SBOM/provenance zinciri üretilemedi",
+   "cozum": "Anahtar izin/biçimini, kaynak paket limitlerini ve yerel bağımlılık/sembolik bağ olmadığını denetle; ayrıntı fail-closed nedeni gösterir. Proje adı küçük harfli tek Türkçe/Latin tanımlayıcı olmalı (iç P007); dosya/klasör adı Windows aygıt adı (`CON`, `NUL`, `COM1`…) olamaz, nokta/boşlukla bitemez (K-366)"
+  },
+  {
+   "kod": "P013",
+   "ne_oldu": "Registry root/metadata imzası, eşik, sürüm, süre, kanonik biçim, üst rol boyut/özet bağı veya kalıcı geçmiş doğrulanamadı",
+   "cozum": "Registry kök sabitlemesini ve rol metadata zincirini yenile; doğrulanmayan aynayı/cache durumunu kullanma"
+  },
+  {
+   "kod": "P014",
+   "ne_oldu": "Exact hedef bulunamadı; targets yayıncı/paket bağı uyuşmadı; sürüm yanked ya da etkin kritik duyurudan etkilendi",
+   "cozum": "Doğru exact sürüm/yayıncıyı seç; yanked/duyuru baypasını yalnız açık gerekçe ve kilit kaydıyla uygula"
+  },
+  {
+   "kod": "P015",
+   "ne_oldu": "Yetkinlik listesi/hedefi geçersiz ya da paket üst projenin iznini aşıyor",
+   "cozum": "Yetkinliği ve tam origin'i ana `proje.dil` içinde açıkça onayla; public ağda HTTPS kullan"
+  },
+  {
+   "kod": "P016",
+   "ne_oldu": "Registry HTTPS taşıması, içerik-adresli cache veya atomik kalıcı durum işlemi başarısız",
+   "cozum": "Origin/root pin/cache yolunu denetle; bozuk nesneyi kullanma ve güvenilir aynadan yeniden doğrula"
+  },
+  {
+   "kod": "P017",
+   "ne_oldu": "Uzak bağımlılık exact `ad@X.Y.Z` değil ya da HTTPS registry/root sabitlemesi eksik/geçersiz",
+   "cozum": "Exact sürüm, HTTPS origin, pozitif root sürümü ve ağ dışı `sha256:` root özetini birlikte bildir"
+  },
+  {
+   "kod": "P018",
+   "ne_oldu": "`dinleyiciler` bildirimi `<ad> <adres>:<kapı>` değil; ad/adres yinelenmiş, kapı 0, IPv6 kapsamlı ya da IPv4 eşlemeli, 64'ten fazla öğe",
+   "cozum": "Her dinleyiciyi `\"smtp_v4 0.0.0.0:25\"` biçiminde, systemd `FileDescriptorName=` ile aynı tekil adla yaz; çift yığında aileye ayrı ad ver"
+  },
+  {
+   "kod": "P019",
+   "ne_oldu": "`e_posta_ek_türleri` boş, Metin listesi değil, ek türü kaydında olmayan (makro/yürütülebilir/betik dahil) ya da yinelenen tür",
+   "cozum": "Listeyi kanonik adlarla yaz (pdf, png, jpeg, webp, txt, csv, ics, docx, xlsx, pptx, zip); liste kümeyi tam belirler, varsayılanları da yaz; makro taşıyan ve yürütülebilir türler açılamaz"
+  },
+  {
+   "kod": "P020",
+   "ne_oldu": "Bağlantı ayarı (`bağlantı_sınırı`, `uzak_adres_bağlantı_sınırı`, `bağlantı_satır_sınırı`, `bağlantı_boşta_süresi`, `bağlantı_ömrü`, `bağlantı_dolu_yanıtı`, `bağlantı_blok_sınırı`) aralık dışı, sabit değil, kibar ret satırı ASCII/CR-LF kuralını bozuyor ya da `dinleyiciler` bildirimi yok",
+   "cozum": "Aralıkları tanıdaki gibi yaz; uzak adres sınırı genel sınırı aşamaz; ret satırını en çok 512 baytlık yazdırılabilir ASCII yaz"
+  },
+  {
+   "kod": "P021",
+   "ne_oldu": "TLS bildirimi bozuk: `tls_sertifika_değişkeni` / `tls_anahtar_değişkeni` eksik, aynı ya da A-Z/0-9/_ dışı ad; `tls_dinleyicileri` kimliksiz, `dinleyiciler`de olmayan ya da yinelenen ad",
+   "cozum": "Zincir ve anahtar için iki ayrı credential/ortam adı yaz (değerin kendisini değil); implicit TLS dinleyicilerini `dinleyiciler`deki adlarla yaz"
+  },
+  {
+   "kod": "P022",
+   "ne_oldu": "Boyut ayarı geçersiz: `gövde_aşımı_rotası` ya da `geniş_gövde_rotaları` ögesi `/` ile başlamıyor, 256 baytı aşıyor, sorgu/parça/yüzde/boşluk/denetim karakteri taşıyor ya da yinelenmiş; `geniş_gövde_rotaları` ile `geniş_gövde_sınırı` birlikte değil ya da sınır 65 537–1 048 576 dışında; `veritabanı_parametre_sınırı` 65 536–4 194 304 dışında ya da veritabanı bildirimi yok",
+   "cozum": "Sorgusuz mutlak yol yaz (`gövde_aşımı_rotası \"/ileti/cok-buyuk\" olsun`; `/` ile biten geniş rota öneklidir); geniş rotaları ve sınırı birlikte, SQL tavanını veritabanı bildirimiyle yaz"
+  },
+  {
+   "kod": "P023",
+   "ne_oldu": "Paylaşılan veri kökü bildirimi bozuk: `veri_kökü` A-Z/0-9/_ dışı ya da 128 baytı aşan ad, `veri-okuma`/`veri-yazma` yetkinliği olmadan `veri_kökü`, ana projede `veri_kökü` olmadan `veri-*` yetkinliği ya da paketin `veri_kökü` bildirmesi (kök yalnız ana projeden gelir)",
+   "cozum": "Yolu değil kökün mutlak yolunu taşıyan ortam değişkeninin / systemd credential'ın adını yaz (`veri_kökü \"UYGULAMA_DEPO\" olsun`); yalnız okuyan hizmete `veri-okuma`, yazan hizmete ayrıca `veri-yazma` ekle; `veri-*` kullanan kütüphane paketi tek başına denetlenirken P023 beklenir: paketi kullanan kök projeden ya da paketi yerel bağımlılık olarak alıp `veri_kökü` bildiren bir test kök projesinden denetle"
+  }
+ ],
+ "spec": [
+  {
+   "dosya": "spec/01-sozcukleme.md",
+   "baslik": "01 — Sözcükleme"
+  },
+  {
+   "dosya": "spec/02-dizim.md",
+   "baslik": "02 — Dizim"
+  },
+  {
+   "dosya": "spec/03-adlar-ve-kapsam.md",
+   "baslik": "03 — Adlar ve kapsam"
+  },
+  {
+   "dosya": "spec/04-turler.md",
+   "baslik": "04 — Türler"
+  },
+  {
+   "dosya": "spec/05-degerlendirme.md",
+   "baslik": "05 — Değerlendirme"
+  },
+  {
+   "dosya": "spec/06-hata-modeli.md",
+   "baslik": "06 — Hata modeli"
+  },
+  {
+   "dosya": "spec/07-birimler.md",
+   "baslik": "07 — Birimler ve projeler"
+  },
+  {
+   "dosya": "spec/08-kalici-dosya.md",
+   "baslik": "08 — Kalıcı dosya IO"
+  },
+  {
+   "dosya": "spec/09-son-tarih-ve-iptal.md",
+   "baslik": "09 — Son tarih ve işbirlikli iptal"
+  },
+  {
+   "dosya": "spec/10-disari-acik-islem-sozlesmesi.md",
+   "baslik": "10 — Dışa açık işlem sözleşmesi"
+  },
+  {
+   "dosya": "spec/11-uygulama-eylemleri-ve-web-adaptoru.md",
+   "baslik": "11 — Uygulama eylemleri ve web adaptörü"
+  },
+  {
+   "dosya": "spec/12-web-guvenlik-profili.md",
+   "baslik": "12 — Web güvenlik profili"
+  },
+  {
+   "dosya": "spec/13-surumlu-morfoloji-profili.md",
+   "baslik": "13 — Sürümlü morfoloji profili"
+  },
+  {
+   "dosya": "spec/14-yapilandirilmis-eszamanlilik.md",
+   "baslik": "14 — Yapılandırılmış eşzamanlılık"
+  },
+  {
+   "dosya": "spec/15-yapilandirilmis-hata-degeri.md",
+   "baslik": "15 — Yapılandırılmış Hata değeri"
+  },
+  {
+   "dosya": "spec/16-keyfi-hassasiyetli-ondalik.md",
+   "baslik": "16 — Keyfî hassasiyetli Ondalık"
+  },
+  {
+   "dosya": "spec/17-deger-semantigi-ve-gezme.md",
+   "baslik": "17 — Değer Semantiği ve Gezme"
+  },
+  {
+   "dosya": "spec/18-paket-yayini.md",
+   "baslik": "18 — Tekrar Üretilebilir Paket Yayını"
+  },
+  {
+   "dosya": "spec/19-registry-metadata-guveni.md",
+   "baslik": "19 — Registry Metadata Güven Zinciri"
+  },
+  {
+   "dosya": "spec/20-ifade-grameri.md",
+   "baslik": "20 — İfade grameri ve katman önceliği"
+  },
+  {
+   "dosya": "spec/21-deterministik-io-izi.md",
+   "baslik": "21 — Deterministik IO izi"
+  },
+  {
+   "dosya": "spec/22-deterministik-io-profili.md",
+   "baslik": "22 — Deterministik IO profili"
+  },
+  {
+   "dosya": "spec/23-yetkinlik-ve-outbound-guvenligi.md",
+   "baslik": "23 — Yetkinlik ve outbound ağ güvenliği"
+  },
+  {
+   "dosya": "spec/24-kaynak-guvenlik-profili.md",
+   "baslik": "24 — Kaynak güvenlik profili"
+  },
+  {
+   "dosya": "spec/25-postgresql-veri-erisimi.md",
+   "baslik": "25 — PostgreSQL veri erişimi"
+  },
+  {
+   "dosya": "spec/26-binary-yukleme-ve-dosya-yasam-dongusu.md",
+   "baslik": "26 — Binary yükleme ve dosya yaşam döngüsü"
+  },
+  {
+   "dosya": "spec/27-uyumluluk-ve-surumleme.md",
+   "baslik": "27 — Uyumluluk ve sürümleme"
+  },
+  {
+   "dosya": "spec/28-gorunum-blogu.md",
+   "baslik": "28 — Görünüm bloğu (TANIMLI — K-212, ADR-085)"
+  },
+  {
+   "dosya": "spec/29-test-kapsami.md",
+   "baslik": "Kaynak karar kapsamı"
+  },
+  {
+   "dosya": "spec/30-editor-analizi-ve-lint.md",
+   "baslik": "Editör analizi ve isteğe bağlı lint"
+  },
+  {
+   "dosya": "spec/31-dns-ve-posta-kimlik-dogrulama.md",
+   "baslik": "31 — DNS sorgusu ve posta kimlik doğrulama"
+  }
+ ]
+}

@@ -20,6 +20,17 @@ işlem en çok geçeni bul
             rekor değer olsun
     kazananı döndür
 
+# Anahtarlar sıralanmış döner; rapor çıktısı ekleme sırasına bağlı kalmaz.
+işlem anahtarlarını sırala
+    sayaçları TamSayı sözlüğü olarak al
+    Metin listesi döndürür
+
+    anahtarlar boş liste olsun
+    sayaçlardaki her ad için
+        anahtarlara adı ekle
+    sıralılar anahtarların sıralanmışı olsun
+    sıralıları döndür
+
 test "en çok geçen kelime"
     sayaçlar boş sözlük olsun
     sayaçların "bal" değeri 3 olsun
@@ -27,3 +38,12 @@ test "en çok geçen kelime"
     sayaçların "ye" değeri 3 olsun
     kazanan sayaçlar için en çok geçeni bul olsun
     kazanan "bal" a eşit olmalı
+
+test "anahtarlar sıralı gelir"
+    sayaçlar boş sözlük olsun
+    sayaçların "tut" değeri 1 olsun
+    sayaçların "çay" değeri 2 olsun
+    sayaçların "bal" değeri 3 olsun
+    anahtarlar sayaçlar için anahtarlarını sırala olsun
+    birleşik anahtarların "," ile birleşmişi olsun
+    birleşik "bal,çay,tut" a eşit olmalı

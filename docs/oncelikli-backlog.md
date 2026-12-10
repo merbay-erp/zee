@@ -2566,10 +2566,40 @@ HEAD rotası olmayan yolda HEAD artık GET rotasıyla eşleşir, gövde yazılma
 `compiler/tests/dosya_yaniti_testi.rs::head_get_rotasinda_gercek_surecte_200_govdesiz`,
 `regression/security/head-get-ortuk.dil`. GB-185 eki.
 
+## K-447 — Uzun ömürlü web süreci ölçümü
+
+**Durum: SÜRÜYOR.** Kaynak: dış inceleme ZEE-A06. [Araç ve yöntem](incelemeler/k447/README.md)
+hazır. Kalan: temiz commit'ten release ikiliyle, boş makinede ölçüm.
+
 ## K-446 — tokio 1.53.3 (RUSTSEC-2026-0386)
 
 **Durum: KAPALI.** GB-201. Uyarılı `AsyncFd` kurucuları kullanılmıyordu; sürüm
 savunma derinliği için yükseltildi, kapıya muafiyet eklenmedi.
+
+## K-445 — Standart kitaplık: tekrar eden iki yardımcı
+
+**Durum: KAPALI.** `açıklamasız satırları seç` ve `anahtarlarını sırala`
+kitaplıkta, iki üründe kullanımda. Yeni işlem eşiği: en az iki üründe tekrar.
+
+## K-444 — Çalışma zamanı ve alan modüllerinin sınırı
+
+**Durum: AÇIK.** [ADR-183](../adr/183-calisma-zamani-alan-sinirlari.md) kabul
+edildi: tek crate içinde aile aile taşıma. Sıradaki: rc.3 yayınından sonra
+posta/DKIM dilimi; kalan aileler onun sonucuna göre karara bağlanır.
+
+## K-443 — Paket yazarı rehberi ve koşulmayan test uyarısı
+
+**Durum: KAPALI.** [Rehber](paket-yazma.md) yazma, sınama, kullanma ve imzalama
+adımlarını gerçek komutlarla verir; `dil dene` koşulmayan testleri bildirir.
+Açık: herkese açık registry ve metadata üretim aracı (ayrı karar), dışarıdan
+bir geliştiricinin rehberi yardımsız izlemesi.
+
+## K-442 — Makine okunur dil referansı
+
+**Durum: KAPALI.** [Markdown](zee-dil-referansi.md) ve
+[JSON](zee-dil-referansi.json) referansı `scripts/dil-referansi.py` ile
+kaynaklardan üretilir; CI güncelliği denetler. Referansın üretilen kod
+başarısına etkisi ölçülmedi.
 
 ## K-440, K-441 — Çekirdek dökümü ve yamalı bağımlılık denetimi
 
@@ -2600,6 +2630,18 @@ süreci), `oturum_fuzz_testi` ve gerçek PostgreSQL 16 denemesi.
 günlük koşuya ve RC kapısına birlikte girdi (on üç hedef). Kalan: yerel ASan
 denemesi ve ilk temiz günlük koşu. Kapsam dışı: soket reaktörünün
 zamanlama davranışı (gerçek süreç testlerinde) ve veritabanı TLS'i (native-tls).
+
+## K-436 — Sürüm/araç zinciri kimliği ve kullanıcı README'si
+
+**Durum: KAPALI.** Kaynak: 10 Aralık 2026 dış incelemesi, ZEE-A01 ve ZEE-A02.
+README 0.8.0-dev/v0.7.0 diyordu; gerçek 1.0.0-dev ve v1.0.0-rc.2. Karşılaştırma
+betiği depo kökünden koştuğu için 24 Kasım'dan beri sabit 1.93.1 yerine
+makinenin varsayılan 1.98.1 sürümüyle ölçtü; betik artık sabit zinciri zorlar,
+eski satırlar değişmez. README'deki iç kabul kayıtları aynen
+[kabul geçmişine](kabul-gecmisi.md) taşındı. README sürümü,
+sabit Rust zinciri ve son yayımlanmış etiket `dokuman_tazelik_testi` ile
+kaynağa eşlenir. Sabit zincirle ilk karşılaştırma satırı `00f72efb` üzerindedir;
+ölçüm sırasında makinede başka süreçler de çalışıyordu, sayılar gözlemseldir.
 
 ## K-434 — V1 üçüncü sürüm adayı (v1.0.0-rc.3)
 

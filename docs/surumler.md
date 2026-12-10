@@ -41,6 +41,28 @@ gerekmez; çökme incelemesi için döküm alan kurulumda döküm artık oluşma
 `özetini al` yazıp gövdede `özeti` kullanınca çıkan A001, artık çalışan yazımı
 gösterir: parametre satırına da `özeti al` yaz. Dil davranışı değişmez.
 
+### Kitaplıkta iki yeni işlem (K-445)
+
+`metin_araclari` birimine `açıklamasız satırları seç` (boş ve `#` ile başlayan
+satırları atar), `sozluk_araclari` birimine `anahtarlarını sırala` eklendi.
+
+Göç: bu birimlerden birini kullanan programda aynı adlı kendi işlemin varsa
+A008 alırsın; kendi işlemini sil ya da adını değiştir.
+
+### `dil dene` koşulmayan testleri bildirir (K-443)
+
+Proje klasöründe `dil dene`, giriş dosyasının kullanmadığı dosyalardaki testleri
+koşmaz. Artık bunları dosya adı ve sayısıyla uyarır. Sonuç ve çıkış kodu
+değişmez. Yeni [paket yazma rehberi](paket-yazma.md) yayımlandı; yeni projeler
+`hedef/` klasörünü Git dışında tutar.
+
+### Yapay zekâ araçları için dil referansı (K-442)
+
+`docs/zee-dil-referansi.md` kalıpları, çalışan örnekleri ve bütün tanıları tek
+dosyada toplar; yapay zekâ aracına bağlam olarak verilebilir. Aynı içerik
+`docs/zee-dil-referansi.json` olarak araçlar içindir. Dosyalar kaynaktan
+üretilir ve dille birlikte güncel kalır.
+
 ### Ağ oturumları için sürekli fuzz denetimi (K-435)
 
 SMTP/IMAP akışı, PostgreSQL bağlantısı ve TLS oturumu günlük fuzz koşusuna

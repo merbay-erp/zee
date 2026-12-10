@@ -682,6 +682,7 @@ fn yeni_komutu_proje_bildirimi_uretir() {
     assert!(git_yoksay.contains("*.zee-gecici-*"));
     assert!(git_yoksay.contains("*.zee-anahtar"));
     assert!(git_yoksay.contains("*.zee-io-izi"));
+    assert!(git_yoksay.contains("hedef/"), "paketle çıktısı izlenmez");
 
     let dene = Command::new(env!("CARGO_BIN_EXE_dil"))
         .arg("dene")
@@ -693,6 +694,50 @@ fn yeni_komutu_proje_bildirimi_uretir() {
         "{}",
         String::from_utf8_lossy(&dene.stderr)
     );
+}
+
+/// K-443: girişin kullanmadığı birimdeki test koşmaz; sonuç bunu söyler.
+#[test]
+fn dene_ulasilmayan_birimdeki_testi_bildirir() {
+    let gecici = GeciciKlasor::yeni();
+    let ikili = env!("CARGO_BIN_EXE_dil");
+    let yeni = Command::new(ikili)
+        .current_dir(gecici.yol())
+        .args(["yeni", "paket"])
+        .output()
+        .expect("yeni");
+    assert!(yeni.status.success());
+    let proje = gecici.yol().join("paket");
+    let birim = "işlem ikiyi ver\n    TamSayı döndürür\n    2 döndür\n\ntest \"yanlış\"\n    1 2 ye eşit olmalı\n";
+    std::fs::write(proje.join("yan.dil"), birim).expect("birim");
+    let ornek = proje.join("ornek");
+    std::fs::create_dir(&ornek).expect("örnek proje");
+    std::fs::copy(proje.join("proje.dil"), ornek.join("proje.dil")).expect("örnek bildirim");
+    std::fs::write(ornek.join("ic.dil"), birim).expect("örnek birim");
+    let dene = |giris: &str| {
+        std::fs::write(proje.join("program.dil"), giris).expect("giriş");
+        let cikti = Command::new(ikili)
+            .arg("dene")
+            .arg(&proje)
+            .output()
+            .expect("dene");
+        (
+            cikti.status.success(),
+            String::from_utf8_lossy(&cikti.stderr).into_owned(),
+        )
+    };
+    let test = "test \"doğru\"\n    1 1 e eşit olmalı\n";
+    let (basarili, hata) = dene(test);
+    assert!(basarili, "{hata}");
+    assert!(
+        hata.contains("dosyalardaki 1 test koşulmadı: yan.dil (1)."),
+        "{hata}"
+    );
+    assert!(!hata.contains("ic.dil"), "iç proje ayrı koşar: {hata}");
+    // Birim kullanılınca test koşar, uyarı kalkar ve yanlış test yakalanır.
+    let (basarili, hata) = dene(&format!("yan birimini kullan\n\n{test}"));
+    assert!(!basarili);
+    assert!(hata.contains("D001") && !hata.contains("UYARI"), "{hata}");
 }
 
 #[test]

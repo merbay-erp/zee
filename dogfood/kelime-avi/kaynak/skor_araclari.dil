@@ -3,6 +3,8 @@
 # K-164/F010 tekrarı → K-386: skor satırının ikinci alanı `parçaların 2. öğesi`
 # ile alınır (RFC-0029); sayaç döngüsü kalktı.
 
+sozluk_araclari birimini kullan
+
 işlem skor satırı yap
     adı Metin olarak al
     denemeyi TamSayı olarak al
@@ -34,10 +36,7 @@ işlem en iyileri özetle
                 deneme eskiden küçükse
                     en_iyilerin ad değeri deneme olsun
     özet boş liste olsun
-    adlar boş liste olsun
-    en_iyilerdeki her oyuncu için
-        adlara oyuncuyu ekle
-    sıralılar adların sıralanmışı olsun
+    sıralılar en_iyiler için anahtarlarını sırala olsun
     her sıralı için
         en_iyi en_iyilerin sıralı değeri olsun
         özete sıralı ile ": " ile en_iyi ile " deneme" ekle

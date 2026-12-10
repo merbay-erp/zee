@@ -3,20 +3,7 @@
 # (`alanların sıra. öğesi`, RFC-0029) yapılır; eski iç içe sayaç döngüsü kalktı.
 # Sürtünme: "\t" kaçışı yok; sekme metin sabitine ham olarak gömülür.
 
-işlem veri satırlarını ayıkla
-    satırları Metin listesi olarak al
-    Metin listesi döndürür
-
-    seçilenler boş liste olsun
-    her satır için
-        temiz satırın kırpılmışı olsun
-        temiz boşsa
-            atla doğru olsun
-        değilse temiz "#" ile başlıyorsa
-            atla doğru olsun
-        değilse
-            seçilenlere satırı ekle
-    seçilenleri döndür
+metin_araclari birimini kullan
 
 işlem başlık satırını bul
     satırları Metin listesi olarak al
@@ -61,7 +48,7 @@ işlem sütunu topla
     Metin listesi döndürür
 
     başlıklar satırlar için başlık satırını bul olsun
-    veriler satırlar için veri satırlarını ayıkla olsun
+    veriler satırlar için açıklamasız satırları seç olsun
     değerler boş liste olsun
     verilerdeki her veri için
         alanlar veri için alanlara böl olsun
@@ -97,7 +84,7 @@ test "çiftler sırayla birleşir"
 
 test "yorum ve boş satır düşer"
     ham "a	b", "# y", "", "c	d" listesi olsun
-    kalan ham için veri satırlarını ayıkla olsun
+    kalan ham için açıklamasız satırları seç olsun
     adet kalanın adedi olsun
     adet 2 ye eşit olmalı
 

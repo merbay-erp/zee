@@ -106,6 +106,8 @@ kullanabilirsin. Bir paketi kaldırmadan
 sonra `dil çıkar X .` çalıştır. Paket hâlâ kullanılıyorsa P010 gelir ve bildirim
 ile kilit dosyasına dokunulmaz.
 
+Kendi paketini yazıp paylaşmak için: [Paket yazma ve paylaşma](paket-yazma.md).
+
 ## 3. Kendi programını yaz
 
 `merhaba.dil` diye bir dosya aç:

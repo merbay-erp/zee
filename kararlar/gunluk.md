@@ -5,6 +5,39 @@
 - RUSTSEC-2026-0386 (GB-201) PR kapısını durdurdu. `AsyncFd` kullanılmıyor;
   muafiyet yerine sürüm yükseltildi. Kilitte yalnız `tokio` değişti.
 
+## K-445 — Kitaplığa yalnız tekrar eden yardımcı girer (10 Aralık 2026)
+
+- Depodaki ürünlerin saf işlemleri anlamlarına göre karşılaştırıldı. Yalnız iki
+  yardımcı iki üründe tekrar ediyordu (`kanit-ozeti`, `kelime-avi`): açıklama
+  satırı ayıklama ve sıralı sözlük anahtarları. İkisi Zee ile kitaplığa yazıldı,
+  ürünlerdeki kopyalar kalktı; kanıt sayfası bayt bayt aynı kaldı.
+- Tek ürünün ihtiyacı (sağdan kırpma, baştan atma, yüzde) eklenmedi. Sözdizimi
+  ve derleyici kaynağı değişmedi.
+
+## K-444 — Çalışma zamanı alan sınırı (10 Aralık 2026)
+
+- Ölçüm: dil çekirdeği alan modüllerinden ayrı; sıkışma yorumlayıcı, 77 işlevli
+  dış dünya arayüzü ve `main.rs`tedir. ADR-183 tek crate'te küçük dilimleri
+  seçer. Proje sahibi ilk dilimi (posta/DKIM, rc.3 sonrası) onayladı; kod
+  taşınmadı.
+
+## K-443 — Paket yazarı yolu ve koşulmayan testler (10 Aralık 2026)
+
+- Paket sıfırdan yazılıp tüketildi ve imzalandı. Asıl sürtünme: girişin
+  kullanmadığı birimdeki yanlış test koşmuyor, sonuç yeşil görünüyordu. Aynı
+  gözlem bir üründen de geldi.
+- Ulaşılmayan dosyalar otomatik koşulmaz: örnek ya da ayrı program olabilirler
+  ve bugün geçen projeler kalırdı. `dil dene` onları uyarıyla sayar.
+- Herkese açık registry açılmadı; işletme ve güven kararıdır.
+
+## K-442 — Makine okunur dil referansı (10 Aralık 2026)
+
+- Dış inceleme önerisi: yapay zekâ araçları Zee'yi tek kaynaktan öğrenebilmeli.
+  Elle yazılan ikinci belge reddedildi; referans editör açıklamaları, hata
+  kataloğu, golden örnekler ve spec başlıklarından üretilir.
+- `zee-dil-referansi-1` JSON ve tek parça Markdown; CI bayat dosyada durur.
+  Dil davranışı değişmez.
+
 ## K-441 — Yamalı bağımlılık RustSec denetimine girer (10 Aralık 2026)
 
 - cargo-deny path kaynaklı crate'i uyarılarla eşleştirmiyor; gerçek denemeyle

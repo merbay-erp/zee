@@ -3,6 +3,7 @@
 
 tsv_araclari birimini kullan
 sayim_araclari birimini kullan
+sozluk_araclari birimini kullan
 markdown_araclari birimini kullan
 
 işlem spec bölümünü üret
@@ -21,7 +22,7 @@ işlem spec bölümünü üret
     çiftler dosyalar ve durumlar ve "|" ile çiftleri birleştir olsun
     sayaçlar çiftler için değerleri say olsun
     dosya_sayaçları dosyalar için değerleri say olsun
-    sıralı_dosyalar dosya_sayaçları için sıralı anahtarları ver olsun
+    sıralı_dosyalar dosya_sayaçları için anahtarlarını sırala olsun
     sütunlar "Bölüm", "Kanıtlı", "Kısmi", "Açık", "Toplam", "Kanıt %" listesi olsun
     tablo sütunlar için tablo başlığını yap olsun
     tablodaki her çizgi için
