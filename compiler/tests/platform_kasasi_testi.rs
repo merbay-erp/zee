@@ -157,6 +157,36 @@ fn gercek_anahtar_zinciri_kaydi_yalniz_cocuk_surece_gider() {
     assert_eq!(kod, Some(3), "{metin}");
 }
 
+/// Yalnız bu oturum süresince duran genel kayıt; değer ortamdan alınır.
+#[cfg(windows)]
+const KAYIT_EKLE: &str = r#"
+$ErrorActionPreference = "Stop"
+Add-Type -TypeDefinition @"
+using System;
+using System.Runtime.InteropServices;
+public static class ZeeKasaYaz {
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+    struct Kayit {
+        public uint Flags; public uint Type; public string TargetName; public string Comment;
+        public long LastWritten; public uint BlobSize; public IntPtr Blob; public uint Persist;
+        public uint AttributeCount; public IntPtr Attributes; public string TargetAlias; public string UserName;
+    }
+    [DllImport("advapi32.dll", EntryPoint = "CredWriteW", CharSet = CharSet.Unicode, SetLastError = true)]
+    static extern bool CredWrite(ref Kayit kayit, uint bayrak);
+    public static int Yaz(string hedef, string deger) {
+        Kayit k = new Kayit();
+        k.Type = 1; k.Persist = 1; k.TargetName = hedef; k.UserName = "sentetik";
+        k.BlobSize = (uint)(deger.Length * 2);
+        k.Blob = Marshal.StringToCoTaskMemUni(deger);
+        try { return CredWrite(ref k, 0) ? 0 : Marshal.GetLastWin32Error(); }
+        finally { Marshal.ZeroFreeCoTaskMemUnicode(k.Blob); }
+    }
+}
+"@
+$hata = [ZeeKasaYaz]::Yaz($env:ZEE_TEST_HEDEF, $env:ZEE_TEST_DEGER)
+if ($hata -ne 0) { [Console]::Error.WriteLine("CredWrite Win32 $hata"); exit 1 }
+"#;
+
 #[cfg(windows)]
 #[test]
 fn gercek_kimlik_bilgisi_kaydi_yalniz_cocuk_surece_gider() {
@@ -166,15 +196,26 @@ fn gercek_kimlik_bilgisi_kaydi_yalniz_cocuk_surece_gider() {
             let _ = Command::new("cmdkey")
                 .arg(format!("/delete:{}", self.0))
                 .output();
+            let _ = std::fs::remove_dir_all(std::env::temp_dir().join(&self.0));
         }
     }
     let kayit = Kayit(format!("zee-k453-{}", std::process::id()));
-    let ekle = Command::new("cmdkey")
-        .arg(format!("/generic:{}", kayit.0))
-        .args(["/user:sentetik", &format!("/pass:{DEGER}")])
+    let ekle_kok = std::env::temp_dir().join(&kayit.0);
+    std::fs::create_dir_all(&ekle_kok).expect("klasör");
+    let betik = ekle_kok.join("ekle.ps1");
+    std::fs::write(&betik, KAYIT_EKLE).expect("betik");
+    let ekle = Command::new("powershell")
+        .args(["-NoProfile", "-ExecutionPolicy", "Bypass", "-File"])
+        .arg(&betik)
+        .env("ZEE_TEST_HEDEF", &kayit.0)
+        .env("ZEE_TEST_DEGER", DEGER)
         .output()
-        .expect("cmdkey");
-    assert!(ekle.status.success(), "sentetik kayıt eklenmeli");
+        .expect("powershell");
+    assert!(
+        ekle.status.success(),
+        "sentetik kayıt eklenmeli: {}",
+        String::from_utf8_lossy(&ekle.stderr)
+    );
     let kok = std::env::temp_dir().join(&kayit.0);
     let proje = proje(&kok);
     let kostur = |hedef: &str| {
@@ -192,7 +233,6 @@ fn gercek_kimlik_bilgisi_kaydi_yalniz_cocuk_surece_gider() {
     assert_eq!(kod, Some(7), "{metin}");
     let (kod, metin) = kostur("zee-k453-olmayan");
     assert_eq!(kod, Some(3), "{metin}");
-    let _ = std::fs::remove_dir_all(&kok);
 }
 
 #[test]

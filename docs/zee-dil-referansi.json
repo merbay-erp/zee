@@ -1361,7 +1361,7 @@
   },
   {
    "kod": "C016",
-   "ne_oldu": "JSON okunamadı",
+   "ne_oldu": "JSON biçim hatası",
    "cozum": "`dosyasından okunan veri` yalnız düz nesne okur; iç içe belge için `belgenin json alanlarını almayı dene` kullan. Bu kalıpta hata başarısız `Sonuç`tur; `tür` değerine bak (K-448): `biçim`, `yinelenen_alan`, `derinlik_aşımı` (64), `düğüm_aşımı` (65.536), `boyut_aşımı` (1 MiB), `tür_uyuşmazlığı` (istenen türde değil; önce `json türünü` sor), `aralık`"
   },
   {
@@ -1421,8 +1421,8 @@
   },
   {
    "kod": "C028",
-   "ne_oldu": "Kriptografi adaptörü parola özeti ya da TOTP anahtarı üretemedi; `totp adımını almayı dene` Sonucunda kod doğrulanmadı",
-   "cozum": "`kriptografi` yetkinliğini aç; playground üretmez; web'de giriş kovası aşımı C028 değil 429/503 yanıtıdır (spec/12 §5, K-365); \"gizli değeri okunamadı\" nedeninde systemd credential dosyasını/dizinini spec/23 §K-339'a göre düzelt"
+   "ne_oldu": "Kriptografi adaptörü parola özeti ya da TOTP anahtarı üretemedi",
+   "cozum": "`totp adımını almayı dene` Sonucunda kodun doğrulanmadığını bildirir (K-451); `kriptografi` yetkinliğini aç; playground üretmez; web'de giriş kovası aşımı C028 değil 429/503 yanıtıdır (spec/12 §5, K-365); \"gizli değeri okunamadı\" nedeninde systemd credential dosyasını/dizinini spec/23 §K-339'a göre düzelt"
   },
   {
    "kod": "C029",
