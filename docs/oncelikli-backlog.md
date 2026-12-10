@@ -2566,6 +2566,15 @@ HEAD rotası olmayan yolda HEAD artık GET rotasıyla eşleşir, gövde yazılma
 `compiler/tests/dosya_yaniti_testi.rs::head_get_rotasinda_gercek_surecte_200_govdesiz`,
 `regression/security/head-get-ortuk.dil`. GB-185 eki.
 
+## K-457 — Günlük fuzz işi korpus paketlerken süre sınırını aşıyor
+
+**Durum: KISMİ.** 6–10 Aralık 2026 günlük koşularının beşi de `cancelled`
+bitti. 9 ve 10 Aralık koşuları incelendi: fuzz adımları bulgusuz tamamlandı,
+`wasm_abi` ve 10 Aralık'ta `lexer_parser` 15 dakikalık sınırı paketleme ve
+yüklemede aştı. Dosya başına açılan özet süreci toplu `sha256sum` oldu; manifest
+eski döngüyle bayt bayt aynıdır. İş sınırı 25 dakikadır. Kapanma kanıtı: bütün
+hedefleri `success` olan ilk günlük koşu.
+
 ## K-456 — Kapanmış stdout'ta panik metni
 
 **Durum: KAPALI.** K-435 SIGPIPE incelemesinde görüldü: stdout'un okuyan ucu
