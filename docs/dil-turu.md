@@ -687,6 +687,9 @@ parola özet ile doğrulanıyorsa
 gizli yeni totp anahtarı olsun                 # 160 bit Base32; otpauth://totp/... içinde kullan
 kod gizli anahtarıyla doğrulanıyorsa           # RFC 6238, ±30 saniye penceresi
     "ikinci adım tamam" yaz
+giriş kod gizli anahtarıyla totp adımını almayı dene olsun   # TamSayı Sonucu (K-451)
+giriş başarılıysa
+    adım girişin değeri olsun                  # hesapta sakla; büyük değilse kod yeniden kullanılmış
 
 sonuç alıcı konu gövde ile ileti göndermeyi dene olsun   # SMTP; geri alınamaz → eylemde T048
 sonuç alıcı konu gövde ile bağlantı üzerinden ileti göndermeyi dene olsun   # SMTP bağlantısı değerden (panel ayarı)

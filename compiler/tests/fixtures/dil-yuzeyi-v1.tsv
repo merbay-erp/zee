@@ -28,6 +28,7 @@ api	gorsel.kucult	aktif	0.8.0-dev	compiler/src/intrinsic.rs	pub const GORSEL_KUC
 api	guvenlik.gizli_coz	aktif	0.8.0-dev	compiler/src/intrinsic.rs	pub const GIZLI_COZ: &str = "guvenlik.gizli_coz";
 api	guvenlik.gizli_sifrele	aktif	0.8.0-dev	compiler/src/intrinsic.rs	pub const GIZLI_SIFRELE: &str = "guvenlik.gizli_sifrele";
 api	guvenlik.parola_ozeti	aktif	0.8.0-dev	compiler/src/intrinsic.rs	pub const PAROLA_OZETI: &str = "guvenlik.parola_ozeti";
+api	guvenlik.totp_adimi	aktif	1.0.0-dev	compiler/src/intrinsic.rs	pub const TOTP_ADIMI: &str = "guvenlik.totp_adimi";
 api	guvenlik.totp_anahtari	aktif	0.8.0-dev	compiler/src/intrinsic.rs	pub const TOTP_ANAHTARI: &str = "guvenlik.totp_anahtari";
 api	guvenlik.totp_dogrula	aktif	0.8.0-dev	compiler/src/intrinsic.rs	pub const TOTP_DOGRULA: &str = "guvenlik.totp_dogrula";
 api	guvenlik.uygulama_parolasi	aktif	1.0.0-dev	compiler/src/intrinsic.rs	pub const UYGULAMA_PAROLASI: &str = "guvenlik.uygulama_parolasi";
@@ -181,6 +182,7 @@ kalip	TXT	aktif	1.0.0-dev	compiler/src/lsp.rs	-
 kalip	adres	aktif	1.0.0-dev	compiler/src/lsp.rs	-
 kalip	adresi	aktif	0.8.0-dev	compiler/src/lsp.rs	-
 kalip	adresine	aktif	0.7.0	compiler/src/lsp.rs	-
+kalip	adımını	aktif	1.0.0-dev	compiler/src/lsp.rs	-
 kalip	adıyla	aktif	1.0.0-dev	compiler/src/lsp.rs	-
 kalip	aktarmayı	aktif	1.0.0-dev	compiler/src/lsp.rs	-
 kalip	al	aktif	0.7.0	compiler/src/lsp.rs	-

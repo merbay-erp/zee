@@ -106,6 +106,7 @@ fn gecerli_islem(islem: &str) -> bool {
             | "gizli_coz"
             | "totp_anahtari_uret"
             | "totp_dogrula"
+            | "totp_adimi"
             | "eposta_gonder"
             | "gorsel_kucult"
             | "eylem_baslat"
@@ -346,7 +347,7 @@ fn olay_semasini_denetle(olay: &IzOlay) -> Result<(), String> {
             }
         }
         "parola_ozeti_uret" | "gizli_sifrele" | "gizli_coz" | "totp_anahtari_uret"
-        | "totp_dogrula" | "eposta_gonder" | "gorsel_kucult" => k181::sema(olay),
+        | "totp_dogrula" | "totp_adimi" | "eposta_gonder" | "gorsel_kucult" => k181::sema(olay),
         "sensor_acik_mi" => {
             alan_sayisi(olay, 1, 1)?;
             bool_coz(&olay.sonuc[0]).map(|_| ())
@@ -945,9 +946,7 @@ impl<T: GirdiCikti> GirdiCikti for IzKaydedenIo<T> {
         k181::kaydet_gizli_coz(self, sifreli)
     }
 
-    fn totp_anahtari_uret(&mut self) -> Result<String, String> {
-        k181::kaydet_totp_anahtari_uret(self)
-    }
+    k181::totp_yontemleri!();
 
     /// RFC-0047 E (ADR-182): görünen parola ve gizli kısım ize hiç girmez.
     /// Görünen değer üretim yanıtının gövdesinde de olacağından kayıt açıkken
@@ -957,10 +956,6 @@ impl<T: GirdiCikti> GirdiCikti for IzKaydedenIo<T> {
         &mut self,
     ) -> Result<crate::guvenlik::uygulama_parolasi::UretilenParola, String> {
         Err("IO adaptörü uygulama parolası üretmiyor".into())
-    }
-
-    fn totp_dogrula(&mut self, gizli: &str, kod: &str) -> bool {
-        k181::kaydet_totp_dogrula(self, gizli, kod)
     }
 
     fn eposta_gonder(

@@ -5872,41 +5872,48 @@ impl dil::yorumlayici::GirdiCikti for GercekIo {
             .len();
         Ok(i64::try_from(bayt).unwrap_or(i64::MAX))
     }
+    /// K-368 (ZM-F021): aşım "yanlış kod" değildir; parola doğrulaması gibi
+    /// kod denetlenmeden sabit 429/503 yanıtı.
     fn totp_dogrula(&mut self, gizli: &str, kod: &str) -> bool {
-        if !self
-            .politika
-            .izin_verir(dil::yetkinlik::Yetkinlik::Kriptografi)
-        {
-            return false;
-        }
+        let durum = match self.totp_adimi(gizli, kod) {
+            Ok(_) => return true,
+            Err(hata) if hata == dil::web_guvenligi::GIRIS_ORAN_ASIMI => 429,
+            Err(hata) if hata == dil::web_guvenligi::GIRIS_ORAN_DEPOSU_YOK => 503,
+            Err(_) => return false,
+        };
+        let yanit = match durum {
+            429 => dil::web_guvenligi::GIRIS_ORAN_ASIMI,
+            _ => dil::web_guvenligi::GIRIS_ORAN_DEPOSU_YOK,
+        };
+        self.durum_yaniti_gonder(durum, yanit);
+        false
+    }
+    fn totp_adimi(&mut self, gizli: &str, kod: &str) -> Result<i64, String> {
+        self.politika
+            .gerektir(dil::yetkinlik::Yetkinlik::Kriptografi)?;
         if self.web_istek_yedegi.is_some() {
             let karar = self.web_guvenligi.rate_limit_artir(
                 dil::web_guvenligi::RateLimitTuru::Giris,
                 "totp",
                 web_duvar_saati_ms(),
             );
-            // K-368 (ZM-F021): aşım "yanlış kod" değildir; parola
-            // doğrulaması gibi kod denetlenmeden sabit 429/503 yanıtı.
             match karar {
                 Ok(karar) if karar.izinli => {}
                 Ok(_) => {
                     if let Some(sink) = &self.metrik {
                         sink.rate_reject();
                     }
-                    self.durum_yaniti_gonder(429, dil::web_guvenligi::GIRIS_ORAN_ASIMI);
-                    return false;
+                    return Err(dil::web_guvenligi::GIRIS_ORAN_ASIMI.into());
                 }
-                Err(_) => {
-                    self.durum_yaniti_gonder(503, dil::web_guvenligi::GIRIS_ORAN_DEPOSU_YOK);
-                    return false;
-                }
+                Err(_) => return Err(dil::web_guvenligi::GIRIS_ORAN_DEPOSU_YOK.into()),
             }
         }
         let saniye = std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
             .map(|s| s.as_secs() as i64)
             .unwrap_or(0);
-        dil::guvenlik::totp_dogrula(gizli, kod, saniye)
+        dil::guvenlik::totp_adimi(gizli, kod, saniye)
+            .ok_or_else(|| dil::guvenlik::TOTP_REDDI.into())
     }
     fn parola_ozeti_uret(&mut self, parola: &str) -> Result<String, String> {
         self.politika

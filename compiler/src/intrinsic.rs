@@ -33,6 +33,8 @@ pub const WEB_ISTEK_DERINLIGI: &str = "web.istek_derinligi";
 pub const WEB_ISTEK_KOSULU: &str = "web.istek_kosulu";
 /// K-210: `<kod> <gizli> anahtarıyla doğrulanıyorsa` — RFC 6238 TOTP doğrulaması.
 pub const TOTP_DOGRULA: &str = "guvenlik.totp_dogrula";
+/// K-451 (RFC-0049 F): `<kod> <gizli> anahtarıyla totp adımını almayı dene`.
+pub const TOTP_ADIMI: &str = "guvenlik.totp_adimi";
 pub const POSTGRESQL_OKU: &str = "veritabani.postgresql_oku";
 pub const POSTGRESQL_DEGISTIR: &str = "veritabani.postgresql_degistir";
 pub const DOSYA_ATOMIK_TASI: &str = "dosya.atomik_tasi";
@@ -589,6 +591,14 @@ pub const TANIMLAR: &[IntrinsicTanimi] = &[
         yetkinlik: Yetkinlik::Kriptografi,
         arguman_turleri: IKI_METIN,
         donus_turu: IntrinsicTuru::Mantiksal,
+        etki: IntrinsicEtkisi::Saf,
+        tur_hatasi: "TOTP kodu ve gizli anahtar Metin olmalı.",
+    },
+    IntrinsicTanimi {
+        kimlik: TOTP_ADIMI,
+        yetkinlik: Yetkinlik::Kriptografi,
+        arguman_turleri: IKI_METIN,
+        donus_turu: IntrinsicTuru::TamSayiSonucu,
         etki: IntrinsicEtkisi::Saf,
         tur_hatasi: "TOTP kodu ve gizli anahtar Metin olmalı.",
     },

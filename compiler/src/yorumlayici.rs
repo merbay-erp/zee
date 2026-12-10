@@ -82,7 +82,7 @@ use crate::intrinsic::{
     DOSYA_ILK_BAYTLAR, DOSYA_ILK_BAYT_SINIRI, DOSYA_SHA256, DOSYA_SIL, EPOSTA_GONDER,
     EPOSTA_GONDER_BAGLANTILI, EPOSTA_MIME_GONDER, GIZLI_COZ, GIZLI_SIFRELE, GORSEL_KUCULT,
     HTTP_GETIR, ISTEMCI_ADRESI, PAROLA_DOGRULA, PAROLA_OZETI, POSTGRESQL_DEGISTIR, POSTGRESQL_OKU,
-    SENSOR_ACIK_MI, TOTP_ANAHTARI, TOTP_DOGRULA, UYGULAMA_PAROLASI, WEB_BIRINCIL_SUREC,
+    SENSOR_ACIK_MI, TOTP_ADIMI, TOTP_ANAHTARI, TOTP_DOGRULA, UYGULAMA_PAROLASI, WEB_BIRINCIL_SUREC,
     WEB_DOSYA_YANITI, WEB_OTURUMLARINI_LISTELE, WEB_OTURUMUNU_IPTAL_ET,
 };
 use crate::ondalik::Ondalik;
@@ -636,6 +636,10 @@ pub trait GirdiCikti {
     /// K-210: adaptörün saatiyle RFC 6238 TOTP kodunu ±1 adım doğrular.
     fn totp_dogrula(&mut self, _gizli: &str, _kod: &str) -> bool {
         false
+    }
+    /// K-451: doğrulanan kodun RFC 6238 zaman adımı; aynı saat, pencere ve kova.
+    fn totp_adimi(&mut self, _gizli: &str, _kod: &str) -> Result<i64, String> {
+        Err("IO adaptörü TOTP kodu doğrulamıyor".into())
     }
     /// K-210: SMTP ile düz metin e-posta gönderir; başarıda 1. `baglanti`
     /// verilmezse proje bildirimindeki ortam değişkeni kullanılır.

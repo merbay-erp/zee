@@ -4,7 +4,7 @@
 /// Hover açıklamaları: kalıp kelimesi → tek satır Türkçe açıklama + örnek.
 /// (Kaynak: spec/02-dizim ve dil turu; kelime kalıbın son ya da ayırt edici
 /// parçasıdır.)
-pub(super) const KELIME_ACIKLAMALARI: [(&str, &str); 100] = [
+pub(super) const KELIME_ACIKLAMALARI: [(&str, &str); 101] = [
     ("yaz", "Cümleyi bitirir: değeri ekrana (ya da `X dosyasına`) yazar.\n\n`\"Merhaba\" ile isim yaz`"),
     ("olsun", "Ad tanımlar ya da var olan ada atar; tür ilk değerden çıkar ve sonra değişmez.\n\n`yaş 10 olsun`"),
     ("ise", "Koşul dalı açar; koşul yüklem-sonludur (`...se/...sa`).\n\n`yaş 8 veya daha büyükse`"),
@@ -60,6 +60,7 @@ pub(super) const KELIME_ACIKLAMALARI: [(&str, &str); 100] = [
     ("sözlüğünü", "HTTP JSON nesnesini sınırlı, kanonik değerli Metin sözlüğü Sonucu olarak okur."),
     ("argon2", "Parolanın Argon2id PHC özetini üretir (kriptografi yetkinliği); düz parola saklanmaz.\n\n`özet parolanın argon2 özeti olsun`"),
     ("totp", "160 bit Base32 TOTP gizli anahtarı üretir; otpauth bağlantısında kullanılır.\n\n`gizli yeni totp anahtarı olsun`"),
+    ("adımını", "Doğrulanan TOTP kodunun 30 saniyelik zaman adımını TamSayı Sonucu olarak verir; son kabul edilen adımdan büyük değilse kod yeniden kullanılmıştır.\n\n`giriş kod gizli anahtarıyla totp adımını almayı dene olsun`"),
     ("anahtarıyla", "RFC 6238 TOTP kodunu adaptörün saatiyle ±30 saniye penceresinde doğrular.\n\n`kod gizli anahtarıyla doğrulanıyorsa`"),
     ("göndermeyi", "SMTP ile düz metin e-posta gönderir (ağ yetkinliği + `e_posta_bağlantı_değişkeni`); geri alınamaz, eylem içinde kullanılmaz.\n\n`sonuç alıcı konu gövde ile ileti göndermeyi dene olsun`"),
     ("ekli", "SMTP MIME e-posta: Metin alıcı/konu/gövde/HTML/yanıt-adresi/bağlantı ve Metin yol listesi. Boş bağlantı proje ortam ayarını kullanır; ekler için dosya-okuma gerekir. Geri alınamaz; eylem ve iz kaydı kapalıdır.\n\n`sonuç alıcı konu düz html yanıt ekler bağlantı ile ekli ileti göndermeyi dene olsun`"),

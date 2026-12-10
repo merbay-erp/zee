@@ -106,6 +106,7 @@ pub(super) fn degerlendir_async<'a>(
                     | TOTP_ANAHTARI
                     | UYGULAMA_PAROLASI
                     | TOTP_DOGRULA
+                    | TOTP_ADIMI
                     | EPOSTA_GONDER
                     | EPOSTA_GONDER_BAGLANTILI
                     | EPOSTA_MIME_GONDER

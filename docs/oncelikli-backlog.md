@@ -2566,6 +2566,12 @@ HEAD rotası olmayan yolda HEAD artık GET rotasıyla eşleşir, gövde yazılma
 `compiler/tests/dosya_yaniti_testi.rs::head_get_rotasinda_gercek_surecte_200_govdesiz`,
 `regression/security/head-get-ortuk.dil`. GB-185 eki.
 
+## K-451 — Doğrulanan TOTP kodunun zaman adımı (RFC-0049 F)
+
+**Durum: KAPALI.** Ürün J kanıtı; freeze sınıfı `dogfood-change`. Kanıt:
+`compiler/tests/totp_adimi_testi.rs`, `dogfood/urun-j/korpus/j005-totp-adimi.dil`,
+spec/12 §5, ADR-083 eki, GB-205. RFC-0049 G ayrı iştir.
+
 ## K-450 — HTTPS test güven kökü, hata sınıfı ve Retry-After (RFC-0049 D, E)
 
 **Durum: KAPALI.** Ürün J kanıtı; freeze sınıfı `dogfood-change`. Kanıt:

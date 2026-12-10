@@ -1,5 +1,11 @@
 # Syntax karar günlüğü
 
+## K-451 — TOTP adımı değer olarak döner (10 Aralık 2026)
+
+Seçilen: `kod gizli anahtarıyla totp adımını almayı dene` (RFC-0049 F, ADR-083
+eki). Var olan `anahtarıyla` ve `almayı dene` kalıplarını izler; tek yeni kelime
+`adımını`dır. Yeniden kullanım kaydı üründe kalır.
+
 ## K-450 — Özel CA yalnız yerel test hedefinde (10 Aralık 2026)
 
 Ürün J gerçek ajanını yerel CA ile sınayamıyor, hatanın nedenini ayıramıyordu.

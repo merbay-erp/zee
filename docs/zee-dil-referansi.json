@@ -235,6 +235,10 @@
    "aciklama": "160 bit Base32 TOTP gizli anahtarı üretir; otpauth bağlantısında kullanılır.\n\n`gizli yeni totp anahtarı olsun`"
   },
   {
+   "kelime": "adımını",
+   "aciklama": "Doğrulanan TOTP kodunun 30 saniyelik zaman adımını TamSayı Sonucu olarak verir; son kabul edilen adımdan büyük değilse kod yeniden kullanılmıştır.\n\n`giriş kod gizli anahtarıyla totp adımını almayı dene olsun`"
+  },
+  {
    "kelime": "anahtarıyla",
    "aciklama": "RFC 6238 TOTP kodunu adaptörün saatiyle ±30 saniye penceresinde doğrular.\n\n`kod gizli anahtarıyla doğrulanıyorsa`"
   },
@@ -1417,7 +1421,7 @@
   },
   {
    "kod": "C028",
-   "ne_oldu": "Kriptografi adaptörü parola özeti ya da TOTP anahtarı üretemedi",
+   "ne_oldu": "Kriptografi adaptörü parola özeti ya da TOTP anahtarı üretemedi; `totp adımını almayı dene` Sonucunda kod doğrulanmadı",
    "cozum": "`kriptografi` yetkinliğini aç; playground üretmez; web'de giriş kovası aşımı C028 değil 429/503 yanıtıdır (spec/12 §5, K-365); \"gizli değeri okunamadı\" nedeninde systemd credential dosyasını/dizinini spec/23 §K-339'a göre düzelt"
   },
   {

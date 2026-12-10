@@ -1,10 +1,10 @@
 # Ürün J — uzaktan izleme ürününün kanıt aynası (K-448, RFC-0049). Yalnız
-# makine ucu vakası `ağ-sunucusu` ister; JSON ve URL vakaları yetkinliksizdir.
+# makine ucu vakası `ağ-sunucusu`, TOTP vakası `kriptografi` ister; JSON ve URL vakaları yetkinliksizdir.
 
 proje "urun-j" olsun
 sürüm "0.1.0" olsun
 morfoloji "zee-tr-1" olsun
 giriş "korpus/j002-json-alan.dil" olsun
-yetkinlikler "ağ-sunucusu" listesi olsun
+yetkinlikler "ağ-sunucusu", "kriptografi" listesi olsun
 ağ_hedefleri boş liste olsun
 yerel_bağımlılıklar boş liste olsun

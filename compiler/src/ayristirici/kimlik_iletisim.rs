@@ -4,6 +4,7 @@
 
 use super::ifade::tekil_ifade;
 use super::*;
+mod totp;
 
 fn kelime(tokenlar: &[Token], i: usize) -> Option<&str> {
     match &tokenlar[i].tur {
@@ -60,12 +61,8 @@ pub(super) fn yapili_kalip(tokenlar: &[Token]) -> Result<Option<Ifade>, Tani> {
         }));
     }
 
-    // yeni totp anahtarı — 160 bit Base32 gizli anahtar (K-210).
-    if n == 3 && k(0) == Some("yeni") && k(1) == Some("totp") && son == "anahtarı" {
-        return Ok(Some(Ifade::Intrinsic {
-            kimlik: TOTP_ANAHTARI.into(),
-            argumanlar: Vec::new(),
-        }));
+    if let Some(ifade) = totp::kalip(tokenlar, son)? {
+        return Ok(Some(ifade));
     }
 
     // yeni uygulama parolası — cihaz başına uygulama parolası (RFC-0047 E).

@@ -10,6 +10,18 @@ sessizce yapılamaz (master plan bölüm 23) — burada duyurulur.
 **Durum:** 1.0.0-dev geliştirme hattı. Bu kayıttaki değişiklikler
 v1.0.0-rc.3 adayının kaynağında yoktur.
 
+### TOTP kodunun zaman adımı (K-451)
+
+Doğrulanan kodun hangi 30 saniyelik adıma ait olduğu artık okunur:
+
+```text
+giriş kod gizli anahtarıyla totp adımını almayı dene olsun
+```
+
+Son kabul edilen adımı saklayıp yalnız daha büyüğünü kabul edersen aynı kod iki
+kez geçmez, sonraki kod da beklemez. Yanlış kod `C028` Sonucudur; giriş denemesi
+sınırı `doğrulanıyorsa` kalıbıyla ortaktır. Göç gerekmez.
+
 ### HTTPS istemcisinde hata nedeni, bekleme süresi ve test CA'sı (K-450)
 
 `HTTP isteğini dene` başarısız olunca `hatanın verisi` içindeki `tür` nedeni

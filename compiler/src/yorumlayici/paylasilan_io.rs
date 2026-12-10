@@ -266,6 +266,9 @@ impl GirdiCikti for PaylasilanIo<'_> {
     fn totp_dogrula(&mut self, gizli: &str, kod: &str) -> bool {
         self.ic.borrow_mut().totp_dogrula(gizli, kod)
     }
+    fn totp_adimi(&mut self, gizli: &str, kod: &str) -> Result<i64, String> {
+        self.ic.borrow_mut().totp_adimi(gizli, kod)
+    }
     fn eposta_gonder(
         &mut self,
         baglanti: Option<&str>,

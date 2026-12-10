@@ -40,14 +40,16 @@ macro_rules! yontemler {
             self.politika.gerektir(Yetkinlik::Kriptografi)?;
             self.ic.gizli_coz(sifreli)
         }
-
         fn totp_anahtari_uret(&mut self) -> Result<String, String> {
             self.politika.gerektir(Yetkinlik::Kriptografi)?;
             self.ic.totp_anahtari_uret()
         }
-
         fn totp_dogrula(&mut self, gizli: &str, kod: &str) -> bool {
             self.politika.izin_verir(Yetkinlik::Kriptografi) && self.ic.totp_dogrula(gizli, kod)
+        }
+        fn totp_adimi(&mut self, gizli: &str, kod: &str) -> Result<i64, String> {
+            self.politika.gerektir(Yetkinlik::Kriptografi)?;
+            self.ic.totp_adimi(gizli, kod)
         }
 
         fn eposta_gonder(

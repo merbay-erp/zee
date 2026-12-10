@@ -433,6 +433,10 @@ impl GirdiCikti for IzYenidenOynatici {
         k181::oynat_totp_dogrula(self, gizli, kod)
     }
 
+    fn totp_adimi(&mut self, gizli: &str, kod: &str) -> Result<i64, String> {
+        k181::oynat_totp_adimi(self, gizli, kod)
+    }
+
     fn eposta_gonder(
         &mut self,
         b: Option<&str>,
