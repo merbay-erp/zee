@@ -16,6 +16,8 @@ impl Sahte {
         }
     }
 }
+impl dil::posta_ailesi::PostaIo for Sahte {}
+
 impl GirdiCikti for Sahte {
     fn yazdir(&mut self, s: String) {
         self.ic.yazdir(s)

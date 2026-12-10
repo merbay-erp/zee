@@ -693,3 +693,23 @@ fn tani_kalitesi_kapisi_mutasyon_korpusunu_ve_esikleri_tasir() {
     assert!(rapor.contains("cargo run --locked --bin tani_kalitesi -- --rapor-yaz"));
     assert!(istisnalar.starts_with("# zee-tani-kalitesi-istisnalari-1\n"));
 }
+
+/// K-444/ADR-183: ayrılan aile ana IO trait'ine geri dönmez, trait büyümez.
+#[test]
+fn ana_io_traiti_aile_islevlerini_geri_almaz() {
+    let runtime = kaynak("src/yorumlayici.rs");
+    let baslangic = runtime
+        .find("pub trait GirdiCikti: PostaIo {")
+        .expect("ana IO trait'i posta ailesini üst trait olarak taşır");
+    let govde = &runtime[baslangic..];
+    let govde = &govde[..govde.find("\n}\n").expect("trait sonu")];
+    let sayi = govde.matches("\n    fn ").count();
+    assert!(
+        sayi <= 75,
+        "GirdiCikti {sayi} işleve çıktı; yeni işlev kendi aile trait'ine girer (ADR-183)"
+    );
+    for ad in ["eposta", "dkim", "kurumsal_alan"] {
+        assert!(!govde.contains(ad), "{ad} işlevi PostaIo ailesindedir");
+    }
+    assert!(!kaynak("src/main.rs").contains("impl PostaIo"));
+}

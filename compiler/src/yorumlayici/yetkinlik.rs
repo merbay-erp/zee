@@ -1,5 +1,6 @@
 //! `GirdiCikti` çağrılarını merkezî yetkinlik politikasında fail-closed tutar.
 mod dav;
+mod dns;
 mod dosya;
 mod http;
 mod kimlik_iletisim;
@@ -241,6 +242,6 @@ impl<T: GirdiCikti> GirdiCikti for PolitikaliIo<T> {
     fn an_ms(&mut self) -> i64 {
         self.ic.an_ms()
     }
-    posta::yontemler!();
+    dns::yontemler!();
     dav::yontemler!();
 }

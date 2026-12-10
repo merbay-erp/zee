@@ -24,6 +24,8 @@ struct PlaygroundIo {
     rastgele: SurumluRastgele,
 }
 
+impl crate::posta_ailesi::PostaIo for PlaygroundIo {}
+
 impl GirdiCikti for PlaygroundIo {
     fn yazdir(&mut self, satir: String) {
         self.ic.yazdir(satir);

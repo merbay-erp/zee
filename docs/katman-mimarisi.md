@@ -139,6 +139,13 @@ duramaz. Yeni SCC ve ters katman geçişi yoktur.
 `postgresql → kodlama` (`altyapi` → `temel`): JSON biçimli okuma hücreyi tek
 kanonik JSON yazıcısıyla verir. Yeni SCC ve ters katman geçişi yoktur.
 
+## K-444 sahibi
+
+`posta_ailesi` altyapı katmanındadır ve yorumlayıcının posta altyapısına tek
+kapısıdır. `yorumlayici → dkim_imza, dkim_kripto, eposta, kamu_son_ekleri`
+kenarları `yorumlayici → posta_ailesi` olur; `dil_cli` ve `wasm_api` aynı trait'i
+gerçekler. Ters kenar ya da çevrim yoktur (ADR-183).
+
 ## Değişiklik protokolü
 
 ```bash

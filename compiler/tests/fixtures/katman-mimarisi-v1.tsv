@@ -16,7 +16,7 @@ bin_spec_drift	muhendislik	kalici_dosya	Spec madde kanit drift kapisi
 bin_surum_artefakti	muhendislik	-	Tekrar uretilebilir surum artefakti SBOM provenance ve imza
 bin_tani_kalitesi	muhendislik	faz,kalici_dosya	Acemi hatasi mutasyonlariyla tani kalitesi kapisi
 cozumleyici	semantik	agac,hir,intrinsic,kimlik,morfoloji,semantic_model,tani,yetkinlik	Ad tur etki ve HIR kaniti
-dil_cli	adapter	ag_istemcisi,ag_satiri,agac,artefakt_dogrulama,bicimleyici,cozumleyici,dkim_imza,dkim_kripto,dns_istemcisi,dns_teli,eposta,faz,gorsel,guvenlik,http_istegi,http_sonucu,icerik_turu,kalici_dosya,kamu_son_ekleri,kaynak_sinirlari,kodlama,morfoloji,paket,postgresql,proje,sozcukleyici,surum,tani,test_kapsami,web_cok_parcali,web_guvenligi,web_kapanis,web_listener,web_metrikleri,web_yukleme,yayin,yetkinlik,yorumlayici,zaman	Komut satiri ve web host adaptoru
+dil_cli	adapter	ag_istemcisi,ag_satiri,agac,artefakt_dogrulama,bicimleyici,cozumleyici,dkim_imza,dkim_kripto,dns_istemcisi,dns_teli,eposta,faz,gorsel,guvenlik,http_istegi,http_sonucu,icerik_turu,kalici_dosya,kamu_son_ekleri,kaynak_sinirlari,kodlama,morfoloji,paket,posta_ailesi,postgresql,proje,sozcukleyici,surum,tani,test_kapsami,web_cok_parcali,web_guvenligi,web_kapanis,web_listener,web_metrikleri,web_yukleme,yayin,yetkinlik,yorumlayici,zaman	Komut satiri ve web host adaptoru
 dillsp	adapter	lsp	LSP stdio framing adaptoru
 dns_istemcisi	altyapi	dns_teli	Loopback DNS stub istemcisi: rastgele kimlik/kapı, eşleşmeyen paket atma, TC→TCP, 5 sn sınır, AD sınaması (K-390)
 dkim_imza	altyapi	dkim_kripto,kodlama	DKIM imza ilkeli: imza girdisi kâhin denetimi (DKIM-Signature etiketleri, From hizası), PKCS#8 PEM anahtar yükleme (RSA 2048–4096, Ed25519), ring imzası ve anahtar deposu (K-397 B3)
@@ -43,6 +43,7 @@ morfoloji	sozdizimi	guvenlik	Surumlu Turkce ek profili
 ondalik	temel	-	Keyfi hassasiyetli onluk cekirdegi
 paket	proje	agac,artefakt_dogrulama,ayristirici,guvenlik,kalici_dosya,kaynak_sinirlari,paket_modeli,proje,registry,sozcukleyici,tani	Paket grafigi ve kilit cozumu
 paket_modeli	model	-	Paket yayin ve registry icin davranissiz ortak veri sozlesmesi
+posta_ailesi	altyapi	dkim_imza,dkim_kripto,eposta,kamu_son_ekleri	Posta/DKIM ailesinin yorumlayıcıya dönük arayüzü: PostaIo, gönderim ve ret türleri, saf DKIM işlemleri (K-444, ADR-183)
 postgresql	altyapi	guvenlik,kaynak_sinirlari,kodlama,veritabani_modeli	Sinirli PostgreSQL tasimasi ve migration uygulayicisi
 proje	proje	ag_satiri,agac,bicimleyici,dns_teli,faz,icerik_turu,kaynak_sinirlari,morfoloji,sozcukleyici,tani,veritabani_modeli,yetkinlik	Proje bildirimi ve yukleme modeli
 registry	proje	ag_istemcisi,artefakt_dogrulama,guvenlik,kalici_dosya,kaynak_sinirlari,morfoloji,paket_modeli,yetkinlik	Registry metadata ve cache zinciri
@@ -53,7 +54,7 @@ tani	temel	tani_politikasi	Kararli kullanici tanilari
 tani_politikasi	temel	-	Tanilar ile kaynak profili arasindaki bagimliliksiz butce
 test_kapsami	runtime	agac,tani	Opt-in threadlocal kaynak karar envanteri ve sonucu; yorumlayıcıya ters bağımlılık yok
 veritabani_modeli	model	-	Proje runtime ve adaptorler arasinda davranissiz hedef bildirim ve hata sozlesmesi
-wasm_api	adapter	faz,kaynak_sinirlari,proje,yorumlayici	Playground C ABI adaptoru
+wasm_api	adapter	faz,kaynak_sinirlari,posta_ailesi,proje,yorumlayici	Playground C ABI adaptoru
 web_cok_parcali	adapter	icerik_turu	Sinirli tek gecisli multipart/form-data ayristirici (K-378)
 web_guvenligi	web	agac,guvenlik,kalici_dosya,kaynak_sinirlari	Oturum CSRF ve oran siniri
 web_kapanis	adapter	-	K-253 private CLI SIGTERM disposition sahipligi ve bounded poll; yalniz std/libc, temel cekirdege geri bag yok
@@ -62,5 +63,5 @@ web_metrikleri	adapter	-	K-257 private CLI bounded metadata counters/FIFO; Postg
 web_yukleme	adapter	guvenlik	Binary HTTP govdesini gecici dosyaya akitma ve SHA-256 metadata uretme
 yayin	adapter	artefakt_dogrulama,faz,paket,paket_modeli,proje	Dogrulanmis proje grafiginden yayin artefakti orkestrasyonu
 yetkinlik	altyapi	-	Yetkinlik ve origin politikasi
-yorumlayici	runtime	ag_satiri,agac,dkim_imza,dkim_kripto,dns_teli,eposta,faz,guvenlik,hir,http_sonucu,icerik_turu,intrinsic,kamu_son_ekleri,kaynak_sinirlari,kodlama,ondalik,tani,test_kapsami,veritabani_modeli,web_guvenligi,yetkinlik,zaman	Typed HIR yurutme ve IO
+yorumlayici	runtime	ag_satiri,agac,dns_teli,faz,guvenlik,hir,http_sonucu,icerik_turu,intrinsic,kaynak_sinirlari,kodlama,ondalik,posta_ailesi,tani,test_kapsami,veritabani_modeli,web_guvenligi,yetkinlik,zaman	Typed HIR yurutme ve IO
 zaman	temel	-	Gregoryen takvim donusumleri

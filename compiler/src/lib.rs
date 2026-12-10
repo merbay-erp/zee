@@ -85,6 +85,8 @@ pub mod paket;
 #[doc(hidden)]
 pub mod paket_modeli;
 #[doc(hidden)]
+pub mod posta_ailesi;
+#[doc(hidden)]
 #[cfg(not(target_arch = "wasm32"))]
 pub mod postgresql;
 #[doc(hidden)]
