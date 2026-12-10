@@ -2593,10 +2593,11 @@ açılmadı.
 
 ## K-454 — Tekrarlanabilir yerel uygulama paketi
 
-**Durum: KISMEN.** Ürün J raporu. [Yol](yerel-uygulama-paketi.md), örnek proje,
+**Durum: KAPALI.** Ürün J raporu. [Yol](yerel-uygulama-paketi.md), örnek proje,
 paketleyici ve iki platform ailesinin kur/kaldır betikleri yazıldı. Kanıt:
 `compiler/tests/uygulama_paketi_testi.rs` (macOS, Linux ve Windows
-CI'ında gerçek ikili). Açık: sürüm ikilisiyle `kurulum-tatbikati`.
+CI'ında gerçek ikili) ve `248dd543` sürüm ikilisiyle üç platformda geçen
+[`kurulum-tatbikati`](https://github.com/merbay-erp/zee/actions/runs/48615118914).
 
 ## K-453 — Platform kasasından gizli değer
 
