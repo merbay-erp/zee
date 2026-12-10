@@ -58,6 +58,17 @@ oran davranışı için varsayılan ortak depoyu kullanın. Windows'ta bu profil
 yoktur: yukarıdaki ayrı portlu süreçler + proxy dengelemesi kullanılır.
 Normatif metin spec/12 §7, karar ADR-161.
 
+### Ölçülen kapasite (K-447)
+
+Tek Mac'te (arm64, 14 çekirdek, istemci aynı makinede) 32 eşzamanlı
+istemciyle 10.000 turluk döngü yapan rota 1 işçide 300, 4 işçide 1.179,
+8 işçide 2.175 istek/sn verdi; p99 109, 31 ve 23 ms. Süreç ağacı işçi başına
+yaklaşık 10 MiB bellek kullanır. 4 işçiyle 30 dakikalık sürekli yükte 38,5
+milyon isteğin hepsi başarılı oldu ve bellek büyümedi. İşçi sayısı kadar boş
+bağlantı bütün işçileri istek okuma sınırı (10 sn) boyunca tutar; bu yüzden
+tamponlayan proxy önde olmalıdır. Rakamlar gözlemseldir, sözleşme değildir;
+yöntem ve tam tablo [K-447 ölçümünde](incelemeler/k447/README.md).
+
 ## Ortak durum
 
 Production worker'ları proje kökündeki `.zee/web-durumu-v1.json` dosyasını

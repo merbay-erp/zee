@@ -10,6 +10,13 @@ sessizce yapılamaz (master plan bölüm 23) — burada duyurulur.
 **Durum:** 1.0.0-dev geliştirme hattı. Bu kayıttaki değişiklikler
 v1.0.0-rc.3 adayının kaynağında yoktur.
 
+### Web süreci ölçümü (K-447)
+
+[Web üretim profili](web-production-profili.md#ölçülen-kapasite-k-447) artık
+release ikiliyle alınmış ölçümü içerir: işçi sayısına göre istek/sn ve p99,
+işçi başına bellek, 30 dakikalık yükte hata ve bellek büyümesi olmadığı. Davranış
+değişmedi, göç gerekmez.
+
 ### Kapanan çıktıda panik metni yok (K-456)
 
 `dil … | head` gibi okuyanı erken kapanan bir boruda komut artık Rust panik

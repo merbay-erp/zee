@@ -2651,8 +2651,11 @@ B–G dilimleri ayrı işlerdir.
 
 ## K-447 — Uzun ömürlü web süreci ölçümü
 
-**Durum: SÜRÜYOR.** Kaynak: dış inceleme ZEE-A06. [Araç ve yöntem](incelemeler/k447/README.md)
-hazır. Kalan: temiz commit'ten release ikiliyle, boş makinede ölçüm.
+**Durum: KAPALI.** Kaynak: dış inceleme ZEE-A06. [Ölçüm](incelemeler/k447/README.md)
+`248dd543` release ikilisiyle alındı: işçi sayısıyla ölçekleme, işçi başına
+~10 MiB, 30 dakikada 38,5 milyon istekte hata ve bellek büyümesi yok. Boş
+bağlantıların işçiyi tutması belgelenen sınırdır. Gözlemsel; eşik yok.
+Açık: ayrı istemci makinesi ve gerçek ağla ölçüm.
 
 ## K-446 — tokio 1.53.3 (RUSTSEC-2026-0386)
 
