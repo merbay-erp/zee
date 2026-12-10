@@ -1,7 +1,8 @@
 //! K-456: CLI'nin tek stdout yazım yolu. `print!`/`println!` bu dosyadaki
-//! makrolarla gölgelenir; okuyanı kapanmış boru (`dil … | head`) Rust panik
-//! metni basmaz. Yazılamayan çıktı yığını sessizce çözer (kaynaklar kapanır),
-//! `main` çıkış 1 verir. Private CLI adapter.
+//! makrolarla gölgelenir (alt modül `use super::cikti` ister); okuyanı
+//! kapanmış boru (`dil … | head`) Rust panik metni basmaz. Yazılamayan çıktı
+//! yığını sessizce çözer (kaynaklar kapanır), `main` çıkış 1 verir. Private
+//! CLI adapter.
 
 use std::any::Any;
 use std::io::{ErrorKind, Write};
@@ -10,12 +11,12 @@ use std::io::{ErrorKind, Write};
 struct CiktiYazilamadi(std::io::Error);
 
 macro_rules! print {
-    ($($arg:tt)*) => { $crate::cikti::yaz(format_args!($($arg)*)) };
+    ($($arg:tt)*) => { cikti::yaz(format_args!($($arg)*)) };
 }
 
 macro_rules! println {
-    () => { $crate::cikti::yaz(format_args!("\n")) };
-    ($($arg:tt)*) => { $crate::cikti::yaz(format_args!("{}\n", format_args!($($arg)*))) };
+    () => { cikti::yaz(format_args!("\n")) };
+    ($($arg:tt)*) => { cikti::yaz(format_args!("{}\n", format_args!($($arg)*))) };
 }
 
 pub(super) fn yaz(metin: std::fmt::Arguments<'_>) {
