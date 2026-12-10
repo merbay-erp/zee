@@ -216,4 +216,4 @@ mod totp;
 pub mod uygulama_parolasi;
 pub use parola::parola_ozeti_uret_tuzlu;
 pub(crate) use totp::base32_kodla;
-pub use totp::{totp_anahtari_uret, totp_dogrula, totp_kodu};
+pub use totp::{totp_adimi, totp_anahtari_uret, totp_dogrula, totp_kodu, TOTP_REDDI};

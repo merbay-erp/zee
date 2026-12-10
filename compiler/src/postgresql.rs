@@ -8,7 +8,9 @@
 mod havuz;
 mod sonuc;
 
-use crate::veritabani_modeli::{VeritabaniBildirimi, VeritabaniHatasi, VeritabaniHedefi};
+use crate::veritabani_modeli::{
+    OkumaBicimi, VeritabaniBildirimi, VeritabaniHatasi, VeritabaniHedefi,
+};
 use postgres::types::{ToSql, Type};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -193,11 +195,22 @@ impl PostgresqlOturumu {
         parametreler: &[String],
         bitis: Option<std::time::Instant>,
     ) -> Result<Vec<Vec<(String, String)>>, VeritabaniHatasi> {
+        self.oku_bicimli(sorgu, parametreler, OkumaBicimi::Metin, bitis)
+    }
+
+    /// K-452: aynı yürütme yolu; yalnız hücrenin Zee'ye veriliş biçimi değişir.
+    pub fn oku_bicimli(
+        &mut self,
+        sorgu: &str,
+        parametreler: &[String],
+        bicim: OkumaBicimi,
+        bitis: Option<std::time::Instant>,
+    ) -> Result<Vec<Vec<(String, String)>>, VeritabaniHatasi> {
         self.eylemi_denetle()?;
         girdiyi_denetle(sorgu, parametreler, self.parametre_bayti)?;
         let baglar = metin_baglari(parametreler);
         if let Some(bitis) = bitis {
-            return self.sureli_oku(sorgu, &baglar, bitis);
+            return self.sureli_oku(sorgu, &baglar, bicim, bitis);
         }
         if self.eylem_derinligi > 0 {
             self.sure_ayarini_sifirla()?;
@@ -205,11 +218,11 @@ impl PostgresqlOturumu {
                 .kiralik
                 .as_mut()
                 .ok_or_else(|| hata("PostgreSQL transaction bağlantısı kayıp"))?;
-            return sonuc::oku(istemci, sorgu, &baglar)
+            return sonuc::oku(istemci, sorgu, &baglar, bicim)
                 .map_err(|h| self.sorgu_hatasi("PostgreSQL sorgusu başarısız", h))?;
         }
         let mut kiralik = havuz::al(&self.havuz)?;
-        match sonuc::oku(&mut kiralik, sorgu, &baglar) {
+        match sonuc::oku(&mut kiralik, sorgu, &baglar, bicim) {
             Ok(sonuc) => sonuc,
             Err(h) if wire_hatasi(&h).is_some() => {
                 Err(postgres_hatasi("PostgreSQL sorgusu başarısız", h))
@@ -225,7 +238,7 @@ impl PostgresqlOturumu {
             {
                 drop(kiralik);
                 let mut ikinci = havuz::al(&self.havuz)?;
-                sonuc::oku(&mut ikinci, sorgu, &baglar).map_err(|h| {
+                sonuc::oku(&mut ikinci, sorgu, &baglar, bicim).map_err(|h| {
                     postgres_hatasi("PostgreSQL sorgusu yeniden denendi ama başarısız", h)
                 })?
             }
@@ -318,6 +331,7 @@ impl PostgresqlOturumu {
         &mut self,
         sorgu: &str,
         baglar: &[(&(dyn ToSql + Sync), Type)],
+        bicim: OkumaBicimi,
         bitis: std::time::Instant,
     ) -> Result<Vec<Vec<(String, String)>>, VeritabaniHatasi> {
         if self.eylem_derinligi > 0 {
@@ -335,7 +349,7 @@ impl PostgresqlOturumu {
                 istemci
                     .batch_execute(&format!("{ayar}; SAVEPOINT zee_sure"))
                     .map_err(|h| ("PostgreSQL sorgu savepoint'i açılamadı", h))?;
-                match sonuc::oku(istemci, sorgu, baglar) {
+                match sonuc::oku(istemci, sorgu, baglar, bicim) {
                     Ok(sonuc) => {
                         if let Err(h) = istemci.batch_execute("RELEASE SAVEPOINT zee_sure") {
                             // Bütçe tam RELEASE'te dolarsa transaction abort kalmasın.
@@ -373,7 +387,7 @@ impl PostgresqlOturumu {
             // Yeniden bağlanma kalan süreyi tüketir; ayar her girişimde yeniden hesaplanır.
             let ayar = sure_ayari(bitis)?;
             let mut kiralik = havuz::al(&self.havuz)?;
-            match tek_sureli_okuma(&mut kiralik, &ayar, sorgu, baglar) {
+            match tek_sureli_okuma(&mut kiralik, &ayar, sorgu, baglar, bicim) {
                 Ok(sonuc) => return sonuc,
                 Err(SureliOkumaHatasi::Zee(h)) => return Err(h),
                 Err(SureliOkumaHatasi::Surucu(h)) => {
@@ -627,10 +641,11 @@ fn tek_sureli_okuma(
     ayar: &str,
     sorgu: &str,
     baglar: &[(&(dyn ToSql + Sync), Type)],
+    bicim: OkumaBicimi,
 ) -> Result<crate::veritabani_modeli::VeritabaniOkumaSonucu, SureliOkumaHatasi> {
     let sonuc = (|| {
         istemci.batch_execute(&format!("BEGIN; {ayar}"))?;
-        let sonuc = sonuc::oku(istemci, sorgu, baglar)?;
+        let sonuc = sonuc::oku(istemci, sorgu, baglar, bicim)?;
         istemci.batch_execute("COMMIT")?;
         Ok(sonuc)
     })();

@@ -4,6 +4,7 @@ mod dns;
 mod dosya;
 mod http;
 mod sira;
+mod sorgu;
 mod web;
 pub(super) fn gecerli_hata_kodu(kod: &str) -> bool {
     let mut harfler = kod.chars();
@@ -805,26 +806,8 @@ fn yapili_kalip_ic(tokenlar: &[Token], islemler: &[String]) -> Result<Option<Ifa
     if let Some(ifade) = http::yapili_kalip(tokenlar)? {
         return Ok(Some(ifade));
     }
-    // SQL sorgusunu PARAMETRELER ile okumayı/değiştirmeyi dene.
-    // Değerler SQL metnine eklenmez; native adaptör extended-query bind'i yapar.
-    if n == 6
-        && kelime(1) == Some("sorgusunu")
-        && kelime(3) == Some("ile")
-        && son == "dene"
-        && matches!(kelime(4), Some("okumayı" | "değiştirmeyi"))
-    {
-        let kimlik = if kelime(4) == Some("okumayı") {
-            POSTGRESQL_OKU
-        } else {
-            POSTGRESQL_DEGISTIR
-        };
-        return Ok(Some(Ifade::Intrinsic {
-            kimlik: kimlik.into(),
-            argumanlar: vec![
-                tekil_ifade(tokenlar[0].clone())?,
-                tekil_ifade(tokenlar[2].clone())?,
-            ],
-        }));
+    if let Some(ifade) = sorgu::yapili_kalip(tokenlar)? {
+        return Ok(Some(ifade));
     }
     if let Some(ifade) = web::oturum_yonetimi_kalibi(tokenlar)? {
         return Ok(Some(ifade));

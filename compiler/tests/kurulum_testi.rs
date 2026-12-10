@@ -56,6 +56,7 @@ fn kurulum_betikleri_ve_tatbikat_workflowu_sozlesmeyi_tasir() {
         "persist-credentials: false",
         "scripts/calisma-ortami-denetle.py --artefakt",
         "scripts/tests/calisma-ortami-test.py",
+        "scripts/tests/uygulama-paketi-test.py --artefakt",
         "calisma-ortami-${{ github.sha }}-${{ runner.os }}",
         "if-no-files-found: error",
         "statik CRT kanıtı yok",

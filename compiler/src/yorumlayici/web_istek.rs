@@ -83,7 +83,7 @@ pub(super) fn web_istegini_calistir(
             Some(Cumle::RotaPolitikasi { erisim, kip, .. }) => (erisim.clone(), *kip),
             _ => (RotaErisimi::HerkeseAcik, RotaKipi::Olagan),
         };
-        let makine = kip == RotaKipi::Makine;
+        let makine = kip.makine_mi();
         let csrf = veriler
             .iter()
             .find(|(ad, _)| ad == "_csrf")

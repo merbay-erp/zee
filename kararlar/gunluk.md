@@ -1,5 +1,40 @@
 # Syntax karar günlüğü
 
+## K-452 — Sorgu `json olarak` okunur (10 Aralık 2026)
+
+Seçilen: `sorgusunu parametreler ile json olarak okumayı dene` (RFC-0049 G,
+ADR-060 eki). Bütün kelimeler vardır; hücre K-448'in kanonik JSON metnidir.
+Elenen: karışık türlü sözlük, NULL sütununu atlamak.
+
+## K-451 — TOTP adımı değer olarak döner (10 Aralık 2026)
+
+Seçilen: `kod gizli anahtarıyla totp adımını almayı dene` (RFC-0049 F, ADR-083
+eki). Var olan `anahtarıyla` ve `almayı dene` kalıplarını izler; tek yeni kelime
+`adımını`dır. Yeniden kullanım kaydı üründe kalır.
+
+## K-450 — Özel CA yalnız yerel test hedefinde (10 Aralık 2026)
+
+Ürün J gerçek ajanını yerel CA ile sınayamıyor, hatanın nedenini ayıramıyordu.
+Karar (RFC-0049 D ve E, ADR-091 eki): `http_test_güven_kökü` tek loopback
+origin'ine bağlıdır; hata sabit bir `tür`, yanıt geçerli `Retry-After` süresini
+taşır. Üretimde özel CA ve genel yanıt başlığı okuması açılmadı.
+
+## K-449 — Ham anahtar Zee değeri olmaz (10 Aralık 2026)
+
+Ürün J kimlik başlığını ve yanıt türünü ters vekilde dönüştürüyordu. Karar
+(RFC-0049 B ve C, ADR-184): `makine anahtarı gerekli` politikası ve doğrulanan
+`application/json` yanıtı. Çözücü işlem yalnız SHA-256 özetini görür. Genel
+`Authorization` okuması ve dile gömülü JSON-RPC çerçevesi elendi.
+
+## K-448 — JSON düğümü metin olarak taşınır (10 Aralık 2026)
+
+Ürün J (`urun-j`) iç içe JSON için PostgreSQL'e gidiyor, ajanı tırnakları harf
+harf denetliyordu. Karar (RFC-0049 dilim A, spec/26): yeni değer türü yerine
+`belgenin json alanlarını almayı dene` ailesi; her düğüm kanonik JSON
+metnidir ve aynı kalıpla yeniden okunur. Okuma yetkinlik istemez. Sayı ikili
+kayan noktaya hiç çevrilmez, yinelenen alan her derinlikte reddedilir. Eski
+`HTTP JSON` kalıbı olduğu gibi kalır. Aynı dilimde `url karşılığı` eklendi.
+
 ## K-446 — tokio 1.53.3 (10 Aralık 2026)
 
 - RUSTSEC-2026-0386 (GB-201) PR kapısını durdurdu. `AsyncFd` kullanılmıyor;

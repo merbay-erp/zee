@@ -48,6 +48,10 @@ pub struct ToplayanIo {
     pub dav_basic: VecDeque<Option<String>>,
     /// `dav_kimlik_çözücüsü` bildirimi ve hermetik HMAC anahtarı (`dene`).
     pub dav_kimlik_cozucusu: Option<String>,
+    /// K-449 (RFC-0049 C): anahtarlı makine isteklerinin `Authorization`
+    /// değerleri (`None` = başlık yok), sırayla; ve çözücü bildirimi.
+    pub makine_yetkileri: VecDeque<Option<String>>,
+    pub makine_anahtari_cozucusu: Option<String>,
     /// 401/429 kararları ve OPTIONS `Allow` değerleri, sırayla.
     pub dav_kararlari: Vec<String>,
     /// RFC-0047 dilim D: DAV isteklerinin `Depth`/`If-Match`/`If-None-Match`
@@ -152,6 +156,8 @@ impl ToplayanIo {
             izinli_yontemler: Vec::new(),
             dav_basic: VecDeque::new(),
             dav_kimlik_cozucusu: None,
+            makine_yetkileri: VecDeque::new(),
+            makine_anahtari_cozucusu: None,
             dav_kararlari: Vec::new(),
             dav_basliklari: VecDeque::new(),
             etagler: Vec::new(),
@@ -431,6 +437,7 @@ impl GirdiCikti for ToplayanIo {
         &mut self,
         sorgu: &str,
         parametreler: &[String],
+        _bicim: OkumaBicimi,
         zaman_asimi_ms: Option<i64>,
     ) -> Result<Vec<Vec<(String, String)>>, VeritabaniHatasi> {
         if let Some(hata) = self.postgresql_suresini_isle(zaman_asimi_ms) {
@@ -670,6 +677,13 @@ impl GirdiCikti for ToplayanIo {
             .push("401 WWW-Authenticate: Basic".into());
         self.durum_yaniti_gonder(401, super::DAV_KIMLIK_REDDI);
     }
+    fn makine_anahtari(&mut self) -> Option<super::MakineAnahtari> {
+        let deger = self.makine_yetkileri.pop_front().flatten()?;
+        Some(super::MakineAnahtari {
+            ozet: super::bearer_ozeti(&deger)?,
+            cozucu: self.makine_anahtari_cozucusu.clone(),
+        })
+    }
     fn dav_kova_reddi_gonder(&mut self, saniye: i64) {
         self.dav_kararlari
             .push(format!("429 Retry-After: {saniye}"));
@@ -892,7 +906,23 @@ impl GirdiCikti for ToplayanIo {
         baytlar[8..].copy_from_slice(b"zee-io-1-tot");
         Ok(crate::guvenlik::base32_kodla(&baytlar))
     }
+    /// K-368 (ZM-F021): aşım "yanlış kod" değildir; parola doğrulaması gibi
+    /// kod denetlenmeden sabit 429/503 yanıtı.
     fn totp_dogrula(&mut self, gizli: &str, kod: &str) -> bool {
+        let durum = match self.totp_adimi(gizli, kod) {
+            Ok(_) => return true,
+            Err(hata) if hata == crate::web_guvenligi::GIRIS_ORAN_ASIMI => 429,
+            Err(hata) if hata == crate::web_guvenligi::GIRIS_ORAN_DEPOSU_YOK => 503,
+            Err(_) => return false,
+        };
+        let yanit = match durum {
+            429 => crate::web_guvenligi::GIRIS_ORAN_ASIMI,
+            _ => crate::web_guvenligi::GIRIS_ORAN_DEPOSU_YOK,
+        };
+        self.durum_yaniti_gonder(durum, yanit);
+        false
+    }
+    fn totp_adimi(&mut self, gizli: &str, kod: &str) -> Result<i64, String> {
         if self.web_istek_yedegi.is_some() {
             let karar = self.web_guvenligi.rate_limit_artir(
                 crate::web_guvenligi::RateLimitTuru::Giris,
@@ -902,20 +932,17 @@ impl GirdiCikti for ToplayanIo {
             match karar {
                 Ok(karar) if karar.izinli => {}
                 Ok(_) => {
-                    self.durum_yaniti_gonder(429, crate::web_guvenligi::GIRIS_ORAN_ASIMI);
-                    return false;
+                    return Err(crate::web_guvenligi::GIRIS_ORAN_ASIMI.into());
                 }
-                Err(_) => {
-                    self.durum_yaniti_gonder(503, crate::web_guvenligi::GIRIS_ORAN_DEPOSU_YOK);
-                    return false;
-                }
+                Err(_) => return Err(crate::web_guvenligi::GIRIS_ORAN_DEPOSU_YOK.into()),
             }
         }
         let (yil, ay, gun, saat, dakika) = self.zaman;
         let saniye = crate::zaman::tarihten_gunler(yil, ay, gun) * 86_400
             + i64::from(saat) * 3_600
             + i64::from(dakika) * 60;
-        crate::guvenlik::totp_dogrula(gizli, kod, saniye)
+        crate::guvenlik::totp_adimi(gizli, kod, saniye)
+            .ok_or_else(|| crate::guvenlik::TOTP_REDDI.into())
     }
     fn eposta_gonder(
         &mut self,

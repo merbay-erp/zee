@@ -6,23 +6,50 @@ use super::*;
 
 /// Web isteğinde giriş kovası reddi kullanıcı tanısı değildir: `Ç002` iç
 /// nöbetçisi rotayı keser, istek döngüsü doğrulamayla aynı 429/503 yanıtını
-/// yazar (spec/12 §5, K-365). Diğer üretim hataları C028 kalır.
-fn parola_ozeti_hatasi(hata: &str, satir: usize) -> Tani {
+/// yazar (spec/12 §5, K-365).
+fn giris_orani_reddi(hata: &str, satir: usize) -> Option<Tani> {
     let durum = match hata {
-        crate::web_guvenligi::GIRIS_ORAN_ASIMI => Some(429),
-        crate::web_guvenligi::GIRIS_ORAN_DEPOSU_YOK => Some(503),
-        _ => None,
+        crate::web_guvenligi::GIRIS_ORAN_ASIMI => 429,
+        crate::web_guvenligi::GIRIS_ORAN_DEPOSU_YOK => 503,
+        _ => return None,
     };
-    match durum {
-        Some(durum) => Tani::yeni("Ç002", durum.to_string(), satir, 1, 1),
-        None => Tani::yeni(
+    Some(Tani::yeni("Ç002", durum.to_string(), satir, 1, 1))
+}
+
+/// Oran reddi dışındaki üretim hataları C028 tanısıdır.
+fn parola_ozeti_hatasi(hata: &str, satir: usize) -> Tani {
+    giris_orani_reddi(hata, satir).unwrap_or_else(|| {
+        Tani::yeni(
             "C028",
             format!("Parola özeti üretilemedi: {}.", hata),
             satir,
             1,
             1,
-        ),
-    }
+        )
+    })
+}
+
+/// K-451: yanlış kod ve kapalı yetkinlik C028 Sonucu, oran reddi kesmedir.
+fn totp_adimi_sonucu(sonuc: Result<i64, String>, satir: usize) -> Result<Deger, Tani> {
+    let (basarili, icerik) = match sonuc {
+        Ok(adim) => (true, Deger::TamSayi(adim)),
+        Err(hata) => {
+            if let Some(ret) = giris_orani_reddi(&hata, satir) {
+                return Err(ret);
+            }
+            let hata = HataDegeri {
+                kod: "C028".into(),
+                mesaj: hata,
+                neden: None,
+                veri: Vec::new(),
+            };
+            (false, Deger::Hata(Box::new(hata)))
+        }
+    };
+    Ok(Deger::Sonuc {
+        basarili,
+        icerik: Box::new(icerik),
+    })
 }
 
 pub(super) fn intrinsic_degerlendir(
@@ -50,6 +77,10 @@ pub(super) fn intrinsic_degerlendir(
         (TOTP_DOGRULA, [kod, gizli]) => Ok(Deger::Mantiksal(
             io.totp_dogrula(&metne_sinirli(gizli, satir)?, &metne_sinirli(kod, satir)?),
         )),
+        (TOTP_ADIMI, [kod, gizli]) => {
+            let (gizli, kod) = (metne_sinirli(gizli, satir)?, metne_sinirli(kod, satir)?);
+            totp_adimi_sonucu(io.totp_adimi(&gizli, &kod), satir)
+        }
         (EPOSTA_GONDER, [alici, konu, govde]) => {
             let (alici, konu, govde) = (
                 metne_sinirli(alici, satir)?,

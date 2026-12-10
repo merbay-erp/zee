@@ -32,6 +32,7 @@ EXPECTED_TESTS = (
     "izole_tls_ayni_backend_istek_commit_public_ve_ikinci_tenant_baglamini_temizler",
     "izole_tls_ayni_backend_istek_rollback_public_ve_ikinci_tenant_baglamini_temizler",
     "izole_tls_son_tarih_iptali_savepoint_commit_tekrarsiz_ve_havuz_sagligi",
+    "izole_tls_json_okuma_null_bos_metin_ve_sayiyi_ayirir",
 )
 FAULT_OBSERVATIONS = (
     "K250 deadlock sqlstate=40P01 attempts=4 rejected=1 accepted=1 durable_sum=0 fresh_health=true",

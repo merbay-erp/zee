@@ -17,7 +17,9 @@
 //!   baytlarına harf harf, UTF-8 kümesinde standart kitaplığa eşittir; tek
 //!   baytlık kümeler her baytı tek harfe çevirir; QP kodlaması boyu önceden
 //!   bilinen, satırı ≤ 76 olan ve geri çözülünce aynı metni veren tek
-//!   yazımdır.
+//!   yazımdır;
+//! - K-448 kabul edilen JSON belgesinin kanonik metni girdiden uzun değildir
+//!   ve okununca aynı düğümü verir; URL bileşeninin boyu önceden bilinir.
 //!
 //! Aynı dosya `tests/kodlama_fuzz_testi.rs` ve
 //! `fuzz/fuzz_targets/kodlama.rs` tarafından `#[path]` ile kullanılır.
@@ -37,6 +39,8 @@ pub fn denetle(baytlar: &[u8]) {
     pencere(baytlar);
     bellek(&metin, tavan);
     qp_kodla(&metin);
+    json(&metin);
+    url(&metin);
 }
 
 fn kumeli(
@@ -214,4 +218,23 @@ fn pencere(ham: &[u8]) {
         assert_eq!(&parca[bas..son], &tum[tum_bas..tum_bas + (son - bas)]);
         assert_eq!(son - bas, p.uzunluk as usize);
     }
+}
+
+fn json(metin: &str) {
+    match kodlama::json_coz(metin) {
+        Ok(dugum) => {
+            let kanonik = kodlama::json_yaz(&dugum);
+            assert!(kanonik.len() <= metin.len());
+            assert_eq!(kodlama::json_coz(&kanonik).as_ref(), Ok(&dugum));
+        }
+        Err(hata) => assert!(hata.konum.is_none_or(|k| k <= metin.len() as u64)),
+    }
+}
+
+fn url(metin: &str) {
+    let kod = kodlama::url_bileseni_kodla(metin);
+    assert_eq!(kod.len(), kodlama::url_bileseni_boyu(metin));
+    assert!(kod
+        .bytes()
+        .all(|b| b.is_ascii_alphanumeric() || b"-._~%".contains(&b)));
 }

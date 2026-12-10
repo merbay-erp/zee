@@ -126,6 +126,7 @@ aktif	T066	tur.dav_oturumu	DAV istemci rotası çerez oturumu, CSRF belirteci ya
 aktif	T067	tur.dav_cozucusu	DAV kimlik çözücüsü bildirilmemiş, tanımsız ya da salt okuma değil
 aktif	T068	tur.dav_basligi_yeri	DAV istek başlığı `dav istemcisi gerekli` rotası dışında okunuyor
 aktif	T069	tur.etag_yeri	ETag DAV rotası dışında ya da bir rotada iki kez yazılıyor
+aktif	T070	tur.makine_anahtari_cozucusu	Makine anahtarı çözücüsü bildirilmemiş, tanımsız ya da salt okuma değil
 aktif	C000	calisma.ic_tutarlilik	İç tutarlılık hatası; AST/HIR invariant ihlalinde faz ve yapısal düğüm yolu da gösterilir
 aktif	C001	calisma.eksik_deger	Değer bulunamadı
 aktif	C002	calisma.tamsayi_tasmasi	TamSayı taşması

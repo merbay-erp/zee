@@ -33,7 +33,11 @@ pub const WEB_ISTEK_DERINLIGI: &str = "web.istek_derinligi";
 pub const WEB_ISTEK_KOSULU: &str = "web.istek_kosulu";
 /// K-210: `<kod> <gizli> anahtarıyla doğrulanıyorsa` — RFC 6238 TOTP doğrulaması.
 pub const TOTP_DOGRULA: &str = "guvenlik.totp_dogrula";
+/// K-451 (RFC-0049 F): `<kod> <gizli> anahtarıyla totp adımını almayı dene`.
+pub const TOTP_ADIMI: &str = "guvenlik.totp_adimi";
 pub const POSTGRESQL_OKU: &str = "veritabani.postgresql_oku";
+/// K-452 (RFC-0049 G): `<SQL> sorgusunu <p> ile json olarak okumayı dene`.
+pub const POSTGRESQL_JSON_OKU: &str = "veritabani.postgresql_json_oku";
 pub const POSTGRESQL_DEGISTIR: &str = "veritabani.postgresql_degistir";
 pub const DOSYA_ATOMIK_TASI: &str = "dosya.atomik_tasi";
 pub const DOSYA_SIL: &str = "dosya.sil";
@@ -593,7 +597,23 @@ pub const TANIMLAR: &[IntrinsicTanimi] = &[
         tur_hatasi: "TOTP kodu ve gizli anahtar Metin olmalı.",
     },
     IntrinsicTanimi {
+        kimlik: TOTP_ADIMI,
+        yetkinlik: Yetkinlik::Kriptografi,
+        arguman_turleri: IKI_METIN,
+        donus_turu: IntrinsicTuru::TamSayiSonucu,
+        etki: IntrinsicEtkisi::Saf,
+        tur_hatasi: "TOTP kodu ve gizli anahtar Metin olmalı.",
+    },
+    IntrinsicTanimi {
         kimlik: POSTGRESQL_OKU,
+        yetkinlik: Yetkinlik::Veritabani,
+        arguman_turleri: METIN_VE_METIN_LISTESI,
+        donus_turu: IntrinsicTuru::MetinSozlukListesiSonucu,
+        etki: IntrinsicEtkisi::DisOkuma,
+        tur_hatasi: "PostgreSQL sorgusu Metin, parametreleri Metin listesi olmalı.",
+    },
+    IntrinsicTanimi {
+        kimlik: POSTGRESQL_JSON_OKU,
         yetkinlik: Yetkinlik::Veritabani,
         arguman_turleri: METIN_VE_METIN_LISTESI,
         donus_turu: IntrinsicTuru::MetinSozlukListesiSonucu,

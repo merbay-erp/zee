@@ -84,6 +84,11 @@ jobs:
           if ($rapor.crt_sozlesmesi -ne "statik-crt-import-yok") { throw "statik CRT kanıtı yok" }
           powershell -File scripts/kaldir.ps1 -Veri "$env:RUNNER_TEMP\veri"
           if (Test-Path "$env:RUNNER_TEMP\bin\dil.exe") { throw "kaldırma başarısız" }
+      - name: "Örnek uygulama: paketle → kur → çalıştır → kaldır"
+        shell: bash
+        run: |
+          if [[ "$RUNNER_OS" == Windows ]]; then PY=python; else PY=python3; fi
+          "$PY" -I scripts/tests/uygulama-paketi-test.py --artefakt "$RUNNER_TEMP/surum"
       - name: Exact kaynak ve çalışma ortamı kanıtını sakla
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

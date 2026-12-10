@@ -1,0 +1,7 @@
+# K-454: yerel paket örneği. Yalnız paketle gelen metni okur ve yazar.
+okuma "veri/selam.txt" dosyasını okumayı dene olsun
+okuma başarılıysa
+    okumanın değeri yaz
+değilse
+    "paket varlığı okunamadı" yaz
+    programı 1 ile bitir

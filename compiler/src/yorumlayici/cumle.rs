@@ -396,7 +396,13 @@ pub(super) fn blok_calistir_async<'a>(
                     let metin = metne_sinirli(&deger, *satir)?;
                     cikti_butcesini_tuket(&metin, *satir)?;
                     son_tarihi_denetle(cikti, *satir)?;
-                    rota_sonu::yanit_cumlesini_gonder(cikti, tur.as_deref(), *durum, &metin);
+                    rota_sonu::yanit_cumlesini_gonder(
+                        cikti,
+                        tur.as_deref(),
+                        *durum,
+                        &metin,
+                        *satir,
+                    )?;
                     // K-403: yanıt rotayı bitirir; sonraki cümleler koşmaz.
                     rota_sonu::rota_yaniti_belirlendi(*satir)?;
                 }

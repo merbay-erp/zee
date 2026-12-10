@@ -1,6 +1,16 @@
 # Hermetik gerçek PostgreSQL TLS kabulü
 
-## K-375 — Güncel kapı: on bir native vaka
+## K-452 — Güncel kapı: on iki native vaka
+
+Koşucu K-375'in on bir vakasına ek olarak
+`izole_tls_json_okuma_null_bos_metin_ve_sayiyi_ayirir` vakasını zorunlu seçer:
+geçici tabloda NULL, boş metin, `uuid`, tam sayı, `numeric` ve `boolean`
+hücreleri JSON olarak okunur, `numeric` yazımı sunucunun `::text` çıktısıyla
+karşılaştırılır, desteklenmeyen türler transaction'ı bozmadan reddedilir. Yerel
+`--engine local` (Homebrew PostgreSQL 16.11, kirli çalışma ağacı) 12/12 geçti.
+macOS'ta `LC_ALL` boşsa sunucu başlamaz; geçerli bir yerel ayar ver.
+
+## K-375 — Önceki kapı: on bir native vaka
 
 Kanonik koşucu on vakaya ek olarak
 `izole_tls_son_tarih_iptali_savepoint_commit_tekrarsiz_ve_havuz_sagligi`

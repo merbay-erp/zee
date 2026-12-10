@@ -115,6 +115,168 @@ fn izole_tls_null_ve_metin_disini_reddeder_transaction_sagligi_korunur() {
         .expect("sağlıklı transaction commit olmalı");
 }
 
+/// K-452 (RFC-0049 G): geçici tabloda NULL, boş metin ve sayı ayrı kalır; aynı
+/// sorgunun eski metin okuması değişmez.
+#[test]
+#[ignore = "scripts/postgresql-tls-ci.py geçici gerçek TLS sunucusunu sağlar"]
+fn izole_tls_json_okuma_null_bos_metin_ve_sayiyi_ayirir() {
+    use dil::veritabani_modeli::OkumaBicimi::{Json, Metin};
+    let mut oturum = tls_olumlu_oturum();
+    oturum.eylem_baslat().expect("transaction başlamalı");
+    oturum
+        .degistir(
+            "CREATE TEMP TABLE k452 (kimlik uuid, ad text, sayac bigint, tutar numeric(12,2), etkin boolean, gorulme timestamptz) ON COMMIT DROP",
+            &[],
+        )
+        .expect("geçici tablo");
+    for (ad, sayac, tutar) in [("", "9", "10.50"), ("a\"ğ\n", "10", "-0.07")] {
+        oturum
+            .degistir(
+                "INSERT INTO k452 VALUES ('0a0b0c0d-0000-4000-8000-00000000000f', $1, $2::bigint, $3::numeric, true, NULL)",
+                &[ad.into(), sayac.into(), tutar.into()],
+            )
+            .expect("satır");
+    }
+    oturum
+        .degistir("INSERT INTO k452 DEFAULT VALUES", &[])
+        .expect("NULL satırı");
+    let sorgu = "SELECT kimlik, ad, sayac, tutar, etkin, 3::smallint AS k, 4::integer AS t FROM k452 ORDER BY sayac NULLS LAST";
+    let satirlar = oturum
+        .oku_bicimli(sorgu, &[], Json, None)
+        .expect("JSON okuma");
+    let hucreler =
+        |sira: usize| -> Vec<&str> { satirlar[sira].iter().map(|(_, d)| d.as_str()).collect() };
+    let kimlik = "\"0a0b0c0d-0000-4000-8000-00000000000f\"";
+    assert_eq!(
+        hucreler(0),
+        [kimlik, "\"\"", "9", "10.50", "true", "3", "4"]
+    );
+    assert_eq!(
+        hucreler(1),
+        [kimlik, "\"a\\\"ğ\\n\"", "10", "-0.07", "true", "3", "4"]
+    );
+    assert_eq!(
+        hucreler(2),
+        ["null", "null", "null", "null", "null", "3", "4"]
+    );
+    // numeric yazımı PostgreSQL'in kendi ::text çıktısıyla karşılaştırılır.
+    for sayi in [
+        "0",
+        "0.000",
+        "1",
+        "-1",
+        "9999",
+        "10000",
+        "100000000",
+        "123456789012345678901234567890.123456789",
+        "0.0001",
+        "0.00000012",
+        "-10000.0001",
+        "1e40",
+        "1e-40",
+        "99990000",
+        "0.10",
+    ] {
+        let sql = "SELECT $1::numeric AS j, $1::numeric::text AS m";
+        let satir = &oturum
+            .oku_bicimli(sql, &[sayi.into()], Json, None)
+            .expect("numeric")[0];
+        assert_eq!(format!("\"{}\"", satir[0].1), satir[1].1, "{sayi}");
+    }
+    // Son tarihli yol aynı biçimi taşır.
+    let bitis = std::time::Instant::now() + std::time::Duration::from_secs(5);
+    assert_eq!(
+        oturum.oku_bicimli(sorgu, &[], Json, Some(bitis)).unwrap(),
+        satirlar
+    );
+    for (sql, neden) in [
+        ("SELECT gorulme AS value FROM k452", "desteklenmeyen türde"),
+        ("SELECT 1.5::float8 AS value", "desteklenmeyen türde"),
+        ("SELECT '{}'::jsonb AS value", "desteklenmeyen türde"),
+        ("SELECT 'NaN'::numeric AS value", "sonlu bir sayı değil"),
+    ] {
+        let hata = oturum
+            .oku_bicimli(sql, &[], Json, None)
+            .expect_err("kapalı tür kümesi");
+        assert!(hata.mesaj.contains(neden), "{sql}: {}", hata.mesaj);
+        assert_eq!(hata.veri, [("sutun".into(), "value".into())]);
+    }
+    let eski = oturum
+        .oku_bicimli("SELECT ad FROM k452", &[], Metin, None)
+        .expect_err("eski okuma NULL reddini korur");
+    assert!(eski.mesaj.contains("COALESCE"), "{}", eski.mesaj);
+    oturum.eylem_tamamla().expect("transaction sağlıklı");
+}
+
+/// K-452: hücreler K-448 okumalarıyla açılır; sayı sayı olarak karşılaştırılır.
+#[test]
+fn json_okuma_null_ve_bos_metni_ayirir_sayiyi_karsilastirir() {
+    let program = kaynagi_derle(
+        r#"
+parametreler "x' OR true --" listesi olsun
+okuma "SELECT ad, not_metni, sayac FROM cihaz WHERE ad <> $1" sorgusunu parametreler ile json olarak okumayı dene olsun
+okuma başarılıysa
+    satırlar okumanın değeri olsun
+    satırlardaki her satır için
+        not_hücresi satırın "not_metni" değeri olsun
+        tür not_hücresinin json türünü almayı dene olsun
+        tür başarılıysa
+            türün değeri yaz
+        sayaç_hücresi satırın "sayac" değeri olsun
+        sayaç sayaç_hücresinin json tam sayısını almayı dene olsun
+        sayaç başarılıysa
+            adet sayacın değeri olsun
+            adet 9 dan büyükse
+                "çok" yaz
+            değilse
+                "az" yaz
+"#,
+    )
+    .expect("derlenmeli");
+    let satir = |ad: &str, n: &str, s: &str| {
+        vec![
+            ("ad".into(), ad.into()),
+            ("not_metni".into(), n.into()),
+            ("sayac".into(), s.into()),
+        ]
+    };
+    let mut io = ToplayanIo::yeni(Vec::new());
+    io.postgresql.okuma_sonuclari.push_back(Ok(vec![
+        satir("\"a\"", "null", "10"),
+        satir("\"b\"", "\"\"", "9"),
+    ]));
+    yorumlayici::calistir_io(&program, &mut io).expect("çalışmalı");
+    assert_eq!(io.cikti, ["boş", "çok", "metin", "az"]);
+    assert_eq!(io.postgresql.istekler[0].1, ["x' OR true --"]);
+}
+
+/// K-452: metin ve JSON okuması izde ayrı olaydır; biri ötekini oynatamaz.
+#[test]
+fn json_okuma_izi_metin_okumasiyla_karismaz() {
+    use dil::yorumlayici::{GirdiCikti, IzKaydedenIo, IzYenidenOynatici, OkumaBicimi};
+    let mut taban = ToplayanIo::yeni(Vec::new());
+    let satirlar = vec![vec![("a".to_string(), "null".to_string())]];
+    taban
+        .postgresql
+        .okuma_sonuclari
+        .push_back(Ok(satirlar.clone()));
+    let mut kaydeden = IzKaydedenIo::yeni(taban);
+    kaydeden
+        .postgresql_oku("SELECT a", &[], OkumaBicimi::Json, None)
+        .expect("kayıt");
+    let iz = kaydeden.iz_metni().expect("iz");
+    let mut dogru = IzYenidenOynatici::yeni(&iz).expect("iz");
+    assert_eq!(
+        dogru.postgresql_oku("SELECT a", &[], OkumaBicimi::Json, None),
+        Ok(satirlar)
+    );
+    dogru.bitir().expect("tam");
+    let mut yanlis = IzYenidenOynatici::yeni(&iz).expect("iz");
+    assert!(yanlis
+        .postgresql_oku("SELECT a", &[], OkumaBicimi::Metin, None)
+        .is_err());
+}
+
 // Spec25 TLS kök maddesi: CA PEM ağ bağlantısından önce boş, 256 KiB üstü ve
 // geçersiz biçimde reddedilir. Port 1 hiç dinlenmez; beklenen mesaj ağ hatası
 // olamayacağı için reddin bağlantı denemesinden önce olduğunu da kanıtlar.

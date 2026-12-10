@@ -24,6 +24,7 @@ mod kendine_ekleme;
 mod kimlik_iletisim;
 mod kodlanmis_dosya;
 mod makine_istegi;
+mod makine_kimlik;
 mod metin;
 mod metin_kodlama;
 mod paylasilan_io;
@@ -59,6 +60,7 @@ pub use self::istek_siniri::govde_sinirini_istege_ekle;
 use self::istek_siniri::{istek_sinirlarini_denetle, IC_GOVDE_SINIRI};
 use self::kaynak::*;
 use self::kendine_ekleme::kendine_metin_ekle;
+pub use self::makine_kimlik::{bearer_ozeti, MakineAnahtari, MAKINE_KIMLIK_REDDI};
 use self::metin::{csv_yaz, dogrulama_detayi, json_yaz, metne_sinirli};
 use self::siralama::deger_sirasi;
 pub use self::toplayan_baglanti::{SahteBaglanti, ToplayanBaglanti};
@@ -79,9 +81,10 @@ use crate::intrinsic::{
     self, CSRF_BELIRTECI, DOSYALARI_LISTELE, DOSYA_ATOMIK_TASI, DOSYA_BASE64_SATIRLARI_EKLE,
     DOSYA_ILK_BAYTLAR, DOSYA_ILK_BAYT_SINIRI, DOSYA_SHA256, DOSYA_SIL, EPOSTA_GONDER,
     EPOSTA_GONDER_BAGLANTILI, EPOSTA_MIME_GONDER, GIZLI_COZ, GIZLI_SIFRELE, GORSEL_KUCULT,
-    HTTP_GETIR, ISTEMCI_ADRESI, PAROLA_DOGRULA, PAROLA_OZETI, POSTGRESQL_DEGISTIR, POSTGRESQL_OKU,
-    SENSOR_ACIK_MI, TOTP_ANAHTARI, TOTP_DOGRULA, UYGULAMA_PAROLASI, WEB_BIRINCIL_SUREC,
-    WEB_DOSYA_YANITI, WEB_OTURUMLARINI_LISTELE, WEB_OTURUMUNU_IPTAL_ET,
+    HTTP_GETIR, ISTEMCI_ADRESI, PAROLA_DOGRULA, PAROLA_OZETI, POSTGRESQL_DEGISTIR,
+    POSTGRESQL_JSON_OKU, POSTGRESQL_OKU, SENSOR_ACIK_MI, TOTP_ADIMI, TOTP_ANAHTARI, TOTP_DOGRULA,
+    UYGULAMA_PAROLASI, WEB_BIRINCIL_SUREC, WEB_DOSYA_YANITI, WEB_OTURUMLARINI_LISTELE,
+    WEB_OTURUMUNU_IPTAL_ET,
 };
 use crate::ondalik::Ondalik;
 use crate::tani::Tani;
@@ -115,7 +118,7 @@ const IC_OTURUM_SON_ERISIM_MS: &str = "__zee_ic_oturum_son_erisim_ms";
 const IC_OTURUM_SON_GECERLILIK_MS: &str = "__zee_ic_oturum_son_gecerlilik_ms";
 
 /// PostgreSQL adaptörünün dilde yapılandırılmış `Hata`ya çevrilen sonucu.
-pub use crate::veritabani_modeli::VeritabaniHatasi;
+pub use crate::veritabani_modeli::{OkumaBicimi, VeritabaniHatasi};
 
 /// Ham istek metnini çözer (K-051). Biçim: "YÖNTEM yol?sorgu\ngövde" ya da
 /// yalnız "/yol" (= GET). Bozuk form kodlaması 400 sınıfı hatadır.
@@ -156,19 +159,6 @@ fn cerezleri_parcala(cerez_satiri: &str) -> AdDegerler {
     cerezler
 }
 
-fn url_kodla(metin: &str) -> String {
-    let mut sonuc = String::with_capacity(metin.len());
-    for bayt in metin.as_bytes() {
-        if bayt.is_ascii_alphanumeric() || matches!(bayt, b'-' | b'.' | b'_' | b'~') {
-            sonuc.push(*bayt as char);
-        } else {
-            use std::fmt::Write;
-            let _ = write!(sonuc, "%{bayt:02X}");
-        }
-    }
-    sonuc
-}
-
 /// Host adaptörünün doğruladığı oturum kimliğini iç istek zarfına ekler.
 /// İstemcinin aynı iç adlarla yolladığı çerezler önce atılır; uygulama yalnız
 /// runtime'ın oturum deposundan gelen kullanıcı/rol çiftini görebilir.
@@ -181,8 +171,14 @@ pub fn dogrulanmis_oturumu_istege_ekle(
     cerezler.retain(|(ad, _)| !ad.starts_with("__zee_ic_oturum_") && ad != IC_GOVDE_SINIRI);
     if let Some(bilgi) = bilgi {
         cerezler.push((IC_OTURUM_KIMLIGI.into(), bilgi.kimlik.clone()));
-        cerezler.push((IC_OTURUM_KULLANICISI.into(), url_kodla(&bilgi.kullanici)));
-        cerezler.push((IC_OTURUM_ROLU.into(), url_kodla(&bilgi.rol)));
+        cerezler.push((
+            IC_OTURUM_KULLANICISI.into(),
+            crate::kodlama::url_bileseni_kodla(&bilgi.kullanici),
+        ));
+        cerezler.push((
+            IC_OTURUM_ROLU.into(),
+            crate::kodlama::url_bileseni_kodla(&bilgi.rol),
+        ));
         cerezler.push((
             IC_OTURUM_OLUSTURMA_MS.into(),
             bilgi.olusturma_ms.to_string(),
@@ -425,8 +421,8 @@ pub trait GirdiCikti {
         _basliklar: &[(String, String)],
         _govde: &str,
         _zaman_asimi_ms: i64,
-    ) -> Result<(i64, String), String> {
-        Err("HTTP istek adaptörü desteklenmiyor".into())
+    ) -> Result<crate::http_sonucu::HttpYaniti, crate::http_sonucu::HttpHatasi> {
+        Err(crate::http_sonucu::HttpHatasi::IstekReddi)
     }
     /// Yalnız proje sahibinin izin verdiği HTTP ortam adları okunabilir.
     fn http_gizli_ortam(&mut self, _ad: &str) -> Result<String, String> {
@@ -440,6 +436,7 @@ pub trait GirdiCikti {
         &mut self,
         _sorgu: &str,
         _parametreler: &[String],
+        _bicim: OkumaBicimi,
         _zaman_asimi_ms: Option<i64>,
     ) -> Result<Vec<Vec<(String, String)>>, VeritabaniHatasi> {
         Err(veritabani::desteklenmeyen())
@@ -525,6 +522,15 @@ pub trait GirdiCikti {
     /// `None` aynı maliyette sahte karşılaştırmadır. Varsayılan fail-closed.
     fn dav_ozet_dogrula(&mut self, _ozet: Option<&str>) -> bool {
         false
+    }
+    /// K-449 (RFC-0049 C): `Authorization: Bearer` anahtarının özeti; ham
+    /// anahtar adaptörde kalır. Adaptör desteklemiyorsa kimlik yoktur (401).
+    fn makine_anahtari(&mut self) -> Option<MakineAnahtari> {
+        None
+    }
+    /// 401 + `WWW-Authenticate: Bearer`; başlık yazamayan adaptör 401 verir.
+    fn makine_kimlik_reddi_gonder(&mut self) {
+        self.durum_yaniti_gonder(401, MAKINE_KIMLIK_REDDI);
     }
     /// DAV oran kovası; `Err` yeniden deneme saniyesidir.
     fn dav_kovasi(&mut self, _kova: DavKova, _anahtar: &str) -> Result<(), i64> {
@@ -632,6 +638,10 @@ pub trait GirdiCikti {
     /// K-210: adaptörün saatiyle RFC 6238 TOTP kodunu ±1 adım doğrular.
     fn totp_dogrula(&mut self, _gizli: &str, _kod: &str) -> bool {
         false
+    }
+    /// K-451: doğrulanan kodun RFC 6238 zaman adımı; aynı saat, pencere ve kova.
+    fn totp_adimi(&mut self, _gizli: &str, _kod: &str) -> Result<i64, String> {
+        Err("IO adaptörü TOTP kodu doğrulamıyor".into())
     }
     /// K-210: SMTP ile düz metin e-posta gönderir; başarıda 1. `baglanti`
     /// verilmezse proje bildirimindeki ortam değişkeni kullanılır.

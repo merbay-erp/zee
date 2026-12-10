@@ -176,7 +176,7 @@
   },
   {
    "kelime": "makine",
-   "aciklama": "POST rotasının açık politikası: CSRF/Origin istemeyen makine ucu (ör. Outlook autodiscover). Oturum, çerez ve CSRF belirteci derlemede yasaktır (T061), yanıt Set-Cookie taşımaz; gövde yalnız XML/JSON, en çok 8 KiB.\n\n`herkese açık makine uç noktası`"
+   "aciklama": "POST rotasının açık politikası: CSRF/Origin istemeyen makine ucu (ör. Outlook autodiscover). Oturum, çerez ve CSRF belirteci derlemede yasaktır (T061), yanıt Set-Cookie taşımaz; gövde yalnız XML/JSON, en çok 8 KiB. `makine anahtarı gerekli` aynı ucu Bearer kimliğiyle korur.\n\n`herkese açık makine uç noktası`"
   },
   {
    "kelime": "oturum",
@@ -233,6 +233,10 @@
   {
    "kelime": "totp",
    "aciklama": "160 bit Base32 TOTP gizli anahtarı üretir; otpauth bağlantısında kullanılır.\n\n`gizli yeni totp anahtarı olsun`"
+  },
+  {
+   "kelime": "adımını",
+   "aciklama": "Doğrulanan TOTP kodunun 30 saniyelik zaman adımını TamSayı Sonucu olarak verir; son kabul edilen adımdan büyük değilse kod yeniden kullanılmıştır.\n\n`giriş kod gizli anahtarıyla totp adımını almayı dene olsun`"
   },
   {
    "kelime": "anahtarıyla",
@@ -332,7 +336,7 @@
   },
   {
    "kelime": "metnini",
-   "aciklama": "K-406: bellekteki metni kayıtlı metin türüyle (text/plain, text/csv, text/calendar, text/vcard, application/xml) 200 yanıtı olarak gönderir; nosniff + no-store + sandbox CSP, ek (attachment) yok, gövde bayt bayt aynı. RFC-0047: `… türünde <durum> durumuyla gönder` durumu kapalı kümeden seçer (200, 201, 207, 400, 403, 404, 409, 412, 415). Rotayı bitirir; başka tür ya da durum S037.\n\n`xml metnini \"application/xml\" türünde 207 durumuyla gönder`"
+   "aciklama": "K-406: bellekteki metni kayıtlı metin türüyle (text/plain, text/csv, text/calendar, text/vcard, application/xml, doğrulanan application/json) 200 yanıtı olarak gönderir; nosniff + no-store + sandbox CSP, ek (attachment) yok, gövde bayt bayt aynı. RFC-0047: `… türünde <durum> durumuyla gönder` durumu kapalı kümeden seçer (200, 201, 207, 400, 403, 404, 409, 412, 415). Rotayı bitirir; başka tür ya da durum S037.\n\n`xml metnini \"application/xml\" türünde 207 durumuyla gönder`"
   },
   {
    "kelime": "adıyla",
@@ -353,6 +357,26 @@
   {
    "kelime": "quoted_printable",
    "aciklama": "Kodlama adı: RFC 2045 quoted-printable gövdeyi baytlara çözer; yumuşak satır sonu birleşir, bozuk `=` dizisi C032 `kaçış`. Bellekte `gövdenin quoted_printable çözümünü [latin1|latin5|cp1254 olarak] almayı dene` → Sonuç<Metin> (CRLF ya da LF satır sonu); `metnin quoted_printable karşılığı` UTF-8 metni QP'ye kodlar.\n\n`ek parça quoted_printable çözerek yol dosyasına yazmayı dene olsun`"
+  },
+  {
+   "kelime": "alanlarını",
+   "aciklama": "JSON nesnesinin alanlarını Metin sözlüğü Sonucu olarak verir; her değer kanonik JSON metnidir ve aynı kalıpla yeniden okunur. Yetkinlik istemez; bozuk belge C016.\n\n`kök belgenin json alanlarını almayı dene olsun`"
+  },
+  {
+   "kelime": "öğelerini",
+   "aciklama": "JSON dizisinin öğelerini kanonik JSON metni listesi Sonucu olarak verir; yetkinlik istemez.\n\n`okuma düğümün json öğelerini almayı dene olsun`"
+  },
+  {
+   "kelime": "türünü",
+   "aciklama": "JSON değerinin türü: nesne, dizi, metin, sayı, mantıksal ya da boş (null).\n\n`tür düğümün json türünü almayı dene olsun`"
+  },
+  {
+   "kelime": "ondalığını",
+   "aciklama": "JSON sayısını kayıpsız Ondalık Sonucu yapar; tam sayı için `json tam sayısını`.\n\n`tutar düğümün json ondalığını almayı dene olsun`"
+  },
+  {
+   "kelime": "url",
+   "aciklama": "Metni tek URL sorgu ya da yol bileşeni olarak yüzde kodlar (RFC 3986); bütün bir adrese uygulanmaz.\n\n`kod aramanın url karşılığı olsun`"
   },
   {
    "kelime": "mime",
@@ -778,7 +802,7 @@
   {
    "kod": "S037",
    "ne_oldu": "Yanıt gönderme biçimi",
-   "cozum": "`\"çalışıyor\" yanıtını gönder` veya `\"hazır değil\" yanıtını 503 durumuyla gönder`; durum kaynakta görünen 100..599 literalidir. K-384: adı `gönder` ile biten işlemi cümle olarak çağırınca öneri çakışan işlemi anar — işleme başka ad ver. K-406: `takvim metnini \"text/calendar\" türünde gönder` türü tırnaklı literal ve yalnız `text/plain`, `text/csv`, `text/calendar`, `text/vcard`, `application/xml`; HTML/SVG/betik, ikili tür ya da değişken tür S037 — ikili içerik için dosya yanıtı kullan. RFC-0047: `xml metnini \"application/xml\" türünde 207 durumuyla gönder` durumu yalnız 200, 201, 207, 400, 403, 404, 409, 412, 415 literalidir; başka durum (204, 3xx, 5xx) ya da değişken S037 — gövdesiz yanıt için `\"\" yanıtını 204 durumuyla gönder`"
+   "cozum": "`\"çalışıyor\" yanıtını gönder` veya `\"hazır değil\" yanıtını 503 durumuyla gönder`; durum kaynakta görünen 100..599 literalidir. K-384: adı `gönder` ile biten işlemi cümle olarak çağırınca öneri çakışan işlemi anar — işleme başka ad ver. K-406: `takvim metnini \"text/calendar\" türünde gönder` türü tırnaklı literal ve yalnız `text/plain`, `text/csv`, `text/calendar`, `text/vcard`, `application/xml`, `application/json` (gövdesi doğrulanır, K-449); HTML/SVG/betik, ikili tür ya da değişken tür S037 — ikili içerik için dosya yanıtı kullan. RFC-0047: `xml metnini \"application/xml\" türünde 207 durumuyla gönder` durumu yalnız 200, 201, 207, 400, 403, 404, 409, 412, 415 literalidir; başka durum (204, 3xx, 5xx) ya da değişken S037 — gövdesiz yanıt için `\"\" yanıtını 204 durumuyla gönder`"
   },
   {
    "kod": "S038",
@@ -828,7 +852,7 @@
   {
    "kod": "S050",
    "ne_oldu": "Makine uç noktası `herkese açık makine uç noktası` dışında yazılmış",
-   "cozum": "Rotanın ilk satırı tam olarak `herkese açık makine uç noktası` olmalı; oturumlu/yetkili rota ya da tek başına `makine uç noktası` makine ucu olamaz (K-405)"
+   "cozum": "Rotanın ilk satırı tam olarak `herkese açık makine uç noktası` olmalı; oturumlu/yetkili rota ya da tek başına `makine uç noktası` makine ucu olamaz (K-405); Bearer kimlikli uç `makine anahtarı gerekli` ile başlar (K-449)"
   },
   {
    "kod": "S051",
@@ -1251,6 +1275,11 @@
    "cozum": "ETag'i DAV rotasının kendi gövdesinde, yanıttan önce bir kez yaz; değer güçlü entity-tag (`\"...\"`) olmalı, `W/` ve CR/LF içeren değer çalışma zamanında C022 (RFC-0047, ADR-182)"
   },
   {
+   "kod": "T070",
+   "ne_oldu": "Makine anahtarı çözücüsü bildirilmemiş, tanımsız ya da salt okuma değil",
+   "cozum": "Proje kipinde `makine_anahtarı_çözücüsü \"anahtar_coz\" olsun` yaz; işlem tek Metin parametreli (anahtarın SHA-256 özeti), değer döndüren ve durum/web etkisiz olmalı; `özet` ve `kimlik` alanlı sözlük, kayıt yoksa boş sözlük döndürür (K-449, ADR-184)"
+  },
+  {
    "kod": "C000",
    "ne_oldu": "İç tutarlılık hatası; AST/HIR invariant ihlalinde faz ve yapısal düğüm yolu da gösterilir",
    "cozum": "Derleyici hatasıdır — lütfen bildir"
@@ -1333,7 +1362,7 @@
   {
    "kod": "C016",
    "ne_oldu": "JSON biçim hatası",
-   "cozum": "v0: düz nesne + metin değerler"
+   "cozum": "`dosyasından okunan veri` yalnız düz nesne okur; iç içe belge için `belgenin json alanlarını almayı dene` kullan. Bu kalıpta hata başarısız `Sonuç`tur; `tür` değerine bak (K-448): `biçim`, `yinelenen_alan`, `derinlik_aşımı` (64), `düğüm_aşımı` (65.536), `boyut_aşımı` (1 MiB), `tür_uyuşmazlığı` (istenen türde değil; önce `json türünü` sor), `aralık`"
   },
   {
    "kod": "C017",
@@ -1343,7 +1372,7 @@
   {
    "kod": "C018",
    "ne_oldu": "Ağ isteği başarısız",
-   "cozum": "HTTPS adresini, proje yetkinliğini, tam origin allowlist'ini, DNS sonucunu ve zaman aşımını denetle; düz HTTP yalnız açık `yerel-ağ` içindir"
+   "cozum": "HTTPS adresini, proje yetkinliğini, tam origin allowlist'ini, DNS sonucunu ve zaman aşımını denetle; düz HTTP yalnız açık `yerel-ağ` içindir. `HTTP isteğini dene` hatasında `hatanın verisi` `tür` taşır (K-450): `istek_reddi`, `kaynak_sınırı`, `ad_çözümleme`, `bağlantı`, `tls`, `zaman_aşımı`, `yanıt_boyutu`, `geçersiz_yanıt`"
   },
   {
    "kod": "C019",
@@ -1378,7 +1407,7 @@
   {
    "kod": "C025",
    "ne_oldu": "PostgreSQL sorgusu veya değişikliği başarısız",
-   "cozum": "Hatanın `sqlstate`, `kısıt` ve `tablo` verisini incele; sorgu ve parametreyi düzelt. `db.response_frame_limit` için yanıtı küçült; geçersiz transaction’ı temizleyip yeni bir işlem başlat"
+   "cozum": "Hatanın `sqlstate`, `kısıt` ve `tablo` verisini incele; sorgu ve parametreyi düzelt. NULL ve sayı sütunu için `json olarak okumayı dene` kullan (K-452). `db.response_frame_limit` için yanıtı küçült; geçersiz transaction’ı temizleyip yeni bir işlem başlat"
   },
   {
    "kod": "C026",
@@ -1393,7 +1422,7 @@
   {
    "kod": "C028",
    "ne_oldu": "Kriptografi adaptörü parola özeti ya da TOTP anahtarı üretemedi",
-   "cozum": "`kriptografi` yetkinliğini aç; playground üretmez; web'de giriş kovası aşımı C028 değil 429/503 yanıtıdır (spec/12 §5, K-365); \"gizli değeri okunamadı\" nedeninde systemd credential dosyasını/dizinini spec/23 §K-339'a göre düzelt"
+   "cozum": "`totp adımını almayı dene` Sonucunda kodun doğrulanmadığını bildirir (K-451); `kriptografi` yetkinliğini aç; playground üretmez; web'de giriş kovası aşımı C028 değil 429/503 yanıtıdır (spec/12 §5, K-365); \"gizli değeri okunamadı\" nedeninde systemd credential dosyasını/dizinini spec/23 §K-339'a göre düzelt"
   },
   {
    "kod": "C029",
