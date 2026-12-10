@@ -2566,6 +2566,13 @@ HEAD rotası olmayan yolda HEAD artık GET rotasıyla eşleşir, gövde yazılma
 `compiler/tests/dosya_yaniti_testi.rs::head_get_rotasinda_gercek_surecte_200_govdesiz`,
 `regression/security/head-get-ortuk.dil`. GB-185 eki.
 
+## K-456 — Kapanmış stdout'ta panik metni
+
+**Durum: AÇIK.** K-435 SIGPIPE incelemesinde görüldü: stdout'un okuyan ucu
+kapalıyken `dil sürüm --json` Rust panik metni basıp 1 ile çıkar (v1.0.0-rc.3).
+Beklenen: panik metni olmadan, belgeli bir çıkış koduyla bitmesi. Çözüm CLI
+çıktısının tek yazım yolundan geçmesini ve regresyon vakasını ister.
+
 ## K-455 — Masaüstü yetenekleri ve taşıma profilleri tablosu
 
 **Durum: KAPALI.** Ürün J raporu; yalnız belge. Kaynak envanterinde ekran, girdi,
@@ -2577,15 +2584,15 @@ açılmadı.
 
 **Durum: KISMEN.** Ürün J raporu. [Yol](yerel-uygulama-paketi.md), örnek proje,
 paketleyici ve iki platform ailesinin kur/kaldır betikleri yazıldı. Kanıt:
-`compiler/tests/uygulama_paketi_testi.rs` (macOS'ta gerçek ikili). Açık: Linux ve
-Windows CI koşusu, sürüm ikilisiyle `kurulum-tatbikati`.
+`compiler/tests/uygulama_paketi_testi.rs` (macOS, Linux ve Windows
+CI'ında gerçek ikili). Açık: sürüm ikilisiyle `kurulum-tatbikati`.
 
 ## K-453 — Platform kasasından gizli değer
 
-**Durum: KISMEN.** Ürün J raporu. [Başlatıcılar](platform-kasasi.md) dil yüzeyi
+**Durum: KAPALI.** Ürün J raporu. [Başlatıcılar](platform-kasasi.md) dil yüzeyi
 açmadan K-339 ad modelini kullanır. Kanıt:
-`compiler/tests/platform_kasasi_testi.rs` (macOS'ta gerçek anahtar zinciri),
-GB-206. Açık: Windows CI koşusu.
+`compiler/tests/platform_kasasi_testi.rs` (macOS'ta gerçek anahtar zinciri,
+Windows CI'ında gerçek kimlik bilgisi kaydı), GB-206.
 
 ## K-452 — JSON biçimli PostgreSQL okuması (RFC-0049 G)
 
@@ -2682,8 +2689,11 @@ süreci), `oturum_fuzz_testi` ve gerçek PostgreSQL 16 denemesi.
 
 **Durum: SÜRÜYOR.** Üç hedef, tohum korpusu ve stable yeniden oynatma hazır
 ([rehber](fuzzing.md)); ilk bulgu K-437 ile kapandı. Hedefler
-günlük koşuya ve RC kapısına birlikte girdi (on üç hedef). Kalan: yerel ASan
-denemesi ve ilk temiz günlük koşu. Kapsam dışı: soket reaktörünün
+günlük koşuya ve RC kapısına birlikte girdi (on üç hedef). 10 Aralık
+2026 yerel ASan denemesi (macOS arm64, hedef başına 15 dakika) bulgusuz:
+`posta_akisi` 3.862.854, `postgresql_teli` 13.761.482, `tls_oturumu` 1.863.686
+koşu. `tls_oturumu`nun ilk denemesi SIGPIPE ile yarıda kaldı ve sayılmadı; hedef
+sinyali artık `dil` ikilisi gibi yok sayar. Kalan: ilk temiz günlük koşu. Kapsam dışı: soket reaktörünün
 zamanlama davranışı (gerçek süreç testlerinde) ve veritabanı TLS'i (native-tls).
 
 ## K-436 — Sürüm/araç zinciri kimliği ve kullanıcı README'si

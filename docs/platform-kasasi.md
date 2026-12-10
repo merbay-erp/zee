@@ -68,5 +68,5 @@ yazmaz.
 `compiler/tests/platform_kasasi_testi.rs` gerçek `dil çalıştır` ile sentetik
 değer kullanır. macOS kolu geçici bir anahtar zinciriyle 10 Aralık 2026'da
 geçti; kayıt yokluğu gerçek kasada, izin reddi ve kilit kodları sahte okuyucuyla
-sınandı. Windows kolu geçici bir genel kayıtla üç platform CI'ında koşar; CI
-sonucu alınana kadar Windows **doğrulanmadı** sayılır.
+sınandı. Windows kolu geçici bir genel kayıtla aynı gün `windows-latest` CI
+koşucusunda geçti; fiziksel bir Windows masaüstünde denenmedi.

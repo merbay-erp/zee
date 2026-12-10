@@ -21,8 +21,8 @@ v1.0.0-rc.3 adayının kaynağında yoktur.
   neyin desteklendiği ve neyin olmadığı. Karşılıklı TLS, WebSocket ve yamux
   yoktur.
 
-Dil yüzeyi değişmedi, göç gerekmez. Paket ve kasa macOS'ta denendi; Linux ve
-Windows sonucu CI koşana kadar doğrulanmış sayılmaz.
+Dil yüzeyi değişmedi, göç gerekmez. Paket macOS, Linux ve Windows'ta,
+kasa macOS ve Windows'ta CI koşucusunda geçti.
 
 ### PostgreSQL'den NULL ve sayı okuma (K-452)
 

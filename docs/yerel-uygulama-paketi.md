@@ -75,6 +75,5 @@ inen imzasız ikili için uyarı gösterebilir.
 `scripts/tests/uygulama-paketi-test.py` gerçek ikiliyle paketler, kurar,
 çalıştırır ve kaldırır; ret yollarını da sınar. `uygulama_paketi_testi` onu üç
 platform CI'ında, `kurulum-tatbikati` ise sürüm ikilisiyle koşar. 10 Aralık
-2026'da macOS arm64'te geçti. Linux ve Windows sonucu CI koşana kadar
-**doğrulanmadı** sayılır. Windows betikleri macOS'ta PowerShell 7 ile ayrıca
-denendi; bu Windows kanıtı değildir.
+2026'da macOS arm64'te, `ubuntu-24.04` ve `windows-latest` CI koşucularında
+geçti. Sürüm ikilisiyle tatbikat henüz koşmadı.
