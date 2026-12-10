@@ -88,6 +88,9 @@ K-105/K-127) ve yeni `adres yöntem başlıklar gövde süre ile HTTP isteğini 
 | 64 bağlantı bütçesi dolu | C018 tanısı | C018 Sonuç | aynı | aynı | K-130 | ✓ |
 | Yeni kalıpta düz `http://` | — | C018 Sonuç | rota karar verir | Sonuç | K-220 "native HTTPS GET/POST" | ✓ |
 
+K-450 sonrası yeni kalıbın C018 Sonucu `tür` verisiyle süre, TLS, bağlantı ve
+geçersiz yanıtı ayırır; sabit maske iletisi aynıdır (spec/23).
+
 Eski GET'in yakalanamaz C018 tanısı web'de 500'dür; spec/11 §5 bunu açıkça
 tanımlar ve tanının önerisi yeni `HTTP isteğini dene` kalıbını gösterir
 (RFC-0033). Geçici dış hatanın 502/503 sayılması ancak ürün kodunda

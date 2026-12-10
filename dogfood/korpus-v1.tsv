@@ -116,4 +116,5 @@ zm-f057-govde-cozumu-olcumu	urun-h	K-432/F057	proje	basarili	-	-	dogfood/urun-h/
 j001-makine-ucu	urun-j	K-449/F001	denetle	basarili	-	-	dogfood/urun-j/korpus/j001-makine-ucu.dil	Makine ucu Bearer kimliğini ve JSON yanıtını ters vekil dönüşümü olmadan verir.
 j002-json-alan-elle	urun-j	K-448/F002	denetle	basarisiz	T054	-	dogfood/urun-j/korpus/j002-json-alan-elle.dil	Ürün J ajanının eski çözümü: HTTP JSON yetkinlik ister ve alan tırnağı elle denetlenir.
 j002-json-alan	urun-j	K-448/F002	calistir	basarili	-	1234-abcd|2|boş|bulunmadı|JSON değeri metin değil, sayı|tür: yinelenen_alan, konum: 7	dogfood/urun-j/korpus/j002-json-alan.dil	Aynı iş yetkisiz ve tür denetimli; null, bulunmayan alan ve yanlış tür ayrılır.
+j003-yeniden-dene	urun-j	K-450/F003	calistir	basarili	-	120|dur|varsayılan	dogfood/urun-j/korpus/j003-yeniden-dene.dil	Tekrar kararı genel hata iletisi yerine sabit sınıf ve Retry-After süresiyle verilir.
 j004-url-bileseni	urun-j	K-448/F004	calistir	basarili	-	/cihazlar?ara=A%26B%20%C5%9E%2F1|1%2B1	dogfood/urun-j/korpus/j004-url-bileseni.dil	Kullanıcı araması sorgu dizgisine güvenle konur.

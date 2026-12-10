@@ -2566,6 +2566,13 @@ HEAD rotası olmayan yolda HEAD artık GET rotasıyla eşleşir, gövde yazılma
 `compiler/tests/dosya_yaniti_testi.rs::head_get_rotasinda_gercek_surecte_200_govdesiz`,
 `regression/security/head-get-ortuk.dil`. GB-185 eki.
 
+## K-450 — HTTPS test güven kökü, hata sınıfı ve Retry-After (RFC-0049 D, E)
+
+**Durum: KAPALI.** Ürün J kanıtı; freeze sınıfı `dogfood-change`. Kanıt:
+`compiler/tests/http_test_koku_testi.rs` (gerçek `dil çalıştır` ve yerel TLS
+sunucusu), `compiler/src/http_sonucu.rs`, spec/23, ADR-091 eki, GB-204.
+RFC-0049 F ve G ayrı işlerdir.
+
 ## K-449 — JSON yanıtı ve Bearer anahtarlı makine ucu (RFC-0049 B, C)
 
 **Durum: KAPALI.** Ürün J kanıtı; freeze sınıfı `dogfood-change`. Kanıt:

@@ -420,8 +420,8 @@ pub trait GirdiCikti {
         _basliklar: &[(String, String)],
         _govde: &str,
         _zaman_asimi_ms: i64,
-    ) -> Result<(i64, String), String> {
-        Err("HTTP istek adaptörü desteklenmiyor".into())
+    ) -> Result<crate::http_sonucu::HttpYaniti, crate::http_sonucu::HttpHatasi> {
+        Err(crate::http_sonucu::HttpHatasi::IstekReddi)
     }
     /// Yalnız proje sahibinin izin verdiği HTTP ortam adları okunabilir.
     fn http_gizli_ortam(&mut self, _ad: &str) -> Result<String, String> {

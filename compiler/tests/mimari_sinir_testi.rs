@@ -84,6 +84,8 @@ fn handler_modulleri_yeni_domain_icin_sinir_tasir() {
         ("src/guvenlik.rs", 220),
         ("src/proje/kimlik_iletisim.rs", 100),
         ("src/proje/http_istek.rs", 80),
+        ("src/proje/http_guven_koku.rs", 90),
+        ("src/ag_istemcisi/tasima.rs", 120),
         ("src/guvenlik/legacy_bcrypt.rs", 120),
         ("src/kimlik.rs", 80),
         ("src/semantic_model.rs", 180),

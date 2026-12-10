@@ -48,7 +48,7 @@ impl GirdiCikti for Sahte {
         h: &[(String, String)],
         b: &str,
         t: i64,
-    ) -> Result<(i64, String), String> {
+    ) -> Result<dil::http_sonucu::HttpYaniti, dil::http_sonucu::HttpHatasi> {
         if self.urun {
             assert_eq!(
                 u,
@@ -72,7 +72,14 @@ impl GirdiCikti for Sahte {
             assert_eq!(t, 5000);
         }
         self.cagrilar += 1;
-        self.yanit.clone()
+        self.yanit
+            .clone()
+            .map(|(durum, govde)| dil::http_sonucu::HttpYaniti {
+                durum,
+                govde,
+                yeniden_dene_saniye: None,
+            })
+            .map_err(|_| dil::http_sonucu::HttpHatasi::ZamanAsimi)
     }
     fn http_gizli_ortam(&mut self, _: &str) -> Result<String, String> {
         self.cagrilar += 1;

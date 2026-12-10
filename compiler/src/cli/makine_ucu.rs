@@ -41,6 +41,13 @@ fn icerik_turunu_denetle(baslik: &HttpIstekBasligi<'_>) -> Result<(), (u16, &'st
     Ok(())
 }
 
+/// K-449: geçerli makine isteğinin Bearer özeti ve bildirilen çözücü.
+#[derive(Default)]
+pub(super) struct MakineKimligi {
+    pub(super) ozet: Option<String>,
+    pub(super) cozucu: Option<String>,
+}
+
 impl GercekIo {
     /// POST ve sorgusuz yol derlenen makine yolları kümesinde.
     pub(super) fn makine_istegi_mi(&self, baslik: &HttpIstekBasligi<'_>) -> bool {
@@ -66,7 +73,7 @@ impl GercekIo {
     ) -> Option<(String, Option<web_yukleme::IstekYuklemesi>, usize)> {
         let sinir = dil::agac::MAKINE_GOVDE_SINIRI;
         // K-449: ham anahtar burada özetlenir; başlık zarfa hiç girmez.
-        self.makine_ozeti = match baslik.baslik_degerleri("Authorization").as_slice() {
+        self.makine_kimligi.ozet = match baslik.baslik_degerleri("Authorization").as_slice() {
             [deger] => dil::yorumlayici::bearer_ozeti(deger),
             _ => None,
         };
@@ -99,8 +106,8 @@ impl GercekIo {
 
     pub(super) fn makine_anahtarini_ver(&self) -> Option<dil::yorumlayici::MakineAnahtari> {
         Some(dil::yorumlayici::MakineAnahtari {
-            ozet: self.makine_ozeti.clone()?,
-            cozucu: self.makine_anahtari_cozucusu.clone(),
+            ozet: self.makine_kimligi.ozet.clone()?,
+            cozucu: self.makine_kimligi.cozucu.clone(),
         })
     }
 
@@ -110,7 +117,7 @@ impl GercekIo {
         let realm = self
             .beklenen_origin()
             .map_or_else(|| "zee".into(), |origin| origin.yazimi());
-        let neden = match self.makine_ozeti {
+        let neden = match self.makine_kimligi.ozet {
             Some(_) => ", error=\"invalid_token\"",
             None => "",
         };

@@ -236,6 +236,7 @@ fn bildirim_gecerli_zee_kaynagidir() {
             uygulama_parolasi_anahtarlari: Vec::new(),
             dav: Default::default(),
             makine_anahtari_cozucusu: None,
+            http_test_guven_koku: None,
         }
     );
 }

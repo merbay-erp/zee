@@ -1,5 +1,12 @@
 # Syntax karar günlüğü
 
+## K-450 — Özel CA yalnız yerel test hedefinde (10 Aralık 2026)
+
+Ürün J gerçek ajanını yerel CA ile sınayamıyor, hatanın nedenini ayıramıyordu.
+Karar (RFC-0049 D ve E, ADR-091 eki): `http_test_güven_kökü` tek loopback
+origin'ine bağlıdır; hata sabit bir `tür`, yanıt geçerli `Retry-After` süresini
+taşır. Üretimde özel CA ve genel yanıt başlığı okuması açılmadı.
+
 ## K-449 — Ham anahtar Zee değeri olmaz (10 Aralık 2026)
 
 Ürün J kimlik başlığını ve yanıt türünü ters vekilde dönüştürüyordu. Karar

@@ -1,4 +1,7 @@
+use super::tasima::{siniflandir, TestGuvenKoku};
 use super::*;
+use crate::http_sonucu::{yeniden_dene_saniyesi, HttpHatasi, HttpYaniti};
+use crate::yetkinlik::AgHedefi;
 use std::collections::BTreeSet;
 
 fn denetle(
@@ -59,26 +62,37 @@ pub fn istek(
     govde: &str,
     sure: i64,
     politika: &YetkinlikPolitikasi,
-) -> Result<(i64, String), String> {
-    let yalniz_public = denetle(url, yontem, basliklar, govde, sure, politika)?;
+    test_koku: Option<&TestGuvenKoku>,
+) -> Result<HttpYaniti, HttpHatasi> {
+    let yalniz_public = denetle(url, yontem, basliklar, govde, sure, politika)
+        .map_err(|_| HttpHatasi::IstekReddi)?;
     let _izin =
-        crate::kaynak_sinirlari::baglanti_izni_al().map_err(|_| "HTTP bağlantı bütçesi dolu")?;
+        crate::kaynak_sinirlari::baglanti_izni_al().map_err(|_| HttpHatasi::KaynakSiniri)?;
+    let hedef = AgHedefi::istekten(url).map_err(|_| HttpHatasi::IstekReddi)?;
+    let test_koku = test_koku.filter(|kok| kok.hedef == hedef);
     let sure = Duration::from_millis(sure as u64);
-    let config = ureq::Agent::config_builder()
+    let mut config = ureq::Agent::config_builder()
         .http_status_as_error(false)
         .max_redirects(0)
         .proxy(None)
         .timeout_global(Some(sure))
         .timeout_resolve(Some(sure))
-        .max_response_header_size(AZAMI_BASLIK_BAYTI)
-        .build();
+        .max_response_header_size(AZAMI_BASLIK_BAYTI);
+    if let Some(kok) = test_koku {
+        config = config.tls_config(
+            ureq::tls::TlsConfig::builder()
+                .root_certs(ureq::tls::RootCerts::new_with_certs(&kok.sertifikalar))
+                .build(),
+        );
+    }
     let agent = ureq::Agent::with_parts(
-        config,
+        config.build(),
         DefaultConnector::default(),
         PolitikaliCozucu {
             ic: DefaultResolver::default(),
             politika: politika.clone(),
             yalniz_public,
+            yalniz_loopback: test_koku.is_some(),
         },
     );
     ajanla(&agent, url, yontem, basliklar, govde)
@@ -108,18 +122,40 @@ fn ajanla(
     yontem: &str,
     basliklar: &[(String, String)],
     govde: &str,
-) -> Result<(i64, String), String> {
+) -> Result<HttpYaniti, HttpHatasi> {
+    let red = |_| HttpHatasi::IstekReddi;
     let yanit = if yontem == "GET" {
-        basliklari_ekle(agent.get(url), basliklar)?.call()
+        basliklari_ekle(agent.get(url), basliklar)
+            .map_err(red)?
+            .call()
     } else {
-        basliklari_ekle(agent.post(url), basliklar)?.send(govde.as_bytes())
+        basliklari_ekle(agent.post(url), basliklar)
+            .map_err(red)?
+            .send(govde.as_bytes())
     };
-    let mut yanit = yanit.map_err(|_| "HTTP taşıma işlemi başarısız")?;
+    let mut yanit = yanit.map_err(|hata| siniflandir(&hata))?;
     let durum = i64::from(yanit.status().as_u16());
-    let govde = govdeyi_sinirli_oku(yanit.body_mut(), AZAMI_YANIT_BAYTI - AZAMI_BASLIK_BAYTI)
-        .map_err(|_| "HTTP yanıt boyutu veya okuma sınırı aşıldı")?;
-    let govde = String::from_utf8(govde).map_err(|_| "HTTP yanıtı UTF-8 metin değil")?;
-    Ok((durum, govde))
+    let yeniden_dene_saniye = tek_baslik(yanit.headers(), "retry-after")
+        .and_then(|deger| yeniden_dene_saniyesi(deger, tek_baslik(yanit.headers(), "date")));
+    let govde = yanit
+        .body_mut()
+        .with_config()
+        .limit((AZAMI_YANIT_BAYTI - AZAMI_BASLIK_BAYTI) as u64)
+        .read_to_vec()
+        .map_err(|hata| siniflandir(&hata))?;
+    let govde = String::from_utf8(govde).map_err(|_| HttpHatasi::GecersizYanit)?;
+    Ok(HttpYaniti {
+        durum,
+        govde,
+        yeniden_dene_saniye,
+    })
+}
+
+/// Yinelenen ya da ASCII olmayan başlık yok sayılır.
+fn tek_baslik<'a>(basliklar: &'a ureq::http::HeaderMap, ad: &str) -> Option<&'a str> {
+    let mut degerler = basliklar.get_all(ad).iter();
+    let ilk = degerler.next()?;
+    degerler.next().is_none().then(|| ilk.to_str().ok())?
 }
 
 #[cfg(test)]
@@ -158,6 +194,7 @@ mod tests {
                 ic: DefaultResolver::default(),
                 politika: p.clone(),
                 yalniz_public: false,
+                yalniz_loopback: false,
             },
         )
     }
@@ -240,7 +277,8 @@ mod tests {
                 "response=a%2Bb&remoteip=203.0.113.7",
             )
             .unwrap();
-            assert_eq!(r, (i64::from(code), body.into()));
+            assert_eq!((r.durum, r.govde.as_str()), (i64::from(code), body));
+            assert_eq!(r.yeniden_dene_saniye, None);
             let wire = server.join().unwrap();
             assert!(wire.contains("POST /verify HTTP/1.1"));
             assert!(wire
@@ -253,13 +291,13 @@ mod tests {
     fn tls_dogrulamasi_kapatilmaz_ve_yanit_timeout_sirri_gostermez() {
         let (url, server) = sunucu(200, "TEST_SENTINEL", 0);
         let p = politika(&url);
-        let e = istek(&url, "POST", &[], "TEST_SENTINEL", 2000, &p).unwrap_err();
-        assert!(!e.contains("TEST_SENTINEL"));
+        let e = istek(&url, "POST", &[], "TEST_SENTINEL", 2000, &p, None).unwrap_err();
+        assert_eq!(e, HttpHatasi::Tls);
         server.join().unwrap();
         let (url, server) = sunucu(200, "TEST_SENTINEL", 300);
         let p = politika(&url);
         let e = ajanla(&test_ajani(&p, 100), &url, "POST", &[], "TEST_SENTINEL").unwrap_err();
-        assert!(!e.contains("TEST_SENTINEL"));
+        assert_eq!(e, HttpHatasi::ZamanAsimi);
         server.join().unwrap();
     }
     #[test]

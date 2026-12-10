@@ -127,6 +127,13 @@ geçişi yoktur.
 kaydının metin alt kümesine karşı denetlenir (ADR-163 eki). `icerik_turu`
 bağımlılıksız saf tablodur; yeni SCC ve ters katman geçişi yoktur.
 
+## K-450 sahibi
+
+`http_sonucu` (`temel`) giden HTTP isteğinin yanıt ve hata sınıfı türlerini
+taşır; `ag_istemcisi`, `yorumlayici` ve `dil_cli` ona, o yalnız `zaman`a
+bağlıdır. Tür WASM derlemesinde de gerektiği için native `ag_istemcisi` içinde
+duramaz. Yeni SCC ve ters katman geçişi yoktur.
+
 ## Değişiklik protokolü
 
 ```bash

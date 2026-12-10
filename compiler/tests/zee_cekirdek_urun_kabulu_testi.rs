@@ -306,7 +306,7 @@ impl GirdiCikti for UrunIo {
         h: &[(String, String)],
         b: &str,
         t: i64,
-    ) -> Result<(i64, String), String> {
+    ) -> Result<dil::http_sonucu::HttpYaniti, dil::http_sonucu::HttpHatasi> {
         assert_eq!(
             u,
             "https://challenges.cloudflare.com/turnstile/v0/siteverify"
@@ -319,7 +319,14 @@ impl GirdiCikti for UrunIo {
         assert_eq!(veri["response"], "jeton");
         assert_eq!(veri["remoteip"], "203.0.113.7");
         self.http_cagrilari += 1;
-        self.http_sonucu.clone()
+        self.http_sonucu
+            .clone()
+            .map(|(durum, govde)| dil::http_sonucu::HttpYaniti {
+                durum,
+                govde,
+                yeniden_dene_saniye: None,
+            })
+            .map_err(|_| dil::http_sonucu::HttpHatasi::ZamanAsimi)
     }
     fn eposta_gonder(
         &mut self,

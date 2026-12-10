@@ -45,6 +45,8 @@ mod dav_ucu;
 mod dil_registry;
 #[path = "cli/dkim.rs"]
 mod dkim;
+#[path = "cli/http_guven_koku.rs"]
+mod http_guven_koku;
 #[path = "cli/kosulmayan_testler.rs"]
 mod kosulmayan_testler;
 #[path = "cli/makine_ucu.rs"]
@@ -1858,7 +1860,7 @@ impl KaynakGirdisi {
             .map(|proje| proje.ana_bildirim().uygulama_parolasi_anahtarlari.clone())
             .unwrap_or_default();
         if let Some(bildirim) = self.proje.as_ref().map(|p| p.ana_bildirim()) {
-            io.makine_anahtari_cozucusu = bildirim.makine_anahtari_cozucusu.clone();
+            io.makine_kimligi.cozucu = bildirim.makine_anahtari_cozucusu.clone();
             let dav = &bildirim.dav;
             io.dav_kimlik_cozucusu = dav.kimlik_cozucusu.clone();
             io.dav_kokeni = dav
@@ -2121,6 +2123,7 @@ struct GercekIo {
     eposta_baglanti_degiskeni: Option<String>,
     gizli_anahtar_degiskeni: Option<String>,
     http_gizli_degiskenleri: Vec<String>,
+    http_test_guven_koku: Option<dil::ag_istemcisi::TestGuvenKoku>,
     /// RFC-0047 E: `uygulama_parolası_anahtarları`; ilki etkin (ADR-182).
     uygulama_parolasi_anahtarlari: Vec<dil::proje::UygulamaParolasiAnahtari>,
     /// K-378: proje `çok_parçalı_yükleme doğru olsun` bildirimi.
@@ -2144,9 +2147,7 @@ struct GercekIo {
     guvenilir_betikler: GuvenilirBetikler,
     /// K-405: bu istek bir makine uç noktasına gidiyor (istek başında sıfırlanır).
     makine_istegi: bool,
-    /// K-449: geçerli makine isteğinin Bearer özeti ve bildirilen çözücü.
-    makine_ozeti: Option<String>,
-    makine_anahtari_cozucusu: Option<String>,
+    makine_kimligi: makine_ucu::MakineKimligi,
     /// RFC-0047 (ADR-182 dilim C): bu istek bir DAV istemci rotasına gidiyor;
     /// çözülmüş Basic kimliği (istek başında sıfırlanır).
     dav_istegi: Option<dav_ucu::DavIstegi>,
@@ -2307,8 +2308,7 @@ impl GercekIo {
             bekleyen_head: false,
             guvenilir_betikler: GuvenilirBetikler::default(),
             makine_istegi: false,
-            makine_ozeti: None,
-            makine_anahtari_cozucusu: None,
+            makine_kimligi: Default::default(),
             dav_istegi: None,
             dav_kokeni: None,
             dav_kimlik_cozucusu: None,
@@ -2328,6 +2328,7 @@ impl GercekIo {
             eposta_baglanti_degiskeni,
             gizli_anahtar_degiskeni,
             http_gizli_degiskenleri: Vec::new(),
+            http_test_guven_koku: None,
             uygulama_parolasi_anahtarlari: Vec::new(),
             cok_parcali_yukleme: false,
             govde_siniri: Default::default(),
@@ -4826,7 +4827,7 @@ impl dil::yorumlayici::GirdiCikti for GercekIo {
         basliklar: &[(String, String)],
         govde: &str,
         zaman_asimi_ms: i64,
-    ) -> Result<(i64, String), String> {
+    ) -> Result<dil::http_sonucu::HttpYaniti, dil::http_sonucu::HttpHatasi> {
         dil::ag_istemcisi::istek(
             url,
             yontem,
@@ -4834,6 +4835,7 @@ impl dil::yorumlayici::GirdiCikti for GercekIo {
             govde,
             zaman_asimi_ms,
             &self.politika,
+            self.http_test_guven_koku.as_ref(),
         )
     }
     fn http_gizli_ortam(&mut self, ad: &str) -> Result<String, String> {
@@ -5060,7 +5062,7 @@ impl dil::yorumlayici::GirdiCikti for GercekIo {
         // K-391: önceki isteğin yazılmamış aşım işareti sonrakine taşınmaz.
         self.bekleyen_govde_asimi = None;
         self.makine_istegi = false;
-        self.makine_ozeti = None;
+        self.makine_kimligi.ozet = None;
         self.dav_istegi = None;
         self.bekleyen_etag = None;
         loop {
@@ -6145,8 +6147,16 @@ fn calistir_gercek_io_ile(
         eprintln!("{hata}");
         return ExitCode::from(2);
     }
+    let test_koku = match http_guven_koku::yukle(girdi) {
+        Ok(kok) => kok,
+        Err(hata) => {
+            eprintln!("{hata}");
+            return ExitCode::from(2);
+        }
+    };
     let mut taban = girdi.gercek_io(web_modu, program_argumanlari(), politika.clone());
     taban.metrik = metrik;
+    taban.http_test_guven_koku = test_koku;
     let guvenilir_betikler = taban.guvenilir_betikler.clone();
     let mut io = dil::yorumlayici::PolitikaliIo::politikali(taban, politika.clone());
     calistir_io_ile(girdi, &politika, &mut io, Some(&guvenilir_betikler))

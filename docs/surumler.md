@@ -10,6 +10,23 @@ sessizce yapılamaz (master plan bölüm 23) — burada duyurulur.
 **Durum:** 1.0.0-dev geliştirme hattı. Bu kayıttaki değişiklikler
 v1.0.0-rc.3 adayının kaynağında yoktur.
 
+### HTTPS istemcisinde hata nedeni, bekleme süresi ve test CA'sı (K-450)
+
+`HTTP isteğini dene` başarısız olunca `hatanın verisi` içindeki `tür` nedeni
+söyler: `zaman_aşımı`, `tls`, `bağlantı`, `ad_çözümleme`, `geçersiz_yanıt`,
+`yanıt_boyutu`, `kaynak_sınırı` ya da `istek_reddi`. Adres, anahtar ve gövde
+hataya girmez. Sunucu geçerli bir `Retry-After` gönderdiyse yanıt sözlüğünde
+`yeniden_dene_saniye` bulunur.
+
+Yerel test sunucusunun CA'sı artık gerçek programla denenebilir:
+
+```text
+http_test_güven_kökü "https://localhost:8443 test/ca.pem" olsun
+```
+
+Kök yalnız o tek yerel hedefte geçerlidir; sertifika doğrulaması kapanmaz.
+Göç gerekmez; hata kodu (`C018`) ve iletisi aynıdır.
+
 ### JSON yanıtı ve Bearer anahtarlı makine ucu (K-449)
 
 Makine istemcisine artık ters vekil dönüşümü olmadan JSON verilir ve kimliği

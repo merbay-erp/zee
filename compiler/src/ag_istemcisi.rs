@@ -2,7 +2,9 @@
 //! IP capability denetimi. WASM host adaptörü bu modülü kullanmaz.
 
 mod istek;
+mod tasima;
 pub use istek::istek;
+pub use tasima::TestGuvenKoku;
 
 use crate::yetkinlik::YetkinlikPolitikasi;
 use std::time::Duration;
@@ -26,6 +28,8 @@ struct PolitikaliCozucu {
     /// K-397: istek yalnız `https://mta-sts.*` jokeriyle izinli; `yerel-ağ`
     /// açık olsa bile çözülen adres public olmalı.
     yalniz_public: bool,
+    /// K-450: teste özel güven kökü yalnız loopback adresinde kullanılır.
+    yalniz_loopback: bool,
 }
 
 impl Resolver for PolitikaliCozucu {
@@ -37,6 +41,12 @@ impl Resolver for PolitikaliCozucu {
     ) -> Result<ResolvedSocketAddrs, ureq::Error> {
         let adresler = self.ic.resolve(uri, config, timeout)?;
         for adres in adresler.iter() {
+            if self.yalniz_loopback && !adres.ip().is_loopback() {
+                return Err(ureq::Error::Io(std::io::Error::new(
+                    std::io::ErrorKind::PermissionDenied,
+                    "test güven kökü yalnız loopback adresinde geçerli",
+                )));
+            }
             self.politika
                 .cozulmus_ipyi_kipli_denetle(adres.ip(), self.yalniz_public)
                 .map_err(|neden| {
@@ -97,6 +107,7 @@ pub fn getir_bayt(
             ic: DefaultResolver::default(),
             politika: politika.clone(),
             yalniz_public,
+            yalniz_loopback: false,
         },
     );
     let mut yanit = agent

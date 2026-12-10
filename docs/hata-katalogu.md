@@ -188,7 +188,7 @@ spec/11 §5): istemci ayrıntısız 500 (geçici/kaynak kodlarında 503, son tar
 | C015 | CSV biçim hatası (boş dosya ya da sütun sayısı uyuşmazlığı) | Başlık satırı + eşit hücreli veri satırları (K-062: hücreler Metin okunur) |
 | C016 | JSON okunamadı | `dosyasından okunan veri` yalnız düz nesne okur; iç içe belge için `belgenin json alanlarını almayı dene` kullan. Bu kalıpta hata başarısız `Sonuç`tur; `tür` değerine bak (K-448): `biçim`, `yinelenen_alan`, `derinlik_aşımı` (64), `düğüm_aşımı` (65.536), `boyut_aşımı` (1 MiB), `tür_uyuşmazlığı` (istenen türde değil; önce `json türünü` sor), `aralık` |
 | C017 | Sunucu kurulamadı | Kapı boşta mı? Düşük kapılar (<1024) yönetici ister |
-| C018 | Ağ isteği başarısız | HTTPS adresini, proje yetkinliğini, tam origin allowlist'ini, DNS sonucunu ve zaman aşımını denetle; düz HTTP yalnız açık `yerel-ağ` içindir |
+| C018 | Ağ isteği başarısız | HTTPS adresini, proje yetkinliğini, tam origin allowlist'ini, DNS sonucunu ve zaman aşımını denetle; düz HTTP yalnız açık `yerel-ağ` içindir. `HTTP isteğini dene` hatasında `hatanın verisi` `tür` taşır (K-450): `istek_reddi`, `kaynak_sınırı`, `ad_çözümleme`, `bağlantı`, `tls`, `zaman_aşımı`, `yanıt_boyutu`, `geçersiz_yanıt` |
 | C019 | Çağrı derinliği 500'ü aştı | Özyinelemeli adım her seferinde temel duruma yaklaşmalı |
 | C020 | Çıkış kodu 0–255 dışında | `programı 0 ile bitir` … `programı 255 ile bitir` (K-069) |
 | C021 | Eylem transaction'ı başlatılamadı, tamamlanamadı ya da geri alınamadı | Kalıcı kaynağın yol/izin/bağlantı durumunu denetle; write'ı otomatik tekrarlama. Web adaptörü isteği 503 ile kapatıp worker'ı yaşatır; CLI tanıyı yayar |

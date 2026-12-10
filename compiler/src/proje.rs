@@ -41,7 +41,9 @@ pub use dns::KamuSonEkiBildirimi;
 mod eposta_ek;
 mod form_yukleme;
 mod govde_siniri;
+mod http_guven_koku;
 mod http_istek;
+pub use http_guven_koku::HttpTestGuvenKoku;
 mod kimlik_iletisim;
 mod veri_koku;
 mod web_oturumu;
@@ -88,6 +90,8 @@ pub struct ProjeBildirimi {
     /// K-210 eki 3: gizli değer anahtarını taşıyan ortam değişkeninin adı (kriptografi yetkinliği ister).
     pub gizli_anahtar_degiskeni: Option<String>,
     pub http_gizli_degiskenleri: Vec<String>,
+    /// K-450 (RFC-0049 D): tek loopback hedefine özgü test CA dosyası.
+    pub http_test_guven_koku: Option<HttpTestGuvenKoku>,
     /// K-330: kimlikli web oturumunun ömrü ve kayar yenilemesi; yoksa 30 dakika mutlak.
     pub web_oturumu: Option<WebOturumuBildirimi>,
     /// K-376: dış yöneticiden (systemd) adla devralınacak dinleyiciler.
@@ -203,7 +207,7 @@ pub fn bildirimi_oku(kaynak: &str) -> Result<ProjeBildirimi, Tani> {
                 "P001",
                 &format!("\"{}\" proje bildirimi alanı değil.", ad),
                 satir,
-                "Geçerli alanlar: proje, sürüm, morfoloji, giriş, yetkinlikler, ağ_hedefleri, yerel_bağımlılıklar, registry, registry_kök_sürümü, registry_kök_özeti, uzak_bağımlılıklar, veritabanı_hedefi, veritabanı_bağlantı_değişkeni, veritabanı_göçleri, veritabanı_istek_bağlamı, e_posta_bağlantı_değişkeni, gizli_anahtar_değişkeni, http_gizli_değişkenleri, oturum_ömrü_saniye, oturum_kayar, dinleyiciler, bağlantı_sınırı, uzak_adres_bağlantı_sınırı, bağlantı_satır_sınırı, bağlantı_boşta_süresi, bağlantı_ömrü, bağlantı_dolu_yanıtı, çok_parçalı_yükleme, e_posta_ek_türleri, gövde_aşımı_rotası, geniş_gövde_rotaları, geniş_gövde_sınırı, veritabanı_parametre_sınırı, dns_çözücü, dns_dnssec, veri_kökü, kamu_son_ekleri, kamu_son_ekleri_özeti, dkim_anahtarları, uygulama_parolası_anahtarları, dav_kimlik_çözücüsü, dav_kökeni, makine_anahtarı_çözücüsü.",
+                "Geçerli alanlar: proje, sürüm, morfoloji, giriş, yetkinlikler, ağ_hedefleri, yerel_bağımlılıklar, registry, registry_kök_sürümü, registry_kök_özeti, uzak_bağımlılıklar, veritabanı_hedefi, veritabanı_bağlantı_değişkeni, veritabanı_göçleri, veritabanı_istek_bağlamı, e_posta_bağlantı_değişkeni, gizli_anahtar_değişkeni, http_gizli_değişkenleri, http_test_güven_kökü, oturum_ömrü_saniye, oturum_kayar, dinleyiciler, bağlantı_sınırı, uzak_adres_bağlantı_sınırı, bağlantı_satır_sınırı, bağlantı_boşta_süresi, bağlantı_ömrü, bağlantı_dolu_yanıtı, çok_parçalı_yükleme, e_posta_ek_türleri, gövde_aşımı_rotası, geniş_gövde_rotaları, geniş_gövde_sınırı, veritabanı_parametre_sınırı, dns_çözücü, dns_dnssec, veri_kökü, kamu_son_ekleri, kamu_son_ekleri_özeti, dkim_anahtarları, uygulama_parolası_anahtarları, dav_kimlik_çözücüsü, dav_kökeni, makine_anahtarı_çözücüsü.",
             ));
         }
         if alanlar.insert(ad.clone(), (deger, satir)).is_some() {
@@ -294,6 +298,7 @@ pub fn bildirimi_oku(kaynak: &str) -> Result<ProjeBildirimi, Tani> {
             ));
         }
     }
+    let http_test_guven_koku = http_guven_koku::al(&mut alanlar, &ag_hedefleri)?;
     if yetkinlikler.contains(&Yetkinlik::YerelAg) && !yetkinlikler.contains(&Yetkinlik::Ag) {
         return Err(proje_hatasi(
             "P015",
@@ -390,6 +395,7 @@ pub fn bildirimi_oku(kaynak: &str) -> Result<ProjeBildirimi, Tani> {
         eposta_baglanti_degiskeni,
         gizli_anahtar_degiskeni,
         http_gizli_degiskenleri,
+        http_test_guven_koku,
         web_oturumu,
         dinleyiciler,
         baglanti,
@@ -1088,6 +1094,7 @@ fn bilinen_alan(ad: &str) -> bool {
             | "e_posta_bağlantı_değişkeni"
             | "gizli_anahtar_değişkeni"
             | "http_gizli_değişkenleri"
+            | "http_test_güven_kökü"
             | "oturum_ömrü_saniye"
             | "oturum_kayar"
             | "dinleyiciler"

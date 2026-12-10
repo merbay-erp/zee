@@ -1368,7 +1368,7 @@
   {
    "kod": "C018",
    "ne_oldu": "Ağ isteği başarısız",
-   "cozum": "HTTPS adresini, proje yetkinliğini, tam origin allowlist'ini, DNS sonucunu ve zaman aşımını denetle; düz HTTP yalnız açık `yerel-ağ` içindir"
+   "cozum": "HTTPS adresini, proje yetkinliğini, tam origin allowlist'ini, DNS sonucunu ve zaman aşımını denetle; düz HTTP yalnız açık `yerel-ağ` içindir. `HTTP isteğini dene` hatasında `hatanın verisi` `tür` taşır (K-450): `istek_reddi`, `kaynak_sınırı`, `ad_çözümleme`, `bağlantı`, `tls`, `zaman_aşımı`, `yanıt_boyutu`, `geçersiz_yanıt`"
   },
   {
    "kod": "C019",

@@ -28,7 +28,7 @@ Bu rapor K-171/ADR-065 kapısının güncel görünümüdür. Madde; `spec/` alt
 | `spec/20-ifade-grameri.md` | 9 | 9 | 0 | 0 |
 | `spec/21-deterministik-io-izi.md` | 6 | 6 | 0 | 0 |
 | `spec/22-deterministik-io-profili.md` | 5 | 4 | 1 | 0 |
-| `spec/23-yetkinlik-ve-outbound-guvenligi.md` | 54 | 51 | 1 | 2 |
+| `spec/23-yetkinlik-ve-outbound-guvenligi.md` | 56 | 53 | 1 | 2 |
 | `spec/24-kaynak-guvenlik-profili.md` | 11 | 11 | 0 | 0 |
 | `spec/25-postgresql-veri-erisimi.md` | 13 | 12 | 0 | 1 |
 | `spec/26-binary-yukleme-ve-dosya-yasam-dongusu.md` | 45 | 41 | 0 | 4 |
@@ -37,7 +37,7 @@ Bu rapor K-171/ADR-065 kapısının güncel görünümüdür. Madde; `spec/` alt
 | `spec/29-test-kapsami.md` | 5 | 5 | 0 | 0 |
 | `spec/30-editor-analizi-ve-lint.md` | 13 | 12 | 0 | 1 |
 | `spec/31-dns-ve-posta-kimlik-dogrulama.md` | 44 | 41 | 0 | 3 |
-| **Toplam** | **527** | **495** | **6** | **26** |
+| **Toplam** | **529** | **497** | **6** | **26** |
 
 ## Kısmi kanıtlı maddeler
 

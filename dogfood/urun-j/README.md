@@ -8,6 +8,7 @@ makine istemcisi yüzeylerinin depo içi kanıt aynasıdır. Köken:
 |---|---|---|
 | F001: kimlik başlığı gövdeye, düz metin yanıt JSON türüne ters vekilde dönüştürülüyor | `korpus/j001-makine-ucu.dil` | B ve C (K-449, uygulandı) |
 | F002: ajan gelen JSON alanının tırnağını ve biçimini harf harf denetliyor; iç içe belge için sunucu SQL'e (`jsonb`) gidiyor | `korpus/j002-json-alan-elle.dil`, çözüm `korpus/j002-json-alan.dil` | A (K-448, uygulandı) |
+| F003: ajan süre aşımını, yanlış sertifikayı ve yoğunluk yanıtını aynı genel iletiye indiriyor; gerçek istemci yerel CA ile sınanamıyor | `korpus/j003-yeniden-dene.dil`, `compiler/tests/http_test_koku_testi.rs` | D ve E (K-450, uygulandı) |
 | F004: kullanıcı metni sorgu dizgisine güvenle konamıyor, arama bağlantısı formla dolanıyor | `korpus/j004-url-bileseni.dil` | A (K-448, uygulandı) |
 
 Korpus vakaları `dogfood/korpus-v1.tsv` içindedir. K-164 kataloğundaki

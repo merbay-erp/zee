@@ -1,12 +1,13 @@
 # RFC-0049 — Makine istemcisi yüzeyleri
 
-- **Durum:** **kabul, dilim A–C uygulandı** — 10 Aralık 2026. Proje sahibi ürün
+- **Durum:** **kabul, dilim A–E uygulandı** — 10 Aralık 2026. Proje sahibi ürün
   J raporundaki dil maddelerinin yapılmasını istedi. Her dilim ayrı K işi,
   test ve sürüm notuyla kapanır; aşağıdaki tabloda "uygulandı" yazmayan dilim
   dilde yoktur.
 - **Tarih:** 10 Aralık 2026
 - **İş:** K-448 (dilim A), K-449 (dilim B ve C,
-  [ADR-184](../adr/184-makine-anahtari-siniri.md))
+  [ADR-184](../adr/184-makine-anahtari-siniri.md)), K-450 (dilim D ve E,
+  [ADR-091](../adr/091-http-post-baslik-ve-gizli-ortam.md) eki)
 - **İlgili belgeler:** [RFC-0033](0033-http-post-baslik-ve-gizli-ortam.md),
   [RFC-0046](0046-makine-uc-noktasi.md),
   [RFC-0048](0048-bellek-ici-mime-govde-cozumu.md),
@@ -28,8 +29,8 @@ JSON'u PostgreSQL çözüyor, ajan tırnakları harf harf denetliyor.
 | A | Yetkinliksiz JSON okuma, URL bileşeni kodlama | uygulandı (K-448) |
 | B | Doğrulanmış JSON yanıtı ve makine durum kodları | uygulandı (K-449) |
 | C | Makine rotasında bildirimli Bearer doğrulaması | uygulandı (K-449) |
-| D | Tek test hedefine özgü CA ile gerçek CLI HTTPS istemcisi | sırada |
-| E | HTTPS hata sınıfı ve `Retry-After` | sırada |
+| D | Tek test hedefine özgü CA ile gerçek CLI HTTPS istemcisi | uygulandı (K-450) |
+| E | HTTPS hata sınıfı ve `Retry-After` | uygulandı (K-450) |
 | F | TOTP'nin kabul ettiği zaman adımı | sırada |
 | G | NULL'ı boş metinden ayıran tipli PostgreSQL okuması | sırada |
 
@@ -100,6 +101,17 @@ gönder` yeter, yeni yazım gerekmez.
 
 **Elenen:** JSON-RPC çerçevesini dile koymak. Zarf, hata kodu ve yöntem seçimi
 ürün protokolüdür; dilin işi tür, durum ve kimlik sınırıdır.
+
+## Dilim D ve E — Test güven kökü, hata sınıfı ve bekleme süresi
+
+`proje.dil` içindeki `http_test_güven_kökü "https://localhost:8443 test/ca.pem"`
+gerçek `dil çalıştır` istemcisinin yalnız o loopback hedefinde o köke
+güvenmesini sağlar. Taşıma hatası C018 kalır, `hatanın verisi` artık sabit bir
+`tür` verir; 429 ve 503 yanıtındaki geçerli `Retry-After`
+`yeniden_dene_saniye` olur. Tekrar politikası ve kullanıcı iletisi üründedir.
+
+**Elenen:** üretimde de geçerli özel CA, doğrulamayı kapatan bayrak ve bütün
+yanıt başlıklarının sözlükle verilmesi (`Set-Cookie` ve benzeri sır taşır).
 
 ## Dört soru süzgeci
 

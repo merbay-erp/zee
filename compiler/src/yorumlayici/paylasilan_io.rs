@@ -73,7 +73,7 @@ impl GirdiCikti for PaylasilanIo<'_> {
         basliklar: &[(String, String)],
         govde: &str,
         zaman_asimi_ms: i64,
-    ) -> Result<(i64, String), String> {
+    ) -> Result<crate::http_sonucu::HttpYaniti, crate::http_sonucu::HttpHatasi> {
         self.ic
             .borrow_mut()
             .http_istek(url, yontem, basliklar, govde, zaman_asimi_ms)

@@ -1,0 +1,27 @@
+# K-450 (RFC-0049 E) — ajan tekrar kararını sabit hata sınıfı ve sunucunun
+# istediği bekleme süresiyle verir. Sözlükler `HTTP isteğini dene` sonucunun
+# `değeri` ve hata `verisi` biçimindedir; ağ çağrısı yoktur.
+
+işlem bekleme_kararı
+    bilgiyi Metin sözlüğü olarak al
+    Metin döndürür
+    bilgide "yeniden_dene_saniye" varsa
+        süre bilginin "yeniden_dene_saniye" değeri olsun
+        süre döndür
+    bilgide "tür" varsa
+        tür bilginin "tür" değeri olsun
+        tls_türü "tls" olsun
+        tür tls_türüne eşitse
+            "dur" döndür
+    "varsayılan" döndür
+
+yoğun boş sözlük olsun
+yoğunun "durum" değeri "429" olsun
+yoğunun "yeniden_dene_saniye" değeri "120" olsun
+yoğun ile bekleme_kararı yaz
+sertifika boş sözlük olsun
+sertifikanın "tür" değeri "tls" olsun
+sertifika ile bekleme_kararı yaz
+gecikme boş sözlük olsun
+gecikmenin "tür" değeri "zaman_aşımı" olsun
+gecikme ile bekleme_kararı yaz
