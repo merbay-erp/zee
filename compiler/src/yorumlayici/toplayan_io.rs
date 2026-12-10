@@ -48,6 +48,10 @@ pub struct ToplayanIo {
     pub dav_basic: VecDeque<Option<String>>,
     /// `dav_kimlik_çözücüsü` bildirimi ve hermetik HMAC anahtarı (`dene`).
     pub dav_kimlik_cozucusu: Option<String>,
+    /// K-449 (RFC-0049 C): anahtarlı makine isteklerinin `Authorization`
+    /// değerleri (`None` = başlık yok), sırayla; ve çözücü bildirimi.
+    pub makine_yetkileri: VecDeque<Option<String>>,
+    pub makine_anahtari_cozucusu: Option<String>,
     /// 401/429 kararları ve OPTIONS `Allow` değerleri, sırayla.
     pub dav_kararlari: Vec<String>,
     /// RFC-0047 dilim D: DAV isteklerinin `Depth`/`If-Match`/`If-None-Match`
@@ -152,6 +156,8 @@ impl ToplayanIo {
             izinli_yontemler: Vec::new(),
             dav_basic: VecDeque::new(),
             dav_kimlik_cozucusu: None,
+            makine_yetkileri: VecDeque::new(),
+            makine_anahtari_cozucusu: None,
             dav_kararlari: Vec::new(),
             dav_basliklari: VecDeque::new(),
             etagler: Vec::new(),
@@ -669,6 +675,13 @@ impl GirdiCikti for ToplayanIo {
         self.dav_kararlari
             .push("401 WWW-Authenticate: Basic".into());
         self.durum_yaniti_gonder(401, super::DAV_KIMLIK_REDDI);
+    }
+    fn makine_anahtari(&mut self) -> Option<super::MakineAnahtari> {
+        let deger = self.makine_yetkileri.pop_front().flatten()?;
+        Some(super::MakineAnahtari {
+            ozet: super::bearer_ozeti(&deger)?,
+            cozucu: self.makine_anahtari_cozucusu.clone(),
+        })
     }
     fn dav_kova_reddi_gonder(&mut self, saniye: i64) {
         self.dav_kararlari

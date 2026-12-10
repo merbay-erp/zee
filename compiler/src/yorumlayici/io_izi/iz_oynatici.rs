@@ -245,6 +245,10 @@ impl GirdiCikti for IzYenidenOynatici {
         super::dav::oynat_kimlik(self)
     }
 
+    fn makine_anahtari(&mut self) -> Option<crate::yorumlayici::MakineAnahtari> {
+        super::dav::oynat_anahtar(self)
+    }
+
     fn dav_ozet_dogrula(&mut self, ozet: Option<&str>) -> bool {
         super::dav::oynat_ozet(self, ozet)
     }

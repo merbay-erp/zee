@@ -2566,6 +2566,13 @@ HEAD rotası olmayan yolda HEAD artık GET rotasıyla eşleşir, gövde yazılma
 `compiler/tests/dosya_yaniti_testi.rs::head_get_rotasinda_gercek_surecte_200_govdesiz`,
 `regression/security/head-get-ortuk.dil`. GB-185 eki.
 
+## K-449 — JSON yanıtı ve Bearer anahtarlı makine ucu (RFC-0049 B, C)
+
+**Durum: KAPALI.** Ürün J kanıtı; freeze sınıfı `dogfood-change`. Kanıt:
+`compiler/tests/makine_anahtari_testi.rs` (gerçek worker, hermetik adaptör, IO
+izi), `dogfood/urun-j`, spec/11, spec/12, ADR-184, GB-203. RFC-0049 D–G ayrı
+işlerdir.
+
 ## K-448 — Yetkinliksiz JSON okuma ve URL bileşeni (RFC-0049 A)
 
 **Durum: KAPALI.** Ürün J kanıtı; freeze sınıfı `dogfood-change`. Kanıt:

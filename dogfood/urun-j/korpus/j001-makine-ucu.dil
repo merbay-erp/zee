@@ -1,0 +1,22 @@
+# Ürün J makine ucu: Bearer kimliği ve JSON yanıtı ters vekil dönüşümü olmadan.
+işlem anahtar_coz
+    özeti Metin olarak al
+    Metin sözlüğü döndürür
+    bilgi boş sözlük olsun
+    kayıtlı "ornek-kayit" olsun
+    özet kayıtlıya eşitse
+        bilginin "özet" değeri kayıtlı olsun
+        bilginin "kimlik" değeri "istemci-1" olsun
+    bilgiyi döndür
+
+8080 kapısında sunucu başlat
+
+POST "/makine" adresine istek geldiğinde
+    makine anahtarı gerekli
+    gövde isteğin ham gövdesi olsun
+    gövde "bildirim" içeriyorsa
+        "" yanıtını 202 durumuyla gönder
+    değilse
+        kim oturumun "kimlik" değeri olsun
+        yanıt "{\"kim\":" ile kimin json metni ile "}" olsun
+        yanıt metnini "application/json" türünde gönder

@@ -24,6 +24,7 @@ mod kendine_ekleme;
 mod kimlik_iletisim;
 mod kodlanmis_dosya;
 mod makine_istegi;
+mod makine_kimlik;
 mod metin;
 mod metin_kodlama;
 mod paylasilan_io;
@@ -59,6 +60,7 @@ pub use self::istek_siniri::govde_sinirini_istege_ekle;
 use self::istek_siniri::{istek_sinirlarini_denetle, IC_GOVDE_SINIRI};
 use self::kaynak::*;
 use self::kendine_ekleme::kendine_metin_ekle;
+pub use self::makine_kimlik::{bearer_ozeti, MakineAnahtari, MAKINE_KIMLIK_REDDI};
 use self::metin::{csv_yaz, dogrulama_detayi, json_yaz, metne_sinirli};
 use self::siralama::deger_sirasi;
 pub use self::toplayan_baglanti::{SahteBaglanti, ToplayanBaglanti};
@@ -518,6 +520,15 @@ pub trait GirdiCikti {
     /// `None` aynı maliyette sahte karşılaştırmadır. Varsayılan fail-closed.
     fn dav_ozet_dogrula(&mut self, _ozet: Option<&str>) -> bool {
         false
+    }
+    /// K-449 (RFC-0049 C): `Authorization: Bearer` anahtarının özeti; ham
+    /// anahtar adaptörde kalır. Adaptör desteklemiyorsa kimlik yoktur (401).
+    fn makine_anahtari(&mut self) -> Option<MakineAnahtari> {
+        None
+    }
+    /// 401 + `WWW-Authenticate: Bearer`; başlık yazamayan adaptör 401 verir.
+    fn makine_kimlik_reddi_gonder(&mut self) {
+        self.durum_yaniti_gonder(401, MAKINE_KIMLIK_REDDI);
     }
     /// DAV oran kovası; `Err` yeniden deneme saniyesidir.
     fn dav_kovasi(&mut self, _kova: DavKova, _anahtar: &str) -> Result<(), i64> {

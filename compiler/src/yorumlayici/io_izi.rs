@@ -83,6 +83,7 @@ fn gecerli_islem(islem: &str) -> bool {
             | "durum_yaniti_gonder"
             | "turlu_yanit_gonder"
             | "turlu_durumlu_yanit_gonder"
+            | "makine_anahtari"
             | "dav_kimligi"
             | "dav_ozet_dogrula"
             | "dav_kovasi"
@@ -721,6 +722,19 @@ impl<T: GirdiCikti> GirdiCikti for IzKaydedenIo<T> {
         self.kaydet(
             "durum_yaniti_gonder",
             vec!["401".into(), crate::yorumlayici::DAV_KIMLIK_REDDI.into()],
+            Vec::new(),
+        );
+    }
+
+    fn makine_anahtari(&mut self) -> Option<crate::yorumlayici::MakineAnahtari> {
+        dav::kaydet_anahtar(self)
+    }
+
+    fn makine_kimlik_reddi_gonder(&mut self) {
+        self.ic.makine_kimlik_reddi_gonder();
+        self.kaydet(
+            "durum_yaniti_gonder",
+            vec!["401".into(), crate::yorumlayici::MAKINE_KIMLIK_REDDI.into()],
             Vec::new(),
         );
     }

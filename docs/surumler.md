@@ -10,6 +10,25 @@ sessizce yapılamaz (master plan bölüm 23) — burada duyurulur.
 **Durum:** 1.0.0-dev geliştirme hattı. Bu kayıttaki değişiklikler
 v1.0.0-rc.3 adayının kaynağında yoktur.
 
+### JSON yanıtı ve Bearer anahtarlı makine ucu (K-449)
+
+Makine istemcisine artık ters vekil dönüşümü olmadan JSON verilir ve kimliği
+`Authorization: Bearer` başlığından doğrulanır:
+
+```text
+POST "/makine" adresine istek geldiğinde
+    makine anahtarı gerekli
+    yanıt metnini "application/json" türünde gönder
+```
+
+`proje.dil` içinde `makine_anahtarı_çözücüsü "anahtar_coz" olsun` yazılır.
+İşlem anahtarın kendisini değil SHA-256 özetini alır; ham anahtar programa,
+günlüğe ve yanıta girmez. Eksik ya da yanlış anahtar 401, yinelenen yanlış
+deneme 429 alır. Geçersiz JSON gönderilmez, istek 500 olur. Türlü yanıtta
+401, 429 ve 503 durumları da yazılabilir.
+
+Göç gerekmez. Anahtarı vekille gövdeye taşıyan ürün o kuralı kaldırabilir.
+
 ### İç içe JSON okuma ve URL kodlama (K-448)
 
 JSON metni artık ağ yetkisi olmadan ve tür denetimiyle okunur:

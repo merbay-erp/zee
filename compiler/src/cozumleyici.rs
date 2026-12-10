@@ -166,6 +166,12 @@ pub fn dav_cozucusunu_denetle(program: &Program, cozucu: Option<&str>) -> Result
     etki::dav::cozucuyu_denetle(program, cozucu)
 }
 
+/// K-449 (RFC-0049 C): proje kipinde `makine anahtarı gerekli` rotasının
+/// çözücüsü (T070).
+pub fn makine_cozucusunu_denetle(program: &Program, cozucu: Option<&str>) -> Result<(), Tani> {
+    etki::makine::anahtar_cozucusunu_denetle(program, cozucu)
+}
+
 /// Programı denetler ve başarılı geçişin typed HIR lowering bilgisini verir.
 pub(crate) fn denetle_ve_hir_bilgisi(
     program: &mut Program,

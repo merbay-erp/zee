@@ -65,6 +65,11 @@ impl GercekIo {
         https: bool,
     ) -> Option<(String, Option<web_yukleme::IstekYuklemesi>, usize)> {
         let sinir = dil::agac::MAKINE_GOVDE_SINIRI;
+        // K-449: ham anahtar burada özetlenir; başlık zarfa hiç girmez.
+        self.makine_ozeti = match baslik.baslik_degerleri("Authorization").as_slice() {
+            [deger] => dil::yorumlayici::bearer_ozeti(deger),
+            _ => None,
+        };
         if let Err((durum, mesaj)) = icerik_turunu_denetle(baslik) {
             ham_http_hatasi_gonder(akis, durum, mesaj, false, https);
             return None;
@@ -90,6 +95,26 @@ impl GercekIo {
         self.web_istegini_baslat(akis, baslik, es, https)?;
         let zarf = format!("{} {}\nçerez \n{govde}", baslik.yontem(), baslik.hedef());
         Some((zarf, None, sinir))
+    }
+
+    pub(super) fn makine_anahtarini_ver(&self) -> Option<dil::yorumlayici::MakineAnahtari> {
+        Some(dil::yorumlayici::MakineAnahtari {
+            ozet: self.makine_ozeti.clone()?,
+            cozucu: self.makine_anahtari_cozucusu.clone(),
+        })
+    }
+
+    /// RFC 6750 §3: realm kanonik origin'dir; anahtar sunulduysa
+    /// `invalid_token` eklenir. Anahtarın kendisi başlığa girmez.
+    pub(super) fn bearer_basligi(&self) -> String {
+        let realm = self
+            .beklenen_origin()
+            .map_or_else(|| "zee".into(), |origin| origin.yazimi());
+        let neden = match self.makine_ozeti {
+            Some(_) => ", error=\"invalid_token\"",
+            None => "",
+        };
+        format!("WWW-Authenticate: Bearer realm=\"{realm}\"{neden}\r\n")
     }
 }
 

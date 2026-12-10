@@ -17,8 +17,8 @@ oturum gerekli
 ```
 
 `herkese açık`, CSRF denetimini kapatmaz; yalnız kullanıcı oturumu
-aranmayacağını açıklar. Tek istisna kimliksiz makine ucudur
-(`herkese açık makine uç noktası`, K-405 bölümü). Politika eksikliği T049'dur. Politika ilk ve tek
+aranmayacağını açıklar. İstisna makine ucudur
+(`herkese açık makine uç noktası`, K-405; `makine anahtarı gerekli`, K-449). Politika eksikliği T049'dur. Politika ilk ve tek
 politika cümlesi değilse T050'dir.
 
 Politikadan hemen sonra sıfır veya daha çok zorunlu alan bildirilebilir:
@@ -520,6 +520,18 @@ ZORUNLU: Makine uç noktasına giden istek CSRF ve `Origin` denetiminden geçmez
 ZORUNLU: Makine isteğinin tek `Content-Type` başlığı `text/xml`, `application/xml` ya da `application/json` medya türü taşımalı, `charset` parametresi varsa `utf-8` olmalıdır; başlık yoksa ya da tür başkaysa yanıt 415'tir. Gövde 8 KiB (8192 bayt) ile sınırlıdır; aşım gövde okunmadan 413, geçersiz UTF-8 400'dür. Gövde form olarak ayrıştırılmaz: `istek` sözlüğü yalnız `yol`, `yöntem` ve sorgu alanlarını taşır. CSP ve diğer güvenlik başlıkları (`Cache-Control: no-store` dahil) değişmez.
 
 AÇIK: Dil XML ayrıştırmaz; ürün XML gövdeyi metin işlemleriyle işler. JSON gövde spec/26 K-448 kalıplarıyla yetkinlik istemeden okunur. E-posta adresinin günlüğe yazılmaması ve yanıtın alan adına göre değişmemesi (sayım) ürünün sorumluluğundadır. Kullanıcıya göre üretilen yanıt K-406 türlü metin yanıtıyla (`application/xml`) yazılabilir; adresi XML'e kaçışlamak ürünün işidir. Büyük/küçük harfe duyarsız yol, PUT/PATCH ve CORS başlıkları bu sözleşmenin parçası değildir. Normatif gerekçe ve tehdit modeli: RFC-0046, ADR-179.
+
+## K-449 — Bearer anahtarlı makine ucu
+
+TANIMLI: Rota önsözünün politika cümlesi `makine anahtarı gerekli` biçiminde yazılabilir. Rota K-405 makine uç noktasıdır: T060, T061 ve T062 kuralları, CSRF ve `Origin` muafiyeti, çerezsizlik, `Content-Type` ve 8 KiB sınırı aynen uygulanır. Tek fark `oturum` sözlüğüdür: kimlik kararından dolar ve rota gövdesinde okunabilir.
+
+ZORUNLU: Kimlik yalnız tek `Authorization: Bearer` başlığından gelir. Anahtar RFC 6750 `b64token` biçiminde ve 32–512 karakterdir; başlığın yokluğu, yinelenmesi, başka şema ve biçimsiz değer kimliksiz istektir. Native adaptör anahtarı SHA-256 ile özetler (64 küçük onaltılık karakter; `sha256 özeti` ile aynı yazım). Ham anahtar hiçbir zaman Zee değeri, IO izi alanı, günlük, tanı, yanıt ya da çerez parçası olmaz.
+
+ZORUNLU: Proje kipinde bu politikayı taşıyan program `makine_anahtarı_çözücüsü` bildirir. Çözücü tek parametreli, değer döndüren bir `işlem`dir ve geçişli olarak durum, web ya da geri alınamaz etki taşımaz; aksi, bildirimsiz ya da tanımsız çözücü önerili **T070**'tir. Çözücü her istekte anahtarın özetiyle çağrılır ve `Metin` sözlüğü döndürür. İstek ancak sözlüğün `özet` alanı hesaplanan özetle (sabit zamanlı) eşitse ve `kimlik` alanı boş değilse kimliklidir. Rota `oturum` olarak `özet` dışındaki alanları ve `kimlik_türü` = `makine_anahtarı` değerini alır.
+
+ZORUNLU: Kimliksiz ya da doğrulanamayan istek rota çalışmadan aynı sabit gövdeli 401 + `WWW-Authenticate: Bearer realm="<beklenen origin>"` alır; biçimli ama doğrulanamayan anahtarda başlığa `error="invalid_token"` eklenir. Biçimli ama doğrulanamayan anahtar DAV başarısız kovalarına yazılır (istemci + anahtar özeti 60 sn / 10, istemci geneli 60 sn / 30); kova doluysa yanıt 429 + `Retry-After` olur ve çözücü çağrılmaz. Başarılı istekler istemci + `kimlik` başına 60 sn / 600 ile sınırlıdır. IO izi kararı `makine_anahtari` (özet, çözücü adı) ve `dav_kovasi` olaylarıyla kaydeder.
+
+AÇIK: Anahtarın rastgele üretilmesi, süresi, iptali ve kapsam denetimi ürünündür. mTLS istemci kimliği ve OAuth belirteç akışı bu sözleşmede yoktur. Normatif gerekçe: RFC-0049, ADR-184.
 
 ## RFC-0047 dilim A — Yöntem reddi ve güvenlik sırası
 

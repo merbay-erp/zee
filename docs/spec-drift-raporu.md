@@ -16,8 +16,8 @@ Bu rapor K-171/ADR-065 kapısının güncel görünümüdür. Madde; `spec/` alt
 | `spec/08-kalici-dosya.md` | 10 | 9 | 1 | 0 |
 | `spec/09-son-tarih-ve-iptal.md` | 1 | 1 | 0 | 0 |
 | `spec/10-disari-acik-islem-sozlesmesi.md` | 4 | 4 | 0 | 0 |
-| `spec/11-uygulama-eylemleri-ve-web-adaptoru.md` | 47 | 47 | 0 | 0 |
-| `spec/12-web-guvenlik-profili.md` | 106 | 97 | 0 | 9 |
+| `spec/11-uygulama-eylemleri-ve-web-adaptoru.md` | 48 | 48 | 0 | 0 |
+| `spec/12-web-guvenlik-profili.md` | 111 | 101 | 0 | 10 |
 | `spec/13-surumlu-morfoloji-profili.md` | 9 | 8 | 0 | 1 |
 | `spec/14-yapilandirilmis-eszamanlilik.md` | 2 | 2 | 0 | 0 |
 | `spec/15-yapilandirilmis-hata-degeri.md` | 3 | 3 | 0 | 0 |
@@ -37,7 +37,7 @@ Bu rapor K-171/ADR-065 kapısının güncel görünümüdür. Madde; `spec/` alt
 | `spec/29-test-kapsami.md` | 5 | 5 | 0 | 0 |
 | `spec/30-editor-analizi-ve-lint.md` | 13 | 12 | 0 | 1 |
 | `spec/31-dns-ve-posta-kimlik-dogrulama.md` | 44 | 41 | 0 | 3 |
-| **Toplam** | **521** | **490** | **6** | **25** |
+| **Toplam** | **527** | **495** | **6** | **26** |
 
 ## Kısmi kanıtlı maddeler
 
@@ -60,6 +60,7 @@ Bu rapor K-171/ADR-065 kapısının güncel görünümüdür. Madde; `spec/` alt
 - `spec/12-web-guvenlik-profili.md#1cbfffe0b684d7eb` — AÇIK: Bağlantı görevi içindeki PostgreSQL, dosya ve HTTP çağrıları ile b… — Katman C, bağlantılar arası uyandırma, Unix dışı ret, RSS ölçümü ve ham dosyanın kısmi aktarımı açık (base64 kodlu kısmi getirme K-396 A2d). K-388: birimler arası canlı değer birikimi ve birim içi atılan değer iadesi açık.
 - `spec/12-web-guvenlik-profili.md#d0c68c44c7c98c4b` — AÇIK: `Vary`, ETag/koşullu istek, `stale-while-revalidate` ve önbellek t… — K-335 kapsamı dışı; Vary/ETag/purge ve sorgu anahtarı ön kapının sorumluluğundadır.
 - `spec/12-web-guvenlik-profili.md#fb4d5c0671986673` — AÇIK: Dil XML ayrıştırmaz; ürün XML gövdeyi metin işlemleriyle işler. JS… — K-405/RFC-0046: XML ayrıştırma ve sayım koruması ürün sorumluluğu; JSON K-448 ile okunur.
+- `spec/12-web-guvenlik-profili.md#256d49c963ac1435` — AÇIK: Anahtarın rastgele üretilmesi, süresi, iptali ve kapsam denetimi ü… — Ürün sorumluluğu ve sözleşme dışı kimlik akışları; dil davranışı yoktur.
 - `spec/12-web-guvenlik-profili.md#38977a718837f94f` — AÇIK: Kova eşikleri adaydır; başarılı kova eşiği ürünle iOS/Thunderbird … — RFC-0047 kabul ölçütleri 3-4: ölçüm ürünle; dilim C'de yapılmadı.
 - `spec/12-web-guvenlik-profili.md#a969792eb3d50575` — AÇIK: Kaynak değişmezindeki bir betiği gövdeye yansıtan istemci o betiği… — K-379 kapsamı dışı: özet CSP'nin genel sınırı (yalnız geliştirici betikleri); öznitelikli script özetlenmez; durum yanıtı satır içi betik izni taşımaz.
 - `spec/13-surumlu-morfoloji-profili.md#8a414db8b5ca5b82` — AÇIK: `zee-tr-1` `â`, `î`, `û` harflerini ünlü saymaz. Bu harfleri taşıy… — K-367: düzeltme uyumluluk kaydını değiştirir (53.248 üretimin 10.306'sı, 2.865 çözüm kümesi); zee-tr-1 içinde yapılamaz, zee-tr-2 adayı (RFC + yeni kayıt + kilit geçişi + edition). Çözücü doğru yazımı kabul eder.

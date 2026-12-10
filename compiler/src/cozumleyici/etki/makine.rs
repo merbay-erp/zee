@@ -6,17 +6,13 @@
 
 use super::onbellek::{onbellekli_rotayi_denetle, OnbellekIzi};
 use super::Bilgi;
-use crate::agac::{Cumle, HttpYontemi, Ifade, Program, RotaErisimi, RotaKipi};
+use crate::agac::{Cumle, HttpYontemi, Ifade, IslemTuru, Program, RotaErisimi, RotaKipi};
 use crate::tani::Tani;
 use std::collections::HashMap;
 
-fn makine_mi(govde: &[Cumle]) -> Option<usize> {
+fn makine_mi(govde: &[Cumle]) -> Option<(usize, RotaKipi)> {
     match govde.first() {
-        Some(Cumle::RotaPolitikasi {
-            kip: RotaKipi::Makine,
-            satir,
-            ..
-        }) => Some(*satir),
+        Some(Cumle::RotaPolitikasi { kip, satir, .. }) if kip.makine_mi() => Some((*satir, *kip)),
         _ => None,
     }
 }
@@ -51,7 +47,7 @@ pub(super) fn ozel_kipleri_denetle(
     };
     uygulama_parolasi_yerini_denetle(yontem, govde, toplam)?;
     onbellekli_rotayi_denetle(yontem, govde, dogrudan, toplam)?;
-    let Some(satir) = makine_mi(govde) else {
+    let Some((satir, kip)) = makine_mi(govde) else {
         // RFC-0047 (ADR-182 dilim D): DAV rotası da ham gövde okur.
         return match dogrudan.ham_govde() {
             Some(satir) if !super::dav::dav_rotasi(govde) => Err(ham_govde_tanisi(satir)),
@@ -74,7 +70,12 @@ pub(super) fn ozel_kipleri_denetle(
                 .into(),
         ));
     }
-    if let Some(dokunus) = OnbellekIzi::oturum_dokunusu(dogrudan, toplam) {
+    // K-449: anahtarlı uçta `oturum` yalnız Bearer kararından dolar ve okunur.
+    let dokunus = match kip {
+        RotaKipi::MakineAnahtarli => OnbellekIzi::anahtarli_dokunus(dogrudan, toplam),
+        _ => OnbellekIzi::oturum_dokunusu(dogrudan, toplam),
+    };
+    if let Some(dokunus) = dokunus {
         return Err(Tani::yeni(
             "T061",
             "Makine uç noktası oturum, CSRF belirteci ya da çerez kullanıyor; CSRF'siz rota tarayıcı kimliğine ulaşamaz."
@@ -89,6 +90,56 @@ pub(super) fn ozel_kipleri_denetle(
         ));
     }
     Ok(())
+}
+
+fn cozucu_tanisi(mesaj: String, satir: usize) -> Tani {
+    Tani::yeni("T070", mesaj, satir, 1, 1).onerili(
+        "proje.dil içinde `makine_anahtarı_çözücüsü \"anahtar_coz\" olsun` yaz; işlem `özeti Metin olarak al` parametreli, salt okuma olmalı ve `özet`, `kimlik` Metin alanlı sözlük (kayıt yoksa boş sözlük) döndürmeli."
+            .into(),
+    )
+}
+
+/// K-449 (RFC-0049 C) proje kipi: `makine anahtarı gerekli` rotası varsa
+/// çözücü bildirilmiş olmalı; çözücü tek parametreli, değer döndüren, salt
+/// okuma bir `işlem`dir (T070).
+pub(in crate::cozumleyici) fn anahtar_cozucusunu_denetle(
+    program: &Program,
+    cozucu: Option<&str>,
+) -> Result<(), Tani> {
+    let rota_satiri = program.cumleler.iter().find_map(|cumle| match cumle {
+        Cumle::IstekGeldiginde { govde, .. } => makine_mi(govde)
+            .filter(|(_, kip)| *kip == RotaKipi::MakineAnahtarli)
+            .map(|(satir, _)| satir),
+        _ => None,
+    });
+    let Some(ad) = cozucu else {
+        return rota_satiri.map_or(Ok(()), |satir| {
+            Err(cozucu_tanisi(
+                "`makine anahtarı gerekli` rotası var ama proje `makine_anahtarı_çözücüsü` bildirmiyor.".into(),
+                satir,
+            ))
+        });
+    };
+    let Some(islem) = program.islemler.get(ad) else {
+        return Err(cozucu_tanisi(
+            format!("Anahtar çözücü \"{ad}\" programda tanımlı bir işlem değil."),
+            rota_satiri.unwrap_or(1),
+        ));
+    };
+    let bicimli = islem.tur == IslemTuru::Islem
+        && islem.parametreler.len() == 1
+        && islem.donus_turu_yazimi.as_deref() != Some("DeğerDöndürmez");
+    let dogrudan = islem_bilgileri(program, super::blok_bilgisi)?;
+    let salt_okuma = super::etkileri_yay(&dogrudan)
+        .get(ad)
+        .is_none_or(|etki| !(etki.durum_yazma || etki.web || etki.geri_alinamaz));
+    if bicimli && salt_okuma {
+        return Ok(());
+    }
+    Err(cozucu_tanisi(
+        format!("Anahtar çözücü \"{ad}\" tek parametreli, değer döndüren, salt okuma bir `işlem` olmalı."),
+        islem.satir,
+    ))
 }
 
 /// RFC-0047 E (ADR-182): `yeni uygulama parolası` yalnız oturumlu ya da

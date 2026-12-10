@@ -34,6 +34,7 @@ pub use dkim::DkimAnahtarBildirimi;
 mod uygulama_parolasi;
 pub use uygulama_parolasi::UygulamaParolasiAnahtari;
 mod dav;
+mod makine;
 pub use dav::DavBildirimi;
 mod dns;
 pub use dns::KamuSonEkiBildirimi;
@@ -112,6 +113,8 @@ pub struct ProjeBildirimi {
     pub uygulama_parolasi_anahtarlari: Vec<UygulamaParolasiAnahtari>,
     /// RFC-0047 (ADR-182 dilim C): DAV kimlik çözücüsü ve ayrı DAV origin'i.
     pub dav: DavBildirimi,
+    /// K-449 (RFC-0049 C): `makine anahtarı gerekli` rotalarının çözücüsü.
+    pub makine_anahtari_cozucusu: Option<String>,
 }
 
 pub use govde_siniri::{GovdeSiniriAyari, GENIS_GOVDE_UST};
@@ -200,7 +203,7 @@ pub fn bildirimi_oku(kaynak: &str) -> Result<ProjeBildirimi, Tani> {
                 "P001",
                 &format!("\"{}\" proje bildirimi alanı değil.", ad),
                 satir,
-                "Geçerli alanlar: proje, sürüm, morfoloji, giriş, yetkinlikler, ağ_hedefleri, yerel_bağımlılıklar, registry, registry_kök_sürümü, registry_kök_özeti, uzak_bağımlılıklar, veritabanı_hedefi, veritabanı_bağlantı_değişkeni, veritabanı_göçleri, veritabanı_istek_bağlamı, e_posta_bağlantı_değişkeni, gizli_anahtar_değişkeni, http_gizli_değişkenleri, oturum_ömrü_saniye, oturum_kayar, dinleyiciler, bağlantı_sınırı, uzak_adres_bağlantı_sınırı, bağlantı_satır_sınırı, bağlantı_boşta_süresi, bağlantı_ömrü, bağlantı_dolu_yanıtı, çok_parçalı_yükleme, e_posta_ek_türleri, gövde_aşımı_rotası, geniş_gövde_rotaları, geniş_gövde_sınırı, veritabanı_parametre_sınırı, dns_çözücü, dns_dnssec, veri_kökü, kamu_son_ekleri, kamu_son_ekleri_özeti, dkim_anahtarları, uygulama_parolası_anahtarları, dav_kimlik_çözücüsü, dav_kökeni.",
+                "Geçerli alanlar: proje, sürüm, morfoloji, giriş, yetkinlikler, ağ_hedefleri, yerel_bağımlılıklar, registry, registry_kök_sürümü, registry_kök_özeti, uzak_bağımlılıklar, veritabanı_hedefi, veritabanı_bağlantı_değişkeni, veritabanı_göçleri, veritabanı_istek_bağlamı, e_posta_bağlantı_değişkeni, gizli_anahtar_değişkeni, http_gizli_değişkenleri, oturum_ömrü_saniye, oturum_kayar, dinleyiciler, bağlantı_sınırı, uzak_adres_bağlantı_sınırı, bağlantı_satır_sınırı, bağlantı_boşta_süresi, bağlantı_ömrü, bağlantı_dolu_yanıtı, çok_parçalı_yükleme, e_posta_ek_türleri, gövde_aşımı_rotası, geniş_gövde_rotaları, geniş_gövde_sınırı, veritabanı_parametre_sınırı, dns_çözücü, dns_dnssec, veri_kökü, kamu_son_ekleri, kamu_son_ekleri_özeti, dkim_anahtarları, uygulama_parolası_anahtarları, dav_kimlik_çözücüsü, dav_kökeni, makine_anahtarı_çözücüsü.",
             ));
         }
         if alanlar.insert(ad.clone(), (deger, satir)).is_some() {
@@ -243,6 +246,7 @@ pub fn bildirimi_oku(kaynak: &str) -> Result<ProjeBildirimi, Tani> {
         veri_koku::alani_al(&mut alanlar, &yetkinlik_yazimlari, yetkinlik_satiri)?;
     let kamu_son_ekleri = dns::kamu_son_eklerini_al(&mut alanlar, dns.is_some())?;
     let (dkim_anahtarlari, dkim_satiri) = dkim::alanlari_al(&mut alanlar, &yetkinlik_yazimlari)?;
+    let makine_anahtari_cozucusu = makine::alani_al(&mut alanlar)?;
     let (uygulama_parolasi_anahtarlari, up_satiri, dav) =
         uygulama_parolasi::alanlari_al(&mut alanlar, &yetkinlik_yazimlari)?;
     let mut yetkinlikler = BTreeSet::new();
@@ -398,6 +402,7 @@ pub fn bildirimi_oku(kaynak: &str) -> Result<ProjeBildirimi, Tani> {
         dkim_anahtarlari,
         uygulama_parolasi_anahtarlari,
         dav,
+        makine_anahtari_cozucusu,
     };
     dkim::ad_cakismasini_denetle(&bildirim, dkim_satiri)?;
     uygulama_parolasi::ad_cakismasini_denetle(&bildirim, up_satiri)?;
@@ -1097,6 +1102,7 @@ fn bilinen_alan(ad: &str) -> bool {
             | "uygulama_parolası_anahtarları"
             | "dav_kimlik_çözücüsü"
             | "dav_kökeni"
+            | "makine_anahtarı_çözücüsü"
     ) || baglanti::ALANLAR.contains(&ad)
         || govde_siniri::ALANLAR.contains(&ad)
 }

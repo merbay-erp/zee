@@ -160,6 +160,12 @@ impl GirdiCikti for PaylasilanIo<'_> {
     fn dav_kimlik_reddi_gonder(&mut self) {
         self.ic.borrow_mut().dav_kimlik_reddi_gonder();
     }
+    fn makine_anahtari(&mut self) -> Option<super::MakineAnahtari> {
+        self.ic.borrow_mut().makine_anahtari()
+    }
+    fn makine_kimlik_reddi_gonder(&mut self) {
+        self.ic.borrow_mut().makine_kimlik_reddi_gonder();
+    }
     fn dav_kova_reddi_gonder(&mut self, saniye: i64) {
         self.ic.borrow_mut().dav_kova_reddi_gonder(saniye);
     }

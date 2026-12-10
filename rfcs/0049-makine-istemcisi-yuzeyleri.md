@@ -1,11 +1,12 @@
 # RFC-0049 — Makine istemcisi yüzeyleri
 
-- **Durum:** **kabul, dilim A uygulandı** — 10 Aralık 2026. Proje sahibi ürün
+- **Durum:** **kabul, dilim A–C uygulandı** — 10 Aralık 2026. Proje sahibi ürün
   J raporundaki dil maddelerinin yapılmasını istedi. Her dilim ayrı K işi,
   test ve sürüm notuyla kapanır; aşağıdaki tabloda "uygulandı" yazmayan dilim
   dilde yoktur.
 - **Tarih:** 10 Aralık 2026
-- **İş:** K-448 (dilim A)
+- **İş:** K-448 (dilim A), K-449 (dilim B ve C,
+  [ADR-184](../adr/184-makine-anahtari-siniri.md))
 - **İlgili belgeler:** [RFC-0033](0033-http-post-baslik-ve-gizli-ortam.md),
   [RFC-0046](0046-makine-uc-noktasi.md),
   [RFC-0048](0048-bellek-ici-mime-govde-cozumu.md),
@@ -25,8 +26,8 @@ JSON'u PostgreSQL çözüyor, ajan tırnakları harf harf denetliyor.
 | Dilim | İçerik | Durum |
 |---|---|---|
 | A | Yetkinliksiz JSON okuma, URL bileşeni kodlama | uygulandı (K-448) |
-| B | Doğrulanmış JSON yanıtı ve makine durum kodları | sırada |
-| C | Makine rotasında bildirimli Bearer doğrulaması | sırada |
+| B | Doğrulanmış JSON yanıtı ve makine durum kodları | uygulandı (K-449) |
+| C | Makine rotasında bildirimli Bearer doğrulaması | uygulandı (K-449) |
 | D | Tek test hedefine özgü CA ile gerçek CLI HTTPS istemcisi | sırada |
 | E | HTTPS hata sınıfı ve `Retry-After` | sırada |
 | F | TOTP'nin kabul ettiği zaman adımı | sırada |
@@ -78,6 +79,27 @@ taşır, belgeden parça taşımaz.
 - **`HTTP JSON` kalıbını gevşetmek:** var olan çıktı (yeniden biçimlenmiş
   sayılar, iç nesnede son değerin kazanması) ürünlerin bağlandığı davranıştır;
   değişmeden kalır.
+
+## Dilim B ve C — JSON yanıtı ve Bearer kimliği
+
+```text
+POST "/makine" adresine istek geldiğinde
+    makine anahtarı gerekli
+    gövde isteğin ham gövdesi olsun
+    yanıt metnini "application/json" türünde gönder
+```
+
+Proje `makine_anahtarı_çözücüsü "anahtar_coz" olsun` bildirir. Çözücü ham
+anahtarı değil SHA-256 özetini alır ve `özet`, `kimlik` alanlı bir kayıt
+döndürür; rota onu `oturum` sözlüğünden okur. Sınırın gerekçesi ADR-184'tedir.
+
+JSON gövdesi gönderilmeden doğrulanır. Yarım ya da elle yanlış tırnaklanmış
+belge istemciye gitmez, sunucu hatası olur; istemci bozuk 200 yanıtı almaz.
+Bildirime (yanıt beklemeyen istek) boş gövdeli `"" yanıtını 202 durumuyla
+gönder` yeter, yeni yazım gerekmez.
+
+**Elenen:** JSON-RPC çerçevesini dile koymak. Zarf, hata kodu ve yöntem seçimi
+ürün protokolüdür; dilin işi tür, durum ve kimlik sınırıdır.
 
 ## Dört soru süzgeci
 

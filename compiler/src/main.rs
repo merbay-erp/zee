@@ -1185,7 +1185,7 @@ fn denetle_yolu(argumanlar: &[String]) -> ExitCode {
         {
             if let Err(tani) =
                 dil::cozumleyici::yetkinlikleri_denetle(program.program(), &girdi.politikasi())
-                    .and_then(|()| girdi.dav_cozucusunu_denetle(program.program()))
+                    .and_then(|()| girdi.kimlik_cozuculerini_denetle(program.program()))
             {
                 tanilar.push(tani);
             } else if lint {
@@ -1790,13 +1790,23 @@ impl KaynakGirdisi {
         }
     }
 
-    /// RFC-0047 (ADR-182 dilim C): proje kipinde DAV kimlik çözücüsü (T067).
-    fn dav_cozucusunu_denetle(&self, program: &dil::agac::Program) -> Result<(), dil::tani::Tani> {
+    /// Proje kipinde DAV kimlik çözücüsü (T067, RFC-0047) ve makine anahtarı
+    /// çözücüsü (T070, K-449).
+    fn kimlik_cozuculerini_denetle(
+        &self,
+        program: &dil::agac::Program,
+    ) -> Result<(), dil::tani::Tani> {
         match &self.proje {
             Some(proje) => dil::cozumleyici::dav_cozucusunu_denetle(
                 program,
                 proje.ana_bildirim().dav.kimlik_cozucusu.as_deref(),
-            ),
+            )
+            .and_then(|()| {
+                dil::cozumleyici::makine_cozucusunu_denetle(
+                    program,
+                    proje.ana_bildirim().makine_anahtari_cozucusu.as_deref(),
+                )
+            }),
             None => Ok(()),
         }
     }
@@ -1847,7 +1857,9 @@ impl KaynakGirdisi {
             .as_ref()
             .map(|proje| proje.ana_bildirim().uygulama_parolasi_anahtarlari.clone())
             .unwrap_or_default();
-        if let Some(dav) = self.proje.as_ref().map(|p| &p.ana_bildirim().dav) {
+        if let Some(bildirim) = self.proje.as_ref().map(|p| p.ana_bildirim()) {
+            io.makine_anahtari_cozucusu = bildirim.makine_anahtari_cozucusu.clone();
+            let dav = &bildirim.dav;
             io.dav_kimlik_cozucusu = dav.kimlik_cozucusu.clone();
             io.dav_kokeni = dav
                 .koken
@@ -2132,6 +2144,9 @@ struct GercekIo {
     guvenilir_betikler: GuvenilirBetikler,
     /// K-405: bu istek bir makine uç noktasına gidiyor (istek başında sıfırlanır).
     makine_istegi: bool,
+    /// K-449: geçerli makine isteğinin Bearer özeti ve bildirilen çözücü.
+    makine_ozeti: Option<String>,
+    makine_anahtari_cozucusu: Option<String>,
     /// RFC-0047 (ADR-182 dilim C): bu istek bir DAV istemci rotasına gidiyor;
     /// çözülmüş Basic kimliği (istek başında sıfırlanır).
     dav_istegi: Option<dav_ucu::DavIstegi>,
@@ -2292,6 +2307,8 @@ impl GercekIo {
             bekleyen_head: false,
             guvenilir_betikler: GuvenilirBetikler::default(),
             makine_istegi: false,
+            makine_ozeti: None,
+            makine_anahtari_cozucusu: None,
             dav_istegi: None,
             dav_kokeni: None,
             dav_kimlik_cozucusu: None,
@@ -5043,6 +5060,7 @@ impl dil::yorumlayici::GirdiCikti for GercekIo {
         // K-391: önceki isteğin yazılmamış aşım işareti sonrakine taşınmaz.
         self.bekleyen_govde_asimi = None;
         self.makine_istegi = false;
+        self.makine_ozeti = None;
         self.dav_istegi = None;
         self.bekleyen_etag = None;
         loop {
@@ -5463,6 +5481,14 @@ impl dil::yorumlayici::GirdiCikti for GercekIo {
     fn dav_kimlik_reddi_gonder(&mut self) {
         let ek = self.dav_realm_basligi();
         let govde = dil::yorumlayici::DAV_KIMLIK_REDDI.to_string();
+        self.web_taslagini_birak(WebYanitTaslagi::Ozel(401, ek, govde));
+    }
+    fn makine_anahtari(&mut self) -> Option<dil::yorumlayici::MakineAnahtari> {
+        self.makine_anahtarini_ver()
+    }
+    fn makine_kimlik_reddi_gonder(&mut self) {
+        let ek = self.bearer_basligi();
+        let govde = dil::yorumlayici::MAKINE_KIMLIK_REDDI.to_string();
         self.web_taslagini_birak(WebYanitTaslagi::Ozel(401, ek, govde));
     }
     fn dav_kova_reddi_gonder(&mut self, saniye: i64) {
@@ -6233,7 +6259,7 @@ fn calistir_io_ile(
         let _ = kume.dav_yollari.set(program.dav_yollari());
     }
     if let Err(tani) = dil::cozumleyici::yetkinlikleri_denetle(&program, politika)
-        .and_then(|()| girdi.dav_cozucusunu_denetle(&program))
+        .and_then(|()| girdi.kimlik_cozuculerini_denetle(&program))
     {
         eprint!("{}", tani_raporu(&tani, &girdi.kaynak));
         return ExitCode::FAILURE;
@@ -6320,7 +6346,7 @@ fn dene_komutu(girdi: &KaynakGirdisi) -> ExitCode {
     // `dene` toplayan IO ile koşar, gerçek ağa çıkmaz (K-387 öncesi profil).
     if let Err(tani) =
         dil::cozumleyici::yetkinlikleri_denetle(&program, &girdi.yan_etkisiz_politika())
-            .and_then(|()| girdi.dav_cozucusunu_denetle(&program))
+            .and_then(|()| girdi.kimlik_cozuculerini_denetle(&program))
     {
         eprint!("{}", tani_raporu(&tani, &girdi.kaynak));
         return ExitCode::FAILURE;

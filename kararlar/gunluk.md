@@ -1,5 +1,12 @@
 # Syntax karar günlüğü
 
+## K-449 — Ham anahtar Zee değeri olmaz (10 Aralık 2026)
+
+Ürün J kimlik başlığını ve yanıt türünü ters vekilde dönüştürüyordu. Karar
+(RFC-0049 B ve C, ADR-184): `makine anahtarı gerekli` politikası ve doğrulanan
+`application/json` yanıtı. Çözücü işlem yalnız SHA-256 özetini görür. Genel
+`Authorization` okuması ve dile gömülü JSON-RPC çerçevesi elendi.
+
 ## K-448 — JSON düğümü metin olarak taşınır (10 Aralık 2026)
 
 Ürün J (`urun-j`) iç içe JSON için PostgreSQL'e gidiyor, ajanı tırnakları harf
