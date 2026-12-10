@@ -76,4 +76,6 @@ inen imzasız ikili için uyarı gösterebilir.
 çalıştırır ve kaldırır; ret yollarını da sınar. `uygulama_paketi_testi` onu üç
 platform CI'ında, `kurulum-tatbikati` ise sürüm ikilisiyle koşar. 10 Aralık
 2026'da macOS arm64'te, `ubuntu-24.04` ve `windows-latest` CI koşucularında
-geçti. Sürüm ikilisiyle tatbikat henüz koşmadı.
+geçti. Aynı gün `248dd543` kaynağından üretilen sürüm ikilisiyle
+[tatbikat](https://github.com/merbay-erp/zee/actions/runs/48615118914) üç
+platformda da geçti; bu ikili yayımlanmış bir sürüm değildir.
