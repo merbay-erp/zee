@@ -1,0 +1,13 @@
+# urun-j — uzaktan izleme dogfood ürünü (K-448)
+
+Gerçek ürün özeldir; bu klasör [RFC-0049](../../rfcs/0049-makine-istemcisi-yuzeyleri.md)
+makine istemcisi yüzeylerinin depo içi kanıt aynasıdır. Köken:
+[KOKEN.md](KOKEN.md).
+
+| Sürtünme | Kanıt | RFC-0049 dilimi |
+|---|---|---|
+| F002: ajan gelen JSON alanının tırnağını ve biçimini harf harf denetliyor; iç içe belge için sunucu SQL'e (`jsonb`) gidiyor | `korpus/j002-json-alan-elle.dil`, çözüm `korpus/j002-json-alan.dil` | A (K-448, uygulandı) |
+| F004: kullanıcı metni sorgu dizgisine güvenle konamıyor, arama bağlantısı formla dolanıyor | `korpus/j004-url-bileseni.dil` | A (K-448, uygulandı) |
+
+Korpus vakaları `dogfood/korpus-v1.tsv` içindedir. K-164 kataloğundaki
+F001–F016 dil ve tanı sürtünmeleriyle örtüşen madde yoktur.

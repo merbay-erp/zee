@@ -664,6 +664,37 @@ pub enum Ozellik {
     /// Metin: UTF-8 baytlarının RFC 2045 quoted-printable'ı
     /// ("metnin quoted_printable karşılığı"; K-432).
     QpKarsiligi,
+    /// Metin: JSON belgesinin saf, katı okunması → `Sonuç`, C016
+    /// ("belgenin json alanlarını almayı dene"; K-448, RFC-0049).
+    JsonOku(JsonOkuma),
+    /// Metin: URL bileşeni yüzde kodlaması ("metnin url karşılığı"; K-448).
+    UrlKarsiligi,
+}
+
+/// K-448: JSON düğümünden istenen değer.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum JsonOkuma {
+    /// `nesne`, `dizi`, `metin`, `sayı`, `mantıksal` ya da `boş`.
+    Tur,
+    Alanlar,
+    Ogeler,
+    Metin,
+    TamSayi,
+    Ondalik,
+}
+
+impl JsonOkuma {
+    /// Kalıbın nesneye bağlanan son ad kelimesi (K-064 alan çözümü için).
+    pub const fn kelimesi(self) -> &'static str {
+        match self {
+            Self::Tur => "türünü",
+            Self::Alanlar => "alanlarını",
+            Self::Ogeler => "öğelerini",
+            Self::Metin => "metnini",
+            Self::TamSayi => "sayısını",
+            Self::Ondalik => "ondalığını",
+        }
+    }
 }
 
 /// K-432 (RFC-0048): bellek içi MIME çözümünün kapalı karakter kümesi;

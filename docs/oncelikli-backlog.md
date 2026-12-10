@@ -2566,6 +2566,13 @@ HEAD rotası olmayan yolda HEAD artık GET rotasıyla eşleşir, gövde yazılma
 `compiler/tests/dosya_yaniti_testi.rs::head_get_rotasinda_gercek_surecte_200_govdesiz`,
 `regression/security/head-get-ortuk.dil`. GB-185 eki.
 
+## K-448 — Yetkinliksiz JSON okuma ve URL bileşeni (RFC-0049 A)
+
+**Durum: KAPALI.** Ürün J kanıtı; freeze sınıfı `dogfood-change`. Kanıt:
+`compiler/tests/json_okuma_testi.rs`, `compiler/src/kodlama/json/testler.rs`
+(`serde_json` ile karşılaştırmalı), `dogfood/urun-j`, spec/26, GB-202. RFC-0049
+B–G dilimleri ayrı işlerdir.
+
 ## K-447 — Uzun ömürlü web süreci ölçümü
 
 **Durum: SÜRÜYOR.** Kaynak: dış inceleme ZEE-A06. [Araç ve yöntem](incelemeler/k447/README.md)

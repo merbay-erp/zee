@@ -1,0 +1,13 @@
+# K-448 (RFC-0049) — ürün J ajanının bugünkü çözümü: `HTTP JSON` alanı kanonik
+# JSON metni verir; ajan tırnakları ve her harfi kendisi denetler. Kalıp `ağ`
+# yetkinliği istediğinden yetkisiz kaynakta T054 ile reddedilir.
+
+veri "{\"gorev\":\"1234-abcd\"}" olsun
+okuma veri HTTP JSON sözlüğünü okumayı dene olsun
+okuma başarılıysa
+    nesne okumanın değeri olsun
+    görev nesnenin "gorev" değeri olsun
+    harfler görevin harfleri olsun
+    ilk harflerin ilki olsun
+    ilk "\"" eşitse
+        görev yaz

@@ -156,19 +156,6 @@ fn cerezleri_parcala(cerez_satiri: &str) -> AdDegerler {
     cerezler
 }
 
-fn url_kodla(metin: &str) -> String {
-    let mut sonuc = String::with_capacity(metin.len());
-    for bayt in metin.as_bytes() {
-        if bayt.is_ascii_alphanumeric() || matches!(bayt, b'-' | b'.' | b'_' | b'~') {
-            sonuc.push(*bayt as char);
-        } else {
-            use std::fmt::Write;
-            let _ = write!(sonuc, "%{bayt:02X}");
-        }
-    }
-    sonuc
-}
-
 /// Host adaptörünün doğruladığı oturum kimliğini iç istek zarfına ekler.
 /// İstemcinin aynı iç adlarla yolladığı çerezler önce atılır; uygulama yalnız
 /// runtime'ın oturum deposundan gelen kullanıcı/rol çiftini görebilir.
@@ -181,8 +168,14 @@ pub fn dogrulanmis_oturumu_istege_ekle(
     cerezler.retain(|(ad, _)| !ad.starts_with("__zee_ic_oturum_") && ad != IC_GOVDE_SINIRI);
     if let Some(bilgi) = bilgi {
         cerezler.push((IC_OTURUM_KIMLIGI.into(), bilgi.kimlik.clone()));
-        cerezler.push((IC_OTURUM_KULLANICISI.into(), url_kodla(&bilgi.kullanici)));
-        cerezler.push((IC_OTURUM_ROLU.into(), url_kodla(&bilgi.rol)));
+        cerezler.push((
+            IC_OTURUM_KULLANICISI.into(),
+            crate::kodlama::url_bileseni_kodla(&bilgi.kullanici),
+        ));
+        cerezler.push((
+            IC_OTURUM_ROLU.into(),
+            crate::kodlama::url_bileseni_kodla(&bilgi.rol),
+        ));
         cerezler.push((
             IC_OTURUM_OLUSTURMA_MS.into(),
             bilgi.olusturma_ms.to_string(),

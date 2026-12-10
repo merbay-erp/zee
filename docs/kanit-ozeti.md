@@ -42,10 +42,10 @@ Kaynak: `docs/guvenlik-bulgulari-v1.tsv`
 | kritik | 1 | 0 | 0 | 1 |
 | yuksek | 20 | 0 | 0 | 20 |
 | orta | 65 | 18 | 2 | 85 |
-| dusuk | 64 | 30 | 1 | 95 |
+| dusuk | 65 | 30 | 1 | 96 |
 
 Kapı: açık kritik/yüksek bulgu 0 → **GEÇTİ** (ADR-066 sürekli kapı koşulu).
-Toplam bulgu: 201.
+Toplam bulgu: 202.
 
 ## Spec maddeleri
 
@@ -78,13 +78,13 @@ Kaynak: `docs/spec-madde-kaniti-v1.tsv`
 | spec/23-yetkinlik-ve-outbound-guvenligi.md | 51 | 1 | 2 | 54 | 94 |
 | spec/24-kaynak-guvenlik-profili.md | 11 | 0 | 0 | 11 | 100 |
 | spec/25-postgresql-veri-erisimi.md | 12 | 0 | 1 | 13 | 92 |
-| spec/26-binary-yukleme-ve-dosya-yasam-dongusu.md | 35 | 0 | 3 | 38 | 92 |
+| spec/26-binary-yukleme-ve-dosya-yasam-dongusu.md | 41 | 0 | 4 | 45 | 91 |
 | spec/27-uyumluluk-ve-surumleme.md | 11 | 1 | 1 | 13 | 84 |
 | spec/28-gorunum-blogu.md | 2 | 0 | 0 | 2 | 100 |
 | spec/29-test-kapsami.md | 5 | 0 | 0 | 5 | 100 |
 | spec/30-editor-analizi-ve-lint.md | 12 | 0 | 1 | 13 | 92 |
 | spec/31-dns-ve-posta-kimlik-dogrulama.md | 41 | 0 | 3 | 44 | 93 |
-| **Toplam** | 484 | 6 | 24 | 514 | 94 |
+| **Toplam** | 490 | 6 | 25 | 521 | 94 |
 
 ## Dogfood ürünleri ve korpusu
 
@@ -102,6 +102,7 @@ Kaynak: `docs/dogfood-projeleri-v1.tsv + dogfood/korpus-v1.tsv`
 | urun-g (active) | dogfood/urun-g |
 | urun-h (active) | dogfood/urun-h |
 | urun-i (active) | dogfood/urun-i |
+| urun-j (active) | dogfood/urun-j |
 
 | Ürün | denetle | calistir | proje | basarili | basarisiz | Toplam |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -112,11 +113,12 @@ Kaynak: `docs/dogfood-projeleri-v1.tsv + dogfood/korpus-v1.tsv`
 | urun-g | 1 | 0 | 0 | 1 | 0 | 1 |
 | urun-h | 34 | 9 | 3 | 33 | 13 | 46 |
 | urun-i | 2 | 0 | 0 | 2 | 0 | 2 |
+| urun-j | 1 | 2 | 0 | 2 | 1 | 3 |
 | zeedili-com | 0 | 0 | 1 | 1 | 0 | 1 |
 | zee-cekirdek | 16 | 1 | 5 | 22 | 0 | 22 |
 | zee-erp | 2 | 0 | 0 | 2 | 0 | 2 |
 
-Toplam korpus vakası: 113.
+Toplam korpus vakası: 116.
 
 ## Deprecation kayıtları
 

@@ -1,5 +1,14 @@
 # Syntax karar günlüğü
 
+## K-448 — JSON düğümü metin olarak taşınır (10 Aralık 2026)
+
+Ürün J (`urun-j`) iç içe JSON için PostgreSQL'e gidiyor, ajanı tırnakları harf
+harf denetliyordu. Karar (RFC-0049 dilim A, spec/26): yeni değer türü yerine
+`belgenin json alanlarını almayı dene` ailesi; her düğüm kanonik JSON
+metnidir ve aynı kalıpla yeniden okunur. Okuma yetkinlik istemez. Sayı ikili
+kayan noktaya hiç çevrilmez, yinelenen alan her derinlikte reddedilir. Eski
+`HTTP JSON` kalıbı olduğu gibi kalır. Aynı dilimde `url karşılığı` eklendi.
+
 ## K-446 — tokio 1.53.3 (10 Aralık 2026)
 
 - RUSTSEC-2026-0386 (GB-201) PR kapısını durdurdu. `AsyncFd` kullanılmıyor;

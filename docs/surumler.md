@@ -10,6 +10,23 @@ sessizce yapılamaz (master plan bölüm 23) — burada duyurulur.
 **Durum:** 1.0.0-dev geliştirme hattı. Bu kayıttaki değişiklikler
 v1.0.0-rc.3 adayının kaynağında yoktur.
 
+### İç içe JSON okuma ve URL kodlama (K-448)
+
+JSON metni artık ağ yetkisi olmadan ve tür denetimiyle okunur:
+
+```text
+kök belgenin json alanlarını almayı dene olsun
+ad düğümün json metnini almayı dene olsun
+sayı düğümün json tam sayısını almayı dene olsun
+```
+
+`öğelerini`, `ondalığını` ve `türünü` de istenebilir. Bulunmayan alan, `null`
+ve boş metin birbirinden ayrılır. Bozuk belge, yinelenen alan ve sınır aşımı
+programı durdurmaz, `C016` hata değeri döner. `aramanın url karşılığı` metni
+bağlantıya güvenle koyar: `A&B Ş/1` → `A%26B%20%C5%9E%2F1`.
+
+Göç gerekmez; `HTTP JSON sözlüğünü okumayı dene` aynı çalışır.
+
 ### PostgreSQL okuması özel türde takılmaz (K-437)
 
 `enum` gibi özel türde bir sütunu `::text` olmadan seçen sorgu, sonuç

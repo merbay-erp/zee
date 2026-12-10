@@ -1,0 +1,35 @@
+# K-448 (RFC-0049) — aynı iş yetkisiz ve tür denetimli: iç içe alan okunur,
+# null ile bulunmayan alan ayrılır, beklenmeyen tür ve yinelenen alan C016
+# Sonucudur. Değişiklik öncesi S015.
+
+belge "{\"gorev\":{\"kimlik\":\"1234-abcd\",\"deneme\":2,\"not\":null}}" olsun
+kök belgenin json alanlarını almayı dene olsun
+kök başarılıysa
+    üst kökün değeri olsun
+    ham üstün "gorev" değeri olsun
+    okuma hamın json alanlarını almayı dene olsun
+    okuma başarılıysa
+        görev okumanın değeri olsun
+        kimlik görevin "kimlik" değeri olsun
+        çözüm kimliğin json metnini almayı dene olsun
+        çözüm başarılıysa
+            çözümün değeri yaz
+        deneme görevin "deneme" değeri olsun
+        sayı denemenin json tam sayısını almayı dene olsun
+        sayı başarılıysa
+            sayının değeri yaz
+        açıklama görevin "not" değeri olsun
+        tür açıklamanın json türünü almayı dene olsun
+        tür başarılıysa
+            türün değeri yaz
+        görevde "olmayan" varsa değilse
+            "bulunmadı" yaz
+        yanlış_tür denemenin json metnini almayı dene olsun
+        yanlış_tür başarısızsa
+            hata yanlış_türün hatası olsun
+            hatanın mesajı yaz
+bozuk "{\"a\":1,\"a\":2}" olsun
+ret bozuğun json alanlarını almayı dene olsun
+ret başarısızsa
+    neden retin hatası olsun
+    nedenin verisi yaz

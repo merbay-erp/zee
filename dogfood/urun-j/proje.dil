@@ -1,0 +1,9 @@
+# Ürün J — uzaktan izleme ürününün kanıt aynası (K-448, RFC-0049). Saf JSON ve
+# URL vakaları yetkinlik istemez; liste bilinçli olarak boştur.
+
+proje "urun-j" olsun
+sürüm "0.1.0" olsun
+morfoloji "zee-tr-1" olsun
+giriş "korpus/j002-json-alan.dil" olsun
+yetkinlikler boş liste olsun
+yerel_bağımlılıklar boş liste olsun
