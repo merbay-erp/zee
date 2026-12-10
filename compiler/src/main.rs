@@ -6101,6 +6101,10 @@ fn calistir_gercek_io_ile(
         eprintln!("{hata}");
         return ExitCode::from(2);
     }
+    if let Err(hata) = dav_ucu::uretim_anahtarlarini_sina(girdi, &web_modu) {
+        eprintln!("{hata}");
+        return ExitCode::from(2);
+    }
     let mut taban = girdi.gercek_io(web_modu, program_argumanlari(), politika.clone());
     taban.metrik = metrik;
     let guvenilir_betikler = taban.guvenilir_betikler.clone();

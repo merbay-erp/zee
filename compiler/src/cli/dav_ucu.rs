@@ -15,6 +15,36 @@
 use super::*;
 use dil::guvenlik::uygulama_parolasi as up;
 
+/// K-438: üretim profilinde bildirilen her uygulama parolası anahtarı kaynak
+/// yürütülmeden okunur. Eksik ya da biçimsiz anahtarla süreç başlamaz; yoksa
+/// eksik, ilk parola üretiminde C028 ya da DAV'da açıklamasız 401 olurdu.
+/// İleti credential adını anar, değerini anmaz.
+pub(super) fn uretim_anahtarlarini_sina(
+    girdi: &KaynakGirdisi,
+    web_modu: &WebModu,
+) -> Result<(), String> {
+    let (WebModu::GuvenliProxy { .. }, Some(proje)) = (web_modu, girdi.proje.as_ref()) else {
+        return Ok(());
+    };
+    for bildirim in &proje.ana_bildirim().uygulama_parolasi_anahtarlari {
+        let ad = &bildirim.credential;
+        gizli_degeri_oku(ad, 4096, TekSatir)
+            .map_err(|h| sir_hatasi(h, ad, "uygulama parolası anahtarını taşımıyor"))
+            .and_then(|hex| {
+                dil::guvenlik::gizli::anahtar_coz(&hex)
+                    .map(drop)
+                    .map_err(|neden| format!("{ad}: {neden}"))
+            })
+            .map_err(|neden| {
+                format!(
+                    "uygulama_parolası_anahtarları \"{}\": {neden}",
+                    bildirim.kimlik
+                )
+            })?;
+    }
+    Ok(())
+}
+
 /// DAV isteğinden yorumlayıcıya geçen başlıklar (kapalı liste).
 const DAV_BASLIKLARI: [&str; 3] = ["Depth", "If-Match", "If-None-Match"];
 
