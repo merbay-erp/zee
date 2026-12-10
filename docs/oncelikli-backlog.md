@@ -2620,6 +2620,17 @@ günlük koşuya ve RC kapısına birlikte girdi (on üç hedef). Kalan: yerel A
 denemesi ve ilk temiz günlük koşu. Kapsam dışı: soket reaktörünün
 zamanlama davranışı (gerçek süreç testlerinde) ve veritabanı TLS'i (native-tls).
 
+## K-436 — Sürüm/araç zinciri kimliği ve kullanıcı README'si
+
+**Durum: AÇIK.** Kaynak: 10 Aralık 2026 dış incelemesi, ZEE-A01 ve ZEE-A02.
+README 0.8.0-dev/v0.7.0 diyordu; gerçek 1.0.0-dev ve v1.0.0-rc.2. Karşılaştırma
+betiği depo kökünden koştuğu için 24 Kasım'dan beri sabit 1.93.1 yerine
+makinenin varsayılan 1.98.1 sürümüyle ölçtü; betik artık sabit zinciri zorlar,
+eski satırlar değişmez. README'deki iç kabul kayıtları aynen
+[kabul geçmişine](kabul-gecmisi.md) taşındı. README sürümü,
+sabit Rust zinciri ve son yayımlanmış etiket `dokuman_tazelik_testi` ile
+kaynağa eşlenir. Kalan: temiz commit'te sabit zincirle yeni karşılaştırma satırı.
+
 ## K-434 — V1 üçüncü sürüm adayı (v1.0.0-rc.3)
 
 **Durum: SÜRÜYOR — kaynak hazırlanıyor, etiket yok.** Proje sahibi 9 Aralık

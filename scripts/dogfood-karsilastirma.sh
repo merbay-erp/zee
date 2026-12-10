@@ -14,6 +14,15 @@ if [[ -n "$(git status --porcelain)" && "${ZEE_KIRLI_AGAC_KABUL:-}" != "1" ]]; t
     exit 2
 fi
 
+# K-436: sabit zincir yalnız compiler/ altında kendiliğinden seçilir; betik depo
+# kökünden koştuğu için her cargo/rustc çağrısına açıkça verilir.
+RUSTUP_TOOLCHAIN="$(sed -n 's/^channel = "\([^"]*\)".*/\1/p' compiler/rust-toolchain.toml)"
+[[ -n "$RUSTUP_TOOLCHAIN" ]] || { echo "Sabit Rust sürümü okunamadı." >&2; exit 2; }
+export RUSTUP_TOOLCHAIN
+[[ "$(rustc --version)" == "rustc $RUSTUP_TOOLCHAIN "* ]] || {
+    echo "rustc sabit $RUSTUP_TOOLCHAIN sürümünde değil: $(rustc --version)" >&2; exit 2;
+}
+
 zee_kaynak="dogfood/kanit-ozeti/kaynak"
 rust_kok="dogfood/kanit-ozeti-karsilastirma/rust"
 go_kok="dogfood/kanit-ozeti-karsilastirma/go"
