@@ -5,10 +5,11 @@ use super::*;
 /// K-384: A001'e bağlam ipucu. Örtük `bağlantı` Sözlüğü yalnız bağlantı
 /// bloğunun kendi gövdesindedir (sözcüksel kapsam; işleme dinamik olarak
 /// geçmez); yerleşik fiille biten işlem adı cümle olarak çağrılamaz.
-pub(super) fn a001_ipucu<'a>(
+pub(super) fn a001_ipucu(
     tani: Tani,
     ham: &str,
-    islem_adlari: impl Iterator<Item = &'a String>,
+    ortam: &SembolTablosu,
+    islemler: &HashMap<String, Islem>,
 ) -> Tani {
     if tani.kod != "A001" {
         return tani;
@@ -21,7 +22,14 @@ pub(super) fn a001_ipucu<'a>(
                 .into(),
         );
     }
-    let mut eslesen: Vec<&String> = islem_adlari
+    if let Some(ad) = adaylar
+        .iter()
+        .find(|aday| ortam.parametre_mi(&format!("{aday}n")))
+    {
+        return tani.onerili(iyelikli_parametre_onerisi(ad));
+    }
+    let mut eslesen: Vec<&String> = islemler
+        .keys()
         .filter(|ad| ad.split(' ').next() == Some(ham) && ad.contains(' '))
         .collect();
     eslesen.sort();
@@ -32,4 +40,13 @@ pub(super) fn a001_ipucu<'a>(
         Some(ipucu) => tani.onerili(ipucu),
         None => tani,
     }
+}
+
+/// K-439: `özetini … al` parametreyi `özetin` adıyla bağlar; sözlüksüz kural
+/// `ürün+ü` ile `özeti+ni` yazımını ayıramaz. İyelikli ad, parametre satırına
+/// `özeti … al` yazılınca gövdede `özeti` olarak kullanılabilir.
+fn iyelikli_parametre_onerisi(ad: &str) -> String {
+    format!(
+        "Parametre \"{ad}n\" adıyla bağlandı, çünkü parametre satırında yalnız sondaki belirtme eki atılır. Gövdede \"{ad}\" kullanmak için parametre satırına da \"{ad}\" yaz: `{ad} al` ya da `{ad} <Tür> olarak al`."
+    )
 }
