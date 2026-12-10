@@ -298,7 +298,11 @@ fn acik_depo_kapisi_anonim_politikayi_ve_ci_kablosunu_korur() {
     assert!(workflow.contains("ZEE_ACIK_DEPO_ANAHTARI: ${{ secrets.ZEE_ACIK_DEPO_ANAHTARI }}"));
     assert!(workflow.contains("ZEE_ACIK_DEPO_ANAHTAR_YOKSA: ${{"));
     let trusted = oku(".github/workflows/acik-depo.yml");
-    assert!(trusted.contains("pull_request_target:"));
+    // K-458: GitHub pull_request_target'ı açık depoda başlatmaz; kapı sessizce koşmaz olurdu.
+    assert!(trusted.contains("\n  pull_request:\n"));
+    assert!(!trusted.contains("\n  pull_request_target:"));
+    assert!(trusted.contains("(github.event_name != 'pull_request' ||"));
+    assert!(trusted.contains("(github.event_name == 'pull_request' &&"));
     assert!(trusted.contains("ref: master"));
     assert!(trusted.contains("python3 kontrol/scripts/acik-depo-denetle.py --depo kaynak"));
     assert!(trusted
