@@ -2566,6 +2566,27 @@ HEAD rotası olmayan yolda HEAD artık GET rotasıyla eşleşir, gövde yazılma
 `compiler/tests/dosya_yaniti_testi.rs::head_get_rotasinda_gercek_surecte_200_govdesiz`,
 `regression/security/head-get-ortuk.dil`. GB-185 eki.
 
+## K-455 — Masaüstü yetenekleri ve taşıma profilleri tablosu
+
+**Durum: KAPALI.** Ürün J raporu; yalnız belge. Kaynak envanterinde ekran, girdi,
+ses, kamera ve masaüstü oturumu API'si, istemci sertifikası, WebSocket ve yamux
+yoktur; [tablo](platform-ve-tasima-destegi.md) bunu açıkça yazar. Yeni yüzey
+açılmadı.
+
+## K-454 — Tekrarlanabilir yerel uygulama paketi
+
+**Durum: KISMEN.** Ürün J raporu. [Yol](yerel-uygulama-paketi.md), örnek proje,
+paketleyici ve iki platform ailesinin kur/kaldır betikleri yazıldı. Kanıt:
+`compiler/tests/uygulama_paketi_testi.rs` (macOS'ta gerçek ikili). Açık: Linux ve
+Windows CI koşusu, sürüm ikilisiyle `kurulum-tatbikati`.
+
+## K-453 — Platform kasasından gizli değer
+
+**Durum: KISMEN.** Ürün J raporu. [Başlatıcılar](platform-kasasi.md) dil yüzeyi
+açmadan K-339 ad modelini kullanır. Kanıt:
+`compiler/tests/platform_kasasi_testi.rs` (macOS'ta gerçek anahtar zinciri),
+GB-206. Açık: Windows CI koşusu.
+
 ## K-452 — JSON biçimli PostgreSQL okuması (RFC-0049 G)
 
 **Durum: KAPALI.** Ürün J kanıtı; freeze sınıfı `dogfood-change`. Kanıt:

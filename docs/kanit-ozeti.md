@@ -42,10 +42,10 @@ Kaynak: `docs/guvenlik-bulgulari-v1.tsv`
 | kritik | 1 | 0 | 0 | 1 |
 | yuksek | 20 | 0 | 0 | 20 |
 | orta | 66 | 18 | 2 | 86 |
-| dusuk | 67 | 30 | 1 | 98 |
+| dusuk | 68 | 30 | 1 | 99 |
 
 Kapı: açık kritik/yüksek bulgu 0 → **GEÇTİ** (ADR-066 sürekli kapı koşulu).
-Toplam bulgu: 205.
+Toplam bulgu: 206.
 
 ## Spec maddeleri
 
@@ -153,14 +153,14 @@ Kaynak: `docs/compiler-degisiklik-beyanlari-v1.tsv + docs/core-freeze-beyanlari-
 | --- | --- |
 | maintenance | 181 |
 | semantic-bugfix | 53 |
-| semantic-change | 102 |
+| semantic-change | 103 |
 
 | Freeze sınıfı | Beyan |
 | --- | --- |
 | bugfix | 4 |
 | correctness | 52 |
-| dogfood-change | 70 |
+| dogfood-change | 71 |
 | maintenance | 178 |
 | security | 28 |
 
-Toplam: 336 compiler değişiklik beyanı, 332 core freeze beyanı.
+Toplam: 337 compiler değişiklik beyanı, 333 core freeze beyanı.

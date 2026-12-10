@@ -13,5 +13,9 @@ makine istemcisi yüzeylerinin depo içi kanıt aynasıdır. Köken:
 | F005: TOTP doğrulaması adımı vermediği için hesap her girişten sonra 90 saniye bekletiliyor | `korpus/j005-totp-adimi.dil` | F (K-451, uygulandı) |
 | F006: sorgular sayacı `::text` yapıyor, eksik zamanı SQL'de kullanıcı metnine çeviriyor | `korpus/j006-null-ve-sayac.dil` | G (K-452, uygulandı) |
 
+Dil yüzeyi gerektirmeyen rapor maddeleri: [platform kasası](../../docs/platform-kasasi.md)
+(K-453), [yerel uygulama paketi](../../docs/yerel-uygulama-paketi.md) (K-454),
+[masaüstü ve taşıma tablosu](../../docs/platform-ve-tasima-destegi.md) (K-455).
+
 Korpus vakaları `dogfood/korpus-v1.tsv` içindedir. K-164 kataloğundaki
 F001–F016 dil ve tanı sürtünmeleriyle örtüşen madde yoktur.

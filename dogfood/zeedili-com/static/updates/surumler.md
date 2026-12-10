@@ -10,6 +10,20 @@ sessizce yapılamaz (master plan bölüm 23) — burada duyurulur.
 **Durum:** 1.0.0-dev geliştirme hattı. Bu kayıttaki değişiklikler
 v1.0.0-rc.3 adayının kaynağında yoktur.
 
+### Yerel uygulama paketi, platform kasası ve destek tablosu (K-453, K-454, K-455)
+
+- [Yerel uygulama paketi](yerel-uygulama-paketi.md): sabit `dil` ikilisi ve
+  bildirilen varlıklar tek imzalı arşive girer; kurulan ve silinen dosyalar
+  kaydedilir.
+- [Platform kasası](platform-kasasi.md): macOS Anahtar Zinciri ya da Windows
+  Kimlik Bilgisi Yöneticisi'ndeki tek kayıt yalnız başlatılan programa verilir.
+- [Masaüstü yetenekleri ve taşıma profilleri](platform-ve-tasima-destegi.md):
+  neyin desteklendiği ve neyin olmadığı. Karşılıklı TLS, WebSocket ve yamux
+  yoktur.
+
+Dil yüzeyi değişmedi, göç gerekmez. Paket ve kasa macOS'ta denendi; Linux ve
+Windows sonucu CI koşana kadar doğrulanmış sayılmaz.
+
 ### PostgreSQL'den NULL ve sayı okuma (K-452)
 
 ```text

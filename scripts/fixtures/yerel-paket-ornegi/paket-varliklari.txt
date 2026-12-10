@@ -1,0 +1,4 @@
+# Pakete giren dosyalar; burada olmayan hiçbir dosya girmez.
+ana.dil
+proje.dil
+veri/selam.txt
