@@ -7,7 +7,7 @@ use super::yanit_bicimi_tanisi;
 /// K-406: türlü metin yanıtının S037 tanısı; öneri kapalı kümeyi listeler.
 fn turlu_metin_tanisi(mesaj: String, satir: usize) -> Tani {
     Tani::yeni("S037", mesaj, satir, 1, 1).onerili(
-        "Metin yanıtı türü yalnız \"text/plain\", \"text/csv\", \"text/calendar\", \"text/vcard\" ya da \"application/xml\" olabilir; örnek: `takvim metnini \"text/calendar\" türünde gönder`. HTML/SVG/betik türleri yoktur, ikili içerik için dosya yanıtı kullanılır."
+        "Metin yanıtı türü yalnız \"text/plain\", \"text/csv\", \"text/calendar\", \"text/vcard\", \"application/xml\" ya da \"application/json\" olabilir; örnek: `takvim metnini \"text/calendar\" türünde gönder`. HTML/SVG/betik türleri yoktur, ikili içerik için dosya yanıtı kullanılır."
             .into(),
     )
 }
@@ -110,7 +110,7 @@ impl Ayristirici {
                 1,
             )
             .onerili(
-                "Durum yalnız 200, 201, 207, 400, 403, 404, 409, 412 ya da 415 olabilir; örnek: `xml metnini \"application/xml\" türünde 207 durumuyla gönder`. Gövdesiz yanıt için `\"\" yanıtını 204 durumuyla gönder` kullanılır."
+                "Durum yalnız 200, 201, 207, 400, 401, 403, 404, 409, 412, 415, 429 ya da 503 olabilir; örnek: `xml metnini \"application/xml\" türünde 207 durumuyla gönder`. Gövdesiz yanıt için `\"\" yanıtını 204 durumuyla gönder` kullanılır."
                     .into(),
             )),
         }

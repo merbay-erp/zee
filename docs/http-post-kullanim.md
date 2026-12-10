@@ -57,6 +57,30 @@ olmalıdır. Bearer kullanımında ortamdan başarılı `Sonuç` ile okunan jeto
 HTTP 4xx/5xx taşıma yanıtı olarak gelir; durum metnini ayrıca değerlendirin.
 Taşıma/izin/biçim/boyut hatası başarısız `Sonuç`tur.
 
+Nedeni `tür` ile ayırın; sunucunun istediği bekleme süresi varsa yanıttadır:
+
+```zee
+sonuç başarılıysa
+    yanıt sonucun değeri olsun
+    yanıtta "yeniden_dene_saniye" varsa
+        bekleme yanıtın "yeniden_dene_saniye" değeri olsun
+değilse
+    hata sonucun hatası olsun
+    veri hatanın verisi olsun
+    verinin "tür" değeri yaz
+```
+
+## Yerel test sunucusu
+
+Kendi test CA'nızla gerçek istemciyi sınamak için tek bir loopback hedefi
+bildirin. Kök yalnız o hedefte geçerlidir, sistem deposu değişmez:
+
+```zee
+yetkinlikler "ağ", "yerel-ağ" listesi olsun
+ağ_hedefleri "https://localhost:8443" listesi olsun
+http_test_güven_kökü "https://localhost:8443 test/ca.pem" olsun
+```
+
 HTTP JSON helper’ında değerler kanonik JSON metnidir: bool true `true`,
 metin true `"true"` olarak ayrılır. Turnstile helper’ı gerçek bool ve beklenen
 hostname’i birlikte denetler. Sır içeren HTTP/ortam işlemi iz kaydında

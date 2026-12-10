@@ -112,6 +112,16 @@ pub enum RotaKipi {
     /// RFC-0047 F (ADR-182 dilim C): `dav istemcisi gerekli` — çerezsiz Basic +
     /// uygulama parolasıyla kimlikli, CSRF/Origin muafiyetli DAV istemci rotası.
     Dav,
+    /// K-449 (RFC-0049 C): `makine anahtarı gerekli` — makine ucunun bütün
+    /// kurallarını taşır, kimliği `Authorization: Bearer` ile rota öncesi çözer.
+    MakineAnahtarli,
+}
+
+impl RotaKipi {
+    /// Ham gövdeli, çerezsiz ve CSRF'siz POST makine ucu mu?
+    pub const fn makine_mi(self) -> bool {
+        matches!(self, Self::Makine | Self::MakineAnahtarli)
+    }
 }
 
 /// K-405: makine uç noktası isteğinin ham gövde tavanı (bayt); aşım 413'tür.
@@ -133,10 +143,7 @@ impl Program {
                     ..
                 } if matches!(
                     govde.first(),
-                    Some(Cumle::RotaPolitikasi {
-                        kip: RotaKipi::Makine,
-                        ..
-                    })
+                    Some(Cumle::RotaPolitikasi { kip, .. }) if kip.makine_mi()
                 ) =>
                 {
                     match yol.turu() {
@@ -252,7 +259,9 @@ impl HttpYontemi {
 
 /// RFC-0047 C (ADR-182): `<ifade> metnini "<tür>" türünde <durum> durumuyla
 /// gönder` için kapalı durum kümesi. Kaynakta görünen literal olmak zorundadır.
-pub const TURLU_YANIT_DURUMLARI: [u16; 9] = [200, 201, 207, 400, 403, 404, 409, 412, 415];
+/// K-449 (RFC-0049 B) makine istemcisinin 401, 429 ve 503'ünü ekler.
+pub const TURLU_YANIT_DURUMLARI: [u16; 12] =
+    [200, 201, 207, 400, 401, 403, 404, 409, 412, 415, 429, 503];
 
 /// İşlem parametresi. Başlangıç yüzeyi `sayıyı al`; açık API sözleşmesi
 /// `sayıyı Ondalık olarak al` (K-083). Tür yazımı çözümleyicide doğrulanır.
@@ -664,6 +673,37 @@ pub enum Ozellik {
     /// Metin: UTF-8 baytlarının RFC 2045 quoted-printable'ı
     /// ("metnin quoted_printable karşılığı"; K-432).
     QpKarsiligi,
+    /// Metin: JSON belgesinin saf, katı okunması → `Sonuç`, C016
+    /// ("belgenin json alanlarını almayı dene"; K-448, RFC-0049).
+    JsonOku(JsonOkuma),
+    /// Metin: URL bileşeni yüzde kodlaması ("metnin url karşılığı"; K-448).
+    UrlKarsiligi,
+}
+
+/// K-448: JSON düğümünden istenen değer.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum JsonOkuma {
+    /// `nesne`, `dizi`, `metin`, `sayı`, `mantıksal` ya da `boş`.
+    Tur,
+    Alanlar,
+    Ogeler,
+    Metin,
+    TamSayi,
+    Ondalik,
+}
+
+impl JsonOkuma {
+    /// Kalıbın nesneye bağlanan son ad kelimesi (K-064 alan çözümü için).
+    pub const fn kelimesi(self) -> &'static str {
+        match self {
+            Self::Tur => "türünü",
+            Self::Alanlar => "alanlarını",
+            Self::Ogeler => "öğelerini",
+            Self::Metin => "metnini",
+            Self::TamSayi => "sayısını",
+            Self::Ondalik => "ondalığını",
+        }
+    }
 }
 
 /// K-432 (RFC-0048): bellek içi MIME çözümünün kapalı karakter kümesi;

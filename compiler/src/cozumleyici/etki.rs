@@ -11,7 +11,7 @@ use std::collections::{HashMap, HashSet};
 
 mod baglanti;
 pub(super) mod dav;
-mod makine;
+pub(super) mod makine;
 mod onbellek;
 use onbellek::OnbellekIzi;
 

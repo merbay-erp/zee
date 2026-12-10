@@ -1012,7 +1012,7 @@ fn dav_a_turlu_durum_kapali_kumede_s037() {
         )
     };
     for kabul in [
-        "200", "201", "207", "400", "403", "404", "409", "412", "415",
+        "200", "201", "207", "400", "401", "403", "404", "409", "412", "415", "429", "503",
     ] {
         dil::kaynagi_derle(&rota(&format!("{kabul} durumuyla"))).expect(kabul);
     }
@@ -1020,7 +1020,7 @@ fn dav_a_turlu_durum_kapali_kumede_s037() {
         "204 durumuyla",
         "302 durumuyla",
         "500 durumuyla",
-        "503 durumuyla",
+        "502 durumuyla",
         "99 durumuyla",
         "kod durumuyla",
         "\"207\" durumuyla",

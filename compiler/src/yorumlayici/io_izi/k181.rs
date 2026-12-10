@@ -38,7 +38,7 @@ pub(super) fn sema(olay: &IzOlay) -> Result<(), String> {
     let (arguman, parmak_izli) = match olay.islem.as_str() {
         "parola_ozeti_uret" | "gizli_sifrele" | "gizli_coz" => (1, true),
         "totp_anahtari_uret" => (0, false),
-        "totp_dogrula" => (2, true),
+        "totp_dogrula" | "totp_adimi" => (2, true),
         "eposta_gonder" => (4, false),
         "gorsel_kucult" => (3, false),
         _ => return hata("bilinmeyen olay"),
@@ -116,29 +116,43 @@ pub(super) fn oynat_totp_anahtari_uret(io: &mut IzYenidenOynatici) -> Result<Str
     io.metin_sonuc("totp_anahtari_uret", sonuc)
 }
 
-pub(super) fn kaydet_totp_anahtari_uret<T: GirdiCikti>(
-    io: &mut IzKaydedenIo<T>,
-) -> Result<String, String> {
-    let sonuc = io.ic.totp_anahtari_uret();
-    io.kaydet("totp_anahtari_uret", Vec::new(), metin_sonuc_yaz(&sonuc));
-    sonuc
-}
-
 pub(super) fn oynat_totp_dogrula(io: &mut IzYenidenOynatici, gizli: &str, kod: &str) -> bool {
     let sonuc = io.siradaki("totp_dogrula", self::totp(gizli, kod));
     io.bool_sonuc("totp_dogrula", sonuc)
 }
 
-pub(super) fn kaydet_totp_dogrula<T: GirdiCikti>(
-    io: &mut IzKaydedenIo<T>,
+pub(super) fn oynat_totp_adimi(
+    io: &mut IzYenidenOynatici,
     gizli: &str,
     kod: &str,
-) -> bool {
-    let sonuc = io.ic.totp_dogrula(gizli, kod);
-    let alanlar = self::totp(gizli, kod);
-    io.kaydet("totp_dogrula", alanlar, vec![bool_yaz(sonuc)]);
-    sonuc
+) -> Result<i64, String> {
+    let sonuc = io.siradaki("totp_adimi", self::totp(gizli, kod));
+    io.tamsayi_sonuc("totp_adimi", sonuc)
 }
+
+/// Kaydedicinin TOTP yöntemleri: kod ve anahtar yalnız parmak iziyle yazılır.
+macro_rules! totp_yontemleri {
+    () => {
+        fn totp_anahtari_uret(&mut self) -> Result<String, String> {
+            let sonuc = self.ic.totp_anahtari_uret();
+            self.kaydet("totp_anahtari_uret", Vec::new(), metin_sonuc_yaz(&sonuc));
+            sonuc
+        }
+        fn totp_dogrula(&mut self, gizli: &str, kod: &str) -> bool {
+            let sonuc = self.ic.totp_dogrula(gizli, kod);
+            let alanlar = k181::totp(gizli, kod);
+            self.kaydet("totp_dogrula", alanlar, vec![bool_yaz(sonuc)]);
+            sonuc
+        }
+        fn totp_adimi(&mut self, gizli: &str, kod: &str) -> Result<i64, String> {
+            let sonuc = self.ic.totp_adimi(gizli, kod);
+            let alanlar = k181::totp(gizli, kod);
+            self.kaydet("totp_adimi", alanlar, tamsayi_sonuc_yaz(&sonuc));
+            sonuc
+        }
+    };
+}
+pub(super) use totp_yontemleri;
 
 pub(super) fn oynat_eposta_gonder(
     io: &mut IzYenidenOynatici,

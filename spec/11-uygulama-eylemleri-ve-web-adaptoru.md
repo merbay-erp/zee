@@ -164,14 +164,15 @@ GET "/takvim/yayin.ics" adresine istek geldiğinde
   kaynakta görünen tırnaklı Metin literalidir ve kapalı `icerik_turu`
   kaydının web metin satırlarından biriyle exact, küçük harf, parametresiz
   eşleşmek ZORUNDADIR: `text/plain`, `text/csv`, `text/calendar`,
-  `text/vcard` (RFC-0047), `application/xml`. Değişken/hesaplanmış tür, boş
+  `text/vcard` (RFC-0047), `application/xml`, `application/json` (K-449).
+  Değişken/hesaplanmış tür, boş
   tür, öteki kayıt satırları (ikili türler, `application/octet-stream`,
   `application/x-apple-aspen-config`), kayıt dışı türler ve `text/html`, SVG,
   XHTML, betik türleri derlemede önerili **S037**'dir. Durum eki olmayan
   biçimin durumu 200'dür; durumlu kardeşi aşağıdaki RFC-0047 bölümündedir.
 - ZORUNLU (K-406): Yanıt dosya yanıtının başlık kümesini taşır:
-  `Content-Type` (metin türlerine `charset=utf-8`, `application/xml`e
-  parametre eklenmez), `X-Content-Type-Options: nosniff`, `Cache-Control:
+  `Content-Type` (metin türlerine `charset=utf-8`; `application/xml` ve
+  `application/json`a parametre eklenmez), `X-Content-Type-Options: nosniff`, `Cache-Control:
   no-store`, `Content-Security-Policy: default-src 'none'; sandbox` ve
   `Cross-Origin-Resource-Policy: same-origin`. `Content-Disposition` yazılmaz
   (`attachment` biçimi AÇIK sınırdır); rota önbellek izni (K-335) uygulanmaz.
@@ -191,6 +192,13 @@ GET "/takvim/yayin.ics" adresine istek geldiğinde
   içeren iz okunmaz ve adaptöre doğrudan verilen kayıt dışı tür 500 durum
   yanıtına düşer (HTML koklamasına açılmaz).
 
+- ZORUNLU (K-449, RFC-0049 B): `application/json` yanıtının gövdesi
+  gönderilmeden önce spec/26 K-448 kurallarıyla (RFC 8259, yinelenen alan,
+  boyut, derinlik ve düğüm sınırı) doğrulanır. Geçersiz gövde hiç gönderilmez;
+  istek **C016** ile biter ve istemci sabit 500 gövdesini alır. Tanı gövdeden
+  parça taşımaz. Geçerli gövde bayt bayt gider, yeniden biçimlenmez. JSON
+  yalnız bu metin yanıtında açıktır; dosya yanıtı ve SMTP eki türü değildir.
+
 ### Durumlu türlü yanıt, 405 + `Allow` ve 501 — RFC-0047 dilim A
 
 Normatif kaynak: [ADR-182](../adr/182-dav-istemci-rotasi-ilk-dilim.md)
@@ -206,8 +214,8 @@ GET "/dav/" önekli adrese istek geldiğinde
 - ZORUNLU (RFC-0047 C): `<ifade> metnini "<tür>" türünde <durum> durumuyla
   gönder` cümlesinde tür K-406 web metin satırlarından biri, durum kaynakta
   görünen bir `TamSayı` literali olmak ve kapalı kümeden seçilmek
-  ZORUNDADIR: 200, 201, 207, 400, 403, 404, 409, 412, 415. Kayıt dışı
-  durum (204, 3xx, 5xx dahil), değişken ya da tırnaklı durum derlemede
+  ZORUNDADIR: 200, 201, 207, 400, 401, 403, 404, 409, 412, 415, 429,
+  503 (401, 429 ve 503 K-449). Kayıt dışı durum (204, 3xx, 500 dahil), değişken ya da tırnaklı durum derlemede
   önerili **S037**'dir. Başlık kümesi, gövdenin bayt bayt gitmesi, rota sonu
   (K-403), T044 ve yetkinlik kuralı durumsuz türlü yanıtla aynıdır; durum
   satırı `HTTP/1.1 <durum> <kanonik açıklama>` olur.

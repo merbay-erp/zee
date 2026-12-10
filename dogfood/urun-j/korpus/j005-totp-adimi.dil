@@ -1,0 +1,27 @@
+# K-451 (RFC-0049 F) — giriş, son kabul edilen TOTP adımını saklar: aynı kod
+# ikinci kez geçmez, bir sonraki adımın kodu bekletilmeden geçer. Önceden
+# yalnız evet/hayır sonucu vardı ve hesap her girişten sonra 90 saniye
+# bekletiliyordu. Anahtar RFC örneğidir; saat hermetik 2026-08-31 14:30 UTC.
+
+işlem giriş_dene
+    kodu Metin olarak al
+    son_adımı TamSayı olarak al
+    TamSayı döndürür
+    gizli "JBSWY3DPEHPK3PXP" olsun
+    giriş kod gizli anahtarıyla totp adımını almayı dene olsun
+    giriş başarılıysa
+        adım girişin değeri olsun
+        adım son_adımdan büyükse
+            "kabul" yaz
+            adım döndür
+        "yeniden kullanım" yaz
+        son_adım döndür
+    "geçersiz" yaz
+    son_adım döndür
+
+birinci "521589" ve 0 ile giriş_dene olsun
+ikinci "521589" ve birinci ile giriş_dene olsun
+üçüncü "406778" ve ikinci ile giriş_dene olsun
+dördüncü "000000" ve üçüncü ile giriş_dene olsun
+fark dördüncü ile birincinin farkı olsun
+fark yaz

@@ -28,10 +28,10 @@ macro_rules! yontemler {
             basliklar: &[(String, String)],
             govde: &str,
             zaman_asimi_ms: i64,
-        ) -> Result<(i64, String), String> {
+        ) -> Result<crate::http_sonucu::HttpYaniti, crate::http_sonucu::HttpHatasi> {
             let _ = (url, yontem, basliklar, govde, zaman_asimi_ms);
             self.hata = Some("Sır taşıyabilen HTTP işlemi IO iz kaydında kapalı".into());
-            Err("HTTP işlemi IO iz kaydında kapalı".into())
+            Err(crate::http_sonucu::HttpHatasi::IstekReddi)
         }
         fn http_gizli_ortam(&mut self, ad: &str) -> Result<String, String> {
             let _ = ad;

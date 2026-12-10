@@ -58,6 +58,8 @@ pub mod hir;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod http_istegi;
 #[doc(hidden)]
+pub mod http_sonucu;
+#[doc(hidden)]
 pub mod icerik_turu;
 #[doc(hidden)]
 pub mod intrinsic;

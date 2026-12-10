@@ -45,6 +45,8 @@ mod dav_ucu;
 mod dil_registry;
 #[path = "cli/dkim.rs"]
 mod dkim;
+#[path = "cli/http_guven_koku.rs"]
+mod http_guven_koku;
 #[path = "cli/kosulmayan_testler.rs"]
 mod kosulmayan_testler;
 #[path = "cli/makine_ucu.rs"]
@@ -1185,7 +1187,7 @@ fn denetle_yolu(argumanlar: &[String]) -> ExitCode {
         {
             if let Err(tani) =
                 dil::cozumleyici::yetkinlikleri_denetle(program.program(), &girdi.politikasi())
-                    .and_then(|()| girdi.dav_cozucusunu_denetle(program.program()))
+                    .and_then(|()| girdi.kimlik_cozuculerini_denetle(program.program()))
             {
                 tanilar.push(tani);
             } else if lint {
@@ -1790,13 +1792,23 @@ impl KaynakGirdisi {
         }
     }
 
-    /// RFC-0047 (ADR-182 dilim C): proje kipinde DAV kimlik çözücüsü (T067).
-    fn dav_cozucusunu_denetle(&self, program: &dil::agac::Program) -> Result<(), dil::tani::Tani> {
+    /// Proje kipinde DAV kimlik çözücüsü (T067, RFC-0047) ve makine anahtarı
+    /// çözücüsü (T070, K-449).
+    fn kimlik_cozuculerini_denetle(
+        &self,
+        program: &dil::agac::Program,
+    ) -> Result<(), dil::tani::Tani> {
         match &self.proje {
             Some(proje) => dil::cozumleyici::dav_cozucusunu_denetle(
                 program,
                 proje.ana_bildirim().dav.kimlik_cozucusu.as_deref(),
-            ),
+            )
+            .and_then(|()| {
+                dil::cozumleyici::makine_cozucusunu_denetle(
+                    program,
+                    proje.ana_bildirim().makine_anahtari_cozucusu.as_deref(),
+                )
+            }),
             None => Ok(()),
         }
     }
@@ -1847,7 +1859,9 @@ impl KaynakGirdisi {
             .as_ref()
             .map(|proje| proje.ana_bildirim().uygulama_parolasi_anahtarlari.clone())
             .unwrap_or_default();
-        if let Some(dav) = self.proje.as_ref().map(|p| &p.ana_bildirim().dav) {
+        if let Some(bildirim) = self.proje.as_ref().map(|p| p.ana_bildirim()) {
+            io.makine_kimligi.cozucu = bildirim.makine_anahtari_cozucusu.clone();
+            let dav = &bildirim.dav;
             io.dav_kimlik_cozucusu = dav.kimlik_cozucusu.clone();
             io.dav_kokeni = dav
                 .koken
@@ -2109,6 +2123,7 @@ struct GercekIo {
     eposta_baglanti_degiskeni: Option<String>,
     gizli_anahtar_degiskeni: Option<String>,
     http_gizli_degiskenleri: Vec<String>,
+    http_test_guven_koku: Option<dil::ag_istemcisi::TestGuvenKoku>,
     /// RFC-0047 E: `uygulama_parolası_anahtarları`; ilki etkin (ADR-182).
     uygulama_parolasi_anahtarlari: Vec<dil::proje::UygulamaParolasiAnahtari>,
     /// K-378: proje `çok_parçalı_yükleme doğru olsun` bildirimi.
@@ -2132,6 +2147,7 @@ struct GercekIo {
     guvenilir_betikler: GuvenilirBetikler,
     /// K-405: bu istek bir makine uç noktasına gidiyor (istek başında sıfırlanır).
     makine_istegi: bool,
+    makine_kimligi: makine_ucu::MakineKimligi,
     /// RFC-0047 (ADR-182 dilim C): bu istek bir DAV istemci rotasına gidiyor;
     /// çözülmüş Basic kimliği (istek başında sıfırlanır).
     dav_istegi: Option<dav_ucu::DavIstegi>,
@@ -2292,6 +2308,7 @@ impl GercekIo {
             bekleyen_head: false,
             guvenilir_betikler: GuvenilirBetikler::default(),
             makine_istegi: false,
+            makine_kimligi: Default::default(),
             dav_istegi: None,
             dav_kokeni: None,
             dav_kimlik_cozucusu: None,
@@ -2311,6 +2328,7 @@ impl GercekIo {
             eposta_baglanti_degiskeni,
             gizli_anahtar_degiskeni,
             http_gizli_degiskenleri: Vec::new(),
+            http_test_guven_koku: None,
             uygulama_parolasi_anahtarlari: Vec::new(),
             cok_parcali_yukleme: false,
             govde_siniri: Default::default(),
@@ -4809,7 +4827,7 @@ impl dil::yorumlayici::GirdiCikti for GercekIo {
         basliklar: &[(String, String)],
         govde: &str,
         zaman_asimi_ms: i64,
-    ) -> Result<(i64, String), String> {
+    ) -> Result<dil::http_sonucu::HttpYaniti, dil::http_sonucu::HttpHatasi> {
         dil::ag_istemcisi::istek(
             url,
             yontem,
@@ -4817,6 +4835,7 @@ impl dil::yorumlayici::GirdiCikti for GercekIo {
             govde,
             zaman_asimi_ms,
             &self.politika,
+            self.http_test_guven_koku.as_ref(),
         )
     }
     fn http_gizli_ortam(&mut self, ad: &str) -> Result<String, String> {
@@ -4836,11 +4855,12 @@ impl dil::yorumlayici::GirdiCikti for GercekIo {
         &mut self,
         sorgu: &str,
         parametreler: &[String],
+        bicim: dil::yorumlayici::OkumaBicimi,
         zaman_asimi_ms: Option<i64>,
     ) -> Result<Vec<Vec<(String, String)>>, dil::yorumlayici::VeritabaniHatasi> {
         let bitis = postgresql_bitisi(zaman_asimi_ms);
         let db = self.postgresql_oturumunu_al()?;
-        let result = db.oku_son_tarihli(sorgu, parametreler, bitis);
+        let result = db.oku_bicimli(sorgu, parametreler, bicim, bitis);
         db.metrik_ozetini_yayinla();
         result
     }
@@ -5043,6 +5063,7 @@ impl dil::yorumlayici::GirdiCikti for GercekIo {
         // K-391: önceki isteğin yazılmamış aşım işareti sonrakine taşınmaz.
         self.bekleyen_govde_asimi = None;
         self.makine_istegi = false;
+        self.makine_kimligi.ozet = None;
         self.dav_istegi = None;
         self.bekleyen_etag = None;
         loop {
@@ -5465,6 +5486,14 @@ impl dil::yorumlayici::GirdiCikti for GercekIo {
         let govde = dil::yorumlayici::DAV_KIMLIK_REDDI.to_string();
         self.web_taslagini_birak(WebYanitTaslagi::Ozel(401, ek, govde));
     }
+    fn makine_anahtari(&mut self) -> Option<dil::yorumlayici::MakineAnahtari> {
+        self.makine_anahtarini_ver()
+    }
+    fn makine_kimlik_reddi_gonder(&mut self) {
+        let ek = self.bearer_basligi();
+        let govde = dil::yorumlayici::MAKINE_KIMLIK_REDDI.to_string();
+        self.web_taslagini_birak(WebYanitTaslagi::Ozel(401, ek, govde));
+    }
     fn dav_kova_reddi_gonder(&mut self, saniye: i64) {
         let ek = format!("Retry-After: {}\r\n", saniye.max(1));
         let govde = dil::yorumlayici::DAV_KOVA_REDDI.to_string();
@@ -5844,41 +5873,48 @@ impl dil::yorumlayici::GirdiCikti for GercekIo {
             .len();
         Ok(i64::try_from(bayt).unwrap_or(i64::MAX))
     }
+    /// K-368 (ZM-F021): aşım "yanlış kod" değildir; parola doğrulaması gibi
+    /// kod denetlenmeden sabit 429/503 yanıtı.
     fn totp_dogrula(&mut self, gizli: &str, kod: &str) -> bool {
-        if !self
-            .politika
-            .izin_verir(dil::yetkinlik::Yetkinlik::Kriptografi)
-        {
-            return false;
-        }
+        let durum = match self.totp_adimi(gizli, kod) {
+            Ok(_) => return true,
+            Err(hata) if hata == dil::web_guvenligi::GIRIS_ORAN_ASIMI => 429,
+            Err(hata) if hata == dil::web_guvenligi::GIRIS_ORAN_DEPOSU_YOK => 503,
+            Err(_) => return false,
+        };
+        let yanit = match durum {
+            429 => dil::web_guvenligi::GIRIS_ORAN_ASIMI,
+            _ => dil::web_guvenligi::GIRIS_ORAN_DEPOSU_YOK,
+        };
+        self.durum_yaniti_gonder(durum, yanit);
+        false
+    }
+    fn totp_adimi(&mut self, gizli: &str, kod: &str) -> Result<i64, String> {
+        self.politika
+            .gerektir(dil::yetkinlik::Yetkinlik::Kriptografi)?;
         if self.web_istek_yedegi.is_some() {
             let karar = self.web_guvenligi.rate_limit_artir(
                 dil::web_guvenligi::RateLimitTuru::Giris,
                 "totp",
                 web_duvar_saati_ms(),
             );
-            // K-368 (ZM-F021): aşım "yanlış kod" değildir; parola
-            // doğrulaması gibi kod denetlenmeden sabit 429/503 yanıtı.
             match karar {
                 Ok(karar) if karar.izinli => {}
                 Ok(_) => {
                     if let Some(sink) = &self.metrik {
                         sink.rate_reject();
                     }
-                    self.durum_yaniti_gonder(429, dil::web_guvenligi::GIRIS_ORAN_ASIMI);
-                    return false;
+                    return Err(dil::web_guvenligi::GIRIS_ORAN_ASIMI.into());
                 }
-                Err(_) => {
-                    self.durum_yaniti_gonder(503, dil::web_guvenligi::GIRIS_ORAN_DEPOSU_YOK);
-                    return false;
-                }
+                Err(_) => return Err(dil::web_guvenligi::GIRIS_ORAN_DEPOSU_YOK.into()),
             }
         }
         let saniye = std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
             .map(|s| s.as_secs() as i64)
             .unwrap_or(0);
-        dil::guvenlik::totp_dogrula(gizli, kod, saniye)
+        dil::guvenlik::totp_adimi(gizli, kod, saniye)
+            .ok_or_else(|| dil::guvenlik::TOTP_REDDI.into())
     }
     fn parola_ozeti_uret(&mut self, parola: &str) -> Result<String, String> {
         self.politika
@@ -6119,8 +6155,16 @@ fn calistir_gercek_io_ile(
         eprintln!("{hata}");
         return ExitCode::from(2);
     }
+    let test_koku = match http_guven_koku::yukle(girdi) {
+        Ok(kok) => kok,
+        Err(hata) => {
+            eprintln!("{hata}");
+            return ExitCode::from(2);
+        }
+    };
     let mut taban = girdi.gercek_io(web_modu, program_argumanlari(), politika.clone());
     taban.metrik = metrik;
+    taban.http_test_guven_koku = test_koku;
     let guvenilir_betikler = taban.guvenilir_betikler.clone();
     let mut io = dil::yorumlayici::PolitikaliIo::politikali(taban, politika.clone());
     calistir_io_ile(girdi, &politika, &mut io, Some(&guvenilir_betikler))
@@ -6233,7 +6277,7 @@ fn calistir_io_ile(
         let _ = kume.dav_yollari.set(program.dav_yollari());
     }
     if let Err(tani) = dil::cozumleyici::yetkinlikleri_denetle(&program, politika)
-        .and_then(|()| girdi.dav_cozucusunu_denetle(&program))
+        .and_then(|()| girdi.kimlik_cozuculerini_denetle(&program))
     {
         eprint!("{}", tani_raporu(&tani, &girdi.kaynak));
         return ExitCode::FAILURE;
@@ -6320,7 +6364,7 @@ fn dene_komutu(girdi: &KaynakGirdisi) -> ExitCode {
     // `dene` toplayan IO ile koşar, gerçek ağa çıkmaz (K-387 öncesi profil).
     if let Err(tani) =
         dil::cozumleyici::yetkinlikleri_denetle(&program, &girdi.yan_etkisiz_politika())
-            .and_then(|()| girdi.dav_cozucusunu_denetle(&program))
+            .and_then(|()| girdi.kimlik_cozuculerini_denetle(&program))
     {
         eprint!("{}", tani_raporu(&tani, &girdi.kaynak));
         return ExitCode::FAILURE;

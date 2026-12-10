@@ -23,8 +23,8 @@ kılar. Clippy ölçümü sabit Rust araç zinciriyle üretim `lib` ve `dil` iki
 | `compiler/src/ayristirici/cumle.rs::cumle_ayristir#1` | 485→507 (+22/+24) | 33→34 (+1/+5) | PAY İÇİNDE |
 | `compiler/src/ayristirici/cumle/gorunum.rs::gorunum_dugumu_kur#1` | 91→91 (+0/+10) | 2→2 (+0/+2) | SABİT |
 | `compiler/src/ayristirici/ifade.rs::kosul_atomu_ic#1` | 183→186 (+3/+19) | 12→12 (+0/+3) | PAY İÇİNDE |
-| `compiler/src/ayristirici/ifade.rs::yapili_kalip_ic#1` | 427→429 (+2/+24) | 54→54 (+0/+5) | PAY İÇİNDE |
-| `compiler/src/ayristirici/kimlik_iletisim.rs::yapili_kalip#1` | 92→98 (+6/+10) | 0→0 (+0/+2) | PAY İÇİNDE |
+| `compiler/src/ayristirici/ifade.rs::yapili_kalip_ic#1` | 427→413 (-14/+24) | 54→52 (-2/+5) | İYİLEŞTİ |
+| `compiler/src/ayristirici/kimlik_iletisim.rs::yapili_kalip#1` | 92→95 (+3/+10) | 0→0 (+0/+2) | PAY İÇİNDE |
 | `compiler/src/bicimleyici.rs::bicimle#1` | 112→112 (+0/+12) | 22→22 (+0/+5) | SABİT |
 | `compiler/src/bicimleyici.rs::satiri_parcala#1` | 73→73 (+0/+8) | 15→15 (+0/+3) | SABİT |
 | `compiler/src/cli/ayar.rs::cozumle#1` | 94→96 (+2/+10) | 8→8 (+0/+2) | PAY İÇİNDE |
@@ -36,7 +36,7 @@ kılar. Clippy ölçümü sabit Rust araç zinciriyle üretim `lib` ve `dil` iki
 | `compiler/src/cozumleyici/etki.rs::cumle_bilgisi#1` | 178→187 (+9/+18) | 12→13 (+1/+3) | PAY İÇİNDE |
 | `compiler/src/cozumleyici/etki.rs::denetle#1` | 133→132 (-1/+14) | 5→5 (+0/+2) | İYİLEŞTİ |
 | `compiler/src/cozumleyici/etki.rs::ifade_bilgisi#1` | 119→125 (+6/+12) | 7→7 (+0/+2) | PAY İÇİNDE |
-| `compiler/src/cozumleyici/ifade.rs::ifade_denetle_ic#1` | 964→988 (+24/+24) | 37→38 (+1/+5) | PAY İÇİNDE |
+| `compiler/src/cozumleyici/ifade.rs::ifade_denetle_ic#1` | 964→960 (-4/+24) | 37→37 (+0/+5) | İYİLEŞTİ |
 | `compiler/src/cozumleyici/yetkinlik.rs::cumle_bilgisi#1` | 173→178 (+5/+18) | 8→9 (+1/+2) | PAY İÇİNDE |
 | `compiler/src/cozumleyici/yetkinlik.rs::ifade_bilgisi#1` | 112→116 (+4/+12) | 6→6 (+0/+2) | PAY İÇİNDE |
 | `compiler/src/eposta.rs::gonder_ic#1` | 87→87 (+0/+9) | 7→7 (+0/+2) | SABİT |
@@ -61,7 +61,7 @@ kılar. Clippy ölçümü sabit Rust araç zinciriyle üretim `lib` ve `dil` iki
 | `compiler/src/main.rs::ekle_komutu#1` | 135→135 (+0/+14) | 10→10 (+0/+2) | SABİT |
 | `compiler/src/main.rs::govde#1` | 150→165 (+15/+15) | 17→18 (+1/+4) | PAY İÇİNDE |
 | `compiler/src/main.rs::io_izi_komutu#1` | 108→113 (+5/+11) | 10→10 (+0/+2) | PAY İÇİNDE |
-| `compiler/src/main.rs::istek_al#1` | 113→120 (+7/+12) | 12→14 (+2/+3) | PAY İÇİNDE |
+| `compiler/src/main.rs::istek_al#1` | 113→121 (+8/+12) | 12→14 (+2/+3) | PAY İÇİNDE |
 | `compiler/src/main.rs::istek_govdesini_oku#1` | 79→87 (+8/+8) | 12→11 (-1/+3) | İYİLEŞTİ |
 | `compiler/src/main.rs::web_istegini_baslat#1` | 85→66 (-19/+9) | 6→6 (+0/+2) | İYİLEŞTİ |
 | `compiler/src/main.rs::web_modunu_ayikla#1` | 88→16 (-72/+9) | 4→2 (-2/+2) | İYİLEŞTİ |
@@ -71,7 +71,7 @@ kılar. Clippy ölçümü sabit Rust araç zinciriyle üretim `lib` ve `dil` iki
 | `compiler/src/paket.rs::ziyaret_et#1` | 186→186 (+0/+19) | 4→4 (+0/+2) | SABİT |
 | `compiler/src/paket/uzak.rs::paketleri_hazirla#1` | 171→171 (+0/+18) | 4→4 (+0/+2) | SABİT |
 | `compiler/src/postgresql.rs::migration_ust_seviye_kelimeleri#1` | 77→77 (+0/+8) | 19→19 (+0/+4) | SABİT |
-| `compiler/src/proje.rs::bildirimi_oku#1` | 209→226 (+17/+21) | 4→3 (-1/+2) | İYİLEŞTİ |
+| `compiler/src/proje.rs::bildirimi_oku#1` | 209→230 (+21/+21) | 4→3 (-1/+2) | İYİLEŞTİ |
 | `compiler/src/proje.rs::uzak_bagimliliklari_guncelle#1` | 94→94 (+0/+10) | 12→12 (+0/+3) | SABİT |
 | `compiler/src/proje.rs::veritabani_bildirimini_al#1` | 92→92 (+0/+10) | 12→12 (+0/+3) | SABİT |
 | `compiler/src/registry.rs::targets_yapisini_dogrula#1` | 95→95 (+0/+10) | 5→5 (+0/+2) | SABİT |
@@ -82,11 +82,11 @@ kılar. Clippy ölçümü sabit Rust araç zinciriyle üretim `lib` ve `dil` iki
 | `compiler/src/web_listener.rs::extract#1` | 104→89 (-15/+11) | 8→7 (-1/+2) | İYİLEŞTİ |
 | `compiler/src/yorumlayici.rs::gorevleri_calistir#1` | 136→144 (+8/+14) | 2→2 (+0/+2) | PAY İÇİNDE |
 | `compiler/src/yorumlayici.rs::json_nesnesi_ayristir#1` | 96→96 (+0/+10) | 8→8 (+0/+2) | SABİT |
-| `compiler/src/yorumlayici/cumle.rs::blok_calistir_async#1` | 815→813 (-2/+24) | 1→1 (+0/+2) | İYİLEŞTİ |
-| `compiler/src/yorumlayici/ifade.rs::degerlendir_async#1` | 850→812 (-38/+24) | 1→1 (+0/+2) | İYİLEŞTİ |
+| `compiler/src/yorumlayici/cumle.rs::blok_calistir_async#1` | 815→819 (+4/+24) | 1→1 (+0/+2) | PAY İÇİNDE |
+| `compiler/src/yorumlayici/ifade.rs::degerlendir_async#1` | 850→811 (-39/+24) | 1→1 (+0/+2) | İYİLEŞTİ |
 | `compiler/src/yorumlayici/io_izi.rs::olay_semasini_denetle#1` | 149→164 (+15/+15) | 20→21 (+1/+4) | PAY İÇİNDE |
 | `compiler/src/yorumlayici/kaynak.rs::deger_heap_bayti#1` | 101→101 (+0/+11) | 8→8 (+0/+2) | SABİT |
-| `compiler/src/yorumlayici/kimlik_iletisim.rs::intrinsic_degerlendir#1` | 125→126 (+1/+13) | 4→4 (+0/+2) | PAY İÇİNDE |
+| `compiler/src/yorumlayici/kimlik_iletisim.rs::intrinsic_degerlendir#1` | 125→130 (+5/+13) | 4→4 (+0/+2) | PAY İÇİNDE |
 | `compiler/src/yorumlayici/web_istek.rs::web_istegini_calistir#1` | 113→124 (+11/+12) | 9→10 (+1/+2) | PAY İÇİNDE |
 
 Eşik aşımı otomatik bir tasarım hükmü değildir; işi durdurup işlevi bölme veya

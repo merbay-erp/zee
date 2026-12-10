@@ -1,0 +1,8 @@
+# K-448 (RFC-0049) — ürün J kullanıcı aramasını sorgu dizgisine koyar; `&`,
+# `/`, `+` ve Türkçe harfler bağlantıyı bozmaz. Değişiklik öncesi S015.
+
+arama "A&B Ş/1" olsun
+kod aramanın url karşılığı olsun
+"/cihazlar?ara=" ile kod yaz
+artı "1+1" olsun
+artının url karşılığı yaz

@@ -9,10 +9,11 @@
 
 use super::codec::{birim_sonuc_coz, birim_sonuc_yaz, bool_coz, bool_yaz};
 use super::*;
-use crate::yorumlayici::{DavKimligi, DavKova};
+use crate::yorumlayici::{DavKimligi, DavKova, MakineAnahtari};
 
 /// DAV kimlik kararı ve DAV isteği olayları.
-pub(super) const OLAYLAR: [&str; 5] = [
+pub(super) const OLAYLAR: [&str; 6] = [
+    "makine_anahtari",
     "dav_kimligi",
     "dav_ozet_dogrula",
     "dav_kovasi",
@@ -28,6 +29,7 @@ fn kova_gecerli(olay: &IzOlay) -> bool {
 
 fn sonuc_gecerli(olay: &IzOlay) -> bool {
     match (olay.islem.as_str(), olay.argumanlar.len()) {
+        ("makine_anahtari", 0) => matches!(olay.sonuc.len(), 0 | 2),
         ("dav_kimligi", 0) => matches!(olay.sonuc.len(), 0 | 3),
         ("dav_ozet_dogrula", 1) => olay.sonuc.len() == 1 && bool_coz(&olay.sonuc[0]).is_ok(),
         ("dav_kovasi", 2) => kova_gecerli(olay),
@@ -72,6 +74,26 @@ pub(super) fn kaydet_kimlik<T: GirdiCikti>(io: &mut IzKaydedenIo<T>) -> Option<D
     let kimlik = io.ic.dav_kimligi();
     io.kaydet("dav_kimligi", Vec::new(), kimlik_yaz(&kimlik));
     kimlik
+}
+
+/// K-449: iz yalnız özeti ve çözücü adını taşır; ham anahtar adaptördedir.
+pub(super) fn kaydet_anahtar<T: GirdiCikti>(io: &mut IzKaydedenIo<T>) -> Option<MakineAnahtari> {
+    let anahtar = io.ic.makine_anahtari();
+    let alanlar = anahtar.as_ref().map_or_else(Vec::new, |a| {
+        vec![a.ozet.clone(), a.cozucu.clone().unwrap_or_default()]
+    });
+    io.kaydet("makine_anahtari", Vec::new(), alanlar);
+    anahtar
+}
+
+pub(super) fn oynat_anahtar(io: &mut IzYenidenOynatici) -> Option<MakineAnahtari> {
+    match io.siradaki("makine_anahtari", Vec::new())?.as_slice() {
+        [ozet, cozucu] => Some(MakineAnahtari {
+            ozet: ozet.clone(),
+            cozucu: bos_degilse(cozucu),
+        }),
+        _ => None,
+    }
 }
 
 pub(super) fn kaydet_ozet<T: GirdiCikti>(io: &mut IzKaydedenIo<T>, ozet: Option<&str>) -> bool {

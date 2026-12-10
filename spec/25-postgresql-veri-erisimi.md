@@ -65,8 +65,17 @@ aktif kira yarıda kesilmez ve son sahibi bıraktığında kapanır.
   `Sonuç<TamSayı>` döndürür ve yalnız eylem içinde geçerlidir.
 - Parametreyi SQL metnine birleştirmek adaptör davranışı OLAMAZ. Her parametre
   extended-query protokolünde ayrı `TEXT` değeri olarak bind edilmelidir.
-- Okuma sütunları non-null metin olmak ZORUNDADIR. Farklı PostgreSQL tipi
+- `okumayı dene` sütunları non-null metin olmak ZORUNDADIR. Farklı PostgreSQL tipi
   `::text`, NULL olasılığı `COALESCE` ile sorguda açıkça çözülür.
+- ZORUNLU (K-452, RFC-0049 G): `"SQL" sorgusunu parametreler ile json olarak
+  okumayı dene` aynı bind, sınır, son tarih, yeniden bağlanma ve dönüş türünü
+  (`Sonuç<List<Metin sözlüğü>>`) taşır; her hücre değerin kanonik JSON metnidir
+  ve spec/26'daki JSON okumalarıyla açılır. NULL `null`; `text`, `varchar`,
+  `char`, `name` ve `uuid` JSON metni; `smallint`, `integer`, `bigint` ve
+  `numeric` JSON sayısı (`numeric` ölçeği korunur); `boolean` `true`/`false`
+  olur. Tür kümesi kapalıdır: başka tür ve sonlu olmayan `numeric` sütun adını
+  taşıyan C025'tir; zaman, `json` ve kayan nokta sorguda açıkça `::text` yapılır.
+  Seçilmeyen sütun sözlükte yoktur, NULL sayılmaz. IO izinde ayrı olaydır.
 - Veritabanı reddi `C025` Hata değeridir. PostgreSQL sağlıyorsa `sqlstate`,
   `kısıt` ve `tablo` Hata verisinde korunur.
 

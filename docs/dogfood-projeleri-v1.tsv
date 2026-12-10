@@ -18,3 +18,5 @@ urun-g	dogfood/urun-g	8e8101cee72b7b3db1b17db97eb49ab5c6fecd8f	active
 urun-h	dogfood/urun-h	91fcfc76a81f08b7551bf0e78c35c972d376e695	active
 # urun-i depo dışı gerçek ürünün (ZeeOS) depo içi kanıt aynasıdır; koken_commit harici ürün commit'idir (K-407/ADR-181).
 urun-i	dogfood/urun-i	6e8af89a6c5caa39ec4bd3ab1317036f56997141	active
+# urun-j depo dışı gerçek uzaktan izleme ürününün depo içi kanıt aynasıdır; ürün henüz sürüm denetiminde olmadığından koken_commit aynanın kurulduğu taban commit'idir (K-448/RFC-0049).
+urun-j	dogfood/urun-j	00f72efb1ebb241b18cafddf3862030f55ec588e	active

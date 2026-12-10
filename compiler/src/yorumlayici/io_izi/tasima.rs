@@ -66,10 +66,11 @@ pub(super) fn postgresql_oku_oynat(
     io: &mut IzYenidenOynatici,
     sorgu: &str,
     parametreler: &[String],
+    bicim: OkumaBicimi,
 ) -> Result<Vec<Vec<(String, String)>>, VeritabaniHatasi> {
     let mut argumanlar = vec![sorgu.into()];
     argumanlar.extend(parametreler.iter().cloned());
-    let Some(alanlar) = io.siradaki("postgresql_oku", argumanlar) else {
+    let Some(alanlar) = io.siradaki(bicim.iz_adi(), argumanlar) else {
         return Err(VeritabaniHatasi {
             mesaj: io
                 .hata
@@ -81,7 +82,7 @@ pub(super) fn postgresql_oku_oynat(
     match veritabani_okuma_coz(&alanlar) {
         Ok(sonuc) => sonuc,
         Err(hata) => {
-            io.bozuk_sonuc("postgresql_oku", hata);
+            io.bozuk_sonuc(bicim.iz_adi(), hata);
             Err(VeritabaniHatasi {
                 mesaj: io
                     .hata

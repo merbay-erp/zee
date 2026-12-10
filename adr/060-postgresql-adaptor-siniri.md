@@ -163,3 +163,14 @@ hatasıyla döner ve gereksiz tur kalkar. Tanınan türlerin listesi
 yükseltmesi listeyi aynı değişiklikte yeniler. Önce `prepare` etmek her okumaya
 bir tur eklediği, bütün sürücüyü depoya almak bakım yükü getirdiği için
 seçilmedi. GB-199 kapandı.
+
+## Ek — K-452: JSON biçimli okuma (10 Aralık 2026)
+
+Metin sözleşmesi NULL'ı SQL'de bir metne çevirmeye, sayacı `::text` yapmaya
+zorluyordu (ürün J). Seçenekler: karışık türlü sözlük (yeni değer türü ve tür
+denetimi ister), NULL sütunu sözlükten atmak (yanlış yazılan sütun adı sessizce
+NULL olur) ve hücreyi kanonik JSON metni vermek. Sonuncusu seçildi; K-448
+okumaları türü zaten denetler, yeni değer türü ve kelime yoktur. Eski okuma
+aynıdır. `numeric` ikili biçimi adaptörde çözülür, yeni bağımlılık eklenmez;
+yeni tek katman kenarı `postgresql → kodlama` (altyapı → temel) yönündedir.
+Kayıplı ya da yerel ayara bağlı türler bilinçli olarak dışarıdadır.

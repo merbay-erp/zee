@@ -2566,6 +2566,68 @@ HEAD rotası olmayan yolda HEAD artık GET rotasıyla eşleşir, gövde yazılma
 `compiler/tests/dosya_yaniti_testi.rs::head_get_rotasinda_gercek_surecte_200_govdesiz`,
 `regression/security/head-get-ortuk.dil`. GB-185 eki.
 
+## K-456 — Kapanmış stdout'ta panik metni
+
+**Durum: AÇIK.** K-435 SIGPIPE incelemesinde görüldü: stdout'un okuyan ucu
+kapalıyken `dil sürüm --json` Rust panik metni basıp 1 ile çıkar (v1.0.0-rc.3).
+Beklenen: panik metni olmadan, belgeli bir çıkış koduyla bitmesi. Çözüm CLI
+çıktısının tek yazım yolundan geçmesini ve regresyon vakasını ister.
+
+## K-455 — Masaüstü yetenekleri ve taşıma profilleri tablosu
+
+**Durum: KAPALI.** Ürün J raporu; yalnız belge. Kaynak envanterinde ekran, girdi,
+ses, kamera ve masaüstü oturumu API'si, istemci sertifikası, WebSocket ve yamux
+yoktur; [tablo](platform-ve-tasima-destegi.md) bunu açıkça yazar. Yeni yüzey
+açılmadı.
+
+## K-454 — Tekrarlanabilir yerel uygulama paketi
+
+**Durum: KISMEN.** Ürün J raporu. [Yol](yerel-uygulama-paketi.md), örnek proje,
+paketleyici ve iki platform ailesinin kur/kaldır betikleri yazıldı. Kanıt:
+`compiler/tests/uygulama_paketi_testi.rs` (macOS, Linux ve Windows
+CI'ında gerçek ikili). Açık: sürüm ikilisiyle `kurulum-tatbikati`.
+
+## K-453 — Platform kasasından gizli değer
+
+**Durum: KAPALI.** Ürün J raporu. [Başlatıcılar](platform-kasasi.md) dil yüzeyi
+açmadan K-339 ad modelini kullanır. Kanıt:
+`compiler/tests/platform_kasasi_testi.rs` (macOS'ta gerçek anahtar zinciri,
+Windows CI'ında gerçek kimlik bilgisi kaydı), GB-206.
+
+## K-452 — JSON biçimli PostgreSQL okuması (RFC-0049 G)
+
+**Durum: KAPALI.** Ürün J kanıtı; freeze sınıfı `dogfood-change`. Kanıt:
+`compiler/tests/postgresql_testi.rs` (gerçek PostgreSQL 16 vakası dahil),
+`compiler/src/postgresql/sonuc/json.rs`, spec/25, ADR-060 eki. Zaman ve `json`
+türleri açılmadı.
+
+## K-451 — Doğrulanan TOTP kodunun zaman adımı (RFC-0049 F)
+
+**Durum: KAPALI.** Ürün J kanıtı; freeze sınıfı `dogfood-change`. Kanıt:
+`compiler/tests/totp_adimi_testi.rs`, `dogfood/urun-j/korpus/j005-totp-adimi.dil`,
+spec/12 §5, ADR-083 eki, GB-205. RFC-0049 G ayrı iştir.
+
+## K-450 — HTTPS test güven kökü, hata sınıfı ve Retry-After (RFC-0049 D, E)
+
+**Durum: KAPALI.** Ürün J kanıtı; freeze sınıfı `dogfood-change`. Kanıt:
+`compiler/tests/http_test_koku_testi.rs` (gerçek `dil çalıştır` ve yerel TLS
+sunucusu), `compiler/src/http_sonucu.rs`, spec/23, ADR-091 eki, GB-204.
+RFC-0049 F ve G ayrı işlerdir.
+
+## K-449 — JSON yanıtı ve Bearer anahtarlı makine ucu (RFC-0049 B, C)
+
+**Durum: KAPALI.** Ürün J kanıtı; freeze sınıfı `dogfood-change`. Kanıt:
+`compiler/tests/makine_anahtari_testi.rs` (gerçek worker, hermetik adaptör, IO
+izi), `dogfood/urun-j`, spec/11, spec/12, ADR-184, GB-203. RFC-0049 D–G ayrı
+işlerdir.
+
+## K-448 — Yetkinliksiz JSON okuma ve URL bileşeni (RFC-0049 A)
+
+**Durum: KAPALI.** Ürün J kanıtı; freeze sınıfı `dogfood-change`. Kanıt:
+`compiler/tests/json_okuma_testi.rs`, `compiler/src/kodlama/json/testler.rs`
+(`serde_json` ile karşılaştırmalı), `dogfood/urun-j`, spec/26, GB-202. RFC-0049
+B–G dilimleri ayrı işlerdir.
+
 ## K-447 — Uzun ömürlü web süreci ölçümü
 
 **Durum: SÜRÜYOR.** Kaynak: dış inceleme ZEE-A06. [Araç ve yöntem](incelemeler/k447/README.md)
@@ -2627,8 +2689,11 @@ süreci), `oturum_fuzz_testi` ve gerçek PostgreSQL 16 denemesi.
 
 **Durum: SÜRÜYOR.** Üç hedef, tohum korpusu ve stable yeniden oynatma hazır
 ([rehber](fuzzing.md)); ilk bulgu K-437 ile kapandı. Hedefler
-günlük koşuya ve RC kapısına birlikte girdi (on üç hedef). Kalan: yerel ASan
-denemesi ve ilk temiz günlük koşu. Kapsam dışı: soket reaktörünün
+günlük koşuya ve RC kapısına birlikte girdi (on üç hedef). 10 Aralık
+2026 yerel ASan denemesi (macOS arm64, hedef başına 15 dakika) bulgusuz:
+`posta_akisi` 3.862.854, `postgresql_teli` 13.761.482, `tls_oturumu` 1.863.686
+koşu. `tls_oturumu`nun ilk denemesi SIGPIPE ile yarıda kaldı ve sayılmadı; hedef
+sinyali artık `dil` ikilisi gibi yok sayar. Kalan: ilk temiz günlük koşu. Kapsam dışı: soket reaktörünün
 zamanlama davranışı (gerçek süreç testlerinde) ve veritabanı TLS'i (native-tls).
 
 ## K-436 — Sürüm/araç zinciri kimliği ve kullanıcı README'si

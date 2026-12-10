@@ -9,10 +9,10 @@ pub(super) fn degerlendir(
     son_tarihi_denetle(io, satir)?;
     let sonuc = match (kimlik, degerler) {
         (crate::intrinsic::HTTP_JSON, [Deger::Metin(metin)]) => {
-            json_sozlugu(metin).map(Deger::Sozluk)
+            json_sozlugu(metin).map(Deger::Sozluk).map_err(|_| None)
         }
         (crate::intrinsic::HTTP_GIZLI_ORTAM, [Deger::Metin(ad)]) => {
-            io.http_gizli_ortam(ad).map(Deger::Metin)
+            io.http_gizli_ortam(ad).map(Deger::Metin).map_err(|_| None)
         }
         (
             crate::intrinsic::HTTP_ISTEK,
@@ -28,12 +28,8 @@ pub(super) fn degerlendir(
             let kalan = son_tarih_kalani(io, satir)?.map(|(_, kalan)| kalan);
             let sure = kalan.map_or(*sure, |kalan| (*sure).min(kalan));
             io.http_istek(url, yontem, &basliklar_metin, govde, sure)
-                .map(|(durum, govde)| {
-                    Deger::Sozluk(vec![
-                        ("durum".into(), Deger::Metin(durum.to_string())),
-                        ("gövde".into(), Deger::Metin(govde)),
-                    ])
-                })
+                .map(yanit_sozlugu)
+                .map_err(|hata| Some(hata.yazimi()))
         }
         _ => return Err(ic_hata(satir)),
     };
@@ -43,16 +39,35 @@ pub(super) fn degerlendir(
             basarili: true,
             icerik: Box::new(icerik),
         },
-        Err(_) => Deger::Sonuc {
+        Err(tur) => Deger::Sonuc {
             basarili: false,
             icerik: Box::new(Deger::Hata(Box::new(HataDegeri {
                 kod: "C018".into(),
                 mesaj: "HTTP işlemi başarısız; sır içeren ayrıntılar gizlendi".into(),
                 neden: None,
-                veri: Vec::new(),
+                // K-450: yalnız sabit sınıf adı; adaptör ayrıntısı taşınmaz.
+                veri: tur
+                    .map(|tur: &str| ("tür".into(), Deger::Metin(tur.into())))
+                    .into_iter()
+                    .collect(),
             }))),
         },
     })
+}
+
+/// `yeniden_dene_saniye` yalnız geçerli `Retry-After` varsa eklenir (K-450).
+fn yanit_sozlugu(yanit: crate::http_sonucu::HttpYaniti) -> Deger {
+    let mut alanlar = vec![
+        ("durum".into(), Deger::Metin(yanit.durum.to_string())),
+        ("gövde".into(), Deger::Metin(yanit.govde)),
+    ];
+    if let Some(saniye) = yanit.yeniden_dene_saniye {
+        alanlar.push((
+            "yeniden_dene_saniye".into(),
+            Deger::Metin(saniye.to_string()),
+        ));
+    }
+    Deger::Sozluk(alanlar)
 }
 
 #[cfg(not(target_arch = "wasm32"))]

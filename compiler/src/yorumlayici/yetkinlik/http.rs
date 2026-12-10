@@ -18,12 +18,10 @@ macro_rules! yontemler {
             basliklar: &[(String, String)],
             govde: &str,
             zaman_asimi_ms: i64,
-        ) -> Result<(i64, String), String> {
-            self.gerektir(Yetkinlik::Ag)
-                .map_err(|_| "HTTP ağ yetkinliği kapalı".to_string())?;
-            self.politika
-                .ag_istegini_denetle(url)
-                .map_err(|_| "HTTP hedefi izinli değil".to_string())?;
+        ) -> Result<crate::http_sonucu::HttpYaniti, crate::http_sonucu::HttpHatasi> {
+            let red = |_| crate::http_sonucu::HttpHatasi::IstekReddi;
+            self.gerektir(Yetkinlik::Ag).map_err(red)?;
+            self.politika.ag_istegini_denetle(url).map_err(red)?;
             self.ic
                 .http_istek(url, yontem, basliklar, govde, zaman_asimi_ms)
         }

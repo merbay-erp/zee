@@ -4,7 +4,7 @@
 /// Hover açıklamaları: kalıp kelimesi → tek satır Türkçe açıklama + örnek.
 /// (Kaynak: spec/02-dizim ve dil turu; kelime kalıbın son ya da ayırt edici
 /// parçasıdır.)
-pub(super) const KELIME_ACIKLAMALARI: [(&str, &str); 95] = [
+pub(super) const KELIME_ACIKLAMALARI: [(&str, &str); 101] = [
     ("yaz", "Cümleyi bitirir: değeri ekrana (ya da `X dosyasına`) yazar.\n\n`\"Merhaba\" ile isim yaz`"),
     ("olsun", "Ad tanımlar ya da var olan ada atar; tür ilk değerden çıkar ve sonra değişmez.\n\n`yaş 10 olsun`"),
     ("ise", "Koşul dalı açar; koşul yüklem-sonludur (`...se/...sa`).\n\n`yaş 8 veya daha büyükse`"),
@@ -45,7 +45,7 @@ pub(super) const KELIME_ACIKLAMALARI: [(&str, &str); 95] = [
     ("çerezine", "Web: yanıtla Set-Cookie gönderir; okumak için rota içinde `çerezler` sözlüğü hazırdır.\n\n`\"oturum\" çerezine kimlik yaz`"),
     ("herkese", "Durum değiştiren rotanın açık erişim politikasıdır; CSRF yine zorunludur.\n\n`herkese açık`"),
     ("önbelleklenebilir", "GET/HEAD rotasının açık politikası: oturum/CSRF/çerez kullanmayan 200 yanıtı paylaşılan önbelleğe `public, max-age=0, s-maxage=N` ile açar; Set-Cookie'li yanıt `no-store` kalır.\n\n`herkese açık önbelleklenebilir 300 saniye`"),
-    ("makine", "POST rotasının açık politikası: CSRF/Origin istemeyen makine ucu (ör. Outlook autodiscover). Oturum, çerez ve CSRF belirteci derlemede yasaktır (T061), yanıt Set-Cookie taşımaz; gövde yalnız XML/JSON, en çok 8 KiB.\n\n`herkese açık makine uç noktası`"),
+    ("makine", "POST rotasının açık politikası: CSRF/Origin istemeyen makine ucu (ör. Outlook autodiscover). Oturum, çerez ve CSRF belirteci derlemede yasaktır (T061), yanıt Set-Cookie taşımaz; gövde yalnız XML/JSON, en çok 8 KiB. `makine anahtarı gerekli` aynı ucu Bearer kimliğiyle korur.\n\n`herkese açık makine uç noktası`"),
     ("oturum", "Kimliği doğrulanmış kullanıcı isteyen rota politikasıdır.\n\n`oturum gerekli`"),
     ("yetkisi", "Sunucu tarafı rozet denetimi yapan rota politikasıdır.\n\n`\"yönetici\" yetkisi gerekli`"),
     ("istemci", "Handler için oran sınırıyla aynı trusted IP metni.\n\n`ip istemci adresi olsun`"),
@@ -60,6 +60,7 @@ pub(super) const KELIME_ACIKLAMALARI: [(&str, &str); 95] = [
     ("sözlüğünü", "HTTP JSON nesnesini sınırlı, kanonik değerli Metin sözlüğü Sonucu olarak okur."),
     ("argon2", "Parolanın Argon2id PHC özetini üretir (kriptografi yetkinliği); düz parola saklanmaz.\n\n`özet parolanın argon2 özeti olsun`"),
     ("totp", "160 bit Base32 TOTP gizli anahtarı üretir; otpauth bağlantısında kullanılır.\n\n`gizli yeni totp anahtarı olsun`"),
+    ("adımını", "Doğrulanan TOTP kodunun 30 saniyelik zaman adımını TamSayı Sonucu olarak verir; son kabul edilen adımdan büyük değilse kod yeniden kullanılmıştır.\n\n`giriş kod gizli anahtarıyla totp adımını almayı dene olsun`"),
     ("anahtarıyla", "RFC 6238 TOTP kodunu adaptörün saatiyle ±30 saniye penceresinde doğrular.\n\n`kod gizli anahtarıyla doğrulanıyorsa`"),
     ("göndermeyi", "SMTP ile düz metin e-posta gönderir (ağ yetkinliği + `e_posta_bağlantı_değişkeni`); geri alınamaz, eylem içinde kullanılmaz.\n\n`sonuç alıcı konu gövde ile ileti göndermeyi dene olsun`"),
     ("ekli", "SMTP MIME e-posta: Metin alıcı/konu/gövde/HTML/yanıt-adresi/bağlantı ve Metin yol listesi. Boş bağlantı proje ortam ayarını kullanır; ekler için dosya-okuma gerekir. Geri alınamaz; eylem ve iz kaydı kapalıdır.\n\n`sonuç alıcı konu düz html yanıt ekler bağlantı ile ekli ileti göndermeyi dene olsun`"),
@@ -84,12 +85,17 @@ pub(super) const KELIME_ACIKLAMALARI: [(&str, &str); 95] = [
     ("istemcisi", "Giden bağlantıda istemci STARTTLS → Sözlük Sonucu (`doğrulandı` evet/hayır, `doğrulama_hatası`, `sürüm`, `takım`, `sunucu_adı`, `sertifika_sha256`, `spki_sha256`, `zincir_sha256`, `zincir_spki_sha256`). PKIX hatası el sıkışmayı durdurmaz ama açıkça raporlanır (DANE/fırsatçı TLS); MTA-STS `enforce` için `doğrulandı` denetlenmeli.\n\n`tls bağlantıda TLS istemcisi başlatmayı dene \"mx1.alici.ornek\" ile olsun`"),
     ("bağlantıya", "O anki bağlantıya bir satır yazar; CRLF'yi çalışma zamanı ekler, CR/LF/NUL içeren metin reddedilir. Cümle biçiminde hata bağlantı görevini C030 ile bitirir, `... yazmayı dene` Sonuç verir.\n\n`bağlantıya \"220 hazır\" satırını yaz`"),
     ("türünde", "Dosya yanıtının kayıtlı içerik türü (application/pdf, image/png, text/csv, application/zip, OOXML, application/xml, application/x-apple-aspen-config, application/octet-stream …); kayıtta olmayan tür C013 Sonucu. K-406 metin yanıtında (`metnini … türünde gönder`) yalnız metin satırları, başka tür S037.\n\n`sonuç yol dosyasını \"application/pdf\" türünde \"fatura.pdf\" adıyla ek olarak göndermeyi dene olsun`"),
-    ("metnini", "K-406: bellekteki metni kayıtlı metin türüyle (text/plain, text/csv, text/calendar, text/vcard, application/xml) 200 yanıtı olarak gönderir; nosniff + no-store + sandbox CSP, ek (attachment) yok, gövde bayt bayt aynı. RFC-0047: `… türünde <durum> durumuyla gönder` durumu kapalı kümeden seçer (200, 201, 207, 400, 403, 404, 409, 412, 415). Rotayı bitirir; başka tür ya da durum S037.\n\n`xml metnini \"application/xml\" türünde 207 durumuyla gönder`"),
+    ("metnini", "K-406: bellekteki metni kayıtlı metin türüyle (text/plain, text/csv, text/calendar, text/vcard, application/xml, doğrulanan application/json) 200 yanıtı olarak gönderir; nosniff + no-store + sandbox CSP, ek (attachment) yok, gövde bayt bayt aynı. RFC-0047: `… türünde <durum> durumuyla gönder` durumu kapalı kümeden seçer (200, 201, 207, 400, 403, 404, 409, 412, 415). Rotayı bitirir; başka tür ya da durum S037.\n\n`xml metnini \"application/xml\" türünde 207 durumuyla gönder`"),
     ("adıyla", "Dosya yanıtında tarayıcıya önerilen ad; çalışma zamanı `Content-Disposition: attachment` + RFC 6266 `filename*` kurar, CR/LF, tırnak, yol ve yön karakterli ad C013.\n\n`sonuç yol dosyasını \"text/csv\" türünde \"kişiler.csv\" adıyla ek olarak göndermeyi dene olsun`"),
     ("onaltılık", "Dosyanın ilk 1–64 baytını küçük harf onaltılık Metin Sonucu olarak okur (dosya-okuma); içerik imzası denetimi içindir, dosya daha kısaysa olan kadar.\n\n`imza yol dosyasının ilk 8 baytını onaltılık okumayı dene olsun`"),
     ("baytından", "Dosyanın verilen bayt konumundan en çok 1 MiB'lık aralığını okur (dosya-okuma): `metin olarak` katı UTF-8 Metin, `base64` ikili içeriği base64 Metin olarak verir; dosya sonunda olan kadar.\n\n`bölüm yol dosyasının 0 baytından 65536 baytını metin olarak okumayı dene olsun`"),
     ("base64", "Kodlama adı: aralıklı okumada ikili içeriği RFC 4648 base64 Metin olarak verir; `çözerek` kalıbında MIME base64'ü (CRLF/boşluk atlanır, dolgu zorunlu) baytlara çözer.\n\n`ek parça base64 çözerek yol dosyasına yazmayı dene olsun`"),
     ("quoted_printable", "Kodlama adı: RFC 2045 quoted-printable gövdeyi baytlara çözer; yumuşak satır sonu birleşir, bozuk `=` dizisi C032 `kaçış`. Bellekte `gövdenin quoted_printable çözümünü [latin1|latin5|cp1254 olarak] almayı dene` → Sonuç<Metin> (CRLF ya da LF satır sonu); `metnin quoted_printable karşılığı` UTF-8 metni QP'ye kodlar.\n\n`ek parça quoted_printable çözerek yol dosyasına yazmayı dene olsun`"),
+    ("alanlarını", "JSON nesnesinin alanlarını Metin sözlüğü Sonucu olarak verir; her değer kanonik JSON metnidir ve aynı kalıpla yeniden okunur. Yetkinlik istemez; bozuk belge C016.\n\n`kök belgenin json alanlarını almayı dene olsun`"),
+    ("öğelerini", "JSON dizisinin öğelerini kanonik JSON metni listesi Sonucu olarak verir; yetkinlik istemez.\n\n`okuma düğümün json öğelerini almayı dene olsun`"),
+    ("türünü", "JSON değerinin türü: nesne, dizi, metin, sayı, mantıksal ya da boş (null).\n\n`tür düğümün json türünü almayı dene olsun`"),
+    ("ondalığını", "JSON sayısını kayıpsız Ondalık Sonucu yapar; tam sayı için `json tam sayısını`.\n\n`tutar düğümün json ondalığını almayı dene olsun`"),
+    ("url", "Metni tek URL sorgu ya da yol bileşeni olarak yüzde kodlar (RFC 3986); bütün bir adrese uygulanmaz.\n\n`kod aramanın url karşılığı olsun`"),
     ("mime", "Satırlı MIME base64 gövdesi (CR/LF/boşluk/sekme atlanır, dolgu zorunlu): `gövdenin mime base64 çözümünü [latin1|latin5|cp1254 olarak] almayı dene` → Sonuç<Metin>; UTF-8 varsayılan ve katı, sonuç ≤ 16 MiB, bozuk girdi C032 (`tür`, `konum`); yetkinlik istemez.\n\n`düz gövdenin mime base64 çözümünü latin5 olarak almayı dene olsun`"),
     ("çözerek", "Kodlanmış Metni (base64 ya da quoted_printable) çözüp dosyaya bayt-kesin yazar (dosya-yazma): `yazmayı dene` yeni dosya (var olan hedef ezilmez), `eklemeyi dene` sona ekler; sonuç `yol`/`sha256`/`bayt` sözlüğüdür. Bozuk kodlama C032.\n\n`ek parça base64 çözerek \"ek.bin\" dosyasına eklemeyi dene olsun`"),
     ("özeti", "Metnin UTF-8 baytlarının SHA-256 özeti: 64 küçük harf onaltılık Metin; dosya özetiyle aynı biçim, yetkinlik istemez.\n\n`özet gövdenin sha256 özeti olsun`"),

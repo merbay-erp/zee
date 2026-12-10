@@ -471,6 +471,26 @@ kişi "kisi.json" dosyasından okunan veri olsun
 "yedek.csv" dosyasına tablonun csv metni yaz   # CSV yazma (K-058)
 ```
 
+İç içe JSON metni adım adım okunur; her alan yine JSON metnidir (K-448):
+
+```
+belge "{\"kişi\":{\"ad\":\"Işıl\",\"yaş\":9}}" olsun
+kök belgenin json alanlarını almayı dene olsun
+kök başarılıysa
+    alanlar kökün değeri olsun
+    kişi alanların "kişi" değeri olsun
+    okuma kişinin json alanlarını almayı dene olsun
+    okuma başarılıysa
+        bilgiler okumanın değeri olsun
+        ham bilgilerin "ad" değeri olsun
+        ad hamın json metnini almayı dene olsun
+        ad başarılıysa
+            adın değeri yaz                    # Işıl
+```
+
+Diğer istekler: `json öğelerini`, `json tam sayısını`, `json ondalığını`,
+`json türünü`. Bağlantıya konacak metin için `aramanın url karşılığı`.
+
 Gerçek dosya sisteminde `yaz` ve `ekle` K-084/K-128/RFC-0016 ile atomiktir:
 okuyucu yarım dosya görmez, iki zee sürecinin eklediği satırlar kaybolmaz ve
 commit öncesi hata eski içeriği korur. Var olan normal dosyanın Unix
@@ -667,6 +687,9 @@ parola özet ile doğrulanıyorsa
 gizli yeni totp anahtarı olsun                 # 160 bit Base32; otpauth://totp/... içinde kullan
 kod gizli anahtarıyla doğrulanıyorsa           # RFC 6238, ±30 saniye penceresi
     "ikinci adım tamam" yaz
+giriş kod gizli anahtarıyla totp adımını almayı dene olsun   # TamSayı Sonucu (K-451)
+giriş başarılıysa
+    adım girişin değeri olsun                  # hesapta sakla; büyük değilse kod yeniden kullanılmış
 
 sonuç alıcı konu gövde ile ileti göndermeyi dene olsun   # SMTP; geri alınamaz → eylemde T048
 sonuç alıcı konu gövde ile bağlantı üzerinden ileti göndermeyi dene olsun   # SMTP bağlantısı değerden (panel ayarı)

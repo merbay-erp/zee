@@ -131,9 +131,10 @@ impl GirdiCikti for IzYenidenOynatici {
         &mut self,
         sorgu: &str,
         parametreler: &[String],
+        bicim: OkumaBicimi,
         _zaman_asimi_ms: Option<i64>,
     ) -> Result<Vec<Vec<(String, String)>>, VeritabaniHatasi> {
-        tasima::postgresql_oku_oynat(self, sorgu, parametreler)
+        tasima::postgresql_oku_oynat(self, sorgu, parametreler, bicim)
     }
 
     fn postgresql_degistir(
@@ -243,6 +244,10 @@ impl GirdiCikti for IzYenidenOynatici {
 
     fn dav_kimligi(&mut self) -> Option<crate::yorumlayici::DavKimligi> {
         super::dav::oynat_kimlik(self)
+    }
+
+    fn makine_anahtari(&mut self) -> Option<crate::yorumlayici::MakineAnahtari> {
+        super::dav::oynat_anahtar(self)
     }
 
     fn dav_ozet_dogrula(&mut self, ozet: Option<&str>) -> bool {
@@ -427,6 +432,10 @@ impl GirdiCikti for IzYenidenOynatici {
 
     fn totp_dogrula(&mut self, gizli: &str, kod: &str) -> bool {
         k181::oynat_totp_dogrula(self, gizli, kod)
+    }
+
+    fn totp_adimi(&mut self, gizli: &str, kod: &str) -> Result<i64, String> {
+        k181::oynat_totp_adimi(self, gizli, kod)
     }
 
     fn eposta_gonder(

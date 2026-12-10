@@ -13,6 +13,8 @@ use crate::yetkinlik::Yetkinlik;
 pub(in crate::cozumleyici::etki) struct OnbellekIzi {
     dokunus: Option<usize>,
     degisken: Option<usize>,
+    /// `degisken` izinin yalnız `çerezler` okuması (K-449 anahtarlı makine ucu).
+    cerez: Option<usize>,
     ham_govde: Option<usize>,
     /// RFC-0047 E: `yeni uygulama parolası` üretiminin ilk satırı (T063).
     pub(in crate::cozumleyici::etki) uygulama_parolasi: Option<usize>,
@@ -33,6 +35,7 @@ impl OnbellekIzi {
     pub(in crate::cozumleyici::etki) fn birlestir(&mut self, baska: OnbellekIzi) {
         self.dokunus = en_erken(self.dokunus, baska.dokunus);
         self.degisken = en_erken(self.degisken, baska.degisken);
+        self.cerez = en_erken(self.cerez, baska.cerez);
         self.ham_govde = en_erken(self.ham_govde, baska.ham_govde);
         self.uygulama_parolasi = en_erken(self.uygulama_parolasi, baska.uygulama_parolasi);
         self.baslik = en_erken(self.baslik, baska.baslik);
@@ -49,6 +52,15 @@ impl OnbellekIzi {
         toplam: &Self,
     ) -> Option<usize> {
         en_erken(toplam.dokunus, dogrudan.degisken)
+    }
+
+    /// K-449: anahtarlı makine ucunda `oturum` Bearer kararından dolar ve
+    /// okunur; çerez okuması ve geçişli dokunuş reddedilir.
+    pub(in crate::cozumleyici::etki) fn anahtarli_dokunus(
+        dogrudan: &Self,
+        toplam: &Self,
+    ) -> Option<usize> {
+        en_erken(toplam.dokunus, dogrudan.cerez)
     }
 
     /// Geçişli oturum/CSRF/çerez yazma dokunuşu (RFC-0047 DAV, T066).
@@ -103,12 +115,13 @@ impl OnbellekIzi {
 
     /// Ad çözümlemesinden önce çalıştığı için çekimli biçimde kök adayına bakar.
     pub(in crate::cozumleyici::etki) fn degisken(&mut self, ham: &str, satir: usize) {
-        const ADLAR: [&str; 2] = ["oturum", "çerezler"];
-        if ADLAR.contains(&ham)
-            || crate::morfoloji::kok_adaylari(ham)
-                .iter()
-                .any(|kok| ADLAR.contains(&kok.as_str()))
-        {
+        let kokler = crate::morfoloji::kok_adaylari(ham);
+        let adi = |ad: &str| ham == ad || kokler.iter().any(|kok| kok == ad);
+        let cerez = adi("çerezler");
+        if cerez {
+            self.cerez = en_erken(self.cerez, Some(satir));
+        }
+        if cerez || adi("oturum") {
             self.degisken = en_erken(self.degisken, Some(satir));
         }
     }

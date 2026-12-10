@@ -10,6 +10,97 @@ sessizce yapılamaz (master plan bölüm 23) — burada duyurulur.
 **Durum:** 1.0.0-dev geliştirme hattı. Bu kayıttaki değişiklikler
 v1.0.0-rc.3 adayının kaynağında yoktur.
 
+### Yerel uygulama paketi, platform kasası ve destek tablosu (K-453, K-454, K-455)
+
+- [Yerel uygulama paketi](yerel-uygulama-paketi.md): sabit `dil` ikilisi ve
+  bildirilen varlıklar tek imzalı arşive girer; kurulan ve silinen dosyalar
+  kaydedilir.
+- [Platform kasası](platform-kasasi.md): macOS Anahtar Zinciri ya da Windows
+  Kimlik Bilgisi Yöneticisi'ndeki tek kayıt yalnız başlatılan programa verilir.
+- [Masaüstü yetenekleri ve taşıma profilleri](platform-ve-tasima-destegi.md):
+  neyin desteklendiği ve neyin olmadığı. Karşılıklı TLS, WebSocket ve yamux
+  yoktur.
+
+Dil yüzeyi değişmedi, göç gerekmez. Paket macOS, Linux ve Windows'ta,
+kasa macOS ve Windows'ta CI koşucusunda geçti.
+
+### PostgreSQL'den NULL ve sayı okuma (K-452)
+
+```text
+okuma "SELECT ad, bekleyen FROM cihaz" sorgusunu parametreler ile json olarak okumayı dene olsun
+```
+
+Her hücre kanonik JSON metnidir: NULL `null`, boş metin `""`, sayı `9`. Hücreyi
+`json türünü`, `json metnini` ve `json tam sayısını almayı dene` ile aç; NULL'ı
+SQL'de `COALESCE` ile metne çevirmek gerekmez. Metin, `uuid`, tam sayı,
+`numeric` ve `boolean` desteklenir; diğer türlere sorguda `::text` yaz.
+`okumayı dene` aynı sonucu vermeyi sürdürür, göç gerekmez.
+
+### TOTP kodunun zaman adımı (K-451)
+
+Doğrulanan kodun hangi 30 saniyelik adıma ait olduğu artık okunur:
+
+```text
+giriş kod gizli anahtarıyla totp adımını almayı dene olsun
+```
+
+Son kabul edilen adımı saklayıp yalnız daha büyüğünü kabul edersen aynı kod iki
+kez geçmez, sonraki kod da beklemez. Yanlış kod `C028` Sonucudur; giriş denemesi
+sınırı `doğrulanıyorsa` kalıbıyla ortaktır. Göç gerekmez.
+
+### HTTPS istemcisinde hata nedeni, bekleme süresi ve test CA'sı (K-450)
+
+`HTTP isteğini dene` başarısız olunca `hatanın verisi` içindeki `tür` nedeni
+söyler: `zaman_aşımı`, `tls`, `bağlantı`, `ad_çözümleme`, `geçersiz_yanıt`,
+`yanıt_boyutu`, `kaynak_sınırı` ya da `istek_reddi`. Adres, anahtar ve gövde
+hataya girmez. Sunucu geçerli bir `Retry-After` gönderdiyse yanıt sözlüğünde
+`yeniden_dene_saniye` bulunur.
+
+Yerel test sunucusunun CA'sı artık gerçek programla denenebilir:
+
+```text
+http_test_güven_kökü "https://localhost:8443 test/ca.pem" olsun
+```
+
+Kök yalnız o tek yerel hedefte geçerlidir; sertifika doğrulaması kapanmaz.
+Göç gerekmez; hata kodu (`C018`) ve iletisi aynıdır.
+
+### JSON yanıtı ve Bearer anahtarlı makine ucu (K-449)
+
+Makine istemcisine artık ters vekil dönüşümü olmadan JSON verilir ve kimliği
+`Authorization: Bearer` başlığından doğrulanır:
+
+```text
+POST "/makine" adresine istek geldiğinde
+    makine anahtarı gerekli
+    yanıt metnini "application/json" türünde gönder
+```
+
+`proje.dil` içinde `makine_anahtarı_çözücüsü "anahtar_coz" olsun` yazılır.
+İşlem anahtarın kendisini değil SHA-256 özetini alır; ham anahtar programa,
+günlüğe ve yanıta girmez. Eksik ya da yanlış anahtar 401, yinelenen yanlış
+deneme 429 alır. Geçersiz JSON gönderilmez, istek 500 olur. Türlü yanıtta
+401, 429 ve 503 durumları da yazılabilir.
+
+Göç gerekmez. Anahtarı vekille gövdeye taşıyan ürün o kuralı kaldırabilir.
+
+### İç içe JSON okuma ve URL kodlama (K-448)
+
+JSON metni artık ağ yetkisi olmadan ve tür denetimiyle okunur:
+
+```text
+kök belgenin json alanlarını almayı dene olsun
+ad düğümün json metnini almayı dene olsun
+sayı düğümün json tam sayısını almayı dene olsun
+```
+
+`öğelerini`, `ondalığını` ve `türünü` de istenebilir. Bulunmayan alan, `null`
+ve boş metin birbirinden ayrılır. Bozuk belge, yinelenen alan ve sınır aşımı
+programı durdurmaz, `C016` hata değeri döner. `aramanın url karşılığı` metni
+bağlantıya güvenle koyar: `A&B Ş/1` → `A%26B%20%C5%9E%2F1`.
+
+Göç gerekmez; `HTTP JSON sözlüğünü okumayı dene` aynı çalışır.
+
 ### PostgreSQL okuması özel türde takılmaz (K-437)
 
 `enum` gibi özel türde bir sütunu `::text` olmadan seçen sorgu, sonuç

@@ -58,13 +58,36 @@ pub(super) fn yanit_cumlesini_gonder<C: super::GirdiCikti + ?Sized>(
     tur: Option<&str>,
     durum: Option<u16>,
     metin: &str,
-) {
+    satir: usize,
+) -> Result<(), Tani> {
+    if tur == Some(crate::icerik_turu::JSON_TURU) {
+        json_yanitini_denetle(metin, satir)?;
+    }
     match (tur, durum) {
         (Some(tur), None) => cikti.turlu_yanit_gonder(tur, metin),
         (Some(tur), Some(durum)) => cikti.turlu_durumlu_yanit_gonder(tur, durum, metin),
         (None, Some(durum)) => cikti.durum_yaniti_gonder(durum, metin),
         (None, None) => cikti.yanit_gonder(metin),
     }
+    Ok(())
+}
+
+/// K-449 (RFC-0049 B): bozuk JSON istemciye gitmez; istek C016 ile biter ve
+/// spec/11 §5 sabit 500 gövdesine döner. Tanı gövdeden parça taşımaz.
+fn json_yanitini_denetle(metin: &str, satir: usize) -> Result<(), Tani> {
+    crate::kodlama::json_coz(metin).map(drop).map_err(|hata| {
+        let konum = hata
+            .konum
+            .map_or_else(String::new, |k| format!(" ({k}. bayt)"));
+        Tani::yeni(
+            "C016",
+            format!("JSON yanıtı gönderilmedi: {}{konum}.", hata.mesaj),
+            satir,
+            1,
+            1,
+        )
+        .onerili("Metin değerlerini elle tırnaklama; `değerin json metni` ile yaz.".into())
+    })
 }
 
 /// RFC-0047 C (ADR-182 dilim D): ETag yanıt başlığı. Değer güçlü
