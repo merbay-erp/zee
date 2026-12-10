@@ -1309,7 +1309,20 @@ fn dav_istemci_rotasi_gercek_worker_ayri_origin_basic_ve_csrf_muafiyeti() {
         );
     }
     let kapi = kopma::bos_kapi();
-    let _sunucu = Sunucu(baslat(kapi));
+    let sunucu = Sunucu(baslat(kapi));
+    // K-440: anahtar taşıyan süreç çekirdek dökümü bırakamaz.
+    if cfg!(target_os = "linux") {
+        let sinirlar = std::fs::read_to_string(format!("/proc/{}/limits", sunucu.0.id()))
+            .expect("süreç sınırları");
+        let satir = sinirlar
+            .lines()
+            .find_map(|s| s.strip_prefix("Max core file size"))
+            .expect("çekirdek dökümü sınırı");
+        assert_eq!(
+            satir.split_whitespace().collect::<Vec<_>>(),
+            ["0", "0", "bytes"]
+        );
+    }
     let dogru = dav_basic("ALI", &parola.gorunen);
 
     // Kimliksiz: 401 + realm, Set-Cookie yok; çerez yok sayılır.
