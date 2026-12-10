@@ -1279,8 +1279,50 @@ fn dav_istemci_rotasi_gercek_worker_ayri_origin_basic_ve_csrf_muafiyeti() {
         bildirim("dav_kökeni \"https://dav.example\" olsun\n"),
     )
     .expect("proje.dil");
+    // K-438: bildirilen anahtar eksik ya da biçimsizse üretim profili açılmaz;
+    // ileti credential adını anar, değeri anmaz.
+    for (deger, beklenen) in [
+        (
+            None,
+            "ortam değişkeni uygulama parolası anahtarını taşımıyor",
+        ),
+        (Some("gizli-bicimsiz"), "64 hex karakter"),
+    ] {
+        let mut komut = std::process::Command::new(env!("CARGO_BIN_EXE_dil"));
+        komut
+            .args(["çalıştır", "--web-proxy", kopma::PROXY])
+            .args(["--web-worker-port", "1"])
+            .arg(&proje.0)
+            .env_remove("CREDENTIALS_DIRECTORY")
+            .env_remove("ZEE_K364_DAV");
+        if let Some(deger) = deger {
+            komut.env("ZEE_K364_DAV", deger);
+        }
+        let cikti = komut.output().expect("dil");
+        let hata = String::from_utf8_lossy(&cikti.stderr);
+        assert_eq!(cikti.status.code(), Some(2), "{hata}");
+        assert!(
+            hata.contains("uygulama_parolası_anahtarları \"k1\": ZEE_K364_DAV")
+                && hata.contains(beklenen)
+                && !hata.contains("gizli-bicimsiz"),
+            "{hata}"
+        );
+    }
     let kapi = kopma::bos_kapi();
-    let _sunucu = Sunucu(baslat(kapi));
+    let sunucu = Sunucu(baslat(kapi));
+    // K-440: anahtar taşıyan süreç çekirdek dökümü bırakamaz.
+    if cfg!(target_os = "linux") {
+        let sinirlar = std::fs::read_to_string(format!("/proc/{}/limits", sunucu.0.id()))
+            .expect("süreç sınırları");
+        let satir = sinirlar
+            .lines()
+            .find_map(|s| s.strip_prefix("Max core file size"))
+            .expect("çekirdek dökümü sınırı");
+        assert_eq!(
+            satir.split_whitespace().collect::<Vec<_>>(),
+            ["0", "0", "bytes"]
+        );
+    }
     let dogru = dav_basic("ALI", &parola.gorunen);
 
     // Kimliksiz: 401 + realm, Set-Cookie yok; çerez yok sayılır.

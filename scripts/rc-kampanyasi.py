@@ -18,15 +18,17 @@ import time
 
 TOOLCHAIN = 'nightly-2026-08-31'
 FUZZ_VERSION = 'cargo-fuzz 0.13.2'
-# Target set is versioned with the proof schema: campaign-1 (<= 8 targets) proofs
-# are checked only by the rc-kaniti.py of their own exact source commit.
-CAMPAIGN_SCHEMA = 'zee-local-asan-miri-campaign-2'
-TARGET_POLICY = 'zee-rc-fuzz-hedefleri-10'
+# Target set is versioned with the proof schema: campaign-1 (<= 8 targets) and
+# campaign-2 (10 targets) proofs are checked only by the rc-kaniti.py of their own exact source commit.
+CAMPAIGN_SCHEMA = 'zee-local-asan-miri-campaign-3'
+TARGET_POLICY = 'zee-rc-fuzz-hedefleri-13'
 TARGETS = [('lexer_parser', 65536), ('morfoloji', 128),
            ('http_istegi', 81920), ('dns_yaniti', 65536),
            ('dkim_imza_girdisi', 65536), ('dkim_anahtari', 4097),
            ('x509_spki', 65537), ('kodlama', 65536),
-           ('psl', 16384), ('wasm_abi', 4097)]
+           ('psl', 16384), ('posta_akisi', 16384),
+           ('postgresql_teli', 16384), ('tls_oturumu', 4096),
+           ('wasm_abi', 4097)]
 STOP = threading.Event()
 RUN_DIR = None
 ACTIVE_PROOF = None

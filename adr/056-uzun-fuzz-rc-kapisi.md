@@ -65,3 +65,10 @@ aday kendi exact kaynak commit'indeki kapıyla doğrulanır, tarihçedeki eski
 satırlar geçerli kalır. Dış pakette (ADR-124) kural sürümü kanıtın içindedir:
 `zee-local-asan-miri-campaign-2` + `target_policy: zee-rc-fuzz-hedefleri-10`;
 alanı olmayan `campaign-1` paketi yeni doğrulayıcıda yeniden yargılanmaz.
+
+## Ek — on üç hedef (10 Aralık 2026, K-435)
+
+`posta_akisi`, `postgresql_teli` ve `tls_oturumu` RC listesine eklendi. Kampanya
+kanıtı `zee-local-asan-miri-campaign-3` ve `zee-rc-fuzz-hedefleri-13` taşır;
+on hedefli `campaign-2` paketi yalnız kendi kaynak commit'inin doğrulayıcısıyla
+geçerlidir. Önceki ekin geriye dönük uygulamama kuralı aynen sürer.

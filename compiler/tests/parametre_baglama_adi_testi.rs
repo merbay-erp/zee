@@ -177,3 +177,36 @@ fn baglama_koku_profil_aday_kumesinden_secilir_profil_degismez() {
         "zee-tr-1 uyumluluk kaydı değişmemeli"
     );
 }
+
+/// K-439: `özetini al` parametreyi `özetin` adıyla bağlar. Gövdedeki `özeti`
+/// yine A001'dir; öneri çalışan parametre yazımını gösterir.
+#[test]
+fn iyelikli_parametre_a001_onerisi_calisan_yazimi_gosterir() {
+    let kaynak = |parametre: &str, govde: &str| {
+        format!(
+            "işlem bunu göster\n    {parametre} Metin olarak al\n    Metin döndürür\n    sonucu {govde} olsun\n    sonucu döndür\n\ndeğer \"x\" için bunu göster olsun\ndeğer yaz\n"
+        )
+    };
+    for (ekli, ad) in [
+        ("dav_özetini", "dav_özeti"),
+        ("kullanıcı_adını", "kullanıcı_adı"),
+        ("dosya_yolunu", "dosya_yolu"),
+    ] {
+        let tani = kaynagi_calistir(&kaynak(ekli, ad)).expect_err("A001 olmalı");
+        assert_eq!(tani.kod, "A001", "{ekli}");
+        let oneri = tani.oneri.clone().expect("öneri");
+        assert!(
+            oneri.contains(&format!("\"{ad}n\" adıyla bağlandı"))
+                && oneri.contains(&format!("`{ad} <Tür> olarak al`")),
+            "{oneri}"
+        );
+        assert_eq!(calistir(&kaynak(ad, ad)), ["x"], "önerilen yazım çalışmalı");
+    }
+    // Parametreyle ilgisiz bilinmeyen ad genel öneriyi korur.
+    let tani = kaynagi_calistir(&kaynak("ürünü", "fiyatı")).expect_err("A001 olmalı");
+    assert!(!tani
+        .oneri
+        .clone()
+        .expect("öneri")
+        .contains("adıyla bağlandı"));
+}

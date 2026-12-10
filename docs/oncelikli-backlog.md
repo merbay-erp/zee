@@ -2566,6 +2566,41 @@ HEAD rotası olmayan yolda HEAD artık GET rotasıyla eşleşir, gövde yazılma
 `compiler/tests/dosya_yaniti_testi.rs::head_get_rotasinda_gercek_surecte_200_govdesiz`,
 `regression/security/head-get-ortuk.dil`. GB-185 eki.
 
+## K-446 — tokio 1.53.3 (RUSTSEC-2026-0386)
+
+**Durum: KAPALI.** GB-201. Uyarılı `AsyncFd` kurucuları kullanılmıyordu; sürüm
+savunma derinliği için yükseltildi, kapıya muafiyet eklenmedi.
+
+## K-440, K-441 — Çekirdek dökümü ve yamalı bağımlılık denetimi
+
+**Durum: KAPALI.** Anahtar taşıyan süreç çökme dökümü bırakmaz; GB-174 ve
+GB-177 gerekçeli kabule geçti. Yamalı `postgres-protocol` üst sürümü her
+güvenlik kapısında RustSec ile, günlük koşuda yeni sürüme karşı denetlenir
+(GB-200, [bakım adımları](tedarik-zinciri.md#yamalı-bağımlılık-bakımı-k-441)).
+
+## K-438, K-439 — Açılışta anahtar denetimi ve parametre adı önerisi
+
+**Durum: KAPALI.** Ürün geri bildiriminin iki maddesi. Üretim profili eksik ya
+da biçimsiz uygulama parolası anahtarıyla başlamaz (çıkış 2); iyelikli
+parametre adında A001 çalışan yazımı gösterir. Kanıt: `dosya_yaniti_testi`
+(gerçek `dil` süreci) ve `parametre_baglama_adi_testi`.
+
+## K-437 — Tanınmayan PostgreSQL türünde kilitlenme
+
+**Durum: KAPALI.** K-435 bulgusu, GB-199. Enum gibi yerelde bilinmeyen türde
+sütun seçen çok parçalı okuma sonsuza dek bekliyordu; artık sonucun boyundan
+bağımsız olarak "Metin değil" hatası döner ([ADR-060](../adr/060-postgresql-adaptor-siniri.md)).
+Kanıt: `regression/runtime/postgresql-ozel-tur-kilidi.dil` (gerçek `dil`
+süreci), `oturum_fuzz_testi` ve gerçek PostgreSQL 16 denemesi.
+
+## K-435 — Oturum fuzz hedefleri: posta akışı, PostgreSQL teli, TLS oturumu
+
+**Durum: SÜRÜYOR.** Üç hedef, tohum korpusu ve stable yeniden oynatma hazır
+([rehber](fuzzing.md)); ilk bulgu K-437 ile kapandı. Hedefler
+günlük koşuya ve RC kapısına birlikte girdi (on üç hedef). Kalan: yerel ASan
+denemesi ve ilk temiz günlük koşu. Kapsam dışı: soket reaktörünün
+zamanlama davranışı (gerçek süreç testlerinde) ve veritabanı TLS'i (native-tls).
+
 ## K-434 — V1 üçüncü sürüm adayı (v1.0.0-rc.3)
 
 **Durum: SÜRÜYOR — aday yayımlandı (10 Aralık 2026), son V1 kapıları açık.**

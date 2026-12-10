@@ -147,3 +147,19 @@ aşımları COMMIT öncesi varsayılana döner); C027 sınıfı ve otomatik tekr
 korunur, iptal edilen okuma tekrar edilmez (`postgresql-recovery-v1.tsv`).
 Son tarih yoksa ek round trip yoktur. Bilinçli sınır: ağ bölünmesinde istemci
 socket okuması bütçelenmez. GB-149 kapandı.
+
+## K-437 eki — tanınmayan sütun türü (10 Aralık 2026)
+
+`query_typed_raw`, yerelde bilmediği tür kimliğini ilk yanıt henüz
+kuyruktayken katalog sorgusuyla çözer. Yanıt sürücünün sınırlı kanalını
+doldurursa iki sorgu da ilerlemez ve oturum sonsuza dek bekler. tokio-postgres
+0.7.18'de ve 10 Aralık 2026'daki üst kaynakta davranış aynıdır.
+
+Karar: depo içi `postgres-protocol` yaması (`0.6.12+zee.3`) bu kimlikleri
+`unknown` (705) bildirir. Zee yalnız metin türlerini kabul ettiğinden katalog
+bilgisinin karşılığı yoktur; okuma sütun adını taşıyan mevcut "Metin değil"
+hatasıyla döner ve gereksiz tur kalkar. Tanınan türlerin listesi
+`postgres-types` ile `oturum_fuzz_testi`nde birebir karşılaştırılır; sürücü
+yükseltmesi listeyi aynı değişiklikte yeniler. Önce `prepare` etmek her okumaya
+bir tur eklediği, bütün sürücüyü depoya almak bakım yükü getirdiği için
+seçilmedi. GB-199 kapandı.

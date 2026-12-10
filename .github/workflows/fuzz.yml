@@ -43,6 +43,15 @@ jobs:
           - hedef: psl
             korpus: psl
             azami_girdi: 16384
+          - hedef: posta_akisi
+            korpus: posta_akisi
+            azami_girdi: 16384
+          - hedef: postgresql_teli
+            korpus: postgresql_teli
+            azami_girdi: 16384
+          - hedef: tls_oturumu
+            korpus: tls_oturumu
+            azami_girdi: 4096
           - hedef: wasm_abi
             korpus: wasm_abi
             azami_girdi: 4097

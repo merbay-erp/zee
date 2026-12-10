@@ -39,6 +39,11 @@ bağlanır (`kalıbı → kalıp`, `belirteci → belirteç`, `eşiği → eşik
 `izni → izin`). Seçim profil çıktısını değiştirmez: `zee-tr-1` aday
 kümesi, kanonik üretim ve uyumluluk kaydı aynıdır.
 
+İyelikli adda yalnız sondaki belirtme eki atılır: `özetini al` parametreyi
+`özetin` adıyla bağlar, çünkü sözlüksüz kural `ürün+ü` ile `özeti+ni` yazımını
+ayıramaz. Gövdede `özeti` yazmak için parametre satırı da `özeti al` olur;
+A001 önerisi bu yazımı gösterir (K-439).
+
 Geri çevrim kuralları (TANIMLI) alt çizgili adın son parçasına bakar ve
 sözlüğe dayanmaz:
 

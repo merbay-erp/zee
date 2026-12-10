@@ -53,6 +53,9 @@ echo "-- RustSec/lisans/ban/kaynak (compiler + fuzz)"
     cargo deny --manifest-path fuzz/Cargo.toml --config deny.toml --locked check -D warnings
 )
 
+echo "-- Yamalı crate'lerin üst sürümünde RustSec (K-441)"
+python3 -I -B scripts/yamali-bagimlilik-denetle.py --advisory
+
 echo "-- Fuzz hedefleri stable araç zincirinde derlenir"
 (cd compiler && cargo check --manifest-path fuzz/Cargo.toml --locked --bins)
 
@@ -72,7 +75,7 @@ if [[ "$kip" == "--surum-adayi" ]]; then
             --bundle "$rc_kanit" --sha256 "$rc_kanit_sha"
     else
         echo "-- Exact $sha için RC fuzz kanıtı (docs/fuzz-rc-gecmisi-v1.tsv)"
-        for hedef in lexer_parser morfoloji http_istegi dns_yaniti dkim_imza_girdisi dkim_anahtari x509_spki kodlama psl wasm_abi; do
+        for hedef in lexer_parser morfoloji http_istegi dns_yaniti dkim_imza_girdisi dkim_anahtari x509_spki kodlama psl posta_akisi postgresql_teli tls_oturumu wasm_abi; do
             if ! awk -F '\t' -v sha="$sha" -v hedef="$hedef" \
                 '$1 == sha && $9 == hedef && $16 == "gecti" && $11 >= 1800 { ok = 1 } END { exit ok ? 0 : 1 }' \
                 docs/fuzz-rc-gecmisi-v1.tsv; then

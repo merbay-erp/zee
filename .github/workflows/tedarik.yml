@@ -63,6 +63,11 @@ jobs:
           cargo deny --locked check -D warnings
           cargo deny --manifest-path fuzz/Cargo.toml --config deny.toml \
             --locked check -D warnings
+      - name: Yamalı bağımlılık denetiminin olumlu ve olumsuz testleri
+        run: python3 -I -B scripts/tests/yamali-bagimlilik-test.py --ag
+      - name: Yamalı bağımlılıkta incelenmemiş üst sürüm (zamanlı)
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        run: python3 -I -B scripts/yamali-bagimlilik-denetle.py --ust-surum
       - name: Tekrar üretilebilir offline vendor kanıtı
         run: bash scripts/offline-vendor-denetle.sh
       - name: Birleşik güvenlik kapısı (açık kritik/yüksek bulgu sıfır)

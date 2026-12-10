@@ -211,22 +211,28 @@ fn matris_hedefleri(workflow: &str) -> Vec<(String, String)> {
 }
 
 #[test]
-fn rc_kapisi_on_hedefi_gecelik_matris_ve_rc_betikleriyle_hizalar() {
+fn rc_kapisi_on_uc_hedefi_gecelik_matris_ve_rc_betikleriyle_hizalar() {
     let depo = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
         .parent()
         .expect("compiler depo içinde olmalı");
     let oku = |yol: &str| std::fs::read_to_string(depo.join(yol)).expect("dosya okunmalı");
     let gecelik = matris_hedefleri(&oku(".github/workflows/fuzz.yml"));
     let rc = matris_hedefleri(&oku(".github/workflows/fuzz-rc.yml"));
-    assert_eq!(rc.len(), 10, "RC fuzz kapısı on hedef ister: {rc:?}");
+    assert_eq!(rc.len(), 13, "RC fuzz kapısı on üç hedef ister: {rc:?}");
     assert_eq!(
         rc, gecelik,
         "RC matrisi gecelik hedef/azami_girdi matrisiyle aynı olmalı"
     );
-    for (hedef, azami) in [("psl", "16384"), ("dkim_anahtari", "4097")] {
+    for (hedef, azami) in [
+        ("psl", "16384"),
+        ("dkim_anahtari", "4097"),
+        ("posta_akisi", "16384"),
+        ("postgresql_teli", "16384"),
+        ("tls_oturumu", "4096"),
+    ] {
         assert!(
             rc.contains(&(hedef.to_string(), azami.to_string())),
-            "K-418/K-419 hedefi RC kapısında değil: {hedef}"
+            "K-418/K-419/K-435 hedefi RC kapısında değil: {hedef}"
         );
     }
     let kampanya = oku("scripts/rc-kampanyasi.py");
@@ -257,14 +263,15 @@ fn rc_kapisi_on_hedefi_gecelik_matris_ve_rc_betikleriyle_hizalar() {
             "rc-kaniti.py: {hedef}:{azami}"
         );
     }
-    for parca in ["zee-local-asan-miri-campaign-2", "zee-rc-fuzz-hedefleri-10"] {
+    for parca in ["zee-local-asan-miri-campaign-3", "zee-rc-fuzz-hedefleri-13"] {
         assert!(
             kampanya.contains(parca) && kanit.contains(parca),
             "RC hedef ilkesi sürümü: {parca}"
         );
     }
     assert!(
-        kanit.contains("LEGACY_CAMPAIGN_SCHEMA = 'zee-local-asan-miri-campaign-1'"),
-        "eski sekiz hedefli paketler yeni kuralla yeniden yargılanmaz"
+        kanit.contains("LEGACY_CAMPAIGN_SCHEMA = 'zee-local-asan-miri-campaign-1'")
+            && kanit.contains("TEN_TARGET_CAMPAIGN_SCHEMA = 'zee-local-asan-miri-campaign-2'"),
+        "eski sekiz ve on hedefli paketler yeni kuralla yeniden yargılanmaz"
     );
 }

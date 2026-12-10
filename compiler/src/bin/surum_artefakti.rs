@@ -600,7 +600,7 @@ mod testler {
             patched["software_downloadLocation"],
             format!("{KAYNAK_DEPOSU}/tree/{sha}/compiler/third_party/postgres-protocol")
         );
-        assert_eq!(patched["software_packageVersion"], "0.6.12+zee.2");
+        assert_eq!(patched["software_packageVersion"], "0.6.12+zee.3");
         assert_eq!(
             patched["verifiedUsing"][0]["hashValue"]
                 .as_str()

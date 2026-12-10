@@ -1,5 +1,59 @@
 # Syntax karar günlüğü
 
+## K-446 — tokio 1.53.3 (10 Aralık 2026)
+
+- RUSTSEC-2026-0386 (GB-201) PR kapısını durdurdu. `AsyncFd` kullanılmıyor;
+  muafiyet yerine sürüm yükseltildi. Kilitte yalnız `tokio` değişti.
+
+## K-441 — Yamalı bağımlılık RustSec denetimine girer (10 Aralık 2026)
+
+- cargo-deny path kaynaklı crate'i uyarılarla eşleştirmiyor; gerçek denemeyle
+  doğrulandı (GB-200). Üst sürüm ayrı bir geçici projede aynı araçla denetlenir.
+- Yeni üst sürüm yalnız günlük koşuyu durdurur, PR'ı durdurmaz. Üst sürüm
+  0.6.13 incelendi: yalnız `base64` yükseltmesi, 0.6.12 tabanında kalındı.
+
+## K-440 — Anahtar taşıyan süreç çekirdek dökümü bırakmaz (10 Aralık 2026)
+
+- `RLIMIT_CORE` sıfırlanır. `PR_SET_DUMPABLE` seçilmedi: `/proc/self` sahipliğini
+  değiştirip dinleyici devri ve dosya yollarını etkileyebilirdi.
+- GB-174 ve GB-177 yeniden incelendi; kalan maddeler kapandı ya da gerekçeli
+  kabul oldu.
+
+## K-439 — İyelikli parametre adında A001 önerisi (10 Aralık 2026)
+
+- Ürün geri bildirimi: `dav_özetini Metin olarak al` parametreyi `dav_özetin`
+  adıyla bağlıyor, gövdedeki `dav_özeti` A001 oluyor. Alt çizgiye özgü değil.
+- Ad kuralı genişletilmedi: sözlük olmadan `ürün+ü` ile `özeti+ni` ayrılamaz,
+  gevşek eşleşme yazım hatasını da kabul ederdi. `dav_özeti … al` bugün de
+  çalışır; A001 önerisi artık bunu gösterir.
+- Aynı bildirimdeki erken `döndür` sonrası T036 hata değildir: K-037
+  daraltmayı bilinçli olarak koşul dalıyla sınırlar. `değilse` dalı kullanılır.
+
+## K-438 — Uygulama parolası anahtarı açılışta denetlenir (10 Aralık 2026)
+
+- Eksik anahtar ilk parola üretimine kadar görünmüyordu; DAV tarafında bütün
+  istekler açıklamasız 401 alıyordu. Üretim profili artık DKIM ve TLS
+  anahtarlarıyla aynı kurala uyar: okunamayan anahtarla süreç başlamaz.
+- Yalnız doğrulama için tutulan eski anahtarlar da denetlenir; kullanılmayan
+  anahtar bildirimden çıkarılır. Üretim dışı kipler değişmez.
+
+## K-437 — Tanınmayan PostgreSQL türü oturumu kilitlemez (10 Aralık 2026)
+
+- K-435 `postgresql_teli` kâhininin ilk bulgusu. Gerçek PostgreSQL 16'da
+  enum sütunu 5 satırda "Metin değil" hatası verdi, 9.000 satırda süreç
+  öldürülene dek bekledi. Neden: sürücü iç içe katalog sorgusunu ilk yanıtın
+  dolu kuyruğu arkasında bekliyor.
+- Düzeltme yamalı protokolde: yerelde bilinmeyen tür `unknown`. Syntax,
+  tanı metni ve desteklenen türler değişmez. ADR-060 eki, GB-199.
+
+## K-435 — Oturum düzeyinde üç fuzz hedefi (10 Aralık 2026)
+
+- Proje sahibi onayıyla `posta_akisi`, `postgresql_teli` ve `tls_oturumu`
+  eklendi. Üçü de üretim kodunu bağımsız referans ya da oturum özelliğiyle
+  karşılaştırır; dil yüzeyi değişmez.
+- Günlük ve RC listesi birebir aynı kalır; üç hedef ikisine birlikte girer.
+  Kural geriye dönük değildir: rc.3 kaynağı on hedefle doğrulanır.
+
 ## K-434 — v1.0.0-rc.3 etiketlendi (10 Aralık 2026)
 
 - Proje sahibi onayı: "kapı yeşilse rc.3 etiketini onaylıyorum". Etiket

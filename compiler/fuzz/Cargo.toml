@@ -15,6 +15,16 @@ httparse = "=1.10.1"
 # K-390: dns_yaniti hedefinin bağımsız kâhini; derleyicinin dev-dependency sürümü.
 hickory-proto = { version = "=0.26.3", default-features = false, features = ["std"] }
 
+# K-435: oturum hedefleri; derleyicinin kilitli aynı sürümleri, yeni crate yok.
+bytes = "=1.12.1"
+postgres = "=0.19.14"
+postgres-protocol = "=0.6.12"
+rustls = { version = "=0.23.46", default-features = false, features = ["ring", "std", "tls12"] }
+sha2 = "0.11.0"
+tokio = { version = "1", default-features = false }
+tokio-postgres = { version = "=0.7.18", default-features = false }
+webpki-roots = "=1.0.10"
+
 [dependencies.dil]
 path = ".."
 version = "=1.0.0-dev"
@@ -88,6 +98,27 @@ bench = false
 [[bin]]
 name = "dkim_anahtari"
 path = "fuzz_targets/dkim_anahtari.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "posta_akisi"
+path = "fuzz_targets/posta_akisi.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "postgresql_teli"
+path = "fuzz_targets/postgresql_teli.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "tls_oturumu"
+path = "fuzz_targets/tls_oturumu.rs"
 test = false
 doc = false
 bench = false

@@ -190,10 +190,11 @@ fn guvenlik_kapisi_betigi_ci_ve_surum_adayi_adimlarini_tasir() {
         "--surum-adayi",
         "cargo deny --locked check -D warnings",
         "--manifest-path fuzz/Cargo.toml --config deny.toml --locked check -D warnings",
+        "scripts/yamali-bagimlilik-denetle.py --advisory",
         "cargo check --manifest-path fuzz/Cargo.toml --locked --bins",
         "--test guvenlik_kapisi_testi --test tedarik_kapisi_testi",
         "docs/fuzz-rc-gecmisi-v1.tsv",
-        "lexer_parser morfoloji http_istegi dns_yaniti dkim_imza_girdisi dkim_anahtari x509_spki kodlama psl wasm_abi",
+        "lexer_parser morfoloji http_istegi dns_yaniti dkim_imza_girdisi dkim_anahtari x509_spki kodlama psl posta_akisi postgresql_teli tls_oturumu wasm_abi",
         "git status --porcelain",
         "cargo clippy --locked --all-targets -- -D warnings",
         "cargo test --locked --no-fail-fast",
@@ -203,6 +204,8 @@ fn guvenlik_kapisi_betigi_ci_ve_surum_adayi_adimlarini_tasir() {
     }
     let tedarik = oku(".github/workflows/tedarik.yml");
     assert!(tedarik.contains("bash scripts/guvenlik-kapisi.sh --surekli"));
+    assert!(tedarik.contains("scripts/tests/yamali-bagimlilik-test.py --ag"));
+    assert!(tedarik.contains("scripts/yamali-bagimlilik-denetle.py --ust-surum"));
     assert!(tedarik.contains("python3 scripts/tests/sir-yanlis-pozitif-test.py"));
     let scanner = oku("scripts/sir-taramasi.sh");
     assert!(scanner.contains("--ignore-gitleaks-allow"));

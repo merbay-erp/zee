@@ -15,7 +15,7 @@ class Protocol(unittest.TestCase):
     def setUp(self):
         self.temp=tempfile.TemporaryDirectory(prefix='zee-rc-protocol-only-');self.home=Path(self.temp.name).resolve();self.root=self.home/'repo';self.root.mkdir();self.c=self.home/'campaign';self.c.mkdir();self.bundle=self.home/'bundle'
         put(self.root/'scripts/rc-kampanyasi.py',(ROOT/'scripts/rc-kampanyasi.py').read_bytes())
-        for name in ('rc-kaniti.py','guvenlik-kapisi.sh'):put(self.root/'scripts'/name,(ROOT/'scripts'/name).read_bytes())
+        for name in ('scripts/rc-kaniti.py','scripts/guvenlik-kapisi.sh','scripts/yamali-bagimlilik-denetle.py','compiler/third_party/patches-v2.tsv'):put(self.root/name,(ROOT/name).read_bytes())
         put(self.root/'docs/fuzz-rc-gecmisi-v1.tsv',b'# deliberately no current source rows\n')
         put(self.root/'compiler/fixture-only',b'not a compiler')
         for target in V.TARGETS:put(self.root/('compiler/fuzz/corpus/'+target+'/seed'),b'synthetic-fixture')
@@ -62,17 +62,22 @@ class Protocol(unittest.TestCase):
         self.proof['targets'][1]=copy.deepcopy(self.proof['targets'][0]);self.rejected()
     def sync_target(self,index=0):
         rec=self.proof['targets'][index];put(self.c/('targets/'+rec['target']+'/result.json'),json.dumps(rec));self.save()
-    def test_ten_target_policy_includes_psl_and_dkim_anahtari(self):
-        self.assertEqual(len(V.TARGETS),10);self.assertEqual(V.TARGETS['psl'],16384);self.assertEqual(V.TARGETS['dkim_anahtari'],4097)
+    def test_thirteen_target_policy_includes_session_targets(self):
+        self.assertEqual(len(V.TARGETS),13);self.assertEqual((V.TARGETS['posta_akisi'],V.TARGETS['postgresql_teli'],V.TARGETS['tls_oturumu']),(16384,16384,4096));self.assertEqual(V.TARGETS['psl'],16384);self.assertEqual(V.TARGETS['dkim_anahtari'],4097)
         spec2=importlib.util.spec_from_file_location('rc_producer',ROOT/'scripts/rc-kampanyasi.py');P=importlib.util.module_from_spec(spec2);spec2.loader.exec_module(P)
         self.assertEqual(dict(P.TARGETS),V.TARGETS);self.assertEqual([t for t,_ in P.TARGETS],list(V.TARGETS))
         self.assertEqual((P.CAMPAIGN_SCHEMA,P.TARGET_POLICY),(V.CAMPAIGN_SCHEMA,V.TARGET_POLICY))
     def test_target_policy_and_order_bound_to_schema(self):
-        for key,bad in [('target_policy','zee-rc-fuzz-hedefleri-8'),('target_policy',None),('target_set',list(V.TARGETS)[:-1]),('target_set',list(reversed(V.TARGETS)))]:
+        for key,bad in [('target_policy','zee-rc-fuzz-hedefleri-10'),('target_policy',None),('target_set',list(V.TARGETS)[:-1]),('target_set',list(reversed(V.TARGETS)))]:
             saved=copy.deepcopy(self.proof.get(key));self.proof[key]=bad;self.rejected();self.proof[key]=saved
-    def test_legacy_eight_target_campaign_not_rejudged_by_ten_target_rule(self):
+    def test_legacy_campaigns_not_rejudged_by_thirteen_target_rule(self):
         # campaign-1 (e.g. the eight-target 106d939c bundle) validates only with its own source commit's checker.
-        legacy=[t for t in V.TARGETS if t not in ('psl','dkim_anahtari')];self.assertEqual(len(legacy),8)
+        ten=[t for t in V.TARGETS if t not in ('posta_akisi','postgresql_teli','tls_oturumu')];self.assertEqual(len(ten),10)
+        saved=copy.deepcopy(self.proof);self.proof.update(schema=V.TEN_TARGET_CAMPAIGN_SCHEMA,target_policy=V.TEN_TARGET_POLICY,target_set=ten)
+        self.proof['targets']=[r for r in self.proof['targets'] if r['target'] in ten];self.save()
+        with self.assertRaises(V.Legacy):self.export()
+        self.proof=saved
+        legacy=[t for t in ten if t not in ('psl','dkim_anahtari')];self.assertEqual(len(legacy),8)
         self.proof['schema']=V.LEGACY_CAMPAIGN_SCHEMA;del self.proof['target_policy'];del self.proof['target_set']
         self.proof['targets']=[r for r in self.proof['targets'] if r['target'] in legacy];self.save()
         with self.assertRaises(V.Legacy):self.export()
@@ -173,7 +178,7 @@ class GateRouting(unittest.TestCase):
         return result,trace.read_text() if trace.exists() else ''
     def test_external_route_keeps_old_checks_and_fixed_default_rejects(self):
         receipt=self.export();result,trace=self.invoke_gate('--surum-adayi','--rc-kanit',str(self.bundle),'--rc-kanit-sha256',receipt['manifest_sha256']);self.assertEqual(result.returncode,0,result.stderr)
-        self.assertIn('clippy --locked --all-targets -- -D warnings',trace);self.assertIn('test --locked --no-fail-fast',trace)
+        self.assertIn('clippy --locked --all-targets -- -D warnings',trace);self.assertIn('test --locked --no-fail-fast',trace);self.assertIn('deny --locked check -D warnings advisories',trace)
         result,_=self.invoke_gate('--surum-adayi');self.assertNotEqual(result.returncode,0)
     def test_source_pinned_before_first_tool_command(self):
         receipt=self.export();source=self.source['sha'];put(self.root/'different-tree',b'not fuzzed')

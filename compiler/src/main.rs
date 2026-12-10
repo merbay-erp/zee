@@ -37,6 +37,8 @@ mod ag_izni;
 #[cfg(unix)]
 #[path = "cli/ag_tls.rs"]
 mod ag_tls;
+#[path = "cli/cekirdek_dokumu.rs"]
+mod cekirdek_dokumu;
 #[path = "cli/dav_ucu.rs"]
 mod dav_ucu;
 #[path = "cli/registry.rs"]
@@ -6081,6 +6083,13 @@ fn calistir_gercek_io_ile(
         eprintln!("{hata}");
         return ExitCode::from(2);
     }
+    // K-440: ilk gizli değer okunmadan önce.
+    if cekirdek_dokumu::gerekli_mi(girdi, &web_modu) {
+        if let Err(hata) = cekirdek_dokumu::kapat() {
+            eprintln!("{hata}");
+            return ExitCode::from(2);
+        }
+    }
     // K-381 A2b: TLS kimliği yürütmeden önce yüklenir; hata çıkış 2 (anahtar içeriği yazılmaz).
     #[cfg(unix)]
     if let Some(tls) = girdi
@@ -6098,6 +6107,10 @@ fn calistir_gercek_io_ile(
         return ExitCode::from(2);
     }
     if let Err(hata) = dkim_hazirla(girdi) {
+        eprintln!("{hata}");
+        return ExitCode::from(2);
+    }
+    if let Err(hata) = dav_ucu::uretim_anahtarlarini_sina(girdi, &web_modu) {
         eprintln!("{hata}");
         return ExitCode::from(2);
     }

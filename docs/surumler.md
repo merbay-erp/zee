@@ -5,6 +5,47 @@
 Her sürüm: ne eklendi, ne değişti, neyin sözü verildi. Kırıcı değişiklik
 sessizce yapılamaz (master plan bölüm 23) — burada duyurulur.
 
+## 10 Aralık 2026 — rc.3 sonrası geliştirme güncellemeleri
+
+**Durum:** 1.0.0-dev geliştirme hattı. Bu kayıttaki değişiklikler
+v1.0.0-rc.3 adayının kaynağında yoktur.
+
+### PostgreSQL okuması özel türde takılmaz (K-437)
+
+`enum` gibi özel türde bir sütunu `::text` olmadan seçen sorgu, sonuç
+büyüdüğünde sonsuza dek bekliyordu. Artık sonucun boyundan bağımsız olarak
+hemen şu hata döner: `"durum" sütunu Metin değil; sorguda açık ::text dönüşümü
+kullan`. Göç gerekmez; sütunu `durum::text AS durum` ile seç.
+
+### Eksik uygulama parolası anahtarı açılışta görünür (K-438)
+
+`--web-proxy` ile çalışan proje, `uygulama_parolası_anahtarları` listesindeki
+her anahtarı başlarken okur. Biri eksik ya da biçimsizse süreç anahtarın adını
+yazıp çıkış 2 ile durur. Önceden hizmet açılıyor, hata ilk parola üretiminde
+çıkıyordu. **Göç:** yükseltmeden önce listedeki her anahtarın sunucuda tanımlı
+olduğunu denetle; artık kullanılmayanları listeden çıkar.
+
+### Bağımlılık: tokio 1.53.3 (K-446)
+
+RUSTSEC-2026-0386 uyarısı için yükseltildi. Zee uyarılı işlevleri kullanmıyor;
+davranış değişmez, göç gerekmez.
+
+### Anahtarlar çökme dökümüne yazılmaz (K-440)
+
+`--web-proxy` ile çalışan ya da DKIM, TLS veya uygulama parolası anahtarı
+bildiren proje, Linux ve macOS'ta çekirdek dökümünü başlarken kapatır. Göç
+gerekmez; çökme incelemesi için döküm alan kurulumda döküm artık oluşmaz.
+
+### İyelikli parametre adında daha açık öneri (K-439)
+
+`özetini al` yazıp gövdede `özeti` kullanınca çıkan A001, artık çalışan yazımı
+gösterir: parametre satırına da `özeti al` yaz. Dil davranışı değişmez.
+
+### Ağ oturumları için sürekli fuzz denetimi (K-435)
+
+SMTP/IMAP akışı, PostgreSQL bağlantısı ve TLS oturumu günlük fuzz koşusuna
+eklendi. İlk bulgusu yukarıdaki düzeltmedir. Dil davranışı değişmez.
+
 ## v1.0.0-rc.3 — 10 Aralık 2026 (sürüm adayı)
 
 **Durum:** V1'in üçüncü sürüm adayı; GitHub'da ön-sürüm olarak yayımlandı. Bu

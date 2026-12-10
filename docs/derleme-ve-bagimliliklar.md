@@ -35,6 +35,7 @@ değildir. Zee'nin kendi paket bağımlılıkları (`proje.dil`, exact uzak sür
 | Unix | `libc` | İşletim sistemi/metadata adaptörleri |
 | Yalnız test/fuzz | `httparse` (`=1.10.1`) | K-362 bağımsız HTTP istek kâhini; `ureq-proto` ile aynı kilitli sürüm, ikiliye girmez |
 | Yalnız test/fuzz | `hickory-proto` (`=0.26.3`, `default-features = false`, `std`) | K-390/ADR-169 bağımsız DNS tel biçimi kâhini (Zee ⊆ hickory); dev/fuzz kilidine +46 paket (icu4x/idna/url/tracing zinciri) ekler, derleyici ikilisine ve üretim ağacına girmez. DNS'in üretim ayrıştırıcısı kendi `dns_teli` modülüdür; cargo-deny bans/lisans/kaynak/RustSec 24 Kasım 2026'da temiz |
+| Yalnız test/fuzz | `bytes`, `tokio`, `tokio-postgres` | K-435 bellekteki düşman PostgreSQL sunucusu kâhini; `postgres`in zaten kilitli alt paketleri, yeni paket yok |
 
 Exact geçişli sürümler ve checksum'lar Cargo.lock'tan alınır; manifestteki
 SemVer aralığı `--locked` çalışmada bağımlılık yükseltmez. Kriptografi, TLS
@@ -611,7 +612,7 @@ upstream ile aynıdır; GB-041/32 MiB erken wire guard hâlâ açık kalır.
 ### K-215: Path yamanın build kimliği
 
 Önceki exact self Git pin tarihsel tedarik kanıtıdır. Güncel compiler/fuzz
-`postgres-protocol` 0.6.12+zee.2'yi depo içi path yamasıyla derler; paket
+`postgres-protocol` 0.6.12+zee.3'yi depo içi path yamasıyla derler; paket
 baytları ve `patches-v2` kanonik SHA-256'sı aynıdır. Kayıtlı kaynak SHA'sı
 anonim soy ağacı bilgisidir. Güncel SBOM URL'si gerçek build SHA'sını taşır
 ve hem o commit ağacı hem derlenen disk ağacı kayıtlı hash'le eşleşmeden
