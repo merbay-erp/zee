@@ -2566,6 +2566,11 @@ HEAD rotası olmayan yolda HEAD artık GET rotasıyla eşleşir, gövde yazılma
 `compiler/tests/dosya_yaniti_testi.rs::head_get_rotasinda_gercek_surecte_200_govdesiz`,
 `regression/security/head-get-ortuk.dil`. GB-185 eki.
 
+## K-446 — tokio 1.53.3 (RUSTSEC-2026-0386)
+
+**Durum: KAPALI.** GB-201. Uyarılı `AsyncFd` kurucuları kullanılmıyordu; sürüm
+savunma derinliği için yükseltildi, kapıya muafiyet eklenmedi.
+
 ## K-445 — Standart kitaplık: tekrar eden iki yardımcı
 
 **Durum: KAPALI.** `açıklamasız satırları seç` ve `anahtarlarını sırala`
