@@ -186,3 +186,4 @@ Güvenlik/mimari sınır değişikliği ADR ister (master plan bölüm 25).
 | ADR-179 | [Makine uç noktası: CSRF muafiyeti yalnız kimliksiz rotaya](179-makine-uc-noktasi.md) | **kabul** (K-405/GB-180; RFC-0046) |
 | ADR-181 | [`dil göçür` ileri kayıt toleransı (A/B kök geri dönüşü)](181-goc-ileri-kayit-toleransi.md) | **kabul** (K-407; `urun-i` dogfood) |
 | ADR-182 | [DAV istemci rotası: RFC-0047 uygulaması, dilim sırası ve açık soruların kapanışı](182-dav-istemci-rotasi-ilk-dilim.md) | **kabul** (K-364/GB-185–188; RFC-0047 dört dilim uygulandı) |
+| ADR-183 | [Çalışma zamanı ve alan modüllerinin sınırı](183-calisma-zamani-alan-sinirlari.md) | **öneri** (K-444; karar bekliyor) |

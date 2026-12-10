@@ -1,5 +1,11 @@
 # Syntax karar günlüğü
 
+## K-444 — Çalışma zamanı alan sınırı önerisi (10 Aralık 2026)
+
+- Ölçüm: dil çekirdeği alan modüllerinden ayrı; sıkışma yorumlayıcı, 77 işlevli
+  dış dünya arayüzü ve `main.rs`tedir. ADR-183 tek crate'te küçük dilimleri
+  önerir. Karar proje sahibinindir; kod taşınmadı.
+
 ## K-443 — Paket yazarı yolu ve koşulmayan testler (10 Aralık 2026)
 
 - Paket sıfırdan yazılıp tüketildi ve imzalandı. Asıl sürtünme: girişin
