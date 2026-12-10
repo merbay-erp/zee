@@ -7,15 +7,15 @@ ile temiz ağaçta exact SHA'yla [`docs/dogfood-karsilastirma-v1.tsv`](dogfood-k
 tarihçesine yazılır.
 
 <!-- ZEE-KARSILASTIRMA:BEGIN -->
-Son ölçüm: `a639c3b118e0` · 2026-11-26 · darwin-arm64 · rustc 1.98.1 (48a229cea 2026-09-01) · go go1.26.1 · 10 tur medyanı.
+Son ölçüm: `00f72efb1ebb` · 2026-12-10 · darwin-arm64 · rustc 1.93.1 (01f6ddf75 2026-02-11) · go go1.26.1 · 10 tur medyanı.
 
 | Ölçü | Zee | Rust | Go |
 |---|---:|---:|---:|
-| Kaynak satırı (boş/yorum dışı, testler dahil) | 634 | 364 | 328 |
+| Kaynak satırı (boş/yorum dışı, testler dahil) | 618 | 364 | 328 |
 | Birim testi | 19 | 6 | 6 |
-| Soğuk derleme süresi (ms; Zee yorumlayıcı: ürün derlemesi çalışma süresinde) | - | 2590 | 1789 |
-| Çalışma süresi (ms; Zee: derle+yürüt) | 110 | 4 | 5 |
-| Tepe RSS (KiB) | 15312 | 3312 | 6512 |
+| Soğuk derleme süresi (ms; Zee yorumlayıcı: ürün derlemesi çalışma süresinde) | - | 2536 | 1762 |
+| Çalışma süresi (ms; Zee: derle+yürüt) | 100 | 3 | 4 |
+| Tepe RSS (KiB) | 16176 | 3216 | 6608 |
 | Korpusa giren sürtünme vakası | 22 | — | — |
 <!-- ZEE-KARSILASTIRMA:END -->
 
