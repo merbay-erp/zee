@@ -140,26 +140,33 @@ pub fn totp_kodu(gizli: &[u8], unix_saniye: i64) -> String {
     format!("{:06}", kesit % 1_000_000)
 }
 
-/// Verilen anı merkez alarak ±1 adım (90 saniye) penceresinde kodu doğrular.
-/// Bozuk Base32 anahtar ya da 6 haneli olmayan kod `false`tur; sabit zamanlı
-/// karşılaştırma kullanılır.
-pub fn totp_dogrula(gizli_base32: &str, kod: &str, unix_saniye: i64) -> bool {
-    let Some(gizli) = base32_coz(gizli_base32) else {
-        return false;
-    };
-    if gizli.is_empty() {
-        return false;
-    }
+/// K-451: yanlış, süresi geçmiş ve biçimsiz kodun tek, ayırt edilemeyen iletisi.
+pub const TOTP_REDDI: &str = "TOTP kodu doğrulanmadı";
+
+/// Verilen anı merkez alarak ±1 adım (90 saniye) penceresinde kodu doğrular ve
+/// eşleşen RFC 6238 zaman adımını döndürür (K-451). Bozuk Base32 anahtar ya da
+/// 6 haneli olmayan kod `None`dur; üç adım da sabit zamanlı karşılaştırılır.
+/// Kod iki adımda birden geçerliyse büyük adım döner: son kabul edilen adımı
+/// saklayan çağıran aynı pencerede aynı kodu ikinci kez kabul etmez.
+pub fn totp_adimi(gizli_base32: &str, kod: &str, unix_saniye: i64) -> Option<i64> {
+    let gizli = base32_coz(gizli_base32).filter(|gizli| !gizli.is_empty())?;
     let kod = kod.trim().replace(' ', "");
     if kod.len() != 6 || !kod.bytes().all(|b| b.is_ascii_digit()) {
-        return false;
+        return None;
     }
-    let mut eslesti = false;
+    let mut eslesen = None;
     for kayma in [-30i64, 0, 30] {
-        let beklenen = totp_kodu(&gizli, unix_saniye.saturating_add(kayma));
-        eslesti |= sabit_zamanli_esit(&beklenen, &kod);
+        let an = unix_saniye.saturating_add(kayma);
+        if sabit_zamanli_esit(&totp_kodu(&gizli, an), &kod) {
+            eslesen = Some(an.max(0) / 30);
+        }
     }
-    eslesti
+    eslesen
+}
+
+/// `totp_adimi`nın yalnız evet/hayır sonucu.
+pub fn totp_dogrula(gizli_base32: &str, kod: &str, unix_saniye: i64) -> bool {
+    totp_adimi(gizli_base32, kod, unix_saniye).is_some()
 }
 
 #[cfg(test)]
@@ -207,6 +214,11 @@ mod totp_tests {
             "önceki adım penceresi"
         );
         assert!(!totp_dogrula(&b32, "287082", 59 + 120));
+        // 59. saniye 1. adımdır; pencere neresinde olursa olsun aynı kimlik döner.
+        for an in [29, 30, 59, 60, 89] {
+            assert_eq!(totp_adimi(&b32, "287082", an), Some(1), "{an}");
+        }
+        assert_eq!(totp_adimi(&b32, "287082", 90), None);
         assert!(!totp_dogrula(&b32, "28708", 59));
         assert!(!totp_dogrula("!!!", "287082", 59));
     }

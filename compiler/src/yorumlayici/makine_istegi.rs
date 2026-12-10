@@ -40,7 +40,7 @@ pub(super) fn ortama_ekle(
     satir: usize,
 ) -> Result<(), Tani> {
     // RFC-0047 (ADR-182 dilim D): DAV rotası da ham gövdeyi alır.
-    let ham_govdeli = matches!(kip, RotaKipi::Makine | RotaKipi::Dav);
+    let ham_govdeli = kip.makine_mi() || kip == RotaKipi::Dav;
     if let (true, Some(govde)) = (ham_govdeli, ham_govde) {
         let deger = Deger::Metin(govde.clone());
         ortama_yazma_butcesini_tuket(rota_ortami, HAM_GOVDE_ANAHTARI, &deger, satir)?;

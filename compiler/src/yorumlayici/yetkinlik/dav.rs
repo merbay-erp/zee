@@ -17,6 +17,16 @@ macro_rules! yontemler {
             self.politika.izin_verir(Yetkinlik::Kriptografi) && self.ic.dav_ozet_dogrula(ozet)
         }
 
+        fn makine_anahtari(&mut self) -> Option<crate::yorumlayici::MakineAnahtari> {
+            self.ic.makine_anahtari()
+        }
+
+        fn makine_kimlik_reddi_gonder(&mut self) {
+            if self.politika.izin_verir(Yetkinlik::AgSunucusu) {
+                self.ic.makine_kimlik_reddi_gonder();
+            }
+        }
+
         fn dav_kovasi(
             &mut self,
             kova: crate::yorumlayici::DavKova,

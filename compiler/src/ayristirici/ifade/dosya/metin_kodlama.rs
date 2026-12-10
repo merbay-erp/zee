@@ -2,10 +2,10 @@
 //! IO izi yok). K-389 Dilim 1 `sha256 özeti`; K-402 Dilim 2 UTF-8 bayt
 //! sayısı, base64 ve kod noktası. K-432 (RFC-0048) MIME gövdesi çözümü
 //! (`mime base64`/`quoted_printable`, isteğe bağlı karakter kümesi) ve QP
-//! kodlama.
+//! kodlama. K-448 (RFC-0049) JSON okuma ve URL bileşeni.
 
 use super::super::*;
-use crate::agac::KarakterKumesi;
+use crate::agac::{JsonOkuma, KarakterKumesi};
 
 pub(super) fn kalip(tokenlar: &[Token]) -> Result<Option<Ifade>, Tani> {
     let kelimeler: Vec<Option<&str>> = tokenlar
@@ -39,6 +39,16 @@ pub(super) fn kalip(tokenlar: &[Token]) -> Result<Option<Ifade>, Tani> {
         Some(["base64", "çözümünü", "almayı", "dene"]) => Ozellik::Base64Cozumu,
         Some(["kod", "noktası"]) => Ozellik::KodNoktasi,
         Some(["kod", "noktası", "harfini", "almayı", "dene"]) => Ozellik::KodNoktasiHarfi,
+        Some(["url", "karşılığı"]) => Ozellik::UrlKarsiligi,
+        Some(["json", istenen @ .., "almayı", "dene"]) => Ozellik::JsonOku(match istenen {
+            ["türünü"] => JsonOkuma::Tur,
+            ["alanlarını"] => JsonOkuma::Alanlar,
+            ["öğelerini"] => JsonOkuma::Ogeler,
+            ["metnini"] => JsonOkuma::Metin,
+            ["tam", "sayısını"] => JsonOkuma::TamSayi,
+            ["ondalığını"] => JsonOkuma::Ondalik,
+            _ => return Err(json_hatasi(tokenlar)),
+        }),
         Some(["quoted_printable", "karşılığı"]) => Ozellik::QpKarsiligi,
         Some(["mime", "base64", "çözümünü", kalan @ ..]) => {
             Ozellik::MimeBase64Cozumu(govde_kumesi(kalan, tokenlar, 4)?)
@@ -92,4 +102,18 @@ fn kalip_hatasi(tokenlar: &[Token], bas: usize, beklenen: &str) -> Tani {
     .onerili(format!(
         "Örnek: `düz gövdenin quoted_printable çözümünü latin5 olarak almayı dene olsun` — {beklenen}."
     ))
+}
+
+fn json_hatasi(tokenlar: &[Token]) -> Tani {
+    let ilk = &tokenlar[2.min(tokenlar.len() - 1)];
+    Tani::yeni(
+        "S015",
+        "JSON belgesinden ne okunacağı anlaşılamadı.".into(),
+        ilk.satir,
+        ilk.sutun,
+        ilk.uzunluk,
+    )
+    .onerili(
+        "Örnek: `alanlar belgenin json alanlarını almayı dene olsun` — seçenekler: türünü, alanlarını, öğelerini, metnini, tam sayısını, ondalığını.".into(),
+    )
 }

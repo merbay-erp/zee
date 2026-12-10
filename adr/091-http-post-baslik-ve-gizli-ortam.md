@@ -90,3 +90,17 @@ HTTP parser ve proje bildirim handler’ları ayrı alt modüldedir; politika/iz
 ## Gitsrv sentetik kimlik taraması (GB-054)
 
 Gitsrv #28 Linux kalite/faz kapısını geçti, fakat directory sır taraması test server.p12 kimliğini pkcs12-file olarak reddetti. Kimlik yeni üretilmiş ve test parolası herkese açıktır. [Exact kayıt](../docs/sentetik-tls-fixture-v1.tsv) yalnız tek sabit fixture yolu/kuralı, immutable kaynak commit’i ve SHA-256 taşır. Tarayıcı öncesi immutable Git blob’u, kaynak dosyası ve kopya eş hash olmalıdır; başka PKCS12 veya değişmiş içerik istisna alamaz. Default kurallar, redact, ignore-gitleaks-allow ve tarihçe taraması korunur. Olumlu/olumsuz Python testleri Gitleaks kurulumu sonrasında koşar. Native TLS trust ve compiler kaynakları değişmedi.
+
+## K-450 eki — test güven kökü ve hata sınıfı (10 Aralık 2026)
+
+Ürün J gerçek ajanını yerel CA'lı sunucuya karşı sınayamıyordu; bu kök yalnız
+Rust testinde verilebiliyordu. `http_test_güven_kökü` tek loopback origin'ine
+bağlıdır. Genel bir "özel CA" ayarı bilinçli açılmadı: kurum içi ya da araya
+giren bir kökün üretim trafiğine güvenilir olması ayrı tehdit modeli ister.
+Doğrulamayı kapatan ayar yoktur.
+
+Hata maskesi sürer. Eklenen `tür` alt katman iletisinden değil hata türünden
+seçilen sabit bir addır; bu yüzden sır taşıyamaz. Yanıt başlıklarından yalnız
+`Retry-After` sayıya çevrilerek verilir. Yeni `http_sonucu` sahibi temel
+katmandadır ve yalnız `zaman`a bağlıdır (ADR-046). Bağımlılık eklenmedi.
+Kanıt: `compiler/tests/http_test_koku_testi.rs`, GB-204.

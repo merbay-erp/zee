@@ -170,6 +170,18 @@ pub const TURLER: &[IcerikTuru] = &[
         smtp_aday: false,
         web_dosya: true,
     },
+    // K-449 (RFC-0049 B): yalnız doğrulanmış metin yanıtı; dosya yanıtında ve
+    // SMTP ekinde açık değildir. RFC 8259 §11: `charset` parametresi yoktur.
+    IcerikTuru {
+        ad: "json",
+        mime: JSON_TURU,
+        uzantilar: &[],
+        metin: false,
+        imza: None,
+        smtp_varsayilan: false,
+        smtp_aday: false,
+        web_dosya: false,
+    },
     IcerikTuru {
         ad: "mobileconfig",
         mime: "application/x-apple-aspen-config",
@@ -216,12 +228,18 @@ pub fn web_dosya_turu(mime: &str) -> Option<&'static IcerikTuru> {
 /// betik yürütmeyen dosya sınıfı türleri; ikili türler, `octet-stream` ve
 /// Apple profili (imzalı hâli ikili CMS'tir) bilinçli olarak dışarıdadır.
 /// RFC-0047 C (ADR-182) `vcf` (text/vcard) satırını ekler.
-pub const WEB_METIN_TURLERI: &[&str] = &["txt", "csv", "ics", "vcf", "xml"];
+/// K-449 (RFC-0049 B) `json` satırını ekler; gövdesi gönderilmeden doğrulanır.
+pub const WEB_METIN_TURLERI: &[&str] = &["txt", "csv", "ics", "vcf", "xml", "json"];
+
+/// Gövdesi geçerli JSON belgesi olmak zorunda olan metin yanıtı türü.
+pub const JSON_TURU: &str = "application/json";
 
 /// `<metin> metnini "<tür>" türünde gönder` için exact (küçük harf,
 /// parametresiz) MIME yazımıyla satır.
 pub fn web_metin_turu(mime: &str) -> Option<&'static IcerikTuru> {
-    web_dosya_turu(mime).filter(|tur| WEB_METIN_TURLERI.contains(&tur.ad))
+    TURLER
+        .iter()
+        .find(|tur| tur.mime == mime && WEB_METIN_TURLERI.contains(&tur.ad))
 }
 
 /// Dosya adının son uzantısına göre SMTP'de seçilebilir satır (büyük/küçük
@@ -403,6 +421,7 @@ mod tests {
             ("text/calendar", "text/calendar; charset=utf-8"),
             ("text/vcard", "text/vcard; charset=utf-8"),
             ("application/xml", "application/xml"),
+            ("application/json", "application/json"),
         ] {
             let tur = web_metin_turu(mime).expect(mime);
             assert_eq!(baslik_degeri(tur), baslik);
@@ -425,7 +444,11 @@ mod tests {
             assert!(web_metin_turu(kotu).is_none(), "{kotu}");
         }
         for ad in WEB_METIN_TURLERI {
-            assert!(adla(ad).is_some_and(|tur| tur.web_dosya), "{ad}");
+            // JSON yalnız doğrulanan metin yanıtıdır, dosya yanıtı değildir.
+            assert!(
+                adla(ad).is_some_and(|tur| tur.web_dosya != (*ad == "json")),
+                "{ad}"
+            );
         }
     }
 

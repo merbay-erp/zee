@@ -1,5 +1,7 @@
 use super::*;
+mod ozellik;
 mod sira;
+use ozellik::{json_sonucu, ozellik_kelimesi};
 
 pub(super) fn ifade_denetle(
     ifade: &mut Ifade,
@@ -153,38 +155,7 @@ fn ifade_denetle_ic(
             // bu aslında alan erişimidir ("ürünün adedi" → alan "adet").
             // Örtük-çoğul emsalindeki gibi ifade yeniden yazılır.
             if let Tur::Yapi(yapi_kimligi) = tur {
-                let soz = match ozellik {
-                    Ozellik::Adet => "adedi",
-                    Ozellik::Ilk => "ilki",
-                    Ozellik::Son => "sonu",
-                    Ozellik::Uzunluk => "uzunluğu",
-                    Ozellik::Kelimeler => "kelimeleri",
-                    Ozellik::Yil => "yılı",
-                    Ozellik::TamKisim => "kısmı",
-                    Ozellik::Yuvarlanmis => "yuvarlanmışı",
-                    Ozellik::HtmlGuvenli => "güvenlisi",
-                    Ozellik::Kirpilmis => "kırpılmışı",
-                    Ozellik::Harfler => "harfleri",
-                    Ozellik::JsonMetin => "metni",
-                    Ozellik::Siralanmis => "sıralanmışı",
-                    Ozellik::Ters => "tersi",
-                    Ozellik::CsvMetin => "metni",
-                    Ozellik::Kuruslu => "kuruşlusu",
-                    Ozellik::Metni => "metni",
-                    Ozellik::BinlikliKuruslu => "kuruşlusu",
-                    Ozellik::HataKodu => "kodu",
-                    Ozellik::HataMesaji => "mesajı",
-                    Ozellik::HataNedeni => "nedeni",
-                    Ozellik::HataVerisi => "verisi",
-                    Ozellik::Sha256Ozeti => "özeti",
-                    Ozellik::Utf8BaytSayisi => "sayısı",
-                    Ozellik::Base64Karsiligi | Ozellik::QpKarsiligi => "karşılığı",
-                    Ozellik::Base64Cozumu | Ozellik::MimeBase64Cozumu(_) | Ozellik::QpCozumu(_) => {
-                        "çözümünü"
-                    }
-                    Ozellik::KodNoktasi => "noktası",
-                    Ozellik::KodNoktasiHarfi => "harfini",
-                };
+                let soz = ozellik_kelimesi(ozellik);
                 let yapi = baglam.yapi(yapi_kimligi).ok_or_else(|| {
                     ic_tutarlilik_hatasi("Yapı kimliği dizinde kayıtlı değil", satir)
                 })?;
@@ -213,7 +184,10 @@ fn ifade_denetle_ic(
                 (Ozellik::Base64Cozumu, Tur::Metin) | (Ozellik::KodNoktasiHarfi, Tur::TamSayi) => {
                     Ok(Tur::Sonuc(VeriTuru::Metin))
                 }
-                (Ozellik::Kirpilmis | Ozellik::QpKarsiligi, Tur::Metin) => Ok(Tur::Metin),
+                (Ozellik::Kirpilmis | Ozellik::QpKarsiligi | Ozellik::UrlKarsiligi, Tur::Metin) => {
+                    Ok(Tur::Metin)
+                }
+                (Ozellik::JsonOku(okuma), Tur::Metin) => Ok(Tur::Sonuc(json_sonucu(*okuma))),
                 (Ozellik::MimeBase64Cozumu(_) | Ozellik::QpCozumu(_), Tur::Metin) => {
                     Ok(Tur::Sonuc(VeriTuru::Metin))
                 }

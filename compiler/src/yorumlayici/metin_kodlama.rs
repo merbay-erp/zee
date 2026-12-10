@@ -10,8 +10,9 @@
 //! metin sınırına (16 MiB) bağlıdır, aşım C032 `boyut_aşımı` Sonucudur. QP
 //! kodlama toplamdır, çıktı boyu ayırmadan önce C024 ile denetlenir.
 
-use super::kodlanmis_dosya::kodlama_hatasi;
+use super::kodlanmis_dosya::{kodlama_hatasi, kodlama_hatasi_kodlu};
 use super::*;
+use crate::agac::JsonOkuma;
 use crate::kodlama::{self, KodlamaHatasi, AZAMI_PARCA_BAYTI};
 
 /// Bu modülün değerlendirdiği özellikler (dağıtıcının tek kolu).
@@ -27,6 +28,8 @@ pub(super) fn kapsar(ozellik: &Ozellik) -> bool {
             | Ozellik::MimeBase64Cozumu(_)
             | Ozellik::QpCozumu(_)
             | Ozellik::QpKarsiligi
+            | Ozellik::JsonOku(_)
+            | Ozellik::UrlKarsiligi
     )
 }
 
@@ -71,8 +74,64 @@ pub(super) fn ozellik(ozellik: Ozellik, deger: Deger, satir: usize) -> Result<De
             metin_sinirini_denetle(kodlama::qp_kodla_boyu(&m), satir)?;
             Ok(Deger::Metin(kodlama::qp_kodla(&m)))
         }
+        (Ozellik::JsonOku(okuma), Deger::Metin(m)) => Ok(json_oku(okuma, &m)),
+        (Ozellik::UrlKarsiligi, Deger::Metin(m)) => {
+            metin_sinirini_denetle(kodlama::url_bileseni_boyu(&m), satir)?;
+            Ok(Deger::Metin(kodlama::url_bileseni_kodla(&m)))
+        }
         _ => Err(ic_hata(satir)),
     }
+}
+
+/// K-448: JSON okuma. Hata C016'dır ve belgeden hiçbir parça taşımaz.
+fn json_oku(okuma: JsonOkuma, belge: &str) -> Deger {
+    match json_degeri(okuma, belge) {
+        Ok(deger) => Deger::Sonuc {
+            basarili: true,
+            icerik: Box::new(deger),
+        },
+        Err(hata) => kodlama_hatasi_kodlu("C016", hata),
+    }
+}
+
+fn json_degeri(okuma: JsonOkuma, belge: &str) -> Result<Deger, KodlamaHatasi> {
+    use kodlama::JsonDugumu as D;
+    Ok(match (okuma, kodlama::json_coz(belge)?) {
+        (JsonOkuma::Tur, dugum) => Deger::Metin(dugum.tur_adi().into()),
+        (JsonOkuma::Alanlar, D::Nesne(alanlar)) => Deger::Sozluk(
+            alanlar
+                .into_iter()
+                .map(|(ad, deger)| (ad, Deger::Metin(deger)))
+                .collect(),
+        ),
+        (JsonOkuma::Ogeler, D::Dizi(ogeler)) => {
+            Deger::Liste(ogeler.into_iter().map(Deger::Metin).collect())
+        }
+        (JsonOkuma::Metin, D::Metin(metin)) => Deger::Metin(metin),
+        (JsonOkuma::TamSayi, D::Sayi(yazim)) => Deger::TamSayi(kodlama::json_tam_sayisi(&yazim)?),
+        (JsonOkuma::Ondalik, D::Sayi(yazim)) => {
+            let (govde, olcek) = kodlama::json_ondalik_parcalari(&yazim)?;
+            let sayi = crate::ondalik::Ondalik::govdeden(&govde, olcek).ok_or(KodlamaHatasi {
+                tur: "aralık",
+                konum: None,
+                mesaj: "JSON sayısı Ondalık değere çevrilemedi".into(),
+            })?;
+            Deger::Ondalik(Box::new(sayi))
+        }
+        (istenen, dugum) => {
+            let istenen = match istenen {
+                JsonOkuma::Alanlar => "nesne",
+                JsonOkuma::Ogeler => "dizi",
+                JsonOkuma::Metin => "metin",
+                _ => "sayı",
+            };
+            return Err(KodlamaHatasi {
+                tur: "tür_uyuşmazlığı",
+                konum: None,
+                mesaj: format!("JSON değeri {istenen} değil, {}", dugum.tur_adi()),
+            });
+        }
+    })
 }
 
 fn basarili(metin: String) -> Deger {

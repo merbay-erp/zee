@@ -24,7 +24,7 @@ use super::io_izi_veritabani::{
 use super::io_izi_web::{
     rota_arguman_semasi, rota_argumanlari, sonuc_coz as web_sonuc_coz, sonuc_yaz as web_sonuc_yaz,
 };
-use super::{EylemHatasi, GirdiCikti, VeritabaniHatasi};
+use super::{EylemHatasi, GirdiCikti, OkumaBicimi, VeritabaniHatasi};
 use crate::agac::RotaErisimi;
 use crate::guvenlik::sha256_hex;
 use crate::web_guvenligi::WebReddi;
@@ -73,6 +73,7 @@ fn gecerli_islem(islem: &str) -> bool {
             | "baglanti_islemi"
             | "baglanti_gunluk"
             | "postgresql_oku"
+            | "postgresql_json_oku"
             | "postgresql_degistir"
             | "simdi"
             | "argumanlar"
@@ -83,6 +84,7 @@ fn gecerli_islem(islem: &str) -> bool {
             | "durum_yaniti_gonder"
             | "turlu_yanit_gonder"
             | "turlu_durumlu_yanit_gonder"
+            | "makine_anahtari"
             | "dav_kimligi"
             | "dav_ozet_dogrula"
             | "dav_kovasi"
@@ -105,6 +107,7 @@ fn gecerli_islem(islem: &str) -> bool {
             | "gizli_coz"
             | "totp_anahtari_uret"
             | "totp_dogrula"
+            | "totp_adimi"
             | "eposta_gonder"
             | "gorsel_kucult"
             | "eylem_baslat"
@@ -256,11 +259,11 @@ fn olay_semasini_denetle(olay: &IzOlay) -> Result<(), String> {
         "dosya_ilk_baytlari" | "dosya_araligi_oku" | "dosyaya_bayt_yaz" => {
             kodlanmis::semayi_denetle(olay)
         }
-        "postgresql_oku" | "postgresql_degistir" => {
+        "postgresql_oku" | "postgresql_json_oku" | "postgresql_degistir" => {
             if olay.argumanlar.is_empty() {
                 return Err("PostgreSQL izi sorgu argümanı taşımalı".into());
             }
-            if olay.islem == "postgresql_oku" {
+            if olay.islem != "postgresql_degistir" {
                 veritabani_okuma_coz(&olay.sonuc).map(|_| ())
             } else {
                 veritabani_degistirme_coz(&olay.sonuc).map(|_| ())
@@ -345,7 +348,7 @@ fn olay_semasini_denetle(olay: &IzOlay) -> Result<(), String> {
             }
         }
         "parola_ozeti_uret" | "gizli_sifrele" | "gizli_coz" | "totp_anahtari_uret"
-        | "totp_dogrula" | "eposta_gonder" | "gorsel_kucult" => k181::sema(olay),
+        | "totp_dogrula" | "totp_adimi" | "eposta_gonder" | "gorsel_kucult" => k181::sema(olay),
         "sensor_acik_mi" => {
             alan_sayisi(olay, 1, 1)?;
             bool_coz(&olay.sonuc[0]).map(|_| ())
@@ -583,13 +586,16 @@ impl<T: GirdiCikti> GirdiCikti for IzKaydedenIo<T> {
         &mut self,
         sorgu: &str,
         parametreler: &[String],
+        bicim: OkumaBicimi,
         zaman_asimi_ms: Option<i64>,
     ) -> Result<Vec<Vec<(String, String)>>, VeritabaniHatasi> {
         // K-375: son tarih bütçesi iz argümanı değildir; replay deterministik kalır.
-        let sonuc = self.ic.postgresql_oku(sorgu, parametreler, zaman_asimi_ms);
+        let sonuc = self
+            .ic
+            .postgresql_oku(sorgu, parametreler, bicim, zaman_asimi_ms);
         let mut argumanlar = vec![sorgu.into()];
         argumanlar.extend(parametreler.iter().cloned());
-        self.kaydet("postgresql_oku", argumanlar, veritabani_okuma_yaz(&sonuc));
+        self.kaydet(bicim.iz_adi(), argumanlar, veritabani_okuma_yaz(&sonuc));
         sonuc
     }
 
@@ -721,6 +727,19 @@ impl<T: GirdiCikti> GirdiCikti for IzKaydedenIo<T> {
         self.kaydet(
             "durum_yaniti_gonder",
             vec!["401".into(), crate::yorumlayici::DAV_KIMLIK_REDDI.into()],
+            Vec::new(),
+        );
+    }
+
+    fn makine_anahtari(&mut self) -> Option<crate::yorumlayici::MakineAnahtari> {
+        dav::kaydet_anahtar(self)
+    }
+
+    fn makine_kimlik_reddi_gonder(&mut self) {
+        self.ic.makine_kimlik_reddi_gonder();
+        self.kaydet(
+            "durum_yaniti_gonder",
+            vec!["401".into(), crate::yorumlayici::MAKINE_KIMLIK_REDDI.into()],
             Vec::new(),
         );
     }
@@ -931,9 +950,7 @@ impl<T: GirdiCikti> GirdiCikti for IzKaydedenIo<T> {
         k181::kaydet_gizli_coz(self, sifreli)
     }
 
-    fn totp_anahtari_uret(&mut self) -> Result<String, String> {
-        k181::kaydet_totp_anahtari_uret(self)
-    }
+    k181::totp_yontemleri!();
 
     /// RFC-0047 E (ADR-182): görünen parola ve gizli kısım ize hiç girmez.
     /// Görünen değer üretim yanıtının gövdesinde de olacağından kayıt açıkken
@@ -943,10 +960,6 @@ impl<T: GirdiCikti> GirdiCikti for IzKaydedenIo<T> {
         &mut self,
     ) -> Result<crate::guvenlik::uygulama_parolasi::UretilenParola, String> {
         Err("IO adaptörü uygulama parolası üretmiyor".into())
-    }
-
-    fn totp_dogrula(&mut self, gizli: &str, kod: &str) -> bool {
-        k181::kaydet_totp_dogrula(self, gizli, kod)
     }
 
     fn eposta_gonder(

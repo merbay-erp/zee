@@ -7,7 +7,7 @@ mod kurulum;
 mod posta;
 mod web;
 
-use super::{EylemHatasi, GirdiCikti, VeritabaniHatasi};
+use super::{EylemHatasi, GirdiCikti, OkumaBicimi, VeritabaniHatasi};
 use crate::agac::RotaErisimi;
 use crate::tani::Tani;
 use crate::web_guvenligi::WebReddi;
@@ -89,10 +89,11 @@ impl<T: GirdiCikti> GirdiCikti for PolitikaliIo<T> {
         &mut self,
         q: &str,
         p: &[String],
+        bicim: OkumaBicimi,
         sure: Option<i64>,
     ) -> Result<Vec<Vec<(String, String)>>, VeritabaniHatasi> {
         self.veritabani_gerektir()?;
-        self.ic.postgresql_oku(q, p, sure)
+        self.ic.postgresql_oku(q, p, bicim, sure)
     }
     fn postgresql_degistir(
         &mut self,

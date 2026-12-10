@@ -73,7 +73,7 @@ impl GirdiCikti for PaylasilanIo<'_> {
         basliklar: &[(String, String)],
         govde: &str,
         zaman_asimi_ms: i64,
-    ) -> Result<(i64, String), String> {
+    ) -> Result<crate::http_sonucu::HttpYaniti, crate::http_sonucu::HttpHatasi> {
         self.ic
             .borrow_mut()
             .http_istek(url, yontem, basliklar, govde, zaman_asimi_ms)
@@ -86,11 +86,12 @@ impl GirdiCikti for PaylasilanIo<'_> {
         &mut self,
         sorgu: &str,
         parametreler: &[String],
+        bicim: OkumaBicimi,
         zaman_asimi_ms: Option<i64>,
     ) -> Result<Vec<Vec<(String, String)>>, VeritabaniHatasi> {
         self.ic
             .borrow_mut()
-            .postgresql_oku(sorgu, parametreler, zaman_asimi_ms)
+            .postgresql_oku(sorgu, parametreler, bicim, zaman_asimi_ms)
     }
     fn postgresql_degistir(
         &mut self,
@@ -159,6 +160,12 @@ impl GirdiCikti for PaylasilanIo<'_> {
     }
     fn dav_kimlik_reddi_gonder(&mut self) {
         self.ic.borrow_mut().dav_kimlik_reddi_gonder();
+    }
+    fn makine_anahtari(&mut self) -> Option<super::MakineAnahtari> {
+        self.ic.borrow_mut().makine_anahtari()
+    }
+    fn makine_kimlik_reddi_gonder(&mut self) {
+        self.ic.borrow_mut().makine_kimlik_reddi_gonder();
     }
     fn dav_kova_reddi_gonder(&mut self, saniye: i64) {
         self.ic.borrow_mut().dav_kova_reddi_gonder(saniye);
@@ -259,6 +266,9 @@ impl GirdiCikti for PaylasilanIo<'_> {
     }
     fn totp_dogrula(&mut self, gizli: &str, kod: &str) -> bool {
         self.ic.borrow_mut().totp_dogrula(gizli, kod)
+    }
+    fn totp_adimi(&mut self, gizli: &str, kod: &str) -> Result<i64, String> {
+        self.ic.borrow_mut().totp_adimi(gizli, kod)
     }
     fn eposta_gonder(
         &mut self,

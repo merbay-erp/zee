@@ -105,6 +105,10 @@ fn dosya_hatasi(mesaj: String) -> Deger {
 }
 
 pub(super) fn kodlama_hatasi(hata: KodlamaHatasi) -> Deger {
+    kodlama_hatasi_kodlu("C032", hata)
+}
+
+pub(super) fn kodlama_hatasi_kodlu(kod: &str, hata: KodlamaHatasi) -> Deger {
     let mut veri = vec![("tür".to_string(), Deger::Metin(hata.tur.into()))];
     if let Some(konum) = hata.konum {
         veri.push(("konum".into(), Deger::Metin(konum.to_string())));
@@ -112,7 +116,7 @@ pub(super) fn kodlama_hatasi(hata: KodlamaHatasi) -> Deger {
     Deger::Sonuc {
         basarili: false,
         icerik: Box::new(Deger::Hata(Box::new(HataDegeri {
-            kod: "C032".into(),
+            kod: kod.into(),
             mesaj: hata.mesaj,
             neden: None,
             veri,

@@ -338,6 +338,45 @@ AÇIK (K-432): Onarımlı UTF-8, başka karakter kümeleri, RFC 2047 başlık
 çözümü ve bellekte satırlı base64 kodlama ürün kaydı olmadığından
 açılmadı.
 
+## Bellekte JSON okuma ve URL bileşeni — K-448
+
+Normatif kaynak: RFC-0049 dilim A.
+
+ZORUNLU (K-448): `<belge>nin json <istenen> almayı dene` RFC 8259 JSON
+belgesinin tamamını doğrular ve `Sonuç` verir. `istenen` kapalı kümedir:
+`türünü` (`Metin`: `nesne`, `dizi`, `metin`, `sayı`, `mantıksal`, `boş`),
+`alanlarını` (`Sözlük<Metin>`), `öğelerini` (`Liste<Metin>`), `metnini`
+(çözülmüş `Metin`), `tam sayısını` (`TamSayı`), `ondalığını` (`Ondalık`).
+Başka istek önerili S015, `Metin` dışı nesne T014'tür.
+
+ZORUNLU (K-448): Alan ve öğe değerleri boşluksuz kanonik JSON metnidir: alan
+sırası ve sayı yazımı korunur, metin en kısa kaçışla yazılır. Kanonik metin
+kaynaktan uzun olamaz ve aynı kalıpla yeniden okunur. Bulunmayan alan
+sözlükte yer almaz; `null` alan yer alır ve türü `boş`tur.
+
+ZORUNLU (K-448): Tam sayı yalnız kesirsiz ve üssüz yazımdan, 64 bit aralıkta
+okunur. Ondalık kayıpsızdır; 128 karakteri ya da mutlak değeri 128'i aşan
+üssü olan sayı reddedilir. İkili kayan nokta kullanılmaz.
+
+ZORUNLU (K-448): Ret C016 kodlu başarısız `Sonuç`tur; Hata verisinin `tür`
+değeri `biçim`, `yinelenen_alan` (her derinlikte), `derinlik_aşımı` (64
+düzey), `düğüm_aşımı` (65.536 değer), `boyut_aşımı` (1 MiB),
+`tür_uyuşmazlığı` ya da `aralık`tır. Belge biçimi hatalarında `konum` sıfır
+tabanlı bayt konumudur. Mesaj ve veri belgeden parça taşımaz.
+
+ZORUNLU (K-448): `<metin>in url karşılığı` metnin UTF-8 baytlarını RFC 3986
+§2.3 ayrılmamış kümesi (`A-Z a-z 0-9 - . _ ~`) dışında büyük onaltılık
+`%XX` ile kodlar; boşluk `%20`, `+` `%2B` olur. Sonuç tek sorgu ya da yol
+bileşenidir, bütün bir URL'ye uygulanmaz. Çıktı spec/24 metin sınırını
+aşacaksa ayırmadan önce C024 çalışma hatası olur.
+
+ZORUNLU (K-448): JSON okuma ve URL kodlama saftır: yetkinlik istemez ve IO
+izine olay yazmaz. K-220 `HTTP JSON sözlüğünü okumayı dene` kalıbının
+yetkinliği ve çıktısı değişmez.
+
+AÇIK (K-448): JSON Schema, akışlı okuma ve URL çözme ürün kaydı olmadığından
+açılmadı.
+
 ## Açık sınır
 
 Dosya sistemi ile PostgreSQL arasında dağıtık ACID sözü yoktur. Ürün

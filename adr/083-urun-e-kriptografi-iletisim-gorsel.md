@@ -117,3 +117,14 @@ elle değiştirilmiş biçimdir. Gerekçe: bir şifreli değerin tek yazımı ol
 (karşılaştırma/önbellek anahtarı olarak kullanılan değerde iki yazım
 yoktur) ve SMTP/gizli değer/protokol alanları aynı katı kuralları paylaşır
 (GB-182).
+
+## Ek — K-451: doğrulanan kodun zaman adımı (10 Aralık 2026)
+
+Yalnız evet/hayır sonucu veren doğrulama, kodun yeniden kullanımını önlemek
+isteyen ürünü (ürün J) her girişten sonra hesabı 90 saniye bekletmeye
+zorluyordu. `totp adımını almayı dene` eşleşen adımı verir; ürün
+`son_adım < yeni_adım` koşullu tek güncellemeyle aynı kodu bir kez kabul eder ve
+sonraki adımı bekletmez. Kalıcı durum runtime'a alınmadı: hesap deposu
+ürünündür ve çok süreçte atomiklik veritabanındadır. Oran kovası koşul kalıbıyla
+ortaktır, ikinci yüzey ek deneme hakkı açmaz. Koşul kalıbının davranışı aynıdır.
+Kanıt: `compiler/tests/totp_adimi_testi.rs`, GB-205.
