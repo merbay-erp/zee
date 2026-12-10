@@ -1,5 +1,13 @@
 # Syntax karar günlüğü
 
+## K-442 — Makine okunur dil referansı (10 Aralık 2026)
+
+- Dış inceleme önerisi: yapay zekâ araçları Zee'yi tek kaynaktan öğrenebilmeli.
+  Elle yazılan ikinci belge reddedildi; referans editör açıklamaları, hata
+  kataloğu, golden örnekler ve spec başlıklarından üretilir.
+- `zee-dil-referansi-1` JSON ve tek parça Markdown; CI bayat dosyada durur.
+  Dil davranışı değişmez.
+
 ## K-441 — Yamalı bağımlılık RustSec denetimine girer (10 Aralık 2026)
 
 - cargo-deny path kaynaklı crate'i uyarılarla eşleştirmiyor; gerçek denemeyle

@@ -2566,6 +2566,13 @@ HEAD rotası olmayan yolda HEAD artık GET rotasıyla eşleşir, gövde yazılma
 `compiler/tests/dosya_yaniti_testi.rs::head_get_rotasinda_gercek_surecte_200_govdesiz`,
 `regression/security/head-get-ortuk.dil`. GB-185 eki.
 
+## K-442 — Makine okunur dil referansı
+
+**Durum: KAPALI.** [Markdown](zee-dil-referansi.md) ve
+[JSON](zee-dil-referansi.json) referansı `scripts/dil-referansi.py` ile
+kaynaklardan üretilir; CI güncelliği denetler. Referansın üretilen kod
+başarısına etkisi ölçülmedi.
+
 ## K-440, K-441 — Çekirdek dökümü ve yamalı bağımlılık denetimi
 
 **Durum: KAPALI.** Anahtar taşıyan süreç çökme dökümü bırakmaz; GB-174 ve

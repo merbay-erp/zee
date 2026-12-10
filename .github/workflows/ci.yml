@@ -179,6 +179,9 @@ jobs:
         run: |
           cargo run --locked -- çalıştır ../dogfood/kanit-ozeti/kaynak/ana.dil
           git diff --exit-code -- ../docs/kanit-ozeti.md
+      - name: Makine okunur dil referansı kaynakla güncel (K-442)
+        if: matrix.os == 'ubuntu-24.04'
+        run: python3 -I -B scripts/dil-referansi.py --denetle
       - name: Fuzz hedefleri stable araç zincirinde derlenir
         if: matrix.os == 'ubuntu-24.04'
         working-directory: compiler

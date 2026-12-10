@@ -36,6 +36,13 @@ gerekmez; çökme incelemesi için döküm alan kurulumda döküm artık oluşma
 `özetini al` yazıp gövdede `özeti` kullanınca çıkan A001, artık çalışan yazımı
 gösterir: parametre satırına da `özeti al` yaz. Dil davranışı değişmez.
 
+### Yapay zekâ araçları için dil referansı (K-442)
+
+`docs/zee-dil-referansi.md` kalıpları, çalışan örnekleri ve bütün tanıları tek
+dosyada toplar; yapay zekâ aracına bağlam olarak verilebilir. Aynı içerik
+`docs/zee-dil-referansi.json` olarak araçlar içindir. Dosyalar kaynaktan
+üretilir ve dille birlikte güncel kalır.
+
 ### Ağ oturumları için sürekli fuzz denetimi (K-435)
 
 SMTP/IMAP akışı, PostgreSQL bağlantısı ve TLS oturumu günlük fuzz koşusuna

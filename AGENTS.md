@@ -158,6 +158,10 @@ Derleyici ya da LSP'ye önbellek, kalıcı durum veya uzun ömürlü tampon ekle
 ister (K-173/ADR-069); tarihçe yalnız temiz ağaçtan exact SHA ile yazılır ve
 ısınma sonrası RSS büyümesi %10 + 32 MiB'ı birlikte aşarsa iş tamamlanmış sayılmaz.
 
+Editör açıklaması, hata kataloğu, golden örnek, karşı örnek, spec başlığı ya da
+dil sürümü değişen iş aynı committe `python3 scripts/dil-referansi.py --yaz` ile
+makine okunur referansı yeniler (K-442); bayat dosya CI'ı durdurur.
+
 Tanı üreten ya da parser kurtarmasını değiştiren iş aynı committe
 `cd compiler && cargo run --locked --bin tani_kalitesi -- --rapor-yaz` ile raporu
 yeniler; `--denetle` sık hata sınıflarında öneri %100, işaret ≥ %90 ve gürültü

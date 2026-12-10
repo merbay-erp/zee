@@ -106,6 +106,7 @@ bicim	zee-content-starter-pending-1	aktif	0.8.0-dev	scripts/starter-content-host
 bicim	zee-content-starter-review-1	aktif	0.8.0-dev	scripts/starter-content-reconcile.py	zee-content-starter-review-1
 bicim	zee-credential-baslat-1	aktif	0.8.0-dev	scripts/credential-baslat.py	zee-credential-baslat-1
 bicim	zee-credential-native-start-1	aktif	0.8.0-dev	scripts/native-capabilities.py	zee-credential-native-start-1
+bicim	zee-dil-referansi-1	aktif	1.0.0-dev	scripts/dil-referansi.py	SEMA = 'zee-dil-referansi-1'
 bicim	zee-dispatch-service-1	aktif	0.8.0-dev	scripts/dispatcher-service.py	zee-dispatch-service-1
 bicim	zee-dispatch-service-result-1	aktif	0.8.0-dev	scripts/dispatcher-service.py	zee-dispatch-service-result-1
 bicim	zee-editor-template-source-1	aktif	0.8.0-dev	editors/jetbrains/upstream.json	zee-editor-template-source-1
