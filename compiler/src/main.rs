@@ -19,6 +19,11 @@ use dil::kodlama::base64_kodla;
 use dil::yetkinlik::AgHedefi;
 use std::process::ExitCode;
 
+// Makrolar metin sırasıyla görünür: bu modül ilk kalmalıdır (K-456).
+#[macro_use]
+#[path = "cli/cikti.rs"]
+mod cikti;
+
 #[path = "cli/ayar.rs"]
 mod dil_ayar;
 
@@ -320,8 +325,10 @@ fn main() -> ExitCode {
     };
     match is_parcacigi.join() {
         Ok(kod) => kod,
-        Err(_) => {
-            eprintln!("dil çalışma iş parçacığı beklenmedik biçimde durdu.");
+        Err(neden) => {
+            if let Some(ileti) = cikti::durma_iletisi(neden.as_ref()) {
+                eprintln!("{ileti}");
+            }
             ExitCode::FAILURE
         }
     }

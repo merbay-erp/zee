@@ -2568,10 +2568,12 @@ HEAD rotası olmayan yolda HEAD artık GET rotasıyla eşleşir, gövde yazılma
 
 ## K-456 — Kapanmış stdout'ta panik metni
 
-**Durum: AÇIK.** K-435 SIGPIPE incelemesinde görüldü: stdout'un okuyan ucu
-kapalıyken `dil sürüm --json` Rust panik metni basıp 1 ile çıkar (v1.0.0-rc.3).
-Beklenen: panik metni olmadan, belgeli bir çıkış koduyla bitmesi. Çözüm CLI
-çıktısının tek yazım yolundan geçmesini ve regresyon vakasını ister.
+**Durum: KAPALI.** K-435 SIGPIPE incelemesinde görüldü: stdout'un okuyan ucu
+kapalıyken `dil sürüm --json` Rust panik metni basıp 1 ile çıkıyordu
+(v1.0.0-rc.3). CLI'nin `print!`/`println!` çağrıları artık tek yazım yolundan
+(`compiler/src/cli/cikti.rs`) geçer: kapanmış boruda stderr boş, çıkış 1; dolu
+disk gibi nedenlerde `Çıktı yazılamadı` iletisi. Kanıt: spec/05 "Kapanan
+çıktı", `regression/cli/kapali-stdout.dil` (`native-kapali-stdout`).
 
 ## K-455 — Masaüstü yetenekleri ve taşıma profilleri tablosu
 

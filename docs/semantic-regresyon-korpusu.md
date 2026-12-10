@@ -502,6 +502,13 @@ Yeniden denenmeyen hata ve kilit doğrulama hatası stderr ile test çıktısın
 yazılır. `fixed_by` Windows kaynak toplama düzeltmesidir (vaka ikisini birlikte
 ister). Toplu replay atlar.
 
+## Native kapalı stdout kipi (K-456)
+
+`cli` fazındaki `native-kapali-stdout` kipi okuyan ucu kapalı bir boruya
+`sürüm --json`, `denetle`, `dene` ve `çalıştır` koşar. Her satır komut, çıkış
+kodu ve stderr'in `boş|dolu` durumudur; düzeltme öncesi hepsi `dolu`dur
+(Rust panik metni). Tüm platformlarda koşar; toplu replay atlar.
+
 ## Native eşzamanlı ekleme kipi (K-346)
 
 `runtime` fazındaki `native-eszamanli-ekleme` kipi gerçek native `dil`

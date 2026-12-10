@@ -1,0 +1,8 @@
+# K-456: stdout'un okuyan ucu kapalıyken çıktı yazan komut Rust panik metni basıyordu.
+
+"birinci satır" yaz
+"ikinci satır" yaz
+
+test "metin denetimi"
+    vektör "birinci satır" olsun
+    vektör "satır" içermeli

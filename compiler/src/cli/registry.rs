@@ -1,6 +1,7 @@
 //! Registry bağımlılıkları için açık ağ kullanan CLI komutları. Normal
 //! çalıştır/denetle/dene bu modülü çağırmaz ve yalnız offline grafiği açar.
 
+use super::cikti;
 use dil::paket::{ProjeGrafigi, RegistryCozumPolitikasi};
 use dil::proje::{bildirimi_oku, uzak_bagimliliklari_guncelle, RegistryBildirimi, UzakBagimlilik};
 use std::path::{Path, PathBuf};
