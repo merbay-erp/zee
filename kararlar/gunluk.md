@@ -13,7 +13,8 @@
 
 - Ölçüm: dil çekirdeği alan modüllerinden ayrı; sıkışma yorumlayıcı, 77 işlevli
   dış dünya arayüzü ve `main.rs`tedir. ADR-183 tek crate'te küçük dilimleri
-  önerir. Karar proje sahibinindir; kod taşınmadı.
+  seçer. Proje sahibi ilk dilimi (posta/DKIM, rc.3 sonrası) onayladı; kod
+  taşınmadı.
 
 ## K-443 — Paket yazarı yolu ve koşulmayan testler (10 Aralık 2026)
 

@@ -1,6 +1,6 @@
 # ADR-183 — Çalışma zamanı ve alan modüllerinin sınırı
 
-- **Durum:** öneri (proje sahibinin kararını bekliyor)
+- **Durum:** kabul (10 Aralık 2026; yalnız ilk dilim, uygulama başlamadı)
 - **Tarih:** 10 Aralık 2026
 - **İlgili kayıt:** K-444; ADR-046 katman yönü, ADR-059 core freeze
 
@@ -30,7 +30,7 @@ adaptörleri ve `main.rs`'i birlikte değiştirir.
    değişir; V1 öncesinde yararı ölçülmemiş büyük bir taşımadır.
 3. **Tek crate'te mantıksal sınırı daralt, taşımayı küçük dilimlerle yap.**
 
-## Öneri: 3
+## Karar: 3
 
 1. V1'e kadar tek crate kalır; toplu taşıma yapılmaz.
 2. `GirdiCikti` işlevleri aile trait'lerine ayrılır (dosya, ağ/bağlantı, posta,
@@ -61,7 +61,8 @@ değerlendirilir.
 - rc sürecindeki kaynağa karışmamak için ilk dilim v1.0.0-rc.3 yayınından sonra
   başlar.
 
-## Karar bekleyen nokta
+## İlk dilim ve sonraki karar
 
-Taşıma V1'den önce mi başlasın, sonra mı? Öneri: posta/DKIM dilimi V1'den önce
-denensin; farkı ve riski görüldükten sonra kalan aileler için karar verilsin.
+Proje sahibi posta/DKIM diliminin V1'den önce, v1.0.0-rc.3 yayınından sonra
+denenmesini onayladı. Kalan aileler bu dilimin farkı ve riski görüldükten sonra
+ayrıca karara bağlanır.

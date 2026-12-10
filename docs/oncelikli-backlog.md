@@ -2573,8 +2573,9 @@ kitaplıkta, iki üründe kullanımda. Yeni işlem eşiği: en az iki üründe t
 
 ## K-444 — Çalışma zamanı ve alan modüllerinin sınırı
 
-**Durum: KARAR BEKLİYOR.** [ADR-183](../adr/183-calisma-zamani-alan-sinirlari.md)
-ölçülmüş durumu ve üç seçeneği verir; öneri tek crate içinde aile aile taşımadır.
+**Durum: AÇIK.** [ADR-183](../adr/183-calisma-zamani-alan-sinirlari.md) kabul
+edildi: tek crate içinde aile aile taşıma. Sıradaki: rc.3 yayınından sonra
+posta/DKIM dilimi; kalan aileler onun sonucuna göre karara bağlanır.
 
 ## K-443 — Paket yazarı rehberi ve koşulmayan test uyarısı
 
