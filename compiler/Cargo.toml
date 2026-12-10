@@ -58,6 +58,11 @@ httparse = "=1.10.1"
 # K-390 (ADR-169): bağımsız DNS tel biçimi kâhini yalnız testte; üretim
 # ağacına girmez (kendi sınırlı ayrıştırıcımız `dns_teli`).
 hickory-proto = { version = "=0.26.3", default-features = false, features = ["std"] }
+# K-435: düşman PostgreSQL sunucusu kâhini; `postgres`in kilitli aynı alt
+# crate'leri, yeni paket yok.
+bytes = "=1.12.1"
+tokio = { version = "1", default-features = false }
+tokio-postgres = { version = "=0.7.18", default-features = false }
 
 [patch.crates-io]
 postgres-protocol = { path = "third_party/postgres-protocol" }

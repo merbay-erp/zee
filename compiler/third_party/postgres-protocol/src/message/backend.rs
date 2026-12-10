@@ -37,6 +37,29 @@ pub const READY_FOR_QUERY_TAG: u8 = b'Z';
 /// The one-byte message tag is excluded. This is not a process RSS bound.
 pub const ZEE_BACKEND_FRAME_LIMIT: usize = 32 * 1024 * 1024;
 
+/// PostgreSQL's built-in `unknown` pseudo-type.
+const UNKNOWN_OID: Oid = 705;
+
+/// Zee: type OIDs `postgres-types` 0.2.14 resolves without asking the server,
+/// in ascending order. A Zee test keeps this list equal to `Type::from_oid`.
+#[rustfmt::skip]
+const LOCALLY_KNOWN_TYPE_OIDS: &[Oid] = &[
+    16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29,
+    30, 32, 114, 142, 143, 194, 199, 269, 271, 325, 600, 601, 602, 603,
+    604, 628, 629, 650, 651, 700, 701, 705, 718, 719, 774, 775, 790, 791,
+    829, 869, 1000, 1001, 1002, 1003, 1005, 1006, 1007, 1008, 1009, 1010, 1011, 1012,
+    1013, 1014, 1015, 1016, 1017, 1018, 1019, 1020, 1021, 1022, 1027, 1028, 1033, 1034,
+    1040, 1041, 1042, 1043, 1082, 1083, 1114, 1115, 1182, 1183, 1184, 1185, 1186, 1187,
+    1231, 1263, 1266, 1270, 1560, 1561, 1562, 1563, 1700, 1790, 2201, 2202, 2203, 2204,
+    2205, 2206, 2207, 2208, 2209, 2210, 2211, 2249, 2275, 2276, 2277, 2278, 2279, 2280,
+    2281, 2283, 2287, 2776, 2949, 2950, 2951, 2970, 3115, 3220, 3221, 3310, 3361, 3402,
+    3500, 3614, 3615, 3642, 3643, 3644, 3645, 3734, 3735, 3769, 3770, 3802, 3807, 3831,
+    3838, 3904, 3905, 3906, 3907, 3908, 3909, 3910, 3911, 3912, 3913, 3926, 3927, 4072,
+    4073, 4089, 4090, 4096, 4097, 4191, 4192, 4451, 4532, 4533, 4534, 4535, 4536, 4537,
+    4538, 4600, 4601, 5017, 5038, 5039, 5069, 5077, 5078, 5079, 5080, 6150, 6151, 6152,
+    6153, 6155, 6157,
+];
+
 /// A peer announced a backend message exceeding Zee's transport boundary.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct FrameLimitExceeded {
@@ -903,9 +926,20 @@ impl<'a> Field<'a> {
         self.column_id
     }
 
+    /// Returns the column type, or `unknown` (705) for a type the client
+    /// library does not know locally.
+    ///
+    /// Zee: `tokio-postgres` `query_typed` resolves other OIDs with a nested
+    /// catalog query while the outer response is still queued. Once that
+    /// response fills its bounded channel neither query can progress and the
+    /// session hangs forever. Zee only accepts text columns, so the lookup has
+    /// no value; `unknown` lets the caller reject the column by name.
     #[inline]
     pub fn type_oid(&self) -> Oid {
-        self.type_oid
+        match LOCALLY_KNOWN_TYPE_OIDS.binary_search(&self.type_oid) {
+            Ok(_) => self.type_oid,
+            Err(_) => UNKNOWN_OID,
+        }
     }
 
     #[inline]

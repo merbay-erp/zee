@@ -5,5 +5,5 @@
   "repository": "https://github.com/rust-postgres/rust-postgres",
   "commit": "76062c9b242da6aada065c021aa3083d0922f7d2",
   "license": "MIT OR Apache-2.0",
-  "stage": "Zee .2 prepared source: typed 32 MiB backend length guard in Header and Message; not selected until consumer Git pin is updated."
+  "stage": "Zee .3, built through the path patch in compiler/Cargo.toml: (1) typed 32 MiB backend length guard in Header and Message; (2) row description columns report locally unknown type OIDs as unknown (705) so query_typed never nests a catalog query."
 }

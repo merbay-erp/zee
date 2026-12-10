@@ -234,7 +234,7 @@ GitHub PR önbelleği temizliği ayrıca onay/teyit ister. [Kayıt](incelemeler/
 ### K-215: Path yamanın build kimliği
 
 Önceki exact self Git pin tarihsel tedarik kanıtıdır. Güncel compiler/fuzz
-`postgres-protocol` 0.6.12+zee.2'yi depo içi path yamasıyla derler; paket
+`postgres-protocol` 0.6.12+zee.3'yi depo içi path yamasıyla derler; paket
 baytları ve `patches-v2` kanonik SHA-256'sı aynıdır. Kayıtlı kaynak SHA'sı
 anonim soy ağacı bilgisidir. Güncel SBOM URL'si gerçek build SHA'sını taşır
 ve hem o commit ağacı hem derlenen disk ağacı kayıtlı hash'le eşleşmeden

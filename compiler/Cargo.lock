@@ -326,6 +326,7 @@ version = "1.0.0-dev"
 dependencies = [
  "argon2",
  "bcrypt",
+ "bytes",
  "chacha20poly1305",
  "ed25519-dalek",
  "getrandom 0.4.3",
@@ -347,6 +348,8 @@ dependencies = [
  "serde",
  "serde_json",
  "sha2",
+ "tokio",
+ "tokio-postgres",
  "unicode-normalization",
  "ureq",
  "webpki-roots",
@@ -1133,7 +1136,7 @@ dependencies = [
 
 [[package]]
 name = "postgres-protocol"
-version = "0.6.12+zee.2"
+version = "0.6.12+zee.3"
 dependencies = [
  "base64 0.22.1",
  "byteorder",
