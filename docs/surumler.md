@@ -10,6 +10,12 @@ sessizce yapılamaz (master plan bölüm 23) — burada duyurulur.
 **Durum:** 1.0.0-dev geliştirme hattı. Bu kayıttaki değişiklikler
 v1.0.0-rc.3 adayının kaynağında yoktur.
 
+### Kapanan çıktıda panik metni yok (K-456)
+
+`dil … | head` gibi okuyanı erken kapanan bir boruda komut artık Rust panik
+metni basmaz: sessizce durur, çıkış kodu eskisi gibi 1'dir. Dolu disk gibi
+başka bir yazma hatası `Çıktı yazılamadı` iletisiyle bildirilir. Göç gerekmez.
+
 ### Yerel uygulama paketi, platform kasası ve destek tablosu (K-453, K-454, K-455)
 
 - [Yerel uygulama paketi](yerel-uygulama-paketi.md): sabit `dil` ikilisi ve

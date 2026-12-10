@@ -42,6 +42,8 @@ mod native_isci_grubu_fixture;
 mod native_isci_kabul_term_fixture;
 #[path = "semantic_regresyon/native_isci_saglik_mirasi.rs"]
 mod native_isci_saglik_mirasi_fixture;
+#[path = "semantic_regresyon/native_kapali_stdout.rs"]
+mod native_kapali_stdout_fixture;
 #[path = "semantic_regresyon/native_listener_deadline.rs"]
 mod native_listener_deadline_fixture;
 #[path = "semantic_regresyon/native_metric_stdio.rs"]
@@ -126,6 +128,7 @@ const KIPLER: &[&str] = &[
     "native-veri-koku-sert-bag",
     "native-giden-geri-basinc",
     "native-postgresql-ozel-tur",
+    "native-kapali-stdout",
 ];
 
 #[derive(Debug, Clone)]
@@ -329,6 +332,7 @@ fn faz_kipi_kabul_eder(faz: &str, kip: &str) -> bool {
                 | "native-isci-saglik-mirasi"
                 | "native-isci-kabul-term"
                 | "native-eszamanli-paket-ekle"
+                | "native-kapali-stdout"
         ),
         "lsp" => matches!(kip, "lsp-uri" | "lsp-utf16"),
         _ => false,
@@ -593,6 +597,14 @@ fn vakayi_calistir(vaka: &Vaka, kaynak: &str) -> Gozlem {
     }
     if vaka.kip == "native-eszamanli-tasima" {
         let (cikis, cikti) = native_eszamanli_tasima_fixture::calistir(&depo().join(&vaka.dosya));
+        return Gozlem {
+            tani: None,
+            cikis,
+            cikti,
+        };
+    }
+    if vaka.kip == "native-kapali-stdout" {
+        let (cikis, cikti) = native_kapali_stdout_fixture::calistir(&depo().join(&vaka.dosya));
         return Gozlem {
             tani: None,
             cikis,
@@ -1069,6 +1081,7 @@ fn duzeltilmis_semantic_buglar_tani_span_cikis_ve_ciktiyi_korur() {
                 | "native-isci-kabul-term"
                 | "native-eszamanli-tasima"
                 | "native-eszamanli-paket-ekle"
+                | "native-kapali-stdout"
                 | "native-registry-durum-cekismesi"
                 | "native-unicode-kimlik"
                 | "native-veri-koku-sert-bag"
@@ -1967,6 +1980,28 @@ fn native_eszamanli_tasima_ve_paket_ekle_regresyonlari_gercek_surecler_ile_korun
         assert!(gozlem.tani.is_none());
         assert_eq!(gozlem.cikis, vaka.cikis, "{}: çıkış", vaka.ad);
         assert_eq!(gozlem.cikti, vaka.cikti, "{}: kalıcı durum", vaka.ad);
+    }
+}
+
+/// K-456: okuyanı kapanmış stdout'a yazan komut Rust panik metni basmaz;
+/// stderr boş kalır ve çıkış 1'dir.
+#[test]
+fn native_kapali_stdout_regresyonu_gercek_surec_ile_korunur() {
+    for faz in FAZLAR {
+        assert_eq!(
+            faz_kipi_kabul_eder(faz, "native-kapali-stdout"),
+            *faz == "cli"
+        );
+    }
+    let vakalar: Vec<_> = vakalari_oku()
+        .into_iter()
+        .filter(|vaka| vaka.kip == "native-kapali-stdout")
+        .collect();
+    assert_eq!(vakalar.len(), 1, "K-456 regresyonu manifest vakası ister");
+    for vaka in vakalar {
+        let gozlem = vakayi_calistir(&vaka, "");
+        assert_eq!(gozlem.cikis, vaka.cikis, "{}: çıkış", vaka.ad);
+        assert_eq!(gozlem.cikti, vaka.cikti, "{}: komut sonuçları", vaka.ad);
     }
 }
 

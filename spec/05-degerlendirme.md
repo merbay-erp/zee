@@ -70,6 +70,13 @@ kanıt `compiler/tests/ozyineleme_testi.rs` ve
 kodunu belirler. Kod TamSayı (T034) ve 0–255 aralığında (C020) olmak
 **ZORUNDA**dır; CLI bu kodu işletim sistemine aynen iletir.
 
+## Kapanan çıktı (TANIMLI — K-456)
+
+Standart çıktının okuyan ucu kapanmışsa (`dil … | head`) komut yazamadığı
+ilk satırda durur, standart hataya bir şey yazmaz ve çıkış kodu 1'dir. Başka
+bir nedenle (dolu disk gibi) yazılamayan çıktı `Çıktı yazılamadı` iletisi ve
+yine 1 verir. Komutun o ana dek yaptığı dosya değişiklikleri geri alınmaz.
+
 ## Girdi bitişi (TANIMLI)
 
 Etkileşimsiz koşuda `diye sor` için girdi kalmadıysa C005. `programı bitir`
