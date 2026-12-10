@@ -11,7 +11,7 @@ permissions:
 jobs:
   hedef:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
@@ -85,6 +85,7 @@ jobs:
           FUZZ_KORPUS: ${{ matrix.korpus }}
           FUZZ_ARTEFAKT: ${{ runner.temp }}/zee-fuzz-corpus-${{ matrix.hedef }}
         run: |
+          set -o pipefail
           rm -rf "$FUZZ_ARTEFAKT"
           mkdir -p "$FUZZ_ARTEFAKT/corpus"
           cp -a "compiler/fuzz/corpus/$FUZZ_KORPUS/." "$FUZZ_ARTEFAKT/corpus/"
@@ -98,12 +99,11 @@ jobs:
             printf '# toolchain\tnightly-2026-08-31\n'
             printf '# cargo_fuzz\t0.13.2\n'
             printf '# seed_sha256\trelative_path\n'
-            find "$FUZZ_ARTEFAKT/corpus" -type f -print0 | LC_ALL=C sort -z |
-              while IFS= read -r -d '' dosya; do
-                ozet="$(sha256sum "$dosya" | cut -d ' ' -f 1)"
-                goreli="${dosya#"$FUZZ_ARTEFAKT/corpus/"}"
-                printf '%s\t%s\n' "$ozet" "$goreli"
-              done
+            # K-457: özetler toplu alınır; dosya başına süreç on binlerce
+            # girdide iş süresini aşıyordu.
+            (cd "$FUZZ_ARTEFAKT/corpus" && find . -type f -print0 |
+              LC_ALL=C sort -z | xargs -0 -r sha256sum --) |
+              sed -E $'s/^([0-9a-f]{64})  \\.\\//\\1\t/'
           } > "$FUZZ_ARTEFAKT/manifest.tsv"
       - name: Öğrenilen korpusu her koşuda sakla
         if: always()
