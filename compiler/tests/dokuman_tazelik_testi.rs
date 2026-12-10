@@ -536,3 +536,47 @@ fn lisans_mit_ve_paket_bildirimleri_tutarli() {
         "README marka politikasına bağlanmalı"
     );
 }
+
+/// K-436: README sürümü, sabit Rust zinciri ve son yayımlanmış etiket tek
+/// kaynaktan sapamaz; karşılaştırma ölçümü de aynı sabit zinciri kullanır.
+#[test]
+fn readme_surum_ve_arac_zinciri_kimligi_kaynakla_aynidir() {
+    let depo = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .parent()
+        .expect("depo kökü");
+    let oku = |yol: &str| std::fs::read_to_string(depo.join(yol)).expect(yol);
+    let readme = oku("README.md");
+    let surum = format!("Kaynak ağacının sürümü **{}**", env!("CARGO_PKG_VERSION"));
+    assert!(readme.contains(&surum), "README sürümü bayat: {surum}");
+
+    let zincir = oku("compiler/rust-toolchain.toml");
+    let kanal = zincir
+        .lines()
+        .find_map(|satir| satir.strip_prefix("channel = \"")?.strip_suffix('"'))
+        .expect("sabit Rust sürümü");
+    assert!(
+        readme.contains(&format!("Rust **{kanal}** sürümüne sabit")),
+        "README araç zinciri bayat: {kanal}"
+    );
+
+    // Sürüm notunda tarih taşıyan ilk etiket başlığı son yayındır;
+    // "hazırlanıyor" başlığı henüz yayın değildir.
+    let notlar = oku("docs/surumler.md");
+    let etiket = notlar
+        .lines()
+        .filter_map(|satir| satir.strip_prefix("## v"))
+        .filter(|satir| !satir.contains("hazırlanıyor"))
+        .find_map(|satir| satir.split_whitespace().next())
+        .expect("yayımlanmış etiket");
+    assert!(
+        readme.contains(&format!("[v{etiket}](")),
+        "README son yayını göstermiyor: v{etiket}"
+    );
+
+    let olcum = oku("scripts/dogfood-karsilastirma.sh");
+    let sabitleme = olcum
+        .find("export RUSTUP_TOOLCHAIN")
+        .expect("ölçüm sabit zinciri dışa aktarmalı");
+    let derleme = olcum.find("cargo build").expect("ölçüm derlemesi");
+    assert!(sabitleme < derleme, "zincir derlemeden önce sabitlenmeli");
+}

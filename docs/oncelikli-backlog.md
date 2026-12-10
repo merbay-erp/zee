@@ -2573,8 +2573,9 @@ README 0.8.0-dev/v0.7.0 diyordu; gerçek 1.0.0-dev ve v1.0.0-rc.2. Karşılaşt�
 betiği depo kökünden koştuğu için 24 Kasım'dan beri sabit 1.93.1 yerine
 makinenin varsayılan 1.98.1 sürümüyle ölçtü; betik artık sabit zinciri zorlar,
 eski satırlar değişmez. README'deki iç kabul kayıtları aynen
-[kabul geçmişine](kabul-gecmisi.md) taşındı. Kalan: README sürümünü Cargo ile
-eşleyen test ve temiz commit'te sabit zincirle yeni karşılaştırma satırı.
+[kabul geçmişine](kabul-gecmisi.md) taşındı. README sürümü,
+sabit Rust zinciri ve son yayımlanmış etiket `dokuman_tazelik_testi` ile
+kaynağa eşlenir. Kalan: temiz commit'te sabit zincirle yeni karşılaştırma satırı.
 
 ## K-434 — V1 üçüncü sürüm adayı (v1.0.0-rc.3)
 
