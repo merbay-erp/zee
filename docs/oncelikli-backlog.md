@@ -2566,6 +2566,18 @@ HEAD rotası olmayan yolda HEAD artık GET rotasıyla eşleşir, gövde yazılma
 `compiler/tests/dosya_yaniti_testi.rs::head_get_rotasinda_gercek_surecte_200_govdesiz`,
 `regression/security/head-get-ortuk.dil`. GB-185 eki.
 
+## K-434 — V1 üçüncü sürüm adayı (v1.0.0-rc.3)
+
+**Durum: SÜRÜYOR — kaynak hazırlanıyor, etiket yok.** Proje sahibi 9 Aralık
+2026'da adayın hazırlanmasını onayladı. İlk deneme kaynağı
+`804c67e2ac419e984c8178abcac7eafd655ec708` on hedefli kampanyayı geçti, ama
+runbook 1. adımı (çevrimdışı playground ve sürüm notu) dondurmadan önce
+yapılmadığından aday sayılmadı ([kayıt](fuzz-rc.md)). Bu iş playground'u
+güncel derleyiciyle yeniden üretir ve [sürüm notunu](surumler.md) açar. Kalan:
+yeni exact kaynakta on ASan hedefi + iki Miri grubu,
+`guvenlik-kapisi.sh --surum-adayi`, proje sahibinin etiket onayı, üç platform
+imzalı ön-sürüm ve kurulum tatbikatı.
+
 ## K-420 — V1 ikinci sürüm adayı (v1.0.0-rc.2)
 
 **Durum: SÜRÜYOR — aday yayımlandı (27 Kasım 2026), son V1 kapıları açık.**

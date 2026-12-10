@@ -1,5 +1,13 @@
 # Syntax karar günlüğü
 
+## K-434 — v1.0.0-rc.3 kaynağı yeniden donduruluyor (10 Aralık 2026)
+
+- `804c67e2` on hedefli RC kampanyasını geçti, ancak playground 2 Aralık
+  kaynağındandı ve sürüm notu yoktu. Runbook 1. adımı atlanmaz: kaynak
+  düzeltilir, kampanya ve kapı yeni exact SHA'da yinelenir. Eski satırlar
+  tarihçede kalır, yeni kaynağın kanıtı sayılmaz. Syntax ve dil davranışı
+  değişmez.
+
 ## K-433 — RUSTSEC-2026-0649/0650 serde_json 1.0.157 (7 Aralık 2026)
 
 - cargo-deny advisories adımı iki yeni serde_json duyurusuyla bütün dallarda
