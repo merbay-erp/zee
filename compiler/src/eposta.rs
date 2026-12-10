@@ -191,15 +191,6 @@ pub struct Ileti<'a> {
     pub tarih: &'a str,
 }
 
-/// K-232: MIME metadata ve host tarafından sınırlandırılan ek yolları.
-/// Native olmayan adaptör bu gönderimi bilinçli olarak desteklemez.
-pub struct MimeGonderim<'a> {
-    pub html: &'a str,
-    pub yanit_adresi: &'a str,
-    pub ekler: &'a [String],
-    pub zaman_asimi_ms: i64,
-}
-
 pub fn ileti_kur(ayar: &EpostaAyari, ileti: &Ileti<'_>) -> String {
     let Ileti {
         alici,

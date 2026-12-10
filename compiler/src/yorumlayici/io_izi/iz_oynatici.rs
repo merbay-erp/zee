@@ -189,28 +189,6 @@ impl GirdiCikti for IzYenidenOynatici {
         }
     }
 
-    fn kurumsal_alan(&mut self, ad: &str) -> Result<String, String> {
-        let sonuc = self.siradaki(dns::KURUMSAL_ALAN, vec![ad.into()]);
-        self.metin_sonuc(dns::KURUMSAL_ALAN, sonuc)
-    }
-
-    fn dosya_dkim_govde_ozeti(&mut self, yol: &str, bas: i64, kip: &str) -> Result<String, String> {
-        let argumanlar = vec![yol.into(), bas.to_string(), kip.into()];
-        let sonuc = self.siradaki(dns::DOSYA_GOVDE_OZETI, argumanlar);
-        self.metin_sonuc(dns::DOSYA_GOVDE_OZETI, sonuc)
-    }
-
-    fn dkim_imzala(
-        &mut self,
-        anahtar: &str,
-        algoritma: &str,
-        veri: &str,
-    ) -> Result<String, String> {
-        let argumanlar = dns::dkim_argumanlari(anahtar, algoritma, veri);
-        let sonuc = self.siradaki(dns::DKIM_IMZALA, argumanlar);
-        self.metin_sonuc(dns::DKIM_IMZALA, sonuc)
-    }
-
     fn sunucu_kur(&mut self, kapi: i64) -> Result<(), String> {
         let sonuc = self.siradaki("sunucu_kur", vec![kapi.to_string()]);
         self.birim_sonuc("sunucu_kur", sonuc)
@@ -438,31 +416,8 @@ impl GirdiCikti for IzYenidenOynatici {
         k181::oynat_totp_adimi(self, gizli, kod)
     }
 
-    fn eposta_gonder(
-        &mut self,
-        b: Option<&str>,
-        alici: &str,
-        konu: &str,
-        govde: &str,
-        _zaman_asimi_ms: i64,
-    ) -> Result<i64, String> {
-        k181::oynat_eposta_gonder(self, b, alici, konu, govde)
-    }
-
     fn gorsel_kucult(&mut self, kaynak: &str, hedef: &str, azami: i64) -> Result<i64, String> {
         k181::oynat_gorsel_kucult(self, kaynak, hedef, azami)
-    }
-
-    fn eposta_mime_gonder(
-        &mut self,
-        _b: Option<&str>,
-        _a: &str,
-        _k: &str,
-        _g: &str,
-        _s: &crate::eposta::MimeGonderim<'_>,
-    ) -> Result<i64, String> {
-        self.hata_yaz("MIME e-posta IO yeniden oynatımında kapalı".into());
-        Err("MIME e-posta IO yeniden oynatımında kapalı".into())
     }
 
     fn eylem_baslat(&mut self) -> Result<(), EylemHatasi> {

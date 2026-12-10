@@ -78,10 +78,10 @@ pub struct ToplayanIo {
     /// K-390: gerçekten yapılan sahte DNS sorguları ve verilen süre (ms).
     pub dns_sorgulari: Vec<(String, crate::dns_teli::KayitTuru, i64)>,
     /// K-390 B1b: `kurumsal alanı` için kamu son ek listesi (yoksa hata).
-    pub kamu_son_ekleri: Option<std::sync::Arc<crate::kamu_son_ekleri::KamuSonEkleri>>,
+    pub kamu_son_ekleri: Option<std::sync::Arc<crate::posta_ailesi::KamuSonEkleri>>,
     /// K-397 B3: `imzalamayı dene` için DKIM anahtarları (yoksa `anahtar_bilinmiyor`).
     #[cfg(not(target_arch = "wasm32"))]
-    pub dkim_anahtarlari: Option<std::sync::Arc<crate::dkim_imza::DkimAnahtarDeposu>>,
+    pub dkim_anahtarlari: Option<std::sync::Arc<crate::posta_ailesi::DkimAnahtarDeposu>>,
     an_son_degeri: i64,
     pub cikti: Vec<String>,
     /// Eylem başı dosya tabloları (K-389: ikili tablo da geri alınır).
@@ -944,24 +944,6 @@ impl GirdiCikti for ToplayanIo {
         crate::guvenlik::totp_adimi(gizli, kod, saniye)
             .ok_or_else(|| crate::guvenlik::TOTP_REDDI.into())
     }
-    fn eposta_gonder(
-        &mut self,
-        baglanti: Option<&str>,
-        alici: &str,
-        konu: &str,
-        govde: &str,
-        _zaman_asimi_ms: i64,
-    ) -> Result<i64, String> {
-        if let Some(url) = baglanti {
-            crate::eposta::EpostaAyari::ayristir(url)?;
-        }
-        if !crate::eposta::adres_gecerli(alici) {
-            return Err("alıcı e-posta adresi geçersiz".into());
-        }
-        self.eposta_kutusu
-            .push((alici.to_string(), konu.to_string(), govde.to_string()));
-        Ok(1)
-    }
     fn gorsel_kucult(&mut self, kaynak: &str, hedef: &str, azami: i64) -> Result<i64, String> {
         if !(1..=8192).contains(&azami) {
             return Err("azami kenar 1..8192 piksel arasında olmalı".into());
@@ -1083,51 +1065,5 @@ impl GirdiCikti for ToplayanIo {
                     kanonik_ad: ad,
                 })
             })
-    }
-
-    fn kurumsal_alan(&mut self, ad: &str) -> Result<String, String> {
-        self.kamu_son_ekleri
-            .as_ref()
-            .map(|liste| liste.kurumsal_alan(ad))
-            .ok_or_else(|| "proje `kamu_son_ekleri` bildirmiyor".into())
-    }
-
-    #[cfg(not(target_arch = "wasm32"))]
-    fn dosya_dkim_govde_ozeti(&mut self, yol: &str, bas: i64, kip: &str) -> Result<String, String> {
-        let kip = crate::dkim_kripto::GovdeKipi::ayristir(kip)
-            .ok_or_else(|| "aralık: gövde kipi simple ya da relaxed olmalı".to_string())?;
-        let baytlar = match self.ikili_dosyalar.get(yol) {
-            Some(baytlar) => baytlar.as_slice(),
-            None => self
-                .dosyalar
-                .get(yol)
-                .map(String::as_bytes)
-                .ok_or_else(|| format!("\"{yol}\" dosyası bulunamadı"))?,
-        };
-        let mut govde = usize::try_from(bas)
-            .ok()
-            .and_then(|bas| baytlar.get(bas..))
-            .ok_or_else(|| {
-                format!(
-                    "aralık: gövde başı {bas} dosya boyunun ({}) dışında",
-                    baytlar.len()
-                )
-            })?;
-        crate::dkim_kripto::govde_ozetini_akit(&mut govde, kip, yol)
-    }
-
-    #[cfg(not(target_arch = "wasm32"))]
-    fn dkim_imzala(
-        &mut self,
-        anahtar: &str,
-        algoritma: &str,
-        veri: &str,
-    ) -> Result<String, String> {
-        let depo = self
-            .dkim_anahtarlari
-            .as_ref()
-            .ok_or_else(|| "anahtar_bilinmiyor".to_string())?;
-        depo.imzala(anahtar, algoritma, veri)
-            .map_err(|hata| hata.turu().to_string())
     }
 }

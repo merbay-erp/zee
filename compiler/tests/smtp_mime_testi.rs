@@ -1,8 +1,8 @@
 //! K-232/B2: anonim katalog talebinin additive native MIME kabulü.
 //! SMTP fixture hermetiktir; canlı sağlayıcı/queue/ürün kabulü değildir.
 use dil::agac::{Cumle, Ifade};
-use dil::eposta::MimeGonderim;
 use dil::intrinsic::{self, EPOSTA_MIME_GONDER};
+use dil::posta_ailesi::MimeGonderim;
 use dil::yetkinlik::{Yetkinlik, YetkinlikPolitikasi};
 use dil::yorumlayici::{
     calistir_io, GirdiCikti, IzKaydedenIo, IzYenidenOynatici, PolitikaliIo, ToplayanIo,
@@ -45,6 +45,42 @@ impl Sahte {
         }
     }
 }
+impl dil::posta_ailesi::PostaIo for Sahte {
+    fn eposta_mime_gonder(
+        &mut self,
+        b: Option<&str>,
+        a: &str,
+        k: &str,
+        g: &str,
+        s: &MimeGonderim<'_>,
+    ) -> Result<i64, String> {
+        self.cagrilar += 1;
+        self.butce = s.zaman_asimi_ms;
+        assert_eq!(b, None);
+        assert_eq!(
+            (a, k, g),
+            (
+                "recipient@example.invalid",
+                "Katalog Şalça",
+                "Katalog PDF'i ektedir. / The catalogue PDF is attached."
+            )
+        );
+        assert_eq!(
+            s.html,
+            "<p>Katalog PDF'i ektedir.</p><p>The catalogue PDF is attached.</p>"
+        );
+        assert_eq!(s.yanit_adresi, "reply@example.invalid");
+        if self.hata {
+            Err(
+                "smtp://SENTINEL_USER:SENTINEL_PASSWORD@private.invalid; PDF SENTINEL_CONTENT"
+                    .into(),
+            )
+        } else {
+            Ok(1)
+        }
+    }
+}
+
 impl GirdiCikti for Sahte {
     fn yazdir(&mut self, s: String) {
         self.ic.yazdir(s)
@@ -99,39 +135,6 @@ impl GirdiCikti for Sahte {
     }
     fn an_ms(&mut self) -> i64 {
         self.ic.an_ms()
-    }
-    fn eposta_mime_gonder(
-        &mut self,
-        b: Option<&str>,
-        a: &str,
-        k: &str,
-        g: &str,
-        s: &MimeGonderim<'_>,
-    ) -> Result<i64, String> {
-        self.cagrilar += 1;
-        self.butce = s.zaman_asimi_ms;
-        assert_eq!(b, None);
-        assert_eq!(
-            (a, k, g),
-            (
-                "recipient@example.invalid",
-                "Katalog Şalça",
-                "Katalog PDF'i ektedir. / The catalogue PDF is attached."
-            )
-        );
-        assert_eq!(
-            s.html,
-            "<p>Katalog PDF'i ektedir.</p><p>The catalogue PDF is attached.</p>"
-        );
-        assert_eq!(s.yanit_adresi, "reply@example.invalid");
-        if self.hata {
-            Err(
-                "smtp://SENTINEL_USER:SENTINEL_PASSWORD@private.invalid; PDF SENTINEL_CONTENT"
-                    .into(),
-            )
-        } else {
-            Ok(1)
-        }
     }
 }
 

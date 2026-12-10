@@ -12,6 +12,7 @@ mod iz_oynatici;
 mod k181;
 mod kodlanmis;
 mod oturum;
+mod posta;
 mod tasima;
 
 use self::codec::*;
@@ -962,31 +963,8 @@ impl<T: GirdiCikti> GirdiCikti for IzKaydedenIo<T> {
         Err("IO adaptörü uygulama parolası üretmiyor".into())
     }
 
-    fn eposta_gonder(
-        &mut self,
-        b: Option<&str>,
-        alici: &str,
-        konu: &str,
-        govde: &str,
-        zaman_asimi_ms: i64,
-    ) -> Result<i64, String> {
-        k181::kaydet_eposta_gonder(self, b, alici, konu, govde, zaman_asimi_ms)
-    }
-
     fn gorsel_kucult(&mut self, kaynak: &str, hedef: &str, azami: i64) -> Result<i64, String> {
         k181::kaydet_gorsel_kucult(self, kaynak, hedef, azami)
-    }
-
-    fn eposta_mime_gonder(
-        &mut self,
-        _b: Option<&str>,
-        _a: &str,
-        _k: &str,
-        _g: &str,
-        _s: &crate::eposta::MimeGonderim<'_>,
-    ) -> Result<i64, String> {
-        self.hata = Some("MIME e-posta IO iz kaydında kapalı".into());
-        Err("MIME e-posta IO iz kaydında kapalı".into())
     }
 
     fn eylem_baslat(&mut self) -> Result<(), EylemHatasi> {
@@ -1043,34 +1021,6 @@ impl<T: GirdiCikti> GirdiCikti for IzKaydedenIo<T> {
     ) -> Result<crate::dns_teli::Cozum, crate::dns_teli::DnsHatasi> {
         let sonuc = self.ic.dns_sorgula(ad, tur, zaman_asimi_ms);
         self.kaydet(dns::ISLEM, dns::argumanlar(ad, tur), dns::sonuc_yaz(&sonuc));
-        sonuc
-    }
-
-    fn kurumsal_alan(&mut self, ad: &str) -> Result<String, String> {
-        let sonuc = self.ic.kurumsal_alan(ad);
-        self.kaydet(dns::KURUMSAL_ALAN, vec![ad.into()], metin_sonuc_yaz(&sonuc));
-        sonuc
-    }
-
-    fn dosya_dkim_govde_ozeti(&mut self, yol: &str, bas: i64, kip: &str) -> Result<String, String> {
-        let sonuc = self.ic.dosya_dkim_govde_ozeti(yol, bas, kip);
-        self.kaydet(
-            dns::DOSYA_GOVDE_OZETI,
-            vec![yol.into(), bas.to_string(), kip.into()],
-            metin_sonuc_yaz(&sonuc),
-        );
-        sonuc
-    }
-
-    fn dkim_imzala(
-        &mut self,
-        anahtar: &str,
-        algoritma: &str,
-        veri: &str,
-    ) -> Result<String, String> {
-        let sonuc = self.ic.dkim_imzala(anahtar, algoritma, veri);
-        let argumanlar = dns::dkim_argumanlari(anahtar, algoritma, veri);
-        self.kaydet(dns::DKIM_IMZALA, argumanlar, metin_sonuc_yaz(&sonuc));
         sonuc
     }
 }

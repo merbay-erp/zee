@@ -120,6 +120,22 @@ fn db_hatasi() -> VeritabaniHatasi {
     }
 }
 
+impl dil::posta_ailesi::PostaIo for UrunIo {
+    fn eposta_gonder(
+        &mut self,
+        b: Option<&str>,
+        a: &str,
+        k: &str,
+        g: &str,
+        ms: i64,
+    ) -> Result<i64, String> {
+        if self.smtp_hatasi {
+            return Err("sentetik SMTP reddi".into());
+        }
+        self.ic.eposta_gonder(b, a, k, g, ms)
+    }
+}
+
 impl GirdiCikti for UrunIo {
     fn yazdir(&mut self, s: String) {
         self.ic.yazdir(s)
@@ -327,19 +343,6 @@ impl GirdiCikti for UrunIo {
                 yeniden_dene_saniye: None,
             })
             .map_err(|_| dil::http_sonucu::HttpHatasi::ZamanAsimi)
-    }
-    fn eposta_gonder(
-        &mut self,
-        b: Option<&str>,
-        a: &str,
-        k: &str,
-        g: &str,
-        ms: i64,
-    ) -> Result<i64, String> {
-        if self.smtp_hatasi {
-            return Err("sentetik SMTP reddi".into());
-        }
-        self.ic.eposta_gonder(b, a, k, g, ms)
     }
 }
 

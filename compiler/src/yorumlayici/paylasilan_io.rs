@@ -106,20 +106,6 @@ impl GirdiCikti for PaylasilanIo<'_> {
     fn dns_sorgula(&mut self, ad: &str, tur: KayitTuru, ms: i64) -> DnsSonucu {
         self.ic.borrow_mut().dns_sorgula(ad, tur, ms)
     }
-    fn kurumsal_alan(&mut self, ad: &str) -> Result<String, String> {
-        self.ic.borrow_mut().kurumsal_alan(ad)
-    }
-    fn dosya_dkim_govde_ozeti(&mut self, yol: &str, bas: i64, kip: &str) -> Result<String, String> {
-        self.ic.borrow_mut().dosya_dkim_govde_ozeti(yol, bas, kip)
-    }
-    fn dkim_imzala(
-        &mut self,
-        anahtar: &str,
-        algoritma: &str,
-        veri: &str,
-    ) -> Result<String, String> {
-        self.ic.borrow_mut().dkim_imzala(anahtar, algoritma, veri)
-    }
     fn sunucu_kur(&mut self, kapi: i64) -> Result<(), String> {
         self.ic.borrow_mut().sunucu_kur(kapi)
     }
@@ -270,30 +256,8 @@ impl GirdiCikti for PaylasilanIo<'_> {
     fn totp_adimi(&mut self, gizli: &str, kod: &str) -> Result<i64, String> {
         self.ic.borrow_mut().totp_adimi(gizli, kod)
     }
-    fn eposta_gonder(
-        &mut self,
-        baglanti: Option<&str>,
-        alici: &str,
-        konu: &str,
-        govde: &str,
-        zaman_asimi_ms: i64,
-    ) -> Result<i64, String> {
-        self.ic
-            .borrow_mut()
-            .eposta_gonder(baglanti, alici, konu, govde, zaman_asimi_ms)
-    }
     fn gorsel_kucult(&mut self, kaynak: &str, hedef: &str, azami: i64) -> Result<i64, String> {
         self.ic.borrow_mut().gorsel_kucult(kaynak, hedef, azami)
-    }
-    fn eposta_mime_gonder(
-        &mut self,
-        b: Option<&str>,
-        a: &str,
-        k: &str,
-        g: &str,
-        s: &crate::eposta::MimeGonderim<'_>,
-    ) -> Result<i64, String> {
-        self.ic.borrow_mut().eposta_mime_gonder(b, a, k, g, s)
     }
     fn gizli_sifrele(&mut self, duz: &str) -> Result<String, String> {
         self.ic.borrow_mut().gizli_sifrele(duz)
@@ -324,5 +288,48 @@ impl GirdiCikti for PaylasilanIo<'_> {
     }
     fn an_ms(&mut self) -> i64 {
         self.ic.borrow_mut().an_ms()
+    }
+}
+
+impl PostaIo for PaylasilanIo<'_> {
+    fn kurumsal_alan(&mut self, ad: &str) -> Result<String, String> {
+        self.ic.borrow_mut().kurumsal_alan(ad)
+    }
+
+    fn eposta_gonder(
+        &mut self,
+        baglanti: Option<&str>,
+        alici: &str,
+        konu: &str,
+        govde: &str,
+        zaman_asimi_ms: i64,
+    ) -> Result<i64, String> {
+        self.ic
+            .borrow_mut()
+            .eposta_gonder(baglanti, alici, konu, govde, zaman_asimi_ms)
+    }
+
+    fn eposta_mime_gonder(
+        &mut self,
+        b: Option<&str>,
+        a: &str,
+        k: &str,
+        g: &str,
+        s: &crate::posta_ailesi::MimeGonderim<'_>,
+    ) -> Result<i64, String> {
+        self.ic.borrow_mut().eposta_mime_gonder(b, a, k, g, s)
+    }
+
+    fn dosya_dkim_govde_ozeti(&mut self, yol: &str, bas: i64, kip: &str) -> Result<String, String> {
+        self.ic.borrow_mut().dosya_dkim_govde_ozeti(yol, bas, kip)
+    }
+
+    fn dkim_imzala(
+        &mut self,
+        anahtar: &str,
+        algoritma: &str,
+        veri: &str,
+    ) -> Result<String, String> {
+        self.ic.borrow_mut().dkim_imzala(anahtar, algoritma, veri)
     }
 }

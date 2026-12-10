@@ -153,7 +153,7 @@ struct SmtpIo {
     baslangic: Instant,
 }
 
-impl GirdiCikti for SmtpIo {
+impl dil::posta_ailesi::PostaIo for SmtpIo {
     fn eposta_gonder(
         &mut self,
         baglanti: Option<&str>,
@@ -229,6 +229,9 @@ impl GirdiCikti for SmtpIo {
         // Gerçek adaptör sonucu; runtime'ın ayrı maskelemesi .dil çıktısında sınanır.
         sonuc.map(|()| 1)
     }
+}
+
+impl GirdiCikti for SmtpIo {
     fn yazdir(&mut self, s: String) {
         self.ic.yazdir(s);
     }

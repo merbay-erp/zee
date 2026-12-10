@@ -33,6 +33,7 @@ mod rota_sonu;
 mod siralama;
 mod toplayan_baglanti;
 mod toplayan_io;
+mod toplayan_posta;
 mod veritabani;
 mod web_istek;
 mod yetkinlik;
@@ -87,6 +88,7 @@ use crate::intrinsic::{
     WEB_OTURUMUNU_IPTAL_ET,
 };
 use crate::ondalik::Ondalik;
+use crate::posta_ailesi::PostaIo;
 use crate::tani::Tani;
 use crate::web_guvenligi::{WebGuvenligi, WebReddi, YeniOturum};
 pub use crate::zaman::gunlerden_tarih_utc;
@@ -337,7 +339,8 @@ fn degerler_esit(a: &Deger, b: &Deger) -> bool {
     }
 }
 
-pub trait GirdiCikti {
+/// Programın dış dünyası. Posta ve DKIM işlevleri `PostaIo` ailesindedir (ADR-183).
+pub trait GirdiCikti: PostaIo {
     fn yazdir(&mut self, satir: String);
     /// İstem gösterilir, bir satır cevap beklenir. `None` = girdi tükendi.
     fn sor(&mut self, istem: &str) -> Option<String>;
@@ -643,31 +646,6 @@ pub trait GirdiCikti {
     fn totp_adimi(&mut self, _gizli: &str, _kod: &str) -> Result<i64, String> {
         Err("IO adaptörü TOTP kodu doğrulamıyor".into())
     }
-    /// K-210: SMTP ile düz metin e-posta gönderir; başarıda 1. `baglanti`
-    /// verilmezse proje bildirimindeki ortam değişkeni kullanılır.
-    /// K-371: `zaman_asimi_ms` 20 sn tavanı ile dış son tarihin kalanının
-    /// küçüğüdür; native gönderim tek mutlak bütçeyi bunun içinde tutar.
-    fn eposta_gonder(
-        &mut self,
-        _baglanti: Option<&str>,
-        _alici: &str,
-        _konu: &str,
-        _govde: &str,
-        _zaman_asimi_ms: i64,
-    ) -> Result<i64, String> {
-        Err("IO adaptörü e-posta göndermiyor".into())
-    }
-    /// K-232: ekli ileti native host'ta; default/WASM adaptör göndermez.
-    fn eposta_mime_gonder(
-        &mut self,
-        _baglanti: Option<&str>,
-        _alici: &str,
-        _konu: &str,
-        _govde: &str,
-        _secenek: &crate::eposta::MimeGonderim<'_>,
-    ) -> Result<i64, String> {
-        Err("Native MIME e-posta adaptörü desteklenmiyor".into())
-    }
     /// K-210: görseli azami kenara küçültüp hedefe yazar; başarıda yazılan bayt sayısı.
     fn gorsel_kucult(&mut self, _kaynak: &str, _hedef: &str, _azami: i64) -> Result<i64, String> {
         Err("IO adaptörü görsel küçültmüyor".into())
@@ -702,31 +680,6 @@ pub trait GirdiCikti {
     /// K-390: loopback çözücüye tek DNS sorgusu (spec/31 §1; süre izde yok).
     fn dns_sorgula(&mut self, _ad: &str, _tur: KayitTuru, _ms: i64) -> DnsSonucu {
         crate::dns_teli::desteklenmeyen()
-    }
-    /// K-390 B1b: proje `kamu_son_ekleri` listesine göre RFC 7489 kurumsal alanı.
-    fn kurumsal_alan(&mut self, _ad: &str) -> Result<String, String> {
-        Err("proje `kamu_son_ekleri` bildirmiyor".into())
-    }
-    /// K-397 B3: proje `dkim_anahtarları` anahtarıyla imza girdisini imzalar
-    /// → `b=`. Hata DKIM C034 `tür` değeridir (anahtar baytı taşımaz).
-    /// K-397 B3 (ZM-F046): dosyanın `bas` baytından başlayan gövdesinin `kip`
-    /// (simple/relaxed) kanonik akışlı `bh=` özeti. Hata metni: tam
-    /// `veri_bozuk` (LF'siz CR), `sınır: …` (32 MiB), `aralık: …` (baş/kip).
-    fn dosya_dkim_govde_ozeti(
-        &mut self,
-        _yol: &str,
-        _bas: i64,
-        _kip: &str,
-    ) -> Result<String, String> {
-        Err("IO adaptörü DKIM dosya gövde özetini desteklemiyor".into())
-    }
-    fn dkim_imzala(
-        &mut self,
-        _anahtar: &str,
-        _algoritma: &str,
-        _veri: &str,
-    ) -> Result<String, String> {
-        Err("anahtar_bilinmiyor".into())
     }
 }
 
