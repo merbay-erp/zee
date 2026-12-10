@@ -162,7 +162,8 @@ eklendi. İlk bulgusu yukarıdaki düzeltmedir. Dil davranışı değişmez.
 ### zeedili.com
 
 Sürüm rozeti, yol haritası ve Gelişmeler v1.0.0-rc.3'e güncellendi; rc.3'ün
-bilinen PostgreSQL sorunu ana sayfada da yazar.
+bilinen PostgreSQL sorunu ana sayfada da yazar. Yol haritasındaki kısmi madde
+sayısı planla eşlendi (23), site haritasının tarihleri yenilendi.
 
 ## v1.0.0-rc.3 — 10 Aralık 2026 (sürüm adayı)
 
