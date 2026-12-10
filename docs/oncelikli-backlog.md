@@ -2566,6 +2566,16 @@ HEAD rotası olmayan yolda HEAD artık GET rotasıyla eşleşir, gövde yazılma
 `compiler/tests/dosya_yaniti_testi.rs::head_get_rotasinda_gercek_surecte_200_govdesiz`,
 `regression/security/head-get-ortuk.dil`. GB-185 eki.
 
+## K-436 — Sürüm/araç zinciri kimliği ve kullanıcı README'si
+
+**Durum: AÇIK.** Kaynak: 10 Aralık 2026 dış incelemesi, ZEE-A01 ve ZEE-A02.
+README 0.8.0-dev/v0.7.0 diyordu; gerçek 1.0.0-dev ve v1.0.0-rc.2. Karşılaştırma
+betiği depo kökünden koştuğu için 24 Kasım'dan beri sabit 1.93.1 yerine
+makinenin varsayılan 1.98.1 sürümüyle ölçtü; betik artık sabit zinciri zorlar,
+eski satırlar değişmez. README'deki iç kabul kayıtları aynen
+[kabul geçmişine](kabul-gecmisi.md) taşındı. Kalan: README sürümünü Cargo ile
+eşleyen test ve temiz commit'te sabit zincirle yeni karşılaştırma satırı.
+
 ## K-434 — V1 üçüncü sürüm adayı (v1.0.0-rc.3)
 
 **Durum: SÜRÜYOR — kaynak hazırlanıyor, etiket yok.** Proje sahibi 9 Aralık
