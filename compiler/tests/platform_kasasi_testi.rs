@@ -5,6 +5,7 @@
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 
+#[cfg(any(target_os = "macos", windows))]
 const DEGER: &str = "SENTETIK-k453 $x 'a'";
 
 fn depo() -> PathBuf {
