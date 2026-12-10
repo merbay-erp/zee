@@ -1,7 +1,8 @@
 name: acik-depo
 on:
   push:
-  pull_request_target:
+  # K-458: pull_request_target değil; GitHub onu açık depoda varsayılan olarak başlatmaz.
+  pull_request:
   workflow_dispatch:
 permissions:
   contents: read
@@ -32,6 +33,6 @@ jobs:
           # K-334/ADR-087: HMAC anahtarı fork PR'ına verilmez; verilseydi kapı
           # dışarıdan aday ad deneyen bir sözlük kâhinine dönüşürdü. Fork PR'ında
           # kapı açıkça ATLANDI der; içerik birleşmeden sonra push taramasında denetlenir.
-          ZEE_ACIK_DEPO_ANAHTARI: ${{ (github.event_name != 'pull_request_target' || github.event.pull_request.head.repo.full_name == github.repository) && secrets.ZEE_ACIK_DEPO_ANAHTARI || '' }}
-          ZEE_ACIK_DEPO_ANAHTAR_YOKSA: ${{ (github.event_name == 'pull_request_target' && github.event.pull_request.head.repo.full_name != github.repository) && 'atla' || 'hata' }}
+          ZEE_ACIK_DEPO_ANAHTARI: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && secrets.ZEE_ACIK_DEPO_ANAHTARI || '' }}
+          ZEE_ACIK_DEPO_ANAHTAR_YOKSA: ${{ (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository) && 'atla' || 'hata' }}
         run: python3 kontrol/scripts/acik-depo-denetle.py --depo kaynak --calisma-agaci-yok

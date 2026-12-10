@@ -2566,6 +2566,15 @@ HEAD rotası olmayan yolda HEAD artık GET rotasıyla eşleşir, gövde yazılma
 `compiler/tests/dosya_yaniti_testi.rs::head_get_rotasinda_gercek_surecte_200_govdesiz`,
 `regression/security/head-get-ortuk.dil`. GB-185 eki.
 
+## K-458 — Açık depo kapısının PR tetikleyicisi
+
+**Durum: KAPALI.** GitHub `pull_request_target` olayını açık depoda varsayılan
+olarak engellediği için `acik-depo` PR koşusu 4 Aralık 2026'dan beri
+başlamıyordu; fork PR'ı zorunlu `urun-gizliligi` kontrolünü hiç alamazdı.
+Tetikleyici `pull_request` oldu, anahtar sınırı aynı (GB-207,
+[ADR-087](../adr/087-acik-depo-urun-gizliligi.md)). Kanıt:
+`guvenlik_kapisi_testi`.
+
 ## K-457 — Günlük fuzz işi korpus paketlerken süre sınırını aşıyor
 
 **Durum: KISMİ.** 6–10 Aralık 2026 günlük koşularının beşi de `cancelled`

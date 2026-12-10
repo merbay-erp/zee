@@ -91,7 +91,7 @@ listeden geri kazanılabilmesiydi. Karar:
 - Anahtar yoksa kapı varsayılan olarak çıkış 3 ile durur. `--anahtar-yoksa atla` (CI’da `ZEE_ACIK_DEPO_ANAHTAR_YOKSA=atla`; master denetleyicisi eski bayrak kümesiyle de çalışsın diye)
   yalnız anahtarın bilinçli verilmediği koşullar içindir ve "ATLANDI … geçti
   sayılmaz" yazar, GitHub'da uyarı ve adım özeti bırakır.
-- Fork PR'ına anahtar verilmez (`pull_request_target` dahil): anahtarlı kapı
+- Fork PR'ına anahtar verilmez: anahtarlı kapı
   dışarıdan gönderilen aday adlara evet/hayır diyen bir sözlük kâhini olurdu.
   Fork içeriği birleştikten sonra `push` taramasında anahtarla denetlenir;
   bakımcı fork PR'ını birleştirmeden önce kapıyı yerelde anahtarla çalıştırır.
@@ -154,3 +154,11 @@ bağımsız önbelleklenir); karar içerikten doğrulanır. Kanıt:
 ve `compiler/tests/playground_testi.rs::cevrimdisi_playground_gomulu_wasmi_gecerli_ve_site_abisiyle_uyumlu`.
 Gelecekteki tarihçe yeniden yazımları metin değişimini bu literal'e
 uygulamamalıdır; uygularsa playground kapısı kırmızıya döner.
+
+K-458/GB-207 (10 Aralık 2026): `acik-depo` artık `pull_request` ile tetiklenir.
+GitHub, açık depolarda `pull_request_target` olayını varsayılan olarak
+başlatmıyor; 4 Aralık'tan beri PR koşuları `startup_failure` verdi. Kendi
+dallarımızda aynı tarama `push` ile sürdü. GitHub kısıtı gevşetilmedi.
+Denetleyici yine master'dan alınır, anahtar fork'a yine verilmez. Bedel:
+iş akışı dosyası artık PR'dan okunur, fork onu değiştirebilir; bu yüzden fork
+PR'ında yeşil kapı kanıt değildir, bakımcının yerel anahtarlı koşusu gerekir.
