@@ -2566,6 +2566,16 @@ HEAD rotası olmayan yolda HEAD artık GET rotasıyla eşleşir, gövde yazılma
 `compiler/tests/dosya_yaniti_testi.rs::head_get_rotasinda_gercek_surecte_200_govdesiz`,
 `regression/security/head-get-ortuk.dil`. GB-185 eki.
 
+## K-459 — Sınırlı baytlar ve ikili paket okuma/yazma (RFC-0050)
+
+**Durum: AÇIK.** Ürün J ikili bir protokol konuşmak istiyor; Zee'de ham bayt
+değer türü, sınırlı okuyucu ve sabit genişlikli tamsayı kodlaması yok.
+[RFC-0050](../rfcs/0050-sinirli-baytlar.md) taslağı yazıldı (dilim A–C). Kod,
+ürün kanıtı (gerçek ürün dosyası, sürtünme notu, çerçeve biçimi, makine okunur
+test vektörleri) gelmeden yazılmaz. Kapanma kanıtı: RFC kabulü, spec maddesi,
+olumlu/olumsuz test, `bayt_okuyucu` fuzz hedefi, regression ve ürün
+vektörlerinin birebir koşusu.
+
 ## K-458 — Açık depo kapısının PR tetikleyicisi
 
 **Durum: KAPALI.** GitHub `pull_request_target` olayını açık depoda varsayılan
