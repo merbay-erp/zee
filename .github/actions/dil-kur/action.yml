@@ -19,11 +19,18 @@ runs:
         ozet=$(cd "$kok" && find compiler/src compiler/Cargo.toml compiler/Cargo.lock compiler/rust-toolchain.toml kitaplik -type f -print0 \
           | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum | cut -c1-16)
         echo "anahtar=zee-dil-${RUNNER_OS}-${RUNNER_ARCH}-$ozet" >> "$GITHUB_OUTPUT"
+    # Önbellek yolu çalışma alanına GÖRELİ ve sabittir. actions/cache kaydın sürümünü anahtar + yol DİZGİSİNDEN türetir;
+    # mutlak yol (runner.temp) koşucudan koşucuya değişiyorsa aynı anahtar her koşucuda ayrı kayıt olur ve derleyici
+    # her birinde yeniden derlenir. Kayıt derlemenin hemen ardından yazılır, ikili sonra runner.temp'e taşınır: çağıranın
+    # ağacında iz kalmaz ve eylem checkout'tan önce de sonra da çağrılabilir.
+    - name: Önbellek dizinini temizle
+      shell: bash
+      run: rm -rf "${GITHUB_WORKSPACE:?}/.zee-dil-onbellek"
     - name: Önbellek
       id: onbellek
-      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
-        path: ${{ runner.temp }}/zee-dil
+        path: .zee-dil-onbellek
         key: ${{ steps.ozet.outputs.anahtar }}
     - name: Derle
       if: steps.onbellek.outputs.cache-hit != 'true'
@@ -40,11 +47,22 @@ runs:
         rustup toolchain install "$tc" --profile minimal
         cd "${{ steps.ozet.outputs.kok }}/compiler"
         RUSTUP_TOOLCHAIN="$tc" cargo build --release --locked --bin dil
-        mkdir -p "$RUNNER_TEMP/zee-dil"; install -m 0755 "$CARGO_TARGET_DIR/release/dil" "$RUNNER_TEMP/zee-dil/dil"
+        mkdir -p "$GITHUB_WORKSPACE/.zee-dil-onbellek"
+        install -m 0755 "$CARGO_TARGET_DIR/release/dil" "$GITHUB_WORKSPACE/.zee-dil-onbellek/dil"
+    - name: Önbelleğe kaydet
+      if: steps.onbellek.outputs.cache-hit != 'true'
+      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: .zee-dil-onbellek
+        key: ${{ steps.ozet.outputs.anahtar }}
     - name: PATH ve doğrulama
       id: dogrula
       shell: bash
       run: |
+        set -euo pipefail
+        mkdir -p "$RUNNER_TEMP/zee-dil"
+        install -m 0755 "$GITHUB_WORKSPACE/.zee-dil-onbellek/dil" "$RUNNER_TEMP/zee-dil/dil"
+        rm -rf "${GITHUB_WORKSPACE:?}/.zee-dil-onbellek"
         echo "$RUNNER_TEMP/zee-dil" >> "$GITHUB_PATH"
         s=$("$RUNNER_TEMP/zee-dil/dil" sürüm 2>&1 | head -1 || true)
         echo "surum=$s" >> "$GITHUB_OUTPUT"; echo "dil: $s"
