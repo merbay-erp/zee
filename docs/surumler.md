@@ -5,6 +5,21 @@
 Her sürüm: ne eklendi, ne değişti, neyin sözü verildi. Kırıcı değişiklik
 sessizce yapılamaz (master plan bölüm 23) — burada duyurulur.
 
+## 11 Aralık 2026 — rc.3 sonrası geliştirme güncellemeleri
+
+**Durum:** 1.0.0-dev geliştirme hattı. Bu kayıttaki değişiklik
+v1.0.0-rc.3 adayının kaynağında yoktur.
+
+### `dil-kur` eylemi önbelleği koşucular arasında paylaşır
+
+`.github/actions/dil-kur` derleyici önbelleğini artık koşucuya özgü geçici
+dizin yerine çalışma alanına göreli sabit bir yolla kaydeder. Geçici dizini
+koşucudan koşucuya değişen ortamlarda aynı kaynak için her koşucu derleyiciyi
+yeniden derliyordu; artık ilk derlemenin kaydını hepsi kullanır. İkili yine
+geçici dizinden `PATH`'e eklenir, çağıran deponun ağacında dosya kalmaz. Dil
+davranışı değişmedi. Göç: eylemi SHA ile sabitleyen depo yeni SHA'ya geçince
+ilk koşuda bir kez yeniden derler.
+
 ## 10 Aralık 2026 — rc.3 sonrası geliştirme güncellemeleri
 
 **Durum:** 1.0.0-dev geliştirme hattı. Bu kayıttaki değişiklikler
