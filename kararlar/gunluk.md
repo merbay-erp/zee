@@ -1,5 +1,13 @@
 # Syntax karar günlüğü
 
+## K-470 — Yan tanıya kök neden notu (12 Aralık 2026)
+
+Proje sahibi K-467'nin açık parçasını kapatmayı onayladı. Seçilen: tanıyı
+bastırmak yerine önerisine not eklemek. Elenen: bastırmak (hangi tanının yan
+etki olduğu genel olarak bilinemez; bağımsız hatalar gizlenirdi), yalnız
+belirli kodlara not (yan etki S015 ile sınırlı değil: eksik yapı tür
+tanısı da üretir).
+
 ## K-469 — v1.0.0-rc.4 kaynağı (12 Aralık 2026)
 
 - rc.3'ten sonra biriken düzeltme ve yüzeyler (bayt, kripto, makine uçları,

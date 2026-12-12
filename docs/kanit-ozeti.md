@@ -60,7 +60,7 @@ Kaynak: `docs/spec-madde-kaniti-v1.tsv`
 | spec/04-turler.md | 16 | 0 | 0 | 16 | 100 |
 | spec/05-degerlendirme.md | 10 | 0 | 0 | 10 | 100 |
 | spec/06-hata-modeli.md | 7 | 0 | 0 | 7 | 100 |
-| spec/07-birimler.md | 21 | 1 | 2 | 24 | 87 |
+| spec/07-birimler.md | 22 | 1 | 2 | 25 | 88 |
 | spec/08-kalici-dosya.md | 9 | 1 | 0 | 10 | 90 |
 | spec/09-son-tarih-ve-iptal.md | 1 | 0 | 0 | 1 | 100 |
 | spec/10-disari-acik-islem-sozlesmesi.md | 4 | 0 | 0 | 4 | 100 |
@@ -85,7 +85,7 @@ Kaynak: `docs/spec-madde-kaniti-v1.tsv`
 | spec/29-test-kapsami.md | 5 | 0 | 0 | 5 | 100 |
 | spec/30-editor-analizi-ve-lint.md | 12 | 0 | 1 | 13 | 92 |
 | spec/31-dns-ve-posta-kimlik-dogrulama.md | 41 | 0 | 3 | 44 | 93 |
-| **Toplam** | 530 | 10 | 28 | 568 | 93 |
+| **Toplam** | 531 | 10 | 28 | 569 | 93 |
 
 ## Dogfood ürünleri ve korpusu
 
@@ -154,14 +154,14 @@ Kaynak: `docs/compiler-degisiklik-beyanlari-v1.tsv + docs/core-freeze-beyanlari-
 | --- | --- |
 | maintenance | 189 |
 | semantic-bugfix | 56 |
-| semantic-change | 111 |
+| semantic-change | 112 |
 
 | Freeze sınıfı | Beyan |
 | --- | --- |
 | bugfix | 7 |
-| correctness | 52 |
+| correctness | 53 |
 | dogfood-change | 79 |
 | maintenance | 186 |
 | security | 28 |
 
-Toplam: 356 compiler değişiklik beyanı, 352 core freeze beyanı.
+Toplam: 357 compiler değişiklik beyanı, 353 core freeze beyanı.

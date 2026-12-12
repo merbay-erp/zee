@@ -5,6 +5,19 @@
 Her sürüm: ne eklendi, ne değişti, neyin sözü verildi. Kırıcı değişiklik
 sessizce yapılamaz (master plan bölüm 23) — burada duyurulur.
 
+## 12 Aralık 2026 — rc.4 sonrası geliştirme güncellemeleri
+
+**Durum:** 1.0.0-dev geliştirme hattı. Bu kayıttaki değişiklik v1.0.0-rc.4
+adayının kaynağında yoktur.
+
+### Çözülemeyen birim, çağıran dosyanın tanısında adıyla anılır (K-470)
+
+İçe alınan birimde hata olduğunda çağıran dosyanın çağrı satırları da tanı
+üretir. Bu tanıların önerisine artık kök nedeni gösteren bir not eklenir:
+`Not: "hesap" çözülemedi; bu tanı onun sonucu olabilir. Önce oradaki hatayı
+düzelt.` Tanı sayısı ve kodları değişmez; `--json` çıktısında yalnız `öneri`
+metni uzar.
+
 ## v1.0.0-rc.4 — hazırlanıyor (sürüm adayı)
 
 **Durum:** V1'in dördüncü sürüm adayı kaynağı. Bu bir V1 yayını değildir;
