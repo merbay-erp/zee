@@ -21,6 +21,7 @@ pub(super) fn kapsar(ozellik: &Ozellik, deger: &Deger) -> bool {
             Deger::Metin(_)
         ) | (
             Ozellik::BaytSayisi
+                | Ozellik::Sha256Baytlari
                 | Ozellik::OnaltilikKarsiligi
                 | Ozellik::Utf8Metni
                 | Ozellik::Base64Karsiligi,
@@ -59,6 +60,9 @@ pub(super) fn ozellik(ozellik: Ozellik, deger: Deger, satir: usize) -> Result<De
         // Metin zaten 16 MiB ile sınırlıdır; baytları aynı boydadır.
         (Ozellik::Utf8Baytlari, Deger::Metin(m)) => Ok(Deger::Baytlar(m.into_bytes())),
         (Ozellik::BaytSayisi, Deger::Baytlar(b)) => Ok(Deger::TamSayi(b.len() as i64)),
+        (Ozellik::Sha256Baytlari, Deger::Baytlar(b)) => {
+            Ok(Deger::Baytlar(crate::guvenlik::sha256(&b).to_vec()))
+        }
         (Ozellik::OnaltilikKarsiligi, Deger::Baytlar(b)) => {
             metin_sinirini_denetle(kodlama::onaltilik_boyu(b.len()), satir)?;
             Ok(Deger::Metin(kodlama::onaltilik_kodla(&b)))
@@ -127,6 +131,15 @@ pub(super) fn konumlu_oku(
     })
 }
 
+/// K-460: iki `Baytlar`ın eşitliği sabit zamanlıdır. Boylar eşitse süre
+/// içerikten bağımsızdır (taahhüt, etiket ve belirteç karşılaştırması ilk
+/// farklı baytın yerini sızdırmaz). Farklı boy hemen `false`tur; boy gizli
+/// değildir.
+pub(super) fn esit(sol: &[u8], sag: &[u8]) -> bool {
+    use subtle::ConstantTimeEq;
+    sol.len() == sag.len() && bool::from(sol.ct_eq(sag))
+}
+
 /// Dilim C: `paket paket ile ek olsun` yerinde büyür (metindeki K-323 kuralının
 /// eşi). Sağ parçalar `Birlestir` sırasıyla bir kez değerlendirilir ve hedef
 /// kopyalanmadan uzar. Tür denetimi `Baytlar` değişkenine metin bağlanmasını
@@ -180,4 +193,24 @@ fn yerinde_buyut(hedef: &mut Vec<u8>, parcalar: &[Deger], satir: usize) -> Resul
         }
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod testler {
+    use super::esit;
+
+    #[test]
+    fn esitlik_subtle_ile_ve_boyla_karar_verir() {
+        let taban = [0x5au8; 64];
+        assert!(esit(&taban, &taban.clone()));
+        assert!(esit(&[], &[]));
+        // Tek bit farkı her konumda yakalanır; erken çıkış yoktur ama sonuç aynıdır.
+        for konum in 0..taban.len() {
+            let mut baska = taban;
+            baska[konum] ^= 1;
+            assert!(!esit(&taban, &baska), "konum {konum}");
+        }
+        assert!(!esit(&taban, &taban[..63]));
+        assert!(!esit(&[], &[0]));
+    }
 }

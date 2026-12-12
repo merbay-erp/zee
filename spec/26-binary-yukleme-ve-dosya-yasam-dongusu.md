@@ -379,6 +379,22 @@ kalır. Bütçe tükenirse değişken değişmeden C024 üretilir. Büyüme göz
 kopya ve çağıranın değeri değişmez. `Baytlar` değişkenine metin bağlamak
 T002'dir.
 
+ZORUNLU (K-460): `<baytlar>ın sha256 baytları` girdinin SHA-256 özetini (FIPS
+180-4) 32 baytlık `Baytlar` olarak verir. Özet ham baytlar üzerindedir; metnin
+`sha256 özeti` değişmez ve aynı girdinin UTF-8 baytları için aynı değerin
+onaltılık yazımıdır. `Metin` üzerinde `sha256 baytları` T014'tür. Özellik
+saftır: yetkinlik istemez ve IO izine olay yazmaz.
+
+ZORUNLU (K-460): İki `Baytlar`ın eşitliği sabit zamanlıdır: boylar eşitse
+karşılaştırma süresi içerikten ve ilk farklı baytın yerinden bağımsızdır.
+Farklı boy eşit değildir ve boy gizli sayılmaz. Eşitliğin sonucu bayt bayt
+eşitliktir; `Baytlar` için büyüklük karşılaştırması yoktur.
+
+AÇIK (K-460): Sabit zamanlılık karşılaştırma adımının sözüdür; değerlerin
+okunması, dallanma ve donanım için süre sözü verilmez. Sır değeri, rastgele
+bayt, anahtar anlaşması, türetme ve kimlik doğrulamalı şifreleme RFC-0051'in
+sonraki dilimleridir (ADR-188).
+
 AÇIK (K-459): Durum tutan okuyucu, uzunluk önekli alan okuma ve yazımı, küçük
 uçlu, işaretli ve 64 bit biçimler ürün kanıtı olmadığından açılmadı
 (ADR-186/187). Bağlantı ve dosyayla `Baytlar` alışverişi (RFC-0050 Dilim D),

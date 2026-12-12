@@ -188,6 +188,7 @@ fn ifade_denetle_ic(
                 // RFC-0050 Dilim A (K-459): Baytlar değerinin saf dönüşümleri.
                 (Ozellik::OnaltilikSabiti | Ozellik::Utf8Baytlari, Tur::Metin) => Ok(Tur::Baytlar),
                 (Ozellik::BaytSayisi, Tur::Baytlar) => Ok(Tur::TamSayi),
+                (Ozellik::Sha256Baytlari, Tur::Baytlar) => Ok(Tur::Baytlar),
                 (Ozellik::OnaltilikKarsiligi | Ozellik::Base64Karsiligi, Tur::Baytlar) => {
                     Ok(Tur::Metin)
                 }

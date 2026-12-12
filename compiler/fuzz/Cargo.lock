@@ -353,6 +353,7 @@ dependencies = [
  "serde",
  "serde_json",
  "sha2",
+ "subtle",
  "unicode-normalization",
  "ureq",
  "webpki-roots",

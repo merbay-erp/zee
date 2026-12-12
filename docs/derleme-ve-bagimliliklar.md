@@ -24,6 +24,7 @@ değildir. Zee'nin kendi paket bağımlılıkları (`proje.dil`, exact uzak sür
 | Hedef | Crate | Sorumluluk |
 |---|---|---|
 | Native ve WASM | `num-bigint`, `num-traits` | Kesin sayısal altyapı |
+| Native ve WASM | `subtle` | K-460/ADR-188 `Baytlar` eşitliğinin sabit zamanlı karşılaştırması; kilitli ağaçtaki aynı sürüm doğrudan açıldı, ağaca yeni paket girmedi |
 | Native | `argon2`, `getrandom`, `rpassword` | Parola özeti, OS rastgeleliği, terminalde gizli giriş |
 | Native | `ed25519-dalek`, `sha2` | Yayın/metadata imzası ve özet |
 | Native | `serde`, `serde_json` | Kapalı metadata şemaları ve bakım çıktıları |

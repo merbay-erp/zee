@@ -733,6 +733,8 @@ pub enum Ozellik {
     /// Metin: tek satır katı base64 çözümü → `Sonuç<Baytlar>`, C032
     /// ("kodun base64 baytlarını almayı dene").
     Base64Baytlari,
+    /// Baytlar: SHA-256 özeti → 32 baytlık `Baytlar` ("paketin sha256 baytları").
+    Sha256Baytlari,
     /// TamSayı: işaretsiz büyük uçlu sabit genişlikli yazım → `Sonuç<Baytlar>`;
     /// aralık dışı değer C032 `aralık` ("boyun u32be baytlarını almayı dene").
     TamsayiBaytlari(BaytBicimi),

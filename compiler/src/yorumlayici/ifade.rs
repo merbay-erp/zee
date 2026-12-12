@@ -710,8 +710,11 @@ pub(super) fn degerlendir_async<'a>(
                             Islec::BuyukEsit => !a.karsilastir(&b).is_lt(),
                             Islec::KucukEsit => !a.karsilastir(&b).is_gt(),
                         },
-                        _ => match islec {
-                            Islec::Esit => sol == sag,
+                        _ => match (islec, &sol, &sag) {
+                            (Islec::Esit, Deger::Baytlar(a), Deger::Baytlar(b)) => {
+                                super::baytlar::esit(a, b)
+                            }
+                            (Islec::Esit, ..) => sol == sag,
                             _ => return Err(ic_hata(satir)),
                         },
                     },

@@ -38,3 +38,19 @@ Dilim B (alan okuma) aynı iki kaynağın alan okuma işlemlerinden küçültül
 yardımcıları kaynağının alan ekleme işlemlerinden küçültüldü:
 `korpus/j009-cerceve-kurma.dil`; çıktısı j008'in okuduğu çerçeveyle aynıdır.
 Gerçek vektörlerin koşusu ürün deposunda yapılır; açık depoya girmez.
+
+## K-460 — anahtar kurulumu (F008)
+
+Ürün kaynağı 12 Aralık 2026'da `577f209782a10ea90b4abfeb10b2a54dac331e41`
+commit'inde okundu.
+
+| Ürün dosyası | SHA-256 | Aynadaki karşılığı |
+|---|---|---|
+| referans uç iskeleti | `5cf2aca724e790f2179dce3d3d1bd826bd4e934ccdadc73714d161772102dd4f` | `korpus/j010-taahhut.dil` |
+| sabit vektör dosyası | `f88800c1fad661c7e3eaaca90bd0c84f964a937bd330287075f9c907c5434919` | ürün deposunda koşar |
+
+İskelet, bugünkü dille yazılamayan altı ilkeli ve sır değerini kullanılacakları
+yerde boylarıyla işaretler; ilkel çıktıları o güne dek işlem girdisidir.
+Aynadaki etiket, anahtar ve rastgele değer yer tutucudur; ürünün etiket
+dizgileri ve vektörleri açık depoya girmez. RFC-0051 Dilim A'nın ilk parçası
+(özet ve karşılaştırma) taahhüt adımından küçültüldü.
