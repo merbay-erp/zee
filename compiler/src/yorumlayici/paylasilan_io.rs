@@ -333,3 +333,9 @@ impl PostaIo for PaylasilanIo<'_> {
         self.ic.borrow_mut().dkim_imzala(anahtar, algoritma, veri)
     }
 }
+
+impl crate::kripto_ailesi::KriptoIo for PaylasilanIo<'_> {
+    fn rastgele_baytlar(&mut self, adet: usize) -> Result<String, String> {
+        self.ic.borrow_mut().rastgele_baytlar(adet)
+    }
+}

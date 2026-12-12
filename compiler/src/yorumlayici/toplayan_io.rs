@@ -1067,3 +1067,14 @@ impl GirdiCikti for ToplayanIo {
             })
     }
 }
+
+impl crate::kripto_ailesi::KriptoIo for ToplayanIo {
+    fn rastgele_baytlar(&mut self, adet: usize) -> Result<String, String> {
+        // zee-io-1: tohumlu sayaçtan türetilir; aynı program aynı baytlar.
+        self.guvenli_belirtec_sirasi = self.guvenli_belirtec_sirasi.saturating_add(1);
+        Ok(crate::guvenlik::hermetik_baytlar(
+            self.guvenli_belirtec_sirasi,
+            adet,
+        ))
+    }
+}

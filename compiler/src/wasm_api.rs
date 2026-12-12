@@ -25,6 +25,7 @@ struct PlaygroundIo {
 }
 
 impl crate::posta_ailesi::PostaIo for PlaygroundIo {}
+impl crate::kripto_ailesi::KriptoIo for PlaygroundIo {}
 
 impl GirdiCikti for PlaygroundIo {
     fn yazdir(&mut self, satir: String) {

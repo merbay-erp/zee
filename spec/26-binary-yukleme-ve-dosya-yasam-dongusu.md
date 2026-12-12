@@ -390,9 +390,21 @@ karşılaştırma süresi içerikten ve ilk farklı baytın yerinden bağımsız
 Farklı boy eşit değildir ve boy gizli sayılmaz. Eşitliğin sonucu bayt bayt
 eşitliktir; `Baytlar` için büyüklük karşılaştırması yoktur.
 
+ZORUNLU (K-460): `<n> rastgele bayt` işletim sisteminin kriptografik
+üretecinden `n` baytlık `Baytlar` verir. `n` `TamSayı`dır ve 1–65 536
+aralığındadır; aralık dışı boy, üretecin yanıt vermemesi ve kapalı
+`kriptografi` yetkinliği çalışmayı C028 ile durdurur. Zayıf kaynağa, saate ya
+da tohumlu üretece düşmek YASAKTIR. Playground üretmez (C028).
+
+TANIMLI (K-460): Deterministik `zee-io-1` profilinde rastgele baytlar
+sayaçtan türetilir: aynı program aynı baytları üretir ve ardışık çağrılar
+farklı değer verir. IO izi `rastgele_baytlar` olayına boyu ve üretilen
+baytları yazar; yeniden oynatma aynı değeri verir. Hermetik değerler gizlilik
+sağlamaz.
+
 AÇIK (K-460): Sabit zamanlılık karşılaştırma adımının sözüdür; değerlerin
-okunması, dallanma ve donanım için süre sözü verilmez. Sır değeri, rastgele
-bayt, anahtar anlaşması, türetme ve kimlik doğrulamalı şifreleme RFC-0051'in
+okunması, dallanma ve donanım için süre sözü verilmez. Rastgele bayt
+`Baytlar`dır: düşerken sıfırlanmaz ve ize açık yazılır. Sır değeri, anahtar anlaşması, türetme ve kimlik doğrulamalı şifreleme RFC-0051'in
 sonraki dilimleridir (ADR-188).
 
 AÇIK (K-459): Durum tutan okuyucu, uzunluk önekli alan okuma ve yazımı, küçük

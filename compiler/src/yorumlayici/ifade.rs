@@ -102,6 +102,7 @@ pub(super) fn degerlendir_async<'a>(
                     }
                     PAROLA_OZETI
                     | TOTP_ANAHTARI
+                    | RASTGELE_BAYTLAR
                     | UYGULAMA_PAROLASI
                     | TOTP_DOGRULA
                     | TOTP_ADIMI

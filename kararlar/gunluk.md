@@ -40,6 +40,11 @@ kelime yok. Elenen: `sha256 özeti`ni türe göre `Baytlar` döndürmek, ayrı
 `sabit zamanlı eşitse` kalıbı, akışlı özet, algoritma adını metin argümanı
 yapmak.
 
+Rastgele bayt (12 Aralık 2026, ADR-189): `32 rastgele bayt` → `Baytlar`.
+Yeni kelime yok. Elenen: `yeni rastgele baytlar`, `Sonuç` dönen `üretmeyi
+dene` biçimi (zayıf kaynağa düşen hata dalını davet eder), onaltılık `Metin`
+dönüşü, tohumlu üretecin bayta genişletilmesi.
+
 ## K-456 — Kapanan çıktı panik metni basmaz (10 Aralık 2026)
 
 Seçilen: `dil … | head` sessizce durur, çıkış kodu 1 korunur (spec/05). Elenen:

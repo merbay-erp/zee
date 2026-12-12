@@ -564,6 +564,13 @@ sabit zamanlıdır (taahhüt ve etiket karşılaştırması için):
     "kabul" yaz
 ```
 
+Kriptografik rastgele bayt işletim sisteminden gelir (`kriptografi`
+yetkinliği; `rastgele sayı` oyun içindir, güvenlik için kullanılmaz):
+
+```zee
+değer 32 rastgele bayt olsun
+```
+
 ## 17. Tarih, saat, süre
 
 ```

@@ -1,0 +1,28 @@
+# K-460 (RFC-0051 Dilim A) — ürün J: anahtar kurulumunda her uç kendi 32
+# baytlık rastgele değerini işletim sisteminden üretir ve taahhüde katar. Ürün
+# iskeleti bu değeri işlem girdisi olarak dışarıdan alıyordu (dilde üreteç
+# yoktu); sabit vektör sınamasında yine dışarıdan verilir. Küçültmede etiket ve
+# açık anahtar yer tutucudur.
+işlem taahhüt hesapla
+    açığı Baytlar olarak al
+    rastgeleyi Baytlar olarak al
+    Baytlar döndürür
+
+    etiket "ornek/taahhut" olsun
+    baş etiketin utf8 baytları olsun
+    girdi baş ile açık ile rastgele olsun
+    girdinin sha256 baytları döndür
+
+açık "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f" onaltılık baytları olsun
+benim 32 rastgele bayt olsun
+karşı 32 rastgele bayt olsun
+benimin bayt sayısı yaz
+benim karşıya eşit değilse
+    "uçlar farklı" yaz
+ilk açık ve benim ile taahhüt hesapla olsun
+yine açık ve benim ile taahhüt hesapla olsun
+öteki açık ve karşı ile taahhüt hesapla olsun
+ilk yine ye eşitse
+    "aynı değer aynı taahhüt" yaz
+ilk ötekine eşit değilse
+    "başka değer başka taahhüt" yaz

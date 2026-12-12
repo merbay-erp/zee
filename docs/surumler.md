@@ -104,7 +104,21 @@ taahhüt beklenene eşitse                    # sabit zamanlı
 - Eşitliğin sonucu aynıdır; yalnız karşılaştırma ilk farklı baytta durmaz.
   Boy gizli sayılmaz.
 
-Sır değeri, rastgele bayt, anahtar anlaşması ve şifreleme sonraki dilimlerdir
+Yeni kelime yoktur; göç gerekmez.
+
+### Kriptografik rastgele bayt (K-460, RFC-0051 Dilim A)
+
+```zee
+değer 32 rastgele bayt olsun      # Baytlar; işletim sistemi üretecinden
+```
+
+- `kriptografi` yetkinliği ister. Boy 1–65 536'dır.
+- Üreteç yanıt vermezse program C028 ile durur; zayıf kaynağa düşülmez.
+- `dil dene` ve hermetik testlerde değerler deterministiktir (gizli değildir).
+- Değer `Baytlar`dır ve IO izine açık yazılır: kurulum değeri, tuz ve kimlik
+  içindir. Anahtar malzemesi için sır değeri sonraki dilimdedir.
+
+Sır değeri, anahtar anlaşması ve şifreleme sonraki dilimlerdir
 ([RFC-0051](../rfcs/0051-kripto-ilkelleri.md)). Yeni kelime yoktur; göç gerekmez.
 
 ## 11 Aralık 2026 — rc.3 sonrası geliştirme güncellemeleri

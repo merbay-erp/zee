@@ -76,6 +76,8 @@ pub mod kimlik;
 #[doc(hidden)]
 pub mod kodlama;
 #[doc(hidden)]
+pub mod kripto_ailesi;
+#[doc(hidden)]
 pub mod lsp;
 #[doc(hidden)]
 pub mod morfoloji;

@@ -120,6 +120,7 @@ fn db_hatasi() -> VeritabaniHatasi {
     }
 }
 
+impl dil::kripto_ailesi::KriptoIo for UrunIo {}
 impl dil::posta_ailesi::PostaIo for UrunIo {
     fn eposta_gonder(
         &mut self,

@@ -16,6 +16,7 @@ impl Sahte {
         }
     }
 }
+impl dil::kripto_ailesi::KriptoIo for Sahte {}
 impl dil::posta_ailesi::PostaIo for Sahte {}
 
 impl GirdiCikti for Sahte {

@@ -699,8 +699,8 @@ fn tani_kalitesi_kapisi_mutasyon_korpusunu_ve_esikleri_tasir() {
 fn ana_io_traiti_aile_islevlerini_geri_almaz() {
     let runtime = kaynak("src/yorumlayici.rs");
     let baslangic = runtime
-        .find("pub trait GirdiCikti: PostaIo {")
-        .expect("ana IO trait'i posta ailesini üst trait olarak taşır");
+        .find("pub trait GirdiCikti: PostaIo + KriptoIo {")
+        .expect("ana IO trait'i posta ve kripto ailelerini üst trait olarak taşır");
     let govde = &runtime[baslangic..];
     let govde = &govde[..govde.find("\n}\n").expect("trait sonu")];
     let sayi = govde.matches("\n    fn ").count();
@@ -711,5 +711,9 @@ fn ana_io_traiti_aile_islevlerini_geri_almaz() {
     for ad in ["eposta", "dkim", "kurumsal_alan"] {
         assert!(!govde.contains(ad), "{ad} işlevi PostaIo ailesindedir");
     }
+    assert!(
+        !govde.contains("rastgele_baytlar"),
+        "rastgele_baytlar işlevi KriptoIo ailesindedir (ADR-189)"
+    );
     assert!(!kaynak("src/main.rs").contains("impl PostaIo"));
 }

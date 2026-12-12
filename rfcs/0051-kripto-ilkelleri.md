@@ -1,8 +1,9 @@
 # RFC-0051 — Kripto ilkelleri: sır değeri, anahtar anlaşması, türetme ve kimlik doğrulamalı şifreleme
 
-- **Durum:** **kısmi kabul** — Dilim A'nın ilk parçası (`Baytlar` SHA-256'sı ve
-  sabit zamanlı eşitlik) uygulandı ([ADR-188](../adr/188-baytlar-sha256-ve-sabit-zamanli-esitlik.md),
-  spec/26). Sır değeri, rastgele bayt ve Dilim B–C taslaktır; her biri kendi
+- **Durum:** **kısmi kabul** — Dilim A'dan `Baytlar` SHA-256'sı, sabit zamanlı
+  eşitlik ([ADR-188](../adr/188-baytlar-sha256-ve-sabit-zamanli-esitlik.md))
+  ve rastgele bayt ([ADR-189](../adr/189-kriptografik-rastgele-bayt.md))
+  uygulandı (spec/26). Sır değeri ve Dilim B–C taslaktır; her biri kendi
   ADR, spec ve testleriyle uygulanır.
 - **Tarih:** 12 Aralık 2026
 - **İş:** K-460
@@ -31,7 +32,7 @@ adlandırır.
 
 | Dilim | İçerik | Durum |
 |---|---|---|
-| A | `Sır` değeri, rastgele bayt, `Baytlar` SHA-256'sı, sabit zamanlı eşitlik | özet ve eşitlik **uygulandı** (ADR-188); sır değeri ve rastgele bayt taslak |
+| A | `Sır` değeri, rastgele bayt, `Baytlar` SHA-256'sı, sabit zamanlı eşitlik | özet, eşitlik (ADR-188) ve rastgele bayt (ADR-189) **uygulandı**; sır değeri taslak |
 | B | X25519 anahtar çifti ve ortak sır, HKDF-SHA256 türetme | taslak |
 | C | ChaCha20-Poly1305 mühürleme ve açma | taslak |
 
@@ -113,8 +114,12 @@ anahtar 32 rastgele sır olsun     # Sır
   yeniden oynatma içeriği üretmez.
 - ZORUNLU: Boy 1–255 (sır) ve 1–65 536 (bayt) aralığındadır; değişmez boy
   derlemede denetlenir.
-- Sınama: deterministik IO profilinde değerler sınama fikstüründen verilir;
-  üretim kipinde dışarıdan rastgele değer verilemez.
+- Sınama: deterministik IO profilinde değerler sayaçtan türetilir; üretim
+  kipinde dışarıdan rastgele değer verilemez.
+
+`<n> rastgele bayt` **uygulandı** (ADR-189, K-460): boy 1–65 536, hata C028,
+iz olayı `rastgele_baytlar`. Uygulamada iz baytları açık yazar; `rastgele sır`
+sır değeriyle gelir ve ize içerik yazmaz.
 
 ### `Baytlar` SHA-256'sı
 

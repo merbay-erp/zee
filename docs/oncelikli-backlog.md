@@ -2603,7 +2603,12 @@ uygulanması (`subtle`; ağaca yeni paket girmedi). Kanıt: `kripto_testi`
 (FIPS 180-4 vektörleri, ham bayt/metin ayrımı, saflık, T014), ürün aynası
 `dogfood/urun-j/korpus/j010-taahhut.dil`.
 
-Açık: sır değeri ve rastgele bayt (Dilim A), X25519 ve HKDF-SHA256 (Dilim B),
+Kapanan (rastgele bayt, ADR-189, GB-213): `<n> rastgele bayt` (işletim
+sistemi üreteci, `kriptografi` yetkinliği, boy 1–65 536, hata C028; hermetik
+profilde deterministik, iz olayı `rastgele_baytlar`). Kanıt: `kripto_testi`
+rastgele testleri, `dogfood/urun-j/korpus/j011-kurulum-rastgelesi.dil`.
+
+Açık: sır değeri (Dilim A), X25519 ve HKDF-SHA256 (Dilim B),
 ChaCha20-Poly1305 (Dilim C), sağlayıcı ADR'si. Kapanma kanıtı: resmî RFC
 vektörleri, kötüye kullanım testleri, GB kayıtları ve ürün aynası.
 

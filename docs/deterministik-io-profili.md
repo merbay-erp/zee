@@ -31,6 +31,11 @@ Takvim saati bundan ayrıdır; varsayılan olarak 31 Ağustos 2026 14:30 UTC'de
 sabittir. Eşzamanlı 2 ve 1 saniyelik beklemeler ortak saati 3 değil 2 saniyeye
 taşır.
 
+Kriptografik rastgele bayt (`<n> rastgele bayt`, K-460) hermetik profilde
+güvenli belirteç sayacından SHA-256 ile türetilir: aynı program aynı baytları,
+ardışık çağrılar farklı baytları üretir. Bu değerler gizli değildir. Üretim
+koşusunda kaynak her zaman işletim sistemi üretecidir.
+
 ## `ToplayanIo` kısa sözleşmesi
 
 - Girdi ve hazırlanmış rastgele değerler eklenme sırasıyla tüketilir.

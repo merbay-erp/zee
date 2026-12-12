@@ -30,6 +30,7 @@ taşımaz.
 | `guvenlik.parola_dogrula` | `(Metin, Metin) → Mantıksal` | `Kriptografi` | `Saf` |
 | `guvenlik.parola_ozeti` | `Metin → Metin` | `Kriptografi` | `Saf` |
 | `guvenlik.totp_anahtari` | `() → Metin` | `Kriptografi` | `Saf` |
+| `guvenlik.rastgele_baytlar` | `TamSayı → Baytlar` | `Kriptografi` | `Saf` |
 | `guvenlik.gizli_sifrele` | `Metin → Metin` | `Kriptografi` | `Saf` |
 | `guvenlik.gizli_coz` | `Metin → Metin Sonucu` | `Kriptografi` | `Saf` |
 | `guvenlik.totp_dogrula` | `(Metin, Metin) → Mantıksal` | `Kriptografi` | `Saf` |
