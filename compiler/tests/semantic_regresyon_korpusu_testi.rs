@@ -86,6 +86,7 @@ const FAZLAR: &[&str] = &[
 const KIPLER: &[&str] = &[
     "parser",
     "diagnostics",
+    "birim-tanilari",
     "compile",
     "hir",
     "definition",
@@ -284,7 +285,9 @@ fn hata_gozle(tani: Tani, cikti: Vec<String>) -> Gozlem {
 fn faz_kipi_kabul_eder(faz: &str, kip: &str) -> bool {
     match faz {
         "parser" => matches!(kip, "parser" | "diagnostics" | "run"),
-        "checker" | "morphology" => matches!(kip, "compile" | "run" | "diagnostics"),
+        "checker" | "morphology" => {
+            matches!(kip, "compile" | "run" | "diagnostics" | "birim-tanilari")
+        }
         "hir" => matches!(kip, "hir" | "definition" | "run"),
         "runtime" => matches!(
             kip,
@@ -677,6 +680,34 @@ fn vakayi_calistir(vaka: &Vaka, kaynak: &str) -> Gozlem {
             vaka.ad
         );
         return hata_gozle(tanilar.remove(0), Vec::new());
+    }
+
+    // K-467: birim yükleyen çoklu tanı kipi. İlk tanı beklenen tanıdır; çıktı
+    // bütün tanıların sırasını `KOD satır köken` biçiminde kaydeder.
+    if vaka.kip == "birim-tanilari" {
+        let dizin = depo()
+            .join(&vaka.dosya)
+            .parent()
+            .expect("vaka dizini")
+            .to_path_buf();
+        let mut yukleyici = |ad: &str| {
+            std::fs::read_to_string(dizin.join(format!("{ad}.birim")))
+                .map_err(|hata| hata.to_string())
+        };
+        let mut tanilar = dil::kaynagi_tanilari(kaynak, &mut yukleyici);
+        assert!(!tanilar.is_empty(), "{}: en az bir tanı beklenir", vaka.ad);
+        let sira = tanilar
+            .iter()
+            .map(|tani| {
+                format!(
+                    "{} {} {}",
+                    tani.kod,
+                    tani.satir,
+                    tani.koken.as_deref().unwrap_or("ana")
+                )
+            })
+            .collect();
+        return hata_gozle(tanilar.remove(0), sira);
     }
 
     // HIR çok-kaynaklı vakalarının aynı dizindeki hermetik birim girdileri.

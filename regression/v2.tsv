@@ -96,3 +96,4 @@ paylasilan-dizin-kilidi	K-425	c1098317cfb0a0955129054d601b35b50375a296	77cf4c78c
 postgresql-ozel-tur-kilidi	K-437	3f5e93489a9d3df5b7f04b28d29ae2ec27874f8e	b8f8d8a6d9b608975177407e403f92403ce06eb9	0.8.0-dev	runtime	native-postgresql-ozel-tur	-	-	0	"durum" sütunu Metin değil; sorguda açık ::text dönüşümü kullan	regression/runtime/postgresql-ozel-tur-kilidi.dil
 kapali-stdout	K-456	ad384dc39d1dc612090971e03214c3ffb9516222	-	0.8.0-dev	cli	native-kapali-stdout	-	-	0	sürüm 1 boş\ndenetle 1 boş\ndene 1 boş\nçalıştır 1 boş	regression/cli/kapali-stdout.dil
 heap-zarfi-dongu-erken-donus	K-461	e60e2fba28c32d8e44142de4c82e8647a4ab7462	4d9fc56b89455ba5f756ff52beca4c2d0925edb7	0.8.0-dev	runtime	run	-	-	0	7	regression/runtime/heap-zarfi-dongu-erken-donus.dil
+birim-tanisi-once	K-467	42bbf12e6f1e7692438d726a293b56e7f5ce9a64	-	0.8.0-dev	checker	birim-tanilari	S015	6:14:5	1	S015 6 hesap\nS015 7 ana	regression/checker/birim-tanisi-once.dil
