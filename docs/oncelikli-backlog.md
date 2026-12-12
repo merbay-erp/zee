@@ -2579,6 +2579,11 @@ Kanıt: `mimari_sinir_testi::kok_faz_dosyalari_yeniden_sismez`.
 Açık: dosyanın bölünmesi. Her dilim ayrı `maintenance` işidir; taşıyan iş
 bütçeyi aynı committe indirir.
 
+Aynı dalgada (TOOL-02) LSP iptal davranışı teste bağlandı: sunucu istekleri
+sırayla ve eşzamanlı yanıtladığından `$/cancelRequest` bildirimi sessizce
+yutulur, oturum sürer (`lsp_testi::iptal_bildirimi_sessizce_yutulur_ve_oturum_surer`).
+Gerçek iptal (uzun analizi yarıda kesme) yoktur; açık sınırdır.
+
 ## K-462 — Hata sınıfları (RFC-0052)
 
 **Durum: TASLAK, kod yok.** Yakalanabilir hatalar `kod` ve çoğu alanda `tür`
