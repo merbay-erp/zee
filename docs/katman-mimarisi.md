@@ -161,6 +161,32 @@ taşır; `dil_cli` ve `wasm_api` aynı trait'i gerçekler, kenar yalnız
 `kripto_ailesi → guvenlik` yönündedir. Saf ilkeller (özet, sabit zamanlı
 karşılaştırma) IO değildir ve aileye girmez (ADR-189, ADR-183 kuralı).
 
+## K-464: `main.rs` haritası ve satır bütçesi
+
+`compiler/src/main.rs` 8.055 satırdır ve derleyicinin en büyük dosyasıdır.
+Bölünmedi; önce büyümesi durduruldu:
+`mimari_sinir_testi::kok_faz_dosyalari_yeniden_sismez` dosyayı 8.100 satırda
+tutar. Yeni komut, yeni IO ailesi ya da yeni web yolu `cli/` altında kendi
+dosyasına girer (bugün `main.rs` 24 alt modül bildirir).
+
+12 Aralık 2026 haritası (satır aralıkları yaklaşık; taşıma sırası için):
+
+| Aralık | İçerik | Taşıma adayı |
+|---|---|---|
+| 1–1.775 | modül bildirimleri, web kipi ve sabitleri, CLI seçenek denetimi, `morfoloji`/`denetle`/proje komutları | komutlar `cli/` altına |
+| 1.776–2.082 | kaynak girdisi yükleme ve girdi hataları | `cli/girdi.rs` |
+| 2.083–3.129 | `GercekIo` durumu ve yardımcı yöntemleri (web isteği, yanıt taslağı, çerez) | web sunucu çekirdeği |
+| 3.130–4.366 | güvenlik başlıkları, istek gövdesi ayrıştırma, çok parçalı alıcı | web sunucu çekirdeği |
+| 4.367–5.859 | `impl GirdiCikti for GercekIo`: dil işlemlerinin gerçek işletim sistemi karşılıkları | aile aile `cli/` (K-444'teki `PostaIo` örneği) |
+| 5.863–6.221 | `çalıştır`/`dene` komut girişleri, DNS ve DKIM hazırlığı | komutlar |
+| 6.222–8.055 | birim testleri (42 test) | sahibiyle birlikte taşınır |
+
+Bilinçli sınır: bu kayıt bölme işi değildir. Taşıma davranış riski taşır
+(web sunucu yolu süreç düzeyi testlerle korunur) ve her dilimi `maintenance`
+beyanı ister; sıra `GirdiCikti` ailelerinden başlar çünkü K-444 o yolu
+kanıtladı. Bütçe düşürülmeden dosya küçülmüş sayılmaz: taşıyan iş bütçeyi de
+aynı committe indirir.
+
 ## Değişiklik protokolü
 
 ```bash

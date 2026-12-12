@@ -360,6 +360,37 @@ fn tanima_git_ekli_degiskeni_cozer() {
     assert!(yanit.contains("\"character\":0"), "{}", yanit);
 }
 
+/// LSP: sunucu istekleri sırayla ve eşzamanlı yanıtlar; `$/cancelRequest`
+/// geldiğinde iptal edilecek bekleyen iş yoktur. Bildirim sessizce yutulur,
+/// oturum sürer; `$/` önekli bilinmeyen *istek* ise standart hatayı alır.
+#[test]
+fn iptal_bildirimi_sessizce_yutulur_ve_oturum_surer() {
+    let mut sunucu = Sunucu::yeni();
+    sunucu.mesaj_isle(r#"{"jsonrpc":"2.0","method":"textDocument/didOpen","params":{"textDocument":{"uri":"file:///tmp/iptal.dil","text":"\"selam\" yaz\n"}}}"#);
+    for kimlik in ["7", "\"metin-kimlik\"", "999999"] {
+        let iptal =
+            format!(r#"{{"jsonrpc":"2.0","method":"$/cancelRequest","params":{{"id":{kimlik}}}}}"#);
+        let cikti = sunucu.mesaj_isle(&iptal);
+        assert!(cikti.govdeler.is_empty(), "{:?}", cikti.govdeler);
+        assert!(cikti.devam);
+    }
+    let bozuk = sunucu.mesaj_isle(r#"{"jsonrpc":"2.0","method":"$/cancelRequest"}"#);
+    assert!(bozuk.govdeler.is_empty() && bozuk.devam);
+
+    let istek = sunucu.mesaj_isle(r#"{"jsonrpc":"2.0","id":8,"method":"$/bilinmeyen"}"#);
+    assert_eq!(istek.govdeler.len(), 1);
+    assert!(istek.govdeler[0].contains("\"code\":-32601"));
+
+    let hover = sunucu.mesaj_isle(r#"{"jsonrpc":"2.0","id":9,"method":"textDocument/hover","params":{"textDocument":{"uri":"file:///tmp/iptal.dil"},"position":{"line":0,"character":9}}}"#);
+    assert_eq!(hover.govdeler.len(), 1);
+    assert!(
+        hover.govdeler[0].contains("\"id\":9"),
+        "{}",
+        hover.govdeler[0]
+    );
+    assert!(json_coz(&hover.govdeler[0]).is_some());
+}
+
 #[test]
 fn hover_bilinmeyen_konumda_null() {
     let mut sunucu = Sunucu::yeni();

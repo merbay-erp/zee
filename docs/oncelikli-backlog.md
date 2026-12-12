@@ -2566,6 +2566,23 @@ HEAD rotası olmayan yolda HEAD artık GET rotasıyla eşleşir, gövde yazılma
 `compiler/tests/dosya_yaniti_testi.rs::head_get_rotasinda_gercek_surecte_200_govdesiz`,
 `regression/security/head-get-ortuk.dil`. GB-185 eki.
 
+## K-464 — `main.rs` haritası ve satır bütçesi
+
+**Durum: KAPALI (bütçe ve harita); bölme AÇIK.** Kaynak: rekabet planı
+uzlaştırması ARCH-01/02 (12 Aralık 2026). `compiler/src/main.rs` 8.055
+satırdı ve bütçesi yoktu. Bütçe 8.100 satır olarak kapıya bağlandı; bölüm
+haritası ve taşıma sırası
+[docs/katman-mimarisi.md](katman-mimarisi.md) içindedir. Kaynak değişmedi.
+
+Kanıt: `mimari_sinir_testi::kok_faz_dosyalari_yeniden_sismez`.
+
+Açık: dosyanın bölünmesi. Her dilim ayrı `maintenance` işidir; taşıyan iş
+bütçeyi aynı committe indirir.
+
+Aynı dalgada (TOOL-02) LSP iptal davranışı teste bağlandı: sunucu istekleri
+sırayla ve eşzamanlı yanıtladığından `$/cancelRequest` bildirimi sessizce
+yutulur, oturum sürer (`lsp_testi::iptal_bildirimi_sessizce_yutulur_ve_oturum_surer`).
+Gerçek iptal (uzun analizi yarıda kesme) yoktur; açık sınırdır.
 ## K-463 — `unsafe` envanteri ve gerekçe kapısı
 
 **Durum: KAPALI.** Kaynak: rekabet planı uzlaştırması SEC-04 (12 Aralık

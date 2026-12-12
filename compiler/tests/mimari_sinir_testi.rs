@@ -45,6 +45,8 @@ fn kok_faz_dosyalari_yeniden_sismez() {
     satir_butcesini_denetle("src/ayristirici.rs", 1_300);
     satir_butcesini_denetle("src/cozumleyici.rs", 250);
     satir_butcesini_denetle("src/lsp.rs", 1_500);
+    // K-464: CLI adaptörü bugünkü boyutunda dondu; yeni alan `cli/` altına girer.
+    satir_butcesini_denetle("src/main.rs", 8_100);
     satir_butcesini_denetle("src/yorumlayici.rs", 2_000);
 }
 
