@@ -1,5 +1,12 @@
 # Syntax karar günlüğü
 
+## K-469 — v1.0.0-rc.4 kaynağı (12 Aralık 2026)
+
+- rc.3'ten sonra biriken düzeltme ve yüzeyler (bayt, kripto, makine uçları,
+  başarım) ürünlere ancak yeni adayla ulaşır; proje sahibi adayı onayladı.
+  Runbook 1. adımı dondurmadan önce yapılır. Syntax ve dil davranışı bu işte
+  değişmez.
+
 ## K-468 — Paket çözüm önbelleği (12 Aralık 2026)
 
 Aynı derlemede aynı paket bir kez çözülür. Elenen: bütün birimleri saklamak
