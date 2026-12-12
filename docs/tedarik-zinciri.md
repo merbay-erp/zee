@@ -184,7 +184,7 @@ generic-api-key bulgusu ile exit 1 verir ve çıktı REDACTED'dır. Dört
 Python ret/pozitif test CI sır-taraması işinde Gitleaks kurulduktan sonra
 koşar. Gerçek sır döndürme/kaldırma süreci SECURITY politikasında değişmez.
 
-## K-206 yerel bağımlılık yaması kimliği — mesaj sınırı henüz açık
+## K-206 yerel bağımlılık yaması kimliği — mesaj sınırı o dilimde açıktı
 
 PostgreSQL sürücüsü uzunluk başlığında bir üst sınır sunmaz. İzole 32 MiB
 prototipi gövdeyi almadan reddeder; fakat bağlantıyı kapatır ve aktif
@@ -242,6 +242,11 @@ ikili üretimi ab8e97e. 735/735 faz, git pin/blob/tree SBOM, offline vendor
 kabulüdür; [ham kanıt](incelemeler/k206/source-identity/README.md).
 Path kaynaklı başarısız iki-clone koşusu da saklanır. Protokol src byte'ları
 upstream ile aynıdır; GB-041/32 MiB erken wire guard hâlâ açık kalır.
+
+**Sonraki durum (12 Aralık 2026 notu):** Yukarıdaki "açık kalır" cümleleri o dilimin tarihsel kaydıdır. GB-041,
+K-206 wire security dilimiyle kapandı (source 7836b73, kanıt a4e1045): iki ayrıştırıcıda 32 MiB uzunluk reddi gövde
+ayrılmadan önce uygulanır. Güncel durumun tek kaynağı `docs/guvenlik-bulgulari-v1.tsv` kaydıdır; ham kanıt
+[buradadır](incelemeler/k206/frame-guard/README.md). Süreç geneli bellek garantisi verilmez.
 
 Dependency retention ref `dependency-retention/postgres-protocol-c4e9d03616fe`
 clean kabul kaynak ab8e97e'yi tutar; dependency c4e9d03 bunun ancestor'ıdır.

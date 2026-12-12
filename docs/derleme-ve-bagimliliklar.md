@@ -609,6 +609,11 @@ kabulüdür; [ham kanıt](incelemeler/k206/source-identity/README.md).
 Path kaynaklı başarısız iki-clone koşusu da saklanır. Protokol src byte'ları
 upstream ile aynıdır; GB-041/32 MiB erken wire guard hâlâ açık kalır.
 
+**Sonraki durum (12 Aralık 2026 notu):** Yukarıdaki "açık kalır" cümleleri o dilimin tarihsel kaydıdır. GB-041,
+K-206 wire security dilimiyle kapandı (source 7836b73, kanıt a4e1045): iki ayrıştırıcıda 32 MiB uzunluk reddi gövde
+ayrılmadan önce uygulanır. Güncel durumun tek kaynağı `docs/guvenlik-bulgulari-v1.tsv` kaydıdır; ham kanıt
+[buradadır](incelemeler/k206/frame-guard/README.md). Süreç geneli bellek garantisi verilmez.
+
 ### K-215: Path yamanın build kimliği
 
 Önceki exact self Git pin tarihsel tedarik kanıtıdır. Güncel compiler/fuzz
