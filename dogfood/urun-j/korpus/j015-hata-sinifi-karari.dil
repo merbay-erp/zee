@@ -1,0 +1,52 @@
+# Ürün J aynası (K-462, RFC-0052): hatadan sonraki karar `kod` ve `tür`
+# değerleri tek tek sayılmadan, hatanın sınıfıyla verilir. Tabloda olmayan
+# hata sessizce "geçici" sayılmaz: sınıfı "belirsiz"dir ve oturum biter.
+# Hatalar burada ağ olmadan üretilir: bozuk onaltılık metin (kalıcı),
+# oynanmış mühür (güvenlik) ve ürünün kendi hatası (belirsiz).
+işlem karar ver
+    sorunu Hata olarak al
+    Metin döndürür
+
+    sınıf sorunun sınıfı olsun
+    sınıf "geçici" ye eşitse
+        "geri çekil ve yeniden dene" döndür
+    sınıf "kapanış" a eşitse
+        "sessizce bitir" döndür
+    sınıf "güvenlik" e eşitse
+        "bitir; yeniden deneme yok; ayrıntı loglanmaz" döndür
+    "bitir" döndür
+
+işlem kuyruğa yaz
+    boş_yeri TamSayı olarak al
+    Metin sonucu döndürür
+
+    boş_yer 0 dan büyükse
+        "yazıldı" döndür
+    "KUYRUK_DOLU" kodlu "karşı uç kuyruğu dolu" hatasını döndür
+
+bozuk "zz" onaltılık baytlarını almayı dene olsun
+bozuk başarısızsa
+    sorun bozuğun hatası olsun
+    sorunun sınıfı yaz
+    sorun ile karar ver yaz
+
+ham "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f" onaltılık baytları olsun
+anahtar hamın sırrı olsun
+nonce "000000070000000000000001" onaltılık baytları olsun
+üst "0a0b0c0d" onaltılık baytları olsun
+yük "ekran karesi" utf8 baytları olsun
+mühürlü anahtar nonce üst yük ile chacha20 mühürlemeyi dene olsun
+mühürlü başarılıysa
+    mühür mühürlünün değeri olsun
+    başka_üst "0a0b0c0e" onaltılık baytları olsun
+    oynanmış anahtar nonce başka_üst mühür ile chacha20 açmayı dene olsun
+    oynanmış başarısızsa
+        ret oynanmışın hatası olsun
+        retin sınıfı yaz
+        ret ile karar ver yaz
+
+dolu 0 ile kuyruğa yaz olsun
+dolu başarısızsa
+    yanıt dolunun hatası olsun
+    yanıtın sınıfı yaz
+    yanıt ile karar ver yaz

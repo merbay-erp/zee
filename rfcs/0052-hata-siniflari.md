@@ -1,7 +1,9 @@
 # RFC-0052 — Hata sınıfları: yakalanabilir hatalarda ortak karar alanı
 
-- **Durum:** **taslak** — kod yok. Kapsam ürün kanıtıyla daraltıldı; uygulama
-  kararı proje sahibindedir (aşağıda "Açık karar").
+- **Durum:** **kabul** (12 Aralık 2026) — `hatanın sınıfı` gerçeklendi
+  ([ADR-194](../adr/194-hata-sinifi.md), spec/15 §3a). Aşağıdaki "İlk eşleme
+  taslağı" tarihseldir; bağlayıcı tablo spec/15 §3a'dadır. Kabul ölçütlerinden
+  ürün H aynasının yeniden yazımı yapılmadı (ADR-194, Sonuçlar).
 - **Tarih:** 12 Aralık 2026
 - **İş:** K-462
 - **İlgili belgeler:** [spec/15](../spec/15-yapilandirilmis-hata-degeri.md)
@@ -11,7 +13,7 @@
   [docs/hata-katalogu.md](../docs/hata-katalogu.md), ADR-059 (core freeze)
 - **Ürün kanıtı:** ürün H'nin depo içi aynası (aşağıda) ve ürün J'nin karar
   tablosu (12 Aralık 2026). İki üründe tekrar eden sürtünme.
-- **Freeze sınıfı:** `dogfood-change` adayı; henüz kabul edilmedi.
+- **Freeze sınıfı:** `dogfood-change` (ürün J, K-462).
 
 ## Özet
 

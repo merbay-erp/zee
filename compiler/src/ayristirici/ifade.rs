@@ -2,6 +2,7 @@ use super::*;
 mod baglanti;
 mod dns;
 mod dosya;
+mod hata_ozelligi;
 mod http;
 mod sira;
 mod sorgu;
@@ -615,14 +616,8 @@ fn yapili_kalip_ic(tokenlar: &[Token], islemler: &[String]) -> Result<Option<Ifa
             Some(Ozellik::Ters)
         } else if son == "kuruşlusu" {
             Some(Ozellik::Kuruslu)
-        } else if matches!(son, "kodu" | "kodunu" | "koduna" | "koduyla") {
-            Some(Ozellik::HataKodu)
-        } else if matches!(son, "mesajı" | "mesajını" | "mesajına" | "mesajıyla") {
-            Some(Ozellik::HataMesaji)
-        } else if matches!(son, "nedeni" | "nedenini" | "nedenine" | "nedeniyle") {
-            Some(Ozellik::HataNedeni)
-        } else if matches!(son, "verisi" | "verisini" | "verisine" | "verisiyle") {
-            Some(Ozellik::HataVerisi)
+        } else if let Some(ozellik) = hata_ozelligi::coz(son) {
+            Some(ozellik)
         } else if son == "metni" {
             Some(Ozellik::Metni)
         } else {

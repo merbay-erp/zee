@@ -197,3 +197,4 @@ Güvenlik/mimari sınır değişikliği ADR ister (master plan bölüm 25).
 | ADR-191 | [X25519 anahtar anlaşması, HKDF-SHA256 türetmesi ve sağlayıcı](191-anahtar-anlasmasi-ve-turetme.md) | **kabul** (K-460/GB-215; RFC-0051 Dilim B) |
 | ADR-192 | [ChaCha20-Poly1305 ile kimlik doğrulamalı şifreleme](192-kimlik-dogrulamali-sifreleme.md) | **kabul** (K-460/GB-216; RFC-0051 Dilim C) |
 | ADR-193 | [İşletim sistemi izolasyonu: süreç içi sandbox ertelendi](193-isletim-sistemi-izolasyonu.md) | **kabul** (K-465; değerlendirme, kod yok) |
+| ADR-194 | [Hata sınıfı: `kod` ve `tür`den türetilen kapalı karar alanı](194-hata-sinifi.md) | **kabul** (K-462, RFC-0052) |

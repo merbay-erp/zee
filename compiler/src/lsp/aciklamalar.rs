@@ -4,7 +4,7 @@
 /// Hover açıklamaları: kalıp kelimesi → tek satır Türkçe açıklama + örnek.
 /// (Kaynak: spec/02-dizim ve dil turu; kelime kalıbın son ya da ayırt edici
 /// parçasıdır.)
-pub(super) const KELIME_ACIKLAMALARI: [(&str, &str); 119] = [
+pub(super) const KELIME_ACIKLAMALARI: [(&str, &str); 120] = [
     ("yaz", "Cümleyi bitirir: değeri ekrana (ya da `X dosyasına`) yazar.\n\n`\"Merhaba\" ile isim yaz`"),
     ("olsun", "Ad tanımlar ya da var olan ada atar; tür ilk değerden çıkar ve sonra değişmez.\n\n`yaş 10 olsun`"),
     ("ise", "Koşul dalı açar; koşul yüklem-sonludur (`...se/...sa`).\n\n`yaş 8 veya daha büyükse`"),
@@ -23,6 +23,7 @@ pub(super) const KELIME_ACIKLAMALARI: [(&str, &str); 119] = [
     ("nedeniyle", "Yeni bir Hata'yı başka bir Hata ile sararak neden zinciri kurar."),
     ("verisiyle", "Hata'ya Metin sözlüğü biçiminde makinece okunabilir bağlam ekler."),
     ("kodu", "Hata'nın kararlı etiketini verir; `göre` ile eşlenebilir.\n\n`hatanın kodu`"),
+    ("sınıfı", "Hata'nın karar sınıfını verir: `geçici`, `kalıcı`, `sınır`, `güvenlik`, `kapanış` ya da `belirsiz` (programın kendi hatası).\n\n`hatanın sınıfı`"),
     ("yapı", "Alanları türleriyle bildirilen kayıt türü tanımlar; `yeni <Ad>` ile kurulur."),
     ("yeni", "Bir yapıdan değer oluşturur.\n\n`ayşe yeni Öğrenci olsun`"),
     ("test", "Test bloğu açar; `dil dene` (ve playground) koşar. Doğrulama: `... olmalı`."),

@@ -54,3 +54,14 @@ yerde boylarıyla işaretler; ilkel çıktıları o güne dek işlem girdisidir.
 Aynadaki etiket, anahtar ve rastgele değer yer tutucudur; ürünün etiket
 dizgileri ve vektörleri açık depoya girmez. RFC-0051 Dilim A'nın ilk parçası
 (özet ve karşılaştırma) taahhüt adımından küçültüldü.
+
+## K-462 — hata kararı (F009)
+
+Kaynak ürün ekibinin 12 Aralık 2026 tarihli karar tablosu ve aynı gün yazdığı
+Zee iskeletidir ([RFC-0052](../../rfcs/0052-hata-siniflari.md) "Ürün J"
+bölümleri). İskelet ürün deposunda **işlenmemiş çalışma kopyasıdır**; exact
+commit ve dosya özeti bu kayda yazılamadı. `korpus/j015-hata-sinifi-karari.dil`
+ürün dosyasından küçültülmedi: karar tablosunun dile düşen satırlarından
+(geçici, güvenlik, belirsiz) yazıldı ve hataları ağ olmadan üretir. İskelet
+işlendiğinde commit ve özet buraya eklenir.
+

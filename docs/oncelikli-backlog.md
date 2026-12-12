@@ -2580,6 +2580,16 @@ olumsuz vaka), `kaynak_sinirlari::testler`, spec/12 ve spec/24 ZORUNLU
 maddeler, ADR-165 eki, GB-218. Açık: gerçek sokette geri basınçla uçtan uca
 vaka; "yazma ilerlemiyorsa N saniyede kapat" isteği ayrı iştir ve açılmadı.
 v1.0.0-rc.4 kaynağında yoktur.
+## K-470 — Çözülemeyen birim için kök neden notu
+
+**Durum: KAPALI.** Freeze sınıfı `bugfix`; K-467'nin açık bıraktığı parça
+(kaynak: ürün J iskeleti). Birim çözülemediğinde ana dosyanın tanıları
+bastırılmaz; her birinin önerisine `Not: "<birim>" çözülemedi; bu tanı onun
+sonucu olabilir. Önce oradaki hatayı düzelt.` eklenir. Birimin kendi tanısı
+ve hatasız derleme değişmez. v1.0.0-rc.4 kaynağında yoktur.
+
+Kanıt: `birim_testi::cozulemeyen_birim_ana_dosya_tanisina_not_dusurur`,
+spec/07 maddesi.
 
 ## K-469 — V1 dördüncü sürüm adayı (v1.0.0-rc.4)
 
@@ -2697,7 +2707,9 @@ sistemi çağrısıdır ve Miri bunları yürütemez.
 
 ## K-462 — Hata sınıfları (RFC-0052)
 
-**Durum: TASLAK, kod yok.** Yakalanabilir hatalar `kod` ve çoğu alanda `tür`
+**Durum: KAPALI (erişim ve tablo); kaba sınıflar AÇIK.** Proje sahibi 12 Aralık 2026'da uygulamayı onayladı; `hatanın sınıfı` gerçeklendi (ADR-194, spec/15 §3a). Freeze sınıfı `dogfood-change` (ürün J). Sınıf saklanmaz, `kod` ve `tür`den türetilir; tabloda olmayan çift ve programın kendi hatası `belirsiz`dir. Kanıt: `hata_sinifi_testi`, `yorumlayici::hata_sinifi` birim testleri (enum yazımları ve kodlama sabitleri kaynaktan taranır), `dogfood/urun-j/korpus/j015-hata-sinifi-karari.dil`. Açık: C030 `kapandı`, C033 `ağ` ve C029 kod düzeyinde kaba kalır; C030/C035 sabitleri kapı testinde taranmaz; ürün H aynası yeniden yazılmadı. v1.0.0-rc.4 kaynağında yoktur.
+
+Önceki durum (taslak): Yakalanabilir hatalar `kod` ve çoğu alanda `tür`
 taşıyor; "yeniden denemek anlamlı mı" bilgisi hiçbir hatada yok ve `tür`
 adları alanlar arasında tutarsız. Sürtünme iki üründe görüldü: ürün H aynası
 okuma hatasının `tür`ünü iç içe koşullarla sayıyor ve bağlanma hatalarının

@@ -40,7 +40,7 @@ Normatif dizim:
 ## 3. Erişim, eşleme ve gösterim
 
 `hatanın kodu`, `hatanın mesajı`, `hatanın nedeni`, `hatanın verisi` alanların
-normatif erişimleridir. Kod sıradan Metin olduğundan `göre / ise` ile eşlenir.
+normatif erişimleridir; `hatanın sınıfı` türetilmiş erişimdir (§3a). Kod sıradan Metin olduğundan `göre / ise` ile eşlenir.
 Neden Seçenek olduğundan `varsa` ile daraltılmadan `değeri` alınamaz.
 
 Geriye uyumluluk ZORUNLUDUR:
@@ -53,6 +53,52 @@ Geriye uyumluluk ZORUNLUDUR:
 `hatanın json metni` şu sabit anahtar sırasında serileşir: `kod`, `mesaj`,
 `neden`, `veri`. Neden yoksa JSON `null`, veri yoksa `{}` yazılır. İç içe
 neden aynı kuralla özyinelemeli serileşir; veri ekleme sırasını korur.
+
+## 3a. Hata sınıfı (K-462, RFC-0052)
+
+ZORUNLU (K-462): `hatanın sınıfı` bir Metin verir ve değeri şu kapalı
+kümedendir: `geçici`, `kalıcı`, `sınır`, `güvenlik`, `kapanış`, `belirsiz`.
+Sınıf hata değerinde saklanmaz; `kod` ve `verisi` içindeki `tür`den
+türetilir. `hatanın kodu`, `hatanın verisi`, `hatanın json metni` ve `yaz`
+çıktıları bu erişimden etkilenmez.
+
+| Sınıf | Anlam | Beklenen karar |
+|---|---|---|
+| `geçici` | Aynı istek sonra başarılı olabilir | geri çekilerek yeniden dene |
+| `kalıcı` | Aynı istek aynı biçimde yine başarısız olur | vazgeç; girdiyi ya da yapılandırmayı düzelt |
+| `sınır` | Yerel kaynak ya da boyut sınırı aşıldı | vazgeç ya da küçült; hemen yineleme |
+| `güvenlik` | Doğrulama, kimlik ya da güven reddi | vazgeç; veriyi kullanma |
+| `kapanış` | Karşı uç ya da süreç kapanıyor | hata sayma; sessizce bitir |
+| `belirsiz` | Programın kendi hatası ya da tabloda olmayan çift | program karar verir |
+
+ZORUNLU (K-462): çalışma zamanının ürettiği `kod`/`tür` çiftlerinin sınıfı
+aşağıdaki tablodadır. Tabloda olmayan çift ve programın `hatasını döndür`
+ile ürettiği hata `belirsiz`dir; hiçbir hata sessizce `geçici` sayılmaz.
+
+| Kod | `geçici` | `kalıcı` | `sınır` | `güvenlik` | `kapanış` |
+|---|---|---|---|---|---|
+| C030 | `zaman_aşımı`, `yazılamadı`, `çözülemedi`, `bağlanamadı` | `satır_sonu`, `kodlama`, `dosya`, `geçersiz`, `zaten_bağlı` | `boyut_aşımı`, `satır_uzun`, `sınır` | `tls`, `hedef_yasak` | `kapandı`, `kapanıyor` |
+| C018 | `zaman_aşımı`, `bağlantı`, `ad_çözümleme` | `istek_reddi`, `geçersiz_yanıt`; `tür`süz | `kaynak_sınırı`, `yanıt_boyutu` | `tls` | |
+| C033 | `zaman_aşımı`, `sunucu_hatası`, `ağ` | `ret`, `geçersiz_ad`, `bozuk_yanıt` | `boyut_aşımı`, `bütçe` | | |
+| C032 | | `alfabe`, `dolgu`, `uzunluk`, `satır_sonu`, `kaçış`, `utf8`, `biçim`, `eksik`, `aralık`, `kod_noktası` | `boyut_aşımı` | | |
+| C016 | | `biçim`, `yinelenen_alan`, `tür_uyuşmazlığı`, `aralık`; `tür`süz | `boyut_aşımı`, `düğüm_aşımı`, `derinlik_aşımı` | | |
+| C034 | | `algoritma_bilinmiyor`, `anahtar_bozuk`, `anahtar_uzun`, `imza_bozuk`, `veri_bozuk`, `anahtar_bilinmiyor`, `geçersiz`, `dosya`, `desteklenmiyor` | `sınır` | `algoritma_reddedildi`, `anahtar_iptal`, `anahtar_kısa`, `anahtar_uyuşmuyor`, `anahtar_dns_uyuşmuyor`, `yetkinlik` | |
+| C035 | | `uzunluk` | | `doğrulama`, `zayıf_anahtar` | |
+| C013, C022, `DOSYA_OKUMA`, `SAYI_BICIMI`, `ONDALIK_BICIMI`, `SIRA_DISI` | | hepsi | | | |
+| C028 | | | | hepsi | |
+| C029 | hepsi | | | | |
+
+TANIMLI (K-462): PostgreSQL hatası (C025) `hata_sinifi` taşıyorsa
+`db.response_frame_limit` `sınır`, öteki değerler `kalıcı`dır. Taşımıyorsa
+SQLSTATE sınıfına bakılır: `08`, `40`, `53`, `57` ve `55P03` `geçici`; `28`
+ve `42501` `güvenlik`; `54` `sınır`; öteki bütün SQLSTATE değerleri `kalıcı`.
+SQLSTATE de yoksa (bağlantı düzeyi hata) `geçici`dir.
+
+AÇIK (K-462): sınıf kod düzeyinde kaba kalan yerler ayrışmaz: C030 `kapandı`
+olağan kapanışı da kopmayı da kapsar; C033 `ağ` çözücüye ulaşılamamayı da
+eksik `dns_çözücü` bildirimini de kapsar; C029 her e-posta hatasını `geçici`
+sayar. Ayrım yeni `tür` ister ve ürün kanıtına bağlıdır. İşletim sistemi
+düzeyi ayrımlar, hata sayaçları ve yeni koşul yüklemi yoktur.
 
 ## 4. Yerleşik kodlar
 

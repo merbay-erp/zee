@@ -39,6 +39,7 @@ Yapay zekâ araçlarına tek parça bağlam olarak verilmek içindir. Normatif k
 - **nedeniyle**: Yeni bir Hata'yı başka bir Hata ile sararak neden zinciri kurar.
 - **verisiyle**: Hata'ya Metin sözlüğü biçiminde makinece okunabilir bağlam ekler.
 - **kodu**: Hata'nın kararlı etiketini verir; `göre` ile eşlenebilir. `hatanın kodu`
+- **sınıfı**: Hata'nın karar sınıfını verir: `geçici`, `kalıcı`, `sınır`, `güvenlik`, `kapanış` ya da `belirsiz` (programın kendi hatası). `hatanın sınıfı`
 - **yapı**: Alanları türleriyle bildirilen kayıt türü tanımlar; `yeni <Ad>` ile kurulur.
 - **yeni**: Bir yapıdan değer oluşturur. `ayşe yeni Öğrenci olsun`
 - **test**: Test bloğu açar; `dil dene` (ve playground) koşar. Doğrulama: `... olmalı`.

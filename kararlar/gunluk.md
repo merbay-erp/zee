@@ -6,6 +6,13 @@ K-388 "yazma sınır değildir" kararı yeniden açıldı: yazma sınır olmadı
 yazılan bayt adım payı verir. Elenen: yazmayı birim sınırı yapmak (heap
 zarfını da yeniler) ve çok satırlı yazma ilkeli (yeni kalıp). Syntax
 değişmedi.
+## K-470 — Yan tanıya kök neden notu (12 Aralık 2026)
+
+Proje sahibi K-467'nin açık parçasını kapatmayı onayladı. Seçilen: tanıyı
+bastırmak yerine önerisine not eklemek. Elenen: bastırmak (hangi tanının yan
+etki olduğu genel olarak bilinemez; bağımsız hatalar gizlenirdi), yalnız
+belirli kodlara not (yan etki S015 ile sınırlı değil: eksik yapı tür
+tanısı da üretir).
 
 ## K-469 — v1.0.0-rc.4 kaynağı (12 Aralık 2026)
 
@@ -55,6 +62,13 @@ bloğu güvenli sarmalayıcı pakete (`nix`, `rustix`) taşımak (yeni bağıml�
 davranış riski), Miri'yi bu modüllere genişletmek (işletim sistemi çağrısını
 yürütemez), satır numaralı envanter (her düzenlemede kırılır; dosya başına
 sayı yeter).
+
+## K-462 — Hata sınıfı gerçeklendi (12 Aralık 2026)
+
+Proje sahibi uygulamayı onayladı. Kararlar ADR-194'te: sınıf saklanmaz,
+türetilir; bilinmeyen `belirsiz`dir (`geçici` değil); beş sınıf korunur;
+HTTP `istek_reddi` ve DNS `ret` `kalıcı`. Ürün H aynası yeniden yazılmadı:
+ayna ürünün gerçek kodunu yansıtır.
 
 ## K-462 — Hata sınıfları taslağı (12 Aralık 2026)
 

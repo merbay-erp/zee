@@ -235,6 +235,9 @@ pub(super) fn degerlendir_async<'a>(
                         None => Deger::Yok,
                     }),
                     (Ozellik::HataVerisi, Deger::Hata(hata)) => Ok(Deger::Sozluk(hata.veri)),
+                    (Ozellik::HataSinifi, Deger::Hata(hata)) => {
+                        Ok(Deger::Metin(super::hata_sinifi::sinif(&hata).into()))
+                    }
                     // K-067 terfisi: TamSayı üzerinde tam kısmı/yuvarlanmışı kimliktir.
                     (Ozellik::TamKisim, Deger::TamSayi(s))
                     | (Ozellik::Yuvarlanmis, Deger::TamSayi(s)) => Ok(Deger::TamSayi(s)),
