@@ -24,6 +24,7 @@ aynen çalışır; dolanma artık gereksizdir.
 değişmedi. Dosya aktarımı pay vermez. Yazdığı bayta göre çok hesap yapan
 döngü yine `C023` ile biter. Durmadan yazan hatalı döngü artık adım
 sınırıyla değil karşı uç kopunca ya da `bağlantı_ömrü` dolunca biter.
+
 ### Hatanın sınıfı: yeniden dene, vazgeç ya da sessizce bitir (K-462)
 
 Yakalanan bir hatadan sonra ne yapılacağına karar vermek için artık `kod` ve
