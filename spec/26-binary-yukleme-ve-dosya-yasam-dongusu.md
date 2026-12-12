@@ -285,9 +285,65 @@ yetkinlik istemez, IO izine olay yazmaz, replay'de aynı girdiye aynı
 çıktıyı verir. Metin (kod noktası harfinde TamSayı) dışı nesne derlemede
 tür hatasıdır.
 
-AÇIK (K-402): Onaltılık ↔ metin/base64 dönüşümü ve `base64url` ürün kanıtı
-olmadığından açılmadı (DKIM anahtar/özet biçimleri K-390 host yüzeyindedir);
-ikili veri Zee'ye ham bayt olarak girmez, dosya tutamağıyla taşınır.
+AÇIK (K-402): `base64url` ürün kanıtı olmadığından açılmadı (DKIM anahtar/özet
+biçimleri K-390 host yüzeyindedir). Onaltılık dönüşüm ve ham bayt değeri K-459
+ile açıldı (aşağıda); dosya içeriği Zee'ye yine dosya tutamağıyla taşınır.
+
+## Baytlar değer türü — K-459
+
+Normatif kaynak: RFC-0050 Dilim A, ADR-185 (K-459).
+
+TANIMLI (K-459): `Baytlar` 0–255 oktetlerin sıralı, değişmez değeridir. Atama,
+parametre geçişi ve dönüş gözlemlenebilir biçimde kopyadır (spec/17).
+`boş baytlar` 0 baytlık değerdir. İşlem imzasında `Baytlar`, `Baytlar sonucu`
+ve `Baytlar seçeneği` yazılır. `Baytlar` liste öğesi, sözlük değeri, yapı
+alanı ve `göre` konusu OLAMAZ; her biri derleme tanısıdır.
+
+ZORUNLU (K-459): `"<haneler>" onaltılık baytları` yalnız metin değişmezinden
+kurulur ve biçimi derlemede denetlenir. Bozuk değişmez ve değişmez olmayan
+nesne S015'tir; çalışma anı girdisi `onaltılık baytlarını almayı dene` ister.
+
+ZORUNLU (K-459): `<kod>un onaltılık baytlarını almayı dene` `Sonuç<Baytlar>`
+verir ve katıdır: yalnız `0-9a-fA-F` hane çiftleri ve çiftler ARASINDA tek
+boşluk kabul edilir. Tek sayıda hane, alfabe dışı karakter, baştaki ya da
+sondaki boşluk ve çift boşluk C032 `tür: biçim` ve ilk hatalı baytın
+`konum`uyla başarısız Sonuç'tur. Boş metin boş `Baytlar`dır.
+
+ZORUNLU (K-459): `<kod>un base64 baytlarını almayı dene` K-402'nin tek satır
+katı base64 kurallarıyla çözer ve `Sonuç<Baytlar>` verir; çözülen baytların
+UTF-8 olması GEREKMEZ.
+
+ZORUNLU (K-459): `<baytlar>ın utf8 metnini almayı dene` katı UTF-8 çözer ve
+`Sonuç<Metin>` verir. Geçersiz dizi `U+FFFD` ile onarılmaz; C032 `tür: utf8`
+ve ilk geçersiz baytın konumu döner. NUL ve BOM geçerlidir.
+
+TANIMLI (K-459): `<metin>in utf8 baytları` (`Baytlar`), `<baytlar>ın bayt
+sayısı` (`TamSayı`), `<baytlar>ın onaltılık karşılığı` (küçük harfli,
+ayırıcısız `Metin`) ve `<baytlar>ın base64 karşılığı` (dolgulu RFC 4648 §4)
+toplamdır. İki `Baytlar`ın eşitliği bayt bayt eşitliktir; büyüklük
+karşılaştırması ve başka türle eşitlik T001'dir.
+
+ZORUNLU (K-459): Bütün parçaları `Baytlar` olan `ile` zinciri parçaların
+sırayla birleşimi olan `Baytlar`ı verir. En az bir parçası başka türden olan
+zincir metne birleşir; `Baytlar` parçası zincire değer metniyle katılır.
+
+ZORUNLU (K-459): Tek `Baytlar` değeri 16 MiB'ı AŞAMAZ. Birleştirme ve kodlama
+çıktısının boyu ayırmadan ÖNCE denetlenir; aşım C024 çalışma hatasıdır.
+Çözülen içerik aynı tavanla sınırlıdır.
+
+YASAK (K-459): `Baytlar`ın değer metni içeriği göstermez: `yaz`, `metni` ve
+karışık `ile` zinciri yalnız `<N bayt>` özetini taşır. İçerik metne yalnız
+açık `onaltılık karşılığı` ya da `base64 karşılığı` ile çıkar.
+`<yol> dosyasına <baytlar> yaz` T025'tir. Hata mesajı ve verisi girdiyi ya da
+çözülen içeriği taşımaz.
+
+ZORUNLU (K-459): Bu bölümün dönüşümleri saftır: yetkinlik istemez ve IO izine
+olay yazmaz.
+
+AÇIK (K-459): Dilim alma, okuyucu ve sabit genişlikli tamsayılar (RFC-0050
+Dilim B), tamsayı yazımı ve yerinde büyüme (Dilim C), bağlantı ve dosyayla
+`Baytlar` alışverişi (Dilim D), yapı alanı ve `base64url` açılmadı.
+`x x ile y olsun` `Baytlar` için her adımda kopyalar.
 
 ## Bellekteki MIME gövdesi — K-432
 

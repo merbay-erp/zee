@@ -1,5 +1,16 @@
 # Syntax karar günlüğü
 
+## K-459 — `Baytlar` değer türü, Dilim A (12 Aralık 2026)
+
+Seçilen: yeni değer türü ve mevcut iyelik/özellik ailesinde dokuz kalıp
+(RFC-0050 A, ADR-185): `boş baytlar`, `"…" onaltılık baytları`, `utf8
+baytları`, `bayt sayısı`, `onaltılık karşılığı`, `base64 karşılığı`, `utf8
+metnini almayı dene`, `onaltılık baytlarını almayı dene`, `base64 baytlarını
+almayı dene`. Yeni kelimeler `baytlar`, `baytları`, `baytlarını`. `ile` zinciri
+bütün parçalar `Baytlar` ise `Baytlar` verir. Elenen: ayrı `birleşimi` kalıbı,
+`onaltılıktan` kelimesi, yeni tanı kodu (C032 `biçim` yetti), içeriği gösteren
+değer metni, liste öğesi olarak bayt. Dilim alma okuyucuyla Dilim B'ye kaldı.
+
 ## K-456 — Kapanan çıktı panik metni basmaz (10 Aralık 2026)
 
 Seçilen: `dil … | head` sessizce durur, çıkış kodu 1 korunur (spec/05). Elenen:

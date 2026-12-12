@@ -20,6 +20,8 @@ pub enum VeriTuru {
     MetinListesi,
     /// Yapılandırılmış beklenen hata değeri (K-091).
     Hata,
+    /// Değişmez oktet dizisi (RFC-0050, K-459): `Sonuç<Baytlar>` taşıyıcısı.
+    Baytlar,
     /// Boş koleksiyonun henüz belirlenmemiş öğe türü (K-045): ilk eklemede
     /// somutlaşır. Guard'lı yollar dışında `ture` çağrılmaz.
     Bilinmeyen,
@@ -64,6 +66,8 @@ pub enum Tur {
     Sure,
     /// HTTP yanıtı: durum kodu + gövde (golden 24).
     AgYaniti,
+    /// Değişmez oktet dizisi (RFC-0050, K-459).
+    Baytlar,
 }
 
 impl VeriTuru {
@@ -79,6 +83,7 @@ impl VeriTuru {
             VeriTuru::MetinSozlukListesi => "Metin sözlüğü listesi",
             VeriTuru::MetinListesi => "Metin listesi",
             VeriTuru::Hata => "Hata",
+            VeriTuru::Baytlar => "Baytlar",
         }
     }
 
@@ -94,6 +99,7 @@ impl VeriTuru {
             VeriTuru::MetinSozlukListesi => Tur::Liste(VeriTuru::MetinSozluk),
             VeriTuru::MetinListesi => Tur::Liste(VeriTuru::Metin),
             VeriTuru::Hata => Tur::Hata,
+            VeriTuru::Baytlar => Tur::Baytlar,
         }
     }
 }
@@ -137,6 +143,7 @@ impl Tur {
             Tur::Saat => "Saat".into(),
             Tur::Sure => "Süre".into(),
             Tur::AgYaniti => "AğYanıtı".into(),
+            Tur::Baytlar => "Baytlar".into(),
         }
     }
 
@@ -146,6 +153,7 @@ impl Tur {
             Tur::Metin => Some(VeriTuru::Metin),
             Tur::Ondalik => Some(VeriTuru::Ondalik),
             Tur::Hata => Some(VeriTuru::Hata),
+            Tur::Baytlar => Some(VeriTuru::Baytlar),
             _ => None,
         }
     }

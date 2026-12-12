@@ -1,7 +1,7 @@
 # RFC-0050 — Sınırlı baytlar ve ikili paket okuma/yazma
 
-- **Durum:** **taslak** — 11 Aralık 2026. Ürün J'nin ikili protokol işinden
-  doğdu. Kod yazılmadan önce ürün kanıtı (aşağıda "Kabul ön şartı") gelmelidir.
+- **Durum:** **kısmi kabul** — Dilim A 12 Aralık 2026'da uygulandı
+  ([ADR-185](../adr/185-baytlar-deger-turu.md), spec/26). Dilim B, C ve D taslaktır.
 - **Tarih:** 11 Aralık 2026
 - **İş:** K-459
 - **İlgili belgeler:** [RFC-0039](0039-ag-sunucusu-yetkinligi.md),
@@ -11,7 +11,7 @@
   [spec/17](../spec/17-deger-semantigi-ve-gezme.md),
   [spec/24](../spec/24-kaynak-guvenlik-profili.md),
   [spec/26](../spec/26-binary-yukleme-ve-dosya-yasam-dongusu.md)
-- **Ürün kanıtı:** [`dogfood/urun-j`](../dogfood/urun-j/README.md) (F007, bekleniyor)
+- **Ürün kanıtı:** [`dogfood/urun-j`](../dogfood/urun-j/README.md) (F007, 12 Aralık 2026'da geldi)
 - **Freeze sınıfı:** `dogfood-change`; ürün `urun-j`
 
 ## Özet
@@ -27,8 +27,8 @@ kodunda yaparak yazabilir. Bu RFC, sınırları dil tarafından denetlenen bir
 
 | Dilim | İçerik | Durum |
 |---|---|---|
-| A | `Baytlar` değer türü, kurma, karşılaştırma, dilim, birleştirme, metin/onaltılık dönüşüm | taslak |
-| B | `BaytOkuyucu`: sınırlı, atomik okuma; sabit genişlikli tamsayılar; uzunluk önekli alan | taslak |
+| A | `Baytlar` değer türü, kurma, karşılaştırma, birleştirme, metin/onaltılık/base64 dönüşüm | **uygulandı** (K-459) |
+| B | `BaytOkuyucu`: sınırlı, atomik okuma; sabit genişlikli tamsayılar; uzunluk önekli alan; dilim alma | taslak |
 | C | Sabit genişlikli tamsayı ve uzunluk önekli alan yazımı | taslak |
 | D | Bağlantıdan `Baytlar` okuma ve bağlantıya `Baytlar` yazma | ayrı RFC'ye kalır; çoklu bağlantı modeline bağlı |
 
@@ -41,6 +41,38 @@ kodunda yaparak yazabilir. Bu RFC, sınırları dil tarafından denetlenen bir
   yok").
 - Bit alanları, değişken uzunluklu tamsayı (LEB128, QUIC varint) ve kayan
   noktalı sayı. Ürün ihtiyacı kanıtlanırsa ek dilim olur.
+
+## Dilim A — uygulanan yüzey (12 Aralık 2026)
+
+Normatif metin [spec/26](../spec/26-binary-yukleme-ve-dosya-yasam-dongusu.md)
+"Baytlar değer türü" bölümüdür. Uygulama taslaktan şu noktalarda ayrıldı;
+gerekçeler ADR-185'tedir:
+
+```text
+boş baytlar                                   # Baytlar, 0 bayt
+"0a ff 00" onaltılık baytları                 # derlemede denetlenen değişmez
+metnin utf8 baytları                          # Baytlar
+paketin bayt sayısı                           # TamSayı
+paketin onaltılık karşılığı                   # Metin, küçük harf, ayırıcısız
+paketin base64 karşılığı                      # Metin, dolgulu
+paketin utf8 metnini almayı dene              # Sonuç<Metin>
+kodun onaltılık baytlarını almayı dene        # Sonuç<Baytlar>
+kodun base64 baytlarını almayı dene           # Sonuç<Baytlar>
+a ile b                                       # ikisi de Baytlar ise Baytlar
+a b ye eşitse                                 # bayt bayt eşitlik
+```
+
+- Yeni tanı kodu açılmadı: çözme hataları C032'dir, onaltılık için `tür:
+  biçim` eklendi.
+- Ayrı `birleşimi` kalıbı yoktur; `ile` zinciri tür yönlüdür.
+- Değişmez `"…" onaltılık baytları`, çalışma anı çözümü `… onaltılık
+  baytlarını almayı dene` yazılır (taslaktaki `onaltılıktan` kelimesi açılmadı).
+- Dilim alma Dilim B'ye taşındı.
+- `Baytlar` dosyaya doğrudan yazılamaz (T025); liste öğesi, sözlük değeri,
+  yapı alanı ve `göre` konusu olamaz.
+- İşlem imzasında `Baytlar`, `Baytlar sonucu`, `Baytlar seçeneği` yazılır.
+
+Aşağıdaki "Dilim A — `Baytlar`" bölümü tasarım tarihçesi olarak korunur.
 
 ## Dilim A — `Baytlar`
 
@@ -186,15 +218,14 @@ geçersiz onaltılık değişmez ve adsız okuyucuya okuma.
 
 ## Kabul ön şartı (ürün kanıtı)
 
-Core freeze gereği bu RFC şu kanıt gelmeden kabul edilmez ve kodu yazılmaz:
+Dilim A için kanıt 12 Aralık 2026'da geldi: ürün J'nin çerçeveyi onaltılık
+metinden harf harf çözen gerçek kaynağı, çerçeve biçimi ve makine okunur
+vektörleri ([KOKEN](../dogfood/urun-j/KOKEN.md)). Küçültülmüş aynası
+`dogfood/urun-j/korpus/j007-*` vakalarıdır.
 
-1. Ürün J deposunda, bu türün eksikliği yüzünden yazılamayan ya da base64
-   üzerinden elle yazılan gerçek `.dil` dosyası ve commit SHA'sı.
-2. F007 sürtünme notu.
-3. Ürünün protokol çerçeve biçimi (alanlar, uç sırası, önekler, en büyük paket).
-4. Makine okunur test vektörleri: geçerli çerçeveler; eksik bayt; uzunluğu
-   kalandan büyük önek; `m`'yi aşan önek; sıfır uzunluk; en büyük boyut; en
-   büyük boyut + 1; aralık dışı `u64`. Zee tarafı bu dosyayı birebir koşar.
+Dilim B ve C için ek kanıt gerekmez: aynı kaynak üst bilgi alanlarını elle
+`u16`/`u32` okuyor ve vektörler alan değerlerini taşıyor. Zee tarafı o
+vektörleri Dilim B ile birebir koşar.
 
 ## Kabul testleri (uygulandığında)
 

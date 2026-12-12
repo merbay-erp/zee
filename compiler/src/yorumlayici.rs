@@ -4,6 +4,7 @@
 //! döner; CLI bunu ekrana basar, testler doğrudan karşılaştırır.
 
 mod baglanti;
+mod baytlar;
 mod cumle;
 mod dav_istegi;
 mod dav_kimlik;
@@ -739,6 +740,8 @@ pub enum Deger {
         durum: i64,
         govde: String,
     },
+    /// Değişmez oktet dizisi (RFC-0050, K-459); değer metni içeriği göstermez.
+    Baytlar(Vec<u8>),
 }
 
 const AY_ADLARI: [&str; 12] = [

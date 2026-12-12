@@ -110,18 +110,22 @@ fn ifade_denetle_ic(
             let mut oge_turu: Option<VeriTuru> = None;
             for oge in ogeler {
                 let tur = ifade_denetle(oge, ortam, baglam, satir)?;
-                let veri = tur.veri_turu().ok_or_else(|| {
-                    Tani::yeni(
-                        "T011",
-                        format!(
-                            "Liste öğesi TamSayı ya da Metin olmalı; burada {} var.",
-                            tur.adi()
-                        ),
-                        satir,
-                        1,
-                        1,
-                    )
-                })?;
+                // RFC-0050: Baytlar yalnız Sonuç/Seçenek içinde taşınır, liste öğesi olamaz.
+                let veri = tur
+                    .veri_turu()
+                    .filter(|v| *v != VeriTuru::Baytlar)
+                    .ok_or_else(|| {
+                        Tani::yeni(
+                            "T011",
+                            format!(
+                                "Liste öğesi TamSayı ya da Metin olmalı; burada {} var.",
+                                tur.adi()
+                            ),
+                            satir,
+                            1,
+                            1,
+                        )
+                    })?;
                 match oge_turu {
                     None => oge_turu = Some(veri),
                     Some(onceki) if onceki != veri => {
@@ -181,6 +185,16 @@ fn ifade_denetle_ic(
                     Ok(Tur::Metin)
                 }
                 (Ozellik::Utf8BaytSayisi | Ozellik::KodNoktasi, Tur::Metin) => Ok(Tur::TamSayi),
+                // RFC-0050 Dilim A (K-459): Baytlar değerinin saf dönüşümleri.
+                (Ozellik::OnaltilikSabiti | Ozellik::Utf8Baytlari, Tur::Metin) => Ok(Tur::Baytlar),
+                (Ozellik::BaytSayisi, Tur::Baytlar) => Ok(Tur::TamSayi),
+                (Ozellik::OnaltilikKarsiligi | Ozellik::Base64Karsiligi, Tur::Baytlar) => {
+                    Ok(Tur::Metin)
+                }
+                (Ozellik::Utf8Metni, Tur::Baytlar) => Ok(Tur::Sonuc(VeriTuru::Metin)),
+                (Ozellik::OnaltilikBaytlari | Ozellik::Base64Baytlari, Tur::Metin) => {
+                    Ok(Tur::Sonuc(VeriTuru::Baytlar))
+                }
                 (Ozellik::Base64Cozumu, Tur::Metin) | (Ozellik::KodNoktasiHarfi, Tur::TamSayi) => {
                     Ok(Tur::Sonuc(VeriTuru::Metin))
                 }
@@ -785,11 +799,13 @@ fn ifade_denetle_ic(
             Ok(tur)
         }
         Ifade::Birlestir(parcalar) => {
+            let mut hepsi_bayt = true;
             for parca in parcalar {
-                ifade_denetle(parca, ortam, baglam, satir)?;
+                hepsi_bayt &= ifade_denetle(parca, ortam, baglam, satir)? == Tur::Baytlar;
             }
-            // "ile" zinciri yazım bağlamında metne birleşir (K-004).
-            Ok(Tur::Metin)
+            // RFC-0050: bütün parçalar Baytlar ise zincir Baytlar'dır; aksi
+            // hâlde "ile" zinciri yazım bağlamında metne birleşir (K-004).
+            Ok(if hepsi_bayt { Tur::Baytlar } else { Tur::Metin })
         }
         Ifade::Karsilastirma { sol, sag, islec } => {
             let sol_tur = ifade_denetle(sol, ortam, baglam, satir)?;

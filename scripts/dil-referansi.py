@@ -27,7 +27,7 @@ KURALLAR = [
     'Yorum `#` ile başlar. Metin sabiti çift tırnaktadır.',
     'Ondalık ayırıcı virgüldür: `3,14`. Liste ayracı virgül ve boşluktur: `3, 14 listesi`.',
     'Ad, hâl eki alarak kullanılır: `sayı` için `sayıyı`, `sayının`, `sayıya`. Kök kapsamdaki adla eşleşir.',
-    'Türler: TamSayı, Ondalık, Metin, Mantıksal, Tarih, Saat, Süre, Hata ve `yapı` türleri; `T listesi`, `T sözlüğü`, `T seçeneği`, `T sonucu`. Tür ilk değerden çıkar ve değişmez.',
+    'Türler: TamSayı, Ondalık, Metin, Mantıksal, Tarih, Saat, Süre, Hata, Baytlar ve `yapı` türleri; `T listesi`, `T sözlüğü`, `T seçeneği`, `T sonucu`. Tür ilk değerden çıkar ve değişmez.',
     'Beklenen hata değerdir: `... dene` Sonuç üretir; `değeri` yalnız `başarılıysa`, `hatası` yalnız `başarısızsa` dalında okunur (T036).',
     'Projede dış dünya `proje.dil` yetkinliği ister: `dosya-okuma`, `dosya-yazma`, `ağ`, `veritabanı`, `kriptografi` gibi. `ağ` ayrıca `ağ_hedefleri` listesi ister. Tek dosyada dış ağ kapalıdır; `--izin ağ` açar (T054).',
     'Emin olmadığın kalıbı uydurma: `dil denetle --json <dosya>` ile doğrula ve tanının önerisini uygula.',

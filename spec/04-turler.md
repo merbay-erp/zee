@@ -8,7 +8,9 @@ Tanı kodları: T bölümü.
 TamSayı (i64) · Ondalık (keyfî katsayılı onluk: gövde × 10⁻ᵏ) · Metin · Mantıksal ·
 Liste\<T\> · Sözlük\<Metin, T\> (ekleme sırası korunur) · Seçenek\<T\> ·
 Sonuç\<T\> (hata tarafı daima Hata) · Hata · Tarih · Saat · Süre · yapı
-türleri · görev/ağ yanıtı (yüzeyleri RFC-0011/golden 24-27'de).
+türleri · görev/ağ yanıtı (yüzeyleri RFC-0011/golden 24-27'de) · Baytlar
+(değişmez oktet dizisi; yalnız Sonuç ve Seçenek içinde taşınır, kuralları
+[spec/26](26-binary-yukleme-ve-dosya-yasam-dongusu.md)'da).
 
 Ondalık tek profesyonel onluk sayı türüdür; katsayı ve ölçek sabit bir makine
 kelimesine sığmak zorunda değildir. Tam işlemler ve sonsuz bölme bağlamı

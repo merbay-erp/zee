@@ -35,7 +35,7 @@ pub const AZAMI_LSP_JSON_DUGUMU: usize = crate::kaynak_sinirlari::VARSAYILAN_KAY
 // ---------- sunucu ----------
 
 /// Tamamlama önerileri: dilin kalıp kelimeleri (kaynağı: ayrıştırıcı yüzeyi).
-const KALIP_KELIMELERI: [&str; 184] = [
+const KALIP_KELIMELERI: [&str; 187] = [
     "yaz",
     "olsun",
     "ise",
@@ -220,6 +220,9 @@ const KALIP_KELIMELERI: [&str; 184] = [
     "imzalamayı",
     "kipinde",
     "doğrulamayı",
+    "baytlar",
+    "baytları",
+    "baytlarını",
 ];
 
 #[derive(Default)]

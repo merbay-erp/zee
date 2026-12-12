@@ -18,3 +18,19 @@ bu tarihte okundu; kaynak dosyaların SHA-256 değerleri:
 
 Aynadaki dosyalar hermetik küçültmedir: ürün adı, alan adı, araç adları,
 sunucu adresi ve müşteri bilgisi taşınmaz (ADR-087).
+
+## K-459 — ikili çerçeve (F007)
+
+Ürün 12 Aralık 2026'da sürüm denetimindedir; kaynak
+`fcc4a482e0a09c7360f2892099d9ab7948f2e928` commit'inde okundu. `koken_commit`
+alanı değişmedi (ayna yine aynı taban üzerindedir).
+
+| Ürün dosyası | SHA-256 | Aynadaki karşılığı |
+|---|---|---|
+| aktarım denetimi kaynağı | `5c27264ff19b1d8e8580a2dcb3cdc82ca10f926dea0894cd7a4e83abea410847` | `korpus/j007-cerceve-onaltilik-elle.dil`, `korpus/j007-cerceve-onaltilik.dil` |
+| paket yardımcıları kaynağı (hane değeri) | `978195949392a010d911acbd154cdf06cd16d3f96b656208839f157a750d9f50` | `korpus/j007-cerceve-onaltilik-elle.dil` |
+
+Ürün çerçevesi 32 baytlık, alanları büyük uçlu bir üst bilgi ve yük taşır.
+Aynadaki üst bilgi yer tutucudur: sihirli değer, alan adları ve hata kodları
+ürününkiler değildir. Ürünün makine okunur vektörleri alan değerlerini taşır;
+Zee tarafı onları RFC-0050 Dilim B ile birebir koşacaktır.

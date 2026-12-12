@@ -201,6 +201,9 @@ pub(super) fn degerlendir_async<'a>(
                     (Ozellik::HtmlGuvenli, Deger::Metin(m)) => {
                         html_kacisla(&m, satir).map(Deger::Metin)
                     }
+                    (oz, deger) if super::baytlar::kapsar(oz, &deger) => {
+                        super::baytlar::ozellik(oz.clone(), deger, satir)
+                    }
                     (oz, deger) if super::metin_kodlama::kapsar(oz) => {
                         super::metin_kodlama::ozellik(oz.clone(), deger, satir)
                     }
@@ -642,13 +645,27 @@ pub(super) fn degerlendir_async<'a>(
                 return Ok(deger.into_owned());
             }
             Ifade::Birlestir(parcalar) => {
+                // RFC-0050: bütün parçalar Baytlar ise zincir Baytlar'dır. Metin
+                // zinciri eskisi gibi akışla kurulur: ilk Baytlar olmayan parçada
+                // bekleyen bayt parçaları değer metnine (`<N bayt>`) düşer.
                 let mut metin = String::new();
+                let mut bekleyen: Vec<Deger> = Vec::new();
+                let mut hepsi_bayt = true;
                 for parca in parcalar {
-                    let parca = metne_sinirli(
-                        &degerlendir_async(parca, ortam, program, io, derinlik, satir).await?,
-                        satir,
-                    )?;
-                    metin_parcasi_ekle(&mut metin, &parca, satir)?;
+                    let deger =
+                        degerlendir_async(parca, ortam, program, io, derinlik, satir).await?;
+                    if hepsi_bayt && matches!(deger, Deger::Baytlar(_)) {
+                        bekleyen.push(deger);
+                        continue;
+                    }
+                    hepsi_bayt = false;
+                    for onceki in bekleyen.drain(..) {
+                        metin_parcasi_ekle(&mut metin, &metne_sinirli(&onceki, satir)?, satir)?;
+                    }
+                    metin_parcasi_ekle(&mut metin, &metne_sinirli(&deger, satir)?, satir)?;
+                }
+                if hepsi_bayt && !bekleyen.is_empty() {
+                    return super::baytlar::birlestir(bekleyen, satir);
                 }
                 Ok(Deger::Metin(metin))
             }

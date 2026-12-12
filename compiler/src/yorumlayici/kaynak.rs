@@ -142,6 +142,12 @@ fn deger_heap_bayti(deger: &Deger, satir: usize) -> Result<usize, Tani> {
                         .checked_add(metin.capacity())
                         .ok_or_else(|| heap_hatasi(usize::MAX, heap_siniri(), satir))?;
                 }
+                Deger::Baytlar(baytlar) => {
+                    metin_sinirini_denetle(baytlar.len(), satir)?;
+                    toplam = toplam
+                        .checked_add(baytlar.capacity())
+                        .ok_or_else(|| heap_hatasi(usize::MAX, heap_siniri(), satir))?;
+                }
                 Deger::AgYaniti { govde, .. } => {
                     metin_sinirini_denetle(govde.len(), satir)?;
                     toplam = toplam

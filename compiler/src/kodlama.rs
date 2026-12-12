@@ -17,6 +17,7 @@ pub const AZAMI_PARCA_BAYTI: usize = 1024 * 1024;
 
 mod bellek;
 mod json;
+mod onaltilik;
 mod url;
 pub use bellek::{
     karakter_kumesiyle_coz, mime_govdesini_coz, qp_kodla, qp_kodla_boyu, AktarimKodlamasi,
@@ -26,6 +27,7 @@ pub use json::{
     json_coz, json_ondalik_parcalari, json_tam_sayisi, json_yaz, JsonDugumu, AZAMI_JSON_BAYTI,
     AZAMI_JSON_DERINLIGI, AZAMI_JSON_DUGUMU,
 };
+pub use onaltilik::{onaltilik_boyu, onaltilik_coz, onaltilik_kodla};
 pub use url::{url_bileseni_boyu, url_bileseni_kodla};
 
 /// Kodlama hatası: C032 `Hata` verisinin `tür` ve `konum` alanları.
