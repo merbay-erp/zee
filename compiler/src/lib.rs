@@ -985,6 +985,10 @@ pub(crate) fn kaynagi_tanilari_oturumlu(
     tanimlanamayan_islem_cagrilarini_ayikla(&mut tanilar, &on_taranan_islemler, &program);
     tani::tanimsiz_ad_tekrarlarini_ayikla(&mut tanilar, &kok_nedeni_raporlanan);
     tani::tanilari_sirala_ve_sinirla(&mut tanilar);
+    // K-467: içe alınan birimin tanısı, onu kullanan dosyanın tanılarından önce
+    // gelir. Birim çözülemeyince dışa açtığı adlar bilinmez ve çağrı satırları
+    // da tanı üretir; kök neden birimdedir. Sıralama kararlıdır.
+    tanilar.sort_by_key(|tani| tani.koken.is_none());
     tanilar
 }
 

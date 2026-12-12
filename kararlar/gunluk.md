@@ -1,5 +1,12 @@
 # Syntax karar günlüğü
 
+## K-467 — Birim tanısı önce (12 Aralık 2026)
+
+`denetle` çıktısında içe alınan birimin tanıları çağıran dosyanınkilerden
+önce gelir. Elenen: birim çözülemeyince çağıran dosyanın tanılarını
+bastırmak (bağımsız gerçek hataları da gizler; RFC-0010'un "bütün tanılar"
+sözünü daraltır), yan tanıya açıklama eklemek (hangi tanının yan etki
+olduğu genel olarak bilinemez).
 ## K-466 — Çağrı adayı eleme (12 Aralık 2026)
 
 Adaylar sıralanmadan önce son kelimeye göre elenir. Elenen: ayrıştırıcıda
