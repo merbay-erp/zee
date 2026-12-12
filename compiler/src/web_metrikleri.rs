@@ -69,18 +69,25 @@ impl Sink {
         // SAFETY: fstat/sigaction receive live aligned C POD outputs; querying
         // SIGPIPE with null new action does not change its disposition.
         let mut stat: libc::stat = unsafe { std::mem::zeroed() };
+        // SAFETY: the C plain-data record admits the all-zero bit pattern; the kernel call below
+        // fills it before any field is read.
         let mut signal: libc::sigaction = unsafe { std::mem::zeroed() };
+        // SAFETY: borrowed open descriptor; fstat and sigaction write only into the live records
+        // above, and a null new action leaves the disposition unchanged.
         let valid = unsafe {
             libc::fstat(fd, &mut stat) == 0
                 && libc::sigaction(libc::SIGPIPE, std::ptr::null(), &mut signal) == 0
         };
         // SAFETY: fcntl and fpathconf inspect the live inherited descriptor only.
         let flags = unsafe { libc::fcntl(fd, libc::F_GETFL) };
+        // SAFETY: queries a limit of the live inherited descriptor; no memory is passed.
         let pipe_limit = unsafe { libc::fpathconf(fd, libc::_PC_PIPE_BUF) };
         let mut stdio_alias = false;
         for standard in 0..=2 {
             // SAFETY: each fstat writes a live C POD output; failed stdio is ignored.
             let mut other: libc::stat = unsafe { std::mem::zeroed() };
+            // SAFETY: borrowed descriptor; fstat writes only into the live, aligned stat record
+            // and its result is checked.
             if unsafe { libc::fstat(standard, &mut other) } == 0
                 && stat.st_dev == other.st_dev
                 && stat.st_ino == other.st_ino
@@ -122,6 +129,8 @@ impl Sink {
         if unsafe { libc::fcntl(fd, libc::F_SETFD, libc::FD_CLOEXEC) } != 0 {
             return Err("native metrics requires an owned nonblocking write-only pipe".into());
         }
+        // SAFETY: the descriptor is open, validated and not owned elsewhere; ownership transfers
+        // to this handle exactly once.
         let writer = unsafe { std::fs::File::from_raw_fd(fd) };
         let sink = Arc::new(Self {
             state: Mutex::new(State::default()),
@@ -408,6 +417,8 @@ mod tests {
         assert_eq!(unsafe { libc::pipe(fds.as_mut_ptr()) }, 0);
         for fd in fds {
             assert_eq!(
+                // SAFETY: changes status flags of a pipe descriptor this fixture owns; fcntl takes
+                // no pointers here.
                 unsafe { libc::fcntl(fd, libc::F_SETFL, libc::O_NONBLOCK) },
                 0
             );
@@ -537,6 +548,8 @@ mod tests {
         assert!(Sink::inherited(file.as_raw_fd()).is_err());
         let (read, fd) = pipe();
         assert!(Sink::inherited(read.as_raw_fd()).is_err());
+        // SAFETY: changes status flags of a pipe descriptor this fixture owns; fcntl takes no
+        // pointers here.
         assert_eq!(unsafe { libc::fcntl(fd, libc::F_SETFL, 0) }, 0);
         assert!(Sink::inherited(fd).is_err());
         // SAFETY: the rejected write descriptor remains owned by this fixture.

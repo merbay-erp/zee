@@ -174,6 +174,8 @@ mod unix {
     fn pipe(fd: i32, access: i32) -> Result<(), String> {
         // SAFETY: zeroed stat is initialized by fstat before any field is read.
         let mut s: libc::stat = unsafe { mem::zeroed() };
+        // SAFETY: borrowed descriptor; fstat writes only into the live, aligned stat record and
+        // its result is checked.
         if unsafe { libc::fstat(fd, &mut s) } != 0
             || s.st_mode & libc::S_IFMT != libc::S_IFIFO
             || mode(fd)? & libc::O_ACCMODE != access
@@ -187,6 +189,8 @@ mod unix {
         {
             // Darwin SO_ACCEPTCONN query returns ENOPROTOOPT; SDK tcp_fsm.h
             // defines TCPS_LISTEN=1. TCP_CONNECTION_INFO also proves TCP protocol.
+            // SAFETY: the C plain-data record admits the all-zero bit pattern; the kernel call
+            // below fills it before any field is read.
             let mut info: libc::tcp_connection_info = unsafe { mem::zeroed() };
             let mut size = mem::size_of_val(&info) as libc::socklen_t;
             // SAFETY: borrowed fd, correctly sized writable native SDK record.
@@ -214,6 +218,8 @@ mod unix {
     fn identity(fd: i32) -> Result<(libc::dev_t, libc::ino_t), String> {
         // SAFETY: fstat initializes native stat; borrowed handle only.
         let mut value: libc::stat = unsafe { mem::zeroed() };
+        // SAFETY: borrowed descriptor; fstat writes only into the live, aligned stat record and
+        // its result is checked.
         if unsafe { libc::fstat(fd, &mut value) } != 0 {
             return Err(fail());
         }
@@ -254,7 +260,11 @@ mod unix {
     fn pipe_pair(fd: i32, allow_closed_peer: bool) -> Result<Option<(u64, u64)>, String> {
         #[cfg(target_vendor = "apple")]
         {
+            // SAFETY: the C plain-data record admits the all-zero bit pattern; the kernel call
+            // below fills it before any field is read.
             let mut stat: libc::stat = unsafe { mem::zeroed() };
+            // SAFETY: borrowed descriptor; fstat writes only into the live, aligned stat record
+            // and its result is checked.
             if unsafe { libc::fstat(fd, &mut stat) } != 0 {
                 return Ok(None);
             }
@@ -263,6 +273,8 @@ mod unix {
             }
             // sys/proc_info.h PROC_PIDFDPIPEINFO=6, exact native pipe_fdinfo ABI.
             // Own PID only; peer handles are compared and never logged/adopted.
+            // SAFETY: the C plain-data record admits the all-zero bit pattern; the kernel call
+            // below fills it before any field is read.
             let mut info: ProcPipeInfo = unsafe { mem::zeroed() };
             let size = mem::size_of_val(&info) as i32;
             // SAFETY: own process, borrowed fd and exact writable SDK ABI buffer.
@@ -300,6 +312,8 @@ mod unix {
         // SAFETY: sockaddr storage is initialized by getsockname; exact length/family checked.
         let mut address: libc::sockaddr_in = unsafe { mem::zeroed() };
         let mut size = mem::size_of_val(&address) as libc::socklen_t;
+        // SAFETY: borrowed descriptor; the kernel writes at most `size` bytes into the live
+        // address record and the returned length and family are checked.
         if unsafe {
             libc::getsockname(
                 fd,
@@ -416,6 +430,8 @@ mod unix {
             // SAFETY: flags mutation on fully validated exact child-owned descriptors.
             let previous = unsafe { libc::fcntl(fd, libc::F_GETFD) };
             if previous < 0
+                // SAFETY: sets FD_CLOEXEC on a validated descriptor owned by this process; fcntl
+                // takes no pointers here.
                 || unsafe { libc::fcntl(fd, libc::F_SETFD, previous | libc::FD_CLOEXEC) } != 0
             {
                 return Err(fail());
@@ -423,19 +439,27 @@ mod unix {
         }
         // Ready write must not block on an unread parent pipe.
         let ready_flags = mode(p.ready)?;
+        // SAFETY: changes status flags of a validated descriptor owned by this process; fcntl
+        // takes no pointers here.
         if unsafe { libc::fcntl(p.ready, libc::F_SETFL, ready_flags | libc::O_NONBLOCK) } != 0 {
             return Err(fail());
         }
         // Poll readiness can race with another reader sharing the description.
         // Never let a blocking pipe read outlive the activation deadline.
         let activate_flags = mode(p.activate)?;
+        // SAFETY: changes status flags of a validated descriptor owned by this process; fcntl
+        // takes no pointers here.
         if unsafe { libc::fcntl(p.activate, libc::F_SETFL, activate_flags | libc::O_NONBLOCK) } != 0
         {
             return Err(fail());
         }
         // SAFETY: all validation completed; distinct raw descriptors transfer exactly once.
         let listener = unsafe { TcpListener::from_raw_fd(p.listener) };
+        // SAFETY: the descriptor is open, validated and not owned elsewhere; ownership transfers
+        // to this handle exactly once.
         let ready = unsafe { File::from_raw_fd(p.ready) };
+        // SAFETY: the descriptor is open, validated and not owned elsewhere; ownership transfers
+        // to this handle exactly once.
         let activate = unsafe { File::from_raw_fd(p.activate) };
         Ok((
             listener,
@@ -480,6 +504,8 @@ mod unix {
                 // SAFETY: single initialized pollfd, valid owned pipe; bounded timeout.
                 let remaining = deadline.saturating_duration_since(Instant::now());
                 let timeout_ms = remaining.as_millis().saturating_add(1).min(100) as i32;
+                // SAFETY: one initialised pollfd for a pipe this process owns; the timeout is
+                // bounded.
                 let result = unsafe { libc::poll(&mut poll, 1, timeout_ms) };
                 if result < 0 {
                     if std::io::Error::last_os_error().kind() == std::io::ErrorKind::Interrupted {

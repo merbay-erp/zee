@@ -124,6 +124,8 @@ mod unix {
         // before reinterpretation and the returned length bounds the read.
         let mut depo: libc::sockaddr_storage = unsafe { std::mem::zeroed() };
         let mut boy = std::mem::size_of_val(&depo) as libc::socklen_t;
+        // SAFETY: borrowed descriptor; the kernel writes at most `size` bytes into the live
+        // address record and the returned length and family are checked.
         if unsafe {
             libc::getsockname(
                 fd,
@@ -193,6 +195,8 @@ mod unix {
             // SAFETY: flag mutation on a validated inherited descriptor.
             let onceki = unsafe { libc::fcntl(fd, libc::F_GETFD) };
             if onceki < 0
+                // SAFETY: sets FD_CLOEXEC on a validated descriptor owned by this process; fcntl
+                // takes no pointers here.
                 || unsafe { libc::fcntl(fd, libc::F_SETFD, onceki | libc::FD_CLOEXEC) } != 0
             {
                 return Err(format!("\"{}\" (fd {fd}) FD_CLOEXEC alamadı", d.ad));
