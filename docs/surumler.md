@@ -5,6 +5,26 @@
 Her sürüm: ne eklendi, ne değişti, neyin sözü verildi. Kırıcı değişiklik
 sessizce yapılamaz (master plan bölüm 23) — burada duyurulur.
 
+## 12 Aralık 2026 — rc.4 sonrası geliştirme güncellemeleri
+
+**Durum:** 1.0.0-dev geliştirme hattı. Bu kayıttaki değişiklik v1.0.0-rc.4
+adayının kaynağında yoktur.
+
+### Büyük yanıt yazan bağlantı komutu ortasında kesilmez (K-471)
+
+Bağlantı görevinde tek bir komutun yanıtı çok uzunsa (yüz binlerce satır)
+program adım sınırına takılıp `C023` ile kesiliyordu. Artık bağlantıya
+başarıyla yazılan her bayt adım bütçesine 8 adım geri verir; yanıt yazıldıkça
+bütçe dolar.
+
+**Göç:** gerekmez. Yanıtı bölmek için araya süreli okuma koyan programlar
+aynen çalışır; dolanma artık gereksizdir.
+
+**Sınır:** bütçe 10 milyon adımı bu yolla aşamaz; bellek ve çıktı bütçesi
+değişmedi. Dosya aktarımı pay vermez. Yazdığı bayta göre çok hesap yapan
+döngü yine `C023` ile biter. Durmadan yazan hatalı döngü artık adım
+sınırıyla değil karşı uç kopunca ya da `bağlantı_ömrü` dolunca biter.
+
 ## v1.0.0-rc.4 — hazırlanıyor (sürüm adayı)
 
 **Durum:** V1'in dördüncü sürüm adayı kaynağı. Bu bir V1 yayını değildir;

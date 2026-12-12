@@ -2566,6 +2566,21 @@ HEAD rotası olmayan yolda HEAD artık GET rotasıyla eşleşir, gövde yazılma
 `compiler/tests/dosya_yaniti_testi.rs::head_get_rotasinda_gercek_surecte_200_govdesiz`,
 `regression/security/head-get-ortuk.dil`. GB-185 eki.
 
+## K-471 — Yazılan bayt adım bütçesine pay verir (ZM-AUD-16)
+
+**Durum: KAPALI (pay); gerçek soket vakası AÇIK.** Ürün H: bir milyon
+iletilik kutuda ileti başına sekiz satıra yakın başlık yanıtı tek komutta
+`C023` ile kesiliyordu; ürün işi süreli okumayla bölerek dolanıyordu.
+Başarılı satır/parça yazması artık yazılan bayt başına 8 adımı kalan adım
+bütçesine geri verir; taban aşılmaz, heap ve çıktı bütçesi yenilenmez, dosya
+aktarımı ve sıfır baytlık yazma pay almaz. Proje sahibi 12 Aralık 2026'da
+onayladı; freeze sınıfı `dogfood-change` (ürün H). Kanıt:
+`baglanti_butce_yenileme_testi` (pay olmadan kırmızı, payla yeşil; iki
+olumsuz vaka), `kaynak_sinirlari::testler`, spec/12 ve spec/24 ZORUNLU
+maddeler, ADR-165 eki, GB-218. Açık: gerçek sokette geri basınçla uçtan uca
+vaka; "yazma ilerlemiyorsa N saniyede kapat" isteği ayrı iştir ve açılmadı.
+v1.0.0-rc.4 kaynağında yoktur.
+
 ## K-469 — V1 dördüncü sürüm adayı (v1.0.0-rc.4)
 
 **Durum: SÜRÜYOR — kaynak hazırlanıyor, etiket yok.** Proje sahibi 12 Aralık

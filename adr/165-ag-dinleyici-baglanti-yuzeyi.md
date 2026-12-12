@@ -320,3 +320,41 @@ Güvenlik sınırı GB-194.
   blok dosyasına yazımın senkron dilimi (Katman C).
 - Çok işçi grubuna adla aktarım; binlerce boşta oturumun RSS ölçümü (H4).
 - `dil dene` içinden betiklenmiş bağlantı cümlesi.
+
+## Ek karar — Yazılan bayt adım bütçesine pay verir (12 Aralık 2026, K-471)
+
+Ürün ölçümü (`urun-h` ZM-AUD-16, bir milyon iletilik kutu): ileti başına tek
+yanıt satırlı komutlar geçti; ileti başına sekiz satıra yakın başlık yanıtı
+175.539. iletide iki kez aynı yerde `C023` ile kesildi. Fiilî sınır komut
+başına yaklaşık 1,5 milyon yanıt satırıydı. Ürün işi 500.000 satırda bir 1
+saniyelik süreli okumayla bölerek aştı; bu, bütçeyi yenilemek için istemciyi
+bekleten bir dolanmadır. K-388 "yazma sınır değildir" kararı tek komutun
+yanıt boyunu 10 M adıma bağlıyordu.
+
+Karar: başarılı satır ya da parça yazması, yazılan bayt başına 8 adımı kalan
+adım bütçesine geri verir (`KaynakSinirlari::yazma_sonrasi_adim`). Bütçe bu
+yolla tabanı (10 M) aşamaz; tabanın üstündeki blok bütçesi küçülmez. Yazma
+birim sınırı olmaya devam etmez: heap ve çıktı bütçesi yenilenmez. Başarısız
+yazma, sıfır baytlık yazma ve dosya/base64 aktarımı pay almaz (aktarılan
+bayt Zee adımı harcamaz).
+
+DoS değerlendirmesi (GB-218): pay hızı karşı ucun okuduğu bayta bağlıdır.
+Giden tampon sınırlıdır; dolunca yazma bekler ve `bağlantı_boşta_süresi`
+içinde boşalmazsa `yazılamadı` döner. Okumayan istemci payı büyütemez;
+okuyan istemci yalnız kendi bağlantısını sürdürür, toplam süre
+`bağlantı_ömrü`, eşzamanlılık bağlantı sınırlarıyla çevrilidir. Değişen
+davranış: durmadan yazan hatalı döngü artık `C023` ile değil karşı ucun
+kopması, `yazılamadı` ya da `bağlantı_ömrü` ile biter. Yazdığı bayta göre
+fazla hesap yapan döngü (satır başına 8 × bayt adımdan çoğu) yine `C023` ile
+biter. Pay profil sabitidir; program, paket ya da `proje.dil` değiştiremez.
+
+Elenen: satır sonlarını kendisi koyan çok satırlı yazma ilkeli (yeni kalıp;
+sorunu yalnız tek biçim için çözer). Elenen: yazmayı birim sınırı yapmak
+(heap zarfını da yeniler; sonsuz yazan döngü bellek tüketebilir).
+
+Kanıt: `compiler/tests/baglanti_butce_yenileme_testi.rs` (600.000 satırlık
+yanıt pay olmadan `C023`, payla tamam; `yazmayı dene` biçimi; az yazıp çok
+hesaplayan döngü ve boş parça döngüsü `C023`), `kaynak_sinirlari::testler`.
+Açık: kanıt sahte bağlantıyladır; gerçek soket üzerinde geri basınçla uçtan
+uca vaka yok.
+

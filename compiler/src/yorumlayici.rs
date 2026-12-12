@@ -1042,6 +1042,18 @@ fn calistirma_butcesini_blokla_yenile(bayt: u64) {
     CALISTIRMA_BUTCESI.with(|yuva| *yuva.borrow_mut() = Some(butce));
 }
 
+/// K-471: bağlantıya başarıyla yazılan bayt adım bütçesine pay ekler; heap
+/// ve çıktı bütçesi değişmez, adım tabanı aşılmaz.
+fn calistirma_adimina_yazma_payi_ekle(bayt: i64) {
+    let bayt = u64::try_from(bayt).unwrap_or(0);
+    CALISTIRMA_BUTCESI.with(|yuva| {
+        if let Some(butce) = yuva.borrow_mut().as_mut() {
+            butce.kalan_adim = crate::kaynak_sinirlari::VARSAYILAN_KAYNAK_SINIRLARI
+                .yazma_sonrasi_adim(butce.kalan_adim, bayt);
+        }
+    });
+}
+
 pub(super) fn calistirma_adimi_tuket(satir: usize) -> Result<(), Tani> {
     CALISTIRMA_BUTCESI.with(|yuva| {
         let mut yuva = yuva.borrow_mut();

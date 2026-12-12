@@ -250,3 +250,82 @@ fn birimler_arasi_buyuyen_deger_okunurken_c024_korunur() {
     buyuyen_oturum("ilk defterin \"k1\" değeri olsun", 6);
     buyuyen_oturum("defterde \"k1\" varsa\n        boyut 1 olsun", 6);
 }
+
+fn c023_var(io: &ToplayanIo) -> bool {
+    gunluk(io).iter().any(|n| n.starts_with("C023"))
+}
+
+fn yazan_oturum(govde: &str) -> ToplayanIo {
+    let mut io = ToplayanIo::yeni(Vec::new());
+    io.baglanti.bekleyenler.push_back(SahteBaglanti::satirlarla(
+        "imap_v4",
+        "192.0.2.24",
+        &["A1 FETCH"],
+    ));
+    calistir(govde, &mut io);
+    io
+}
+
+/// Yanıt satırı başına ~20 sayaç artırımı: ileti başına alan derleyen
+/// ürün döngüsünün yerini tutar. 600.000 satır tek birimin 10 M adımını aşar.
+const YANIT_DONGUSU: &str = r#"
+    sıra 0 olsun
+    600000 kez tekrarla
+        sırayı 1 artır
+        sayaç 0 olsun
+        20 kez tekrarla
+            sayacı 1 artır
+"#;
+
+#[test]
+fn buyuk_yanit_yazildikca_adim_payi_alir() {
+    // K-471 (ürün H, ZM-AUD-16): tek komutun yanıtı 10 M adımdan pahalıdır;
+    // yazılan bayt payı olmadan C023 ile ortasında kesilir.
+    let govde = format!(
+        "\n\"imap_v4\" dinleyicisinde bağlantı geldiğinde\n    komut bağlantıdan satır okumayı dene olsun{YANIT_DONGUSU}        bağlantıya \"* \" ile sıra ile \" FETCH (UID \" ile sıra ile \" FLAGS ())\" satırını yaz\n    bağlantıya \"A1 OK bitti\" satırını yaz\n"
+    );
+    let io = yazan_oturum(&govde);
+    assert_eq!(gunluk(&io), Vec::<String>::new());
+    let giden = &io.baglanti.baglantilar[0].giden;
+    assert_eq!(giden.len(), 600_001);
+    assert_eq!(giden[599_999], "* 600000 FETCH (UID 600000 FLAGS ())");
+    assert_eq!(giden.last().map(String::as_str), Some("A1 OK bitti"));
+}
+
+#[test]
+fn yazmayi_dene_bicimi_de_pay_alir() {
+    let govde = format!(
+        "\n\"imap_v4\" dinleyicisinde bağlantı geldiğinde\n    komut bağlantıdan satır okumayı dene olsun{YANIT_DONGUSU}        yazılan bağlantıya \"* \" ile sıra ile \" FETCH (UID \" ile sıra ile \" FLAGS ())\" parçasını yazmayı dene olsun\n    bağlantıya \"A1 OK bitti\" satırını yaz\n"
+    );
+    let io = yazan_oturum(&govde);
+    assert_eq!(gunluk(&io), Vec::<String>::new());
+}
+
+#[test]
+fn az_yazip_cok_hesaplayan_dongu_yine_c023() {
+    // Pay yazılan bayta bağlıdır: satır başına 8 × 3 = 24 adım geri gelir,
+    // döngü satır başına yüzlerce adım harcar.
+    let io = yazan_oturum(
+        r#"
+"imap_v4" dinleyicisinde bağlantı geldiğinde
+    komut bağlantıdan satır okumayı dene olsun
+    1000000 kez tekrarla
+        sayaç 0 olsun
+        200 kez tekrarla
+            sayacı 1 artır
+        bağlantıya "x" satırını yaz
+    bağlantıya "yanlış: döngü bitti" satırını yaz
+"#,
+    );
+    assert!(c023_var(&io), "{:?}", gunluk(&io));
+    assert!(io.baglanti.baglantilar[0].giden.len() < 1_000_000);
+}
+
+#[test]
+fn bos_parca_yazan_dongu_pay_almaz() {
+    let govde = format!(
+        "\n\"imap_v4\" dinleyicisinde bağlantı geldiğinde\n    komut bağlantıdan satır okumayı dene olsun{YANIT_DONGUSU}        yazılan bağlantıya \"\" parçasını yazmayı dene olsun\n    bağlantıya \"yanlış: döngü bitti\" satırını yaz\n"
+    );
+    let io = yazan_oturum(&govde);
+    assert!(c023_var(&io), "{:?}", gunluk(&io));
+}

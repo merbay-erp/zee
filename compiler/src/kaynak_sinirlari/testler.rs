@@ -68,6 +68,22 @@ fn buyuk_bellek_kaynagi_s045_ile_reddedilir() {
 }
 
 #[test]
+fn yazma_payi_kalana_eklenir_ve_tabani_asmaz() {
+    // K-471: pay yazılan bayta doğrusaldır; taban tavandır, blok bütçesi küçülmez.
+    let sinirlar = VARSAYILAN_KAYNAK_SINIRLARI;
+    let taban = sinirlar.calistirma_adimi();
+    let n = sinirlar.yazma_bayti_adimi();
+    assert_eq!(n, 8);
+    assert_eq!(sinirlar.yazma_sonrasi_adim(100, 0), 100);
+    assert_eq!(sinirlar.yazma_sonrasi_adim(100, 3), 100 + 3 * n);
+    assert_eq!(sinirlar.yazma_sonrasi_adim(0, 2), 2 * n);
+    assert_eq!(sinirlar.yazma_sonrasi_adim(taban - 1, 64), taban);
+    assert_eq!(sinirlar.yazma_sonrasi_adim(taban, 64), taban);
+    assert_eq!(sinirlar.yazma_sonrasi_adim(taban + 5, 64), taban + 5);
+    assert_eq!(sinirlar.yazma_sonrasi_adim(0, u64::MAX), taban);
+}
+
+#[test]
 fn blok_birimi_adimi_taban_ustune_bayt_ile_dogrusal_ve_tavanlidir() {
     // K-430 (ZM-F057): taban değişmez; pay alınan bayta doğrusaldır.
     let sinirlar = VARSAYILAN_KAYNAK_SINIRLARI;
