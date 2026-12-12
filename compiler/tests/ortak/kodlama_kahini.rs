@@ -285,4 +285,25 @@ fn bayt_alani(ham: &[u8]) {
         let deger = alan.map(|a| a.iter().fold(0i64, |t, b| t * 256 + i64::from(*b)));
         assert_eq!(okunan, deger);
     }
+    // Dilim C: yazım ya aralıktaki değerin büyük uçlu baytlarıdır (okuma onu
+    // geri verir) ya da `aralık` hatasıdır; değer kırpılmaz.
+    let mut ham_sayi = [0u8; 8];
+    for (hedef, kaynak) in ham_sayi.iter_mut().zip(ham) {
+        *hedef = *kaynak;
+    }
+    let sayi = i64::from_be_bytes(ham_sayi);
+    for boy in [1usize, 2, 4] {
+        let sigar = (0..1i64 << (8 * boy)).contains(&sayi);
+        match kodlama::buyuk_uclu_baytlar(sayi, boy) {
+            Ok(baytlar) => {
+                assert!(sigar);
+                assert_eq!(baytlar, sayi.to_be_bytes()[8 - boy..]);
+                assert_eq!(kodlama::buyuk_uclu_tamsayi(&baytlar, 0, boy), Ok(sayi));
+            }
+            Err(hata) => {
+                assert!(!sigar);
+                assert_eq!((hata.tur, hata.konum), ("aralık", None));
+            }
+        }
+    }
 }

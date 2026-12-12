@@ -190,3 +190,4 @@ Güvenlik/mimari sınır değişikliği ADR ister (master plan bölüm 25).
 | ADR-184 | [Bearer anahtarlı makine ucunun güven sınırı](184-makine-anahtari-siniri.md) | **kabul** (K-449/GB-203; RFC-0049 dilim B ve C) |
 | ADR-185 | [`Baytlar` değer türü: değişmez, içeriği görünmeyen, sınırlı](185-baytlar-deger-turu.md) | **kabul** (K-459/GB-208; RFC-0050 Dilim A) |
 | ADR-186 | [Konumlu bayt okuma: durumsuz, sınır denetimli, `Sonuç` dönen](186-konumlu-bayt-okuma.md) | **kabul** (K-459/GB-209; RFC-0050 Dilim B) |
+| ADR-187 | [Tamsayı yazımı ve `Baytlar` için yerinde büyüme](187-tamsayi-yazimi-ve-yerinde-buyume.md) | **kabul** (K-459/GB-210; RFC-0050 Dilim C) |
