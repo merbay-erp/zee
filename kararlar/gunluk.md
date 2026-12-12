@@ -1,5 +1,11 @@
 # Syntax karar günlüğü
 
+## K-471 — Yazma adım payı (12 Aralık 2026)
+
+K-388 "yazma sınır değildir" kararı yeniden açıldı: yazma sınır olmadı ama
+yazılan bayt adım payı verir. Elenen: yazmayı birim sınırı yapmak (heap
+zarfını da yeniler) ve çok satırlı yazma ilkeli (yeni kalıp). Syntax
+değişmedi.
 ## K-470 — Yan tanıya kök neden notu (12 Aralık 2026)
 
 Proje sahibi K-467'nin açık parçasını kapatmayı onayladı. Seçilen: tanıyı

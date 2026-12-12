@@ -400,6 +400,20 @@ async fn bayt_yaz(
     })
 }
 
+/// K-471: başarılı parça yazması adım payı verir. Dosya aktarımı vermez:
+/// aktarılan bayt Zee adımı harcamaz.
+fn yazma_payini_isle(sonuc: &Deger) {
+    if let Deger::Sonuc {
+        basarili: true,
+        icerik,
+    } = sonuc
+    {
+        if let Deger::TamSayi(bayt) = **icerik {
+            super::calistirma_adimina_yazma_payi_ekle(bayt);
+        }
+    }
+}
+
 /// `a2c_yurut`un dağıttığı kimlikler (K-384 A2c, K-396 A2d ve K-397 giden bağlantı).
 pub(super) fn a2c_mi(kimlik: &str) -> bool {
     use crate::intrinsic as i;
@@ -437,7 +451,9 @@ pub(super) async fn a2c_yurut(
         }
         (i::BAGLANTI_PARCA_YAZ, [metin]) => {
             let metin = metne_sinirli(metin, satir)?;
-            bayt_yaz(io, BaglantiIslemi::ParcaYaz(metin), satir).await
+            let sonuc = bayt_yaz(io, BaglantiIslemi::ParcaYaz(metin), satir).await?;
+            yazma_payini_isle(&sonuc);
+            Ok(sonuc)
         }
         (i::BAGLANTI_DOSYA_AKTAR, [yol]) => {
             let yol = metne_sinirli(yol, satir)?;
@@ -471,10 +487,10 @@ pub(super) async fn satir_yaz(
 ) -> Result<Deger, Tani> {
     Ok(
         match islemi_yurut(io, BaglantiIslemi::SatirYaz(metin), satir).await? {
-            BaglantiSonucu::Tamam(bayt) => Deger::Sonuc {
-                basarili: true,
-                icerik: Box::new(Deger::TamSayi(bayt)),
-            },
+            BaglantiSonucu::Tamam(bayt) => {
+                super::calistirma_adimina_yazma_payi_ekle(bayt);
+                basari(Deger::TamSayi(bayt))
+            }
             BaglantiSonucu::Hata(tur, mesaj) => hata_sonucu(tur, mesaj),
             _ => return Err(ic_hata(satir)),
         },
@@ -505,7 +521,10 @@ pub(super) async fn yaz_cumlesi(
     satir: usize,
 ) -> Result<(), Tani> {
     match islemi_yurut(io, islem, satir).await? {
-        BaglantiSonucu::Tamam(_) => Ok(()),
+        BaglantiSonucu::Tamam(bayt) => {
+            super::calistirma_adimina_yazma_payi_ekle(bayt);
+            Ok(())
+        }
         BaglantiSonucu::Hata(tur, mesaj) => Err(baglanti_tanisi(
             format!("Bağlantıya yazılamadı ({tur}): {mesaj}."),
             satir,

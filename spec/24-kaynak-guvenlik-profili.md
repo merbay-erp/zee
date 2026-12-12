@@ -78,6 +78,13 @@ tavanlı olduğundan bütçe girdi baytına doğrusal ve sonludur. Heap ve çık
 bütçesi blok birimi için de tabandır; satır okuması ve web isteği payı
 almaz.
 
+Bağlantıya başarıyla yazılan satır ya da parça (K-471), yazılan bayt başına
+8 adımı kalan adım bütçesine geri vermek ZORUNDADIR; pay profilin
+`yazma_bayti_adimi` görünümündendir. Bütçe bu yolla 10.000.000 adım tabanını
+aşamaz; tabanın üstündeki blok bütçesi (K-430) küçülmez. Heap ve çıktı
+bütçesi, başarısız yazma, sıfır baytlık yazma ve dosya aktarımı pay almaz.
+Yazma hâlâ birim sınırı değildir: bütçe yenilenmez, yalnız dolar.
+
 ## HTTP isteği
 
 Native web başlığı en çok 16 KiB, gövdesi 64 KiB'dır. Başlık sonu ham baytta

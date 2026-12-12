@@ -27,6 +27,8 @@ impl Drop for BaglantiIzni {
     }
 }
 
+mod yazma_payi;
+
 /// K-430 (ZM-F057): dosyaya alınan blok/literal baytı başına birime eklenen
 /// adım. Üretimde saf Zee QP/base64 + UTF-8 çözümü kodlanmış bayt başına en
 /// az ~190–220 adım harcadı; 1024 bu yolu ~4,6 kat payla taşır.
