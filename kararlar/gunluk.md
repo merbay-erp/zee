@@ -57,6 +57,11 @@ sonra `ile` (K-210 ileti kalıbının düzeni); algoritma adı kalıbın içinde
 karışır), `yeni x25519 anahtar çifti` (sır kapsayıcıya giremez; özel anahtar
 `32 rastgele sır`dır), çıkar ve genişlet için ayrı kalıplar.
 
+Mühürleme (12 Aralık 2026, ADR-192): Dilim B'nin düzeni (argümanlar yan
+yana, `ile`, algoritma adı kalıpta); argüman sırası anahtar, nonce, ek veri,
+yük. Fiil `mühürle`/`aç`: `şifrele` bütünlük sözünü söylemez. Elenen: ayrı
+etiket dönüşü, durumlu mühür akışı, açık metni `Sır` döndürmek.
+
 ## K-456 — Kapanan çıktı panik metni basmaz (10 Aralık 2026)
 
 Seçilen: `dil … | head` sessizce durur, çıkış kodu 1 korunur (spec/05). Elenen:

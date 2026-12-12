@@ -25,6 +25,8 @@ api	dosya.ilk_baytlar	aktif	1.0.0-dev	compiler/src/intrinsic.rs	pub const DOSYA_
 api	dosya.qp_cozerek_ekle	aktif	1.0.0-dev	compiler/src/intrinsic.rs	pub const DOSYA_QP_EKLE: &str = "dosya.qp_cozerek_ekle";
 api	dosya.qp_cozerek_yaz	aktif	1.0.0-dev	compiler/src/intrinsic.rs	pub const DOSYA_QP_YAZ: &str = "dosya.qp_cozerek_yaz";
 api	gorsel.kucult	aktif	0.8.0-dev	compiler/src/intrinsic.rs	pub const GORSEL_KUCULT: &str = "gorsel.kucult";
+api	guvenlik.chacha20_ac	aktif	1.0.0-dev	compiler/src/intrinsic.rs	pub const CHACHA20_AC: &str = "guvenlik.chacha20_ac";
+api	guvenlik.chacha20_muhurle	aktif	1.0.0-dev	compiler/src/intrinsic.rs	pub const CHACHA20_MUHURLE: &str = "guvenlik.chacha20_muhurle";
 api	guvenlik.gizli_coz	aktif	0.8.0-dev	compiler/src/intrinsic.rs	pub const GIZLI_COZ: &str = "guvenlik.gizli_coz";
 api	guvenlik.gizli_sifrele	aktif	0.8.0-dev	compiler/src/intrinsic.rs	pub const GIZLI_SIFRELE: &str = "guvenlik.gizli_sifrele";
 api	guvenlik.hkdf_sir	aktif	1.0.0-dev	compiler/src/intrinsic.rs	pub const HKDF_SIR: &str = "guvenlik.hkdf_sir";
@@ -207,6 +209,7 @@ kalip	arasındaki	aktif	0.7.0	compiler/src/lsp.rs	-
 kalip	argon2	aktif	0.8.0-dev	compiler/src/lsp.rs	-
 kalip	artır	aktif	0.7.0	compiler/src/lsp.rs	-
 kalip	azalt	aktif	0.7.0	compiler/src/lsp.rs	-
+kalip	açmayı	aktif	1.0.0-dev	compiler/src/lsp.rs	-
 kalip	açık	aktif	0.8.0-dev	compiler/src/lsp.rs	-
 kalip	base64	aktif	1.0.0-dev	compiler/src/lsp.rs	-
 kalip	bayt	aktif	1.0.0-dev	compiler/src/lsp.rs	-
@@ -231,6 +234,7 @@ kalip	birleşmişi	aktif	0.7.0	compiler/src/lsp.rs	-
 kalip	bitir	aktif	0.7.0	compiler/src/lsp.rs	-
 kalip	bloğunu	aktif	1.0.0-dev	compiler/src/lsp.rs	-
 kalip	böl	aktif	0.7.0	compiler/src/lsp.rs	-
+kalip	chacha20	aktif	1.0.0-dev	compiler/src/lsp.rs	-
 kalip	cp1254	aktif	1.0.0-dev	compiler/src/lsp.rs	-
 kalip	dakika	aktif	0.7.0	compiler/src/lsp.rs	-
 kalip	dav	aktif	1.0.0-dev	compiler/src/lsp.rs	-
@@ -299,6 +303,7 @@ kalip	mesajı	aktif	0.8.0-dev	compiler/src/lsp.rs	-
 kalip	metni	aktif	0.7.0	compiler/src/lsp.rs	-
 kalip	metnini	aktif	1.0.0-dev	compiler/src/lsp.rs	-
 kalip	mime	aktif	1.0.0-dev	compiler/src/lsp.rs	-
+kalip	mühürlemeyi	aktif	1.0.0-dev	compiler/src/lsp.rs	-
 kalip	nedeni	aktif	0.8.0-dev	compiler/src/lsp.rs	-
 kalip	nedeniyle	aktif	0.8.0-dev	compiler/src/lsp.rs	-
 kalip	nokta	aktif	1.0.0-dev	compiler/src/lsp.rs	-

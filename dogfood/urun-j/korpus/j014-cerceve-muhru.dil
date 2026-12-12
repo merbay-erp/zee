@@ -1,0 +1,50 @@
+# Ürün J aynası (K-460/F008): çerçeve yükü oturum anahtarıyla mühürlenir.
+# Nonce'u ürün kurar (akış ‖ dört sıfır ‖ sıra); üst bilgi ek veridir ve
+# şifrelenmeden doğrulanır. Anahtar burada sabittir ki çıktı yeniden
+# üretilebilsin; gerçek uç oturum türevinin dilimini kullanır.
+işlem nonce kur
+    akışı TamSayı olarak al
+    sırayı TamSayı olarak al
+    Baytlar sonucu döndürür
+
+    baş akışın u32be baytlarını almayı dene olsun
+    baş başarılıysa
+        son sıranın u32be baytlarını almayı dene olsun
+        son başarılıysa
+            ön başın değeri olsun
+            dolgu "00000000" onaltılık baytları olsun
+            arka sonun değeri olsun
+            ön ile dolgu ile arka döndür
+    "nonce_kurulamadi" hatasını döndür
+
+ham "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f" onaltılık baytları olsun
+anahtar hamın sırrı olsun
+üst "0a0b0c0d" onaltılık baytları olsun
+ileti "ekran karesi" olsun
+yük iletinin utf8 baytları olsun
+
+nonce_sonucu 7 ve 1 ile nonce kur olsun
+nonce_sonucu başarılıysa
+    nonce nonce_sonucunun değeri olsun
+    nonceun onaltılık karşılığı yaz
+    mühürlü anahtar nonce üst yük ile chacha20 mühürlemeyi dene olsun
+    mühürlü başarılıysa
+        mühür mühürlünün değeri olsun
+        mühürün bayt sayısı yaz
+        açılan anahtar nonce üst mühür ile chacha20 açmayı dene olsun
+        açılan başarılıysa
+            geri açılanın değeri olsun
+            geri yüke eşitse
+                "yük açıldı" yaz
+
+        başka_üst "0a0b0c0e" onaltılık baytları olsun
+        oynanmış anahtar nonce başka_üst mühür ile chacha20 açmayı dene olsun
+        oynanmış başarısızsa
+            "değişen üst bilgi reddedildi" yaz
+
+        sonraki_sonuç 7 ve 2 ile nonce kur olsun
+        sonraki_sonuç başarılıysa
+            sonraki sonraki_sonucun değeri olsun
+            yanlış_sıra anahtar sonraki üst mühür ile chacha20 açmayı dene olsun
+            yanlış_sıra başarısızsa
+                "yanlış sıra reddedildi" yaz

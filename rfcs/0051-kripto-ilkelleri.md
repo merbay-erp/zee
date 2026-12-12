@@ -5,8 +5,10 @@
   rastgele bayt ([ADR-189](../adr/189-kriptografik-rastgele-bayt.md)) ve sır
   değeri ([ADR-190](../adr/190-sir-degeri.md)) uygulandı: Dilim A tamam.
   Dilim B (X25519 ve HKDF-SHA256) sağlayıcı kararıyla birlikte uygulandı
-  ([ADR-191](../adr/191-anahtar-anlasmasi-ve-turetme.md), spec/26). Dilim C
-  taslaktır; her biri kendi
+  ([ADR-191](../adr/191-anahtar-anlasmasi-ve-turetme.md)). Dilim C
+  (ChaCha20-Poly1305) uygulandı
+  ([ADR-192](../adr/192-kimlik-dogrulamali-sifreleme.md), spec/26): üç dilim
+  de tamam. Aşağıdaki taslak metin tarihçe içindir; her biri kendi
   ADR, spec ve testleriyle uygulanır.
 - **Tarih:** 12 Aralık 2026
 - **İş:** K-460
@@ -176,6 +178,14 @@ anahtar türevin 0 baytından 32 baytlık sırrı olsun                # Sır di
   kuralla denetlenir.
 
 ## Dilim C — kimlik doğrulamalı şifreleme
+
+**Uygulandı** (ADR-192, K-460). Uygulamada kesinleşenler, aşağıdaki taslak
+metinden farklarıyla:
+
+- Argümanlar yan yana yazılır, sonra `ile` gelir: `anahtar nonce ek açık ile
+  chacha20 mühürlemeyi dene`, `anahtar nonce ek mühür ile chacha20 açmayı dene`.
+- Hata kodu C035'tir (`tür: doğrulama`, `tür: uzunluk`).
+- Sağlayıcı zaten doğrudan bağımlılık olan `chacha20poly1305` paketidir.
 
 ```text
 mühür anahtar, nonce, ek ve açık ile chacha20 mühürlemeyi dene olsun   # Sonuç<Baytlar>: şifreli ‖ etiket

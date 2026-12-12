@@ -5,7 +5,7 @@ baslangic	2026-10-14
 bitis	2026-11-11
 yuzey_fixture	compiler/tests/fixtures/dil-yuzeyi-v1.tsv
 dondurulmus_yuzeyler	kalip,kosul,komut
-dondurulmus_sha256	f1f1fba1e5c037f3ad7ae0e2fd9be997e997aa38df8583c53cc12a51e7bc884f
+dondurulmus_sha256	fc0d17843a7900e0bef459669ab7749b7ac3b3ba46508dba2c5dce93832c7bf5
 
 # K-209/ADR-082 gerçek ürün IP talebiyle iki contextual kalıp eklendi; dört haftalık syntax gözlem penceresi bu değişiklikte yeniden başladı. Core freeze yürürlükte, B-001/B-002 insan kanıtı kapatılmaz.
 
@@ -57,3 +57,4 @@ dondurulmus_sha256	f1f1fba1e5c037f3ad7ae0e2fd9be997e997aa38df8583c53cc12a51e7bc8
 # K-460/ADR-189/RFC-0051 Dilim A (12 Aralık 2026 proje sahibi kararı, dogfood-change): urun-j (F008) kurulum değeri için `<n> rastgele bayt` pencere SONRASI eklendi. Yeni kalıp kelimesi yoktur: `rastgele` RFC-0013'ün, `bayt` K-389'un kelimesidir. Yeni cümle, değer türü, yetkinlik ve tanı kodu yok; iç işlev `guvenlik.rastgele_baytlar` ve iz olayı `rastgele_baytlar` yüzey kaydına eklendi.
 # K-460/ADR-190/RFC-0051 Dilim A (12 Aralık 2026 proje sahibi kararı, dogfood-change): urun-j (F008) oturum anahtarı için `Sır` değer türü ve üç kalıp (`<n> rastgele sır`, `<baytlar>ın sırrı`, `<sır>ın ifşa edilmiş baytları`) pencere SONRASI eklendi. Yeni kalıp kelimeleri: `sır`, `sırrı`, `ifşa`, `edilmiş`; yeni tür adı `Sır`; yeni tanı T071. Yeni cümle ve yetkinlik yok; var olan programların ayrıştırması değişmez (bu kelimeler ad olarak kullanılıyorsa kalıp yalnız tam eşleşmede devreye girer).
 # K-460/ADR-191/RFC-0051 Dilim B (12 Aralık 2026 proje sahibi kararı, dogfood-change): urun-j (F008) anahtar kurulumu için dört değer kalıbı (`<özel>in x25519 açık anahtarı`, `<özel> <açık> ile x25519 ortak sırrını almayı dene`, `<girdi> <tuz> <bilgi> ile <n> baytlık hkdf sırrını almayı dene`, `<sır>ın <k> baytından <n> baytlık sırrı`) pencere SONRASI eklendi. Yeni kalıp kelimeleri: `x25519`, `hkdf`, `ortak`, `sırrını`, `baytlık`; yeni tür yazımları `Sır sonucu`, `Sır seçeneği`; yeni tanı C035. Yeni cümle ve yetkinlik yok.
+# K-460/ADR-192/RFC-0051 Dilim C (12 Aralık 2026 proje sahibi kararı, dogfood-change): urun-j (F008) çerçeve mührü için iki değer kalıbı (`<anahtar> <nonce> <ek> <açık> ile chacha20 mühürlemeyi dene`, `<anahtar> <nonce> <ek> <mühür> ile chacha20 açmayı dene`) pencere SONRASI eklendi. Yeni kalıp kelimeleri: `chacha20`, `mühürlemeyi`, `açmayı`. Yeni cümle, tür, tanı ve yetkinlik yok.

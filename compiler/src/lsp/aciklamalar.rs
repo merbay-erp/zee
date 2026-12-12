@@ -4,7 +4,7 @@
 /// Hover açıklamaları: kalıp kelimesi → tek satır Türkçe açıklama + örnek.
 /// (Kaynak: spec/02-dizim ve dil turu; kelime kalıbın son ya da ayırt edici
 /// parçasıdır.)
-pub(super) const KELIME_ACIKLAMALARI: [(&str, &str); 116] = [
+pub(super) const KELIME_ACIKLAMALARI: [(&str, &str); 119] = [
     ("yaz", "Cümleyi bitirir: değeri ekrana (ya da `X dosyasına`) yazar.\n\n`\"Merhaba\" ile isim yaz`"),
     ("olsun", "Ad tanımlar ya da var olan ada atar; tür ilk değerden çıkar ve sonra değişmez.\n\n`yaş 10 olsun`"),
     ("ise", "Koşul dalı açar; koşul yüklem-sonludur (`...se/...sa`).\n\n`yaş 8 veya daha büyükse`"),
@@ -118,6 +118,9 @@ pub(super) const KELIME_ACIKLAMALARI: [(&str, &str); 116] = [
     ("ortak", "`özel karşı_açık ile x25519 ortak sırrını almayı dene` iki ucun aynı değeri hesapladığı ortak sırrı verir → Sonuç<Sır> (K-460)."),
     ("sırrını", "`... x25519 ortak sırrını almayı dene` ve `... baytlık hkdf sırrını almayı dene` Sonuç<Sır> verir; değer `başarılıysa` dalında alınır (K-460)."),
     ("baytlık", "`türevin 0 baytından 32 baytlık sırrı` sırrın bir dilimini ayrı Sır olarak verir; `... 68 baytlık hkdf sırrını almayı dene` çıktı boyunu belirtir (K-460)."),
+    ("chacha20", "`anahtar nonce ek açık ile chacha20 mühürlemeyi dene` ve `anahtar nonce ek mühür ile chacha20 açmayı dene` → Sonuç<Baytlar> (RFC 8439 ChaCha20-Poly1305). Anahtar 32 baytlık Sır, nonce 12 bayt; aynı anahtarla aynı nonce iki kez kullanılmaz (K-460)."),
+    ("mühürlemeyi", "`anahtar nonce ek açık ile chacha20 mühürlemeyi dene` açık metni şifreler ve ek veriyle birlikte doğrulanır kılar; 16 baytlık etiket çıktının sonundadır (K-460)."),
+    ("açmayı", "`anahtar nonce ek mühür ile chacha20 açmayı dene` mührü doğrulayıp açar; doğrulanamazsa C035 `tür: doğrulama` döner ve açık metin verilmez (K-460)."),
     ("u8", "Baytlar içinden tek baytlık işaretsiz tamsayı okur → Sonuç<TamSayı> (RFC-0050). Konum sıfır tabanlıdır; sınır dışı okuma C032 `eksik` Sonucudur, yetkinlik istemez.\n\n`sürüm paketin 0 baytından u8 okumayı dene olsun`"),
     ("u16be", "Baytlar içinden 2 baytlık işaretsiz, büyük uçlu (ağ sırası) tamsayı okur → Sonuç<TamSayı> (RFC-0050). Konum sıfır tabanlıdır; sınır dışı okuma C032 `eksik` Sonucudur.\n\n`tür paketin 2 baytından u16be okumayı dene olsun`"),
     ("u32be", "Baytlar içinden 4 baytlık işaretsiz, büyük uçlu (ağ sırası) tamsayı okur → Sonuç<TamSayı> (RFC-0050); değer 0..4294967295 aralığındadır, negatife dönmez.\n\n`boy paketin 24 baytından u32be okumayı dene olsun`"),

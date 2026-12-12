@@ -35,6 +35,10 @@ pub const X25519_ORTAK_SIR: &str = "guvenlik.x25519_ortak_sir";
 pub const HKDF_SIR: &str = "guvenlik.hkdf_sir";
 /// K-460 (RFC-0051 B): `<sır>ın <k> baytından <n> baytlık sırrı` → `Sır`.
 pub const SIR_DILIMI: &str = "guvenlik.sir_dilimi";
+/// K-460 (RFC-0051 C): `<anahtar> <nonce> <ek> <açık> ile chacha20 mühürlemeyi dene` → `Sonuç<Baytlar>`.
+pub const CHACHA20_MUHURLE: &str = "guvenlik.chacha20_muhurle";
+/// K-460 (RFC-0051 C): `<anahtar> <nonce> <ek> <mühür> ile chacha20 açmayı dene` → `Sonuç<Baytlar>`.
+pub const CHACHA20_AC: &str = "guvenlik.chacha20_ac";
 /// RFC-0047 E (ADR-182 dilim B): `yeni uygulama parolası` — cihaz başına
 /// uygulama parolası; `{görünen, önek, özet}` sözlüğü.
 pub const UYGULAMA_PAROLASI: &str = "guvenlik.uygulama_parolasi";
@@ -227,6 +231,8 @@ pub enum IntrinsicTuru {
     Sir,
     /// Başarısız olabilen sır üreticisi (RFC-0051 Dilim B).
     SirSonucu,
+    /// Başarısız olabilen bayt üreticisi (RFC-0051 Dilim C).
+    BaytlarSonucu,
 }
 
 /// Statik etki özeti. `WebAdaptoru`, uygulama eylemlerinin HTTP katmanına
@@ -653,6 +659,32 @@ pub const TANIMLAR: &[IntrinsicTanimi] = &[
         donus_turu: IntrinsicTuru::Sir,
         etki: IntrinsicEtkisi::Saf,
         tur_hatasi: "Sır dilimi Sır üzerinde TamSayı konum ve boy ister.",
+    },
+    IntrinsicTanimi {
+        kimlik: CHACHA20_MUHURLE,
+        yetkinlik: Yetkinlik::Kriptografi,
+        arguman_turleri: &[
+            IntrinsicTuru::Sir,
+            IntrinsicTuru::Baytlar,
+            IntrinsicTuru::Baytlar,
+            IntrinsicTuru::Baytlar,
+        ],
+        donus_turu: IntrinsicTuru::BaytlarSonucu,
+        etki: IntrinsicEtkisi::Saf,
+        tur_hatasi: "ChaCha20 mühürlemede anahtar Sır; nonce, ek veri ve açık metin Baytlar olmalı.",
+    },
+    IntrinsicTanimi {
+        kimlik: CHACHA20_AC,
+        yetkinlik: Yetkinlik::Kriptografi,
+        arguman_turleri: &[
+            IntrinsicTuru::Sir,
+            IntrinsicTuru::Baytlar,
+            IntrinsicTuru::Baytlar,
+            IntrinsicTuru::Baytlar,
+        ],
+        donus_turu: IntrinsicTuru::BaytlarSonucu,
+        etki: IntrinsicEtkisi::Saf,
+        tur_hatasi: "ChaCha20 açmada anahtar Sır; nonce, ek veri ve mühür Baytlar olmalı.",
     },
     IntrinsicTanimi {
         kimlik: UYGULAMA_PAROLASI,
