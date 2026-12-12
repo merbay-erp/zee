@@ -11,15 +11,29 @@ pub fn rastgele_baytlar(adet: usize) -> Result<String, String> {
     if !(1..=RASTGELE_BAYT_AZAMI).contains(&adet) {
         return Err("rastgele bayt sayısı 1 ile 65536 arasında olmalı".into());
     }
+    Ok(crate::kodlama::onaltilik_kodla(&rastgele_ham(adet)?))
+}
+
+/// `adet` ham rastgele bayt (sır değeri için; onaltılık ara metin yok).
+#[cfg(not(target_arch = "wasm32"))]
+pub fn rastgele_ham(adet: usize) -> Result<Vec<u8>, String> {
+    if !(1..=RASTGELE_BAYT_AZAMI).contains(&adet) {
+        return Err("rastgele bayt sayısı 1 ile 65536 arasında olmalı".into());
+    }
     let mut baytlar = vec![0u8; adet];
     getrandom::fill(&mut baytlar)
         .map_err(|hata| format!("işletim sistemi güvenli rastgelelik vermedi: {hata}"))?;
-    Ok(crate::kodlama::onaltilik_kodla(&baytlar))
+    Ok(baytlar)
 }
 
 /// Hermetik `zee-io-1` profili: sayaçtan SHA-256 ile türetilen deterministik
 /// baytlar. Yalnız sınama ve yeniden oynatma içindir; gizlilik sağlamaz.
 pub(crate) fn hermetik_baytlar(sira: u64, adet: usize) -> String {
+    crate::kodlama::onaltilik_kodla(&hermetik_ham(sira, adet))
+}
+
+/// Hermetik baytların ham biçimi (sır değeri ve iz yeniden oynatması için).
+pub(crate) fn hermetik_ham(sira: u64, adet: usize) -> Vec<u8> {
     let mut baytlar = Vec::with_capacity(adet);
     let mut blok = 0u64;
     while baytlar.len() < adet {
@@ -31,7 +45,7 @@ pub(crate) fn hermetik_baytlar(sira: u64, adet: usize) -> String {
         blok += 1;
     }
     baytlar.truncate(adet);
-    crate::kodlama::onaltilik_kodla(&baytlar)
+    baytlar
 }
 
 #[cfg(test)]

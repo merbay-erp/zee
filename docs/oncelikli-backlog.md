@@ -2608,7 +2608,12 @@ sistemi üreteci, `kriptografi` yetkinliği, boy 1–65 536, hata C028; hermetik
 profilde deterministik, iz olayı `rastgele_baytlar`). Kanıt: `kripto_testi`
 rastgele testleri, `dogfood/urun-j/korpus/j011-kurulum-rastgelesi.dil`.
 
-Açık: sır değeri (Dilim A), X25519 ve HKDF-SHA256 (Dilim B),
+Kapanan (sır değeri, ADR-190, GB-214): `Sır` türü, `<n> rastgele sır`,
+`<baytlar>ın sırrı`, `<sır>ın ifşa edilmiş baytları`; düşerken sıfırlama,
+sabit zamanlı eşitlik, T071, kapsayıcı yasağı, içeriksiz iz olayı. Kanıt:
+`sir_testi`, `dogfood/urun-j/korpus/j012-oturum-sirri.dil`. Dilim A tamam.
+
+Açık: X25519 ve HKDF-SHA256 (Dilim B),
 ChaCha20-Poly1305 (Dilim C), sağlayıcı ADR'si. Kapanma kanıtı: resmî RFC
 vektörleri, kötüye kullanım testleri, GB kayıtları ve ürün aynası.
 

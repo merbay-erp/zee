@@ -35,6 +35,9 @@ pub(super) fn kalip(tokenlar: &[Token]) -> Result<Option<Ifade>, Tani> {
         Some(["onaltılık", "baytları"]) => return sabit(tokenlar).map(Some),
         Some(["utf8", "baytları"]) => Ozellik::Utf8Baytlari,
         Some(["sha256", "baytları"]) => Ozellik::Sha256Baytlari,
+        // RFC-0051 (K-460): sır değerine giriş ve tek bilinçli çıkış.
+        Some(["sırrı"]) => Ozellik::Sirri,
+        Some(["ifşa", "edilmiş", "baytları"]) => Ozellik::IfsaEdilmisBaytlari,
         Some(["bayt", "sayısı"]) => Ozellik::BaytSayisi,
         Some(["onaltılık", "karşılığı"]) => Ozellik::OnaltilikKarsiligi,
         Some(["utf8", "metnini", "almayı", "dene"]) => Ozellik::Utf8Metni,

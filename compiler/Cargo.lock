@@ -354,6 +354,7 @@ dependencies = [
  "unicode-normalization",
  "ureq",
  "webpki-roots",
+ "zeroize",
 ]
 
 [[package]]

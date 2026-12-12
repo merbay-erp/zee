@@ -244,4 +244,10 @@ impl dil::kripto_ailesi::KriptoIo for GercekIo {
             .gerektir(dil::yetkinlik::Yetkinlik::Kriptografi)?;
         dil::guvenlik::rastgele_baytlar(adet)
     }
+
+    fn rastgele_sir(&mut self, adet: usize) -> Result<Vec<u8>, String> {
+        self.politika
+            .gerektir(dil::yetkinlik::Yetkinlik::Kriptografi)?;
+        dil::guvenlik::rastgele_ham(adet)
+    }
 }

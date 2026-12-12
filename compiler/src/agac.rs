@@ -735,6 +735,10 @@ pub enum Ozellik {
     Base64Baytlari,
     /// Baytlar: SHA-256 özeti → 32 baytlık `Baytlar` ("paketin sha256 baytları").
     Sha256Baytlari,
+    /// Baytlar: kopyası 1–255 baytlık `Sır` ("paketin sırrı"), RFC-0051.
+    Sirri,
+    /// Sır: içeriğin `Baytlar`a tek bilinçli çıkışı ("anahtarın ifşa edilmiş baytları").
+    IfsaEdilmisBaytlari,
     /// TamSayı: işaretsiz büyük uçlu sabit genişlikli yazım → `Sonuç<Baytlar>`;
     /// aralık dışı değer C032 `aralık` ("boyun u32be baytlarını almayı dene").
     TamsayiBaytlari(BaytBicimi),

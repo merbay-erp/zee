@@ -13,4 +13,10 @@ pub trait KriptoIo {
     fn rastgele_baytlar(&mut self, _adet: usize) -> Result<String, String> {
         Err("IO adaptörü rastgele bayt üretmiyor".into())
     }
+
+    /// Anahtar malzemesi için `adet` ham bayt. Onaltılık ara metin üretilmez
+    /// ve IO izi içeriği yazmaz; çağıran tamponu sır değerine sahiplendirir.
+    fn rastgele_sir(&mut self, _adet: usize) -> Result<Vec<u8>, String> {
+        Err("IO adaptörü rastgele sır üretmiyor".into())
+    }
 }

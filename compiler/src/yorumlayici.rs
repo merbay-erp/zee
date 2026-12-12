@@ -5,6 +5,8 @@
 
 mod baglanti;
 mod baytlar;
+mod sir;
+pub use sir::SirDegeri;
 mod cumle;
 mod dav_istegi;
 mod dav_kimlik;
@@ -84,9 +86,9 @@ use crate::intrinsic::{
     DOSYA_ILK_BAYTLAR, DOSYA_ILK_BAYT_SINIRI, DOSYA_SHA256, DOSYA_SIL, EPOSTA_GONDER,
     EPOSTA_GONDER_BAGLANTILI, EPOSTA_MIME_GONDER, GIZLI_COZ, GIZLI_SIFRELE, GORSEL_KUCULT,
     HTTP_GETIR, ISTEMCI_ADRESI, PAROLA_DOGRULA, PAROLA_OZETI, POSTGRESQL_DEGISTIR,
-    POSTGRESQL_JSON_OKU, POSTGRESQL_OKU, RASTGELE_BAYTLAR, SENSOR_ACIK_MI, TOTP_ADIMI,
-    TOTP_ANAHTARI, TOTP_DOGRULA, UYGULAMA_PAROLASI, WEB_BIRINCIL_SUREC, WEB_DOSYA_YANITI,
-    WEB_OTURUMLARINI_LISTELE, WEB_OTURUMUNU_IPTAL_ET,
+    POSTGRESQL_JSON_OKU, POSTGRESQL_OKU, RASTGELE_BAYTLAR, RASTGELE_SIR, SENSOR_ACIK_MI,
+    TOTP_ADIMI, TOTP_ANAHTARI, TOTP_DOGRULA, UYGULAMA_PAROLASI, WEB_BIRINCIL_SUREC,
+    WEB_DOSYA_YANITI, WEB_OTURUMLARINI_LISTELE, WEB_OTURUMUNU_IPTAL_ET,
 };
 use crate::kripto_ailesi::KriptoIo;
 use crate::ondalik::Ondalik;
@@ -744,6 +746,8 @@ pub enum Deger {
     },
     /// Değişmez oktet dizisi (RFC-0050, K-459); değer metni içeriği göstermez.
     Baytlar(Vec<u8>),
+    /// Anahtar malzemesi (RFC-0051, K-460): düşerken sıfırlanır, metne dönmez.
+    Sir(SirDegeri),
 }
 
 const AY_ADLARI: [&str; 12] = [

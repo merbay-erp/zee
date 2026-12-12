@@ -2,8 +2,9 @@
 
 - **Durum:** **kısmi kabul** — Dilim A'dan `Baytlar` SHA-256'sı, sabit zamanlı
   eşitlik ([ADR-188](../adr/188-baytlar-sha256-ve-sabit-zamanli-esitlik.md))
-  ve rastgele bayt ([ADR-189](../adr/189-kriptografik-rastgele-bayt.md))
-  uygulandı (spec/26). Sır değeri ve Dilim B–C taslaktır; her biri kendi
+  rastgele bayt ([ADR-189](../adr/189-kriptografik-rastgele-bayt.md)) ve sır
+  değeri ([ADR-190](../adr/190-sir-degeri.md)) uygulandı: Dilim A tamam
+  (spec/26). Dilim B–C taslaktır; her biri kendi
   ADR, spec ve testleriyle uygulanır.
 - **Tarih:** 12 Aralık 2026
 - **İş:** K-460
@@ -32,7 +33,7 @@ adlandırır.
 
 | Dilim | İçerik | Durum |
 |---|---|---|
-| A | `Sır` değeri, rastgele bayt, `Baytlar` SHA-256'sı, sabit zamanlı eşitlik | özet, eşitlik (ADR-188) ve rastgele bayt (ADR-189) **uygulandı**; sır değeri taslak |
+| A | `Sır` değeri, rastgele bayt, `Baytlar` SHA-256'sı, sabit zamanlı eşitlik | **uygulandı**: özet ve eşitlik (ADR-188), rastgele bayt (ADR-189), sır değeri (ADR-190) |
 | B | X25519 anahtar çifti ve ortak sır, HKDF-SHA256 türetme | taslak |
 | C | ChaCha20-Poly1305 mühürleme ve açma | taslak |
 
@@ -99,7 +100,13 @@ açık anahtarın ifşa edilmiş baytları olsun       # Sır → Baytlar, bilin
 Sabit zamanlı eşitlik için yeni kalıp önerilmez: `Baytlar` eşitliği bugün de
 bayt bayt eşitliktir; yalnız uygulaması erken çıkmayan karşılaştırmaya
 değişir. Gözlemlenen sonuç aynıdır. `Baytlar` eşitliği **uygulandı**
-(ADR-188, `subtle`); `Sır` eşitliği sır değeriyle gelir.
+(ADR-188, `subtle`); `Sır` eşitliği de aynı karşılaştırmadır.
+
+`Sır` **uygulandı** (ADR-190, K-460). Uygulamada kesinleşenler: yazma, metne
+katma ve dosyaya gönderme T071; boy ve üretim hatası C028; kapsayıcı yasağı
+tür düzeyinde (`Sonuç` ve `Seçenek` dahil); iz `rastgele_sir` olayına yalnız
+boy ve durum yazar ve o iz yeniden oynatılamaz; eşzamanlı göreve geçen sır
+kopyalanır ve her kopya ayrı sıfırlanır.
 
 ### Rastgele bayt
 

@@ -402,10 +402,38 @@ farklı değer verir. IO izi `rastgele_baytlar` olayına boyu ve üretilen
 baytları yazar; yeniden oynatma aynı değeri verir. Hermetik değerler gizlilik
 sağlamaz.
 
+TANIMLI (K-460): `Sır` 1–255 baytlık, değişmez anahtar malzemesidir.
+`<n> rastgele sır` işletim sisteminin kriptografik üretecinden (`kriptografi`
+yetkinliği), `<baytlar>ın sırrı` bir `Baytlar`ın kopyasından `Sır` verir;
+`<sır>ın ifşa edilmiş baytları` içeriği `Baytlar` olarak veren tek çıkıştır.
+Dönüşümler saftır. Boy dışı giriş, üretecin yanıt vermemesi ve kapalı
+yetkinlik çalışmayı C028 ile durdurur.
+
+ZORUNLU (K-460): `Sır`ın değer metni `<sır>`dır: içeriği de boyu da
+göstermez. `Sır`ı yazmak, `ile` zincirine katmak ve dosyaya göndermek T071
+derleme hatasıdır. `Sır` liste öğesi, sözlük değeri, yapı alanı, `Sonuç` ya
+da `Seçenek` içeriği olamaz; işlem parametresi ve dönüş türü olabilir.
+
+ZORUNLU (K-460): İki `Sır`ın eşitliği sabit zamanlıdır ve içerikle boya
+bakar. `Sır` ile `Baytlar` eşitliği ve `Sır` üzerinde büyüklük karşılaştırması
+T001'dir; `Baytlar` özellikleri `Sır`a uygulanamaz (T014).
+
+ZORUNLU (K-460): `Sır`ın tamponu düşerken sıfırlanır; her kopya ayrı
+tampondur ve ayrı sıfırlanır.
+
+ZORUNLU (K-460): IO izi `rastgele_sir` olayına yalnız boyu ve başarı durumunu
+yazar; içerik ize YAZILMAZ. Bu olayı taşıyan iz yeniden oynatılamaz: oynatıcı
+C028 ile durur ve başka bir değer üretmez. Deterministik `zee-io-1` profilinde
+sır sayaçtan türetilir ve gizlilik sağlamaz.
+
 AÇIK (K-460): Sabit zamanlılık karşılaştırma adımının sözüdür; değerlerin
 okunması, dallanma ve donanım için süre sözü verilmez. Rastgele bayt
-`Baytlar`dır: düşerken sıfırlanmaz ve ize açık yazılır. Sır değeri, anahtar anlaşması, türetme ve kimlik doğrulamalı şifreleme RFC-0051'in
-sonraki dilimleridir (ADR-188).
+`Baytlar`dır: düşerken sıfırlanmaz ve ize açık yazılır. `Sır`ın sıfırlanması
+en iyi çabadır: yığındaki ara kopyaları, kayıtçıları ve takas alanını
+kapsamaz, bellek kilitlenmez; `<baytlar>ın sırrı` kaynağı sıfırlamaz ve
+`ifşa edilmiş baytları`nın döndüğü değer korunmaz. Anahtar anlaşması, türetme
+ve kimlik doğrulamalı şifreleme RFC-0051'in sonraki dilimleridir
+(ADR-188/190).
 
 AÇIK (K-459): Durum tutan okuyucu, uzunluk önekli alan okuma ve yazımı, küçük
 uçlu, işaretli ve 64 bit biçimler ürün kanıtı olmadığından açılmadı

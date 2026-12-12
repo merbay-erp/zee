@@ -103,6 +103,7 @@ pub(super) fn degerlendir_async<'a>(
                     PAROLA_OZETI
                     | TOTP_ANAHTARI
                     | RASTGELE_BAYTLAR
+                    | RASTGELE_SIR
                     | UYGULAMA_PAROLASI
                     | TOTP_DOGRULA
                     | TOTP_ADIMI
@@ -201,6 +202,9 @@ pub(super) fn degerlendir_async<'a>(
                     (Ozellik::JsonMetin, deger) => json_yaz(&deger, satir).map(Deger::Metin),
                     (Ozellik::HtmlGuvenli, Deger::Metin(m)) => {
                         html_kacisla(&m, satir).map(Deger::Metin)
+                    }
+                    (oz, deger) if super::sir::kapsar(oz, &deger) => {
+                        super::sir::ozellik(oz.clone(), deger, satir)
                     }
                     (oz, deger) if super::baytlar::kapsar(oz, &deger) => {
                         super::baytlar::ozellik(oz.clone(), deger, satir)

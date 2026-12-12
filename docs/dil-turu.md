@@ -571,6 +571,14 @@ yetkinliği; `rastgele sayı` oyun içindir, güvenlik için kullanılmaz):
 değer 32 rastgele bayt olsun
 ```
 
+Anahtar malzemesi `Baytlar`da değil sır değerinde tutulur: yazılamaz,
+listeye konamaz, düşerken sıfırlanır. İçeriğe tek çıkış açıkça yazılır:
+
+```zee
+anahtar 32 rastgele sır olsun
+açık anahtarın ifşa edilmiş baytları olsun
+```
+
 ## 17. Tarih, saat, süre
 
 ```

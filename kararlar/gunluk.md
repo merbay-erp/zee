@@ -45,6 +45,12 @@ Yeni kelime yok. Elenen: `yeni rastgele baytlar`, `Sonuç` dönen `üretmeyi
 dene` biçimi (zayıf kaynağa düşen hata dalını davet eder), onaltılık `Metin`
 dönüşü, tohumlu üretecin bayta genişletilmesi.
 
+Sır değeri (12 Aralık 2026, ADR-190): `32 rastgele sır`, `paketin sırrı`,
+`anahtarın ifşa edilmiş baytları`. Çıkış kalıbı bilerek uzun ve aranabilir.
+Elenen: `gizli` (K-181 şifreleme kalıplarıyla karışır), `açığa çıkar` eylemi
+(değer kalıbı olmalı), `sırrın baytları` (ifşanın bilinçli olduğunu
+söylemez), `Baytlar`a gizlilik bayrağı.
+
 ## K-456 — Kapanan çıktı panik metni basmaz (10 Aralık 2026)
 
 Seçilen: `dil … | head` sessizce durur, çıkış kodu 1 korunur (spec/05). Elenen:

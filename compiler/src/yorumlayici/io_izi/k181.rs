@@ -40,6 +40,7 @@ pub(super) const OLAYLAR: &[&str] = &[
     "gizli_coz",
     "totp_anahtari_uret",
     "rastgele_baytlar",
+    "rastgele_sir",
     "totp_dogrula",
     "totp_adimi",
     "eposta_gonder",
@@ -51,7 +52,7 @@ pub(super) fn sema(olay: &IzOlay) -> Result<(), String> {
     let (arguman, parmak_izli) = match olay.islem.as_str() {
         "parola_ozeti_uret" | "gizli_sifrele" | "gizli_coz" => (1, true),
         "totp_anahtari_uret" => (0, false),
-        "rastgele_baytlar" => (1, false),
+        "rastgele_baytlar" | "rastgele_sir" => (1, false),
         "totp_dogrula" | "totp_adimi" => (2, true),
         "eposta_gonder" => (4, false),
         "gorsel_kucult" => (3, false),
@@ -65,6 +66,7 @@ pub(super) fn sema(olay: &IzOlay) -> Result<(), String> {
     }
     let gecerli = match olay.islem.as_str() {
         "totp_dogrula" => olay.sonuc.len() == 1 && bool_coz(&olay.sonuc[0]).is_ok(),
+        "rastgele_sir" => birim_sonuc_coz(&olay.sonuc).is_ok(),
         "parola_ozeti_uret" | "totp_anahtari_uret" | "rastgele_baytlar" | "gizli_sifrele"
         | "gizli_coz" => metin_sonuc_coz(&olay.sonuc).is_ok(),
         _ => tamsayi_sonuc_coz(&olay.sonuc).is_ok(),

@@ -86,6 +86,8 @@ fn deger_metnini_ekle(cikti: &mut String, deger: &Deger, satir: usize) -> Result
         }
         // RFC-0050: değer metni içeriği göstermez (anahtar/belirteç günlüğe düşmesin).
         Deger::Baytlar(baytlar) => ekle(cikti, &format!("<{} bayt>", baytlar.len()), satir),
+        // RFC-0051: sır ne içeriğini ne boyunu gösterir.
+        Deger::Sir(_) => ekle(cikti, "<sır>", satir),
     }
 }
 

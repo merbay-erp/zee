@@ -431,6 +431,22 @@
    "aciklama": "Metni katı çözer → Sonuç<Baytlar>: `kodun onaltılık baytlarını almayı dene` (çift hane, çiftler arası en çok tek boşluk) ya da `kodun base64 baytlarını almayı dene` (dolgulu, tek satır); bozuk girdi C032 (`tür`, `konum`), mesaj girdiyi taşımaz. Tamsayı için: `boyun u32be baytlarını almayı dene` büyük uçlu yazar; biçime sığmayan değer C032 `aralık` Sonucudur, kırpılmaz.\n\n`sonuç telin onaltılık baytlarını almayı dene olsun`"
   },
   {
+   "kelime": "sır",
+   "aciklama": "`32 rastgele sır` işletim sistemi üretecinden 1–255 baytlık Sır verir (kriptografi yetkinliği). Sır yazılamaz, listeye konamaz ve düşerken sıfırlanır (K-460)."
+  },
+  {
+   "kelime": "sırrı",
+   "aciklama": "`paketin sırrı` bir Baytlar'ın kopyasını Sır yapar (1–255 bayt). Kaynak Baytlar yerinde kalır ve sıfırlanmaz (K-460)."
+  },
+  {
+   "kelime": "ifşa",
+   "aciklama": "`anahtarın ifşa edilmiş baytları` Sır'ın içeriğini Baytlar olarak verir: tek bilinçli çıkış. Dönen değer artık korunmaz (K-460)."
+  },
+  {
+   "kelime": "edilmiş",
+   "aciklama": "`anahtarın ifşa edilmiş baytları` Sır'ın içeriğini Baytlar olarak verir: tek bilinçli çıkış (K-460)."
+  },
+  {
    "kelime": "u8",
    "aciklama": "Baytlar içinden tek baytlık işaretsiz tamsayı okur → Sonuç<TamSayı> (RFC-0050). Konum sıfır tabanlıdır; sınır dışı okuma C032 `eksik` Sonucudur, yetkinlik istemez.\n\n`sürüm paketin 0 baytından u8 okumayı dene olsun`"
   },
@@ -1304,6 +1320,11 @@
    "cozum": "Proje kipinde `makine_anahtarı_çözücüsü \"anahtar_coz\" olsun` yaz; işlem tek Metin parametreli (anahtarın SHA-256 özeti), değer döndüren ve durum/web etkisiz olmalı; `özet` ve `kimlik` alanlı sözlük, kayıt yoksa boş sözlük döndürür (K-449, ADR-184)"
   },
   {
+   "kod": "T071",
+   "ne_oldu": "Sır yazılıyor, metne katılıyor ya da dosyaya gönderiliyor",
+   "cozum": "Sır değeri içeriğini göstermez. İçerik gerçekten dışarı çıkacaksa açıkça yaz: `anahtarın ifşa edilmiş baytları` (K-460)"
+  },
+  {
    "kod": "C000",
    "ne_oldu": "İç tutarlılık hatası; AST/HIR invariant ihlalinde faz ve yapısal düğüm yolu da gösterilir",
    "cozum": "Derleyici hatasıdır — lütfen bildir"
@@ -1446,7 +1467,7 @@
   {
    "kod": "C028",
    "ne_oldu": "Kriptografi adaptörü parola özeti ya da TOTP anahtarı üretemedi",
-   "cozum": "`totp adımını almayı dene` Sonucunda kodun doğrulanmadığını bildirir (K-451); `kriptografi` yetkinliğini aç; `<n> rastgele bayt` boyu 1–65536 dışındaysa ya da işletim sistemi üreteci yanıt vermezse de bu koddur (K-460); playground üretmez; web'de giriş kovası aşımı C028 değil 429/503 yanıtıdır (spec/12 §5, K-365); \"gizli değeri okunamadı\" nedeninde systemd credential dosyasını/dizinini spec/23 §K-339'a göre düzelt"
+   "cozum": "`totp adımını almayı dene` Sonucunda kodun doğrulanmadığını bildirir (K-451); `kriptografi` yetkinliğini aç; `<n> rastgele bayt` boyu 1–65536 dışındaysa ya da işletim sistemi üreteci yanıt vermezse de bu koddur (K-460); sır boyu 1–255 dışındaysa ve rastgele sır üreten koşu izden yeniden oynatılmak istenirse de C028'dir; playground üretmez; web'de giriş kovası aşımı C028 değil 429/503 yanıtıdır (spec/12 §5, K-365); \"gizli değeri okunamadı\" nedeninde systemd credential dosyasını/dizinini spec/23 §K-339'a göre düzelt"
   },
   {
    "kod": "C029",

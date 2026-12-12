@@ -29,6 +29,7 @@ api	guvenlik.gizli_coz	aktif	0.8.0-dev	compiler/src/intrinsic.rs	pub const GIZLI
 api	guvenlik.gizli_sifrele	aktif	0.8.0-dev	compiler/src/intrinsic.rs	pub const GIZLI_SIFRELE: &str = "guvenlik.gizli_sifrele";
 api	guvenlik.parola_ozeti	aktif	0.8.0-dev	compiler/src/intrinsic.rs	pub const PAROLA_OZETI: &str = "guvenlik.parola_ozeti";
 api	guvenlik.rastgele_baytlar	aktif	1.0.0-dev	compiler/src/intrinsic.rs	pub const RASTGELE_BAYTLAR: &str = "guvenlik.rastgele_baytlar";
+api	guvenlik.rastgele_sir	aktif	1.0.0-dev	compiler/src/intrinsic.rs	pub const RASTGELE_SIR: &str = "guvenlik.rastgele_sir";
 api	guvenlik.totp_adimi	aktif	1.0.0-dev	compiler/src/intrinsic.rs	pub const TOTP_ADIMI: &str = "guvenlik.totp_adimi";
 api	guvenlik.totp_anahtari	aktif	0.8.0-dev	compiler/src/intrinsic.rs	pub const TOTP_ANAHTARI: &str = "guvenlik.totp_anahtari";
 api	guvenlik.totp_dogrula	aktif	0.8.0-dev	compiler/src/intrinsic.rs	pub const TOTP_DOGRULA: &str = "guvenlik.totp_dogrula";
@@ -61,6 +62,7 @@ api	io-izi.makine_anahtari	aktif	1.0.0-dev	compiler/src/yorumlayici/io_izi.rs	"m
 api	io-izi.parola_ozeti_uret	aktif	0.8.0-dev	compiler/src/yorumlayici/io_izi.rs	"parola_ozeti_uret"
 api	io-izi.postgresql_json_oku	aktif	1.0.0-dev	compiler/src/yorumlayici/io_izi.rs	"postgresql_json_oku"
 api	io-izi.rastgele_baytlar	aktif	1.0.0-dev	compiler/src/yorumlayici/io_izi.rs	"rastgele_baytlar"
+api	io-izi.rastgele_sir	aktif	1.0.0-dev	compiler/src/yorumlayici/io_izi.rs	"rastgele_sir"
 api	io-izi.totp_adimi	aktif	1.0.0-dev	compiler/src/yorumlayici/io_izi.rs	"totp_adimi"
 api	io-izi.totp_anahtari_uret	aktif	0.8.0-dev	compiler/src/yorumlayici/io_izi.rs	"totp_anahtari_uret"
 api	io-izi.totp_dogrula	aktif	0.8.0-dev	compiler/src/yorumlayici/io_izi.rs	"totp_dogrula"
@@ -238,6 +240,7 @@ kalip	doğru	aktif	0.7.0	compiler/src/lsp.rs	-
 kalip	doğrulamayı	aktif	1.0.0-dev	compiler/src/lsp.rs	-
 kalip	doğrulanıyorsa	aktif	0.8.0-dev	compiler/src/lsp.rs	-
 kalip	döndür	aktif	0.7.0	compiler/src/lsp.rs	-
+kalip	edilmiş	aktif	1.0.0-dev	compiler/src/lsp.rs	-
 kalip	ekle	aktif	0.7.0	compiler/src/lsp.rs	-
 kalip	ekli	aktif	0.8.0-dev	compiler/src/lsp.rs	-
 kalip	eylem	aktif	0.8.0-dev	compiler/src/lsp.rs	-
@@ -255,6 +258,7 @@ kalip	harfleri	aktif	0.7.0	compiler/src/lsp.rs	-
 kalip	hatasını	aktif	0.7.0	compiler/src/lsp.rs	-
 kalip	her	aktif	0.7.0	compiler/src/lsp.rs	-
 kalip	herkese	aktif	0.8.0-dev	compiler/src/lsp.rs	-
+kalip	ifşa	aktif	1.0.0-dev	compiler/src/lsp.rs	-
 kalip	ile	aktif	0.7.0	compiler/src/lsp.rs	-
 kalip	ileti	aktif	0.8.0-dev	compiler/src/lsp.rs	-
 kalip	imzalamayı	aktif	1.0.0-dev	compiler/src/lsp.rs	-
@@ -321,7 +325,9 @@ kalip	sorgulamayı	aktif	1.0.0-dev	compiler/src/lsp.rs	-
 kalip	sözlüğünü	aktif	0.8.0-dev	compiler/src/lsp.rs	-
 kalip	sürece	aktif	0.7.0	compiler/src/lsp.rs	-
 kalip	süreç	aktif	1.0.0-dev	compiler/src/lsp.rs	-
+kalip	sır	aktif	1.0.0-dev	compiler/src/lsp.rs	-
 kalip	sıralanmışı	aktif	0.7.0	compiler/src/lsp.rs	-
+kalip	sırrı	aktif	1.0.0-dev	compiler/src/lsp.rs	-
 kalip	tekrarla	aktif	0.7.0	compiler/src/lsp.rs	-
 kalip	test	aktif	0.7.0	compiler/src/lsp.rs	-
 kalip	totp	aktif	0.8.0-dev	compiler/src/lsp.rs	-
