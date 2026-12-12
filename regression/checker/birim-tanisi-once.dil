@@ -1,0 +1,8 @@
+# K-467: içe alınan birimdeki sözdizimi hatası, çağıran dosyadaki çağrı
+# satırının tanısından önce raporlanır. Birim çözülemediği için çağrı satırı
+# da tanı üretir; kök neden birimin 6. satırıdır.
+hesap birimini kullan
+
+süre 30 olsun
+süre süre ve 30 ile sonrakini bul olsun
+süreyi yaz

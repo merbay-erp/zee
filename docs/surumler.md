@@ -10,6 +10,24 @@ sessizce yapılamaz (master plan bölüm 23) — burada duyurulur.
 **Durum:** 1.0.0-dev geliştirme hattı. Bu kayıttaki değişiklik
 v1.0.0-rc.3 adayının kaynağında yoktur.
 
+### `denetle` içe alınan birimin hatasını önce gösterir (K-467)
+
+İçe alınan birimde sözdizimi hatası varken `dil denetle`, çağıran dosyadaki
+çağrı satırı için de tanı üretir (birim çözülemediğinden dışa açtığı adlar
+bilinmez). Tanılar dosya ayrımı yapılmadan satır numarasına göre
+sıralandığından bu yan tanı asıl hatadan önce basılabiliyordu. Birimin
+tanıları artık önce gelir. Tanıların kendisi değişmedi; `--json` çıktısını
+sırasıyla okuyan araçlar birim tanılarını listenin başında görür.
+
+Çağıran dosyadaki yan tanı hâlâ basılır; önce `Birim:` satırı taşıyan tanıyı
+düzelt.
+
+### Çok işlemli dosyalar daha hızlı ayrıştırılır (K-466)
+
+Tek dosyada yüzlerce işlem tanımlı olduğunda ayrıştırma süresi işlem
+sayısının karesiyle büyüyordu. Çağrı adayları artık son kelimelerine göre
+önceden elenir; davranış ve tanılar aynıdır.
+
 ### Döngüden erken dönüş artık bellek zarfını tüketmiyor (K-461)
 
 `her … için` gövdesinden `döndür` ile çıkan işlem, gezilen listenin bellek
