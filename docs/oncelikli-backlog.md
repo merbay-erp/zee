@@ -2693,7 +2693,9 @@ sistemi çağrısıdır ve Miri bunları yürütemez.
 
 ## K-462 — Hata sınıfları (RFC-0052)
 
-**Durum: TASLAK, kod yok.** Yakalanabilir hatalar `kod` ve çoğu alanda `tür`
+**Durum: KAPALI (erişim ve tablo); kaba sınıflar AÇIK.** Proje sahibi 12 Aralık 2026'da uygulamayı onayladı; `hatanın sınıfı` gerçeklendi (ADR-194, spec/15 §3a). Freeze sınıfı `dogfood-change` (ürün J). Sınıf saklanmaz, `kod` ve `tür`den türetilir; tabloda olmayan çift ve programın kendi hatası `belirsiz`dir. Kanıt: `hata_sinifi_testi`, `yorumlayici::hata_sinifi` birim testleri (enum yazımları ve kodlama sabitleri kaynaktan taranır), `dogfood/urun-j/korpus/j015-hata-sinifi-karari.dil`. Açık: C030 `kapandı`, C033 `ağ` ve C029 kod düzeyinde kaba kalır; C030/C035 sabitleri kapı testinde taranmaz; ürün H aynası yeniden yazılmadı. v1.0.0-rc.4 kaynağında yoktur.
+
+Önceki durum (taslak): Yakalanabilir hatalar `kod` ve çoğu alanda `tür`
 taşıyor; "yeniden denemek anlamlı mı" bilgisi hiçbir hatada yok ve `tür`
 adları alanlar arasında tutarsız. Sürtünme iki üründe görüldü: ürün H aynası
 okuma hatasının `tür`ünü iç içe koşullarla sayıyor ve bağlanma hatalarının

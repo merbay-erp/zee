@@ -14,6 +14,7 @@ mod dav_kimlik;
 mod dns;
 mod dosya;
 mod eylem_hatasi;
+mod hata_sinifi;
 mod hir_gecisi;
 mod http_istek;
 mod ifade;

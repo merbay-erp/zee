@@ -57,6 +57,13 @@ davranış riski), Miri'yi bu modüllere genişletmek (işletim sistemi çağrı
 yürütemez), satır numaralı envanter (her düzenlemede kırılır; dosya başına
 sayı yeter).
 
+## K-462 — Hata sınıfı gerçeklendi (12 Aralık 2026)
+
+Proje sahibi uygulamayı onayladı. Kararlar ADR-194'te: sınıf saklanmaz,
+türetilir; bilinmeyen `belirsiz`dir (`geçici` değil); beş sınıf korunur;
+HTTP `istek_reddi` ve DNS `ret` `kalıcı`. Ürün H aynası yeniden yazılmadı:
+ayna ürünün gerçek kodunu yansıtır.
+
 ## K-462 — Hata sınıfları taslağı (12 Aralık 2026)
 
 RFC-0052 taslak olarak yazıldı; kod yok. Ürün J'nin karar tablosu kapsamı

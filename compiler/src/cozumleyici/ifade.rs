@@ -238,7 +238,7 @@ fn ifade_denetle_ic(
                 (Ozellik::TamKisim, Tur::Ondalik) | (Ozellik::Yuvarlanmis, Tur::Ondalik) => {
                     Ok(Tur::TamSayi)
                 }
-                (Ozellik::HataKodu, Tur::Hata) | (Ozellik::HataMesaji, Tur::Hata) => {
+                (Ozellik::HataKodu | Ozellik::HataMesaji | Ozellik::HataSinifi, Tur::Hata) => {
                     Ok(Tur::Metin)
                 }
                 (Ozellik::HataNedeni, Tur::Hata) => Ok(Tur::Secenek(VeriTuru::Hata)),
