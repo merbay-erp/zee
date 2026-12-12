@@ -1,5 +1,13 @@
 # Syntax karar günlüğü
 
+## K-461 — Döngüden erken dönüş gezme payını iade eder (12 Aralık 2026)
+
+Seçilen: gezme kopyasının C024 zarf payı düşerken iade eden bir nöbetçiye
+bağlanır; `her … için` gövdesinden `döndür`, hata ve olağan son aynı yoldan
+geçer (spec/24, K-393 kuralının atlanan yolu). Sözdizimi ve tanı değişmez.
+Elenen: yalnız erken dönüş dalına elle iade eklemek (hata yolu yine atlanırdı),
+gezmede kopya almamak (K-093 geri yazım anlamını değiştirir).
+
 ## K-459 — `Baytlar` değer türü, Dilim A (12 Aralık 2026)
 
 Seçilen: yeni değer türü ve mevcut iyelik/özellik ailesinde dokuz kalıp

@@ -31,7 +31,8 @@ ZORUNDADIR; yerel sabit yalnız ortak değere bağlı geriye uyum alias'ı olabi
   saklanan değerlerin muhafazakâr üst sınırıdır (K-393): düşen değerin payı
   iade edilir — üzerine yazılan değişken, koleksiyon öğesi ya da yapı alanı;
   kapsam sonunda düşen ad; işlem çerçevesi bitince parametre ve yerel adlar;
-  gezme kopyası ve görev ortamı klonları iş bitince; listeden/sözlükten
+  gezme kopyası (gövdeden `döndür` ile erken çıkış dahil, K-461) ve görev
+  ortamı klonları iş bitince; listeden/sözlükten
   silinen öğe. İade, değerin tüketimdeki ölçüsünü AŞAMAZ: yerinde büyüme
   (ekleme, `x x ile y olsun`) tamponun gerçek kapasite artışını tüketir ve
   kalan zarf başlangıç zarfını hiçbir zaman geçmez. Bu yüzden canlı

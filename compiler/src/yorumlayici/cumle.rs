@@ -268,8 +268,10 @@ pub(super) fn blok_calistir_async<'a>(
                     let kaynak = kaynak.as_ref().ok_or_else(|| ic_hata(*satir))?;
                     let kaynak_degeri =
                         degerlendir_async(kaynak, ortam, program, cikti, derinlik, *satir).await?;
-                    // K-393: gezme kopyası döngü bitince düşer; aynı pay iade edilir.
-                    let kopya_payi = deger_tahsis_butcesini_tuket(&kaynak_degeri, *satir)?;
+                    // K-393/K-461: gezme kopyası döngüden her çıkışta (erken `döndür`
+                    // dahil) düşer; aynı pay nöbetçiyle iade edilir.
+                    let _kopya_iadesi =
+                        IadeNobetcisi(deger_tahsis_butcesini_tuket(&kaynak_degeri, *satir)?);
                     let ogeler = match kaynak_degeri {
                         Deger::Liste(ogeler) => ogeler,
                         // Sözlük üzerinde gezinme anahtarları verir (ekleme sırasıyla).
@@ -306,7 +308,6 @@ pub(super) fn blok_calistir_async<'a>(
                     }
                     crate::test_kapsami::cumle(cumle, 0, false, *satir)?;
                     kapsam_bitir(ortam, &kapsam);
-                    heap_butcesini_iade_et(kopya_payi);
                 }
                 Cumle::Artir {
                     ifade,

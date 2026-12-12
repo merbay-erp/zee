@@ -2566,6 +2566,28 @@ HEAD rotası olmayan yolda HEAD artık GET rotasıyla eşleşir, gövde yazılma
 `compiler/tests/dosya_yaniti_testi.rs::head_get_rotasinda_gercek_surecte_200_govdesiz`,
 `regression/security/head-get-ortuk.dil`. GB-185 eki.
 
+## K-461 — Döngüden erken dönüş gezme payını iade eder
+
+**Durum: KAPALI.** Kaynak: ürün J'nin bayt ölçümü (12 Aralık 2026). Freeze
+sınıfı `bugfix` (semantic-bugfix). spec/24 gezme kopyasının payının iş
+bitince iade edildiğini söyler (K-393); `her … için` gövdesinden `döndür` ile
+çıkışta iade atlanıyordu. Listede eleman arayan küçük bir işlem her çağrıda
+listenin payını sızdırıyor, gerçek bellek sabitken (ürün ölçümünde 9–17 MiB)
+64 MiB zarf tükenip C024 üretiliyordu.
+
+| Senaryo | Önce | Sonra |
+|---|---|---|
+| 8 öğelik listede erken dönüşle arama, 262 bin çağrı | C024 | çalışır |
+| ~1 MiB listede ilk öğeyi döndüren işlem, 200 çağrı | C024 | `1024` |
+| aynı işlem eşleşme bulmadan döngüyü bitirirse | çalışır | çalışır |
+| canlı biriktirme (K-393 vakaları) | C024 | C024 |
+
+Düzeltme: gezme payı, kapsam nasıl biterse bitsin (olağan son, erken dönüş,
+hata) düşerken iade eden bir nöbetçiye bağlandı. Güvenlik değişmezi değişmedi:
+iade yalnız tüketilen payı geri verir, kalan zarf başlangıcı aşamaz (GB-211).
+
+Kanıt: `kaynak_sinirlari_testi::dongudan_erken_donus_gezme_payini_iade_eder`,
+`regression/runtime/heap-zarfi-dongu-erken-donus.dil`.
 ## K-460 — Kripto ilkelleri (RFC-0051)
 
 **Durum: AÇIK.** Ürün J uçtan uca anahtar kurulumunun Zee referans ucunu

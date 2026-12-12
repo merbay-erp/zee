@@ -10,6 +10,14 @@ sessizce yapılamaz (master plan bölüm 23) — burada duyurulur.
 **Durum:** 1.0.0-dev geliştirme hattı. Bu kayıttaki değişiklik
 v1.0.0-rc.3 adayının kaynağında yoktur.
 
+### Döngüden erken dönüş artık bellek zarfını tüketmiyor (K-461)
+
+`her … için` gövdesinden `döndür` ile çıkan işlem, gezilen listenin bellek
+zarfı payını iade etmiyordu. Listede arama yapan küçük bir işlem çok kez
+çağrılınca, gerçek bellek kullanımı sabitken program "64 MiB heap sınırı"
+(C024) ile duruyordu. Pay artık döngüden her çıkışta iade edilir. Kaynak
+değişikliği gerekmez; canlı veri biriktiren program yine C024 alır.
+
 ### `Baytlar` değer türü (K-459, RFC-0050 Dilim A)
 
 Ham bayt dizisi artık bir değerdir. Bugüne dek ikili içerik ancak onaltılık ya
