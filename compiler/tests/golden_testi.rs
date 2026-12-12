@@ -241,6 +241,15 @@ fn turkce_buyuk_kucuk_harf_i_kurali() {
     assert_eq!(cikti, vec!["tıtle ß i", "TİTLE SS I"]);
 }
 
+/// K-466: çağrı adayları bölgenin son kelimesine göre elenir. En uzun ad yine
+/// önce denenir; `kabul` gibi yalnız soneki tutan ad `bul` çağrısıyla karışmaz.
+#[test]
+fn islem_adi_eslesmesi_en_uzun_adi_ve_kelime_sinirini_korur() {
+    let kaynak = "işlem bul\n    adı Metin olarak al\n    Metin döndürür\n\n    \"kısa \" ile ad döndür\n\nişlem hepsini bul\n    adı Metin olarak al\n    Metin döndürür\n\n    \"uzun \" ile ad döndür\n\nişlem kabul\n    Metin döndürür\n\n    \"sonek\" döndür\n\nbirinci \"a\" ile bul olsun\nikinci \"b\" ile hepsini bul olsun\nüçüncü kabul olsun\nbirinciyi yaz\nikinciyi yaz\nüçüncüyü yaz\n";
+    let cikti = kaynagi_calistir(kaynak).expect("çağrılar çözülmeli");
+    assert_eq!(cikti, vec!["kısa a", "uzun b", "sonek"]);
+}
+
 #[test]
 fn korumasiz_secenek_erisimi_derleme_hatasi() {
     // v0.2 akış-duyarlı daraltma (RFC-0008 §4.2): eski C008 çalışma hatası

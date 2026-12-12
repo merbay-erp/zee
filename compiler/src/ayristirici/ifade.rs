@@ -1080,7 +1080,7 @@ fn cagri_kalibi_ic(
         return Ok(None);
     }
 
-    let adaylar = sirali_islem_adlari(islemler);
+    let adaylar = sirali_islem_adlari(islemler, &tokenlar[n - 1]);
 
     for ad in adaylar {
         let kelimeler: Vec<&str> = ad.split(' ').collect();
@@ -1157,7 +1157,8 @@ pub(super) fn sifir_argumanli_cagri(
     islemler: &[String],
 ) -> Option<Ifade> {
     let n = tokenlar.len();
-    for ad in sirali_islem_adlari(islemler) {
+    let son = tokenlar.last()?;
+    for ad in sirali_islem_adlari(islemler, son) {
         let kelimeler: Vec<&str> = ad.split(' ').collect();
         if kelimeler.len() == n
             && tokenlar
@@ -1176,8 +1177,24 @@ pub(super) fn sifir_argumanli_cagri(
     None
 }
 
-pub(super) fn sirali_islem_adlari(islemler: &[String]) -> Vec<&String> {
-    let mut adaylar: Vec<&String> = islemler.iter().collect();
+/// Bölgenin son belirteciyle bitebilecek işlem adlarını en uzun ad önce
+/// olacak biçimde verir. Kuyruk eşleşmesi adın son kelimesinin son belirteçle
+/// aynı olmasını gerektirdiğinden öteki adlar hiçbir zaman eşleşemez; onları
+/// sıralamadan önce elemek sonucu değiştirmez (sıralama kararlıdır), yalnız
+/// her çağrı ifadesinde bütün adları sıralama maliyetini kaldırır (K-466).
+pub(super) fn sirali_islem_adlari<'a>(islemler: &'a [String], son: &Token) -> Vec<&'a String> {
+    let TokenTur::Kelime(son) = &son.tur else {
+        return Vec::new();
+    };
+    if son.contains(' ') {
+        return Vec::new();
+    }
+    // Adın son kelimesi `son` mu: sonek eşleşir ve önünde boşluk ya da ad başı var.
+    let son_kelimesi_mi = |ad: &&String| {
+        ad.ends_with(son.as_str())
+            && (ad.len() == son.len() || ad.as_bytes()[ad.len() - son.len() - 1] == b' ')
+    };
+    let mut adaylar: Vec<&String> = islemler.iter().filter(son_kelimesi_mi).collect();
     adaylar.sort_by_key(|ad| std::cmp::Reverse(ad.split(' ').count()));
     adaylar
 }
