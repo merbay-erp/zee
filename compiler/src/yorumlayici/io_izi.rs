@@ -11,6 +11,7 @@ mod istemci;
 mod iz_oynatici;
 mod k181;
 mod kodlanmis;
+mod kripto;
 mod oturum;
 mod posta;
 mod tasima;
@@ -107,6 +108,7 @@ fn gecerli_islem(islem: &str) -> bool {
             | "gizli_sifrele"
             | "gizli_coz"
             | "totp_anahtari_uret"
+            | "rastgele_baytlar"
             | "totp_dogrula"
             | "totp_adimi"
             | "eposta_gonder"
@@ -348,8 +350,7 @@ fn olay_semasini_denetle(olay: &IzOlay) -> Result<(), String> {
                 Err("parola doğrulama parmak izi/sonuç şeması geçersiz".into())
             }
         }
-        "parola_ozeti_uret" | "gizli_sifrele" | "gizli_coz" | "totp_anahtari_uret"
-        | "totp_dogrula" | "totp_adimi" | "eposta_gonder" | "gorsel_kucult" => k181::sema(olay),
+        islem if k181::OLAYLAR.contains(&islem) => k181::sema(olay),
         "sensor_acik_mi" => {
             alan_sayisi(olay, 1, 1)?;
             bool_coz(&olay.sonuc[0]).map(|_| ())

@@ -237,3 +237,11 @@ impl PostaIo for GercekIo {
             .map_err(|hata| hata.turu().to_string())
     }
 }
+
+impl dil::kripto_ailesi::KriptoIo for GercekIo {
+    fn rastgele_baytlar(&mut self, adet: usize) -> Result<String, String> {
+        self.politika
+            .gerektir(dil::yetkinlik::Yetkinlik::Kriptografi)?;
+        dil::guvenlik::rastgele_baytlar(adet)
+    }
+}

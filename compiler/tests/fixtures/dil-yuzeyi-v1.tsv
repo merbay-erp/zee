@@ -28,6 +28,7 @@ api	gorsel.kucult	aktif	0.8.0-dev	compiler/src/intrinsic.rs	pub const GORSEL_KUC
 api	guvenlik.gizli_coz	aktif	0.8.0-dev	compiler/src/intrinsic.rs	pub const GIZLI_COZ: &str = "guvenlik.gizli_coz";
 api	guvenlik.gizli_sifrele	aktif	0.8.0-dev	compiler/src/intrinsic.rs	pub const GIZLI_SIFRELE: &str = "guvenlik.gizli_sifrele";
 api	guvenlik.parola_ozeti	aktif	0.8.0-dev	compiler/src/intrinsic.rs	pub const PAROLA_OZETI: &str = "guvenlik.parola_ozeti";
+api	guvenlik.rastgele_baytlar	aktif	1.0.0-dev	compiler/src/intrinsic.rs	pub const RASTGELE_BAYTLAR: &str = "guvenlik.rastgele_baytlar";
 api	guvenlik.totp_adimi	aktif	1.0.0-dev	compiler/src/intrinsic.rs	pub const TOTP_ADIMI: &str = "guvenlik.totp_adimi";
 api	guvenlik.totp_anahtari	aktif	0.8.0-dev	compiler/src/intrinsic.rs	pub const TOTP_ANAHTARI: &str = "guvenlik.totp_anahtari";
 api	guvenlik.totp_dogrula	aktif	0.8.0-dev	compiler/src/intrinsic.rs	pub const TOTP_DOGRULA: &str = "guvenlik.totp_dogrula";
@@ -59,6 +60,7 @@ api	io-izi.istemci_adresi	aktif	0.8.0-dev	compiler/src/yorumlayici/io_izi.rs	"is
 api	io-izi.makine_anahtari	aktif	1.0.0-dev	compiler/src/yorumlayici/io_izi.rs	"makine_anahtari"
 api	io-izi.parola_ozeti_uret	aktif	0.8.0-dev	compiler/src/yorumlayici/io_izi.rs	"parola_ozeti_uret"
 api	io-izi.postgresql_json_oku	aktif	1.0.0-dev	compiler/src/yorumlayici/io_izi.rs	"postgresql_json_oku"
+api	io-izi.rastgele_baytlar	aktif	1.0.0-dev	compiler/src/yorumlayici/io_izi.rs	"rastgele_baytlar"
 api	io-izi.totp_adimi	aktif	1.0.0-dev	compiler/src/yorumlayici/io_izi.rs	"totp_adimi"
 api	io-izi.totp_anahtari_uret	aktif	0.8.0-dev	compiler/src/yorumlayici/io_izi.rs	"totp_anahtari_uret"
 api	io-izi.totp_dogrula	aktif	0.8.0-dev	compiler/src/yorumlayici/io_izi.rs	"totp_dogrula"

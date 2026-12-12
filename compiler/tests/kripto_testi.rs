@@ -1,5 +1,5 @@
-//! K-460 (RFC-0051 Dilim A1): `Baytlar` üzerinde SHA-256 ve sabit zamanlı
-//! eşitlik. Özet saftır (yetkinlik ve IO izi yok); eşitliğin gözlemlenen
+//! K-460 (RFC-0051 Dilim A): `Baytlar` üzerinde SHA-256, sabit zamanlı eşitlik
+//! ve kriptografik rastgele bayt. Özet saftır (yetkinlik ve IO izi yok); eşitliğin gözlemlenen
 //! sonucu değişmez, yalnız uygulaması erken çıkmaz.
 
 use dil::kaynagi_derle;
@@ -101,4 +101,86 @@ fn derleme_tanilari() {
     let hata = kaynagi_derle("metin \"a\" olsun\nözet metnin sha256 baytları olsun\n")
         .expect_err("Metin reddedilmeli");
     assert_eq!(hata.kod, "T014", "{hata:?}");
+}
+
+// --- Rastgele bayt (ADR-189) ---
+
+fn rastgele_programi() -> dil::agac::Program {
+    kaynagi_derle("değer 32 rastgele bayt olsun\ndeğerin onaltılık karşılığı yaz\n")
+        .expect("rastgele bayt derlenmeli")
+}
+
+#[test]
+fn rastgele_bayt_kriptografi_intrinsicine_iner() {
+    use dil::agac::{Cumle, Ifade};
+    use dil::intrinsic::{self, Yetkinlik, RASTGELE_BAYTLAR};
+    let program = rastgele_programi();
+    let Cumle::Olsun { deger, .. } = &program.cumleler[0] else {
+        panic!("atama bekleniyordu")
+    };
+    let Ifade::Intrinsic { kimlik, argumanlar } = deger.turu() else {
+        panic!("intrinsic bekleniyordu: {deger:?}")
+    };
+    assert_eq!(kimlik, RASTGELE_BAYTLAR);
+    assert_eq!(argumanlar.len(), 1);
+    assert_eq!(
+        intrinsic::tanim(RASTGELE_BAYTLAR).expect("kayıt").yetkinlik,
+        Yetkinlik::Kriptografi
+    );
+}
+
+#[test]
+fn rastgele_bayt_hermetik_profilde_deterministik_ve_boyu_dogrudur() {
+    let kaynak = "bir 32 rastgele bayt olsun\niki 32 rastgele bayt olsun\nadet 5 olsun\nüç adet rastgele bayt olsun\nbirin bayt sayısı yaz\nüçün bayt sayısı yaz\nbir ikiye eşit değilse\n    \"farklı\" yaz\nbirin onaltılık karşılığı yaz\n";
+    let ilk = calistir(kaynak);
+    assert_eq!(&ilk[..3], ["32", "5", "farklı"]);
+    assert_eq!(ilk[3].len(), 64);
+    assert_eq!(ilk, calistir(kaynak), "zee-io-1: aynı program aynı baytlar");
+}
+
+#[test]
+fn rastgele_bayt_boy_siniri_calisma_hatasidir() {
+    for adet in ["0", "65537"] {
+        let program = kaynagi_derle(&format!(
+            "adet {adet} olsun\ndeğer adet rastgele bayt olsun\n"
+        ))
+        .expect("derlenmeli");
+        let mut io = ToplayanIo::yeni(Vec::new());
+        let hata = yorumlayici::calistir_io(&program, &mut io).expect_err("sınır dışı boy");
+        assert_eq!(hata.kod, "C028", "{hata:?}");
+        assert!(hata.mesaj.contains("1 ile 65536"), "{}", hata.mesaj);
+    }
+    let cikti =
+        calistir("adet 65536 olsun\ndeğer adet rastgele bayt olsun\ndeğerin bayt sayısı yaz\n");
+    assert_eq!(cikti, ["65536"]);
+}
+
+#[test]
+fn rastgele_bayt_yetkinlik_kapaliyken_reddedilir() {
+    use dil::yetkinlik::YetkinlikPolitikasi;
+    use dil::yorumlayici::PolitikaliIo;
+    let program = rastgele_programi();
+    let mut io =
+        PolitikaliIo::politikali(ToplayanIo::yeni(Vec::new()), YetkinlikPolitikasi::kapali());
+    let hata = yorumlayici::calistir_io(&program, &mut io).expect_err("kapalı politika");
+    assert_eq!(hata.kod, "C028", "{hata:?}");
+}
+
+#[test]
+fn rastgele_bayt_ize_yazilir_ve_ayni_degerle_yeniden_oynar() {
+    use dil::yorumlayici::IzYenidenOynatici;
+    let program = rastgele_programi();
+    let mut kaydeden = IzKaydedenIo::yeni(ToplayanIo::yeni(Vec::new()));
+    yorumlayici::calistir_io(&program, &mut kaydeden).expect("kayıt");
+    let iz = kaydeden.iz_metni().expect("iz");
+    assert!(iz.contains("rastgele_baytlar"), "{iz}");
+    let mut oynatici = IzYenidenOynatici::yeni(&iz).expect("iz");
+    yorumlayici::calistir_io(&program, &mut oynatici).expect("yeniden oynatma");
+    oynatici.bitir().expect("iz tükenmeli");
+}
+
+#[test]
+fn rastgele_bayt_derleme_tanilari() {
+    let hata = kaynagi_derle("değer \"otuz\" rastgele bayt olsun\n").expect_err("Metin boy");
+    assert_eq!(hata.kod, "T034", "{hata:?}");
 }

@@ -4,6 +4,7 @@ mod dns;
 mod dosya;
 mod http;
 mod kimlik_iletisim;
+mod kripto;
 mod kurulum;
 mod posta;
 mod web;

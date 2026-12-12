@@ -153,6 +153,14 @@ kapısıdır. `yorumlayici → dkim_imza, dkim_kripto, eposta, kamu_son_ekleri`
 kenarları `yorumlayici → posta_ailesi` olur; `dil_cli` ve `wasm_api` aynı trait'i
 gerçekler. Ters kenar ya da çevrim yoktur (ADR-183).
 
+## K-460 sahibi
+
+`kripto_ailesi` altyapı katmanındadır: kriptografik rastgeleliğin IO arayüzü
+(`KriptoIo`) ve boy tavanı buradadır. `GirdiCikti` bu aileyi üst trait olarak
+taşır; `dil_cli` ve `wasm_api` aynı trait'i gerçekler, kenar yalnız
+`kripto_ailesi → guvenlik` yönündedir. Saf ilkeller (özet, sabit zamanlı
+karşılaştırma) IO değildir ve aileye girmez (ADR-189, ADR-183 kuralı).
+
 ## Değişiklik protokolü
 
 ```bash

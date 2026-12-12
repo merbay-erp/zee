@@ -45,6 +45,7 @@ impl Sahte {
         }
     }
 }
+impl dil::kripto_ailesi::KriptoIo for Sahte {}
 impl dil::posta_ailesi::PostaIo for Sahte {
     fn eposta_mime_gonder(
         &mut self,

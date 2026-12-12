@@ -13,6 +13,14 @@ pub(super) fn kalip(tokenlar: &[Token], son: &str) -> Result<Option<Ifade>, Tani
         }));
     }
 
+    // <n> rastgele bayt — işletim sistemi üretecinden Baytlar (K-460).
+    if n == 3 && k(1) == Some("rastgele") && son == "bayt" {
+        return Ok(Some(Ifade::Intrinsic {
+            kimlik: RASTGELE_BAYTLAR.into(),
+            argumanlar: vec![tekil_ifade(tokenlar[0].clone())?],
+        }));
+    }
+
     // <kod> <gizli> anahtarıyla totp adımını almayı dene → TamSayı Sonucu (K-451).
     if n == 7
         && k(2) == Some("anahtarıyla")

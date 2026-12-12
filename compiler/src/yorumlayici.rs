@@ -84,10 +84,11 @@ use crate::intrinsic::{
     DOSYA_ILK_BAYTLAR, DOSYA_ILK_BAYT_SINIRI, DOSYA_SHA256, DOSYA_SIL, EPOSTA_GONDER,
     EPOSTA_GONDER_BAGLANTILI, EPOSTA_MIME_GONDER, GIZLI_COZ, GIZLI_SIFRELE, GORSEL_KUCULT,
     HTTP_GETIR, ISTEMCI_ADRESI, PAROLA_DOGRULA, PAROLA_OZETI, POSTGRESQL_DEGISTIR,
-    POSTGRESQL_JSON_OKU, POSTGRESQL_OKU, SENSOR_ACIK_MI, TOTP_ADIMI, TOTP_ANAHTARI, TOTP_DOGRULA,
-    UYGULAMA_PAROLASI, WEB_BIRINCIL_SUREC, WEB_DOSYA_YANITI, WEB_OTURUMLARINI_LISTELE,
-    WEB_OTURUMUNU_IPTAL_ET,
+    POSTGRESQL_JSON_OKU, POSTGRESQL_OKU, RASTGELE_BAYTLAR, SENSOR_ACIK_MI, TOTP_ADIMI,
+    TOTP_ANAHTARI, TOTP_DOGRULA, UYGULAMA_PAROLASI, WEB_BIRINCIL_SUREC, WEB_DOSYA_YANITI,
+    WEB_OTURUMLARINI_LISTELE, WEB_OTURUMUNU_IPTAL_ET,
 };
+use crate::kripto_ailesi::KriptoIo;
 use crate::ondalik::Ondalik;
 use crate::posta_ailesi::PostaIo;
 use crate::tani::Tani;
@@ -340,8 +341,9 @@ fn degerler_esit(a: &Deger, b: &Deger) -> bool {
     }
 }
 
-/// Programın dış dünyası. Posta ve DKIM işlevleri `PostaIo` ailesindedir (ADR-183).
-pub trait GirdiCikti: PostaIo {
+/// Programın dış dünyası. Posta ve DKIM işlevleri `PostaIo`, kriptografik
+/// rastgelelik `KriptoIo` ailesindedir (ADR-183, ADR-189).
+pub trait GirdiCikti: PostaIo + KriptoIo {
     fn yazdir(&mut self, satir: String);
     /// İstem gösterilir, bir satır cevap beklenir. `None` = girdi tükendi.
     fn sor(&mut self, istem: &str) -> Option<String>;

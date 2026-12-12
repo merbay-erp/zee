@@ -31,13 +31,13 @@ Bu rapor K-171/ADR-065 kapısının güncel görünümüdür. Madde; `spec/` alt
 | `spec/23-yetkinlik-ve-outbound-guvenligi.md` | 56 | 53 | 1 | 2 |
 | `spec/24-kaynak-guvenlik-profili.md` | 11 | 11 | 0 | 0 |
 | `spec/25-postgresql-veri-erisimi.md` | 14 | 13 | 0 | 1 |
-| `spec/26-binary-yukleme-ve-dosya-yasam-dongusu.md` | 66 | 59 | 1 | 6 |
+| `spec/26-binary-yukleme-ve-dosya-yasam-dongusu.md` | 68 | 61 | 1 | 6 |
 | `spec/27-uyumluluk-ve-surumleme.md` | 13 | 11 | 1 | 1 |
 | `spec/28-gorunum-blogu.md` | 2 | 2 | 0 | 0 |
 | `spec/29-test-kapsami.md` | 5 | 5 | 0 | 0 |
 | `spec/30-editor-analizi-ve-lint.md` | 13 | 12 | 0 | 1 |
 | `spec/31-dns-ve-posta-kimlik-dogrulama.md` | 44 | 41 | 0 | 3 |
-| **Toplam** | **553** | **518** | **7** | **28** |
+| **Toplam** | **555** | **520** | **7** | **28** |
 
 ## Kısmi kanıtlı maddeler
 
@@ -70,7 +70,7 @@ Bu rapor K-171/ADR-065 kapısının güncel görünümüdür. Madde; `spec/` alt
 - `spec/25-postgresql-veri-erisimi.md#f94f82cb0245cf0a` — Managed-provider sertifika rotasyonu, birden çok worker'ın toplam bütçe … — K-169/K-173 release tatbikatı ve çok-worker toplam bütçe provası bekliyor; async driver, PostgreSQL dışı DB ve ORM vaat edilmiyor.
 - `spec/26-binary-yukleme-ve-dosya-yasam-dongusu.md#c542d15269525148` — AÇIK (K-389): Çağrılar arası yarım base64 dörtlüsü saklanmaz; akışlı ekl… — K-389: çağrılar arası yarım base64 dörtlüsü bilinçli olarak tutulmaz (K-173 uzun ömürlü durum yok); akışlı eklemede tam dörtlü/tam satır.
 - `spec/26-binary-yukleme-ve-dosya-yasam-dongusu.md#618a71eaaf81e888` — AÇIK (K-402): `base64url` ürün kanıtı olmadığından açılmadı (DKIM anahta… — K-402/K-459: base64url için ürün sürtünme kaydı yok (DKIM K-390 host yüzeyinde); onaltılık ve ham bayt K-459 ile açıldı.
-- `spec/26-binary-yukleme-ve-dosya-yasam-dongusu.md#08f8debc1426052c` — AÇIK (K-460): Sabit zamanlılık karşılaştırma adımının sözüdür; değerleri… — K-460/ADR-188: süre sözü yalnız karşılaştırma adımınadır; sır değeri, rastgele bayt, anahtar anlaşması, türetme ve şifreleme RFC-0051 sonraki dilimleri.
+- `spec/26-binary-yukleme-ve-dosya-yasam-dongusu.md#655a11c5ea82d508` — AÇIK (K-460): Sabit zamanlılık karşılaştırma adımının sözüdür; değerleri… — K-460/ADR-188/189: süre sözü yalnız karşılaştırma adımınadır; rastgele bayt sıfırlanmaz ve ize açık yazılır; sır değeri, anahtar anlaşması, türetme ve şifreleme RFC-0051 sonraki dilimleri.
 - `spec/26-binary-yukleme-ve-dosya-yasam-dongusu.md#a5420786b7d048e0` — AÇIK (K-459): Durum tutan okuyucu, uzunluk önekli alan okuma ve yazımı, … — K-459/ADR-186/187: durum tutan okuyucu, uzunluk önekli alan ve öteki biçimler için ürün kanıtı yok; bağlantı ve dosya alışverişi RFC-0050 Dilim D; yapı alanı ve base64url kanıt bekler.
 - `spec/26-binary-yukleme-ve-dosya-yasam-dongusu.md#119abb6eb135a6ee` — AÇIK (K-432): Onarımlı UTF-8, başka karakter kümeleri, RFC 2047 başlık ç… — K-432: ürün kaydı yok; RFC-0048 Açık bölümü.
 - `spec/26-binary-yukleme-ve-dosya-yasam-dongusu.md#42aaaa375b51c45b` — AÇIK (K-448): JSON Schema, akışlı okuma ve URL çözme ürün kaydı olmadığı… — K-448: ürün kaydı yok; RFC-0049 Açık bölümü.

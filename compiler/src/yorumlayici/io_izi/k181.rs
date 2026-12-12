@@ -33,11 +33,25 @@ fn parmak_izi_mi(alan: &str) -> bool {
 }
 
 /// Olay şeması: argüman sayısı, parmak izi biçimi ve sonuç kodlaması.
+/// Şeması bu modülde denetlenen olaylar (K-181 ailesi ve K-460 rastgele bayt).
+pub(super) const OLAYLAR: &[&str] = &[
+    "parola_ozeti_uret",
+    "gizli_sifrele",
+    "gizli_coz",
+    "totp_anahtari_uret",
+    "rastgele_baytlar",
+    "totp_dogrula",
+    "totp_adimi",
+    "eposta_gonder",
+    "gorsel_kucult",
+];
+
 pub(super) fn sema(olay: &IzOlay) -> Result<(), String> {
     let hata = |neden: &str| Err(format!("`{}` {neden} şeması geçersiz", olay.islem));
     let (arguman, parmak_izli) = match olay.islem.as_str() {
         "parola_ozeti_uret" | "gizli_sifrele" | "gizli_coz" => (1, true),
         "totp_anahtari_uret" => (0, false),
+        "rastgele_baytlar" => (1, false),
         "totp_dogrula" | "totp_adimi" => (2, true),
         "eposta_gonder" => (4, false),
         "gorsel_kucult" => (3, false),
@@ -51,9 +65,8 @@ pub(super) fn sema(olay: &IzOlay) -> Result<(), String> {
     }
     let gecerli = match olay.islem.as_str() {
         "totp_dogrula" => olay.sonuc.len() == 1 && bool_coz(&olay.sonuc[0]).is_ok(),
-        "parola_ozeti_uret" | "totp_anahtari_uret" | "gizli_sifrele" | "gizli_coz" => {
-            metin_sonuc_coz(&olay.sonuc).is_ok()
-        }
+        "parola_ozeti_uret" | "totp_anahtari_uret" | "rastgele_baytlar" | "gizli_sifrele"
+        | "gizli_coz" => metin_sonuc_coz(&olay.sonuc).is_ok(),
         _ => tamsayi_sonuc_coz(&olay.sonuc).is_ok(),
     };
     if gecerli {

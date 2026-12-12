@@ -64,6 +64,7 @@ pub(super) fn intrinsic_degerlendir(
             .parola_ozeti_uret(&metne_sinirli(parola, satir)?)
             .map(Deger::Metin)
             .map_err(|hata| parola_ozeti_hatasi(&hata, satir)),
+        (RASTGELE_BAYTLAR, [Deger::TamSayi(adet)]) => rastgele_baytlar(io, *adet, satir),
         (TOTP_ANAHTARI, []) => io.totp_anahtari_uret().map(Deger::Metin).map_err(|hata| {
             Tani::yeni(
                 "C028",
@@ -239,4 +240,23 @@ fn uygulama_parolasi(io: &mut dyn GirdiCikti, satir: usize) -> Result<Deger, Tan
         ("önek".into(), Deger::Metin(parola.onek)),
         ("özet".into(), Deger::Metin(parola.ozet)),
     ]))
+}
+
+/// K-460: `<n> rastgele bayt`. Boy 1–65 536; üreteç yanıt vermezse zayıf
+/// kaynağa düşülmez, çalışma C028 ile durur.
+fn rastgele_baytlar(io: &mut dyn GirdiCikti, adet: i64, satir: usize) -> Result<Deger, Tani> {
+    let hata = |ileti: String| Tani::yeni("C028", ileti, satir, 1, 1);
+    let adet = usize::try_from(adet)
+        .ok()
+        .filter(|adet| (1..=crate::kripto_ailesi::RASTGELE_BAYT_AZAMI).contains(adet))
+        .ok_or_else(|| hata("Rastgele bayt sayısı 1 ile 65536 arasında olmalı.".into()))?;
+    let onaltilik = io
+        .rastgele_baytlar(adet)
+        .map_err(|neden| hata(format!("Rastgele bayt üretilemedi: {neden}.")))?;
+    match crate::kodlama::onaltilik_coz(&onaltilik, adet) {
+        Ok(baytlar) if baytlar.len() == adet => Ok(Deger::Baytlar(baytlar)),
+        _ => Err(hata(
+            "Rastgele bayt üretilemedi: adaptör yanıtı bozuk.".into(),
+        )),
+    }
 }

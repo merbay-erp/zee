@@ -153,6 +153,7 @@ struct SmtpIo {
     baslangic: Instant,
 }
 
+impl dil::kripto_ailesi::KriptoIo for SmtpIo {}
 impl dil::posta_ailesi::PostaIo for SmtpIo {
     fn eposta_gonder(
         &mut self,
