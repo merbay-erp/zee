@@ -36,7 +36,7 @@ kılar. Clippy ölçümü sabit Rust araç zinciriyle üretim `lib` ve `dil` iki
 | `compiler/src/cozumleyici/etki.rs::cumle_bilgisi#1` | 178→187 (+9/+18) | 12→13 (+1/+3) | PAY İÇİNDE |
 | `compiler/src/cozumleyici/etki.rs::denetle#1` | 133→132 (-1/+14) | 5→5 (+0/+2) | İYİLEŞTİ |
 | `compiler/src/cozumleyici/etki.rs::ifade_bilgisi#1` | 119→125 (+6/+12) | 7→7 (+0/+2) | PAY İÇİNDE |
-| `compiler/src/cozumleyici/ifade.rs::ifade_denetle_ic#1` | 964→960 (-4/+24) | 37→37 (+0/+5) | İYİLEŞTİ |
+| `compiler/src/cozumleyici/ifade.rs::ifade_denetle_ic#1` | 964→973 (+9/+24) | 37→38 (+1/+5) | PAY İÇİNDE |
 | `compiler/src/cozumleyici/yetkinlik.rs::cumle_bilgisi#1` | 173→178 (+5/+18) | 8→9 (+1/+2) | PAY İÇİNDE |
 | `compiler/src/cozumleyici/yetkinlik.rs::ifade_bilgisi#1` | 112→116 (+4/+12) | 6→6 (+0/+2) | PAY İÇİNDE |
 | `compiler/src/eposta.rs::gonder_ic#1` | 87→87 (+0/+9) | 7→7 (+0/+2) | SABİT |
@@ -83,9 +83,9 @@ kılar. Clippy ölçümü sabit Rust araç zinciriyle üretim `lib` ve `dil` iki
 | `compiler/src/yorumlayici.rs::gorevleri_calistir#1` | 136→144 (+8/+14) | 2→2 (+0/+2) | PAY İÇİNDE |
 | `compiler/src/yorumlayici.rs::json_nesnesi_ayristir#1` | 96→96 (+0/+10) | 8→8 (+0/+2) | SABİT |
 | `compiler/src/yorumlayici/cumle.rs::blok_calistir_async#1` | 815→819 (+4/+24) | 1→1 (+0/+2) | PAY İÇİNDE |
-| `compiler/src/yorumlayici/ifade.rs::degerlendir_async#1` | 850→811 (-39/+24) | 1→1 (+0/+2) | İYİLEŞTİ |
+| `compiler/src/yorumlayici/ifade.rs::degerlendir_async#1` | 850→825 (-25/+24) | 1→1 (+0/+2) | İYİLEŞTİ |
 | `compiler/src/yorumlayici/io_izi.rs::olay_semasini_denetle#1` | 149→164 (+15/+15) | 20→21 (+1/+4) | PAY İÇİNDE |
-| `compiler/src/yorumlayici/kaynak.rs::deger_heap_bayti#1` | 101→101 (+0/+11) | 8→8 (+0/+2) | SABİT |
+| `compiler/src/yorumlayici/kaynak.rs::deger_heap_bayti#1` | 101→107 (+6/+11) | 8→8 (+0/+2) | PAY İÇİNDE |
 | `compiler/src/yorumlayici/kimlik_iletisim.rs::intrinsic_degerlendir#1` | 125→130 (+5/+13) | 4→4 (+0/+2) | PAY İÇİNDE |
 | `compiler/src/yorumlayici/web_istek.rs::web_istegini_calistir#1` | 113→124 (+11/+12) | 9→10 (+1/+2) | PAY İÇİNDE |
 
