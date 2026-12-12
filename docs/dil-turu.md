@@ -510,6 +510,32 @@ aynı değişmez profilin domain görünümleridir; kullanıcı bunları yüksel
 LSP yanıtları da JSON kurulurken 8 MiB'ta kesilir; editör süreci dev rename
 veya tanı sonuçlarında sınırsız ara metin üretmez.
 
+### Baytlar: ham ikili veri
+
+İkili içerik (protokol çerçevesi, anahtar, özet) `Baytlar` değeriyle taşınır.
+Metin değildir: `yaz` içeriği değil boyu gösterir.
+
+```zee
+paket "0a ff 00" onaltılık baytları olsun
+paket yaz                                     # <3 bayt>
+paketin bayt sayısı yaz                       # 3
+paketin onaltılık karşılığı yaz               # 0aff00
+
+sonuç telin onaltılık baytlarını almayı dene olsun
+sonuç başarılıysa
+    gelen sonucun değeri olsun
+    gelen pakete eşitse
+        "aynı çerçeve" yaz
+```
+
+Kurma: `boş baytlar`, `"…" onaltılık baytları` (derlemede denetlenir),
+`metnin utf8 baytları`. Dışarıdan gelen metin `onaltılık baytlarını almayı
+dene` ya da `base64 baytlarını almayı dene` ile çözülür; bozuk girdi C032
+Sonucudur. `a ile b` iki `Baytlar`ı birleştirir. Metne dönüş açıktır:
+`onaltılık karşılığı`, `base64 karşılığı`, `utf8 metnini almayı dene`.
+İşlem imzasında `Baytlar`, `Baytlar sonucu`, `Baytlar seçeneği` yazılır.
+`Baytlar` listeye, sözlüğe ve yapı alanına konmaz; tek değer 16 MiB'ı aşamaz.
+
 ## 17. Tarih, saat, süre
 
 ```

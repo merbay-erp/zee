@@ -4,7 +4,7 @@
 /// Hover açıklamaları: kalıp kelimesi → tek satır Türkçe açıklama + örnek.
 /// (Kaynak: spec/02-dizim ve dil turu; kelime kalıbın son ya da ayırt edici
 /// parçasıdır.)
-pub(super) const KELIME_ACIKLAMALARI: [(&str, &str); 101] = [
+pub(super) const KELIME_ACIKLAMALARI: [(&str, &str); 104] = [
     ("yaz", "Cümleyi bitirir: değeri ekrana (ya da `X dosyasına`) yazar.\n\n`\"Merhaba\" ile isim yaz`"),
     ("olsun", "Ad tanımlar ya da var olan ada atar; tür ilk değerden çıkar ve sonra değişmez.\n\n`yaş 10 olsun`"),
     ("ise", "Koşul dalı açar; koşul yüklem-sonludur (`...se/...sa`).\n\n`yaş 8 veya daha büyükse`"),
@@ -106,4 +106,7 @@ pub(super) const KELIME_ACIKLAMALARI: [(&str, &str); 101] = [
     ("küçültmeyi", "Görseli azami kenara küçültüp .jpg/.png/.webp olarak yazar; büyütmez.\n\n`sonuç kaynak görselini hedef dosyasına 1600 piksele küçültmeyi dene olsun`"),
     ("imzasını", "DKIM imzasını (`b=`) Zee'nin kanonikleştirdiği veri ve `p=` açık anahtarıyla doğrular (`kriptografi`): `rsa-sha256` (1024–4096 bit) ya da `ed25519-sha256`; veride satır sonu `\\n` yazılır, imza girdisinde CRLF olur. Başarı `doğrulandı`/`algoritma`/`anahtar_biti` sözlüğü; `rsa-sha1`, kısa/uzun/iptal anahtar ve bozuk imza C034. İmzalamak için: `veri verisi için \"<credential>\" özel anahtarıyla \"ed25519-sha256\" olarak imzalamayı dene` (`dkim_anahtarları`; kâhin denetimi, C034).\n\n`sonuç b dkim imzasını veri verisi için p anahtarıyla a olarak doğrulamayı dene olsun`"),
     ("gövdesinin", "DKIM gövde özeti (`bh=`): Zee'nin kanonikleştirdiği gövdenin SHA-256'sı, base64 (`kriptografi`). Satır sonunu `\\n` yaz; özet CRLF baytları üzerinde alınır, gövdede CR varsa yürütme C034 ile durur. Boş simple gövde `\"\\n\"`, boş relaxed gövde `\"\"`dir. Büyük ya da ham CRLF ileti için dosyadan akışlı: `blok dosyasının <baş> baytından \"relaxed\" kipinde dkim gövde özetini almayı dene` (simple/relaxed, ≤ 32 MiB).\n\n`bh gövde gövdesinin dkim gövde özeti olsun`"),
+    ("baytlar", "`boş baytlar` 0 baytlık Baytlar değeridir (RFC-0050). Baytlar değişmez oktet dizisidir; `yaz` içeriği değil `<N bayt>` özetini gösterir, yetkinlik istemez.\n\n`paket boş baytlar olsun`"),
+    ("baytları", "`\"0a ff\" onaltılık baytları` derleme anında denetlenen Baytlar değişmezidir; `metnin utf8 baytları` metnin UTF-8 oktetlerini Baytlar olarak verir. `a ile b` iki Baytlar'ı birleştirir.\n\n`paket \"0a ff 00\" onaltılık baytları olsun`"),
+    ("baytlarını", "Metni katı çözer → Sonuç<Baytlar>: `kodun onaltılık baytlarını almayı dene` (çift hane, çiftler arası en çok tek boşluk) ya da `kodun base64 baytlarını almayı dene` (dolgulu, tek satır); bozuk girdi C032 (`tür`, `konum`), mesaj girdiyi taşımaz.\n\n`sonuç telin onaltılık baytlarını almayı dene olsun`"),
 ];

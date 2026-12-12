@@ -45,5 +45,10 @@ pub(super) fn ozellik_kelimesi(ozellik: &Ozellik) -> &'static str {
         Ozellik::Base64Cozumu | Ozellik::MimeBase64Cozumu(_) | Ozellik::QpCozumu(_) => "çözümünü",
         Ozellik::KodNoktasi => "noktası",
         Ozellik::KodNoktasiHarfi => "harfini",
+        Ozellik::OnaltilikSabiti | Ozellik::Utf8Baytlari => "baytları",
+        Ozellik::BaytSayisi => "sayısı",
+        Ozellik::OnaltilikKarsiligi => "karşılığı",
+        Ozellik::Utf8Metni => "metnini",
+        Ozellik::OnaltilikBaytlari | Ozellik::Base64Baytlari => "baytlarını",
     }
 }

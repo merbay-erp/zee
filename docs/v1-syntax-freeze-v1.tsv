@@ -5,7 +5,7 @@ baslangic	2026-10-14
 bitis	2026-11-11
 yuzey_fixture	compiler/tests/fixtures/dil-yuzeyi-v1.tsv
 dondurulmus_yuzeyler	kalip,kosul,komut
-dondurulmus_sha256	62d5b5a2a39b8dbf0d0fec852e7e59748d4c1607259ab74f4396096ac6ded9f6
+dondurulmus_sha256	ef14dfa6db8897a7f57403a0ee20f012cadeef9362bc995f649f74e83560ed2f
 
 # K-209/ADR-082 gerçek ürün IP talebiyle iki contextual kalıp eklendi; dört haftalık syntax gözlem penceresi bu değişiklikte yeniden başladı. Core freeze yürürlükte, B-001/B-002 insan kanıtı kapatılmaz.
 
@@ -47,3 +47,5 @@ dondurulmus_sha256	62d5b5a2a39b8dbf0d0fec852e7e59748d4c1607259ab74f4396096ac6ded
 # K-448/RFC-0049 dilim A (10 Aralık 2026 proje sahibi kararı, dogfood-change): urun-j için `<belge>nin json <istenen> almayı dene` ve `<metin>in url karşılığı` özellik kalıpları pencere SONRASI eklendi; yeni kalıp kelimeleri `url`, `türünü`, `alanlarını`, `öğelerini`, `ondalığını`. Yeni değer türü, yetkinlik, koşul, komut ya da tanı kodu yoktur.
 # K-451/RFC-0049 dilim F (10 Aralık 2026 proje sahibi kararı, dogfood-change): urun-j için `<kod> <gizli> anahtarıyla totp adımını almayı dene` Sonuç kalıbı pencere SONRASI eklendi; yeni kalıp kelimesi `adımını`. Yeni değer türü, yetkinlik, koşul, komut ya da tanı kodu yoktur.
 # K-452/RFC-0049 dilim G (10 Aralık 2026 proje sahibi kararı, dogfood-change): urun-j için `<SQL> sorgusunu <parametreler> ile json olarak okumayı dene` Sonuç kalıbı mevcut kelimelerle eklendi. Yeni kalıp kelimesi, değer türü, yetkinlik, koşul, komut ya da tanı kodu yoktur.
+
+# K-459/ADR-185/RFC-0050 Dilim A (12 Aralık 2026 proje sahibi kararı, dogfood-change): urun-j (F007) ikili çerçevesi için `Baytlar` değer türü ve dokuz özellik kalıbı (`boş baytlar`, `"…" onaltılık baytları`, `metnin utf8 baytları`, `paketin bayt sayısı`, `paketin onaltılık karşılığı`, `paketin base64 karşılığı`, `paketin utf8 metnini almayı dene`, `kodun onaltılık baytlarını almayı dene`, `kodun base64 baytlarını almayı dene`) pencere SONRASI eklendi; yeni kalıp kelimeleri `baytlar`, `baytları`, `baytlarını`. Hepsi mevcut iyelik/özellik ailesidir; `ile` zinciri bütün parçalar Baytlar ise Baytlar verir. Yeni cümle, koşul, komut, yetkinlik ve tanı kodu yoktur (C032 `biçim`).

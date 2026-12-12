@@ -1,0 +1,52 @@
+# K-459 (RFC-0050) — ürün J F007: ürünün bugünkü çözümü. Çerçeve onaltılık
+# metin olarak gelir; her hane 16 harflik alfabede aranır, baytlar TamSayı
+# listesinde tutulur. Tek hane ve alfabe dışı hane denetimi ürün kodundadır;
+# bayt başına iki arama ve bir liste öğesi harcanır.
+işlem hane değeri
+    harfi Metin olarak al
+    TamSayı sonucu döndürür
+
+    alfabe "0123456789abcdef" olsun
+    haneler alfabenin harfleri olsun
+    değer 0 olsun
+    her hane için
+        hane harfe eşitse
+            değeri döndür
+        değeri 1 artır
+    "onaltilik_hane" hatasını döndür
+
+işlem bayt sayısını bul
+    teli Metin olarak al
+    TamSayı sonucu döndürür
+
+    boy telin uzunluğu olsun
+    kalan boyun 2 ye bölümünden kalanı olsun
+    kalan 0 a eşit değilse
+        "onaltilik_uzunluk" hatasını döndür
+    baytlar boş liste olsun
+    üst 0 olsun
+    sıra 0 olsun
+    harfler telin harfleri olsun
+    her harf için
+        sonuç harf için hane değeri olsun
+        sonuç başarılıysa
+            alt sonucun değeri olsun
+            kalan sıranın 2 ye bölümünden kalanı olsun
+            kalan 0 a eşitse
+                üst alt ile 16 nın çarpımı olsun
+            değilse
+                oktet üst ile alt ın toplamı olsun
+                baytlara oktet ekle
+        değilse
+            "onaltilik_hane" hatasını döndür
+        sırayı 1 artır
+    baytların adedi döndür
+
+teller "0aff00", "0af", "0axf" listesi olsun
+her tel için
+    sonuç tel için bayt sayısını bul olsun
+    sonuç başarılıysa
+        sonucun değeri yaz
+    sonuç başarısızsa
+        hata sonucun hatası olsun
+        hatanın mesajı yaz

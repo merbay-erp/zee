@@ -2,6 +2,7 @@
 
 use super::*;
 
+mod baytlar;
 mod metin_kodlama;
 
 /// İki dosya yolu alan kalıplar: atomik taşıma ve akışlı ham kopya (K-423).
@@ -128,6 +129,9 @@ fn kodlanmis_icerik_kalibi(tokenlar: &[Token]) -> Result<Option<Ifade>, Tani> {
         }
     };
     let n = tokenlar.len();
+    if let Some(ifade) = baytlar::kalip(tokenlar)? {
+        return Ok(Some(ifade));
+    }
     if let Some(ifade) = metin_kodlama::kalip(tokenlar)? {
         return Ok(Some(ifade));
     }

@@ -127,6 +127,13 @@ geçişi yoktur.
 kaydının metin alt kümesine karşı denetlenir (ADR-163 eki). `icerik_turu`
 bağımlılıksız saf tablodur; yeni SCC ve ters katman geçişi yoktur.
 
+## K-459 kenarı
+
+`ayristirici → kodlama` (`sozdizimi` → `temel`): `"…" onaltılık baytları`
+değişmezinin biçimi derlemede `kodlama::onaltilik_coz` ile denetlenir
+(ADR-185). Çalışma anı aynı işlevi kullandığından değişmezin kuralı tek yerde
+durur. `kodlama` bağımlılıksızdır; yeni SCC ve ters katman geçişi yoktur.
+
 ## K-450 sahibi
 
 `http_sonucu` (`temel`) giden HTTP isteğinin yanıt ve hata sınıfı türlerini

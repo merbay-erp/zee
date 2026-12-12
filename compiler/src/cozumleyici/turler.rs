@@ -45,8 +45,17 @@ pub(super) fn parametre_turu(yazim: &str, baglam: &Baglam) -> Option<Tur> {
         "Süre" => Some(Tur::Sure),
         "AğYanıtı" => Some(Tur::AgYaniti),
         "Hata" => Some(Tur::Hata),
+        // RFC-0050 (K-459): parametre ve dönüş türü.
+        "Baytlar" => Some(Tur::Baytlar),
         _ => baglam.yapi_kimligi(ad).map(Tur::Yapi),
     };
+    // RFC-0050 (K-459): Baytlar liste öğesi ya da sözlük değeri olamaz; yalnız
+    // Sonuç ve Seçenek taşıyabilir.
+    match yazim {
+        "Baytlar sonucu" => return Some(Tur::Sonuc(VeriTuru::Baytlar)),
+        "Baytlar seçeneği" => return Some(Tur::Secenek(VeriTuru::Baytlar)),
+        _ => {}
+    }
     if let Some(kok) = yazim.strip_suffix(" sonucu") {
         return parametre_turu(kok, baglam)
             .as_ref()

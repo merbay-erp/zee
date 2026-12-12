@@ -2568,13 +2568,17 @@ HEAD rotası olmayan yolda HEAD artık GET rotasıyla eşleşir, gövde yazılma
 
 ## K-459 — Sınırlı baytlar ve ikili paket okuma/yazma (RFC-0050)
 
-**Durum: AÇIK.** Ürün J ikili bir protokol konuşmak istiyor; Zee'de ham bayt
-değer türü, sınırlı okuyucu ve sabit genişlikli tamsayı kodlaması yok.
-[RFC-0050](../rfcs/0050-sinirli-baytlar.md) taslağı yazıldı (dilim A–C). Kod,
-ürün kanıtı (gerçek ürün dosyası, sürtünme notu, çerçeve biçimi, makine okunur
-test vektörleri) gelmeden yazılmaz. Kapanma kanıtı: RFC kabulü, spec maddesi,
-olumlu/olumsuz test, `bayt_okuyucu` fuzz hedefi, regression ve ürün
-vektörlerinin birebir koşusu.
+**Durum: KISMİ.** Ürün J ikili bir protokol konuşmak istiyor; Zee'de ham bayt
+değer türü, sınırlı okuyucu ve sabit genişlikli tamsayı kodlaması yoktu.
+Ürün kanıtı 12 Aralık 2026'da geldi (F007). **Dilim A uygulandı:** `Baytlar`
+değer türü, katı onaltılık/base64/UTF-8 çözümü, tür yönlü `ile` birleştirmesi,
+içeriği göstermeyen değer metni ve 16 MiB tavanı
+([ADR-185](../adr/185-baytlar-deger-turu.md), spec/26, GB-208). Kanıt:
+`baytlar_testi`, `dogfood/urun-j/korpus/j007-*`.
+
+Açık: Dilim B (okuyucu, sabit genişlikli tamsayılar, uzunluk önekli alan, dilim
+alma, `bayt_okuyucu` fuzz hedefi, ürün vektörlerinin birebir koşusu), Dilim C
+(tamsayı yazımı, yerinde büyüme, 1 MiB ölçümü) ve Dilim D (bağlantı yüzeyi).
 
 ## K-458 — Açık depo kapısının PR tetikleyicisi
 

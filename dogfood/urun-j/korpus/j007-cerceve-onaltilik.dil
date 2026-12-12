@@ -1,0 +1,46 @@
+# K-459 (RFC-0050 Dilim A) — ürün J F007: ikili çerçevenin tel biçimi.
+# Ürün, 32 baytlık üst bilgili çerçeveyi onaltılık metin olarak taşıyor ve
+# metni harflerine ayırıp her haneyi 16 harflik alfabede arayarak TamSayı
+# listesine çeviriyor; tek hane, alfabe dışı hane ve boy denetimleri ürün
+# kodunda. Değişiklik öncesi `onaltılık baytlarını` S015 idi. Küçültmede
+# üst bilgi alanları yer tutucudur; alan okuma Dilim B'yi bekler.
+işlem çerçeveyi çöz
+    teli Metin olarak al
+    tavanı TamSayı olarak al
+    Baytlar sonucu döndürür
+
+    sonuç telin onaltılık baytlarını almayı dene olsun
+    sonuç başarılıysa
+        paket sonucun değeri olsun
+        boy paketin bayt sayısı olsun
+        boy 32 den küçükse
+            "kisa_cerceve" hatasını döndür
+        yük boy ile 32 nin farkı olsun
+        yük tavandan büyükse
+            "yuk_siniri" hatasını döndür
+        kanonik paketin onaltılık karşılığı olsun
+        kanonik tele eşit değilse
+            "kanonik_degil" hatasını döndür
+        paketi döndür
+    "onaltilik_hane" hatasını döndür
+
+işlem sonucu göster
+    teli Metin olarak al
+
+    sonuç tel ve 4 ile çerçeveyi çöz olsun
+    sonuç başarılıysa
+        paket sonucun değeri olsun
+        paketin bayt sayısı yaz
+    sonuç başarısızsa
+        hata sonucun hatası olsun
+        hatanın mesajı yaz
+
+başlık "0102030400010020000000000000000a0000000b0000000c0000000200000001" olsun
+ekler "beef", "bee", "bexf", "0011223344", "BEEF", " beef" listesi olsun
+her ek için
+    tel başlık ile ek olsun
+    tel için sonucu göster
+"0102" için sonucu göster
+paket başlığın onaltılık baytlarını almayı dene olsun
+paket başarılıysa
+    paketin değeri yaz

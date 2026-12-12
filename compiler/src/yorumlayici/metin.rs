@@ -84,6 +84,8 @@ fn deger_metnini_ekle(cikti: &mut String, deger: &Deger, satir: usize) -> Result
             ekle(cikti, &format!("[{}] ", durum), satir)?;
             ekle(cikti, govde, satir)
         }
+        // RFC-0050: değer metni içeriği göstermez (anahtar/belirteç günlüğe düşmesin).
+        Deger::Baytlar(baytlar) => ekle(cikti, &format!("<{} bayt>", baytlar.len()), satir),
     }
 }
 

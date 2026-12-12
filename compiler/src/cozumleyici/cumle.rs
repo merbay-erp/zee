@@ -654,7 +654,7 @@ pub(super) fn blok_denetle(
                 } => {
                     let satir = *satir;
                     let konu_turu = ifade_denetle(konu, ortam, baglam, satir)?;
-                    if konu_turu.veri_turu().is_none() {
+                    if konu_turu.veri_turu().is_none() || konu_turu == Tur::Baytlar {
                         return Err(Tani::yeni(
                             "T026",
                             format!(
@@ -1051,7 +1051,22 @@ pub(super) fn blok_denetle(
                             1,
                         ));
                     }
-                    ifade_denetle(icerik, ortam, baglam, satir)?;
+                    // RFC-0050: değer metni `<N bayt>`tır; dosyaya içerik yerine
+                    // bu özetin yazılması sessiz veri kaybı olurdu.
+                    if ifade_denetle(icerik, ortam, baglam, satir)? == Tur::Baytlar {
+                        return Err(Tani::yeni(
+                            "T025",
+                            "Baytlar dosyaya doğrudan yazılamaz: değer metni içeriği göstermez."
+                                .into(),
+                            satir,
+                            1,
+                            1,
+                        )
+                        .onerili(
+                            "İçeriği açıkça dönüştür: `paketin onaltılık karşılığı` ya da `paketin base64 karşılığı`."
+                                .into(),
+                        ));
+                    }
                 }
                 Cumle::CagriCumlesi { cagri, satir } => {
                     let satir = *satir;

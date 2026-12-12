@@ -31,13 +31,13 @@ Bu rapor K-171/ADR-065 kapısının güncel görünümüdür. Madde; `spec/` alt
 | `spec/23-yetkinlik-ve-outbound-guvenligi.md` | 56 | 53 | 1 | 2 |
 | `spec/24-kaynak-guvenlik-profili.md` | 11 | 11 | 0 | 0 |
 | `spec/25-postgresql-veri-erisimi.md` | 14 | 13 | 0 | 1 |
-| `spec/26-binary-yukleme-ve-dosya-yasam-dongusu.md` | 45 | 41 | 0 | 4 |
+| `spec/26-binary-yukleme-ve-dosya-yasam-dongusu.md` | 56 | 51 | 0 | 5 |
 | `spec/27-uyumluluk-ve-surumleme.md` | 13 | 11 | 1 | 1 |
 | `spec/28-gorunum-blogu.md` | 2 | 2 | 0 | 0 |
 | `spec/29-test-kapsami.md` | 5 | 5 | 0 | 0 |
 | `spec/30-editor-analizi-ve-lint.md` | 13 | 12 | 0 | 1 |
 | `spec/31-dns-ve-posta-kimlik-dogrulama.md` | 44 | 41 | 0 | 3 |
-| **Toplam** | **532** | **500** | **6** | **26** |
+| **Toplam** | **543** | **510** | **6** | **27** |
 
 ## Kısmi kanıtlı maddeler
 
@@ -68,7 +68,8 @@ Bu rapor K-171/ADR-065 kapısının güncel görünümüdür. Madde; `spec/` alt
 - `spec/23-yetkinlik-ve-outbound-guvenligi.md#6d2ba776755d2562` — AÇIK: Host adı verilirse çözümleme işletim sisteminin engelleyen çözücüs… — K-397: MX → IP yolu ürün kodunda B1a çözücüsüyle (dogfood urun-h/giden-teslim); OS çözücü yolu, TLSA eşlemesi, eşleme türü 0/2 ve gerçek internet teslim kanıtı bu bölümün sözü değil
 - `spec/25-postgresql-veri-erisimi.md#f94f82cb0245cf0a` — Managed-provider sertifika rotasyonu, birden çok worker'ın toplam bütçe … — K-169/K-173 release tatbikatı ve çok-worker toplam bütçe provası bekliyor; async driver, PostgreSQL dışı DB ve ORM vaat edilmiyor.
 - `spec/26-binary-yukleme-ve-dosya-yasam-dongusu.md#c542d15269525148` — AÇIK (K-389): Çağrılar arası yarım base64 dörtlüsü saklanmaz; akışlı ekl… — K-389: çağrılar arası yarım base64 dörtlüsü bilinçli olarak tutulmaz (K-173 uzun ömürlü durum yok); akışlı eklemede tam dörtlü/tam satır.
-- `spec/26-binary-yukleme-ve-dosya-yasam-dongusu.md#8bd8221304660d77` — AÇIK (K-402): Onaltılık ↔ metin/base64 dönüşümü ve `base64url` ürün kanı… — K-402: onaltılık ↔ metin/base64 ve base64url için ürün sürtünme kaydı yok (DKIM K-390 host yüzeyinde); ihtiyaç doğarsa RFC-0043 eki.
+- `spec/26-binary-yukleme-ve-dosya-yasam-dongusu.md#618a71eaaf81e888` — AÇIK (K-402): `base64url` ürün kanıtı olmadığından açılmadı (DKIM anahta… — K-402/K-459: base64url için ürün sürtünme kaydı yok (DKIM K-390 host yüzeyinde); onaltılık ve ham bayt K-459 ile açıldı.
+- `spec/26-binary-yukleme-ve-dosya-yasam-dongusu.md#846dbf6bc97fe5bb` — AÇIK (K-459): Dilim alma, okuyucu ve sabit genişlikli tamsayılar (RFC-00… — K-459: dilim alma, okuyucu, sabit genişlikli tamsayılar, yazım, bağlantı ve dosya alışverişi RFC-0050 Dilim B–D; yapı alanı ve base64url ürün kanıtı bekler.
 - `spec/26-binary-yukleme-ve-dosya-yasam-dongusu.md#119abb6eb135a6ee` — AÇIK (K-432): Onarımlı UTF-8, başka karakter kümeleri, RFC 2047 başlık ç… — K-432: ürün kaydı yok; RFC-0048 Açık bölümü.
 - `spec/26-binary-yukleme-ve-dosya-yasam-dongusu.md#42aaaa375b51c45b` — AÇIK (K-448): JSON Schema, akışlı okuma ve URL çözme ürün kaydı olmadığı… — K-448: ürün kaydı yok; RFC-0049 Açık bölümü.
 - `spec/27-uyumluluk-ve-surumleme.md#285d87941dc0c3ba` — 1.0 sonrasında dondurulmuş yüzeylerde kırıcı değişiklik yalnız yeni ana … — Edition alanının `proje.dil` sözdizimi ayrı RFC ister; 1.0 öncesi bağlayıcı yalnız RFC-0028 çerçevesidir.

@@ -188,3 +188,4 @@ Güvenlik/mimari sınır değişikliği ADR ister (master plan bölüm 25).
 | ADR-182 | [DAV istemci rotası: RFC-0047 uygulaması, dilim sırası ve açık soruların kapanışı](182-dav-istemci-rotasi-ilk-dilim.md) | **kabul** (K-364/GB-185–188; RFC-0047 dört dilim uygulandı) |
 | ADR-183 | [Çalışma zamanı ve alan modüllerinin sınırı](183-calisma-zamani-alan-sinirlari.md) | **kabul** (K-444; posta/DKIM dilimi uygulandı, kalan aileler karar bekliyor) |
 | ADR-184 | [Bearer anahtarlı makine ucunun güven sınırı](184-makine-anahtari-siniri.md) | **kabul** (K-449/GB-203; RFC-0049 dilim B ve C) |
+| ADR-185 | [`Baytlar` değer türü: değişmez, içeriği görünmeyen, sınırlı](185-baytlar-deger-turu.md) | **kabul** (K-459/GB-208; RFC-0050 Dilim A) |

@@ -678,6 +678,24 @@ pub enum Ozellik {
     JsonOku(JsonOkuma),
     /// Metin: URL bileşeni yüzde kodlaması ("metnin url karşılığı"; K-448).
     UrlKarsiligi,
+    /// Metin değişmezi: derleme anında denetlenen onaltılık `Baytlar`
+    /// (`"0a ff" onaltılık baytları`, `boş baytlar`; RFC-0050, K-459).
+    OnaltilikSabiti,
+    /// Metin: UTF-8 oktetleri → `Baytlar` ("metnin utf8 baytları").
+    Utf8Baytlari,
+    /// Baytlar: oktet sayısı ("paketin bayt sayısı").
+    BaytSayisi,
+    /// Baytlar: küçük harfli, ayırıcısız onaltılık Metin ("paketin onaltılık karşılığı").
+    OnaltilikKarsiligi,
+    /// Baytlar: katı UTF-8 çözümü → `Sonuç<Metin>`, C032
+    /// ("paketin utf8 metnini almayı dene").
+    Utf8Metni,
+    /// Metin: katı onaltılık çözüm → `Sonuç<Baytlar>`, C032
+    /// ("kodun onaltılık baytlarını almayı dene").
+    OnaltilikBaytlari,
+    /// Metin: tek satır katı base64 çözümü → `Sonuç<Baytlar>`, C032
+    /// ("kodun base64 baytlarını almayı dene").
+    Base64Baytlari,
 }
 
 /// K-448: JSON düğümünden istenen değer.

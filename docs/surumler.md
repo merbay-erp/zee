@@ -5,6 +5,41 @@
 Her sürüm: ne eklendi, ne değişti, neyin sözü verildi. Kırıcı değişiklik
 sessizce yapılamaz (master plan bölüm 23) — burada duyurulur.
 
+## 12 Aralık 2026 — rc.3 sonrası geliştirme güncellemeleri
+
+**Durum:** 1.0.0-dev geliştirme hattı. Bu kayıttaki değişiklik
+v1.0.0-rc.3 adayının kaynağında yoktur.
+
+### `Baytlar` değer türü (K-459, RFC-0050 Dilim A)
+
+Ham bayt dizisi artık bir değerdir. Bugüne dek ikili içerik ancak onaltılık ya
+da base64 metin olarak, harf harf ve denetimi ürün kodunda yaparak taşınıyordu.
+
+```zee
+paket "0a ff 00" onaltılık baytları olsun
+paketin bayt sayısı yaz                       # 3
+paketin onaltılık karşılığı yaz               # 0aff00
+sonuç telin onaltılık baytlarını almayı dene olsun
+```
+
+- Kurma: `boş baytlar`, `"…" onaltılık baytları` (derlemede denetlenir),
+  `metnin utf8 baytları`.
+- Çözme (`Sonuç<Baytlar>`): `kodun onaltılık baytlarını almayı dene`,
+  `kodun base64 baytlarını almayı dene`. Bozuk girdi C032'dir; onaltılık için
+  yeni `tür` değeri `biçim`.
+- Okuma: `bayt sayısı`, `onaltılık karşılığı`, `base64 karşılığı`,
+  `utf8 metnini almayı dene`.
+- `a ile b` iki parça da `Baytlar` ise `Baytlar` verir; eşitlik bayt bayttır.
+- `yaz paket` içeriği göstermez, `<3 bayt>` yazar. Anahtar ve belirteç kazara
+  günlüğe düşmesin diye içerik yalnız açık dönüşümle metne çıkar.
+- Tek değer 16 MiB ile sınırlıdır. Yetkinlik istemez.
+
+Sınırlar: `Baytlar` liste öğesi, sözlük değeri ve yapı alanı olamaz; dosyaya
+doğrudan yazılamaz. Alan okuma (`u16`, `u32`), dilim alma ve bağlantıyla bayt
+alışverişi sonraki dilimlerdedir. Göç gerekmez; var olan programların
+davranışı değişmedi. Üç yeni kalıp kelimesi (`baytlar`, `baytları`,
+`baytlarını`) bu adları değişken olarak kullanan programı etkileyebilir.
+
 ## 11 Aralık 2026 — rc.3 sonrası geliştirme güncellemeleri
 
 **Durum:** 1.0.0-dev geliştirme hattı. Bu kayıttaki değişiklik
