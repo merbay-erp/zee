@@ -144,7 +144,7 @@ cargo test --locked
 cargo fmt --all -- --check
 ```
 
-Değişikliğe özel test, belge ve güvenlik kapıları [AGENTS.md](AGENTS.md) içinde.
+Katkıya başlarken [katkı rehberini](KATKI.md) oku. Değişikliğe özel test, belge ve güvenlik kapıları [AGENTS.md](AGENTS.md) içinde.
 İşlerin sırası ve kapanma kanıtları [backlog'da](docs/oncelikli-backlog.md) tutulur.
 
 <details>
