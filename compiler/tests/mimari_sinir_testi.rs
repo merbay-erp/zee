@@ -143,6 +143,7 @@ fn handler_modulleri_yeni_domain_icin_sinir_tasir() {
         ("src/kaynak_sinirlari/degistirme_penceresi.rs", 230),
         ("src/kaynak_sinirlari/profiller.rs", 300),
         ("src/kaynak_sinirlari/web.rs", 80),
+        ("src/kaynak_sinirlari/baglanti/yazma_payi.rs", 40),
         ("src/lsp/cikti.rs", 120),
         ("src/lsp/json.rs", 300),
         ("src/kalici_dosya.rs", 850),
