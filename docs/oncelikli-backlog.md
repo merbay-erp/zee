@@ -2566,6 +2566,24 @@ HEAD rotası olmayan yolda HEAD artık GET rotasıyla eşleşir, gövde yazılma
 `compiler/tests/dosya_yaniti_testi.rs::head_get_rotasinda_gercek_surecte_200_govdesiz`,
 `regression/security/head-get-ortuk.dil`. GB-185 eki.
 
+## K-462 — Hata sınıfları (RFC-0052)
+
+**Durum: TASLAK, kod yok.** Yakalanabilir hatalar `kod` ve çoğu alanda `tür`
+taşıyor; "yeniden denemek anlamlı mı" bilgisi hiçbir hatada yok ve `tür`
+adları alanlar arasında tutarsız. Sürtünme iki üründe görüldü: ürün H aynası
+okuma hatasının `tür`ünü iç içe koşullarla sayıyor ve bağlanma hatalarının
+hepsine aynı geçici durum kodunu veriyor; ürün J'nin uçları hatadan sonra dört karardan birini
+veriyor. [RFC-0052](../rfcs/0052-hata-siniflari.md) var olan `kod` ve `tür`
+değişmeden kapalı kümeden tek bir sınıf (`geçici`, `kalıcı`, `sınır`,
+`güvenlik`, `kapanış`) ve `hatanın sınıfı` erişimini önerir.
+
+Ürün kanıtının desteklemediği işler açılmaz: işletim sistemi düzeyi
+ayrımlar, `tür` adlarının birleştirilmesi, hata sayaçları, örneklemeli log.
+
+Açık: uygulama kararı proje sahibinde (core freeze; ürün J'nin bugünkü Zee
+kodu hata verisine bakmıyor, ürün H ekibi değişikliği istemedi). Kapanma
+kanıtı RFC'nin kabul ölçütündedir.
+
 ## K-461 — Döngüden erken dönüş gezme payını iade eder
 
 **Durum: KAPALI.** Kaynak: ürün J'nin bayt ölçümü (12 Aralık 2026). Freeze

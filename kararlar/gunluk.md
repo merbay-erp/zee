@@ -1,5 +1,14 @@
 # Syntax karar günlüğü
 
+## K-462 — Hata sınıfları taslağı (12 Aralık 2026)
+
+RFC-0052 taslak olarak yazıldı; kod yok. Ürün J'nin karar tablosu kapsamı
+daralttı: işletim sistemi düzeyi ayrımlar, hata sayaçları ve örneklemeli log
+iki üründe de kullanılmadığından açılmadı. Kalan öneri tek bir kapalı sınıf
+kümesi ve `hatanın sınıfı` erişimi. `veri` içine `sınıf` anahtarı eklemek
+elendi: `hatanın verisi` ve `hatanın json metni` çıktısını bütün var olan
+programlarda değiştirirdi. Uygulama kararı proje sahibinde.
+
 ## K-461 — Döngüden erken dönüş gezme payını iade eder (12 Aralık 2026)
 
 Seçilen: gezme kopyasının C024 zarf payı düşerken iade eden bir nöbetçiye

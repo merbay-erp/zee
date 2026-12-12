@@ -159,7 +159,7 @@ Değişikliğe özel test, belge ve güvenlik kapıları [AGENTS.md](AGENTS.md) 
 | Golden program | **34/34** |
 | Rust + doctest vakası | **1835** |
 | Tanı kimliği | **198 etkin + 3 ayrılmış** |
-| RFC | **51** (14 kabul, 30 geçici kabul, 7 taslak) |
+| RFC | **52** (14 kabul, 30 geçici kabul, 8 taslak) |
 | ADR | **186** (186 kabul) |
 | Normatif spec bölümü | **31** |
 <!-- ZEE-DEPO-SAYILARI:END -->
