@@ -102,3 +102,24 @@ pub(super) fn birlestir(parcalar: Vec<Deger>, satir: usize) -> Result<Deger, Tan
     }
     Ok(Deger::Baytlar(cikti))
 }
+
+/// Dilim B: konumlu okuma. `bicim` varsa `Sonuç<TamSayı>`, yoksa kaynağın
+/// içinde kalan (boyu kaynağı, yani 16 MiB'ı aşamayan) dilimin kopyası.
+pub(super) fn konumlu_oku(
+    bicim: Option<crate::agac::BaytBicimi>,
+    degerler: &[Deger],
+    satir: usize,
+) -> Result<Deger, Tani> {
+    Ok(match (bicim, degerler) {
+        (Some(bicim), [Deger::Baytlar(veri), Deger::TamSayi(konum)]) => {
+            match kodlama::buyuk_uclu_tamsayi(veri, *konum, bicim.boy()) {
+                Ok(sayi) => basarili(Deger::TamSayi(sayi)),
+                Err(hata) => kodlama_hatasi(hata),
+            }
+        }
+        (None, [Deger::Baytlar(veri), Deger::TamSayi(konum), Deger::TamSayi(adet)]) => {
+            cozum(kodlama::bayt_dilimi(veri, *konum, *adet).map(<[u8]>::to_vec))
+        }
+        _ => return Err(ic_hata(satir)),
+    })
+}

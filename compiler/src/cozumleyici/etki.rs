@@ -592,6 +592,7 @@ fn ifade_bilgisi(ifade: &Ifade, bilgi: &mut Bilgi) {
         }
         Ifade::Birlestir(parcalar)
         | Ifade::MantiksalZincir { parcalar, .. }
+        | Ifade::BaytOkuma(_, parcalar)
         | Ifade::ListeSabiti(parcalar) => {
             for parca in parcalar {
                 ifade_bilgisi(parca, bilgi);
@@ -629,10 +630,9 @@ fn ifade_bilgisi(ifade: &Ifade, bilgi: &mut Bilgi) {
             ifade_bilgisi(tarih, bilgi);
             ifade_bilgisi(miktar, bilgi);
         }
-        Ifade::ListeOgesi { liste, sira, .. } => {
-            ifade_bilgisi(liste, bilgi);
-            ifade_bilgisi(sira, bilgi);
-        }
+        Ifade::ListeOgesi { liste, sira, .. } => [liste, sira]
+            .into_iter()
+            .for_each(|i| ifade_bilgisi(i, bilgi)),
         Ifade::MetinSabiti(_)
         | Ifade::SayiSabiti(_)
         | Ifade::OndalikSabiti { .. }

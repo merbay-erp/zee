@@ -11,6 +11,13 @@ bütün parçalar `Baytlar` ise `Baytlar` verir. Elenen: ayrı `birleşimi` kal�
 `onaltılıktan` kelimesi, yeni tanı kodu (C032 `biçim` yetti), içeriği gösteren
 değer metni, liste öğesi olarak bayt. Dilim alma okuyucuyla Dilim B'ye kaldı.
 
+Dilim B (12 Aralık 2026, ADR-186): `paketin K baytından u16be okumayı dene` ve
+`paketin K baytından N baytını okumayı dene`. `baytından`, `baytını`, `okumayı
+dene` K-389'un kelimeleridir; yeni kelimeler yalnız `u8`, `u16be`, `u32be`.
+Elenen: durum tutan `okuyucu` (`okuyucudan u16be okumayı dene`), `önekli en
+çok` alanı, `atlamayı dene`, Türkçe biçim adı (`2 baytlık büyük uçlu`), biçimi
+metin argümanı yapmak, sınır dışında çalışma hatası veren ikinci kalıp.
+
 ## K-456 — Kapanan çıktı panik metni basmaz (10 Aralık 2026)
 
 Seçilen: `dil … | head` sessizce durur, çıkış kodu 1 korunur (spec/05). Elenen:

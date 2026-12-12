@@ -19,7 +19,11 @@
 //!   bilinen, satırı ≤ 76 olan ve geri çözülünce aynı metni veren tek
 //!   yazımdır;
 //! - K-448 kabul edilen JSON belgesinin kanonik metni girdiden uzun değildir
-//!   ve okununca aynı düğümü verir; URL bileşeninin boyu önceden bilinir.
+//!   ve okununca aynı düğümü verir; URL bileşeninin boyu önceden bilinir;
+//! - K-459 onaltılık kodlama çözülünce aynı baytları verir, kabul edilen her
+//!   onaltılık metin boşluklar atılınca kanonik yazımla harf duyarsız eşittir;
+//!   konumlu bayt okuması güvenli dilimle aynı sonucu verir, sınır dışına
+//!   erişmez ve tamsayı alanı baytların büyük uçlu değeridir.
 //!
 //! Aynı dosya `tests/kodlama_fuzz_testi.rs` ve
 //! `fuzz/fuzz_targets/kodlama.rs` tarafından `#[path]` ile kullanılır.
@@ -41,6 +45,8 @@ pub fn denetle(baytlar: &[u8]) {
     qp_kodla(&metin);
     json(&metin);
     url(&metin);
+    onaltilik(baytlar, &metin, tavan);
+    bayt_alani(baytlar);
 }
 
 fn kumeli(
@@ -237,4 +243,46 @@ fn url(metin: &str) {
     assert!(kod
         .bytes()
         .all(|b| b.is_ascii_alphanumeric() || b"-._~%".contains(&b)));
+}
+
+fn onaltilik(ham: &[u8], metin: &str, tavan: usize) {
+    let kod = kodlama::onaltilik_kodla(ham);
+    assert_eq!(kod.len(), kodlama::onaltilik_boyu(ham.len()));
+    assert_eq!(kodlama::onaltilik_coz(&kod, ham.len()).as_deref(), Ok(ham));
+    match kodlama::onaltilik_coz(metin, tavan) {
+        Ok(cozulen) => {
+            assert!(cozulen.len() <= tavan);
+            let bosluksuz: String = metin.chars().filter(|h| *h != ' ').collect();
+            assert_eq!(
+                kodlama::onaltilik_kodla(&cozulen),
+                bosluksuz.to_ascii_lowercase()
+            );
+        }
+        Err(hata) => konum_girdide(&hata, metin.len()),
+    }
+}
+
+/// İlk iki bayt konumu ve adedi seçer (işaretli: negatifler de denenir).
+fn bayt_alani(ham: &[u8]) {
+    let konum = i64::from(ham.first().copied().unwrap_or(0) as i8);
+    let adet = i64::from(ham.get(1).copied().unwrap_or(0) as i8);
+    let beklenen = usize::try_from(konum)
+        .ok()
+        .zip(usize::try_from(adet).ok())
+        .and_then(|(k, a)| ham.get(k..k.checked_add(a)?));
+    match kodlama::bayt_dilimi(ham, konum, adet) {
+        Ok(dilim) => assert_eq!(Some(dilim), beklenen),
+        Err(hata) => {
+            assert!(beklenen.is_none());
+            konum_girdide(&hata, ham.len());
+        }
+    }
+    for boy in [1usize, 2, 4] {
+        let alan = usize::try_from(konum)
+            .ok()
+            .and_then(|k| ham.get(k..k.checked_add(boy)?));
+        let okunan = kodlama::buyuk_uclu_tamsayi(ham, konum, boy).ok();
+        let deger = alan.map(|a| a.iter().fold(0i64, |t, b| t * 256 + i64::from(*b)));
+        assert_eq!(okunan, deger);
+    }
 }

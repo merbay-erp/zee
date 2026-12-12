@@ -350,6 +350,36 @@ impl AstKaynakAraligi {
     }
 }
 
+/// K-459: işaretsiz, büyük uçlu (ağ sırası) sabit genişlikli tamsayı biçimleri.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum BaytBicimi {
+    U8,
+    U16Be,
+    U32Be,
+}
+
+impl BaytBicimi {
+    pub const ADLAR: &'static str = "u8, u16be, u32be";
+
+    pub fn addan(ad: &str) -> Option<Self> {
+        match ad {
+            "u8" => Some(Self::U8),
+            "u16be" => Some(Self::U16Be),
+            "u32be" => Some(Self::U32Be),
+            _ => None,
+        }
+    }
+
+    /// Biçimin bayt genişliği.
+    pub fn boy(self) -> usize {
+        match self {
+            Self::U8 => 1,
+            Self::U16Be => 2,
+            Self::U32Be => 4,
+        }
+    }
+}
+
 #[derive(Debug, Clone)]
 pub enum Ifade {
     /// Parser'ın her semantic ifade düğümüne zorunlu olarak eklediği kesin
@@ -500,6 +530,13 @@ pub enum Ifade {
         tarih: Box<Ifade>,
         miktar: Box<Ifade>,
     },
+    /// K-459 (RFC-0050 Dilim B): konumdan saf okuma; konum sıfır tabanlıdır,
+    /// sınır dışı okuma C032 `eksik` Sonucudur. Argümanlar sırayla kaynak,
+    /// konum ve (dilimde) bayt sayısıdır.
+    ///
+    /// - `bicim: Some` — `paketin K baytından u16be okumayı dene` → `Sonuç<TamSayı>`
+    /// - `bicim: None` — `paketin K baytından N baytını okumayı dene` → `Sonuç<Baytlar>`
+    BaytOkuma(Option<BaytBicimi>, Vec<Ifade>),
     /// `başlangıç ile bitiş arasındaki günler` → TamSayı, işaretli (K-057).
     GunFarki {
         birinci: Box<Ifade>,

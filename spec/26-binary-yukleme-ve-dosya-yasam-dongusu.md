@@ -340,9 +340,30 @@ açık `onaltılık karşılığı` ya da `base64 karşılığı` ile çıkar.
 ZORUNLU (K-459): Bu bölümün dönüşümleri saftır: yetkinlik istemez ve IO izine
 olay yazmaz.
 
-AÇIK (K-459): Dilim alma, okuyucu ve sabit genişlikli tamsayılar (RFC-0050
-Dilim B), tamsayı yazımı ve yerinde büyüme (Dilim C), bağlantı ve dosyayla
-`Baytlar` alışverişi (Dilim D), yapı alanı ve `base64url` açılmadı.
+ZORUNLU (K-459): `<baytlar>ın <konum> baytından <biçim> okumayı dene`
+`Sonuç<TamSayı>` verir. Konum sıfır tabanlıdır. Biçim `u8`, `u16be` ya da
+`u32be`dir: 1, 2 ya da 4 baytlık işaretsiz, büyük uçlu (ağ sırası) tamsayı.
+Değer her zaman `0 ≤ değer < 2³²` aralığındadır; negatife dönmez. Bilinmeyen
+biçim S015 derleme tanısıdır.
+
+ZORUNLU (K-459): `<baytlar>ın <konum> baytından <n> baytını okumayı dene`
+`Sonuç<Baytlar>` verir: kaynağın `[konum, konum + n)` aralığının kopyası.
+`n = 0` geçerlidir ve `konum` içeriğin boyuna eşit olabilir.
+
+ZORUNLU (K-459): Konumlu okuma aralığı okumadan ÖNCE denetler ve sınır dışına
+erişmez. `konum + boy` içeriğin boyunu aşarsa C032 `tür: eksik` ve `konum`
+(içeriğin boyuyla sınırlı istenen konum); konum ya da bayt sayısı negatifse
+C032 `tür: aralık` başarısız Sonuç döner. Toplam taşması `eksik`tir. Dilim
+yalnız var olan baytlar kadar yer ayırır; bildirilen boy belleği büyütemez.
+Hata çalışma hatası değildir ve içeriği taşımaz.
+
+ZORUNLU (K-459): Konumlu okumada kaynak `Baytlar`, konum ve bayt sayısı
+`TamSayı` OLMAK ZORUNDADIR; başka tür T017'dir. Okuma saftır.
+
+AÇIK (K-459): Durum tutan okuyucu, uzunluk önekli alan, küçük uçlu, işaretli
+ve 64 bit biçimler ürün kanıtı olmadığından açılmadı (ADR-186). Tamsayı yazımı
+ve yerinde büyüme (RFC-0050 Dilim C), bağlantı ve dosyayla `Baytlar`
+alışverişi (Dilim D), yapı alanı ve `base64url` açılmadı.
 `x x ile y olsun` `Baytlar` için her adımda kopyalar.
 
 ## Bellekteki MIME gövdesi — K-432

@@ -35,10 +35,31 @@ sonuç telin onaltılık baytlarını almayı dene olsun
 - Tek değer 16 MiB ile sınırlıdır. Yetkinlik istemez.
 
 Sınırlar: `Baytlar` liste öğesi, sözlük değeri ve yapı alanı olamaz; dosyaya
-doğrudan yazılamaz. Alan okuma (`u16`, `u32`), dilim alma ve bağlantıyla bayt
-alışverişi sonraki dilimlerdedir. Göç gerekmez; var olan programların
+doğrudan yazılamaz. Tamsayı yazımı ve bağlantıyla bayt alışverişi sonraki
+dilimlerdedir. Göç gerekmez; var olan programların
 davranışı değişmedi. Üç yeni kalıp kelimesi (`baytlar`, `baytları`,
 `baytlarını`) bu adları değişken olarak kullanan programı etkileyebilir.
+
+### Baytlardan alan ve dilim okuma (K-459, RFC-0050 Dilim B)
+
+İkili paketin alanları konumdan, sınır denetimiyle okunur. Konum sıfır
+tabanlıdır.
+
+```zee
+sürüm paketin 2 baytından u16be okumayı dene olsun      # Sonuç<TamSayı>
+boy paketin 24 baytından u32be okumayı dene olsun
+yük paketin 32 baytından 8 baytını okumayı dene olsun   # Sonuç<Baytlar>
+```
+
+- Biçimler: `u8`, `u16be`, `u32be` (işaretsiz, büyük uçlu). Bilinmeyen biçim
+  derleme hatasıdır (S015).
+- Paketin dışına taşan okuma programı durdurmaz: C032 `tür: eksik` Sonucudur.
+  Negatif konum ya da bayt sayısı `tür: aralık`tır.
+- Dilim yalnız var olan baytlar kadar yer ayırır; paketteki boy alanı belleği
+  büyütemez.
+
+Durum tutan okuyucu, küçük uçlu, işaretli ve 64 bit biçimler açılmadı. Üç yeni
+kalıp kelimesi: `u8`, `u16be`, `u32be`. Göç gerekmez.
 
 ## 11 Aralık 2026 — rc.3 sonrası geliştirme güncellemeleri
 

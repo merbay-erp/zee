@@ -72,6 +72,7 @@ impl Gezici {
             Ifade::Birlestir(xs)
             | Ifade::ListeSabiti(xs)
             | Ifade::Intrinsic { argumanlar: xs, .. }
+            | Ifade::BaytOkuma(_, xs)
             | Ifade::IslemCagrisi { argumanlar: xs, .. } => {
                 for x in xs {
                     self.ifade(x, satir, d + 1)?;

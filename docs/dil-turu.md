@@ -534,6 +534,16 @@ dene` ya da `base64 baytlarını almayı dene` ile çözülür; bozuk girdi C032
 Sonucudur. `a ile b` iki `Baytlar`ı birleştirir. Metne dönüş açıktır:
 `onaltılık karşılığı`, `base64 karşılığı`, `utf8 metnini almayı dene`.
 İşlem imzasında `Baytlar`, `Baytlar sonucu`, `Baytlar seçeneği` yazılır.
+
+Alan ve dilim konumdan okunur; konum sıfır tabanlıdır ve paketin dışına taşan
+okuma programı durdurmaz, C032 Sonucu olur:
+
+```zee
+sürüm paketin 2 baytından u16be okumayı dene olsun      # Sonuç<TamSayı>
+yük paketin 32 baytından 8 baytını okumayı dene olsun   # Sonuç<Baytlar>
+```
+
+Biçimler `u8`, `u16be`, `u32be`dir (işaretsiz, büyük uçlu).
 `Baytlar` listeye, sözlüğe ve yapı alanına konmaz; tek değer 16 MiB'ı aşamaz.
 
 ## 17. Tarih, saat, süre

@@ -420,6 +420,9 @@ fn ifade_denetle_ic(
             }
             Ok(Tur::Metin)
         }
+        Ifade::BaytOkuma(bicim, argumanlar) => {
+            super::baytlar::konumlu_okuma(*bicim, argumanlar, ortam, baglam, satir)
+        }
         Ifade::GunSonrasi { tarih, miktar } => {
             let tarih_turu = ifade_denetle(tarih, ortam, baglam, satir)?;
             if tarih_turu != Tur::Tarih {

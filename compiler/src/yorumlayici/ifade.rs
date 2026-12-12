@@ -335,6 +335,15 @@ pub(super) fn degerlendir_async<'a>(
                     _ => Err(ic_hata(satir)),
                 }
             }
+            Ifade::BaytOkuma(bicim, argumanlar) => {
+                let mut degerler = Vec::with_capacity(argumanlar.len());
+                for arguman in argumanlar {
+                    degerler.push(
+                        degerlendir_async(arguman, ortam, program, io, derinlik, satir).await?,
+                    );
+                }
+                baytlar::konumlu_oku(*bicim, &degerler, satir)
+            }
             Ifade::GunSonrasi { tarih, miktar } => {
                 let (yil, ay, gun) =
                     match degerlendir_async(tarih, ortam, program, io, derinlik, satir).await? {

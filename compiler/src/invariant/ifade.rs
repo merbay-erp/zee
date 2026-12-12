@@ -129,7 +129,7 @@ impl Denetleyici<'_> {
                 self.ifadeyi_dogrula(tarih, &format!("{yol}.tarih"), satir, false)?;
                 self.ifadeyi_dogrula(miktar, &format!("{yol}.miktar"), satir, false)?;
             }
-            Ifade::IslemCagrisi { argumanlar, .. } => {
+            Ifade::IslemCagrisi { argumanlar, .. } | Ifade::BaytOkuma(_, argumanlar) => {
                 for (sira, arguman) in argumanlar.iter().enumerate() {
                     self.ifadeyi_dogrula(
                         arguman,

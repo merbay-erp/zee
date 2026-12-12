@@ -1,0 +1,62 @@
+# K-459 (RFC-0050 Dilim B) — ürün J F007: çerçeve üst bilgisinin alanları.
+# Ürün alanları mutlak konumdan okuyor: baytları TamSayı listesinde tutup her
+# alan için öğeleri tek tek alıyor ve 256'nın kuvvetleriyle çarpıyor (u16 ve
+# u32 için ayrı işlemler, çağrı biçimi burada korunur). Sınır denetimi
+# çağıranın sorumluluğunda; kısa çerçevede liste erişimi çalışma hatasıdır. Değişiklik öncesi `baytından …
+# okumayı dene` yalnız dosya kalıbıydı (S015). Küçültmede alan adları ve
+# sihirli değer yer tutucudur; yerleşim (2+2+2+2+4+4+4+4+4+4 = 32) aynıdır.
+işlem u16 oku
+    paketi Baytlar olarak al
+    konumu TamSayı olarak al
+    TamSayı döndürür
+
+    alan paketin konum baytından u16be okumayı dene olsun
+    alan başarılıysa
+        alanın değeri döndür
+    -1 döndür
+
+işlem u32 oku
+    paketi Baytlar olarak al
+    konumu TamSayı olarak al
+    TamSayı döndürür
+
+    alan paketin konum baytından u32be okumayı dene olsun
+    alan başarılıysa
+        alanın değeri döndür
+    -1 döndür
+
+işlem çerçeveyi yorumla
+    teli Metin olarak al
+    Metin sonucu döndürür
+
+    çözüm telin onaltılık baytlarını almayı dene olsun
+    çözüm başarılıysa
+        paket çözümün değeri olsun
+        boy paketin bayt sayısı olsun
+        boy 32 den küçükse
+            "kisa_cerceve" hatasını döndür
+        sürüm paket ve 2 ile u16 oku olsun
+        üst_boy paket ve 6 ile u16 oku olsun
+        kanal paket ve 12 ile u32 oku olsun
+        yük_boyu paket ve 24 ile u32 oku olsun
+        üst_boy 32 ye eşit değilse
+            "ust_bilgi_boyu" hatasını döndür
+        yük paketin 32 baytından yük_boyu baytını okumayı dene olsun
+        yük başarılıysa
+            gövde yükün değeri olsun
+            özet "sürüm " ile sürüm ile " kanal " ile kanal ile " yük " ile gövdenin onaltılık karşılığı olsun
+            özeti döndür
+        "yuk_eksik" hatasını döndür
+    "onaltilik_hane" hatasını döndür
+
+başlık "0102000100000020000000000000002a0000000b0000000c0000000200000001" olsun
+tam başlık ile "beef" olsun
+kırpık başlık ile "be" olsun
+teller tam, kırpık, başlık, "0102", "zz" listesi olsun
+her tel için
+    sonuç tel için çerçeveyi yorumla olsun
+    sonuç başarılıysa
+        sonucun değeri yaz
+    sonuç başarısızsa
+        hata sonucun hatası olsun
+        hatanın mesajı yaz
