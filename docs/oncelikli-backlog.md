@@ -2590,7 +2590,7 @@ Kanıt: `kaynak_sinirlari_testi::dongudan_erken_donus_gezme_payini_iade_eder`,
 `regression/runtime/heap-zarfi-dongu-erken-donus.dil`.
 ## K-460 — Kripto ilkelleri (RFC-0051)
 
-**Durum: KISMİ.** Ürün J uçtan uca anahtar kurulumunun Zee referans ucunu
+**Durum: KAPALI** (12 Aralık 2026; Dilim A–C uygulandı). Ürün J uçtan uca anahtar kurulumunun Zee referans ucunu
 yazıyor; Zee'de X25519, HKDF-SHA256, ChaCha20-Poly1305, `Baytlar` üzerinde
 SHA-256, kriptografik rastgele bayt, sabit zamanlı karşılaştırma ve anahtar
 malzemesi için sır değeri yoktu. [RFC-0051](../rfcs/0051-kripto-ilkelleri.md)
@@ -2619,8 +2619,14 @@ C035; sağlayıcı `curve25519-dalek` ve `hmac` + `sha2` (yeni paket yok).
 Kanıt: `anlasma_testi`, `guvenlik::anlasma` RFC vektörleri,
 `dogfood/urun-j/korpus/j013-anahtar-kurulumu.dil`.
 
-Açık: ChaCha20-Poly1305 (Dilim C). Kapanma kanıtı: RFC 8439 vektörleri,
-kötüye kullanım testleri, GB kaydı ve ürün aynası.
+Kapanan (Dilim C, ADR-192, GB-216): ChaCha20-Poly1305 mühürleme ve açma
+(RFC 8439), tek adlı doğrulama hatası (C035 `tür: doğrulama`); sağlayıcı
+zaten doğrudan bağımlılık olan `chacha20poly1305`. Kanıt: `muhur_testi`,
+`guvenlik::muhur` RFC vektörü, `dogfood/urun-j/korpus/j014-cerceve-muhru.dil`.
+
+Kalan sınırlar bilinçlidir ve yeni ürün kanıtı gelmeden açılmaz: nonce
+tekrarını önleyen durumlu akış, akışlı mühürleme, başka eğri/özet/şifre,
+bağımsız kripto denetimi (v1.0.0 öncesi dış denetim kapsamında).
 
 ## K-459 — Sınırlı baytlar ve ikili paket okuma/yazma (RFC-0050)
 

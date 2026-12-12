@@ -467,6 +467,18 @@
    "aciklama": "`türevin 0 baytından 32 baytlık sırrı` sırrın bir dilimini ayrı Sır olarak verir; `... 68 baytlık hkdf sırrını almayı dene` çıktı boyunu belirtir (K-460)."
   },
   {
+   "kelime": "chacha20",
+   "aciklama": "`anahtar nonce ek açık ile chacha20 mühürlemeyi dene` ve `anahtar nonce ek mühür ile chacha20 açmayı dene` → Sonuç<Baytlar> (RFC 8439 ChaCha20-Poly1305). Anahtar 32 baytlık Sır, nonce 12 bayt; aynı anahtarla aynı nonce iki kez kullanılmaz (K-460)."
+  },
+  {
+   "kelime": "mühürlemeyi",
+   "aciklama": "`anahtar nonce ek açık ile chacha20 mühürlemeyi dene` açık metni şifreler ve ek veriyle birlikte doğrulanır kılar; 16 baytlık etiket çıktının sonundadır (K-460)."
+  },
+  {
+   "kelime": "açmayı",
+   "aciklama": "`anahtar nonce ek mühür ile chacha20 açmayı dene` mührü doğrulayıp açar; doğrulanamazsa C035 `tür: doğrulama` döner ve açık metin verilmez (K-460)."
+  },
+  {
    "kelime": "u8",
    "aciklama": "Baytlar içinden tek baytlık işaretsiz tamsayı okur → Sonuç<TamSayı> (RFC-0050). Konum sıfır tabanlıdır; sınır dışı okuma C032 `eksik` Sonucudur, yetkinlik istemez.\n\n`sürüm paketin 0 baytından u8 okumayı dene olsun`"
   },
@@ -1521,8 +1533,8 @@
   },
   {
    "kod": "C035",
-   "ne_oldu": "Kripto ilkeli girdiyi reddetti (RFC-0051 Dilim B)",
-   "cozum": "`Hata` verisinin `tür` değerine bak: `uzunluk` (X25519 anahtarı 32 bayt değil ya da HKDF çıktısı 1–255 bayt dışında), `zayıf_anahtar` (karşı ucun açık anahtarı ortak sır üretmiyor; bağlantıyı reddet). Hata içerik taşımaz (K-460)"
+   "ne_oldu": "Kripto ilkeli girdiyi reddetti (RFC-0051 Dilim B–C)",
+   "cozum": "`Hata` verisinin `tür` değerine bak: `uzunluk` (X25519 anahtarı 32 bayt değil, HKDF çıktısı 1–255 bayt dışında, ChaCha20 anahtarı 32 ya da nonce 12 bayt değil, mühürlenecek veri çok büyük), `zayıf_anahtar` (karşı ucun açık anahtarı ortak sır üretmiyor; bağlantıyı reddet), `doğrulama` (mühür açılamadı: anahtar, nonce, ek veri ya da mühür uyuşmuyor; veriyi kullanma). Hata içerik taşımaz (K-460)"
   },
   {
    "kod": "D001",

@@ -21,6 +21,7 @@ pub(super) fn intrinsic_turunu_cevir(tur: IntrinsicTuru) -> Tur {
         IntrinsicTuru::Baytlar => Tur::Baytlar,
         IntrinsicTuru::Sir => Tur::Sir,
         IntrinsicTuru::SirSonucu => Tur::Sonuc(VeriTuru::Sir),
+        IntrinsicTuru::BaytlarSonucu => Tur::Sonuc(VeriTuru::Baytlar),
     }
 }
 

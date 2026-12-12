@@ -447,6 +447,22 @@ TANIMLI (K-460): Anahtar anlaşması, türetme ve sır dilimi saftır: IO izine
 olay yazmaz, hata değeri girdi ya da çıktı içeriği taşımaz. `kriptografi`
 yetkinliği ister. Playground anahtar anlaşması ve türetme yapmaz (C028).
 
+ZORUNLU (K-460): `<anahtar> <nonce> <ek> <açık> ile chacha20 mühürlemeyi
+dene` RFC 8439 ChaCha20-Poly1305 ile mühürler ve şifreli metni, sonunda 16
+baytlık etiketle, `Sonuç<Baytlar>` olarak verir. Anahtar 32 baytlık `Sır`,
+nonce 12 baytlık `Baytlar`, ek veri ve açık metin `Baytlar`dır ve boş
+olabilir. Anahtar ya da nonce boyu yanlışsa, ya da çıktı `Baytlar` tavanını
+aşacaksa sonuç C035 `tür: uzunluk`tur.
+
+ZORUNLU (K-460): `<anahtar> <nonce> <ek> <mühür> ile chacha20 açmayı dene`
+mührü doğrular ve açık metni `Sonuç<Baytlar>` olarak verir. Doğrulanamayan
+mühür C035 `tür: doğrulama` başarısız Sonuçtur: yanlış anahtar, nonce, ek
+veri, bozuk ya da kırpılmış şifreli metin ve etiket aynı hatayı verir ve
+açık metnin hiçbir baytı dönmez.
+
+TANIMLI (K-460): Mühürleme ve açma saftır: IO izine olay yazmaz, hata değeri
+girdi ya da çıktı içeriği taşımaz. `kriptografi` yetkinliği ister.
+
 AÇIK (K-460): Sabit zamanlılık karşılaştırma adımının sözüdür; değerlerin
 okunması, dallanma ve donanım için süre sözü verilmez. Rastgele bayt
 `Baytlar`dır: düşerken sıfırlanmaz ve ize açık yazılır. `Sır`ın sıfırlanması
@@ -454,8 +470,9 @@ en iyi çabadır: yığındaki ara kopyaları, kayıtçıları ve takas alanın�
 kapsamaz, bellek kilitlenmez; `<baytlar>ın sırrı` kaynağı sıfırlamaz ve
 `ifşa edilmiş baytları`nın döndüğü değer korunmaz. Eğri aritmetiğinin ve
 HMAC'in süre davranışı sağlayıcı paketlerin sözüdür; dil açık anahtarın karşı
-uca ait olduğunu doğrulamaz. Kimlik doğrulamalı şifreleme RFC-0051'in sonraki
-dilimidir (ADR-188/190/191).
+uca ait olduğunu doğrulamaz. Dil aynı anahtarla nonce tekrarını önlemez;
+nonce'u ürün kurar. Açılan metin `Baytlar`dır ve sıfırlanmaz; akışlı
+mühürleme yoktur (ADR-188/190/191/192).
 
 AÇIK (K-459): Durum tutan okuyucu, uzunluk önekli alan okuma ve yazımı, küçük
 uçlu, işaretli ve 64 bit biçimler ürün kanıtı olmadığından açılmadı

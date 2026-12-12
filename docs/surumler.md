@@ -161,8 +161,25 @@ giden türevin 0 baytından 32 baytlık sırrı olsun                # Sır dili
 
 Yeni kelimeler: `x25519`, `hkdf`, `ortak`, `sırrını`, `baytlık`. Göç gerekmez.
 
-Kimlik doğrulamalı şifreleme sonraki dilimdedir
-([RFC-0051](../rfcs/0051-kripto-ilkelleri.md)).
+### Kimlik doğrulamalı şifreleme (K-460, RFC-0051 Dilim C)
+
+```zee
+mühürlü anahtar nonce ek açık ile chacha20 mühürlemeyi dene olsun   # Baytlar sonucu
+açılan anahtar nonce ek mühür ile chacha20 açmayı dene olsun        # Baytlar sonucu
+```
+
+- RFC 8439 ChaCha20-Poly1305. Anahtar 32 baytlık `Sır`, nonce 12 baytlık
+  `Baytlar`; ek veri şifrelenmez ama doğrulanır. 16 baytlık etiket mührün
+  sonundadır.
+- Mühür doğrulanamazsa sonuç C035 `tür: doğrulama`dır: yanlış anahtar, nonce,
+  ek veri ve bozuk mühür aynı hatayı verir, açık metin dönmez. Boy hataları
+  C035 `tür: uzunluk`tur.
+- **Aynı anahtarla aynı nonce'u iki kez kullanma.** Dil bunu önleyemez;
+  nonce'u sayaçtan kur (örnek: `dogfood/urun-j/korpus/j014-cerceve-muhru.dil`).
+- Saftır: IO izine olay yazmaz. `kriptografi` yetkinliği ister.
+
+Yeni kelimeler: `chacha20`, `mühürlemeyi`, `açmayı`. Göç gerekmez. Bununla
+[RFC-0051](../rfcs/0051-kripto-ilkelleri.md)'in üç dilimi de uygulandı.
 
 ## 11 Aralık 2026 — rc.3 sonrası geliştirme güncellemeleri
 

@@ -586,6 +586,15 @@ açık özelin x25519 açık anahtarı olsun
 ortak özel karşı_açık ile x25519 ortak sırrını almayı dene olsun
 ```
 
+Oturum anahtarıyla veri mühürlenir; ek veri şifrelenmez ama doğrulanır:
+
+```zee
+mühürlü anahtar nonce ek açık ile chacha20 mühürlemeyi dene olsun
+açılan anahtar nonce ek mühür ile chacha20 açmayı dene olsun
+```
+
+Aynı anahtarla aynı nonce iki kez kullanılmaz.
+
 ## 17. Tarih, saat, süre
 
 ```
