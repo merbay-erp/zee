@@ -1,5 +1,11 @@
 # Syntax karar günlüğü
 
+## K-465 — İşletim sistemi izolasyonu (12 Aralık 2026)
+
+Süreç içi sandbox V1'de yok; izolasyon dağıtım katmanında. Elenenler ve
+yeniden açma koşulu ADR-193'te. Güvenlik sözü olarak değil, açık sınır
+olarak kayıtlı.
+
 ## K-464 — `main.rs` bütçesi (12 Aralık 2026)
 
 Dosya bölünmeden önce 8.100 satırda donduruldu ve haritası yazıldı. Elenen:
