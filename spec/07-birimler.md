@@ -41,6 +41,10 @@ bağını bu kaynak yüzeyine eklemiştir.
   kökenini taşır; satır birimin metnine göredir. CLI alıntıyı birim
   dosyasından alır, LSP tanıyı `kullan` satırına taşıyıp birim adını ve
   özgün satırı söyler (K-164/ADR-072).
+- TANIMLI (K-467, K-470): tanı toplamada birimde doğan tanılar ana kaynağın
+  tanılarından önce gelir. Bir birim çözülemediğinde ana kaynağın tanıları
+  bastırılmaz; her birinin önerisine çözülemeyen birimin adını taşıyan bir
+  not eklenir. Birimin kendi tanısı not taşımaz.
 - Birimlerin döngüsel kullanımı **YASAK** (A009); ortak tanımlar üçüncü
   birime taşınır.
 
