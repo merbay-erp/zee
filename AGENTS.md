@@ -61,6 +61,12 @@ geçer. Yeni sahipler-arası SCC eklenemez. Zorunlu geçici istisna
 ISO son tarih ve kaldırma K-işi olmadan kabul edilmez; kaybolan ya da süresi
 dolan izin aynı committe temizlenir.
 
+`compiler/src` altına `unsafe` ekleyen, kaldıran ya da taşıyan iş aynı committe
+`compiler/tests/fixtures/unsafe-envanteri-v1.tsv` satırını sınıfı ve
+açıklamasıyla günceller; her blok hemen üstünde `// SAFETY:` gerekçesi taşır
+(K-463, `docs/unsafe-envanteri.md`). Gerekçesiz blok clippy kapısında,
+kayıtsız kullanım `mimari_sinir_testi` içinde reddedilir.
+
 GitHub workflow `uses:` satırları yerel action dışında yalnız 40 haneli
 immutable commit SHA kullanır. Yeni/yükseltilen action aynı committe
 `docs/github-actions-pinleri-v1.tsv` içindeki sürüm, SHA ve resmî kaynak

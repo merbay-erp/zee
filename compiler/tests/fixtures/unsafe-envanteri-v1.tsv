@@ -1,0 +1,26 @@
+# zee-unsafe-envanteri-1
+# K-463: compiler/src altında `unsafe` içeren her dosya, exact kullanım sayısı (blok, fn, impl, extern), sınıfı ve ne için kullanıldığı.
+# Sayı ya da dosya kümesi değişince `mimari_sinir_testi::unsafe_envanteri_kaynakla_birebirdir` kırılır; satır bilinçli güncellenir.
+# dosya	adet	sinif	aciklama
+compiler/src/bin/olcum.rs	2	ölçüm	getrusage ile süreç tepe belleği okunur
+compiler/src/cli/adli_dinleyici.rs	8	tanımlayıcı devri	devralınan dinleyici tanımlayıcısının türü ve adresi doğrulanır, FD_CLOEXEC verilir, sahiplik bir kez devralınır; devir ortam değişkeni silinir
+compiler/src/cli/ag_baglantisi.rs	1	olay bekleme	poll ile bağlantı tanımlayıcıları süre sınırlı beklenir
+compiler/src/cli/cekirdek_dokumu.rs	2	süreç sınırı	getrlimit/setrlimit ile çekirdek dökümü kapatılır (K-440)
+compiler/src/cli/kapsam.rs	1	kimlik sorgusu	geteuid ile etkin kullanıcı kimliği okunur
+compiler/src/cli/web_isci_grubu.rs	15	süreç ve sinyal	işçi grubu: boru, tanımlayıcı çoğaltma ve devri, sinyal işleyicisi kaydı, üst süreç ve grup sinyali
+compiler/src/cli/web_test_kit.rs	1	kimlik sorgusu	geteuid (yalnız test çıktı rolü)
+compiler/src/eposta/mime/dosya.rs	1	dosya kimliği	Windows GetFileInformationByHandle ile ek dosyasının kimliği okunur
+compiler/src/guvenlik/sir_dizini.rs	10	güvenli dosya açma	open/openat O_NOFOLLOW ile sır dizini bağ izlemeden açılır, fstat ile sahiplik ve kip doğrulanır
+compiler/src/guvenlik/sir_dizini/testler.rs	1	test düzeneği	mkfifo ile olağan olmayan dosya türü üretilir
+compiler/src/guvenlik/veri_koku.rs	10	güvenli dosya açma	openat/fstatat ile paylaşılan veri kökü bağ izlemeden gezilir ve doğrulanır
+compiler/src/kalici_dosya.rs	6	dosya öznitelikleri	fgetxattr/fsetxattr ile genişletilmiş öznitelik taşınır
+compiler/src/kalici_dosya/cozulmus.rs	2	atomik taşıma	renameat2 (Linux) ve renamex_np (macOS) ile üzerine yazmayan atomik yeniden adlandırma
+compiler/src/kalici_dosya/metadata.rs	7	dosya öznitelikleri	sahiplik, genişletilmiş öznitelik ve fcopyfile ile metadata korunur
+compiler/src/kalici_dosya/ozel.rs	6	güvenli dosya oluşturma	yalnız sahibine açık dosya: macOS ACL/filesec ile openx_np, Windows güvenlik tanımlayıcısı ile CreateFileW
+compiler/src/kalici_dosya/platform.rs	10	dosya kilidi ve taşıma	flock (Unix), LockFileEx ve MoveFileExW/ReplaceFileW (Windows)
+compiler/src/kaynak_sinirlari/degistirme_penceresi.rs	4	dosya kilidi	flock (Unix) ve LockFileEx/UnlockFileEx (Windows) ile paylaşımlı okuma kilidi
+compiler/src/kaynak_sinirlari/okuma/bagsiz_okuma.rs	1	tanımlayıcı bayrağı	fcntl ile bayrak okunur
+compiler/src/main.rs	8	test düzeneği	yalnız testler: boru, tanımlayıcı çoğaltma ve kapatma, sinyal yarışı
+compiler/src/web_kapanis.rs	11	sinyal	SIGTERM işleyicisi kaydı ve geri yüklenmesi; işleyici yalnız atomik değere yazar
+compiler/src/web_listener.rs	23	tanımlayıcı devri	devralınan dinleyici ve denetim borularının türü, adresi ve eşi doğrulanır, sahiplik bir kez devralınır
+compiler/src/web_metrikleri.rs	16	tanımlayıcı devri	devralınan metrik borusu doğrulanır ve sahipliği alınır; testlerde boru kurulur

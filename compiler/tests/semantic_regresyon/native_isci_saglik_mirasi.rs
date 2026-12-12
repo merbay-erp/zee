@@ -190,6 +190,7 @@ pub fn calistir(kaynak_yolu: &Path) -> (i64, Vec<String>) {
             while yonetici.try_wait().ok().flatten().is_none() && Instant::now() < son {
                 std::thread::sleep(Duration::from_millis(50));
             }
+            // SAFETY: signals the process group this test created; no memory is passed.
             unsafe { libc::kill(-grup, libc::SIGKILL) };
             let _ = yonetici.wait();
             miras_toplam += miras;

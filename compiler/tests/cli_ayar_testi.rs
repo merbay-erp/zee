@@ -355,6 +355,7 @@ fn ayar_ve_proje_yolu_sembolik_baglari_ve_normal_olmayan_dosya_ret_edilir() {
     // A FIFO must be rejected by metadata before any blocking open/read.
     use std::os::unix::ffi::OsStrExt;
     let fifo = std::ffi::CString::new(p.0.join("zee.ayar").as_os_str().as_bytes()).unwrap();
+    // SAFETY: the path is a live NUL-terminated CString that outlives the call.
     assert_eq!(unsafe { libc::mkfifo(fifo.as_ptr(), 0o600) }, 0);
     ret(p.kos(&[], &[]), "normal");
     fs::remove_file(p.0.join("zee.ayar")).unwrap();

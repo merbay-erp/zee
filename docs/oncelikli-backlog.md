@@ -2566,6 +2566,22 @@ HEAD rotası olmayan yolda HEAD artık GET rotasıyla eşleşir, gövde yazılma
 `compiler/tests/dosya_yaniti_testi.rs::head_get_rotasinda_gercek_surecte_200_govdesiz`,
 `regression/security/head-get-ortuk.dil`. GB-185 eki.
 
+## K-463 — `unsafe` envanteri ve gerekçe kapısı
+
+**Durum: KAPALI.** Kaynak: rekabet planı uzlaştırması SEC-04 (12 Aralık
+2026). Freeze sınıfı `maintenance`. `compiler/src` altında 22 dosyada 146
+`unsafe` kullanımı vardı; 47 blokta (39 kaynak, 8 test) gerekçe yorumu ya
+yoktu ya da bloğun hemen üstünde değildi. Gerekçeler yazıldı;
+`clippy::undocumented_unsafe_blocks` zorunlu kılındı; dosya başına exact sayı
+`compiler/tests/fixtures/unsafe-envanteri-v1.tsv` kaydına bağlandı. Davranış
+değişmedi (yalnız yorum, lint ayarı, test).
+
+Kanıt: `mimari_sinir_testi::unsafe_envanteri_kaynakla_birebirdir`, CI clippy
+(üç platform), [docs/unsafe-envanteri.md](unsafe-envanteri.md).
+
+Bilinçli sınır: Miri kapsamı genişletilmedi; kullanımların tamamı işletim
+sistemi çağrısıdır ve Miri bunları yürütemez.
+
 ## K-462 — Hata sınıfları (RFC-0052)
 
 **Durum: TASLAK, kod yok.** Yakalanabilir hatalar `kod` ve çoğu alanda `tür`
