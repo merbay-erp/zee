@@ -1,5 +1,11 @@
 # Syntax karar günlüğü
 
+## K-464 — `main.rs` bütçesi (12 Aralık 2026)
+
+Dosya bölünmeden önce 8.100 satırda donduruldu ve haritası yazıldı. Elenen:
+tek işte bölmek (web sunucu yolu için davranış riski, dev fark), bütçesiz
+harita (belge kapısız bayatlar).
+
 ## K-462 — Hata sınıfları taslağı (12 Aralık 2026)
 
 RFC-0052 taslak olarak yazıldı; kod yok. Ürün J'nin karar tablosu kapsamı
