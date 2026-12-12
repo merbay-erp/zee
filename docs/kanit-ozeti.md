@@ -56,7 +56,7 @@ Kaynak: `docs/spec-madde-kaniti-v1.tsv`
 | spec/01-sozcukleme.md | 8 | 0 | 0 | 8 | 100 |
 | spec/02-dizim.md | 7 | 0 | 0 | 7 | 100 |
 | spec/03-adlar-ve-kapsam.md | 11 | 0 | 1 | 12 | 91 |
-| spec/04-turler.md | 15 | 0 | 0 | 15 | 100 |
+| spec/04-turler.md | 16 | 0 | 0 | 16 | 100 |
 | spec/05-degerlendirme.md | 10 | 0 | 0 | 10 | 100 |
 | spec/06-hata-modeli.md | 7 | 0 | 0 | 7 | 100 |
 | spec/07-birimler.md | 21 | 1 | 2 | 24 | 87 |
@@ -84,7 +84,7 @@ Kaynak: `docs/spec-madde-kaniti-v1.tsv`
 | spec/29-test-kapsami.md | 5 | 0 | 0 | 5 | 100 |
 | spec/30-editor-analizi-ve-lint.md | 12 | 0 | 1 | 13 | 92 |
 | spec/31-dns-ve-posta-kimlik-dogrulama.md | 41 | 0 | 3 | 44 | 93 |
-| **Toplam** | 529 | 10 | 28 | 567 | 93 |
+| **Toplam** | 530 | 10 | 28 | 568 | 93 |
 
 ## Dogfood ürünleri ve korpusu
 
