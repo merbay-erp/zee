@@ -922,6 +922,8 @@ pub(crate) fn kaynagi_tanilari_oturumlu(
     let mut testler: Vec<Test> = Vec::new();
     let mut yigin: Vec<String> = Vec::new();
     let mut onbellek = CozumOnbellegi::new();
+    // K-470: çözülemeyen birimlerin adları; ana dosyanın tanılarına not düşülür.
+    let mut cozulemeyen: Vec<String> = Vec::new();
     // K-211: rota birimlerinin rotaları denetimde de ana programa katılır.
     let mut rota_birimleri: HashMap<String, Vec<Cumle>> = HashMap::new();
     for (ad, tur, satir) in ayristirici::kullanilan_birimler(tokenlar.tokenlar()) {
@@ -951,7 +953,10 @@ pub(crate) fn kaynagi_tanilari_oturumlu(
                         );
                         testler.extend(birim.testler);
                     }
-                    Err(tani) => tanilar.push(tani),
+                    Err(tani) => {
+                        cozulemeyen.push(ad.clone());
+                        tanilar.push(tani);
+                    }
                 }
             }
             Err(hata) => tanilar.push(yukleme_hatasi(&ad, tur, &hata, satir)),
@@ -1025,7 +1030,31 @@ pub(crate) fn kaynagi_tanilari_oturumlu(
     // gelir. Birim çözülemeyince dışa açtığı adlar bilinmez ve çağrı satırları
     // da tanı üretir; kök neden birimdedir. Sıralama kararlıdır.
     tanilar.sort_by_key(|tani| tani.koken.is_none());
+    cozulemeyen_birim_notunu_ekle(&mut tanilar, &cozulemeyen);
     tanilar
+}
+
+/// K-470: bir birim çözülemediğinde dışa açtığı adlar bilinmez; ana dosyadaki
+/// tanılar bunun sonucu olabilir. Hangisinin yan etki olduğu genel olarak
+/// bilinemediğinden tanı bastırılmaz, önerisine kök nedeni gösteren not eklenir.
+fn cozulemeyen_birim_notunu_ekle(tanilar: &mut [Tani], cozulemeyen: &[String]) {
+    if cozulemeyen.is_empty() {
+        return;
+    }
+    let adlar = cozulemeyen
+        .iter()
+        .map(|ad| format!("\"{ad}\""))
+        .collect::<Vec<_>>()
+        .join(", ");
+    let not = format!(
+        "Not: {adlar} çözülemedi; bu tanı onun sonucu olabilir. Önce oradaki hatayı düzelt."
+    );
+    for tani in tanilar.iter_mut().filter(|tani| tani.koken.is_none()) {
+        tani.oneri = Some(match tani.oneri.take() {
+            Some(oneri) => format!("{oneri} {not}"),
+            None => not.clone(),
+        });
+    }
 }
 
 /// Parser'ın düşürdüğü satırın baş sözü (`isim "Ayşe"` → `isim`) kök nedeni
