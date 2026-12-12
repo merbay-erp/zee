@@ -1,0 +1,57 @@
+# Ürün J aynası (K-460/F008): iki uç ortak sır kurar ve oturum anahtarlarını
+# türetir. Özel anahtarlar burada sabittir (RFC 7748 §6.1 vektörü) ki çıktı
+# yeniden üretilebilsin; gerçek uç `32 rastgele sır` kullanır.
+işlem oturumu türet
+    özeli Sır olarak al
+    karşıyı Baytlar olarak al
+    Sır sonucu döndürür
+
+    ortak özel karşı ile x25519 ortak sırrını almayı dene olsun
+    ortak başarılıysa
+        paylaşılan ortağın değeri olsun
+        tuz boş baytlar olsun
+        etiket "ornek/oturum" olsun
+        bilgi etiketin utf8 baytları olsun
+        türev paylaşılan tuz bilgi ile 68 baytlık hkdf sırrını almayı dene olsun
+        türev başarılıysa
+            türevin değeri döndür
+        "turetme_reddedildi" hatasını döndür
+    "anlasma_reddedildi" hatasını döndür
+
+işlem doğrulama kodu
+    türevi Sır olarak al
+    Metin döndürür
+
+    kuyruk türevin 64 baytından 4 baytlık sırrı olsun
+    açık kuyruğun ifşa edilmiş baytları olsun
+    açığın onaltılık karşılığı döndür
+
+birinci_ham "77076d0a7318a57d3c16c17251b26645df4c2f87ebc0992ab177fba51db92c2a" onaltılık baytları olsun
+ikinci_ham "5dab087e624a8a4b79e17f8b83800ee66f3bb1292618b6fd1c2f8b27ff88e0eb" onaltılık baytları olsun
+birinci birinci_hamın sırrı olsun
+ikinci ikinci_hamın sırrı olsun
+birinci_açık birincinin x25519 açık anahtarı olsun
+ikinci_açık ikincinin x25519 açık anahtarı olsun
+birinci_açığın bayt sayısı yaz
+
+sol birinci ve ikinci_açık ile oturumu türet olsun
+sağ ikinci ve birinci_açık ile oturumu türet olsun
+sol başarılıysa
+    sağ başarılıysa
+        sol_türev solun değeri olsun
+        sağ_türev sağın değeri olsun
+        sol_türev sağ_türeve eşitse
+            "uçlar aynı oturumu türetti" yaz
+        sol_giden sol_türevin 0 baytından 32 baytlık sırrı olsun
+        sol_gelen sol_türevin 32 baytından 32 baytlık sırrı olsun
+        sol_giden sol_gelene eşit değilse
+            "yön anahtarları farklı" yaz
+        sol_kod sol_türev ile doğrulama kodu olsun
+        sağ_kod sağ_türev ile doğrulama kodu olsun
+        sol_kod sağ_koda eşitse
+            "doğrulama kodları uyuşuyor" yaz
+
+zayıf "0000000000000000000000000000000000000000000000000000000000000000" onaltılık baytları olsun
+ret birinci ve zayıf ile oturumu türet olsun
+ret başarısızsa
+    "zayıf açık anahtar reddedildi" yaz

@@ -411,8 +411,9 @@ yetkinlik çalışmayı C028 ile durdurur.
 
 ZORUNLU (K-460): `Sır`ın değer metni `<sır>`dır: içeriği de boyu da
 göstermez. `Sır`ı yazmak, `ile` zincirine katmak ve dosyaya göndermek T071
-derleme hatasıdır. `Sır` liste öğesi, sözlük değeri, yapı alanı, `Sonuç` ya
-da `Seçenek` içeriği olamaz; işlem parametresi ve dönüş türü olabilir.
+derleme hatasıdır. `Sır` liste öğesi, sözlük değeri ve yapı alanı olamaz;
+yalnız `Sonuç` ve `Seçenek` içinde taşınabilir (`Sır sonucu`, `Sır seçeneği`).
+İşlem parametresi ve dönüş türü olabilir.
 
 ZORUNLU (K-460): İki `Sır`ın eşitliği sabit zamanlıdır ve içerikle boya
 bakar. `Sır` ile `Baytlar` eşitliği ve `Sır` üzerinde büyüklük karşılaştırması
@@ -426,14 +427,35 @@ yazar; içerik ize YAZILMAZ. Bu olayı taşıyan iz yeniden oynatılamaz: oynat�
 C028 ile durur ve başka bir değer üretmez. Deterministik `zee-io-1` profilinde
 sır sayaçtan türetilir ve gizlilik sağlamaz.
 
+ZORUNLU (K-460): `<özel> <karşı açık> ile x25519 ortak sırrını almayı dene`
+RFC 7748 X25519 ortak sırrını `Sonuç<Sır>` olarak verir. Özel anahtar `Sır`,
+karşı açık anahtar `Baytlar`dır; biri 32 bayt değilse sonuç C035
+`tür: uzunluk`, ortak sır sıfırsa (düşük dereceli açık anahtar) C035
+`tür: zayıf_anahtar` başarısız Sonuçtur. `<özel>in x25519 açık anahtarı` 32
+baytlık `Baytlar` verir; özel anahtar 32 bayt değilse çalışma C028 ile durur.
+
+ZORUNLU (K-460): `<girdi> <tuz> <bilgi> ile <n> baytlık hkdf sırrını almayı
+dene` RFC 5869 HKDF-SHA256 çıktısını `Sonuç<Sır>` olarak verir. Girdi `Sır`,
+tuz ve bilgi `Baytlar`dır ve boş olabilir; `n` 1–255 dışındaysa sonuç C035
+`tür: uzunluk`tur.
+
+ZORUNLU (K-460): `<sır>ın <k> baytından <n> baytlık sırrı` sırrın sıfır
+tabanlı `k` konumundan `n` baytını ayrı bir `Sır` olarak verir; sırrın
+sınırları dışına taşan ya da boş dilim çalışmayı C028 ile durdurur.
+
+TANIMLI (K-460): Anahtar anlaşması, türetme ve sır dilimi saftır: IO izine
+olay yazmaz, hata değeri girdi ya da çıktı içeriği taşımaz. `kriptografi`
+yetkinliği ister. Playground anahtar anlaşması ve türetme yapmaz (C028).
+
 AÇIK (K-460): Sabit zamanlılık karşılaştırma adımının sözüdür; değerlerin
 okunması, dallanma ve donanım için süre sözü verilmez. Rastgele bayt
 `Baytlar`dır: düşerken sıfırlanmaz ve ize açık yazılır. `Sır`ın sıfırlanması
 en iyi çabadır: yığındaki ara kopyaları, kayıtçıları ve takas alanını
 kapsamaz, bellek kilitlenmez; `<baytlar>ın sırrı` kaynağı sıfırlamaz ve
-`ifşa edilmiş baytları`nın döndüğü değer korunmaz. Anahtar anlaşması, türetme
-ve kimlik doğrulamalı şifreleme RFC-0051'in sonraki dilimleridir
-(ADR-188/190).
+`ifşa edilmiş baytları`nın döndüğü değer korunmaz. Eğri aritmetiğinin ve
+HMAC'in süre davranışı sağlayıcı paketlerin sözüdür; dil açık anahtarın karşı
+uca ait olduğunu doğrulamaz. Kimlik doğrulamalı şifreleme RFC-0051'in sonraki
+dilimidir (ADR-188/190/191).
 
 AÇIK (K-459): Durum tutan okuyucu, uzunluk önekli alan okuma ve yazımı, küçük
 uçlu, işaretli ve 64 bit biçimler ürün kanıtı olmadığından açılmadı

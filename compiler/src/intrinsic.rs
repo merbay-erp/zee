@@ -27,6 +27,14 @@ pub const TOTP_ANAHTARI: &str = "guvenlik.totp_anahtari";
 pub const RASTGELE_BAYTLAR: &str = "guvenlik.rastgele_baytlar";
 /// K-460 (RFC-0051 A): `<n> rastgele sır` — işletim sistemi üretecinden `Sır`.
 pub const RASTGELE_SIR: &str = "guvenlik.rastgele_sir";
+/// K-460 (RFC-0051 B): `<özel>in x25519 açık anahtarı` → `Baytlar`.
+pub const X25519_ACIK_ANAHTAR: &str = "guvenlik.x25519_acik_anahtar";
+/// K-460 (RFC-0051 B): `<özel> <açık> ile x25519 ortak sırrını almayı dene` → `Sonuç<Sır>`.
+pub const X25519_ORTAK_SIR: &str = "guvenlik.x25519_ortak_sir";
+/// K-460 (RFC-0051 B): `<girdi> <tuz> <bilgi> ile <n> baytlık hkdf sırrını almayı dene` → `Sonuç<Sır>`.
+pub const HKDF_SIR: &str = "guvenlik.hkdf_sir";
+/// K-460 (RFC-0051 B): `<sır>ın <k> baytından <n> baytlık sırrı` → `Sır`.
+pub const SIR_DILIMI: &str = "guvenlik.sir_dilimi";
 /// RFC-0047 E (ADR-182 dilim B): `yeni uygulama parolası` — cihaz başına
 /// uygulama parolası; `{görünen, önek, özet}` sözlüğü.
 pub const UYGULAMA_PAROLASI: &str = "guvenlik.uygulama_parolasi";
@@ -217,6 +225,8 @@ pub enum IntrinsicTuru {
     Baytlar,
     /// Anahtar malzemesi (RFC-0051, K-460).
     Sir,
+    /// Başarısız olabilen sır üreticisi (RFC-0051 Dilim B).
+    SirSonucu,
 }
 
 /// Statik etki özeti. `WebAdaptoru`, uygulama eylemlerinin HTTP katmanına
@@ -602,6 +612,47 @@ pub const TANIMLAR: &[IntrinsicTanimi] = &[
         donus_turu: IntrinsicTuru::Sir,
         etki: IntrinsicEtkisi::Saf,
         tur_hatasi: "Rastgele sır boyu TamSayı olmalı.",
+    },
+    IntrinsicTanimi {
+        kimlik: X25519_ACIK_ANAHTAR,
+        yetkinlik: Yetkinlik::Kriptografi,
+        arguman_turleri: &[IntrinsicTuru::Sir],
+        donus_turu: IntrinsicTuru::Baytlar,
+        etki: IntrinsicEtkisi::Saf,
+        tur_hatasi: "X25519 özel anahtarı Sır olmalı.",
+    },
+    IntrinsicTanimi {
+        kimlik: X25519_ORTAK_SIR,
+        yetkinlik: Yetkinlik::Kriptografi,
+        arguman_turleri: &[IntrinsicTuru::Sir, IntrinsicTuru::Baytlar],
+        donus_turu: IntrinsicTuru::SirSonucu,
+        etki: IntrinsicEtkisi::Saf,
+        tur_hatasi: "X25519 özel anahtarı Sır, karşı açık anahtar Baytlar olmalı.",
+    },
+    IntrinsicTanimi {
+        kimlik: HKDF_SIR,
+        yetkinlik: Yetkinlik::Kriptografi,
+        arguman_turleri: &[
+            IntrinsicTuru::Sir,
+            IntrinsicTuru::Baytlar,
+            IntrinsicTuru::Baytlar,
+            IntrinsicTuru::TamSayi,
+        ],
+        donus_turu: IntrinsicTuru::SirSonucu,
+        etki: IntrinsicEtkisi::Saf,
+        tur_hatasi: "HKDF girdisi Sır, tuz ve bilgi Baytlar, boy TamSayı olmalı.",
+    },
+    IntrinsicTanimi {
+        kimlik: SIR_DILIMI,
+        yetkinlik: Yetkinlik::Kriptografi,
+        arguman_turleri: &[
+            IntrinsicTuru::Sir,
+            IntrinsicTuru::TamSayi,
+            IntrinsicTuru::TamSayi,
+        ],
+        donus_turu: IntrinsicTuru::Sir,
+        etki: IntrinsicEtkisi::Saf,
+        tur_hatasi: "Sır dilimi Sır üzerinde TamSayı konum ve boy ister.",
     },
     IntrinsicTanimi {
         kimlik: UYGULAMA_PAROLASI,

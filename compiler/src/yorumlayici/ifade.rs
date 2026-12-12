@@ -97,6 +97,9 @@ pub(super) fn degerlendir_async<'a>(
                         let okuma = veritabani::okuma_bicimi(kimlik);
                         veritabani::intrinsic_degerlendir(&degerler, io, satir, okuma)
                     }
+                    k if super::anlasma::INTRINSICLER.contains(&k) => {
+                        super::anlasma::intrinsic_degerlendir(kimlik, &degerler, satir)
+                    }
                     k if dosya::INTRINSICLER.contains(&k) => {
                         dosya::intrinsic_degerlendir(kimlik, &degerler, io, satir)
                     }

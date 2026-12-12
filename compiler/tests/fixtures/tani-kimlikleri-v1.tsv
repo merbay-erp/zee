@@ -163,6 +163,7 @@ aktif	C031	calisma.sira_disi	Listede o sırada öğe yok (sıra 1 ile adet aral�
 aktif	C032	calisma.kodlanmis_icerik	Kodlanmış içerik çözülemedi
 aktif	C033	calisma.dns_sorgusu_gecici	DNS sorgusu geçici olarak başarısız (RFC-0044 B1)
 aktif	C034	calisma.posta_kimlik_ilkeli	Posta kimlik doğrulama ilkeli girdiyi reddetti ya da kamu son ek listesi yok (RFC-0044 B1b/B2b)
+aktif	C035	calisma.kripto_ilkeli_reddi	Kripto ilkeli girdiyi reddetti (RFC-0051 Dilim B)
 aktif	D001	dogrulama.tutmayan_beklenti	`olmalı` koşulu tutmadı
 aktif	P001	proje.gecersiz_bildirim_cumlesi	`proje.dil` bilinmeyen/tekrarlı alan ya da değer tanımı dışında cümle içeriyor
 aktif	P002	proje.eksik_zorunlu_alan	Zorunlu proje alanı eksik

@@ -27,13 +27,17 @@ api	dosya.qp_cozerek_yaz	aktif	1.0.0-dev	compiler/src/intrinsic.rs	pub const DOS
 api	gorsel.kucult	aktif	0.8.0-dev	compiler/src/intrinsic.rs	pub const GORSEL_KUCULT: &str = "gorsel.kucult";
 api	guvenlik.gizli_coz	aktif	0.8.0-dev	compiler/src/intrinsic.rs	pub const GIZLI_COZ: &str = "guvenlik.gizli_coz";
 api	guvenlik.gizli_sifrele	aktif	0.8.0-dev	compiler/src/intrinsic.rs	pub const GIZLI_SIFRELE: &str = "guvenlik.gizli_sifrele";
+api	guvenlik.hkdf_sir	aktif	1.0.0-dev	compiler/src/intrinsic.rs	pub const HKDF_SIR: &str = "guvenlik.hkdf_sir";
 api	guvenlik.parola_ozeti	aktif	0.8.0-dev	compiler/src/intrinsic.rs	pub const PAROLA_OZETI: &str = "guvenlik.parola_ozeti";
 api	guvenlik.rastgele_baytlar	aktif	1.0.0-dev	compiler/src/intrinsic.rs	pub const RASTGELE_BAYTLAR: &str = "guvenlik.rastgele_baytlar";
 api	guvenlik.rastgele_sir	aktif	1.0.0-dev	compiler/src/intrinsic.rs	pub const RASTGELE_SIR: &str = "guvenlik.rastgele_sir";
+api	guvenlik.sir_dilimi	aktif	1.0.0-dev	compiler/src/intrinsic.rs	pub const SIR_DILIMI: &str = "guvenlik.sir_dilimi";
 api	guvenlik.totp_adimi	aktif	1.0.0-dev	compiler/src/intrinsic.rs	pub const TOTP_ADIMI: &str = "guvenlik.totp_adimi";
 api	guvenlik.totp_anahtari	aktif	0.8.0-dev	compiler/src/intrinsic.rs	pub const TOTP_ANAHTARI: &str = "guvenlik.totp_anahtari";
 api	guvenlik.totp_dogrula	aktif	0.8.0-dev	compiler/src/intrinsic.rs	pub const TOTP_DOGRULA: &str = "guvenlik.totp_dogrula";
 api	guvenlik.uygulama_parolasi	aktif	1.0.0-dev	compiler/src/intrinsic.rs	pub const UYGULAMA_PAROLASI: &str = "guvenlik.uygulama_parolasi";
+api	guvenlik.x25519_acik_anahtar	aktif	1.0.0-dev	compiler/src/intrinsic.rs	pub const X25519_ACIK_ANAHTAR: &str = "guvenlik.x25519_acik_anahtar";
+api	guvenlik.x25519_ortak_sir	aktif	1.0.0-dev	compiler/src/intrinsic.rs	pub const X25519_ORTAK_SIR: &str = "guvenlik.x25519_ortak_sir";
 api	iletisim.eposta_gonder	aktif	0.8.0-dev	compiler/src/intrinsic.rs	pub const EPOSTA_GONDER: &str = "iletisim.eposta_gonder";
 api	iletisim.eposta_gonder_baglantili	aktif	0.8.0-dev	compiler/src/intrinsic.rs	pub const EPOSTA_GONDER_BAGLANTILI: &str = "iletisim.eposta_gonder_baglantili";
 api	iletisim.eposta_mime_gonder	aktif	0.8.0-dev	compiler/src/intrinsic.rs	pub const EPOSTA_MIME_GONDER: &str = "iletisim.eposta_mime_gonder";
@@ -209,6 +213,7 @@ kalip	bayt	aktif	1.0.0-dev	compiler/src/lsp.rs	-
 kalip	baytlar	aktif	1.0.0-dev	compiler/src/lsp.rs	-
 kalip	baytları	aktif	1.0.0-dev	compiler/src/lsp.rs	-
 kalip	baytlarını	aktif	1.0.0-dev	compiler/src/lsp.rs	-
+kalip	baytlık	aktif	1.0.0-dev	compiler/src/lsp.rs	-
 kalip	baytı	aktif	1.0.0-dev	compiler/src/lsp.rs	-
 kalip	baytından	aktif	1.0.0-dev	compiler/src/lsp.rs	-
 kalip	bağlanmayı	aktif	1.0.0-dev	compiler/src/lsp.rs	-
@@ -258,6 +263,7 @@ kalip	harfleri	aktif	0.7.0	compiler/src/lsp.rs	-
 kalip	hatasını	aktif	0.7.0	compiler/src/lsp.rs	-
 kalip	her	aktif	0.7.0	compiler/src/lsp.rs	-
 kalip	herkese	aktif	0.8.0-dev	compiler/src/lsp.rs	-
+kalip	hkdf	aktif	1.0.0-dev	compiler/src/lsp.rs	-
 kalip	ifşa	aktif	1.0.0-dev	compiler/src/lsp.rs	-
 kalip	ile	aktif	0.7.0	compiler/src/lsp.rs	-
 kalip	ileti	aktif	0.8.0-dev	compiler/src/lsp.rs	-
@@ -305,6 +311,7 @@ kalip	olmamalı	aktif	0.7.0	compiler/src/lsp.rs	-
 kalip	olsun	aktif	0.7.0	compiler/src/lsp.rs	-
 kalip	onaltılık	aktif	1.0.0-dev	compiler/src/lsp.rs	-
 kalip	ondalığını	aktif	1.0.0-dev	compiler/src/lsp.rs	-
+kalip	ortak	aktif	1.0.0-dev	compiler/src/lsp.rs	-
 kalip	ortam	aktif	0.8.0-dev	compiler/src/lsp.rs	-
 kalip	oturum	aktif	0.8.0-dev	compiler/src/lsp.rs	-
 kalip	paketini	aktif	0.8.0-dev	compiler/src/lsp.rs	-
@@ -328,6 +335,7 @@ kalip	süreç	aktif	1.0.0-dev	compiler/src/lsp.rs	-
 kalip	sır	aktif	1.0.0-dev	compiler/src/lsp.rs	-
 kalip	sıralanmışı	aktif	0.7.0	compiler/src/lsp.rs	-
 kalip	sırrı	aktif	1.0.0-dev	compiler/src/lsp.rs	-
+kalip	sırrını	aktif	1.0.0-dev	compiler/src/lsp.rs	-
 kalip	tekrarla	aktif	0.7.0	compiler/src/lsp.rs	-
 kalip	test	aktif	0.7.0	compiler/src/lsp.rs	-
 kalip	totp	aktif	0.8.0-dev	compiler/src/lsp.rs	-
@@ -344,6 +352,7 @@ kalip	ve	aktif	0.7.0	compiler/src/lsp.rs	-
 kalip	verisi	aktif	0.8.0-dev	compiler/src/lsp.rs	-
 kalip	verisiyle	aktif	0.8.0-dev	compiler/src/lsp.rs	-
 kalip	veya	aktif	0.7.0	compiler/src/lsp.rs	-
+kalip	x25519	aktif	1.0.0-dev	compiler/src/lsp.rs	-
 kalip	yanlış	aktif	0.7.0	compiler/src/lsp.rs	-
 kalip	yanıt	aktif	0.7.0	compiler/src/lsp.rs	-
 kalip	yapı	aktif	0.7.0	compiler/src/lsp.rs	-

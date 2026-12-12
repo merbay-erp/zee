@@ -138,7 +138,30 @@ açık anahtarın ifşa edilmiş baytları olsun     # tek bilinçli çıkış
 Yeni kelimeler: `sır`, `sırrı`, `ifşa`, `edilmiş`; yeni tür adı `Sır`. Bu
 adları değer adı olarak kullanan programlar çalışmayı sürdürür; göç gerekmez.
 
-Anahtar anlaşması ve şifreleme sonraki dilimlerdir
+### Anahtar anlaşması ve türetme (K-460, RFC-0051 Dilim B)
+
+```zee
+özel 32 rastgele sır olsun
+açık özelin x25519 açık anahtarı olsun                          # Baytlar (32)
+ortak özel karşı_açık ile x25519 ortak sırrını almayı dene olsun  # Sır sonucu
+türev paylaşılan tuz bilgi ile 68 baytlık hkdf sırrını almayı dene olsun
+giden türevin 0 baytından 32 baytlık sırrı olsun                # Sır dilimi
+```
+
+- X25519 RFC 7748, HKDF RFC 5869'dur (SHA-256). Özel anahtar ve bütün
+  türevler `Sır`dır; açık anahtar, tuz ve bilgi `Baytlar`dır.
+- Karşı ucun açık anahtarı ortak sır üretmiyorsa (düşük dereceli nokta)
+  sonuç C035 `tür: zayıf_anahtar`dır; boy hataları C035 `tür: uzunluk`tur.
+- HKDF çıktısı 1–255 bayttır. Dilim sınır dışına taşarsa program C028 ile
+  durur.
+- `Sır` artık `Sonuç` ve `Seçenek` içinde taşınabilir (`Sır sonucu`
+  döndürür); liste, sözlük ve yapı yasağı sürer.
+- Saftır: IO izine olay yazmaz. `kriptografi` yetkinliği ister. Playground
+  desteklemez.
+
+Yeni kelimeler: `x25519`, `hkdf`, `ortak`, `sırrını`, `baytlık`. Göç gerekmez.
+
+Kimlik doğrulamalı şifreleme sonraki dilimdedir
 ([RFC-0051](../rfcs/0051-kripto-ilkelleri.md)).
 
 ## 11 Aralık 2026 — rc.3 sonrası geliştirme güncellemeleri

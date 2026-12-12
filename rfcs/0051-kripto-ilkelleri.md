@@ -3,8 +3,10 @@
 - **Durum:** **kısmi kabul** — Dilim A'dan `Baytlar` SHA-256'sı, sabit zamanlı
   eşitlik ([ADR-188](../adr/188-baytlar-sha256-ve-sabit-zamanli-esitlik.md))
   rastgele bayt ([ADR-189](../adr/189-kriptografik-rastgele-bayt.md)) ve sır
-  değeri ([ADR-190](../adr/190-sir-degeri.md)) uygulandı: Dilim A tamam
-  (spec/26). Dilim B–C taslaktır; her biri kendi
+  değeri ([ADR-190](../adr/190-sir-degeri.md)) uygulandı: Dilim A tamam.
+  Dilim B (X25519 ve HKDF-SHA256) sağlayıcı kararıyla birlikte uygulandı
+  ([ADR-191](../adr/191-anahtar-anlasmasi-ve-turetme.md), spec/26). Dilim C
+  taslaktır; her biri kendi
   ADR, spec ve testleriyle uygulanır.
 - **Tarih:** 12 Aralık 2026
 - **İş:** K-460
@@ -139,6 +141,17 @@ istemez; saf ve deterministiktir. **Uygulandı** (ADR-188, K-460): özet
 depodaki bağımlılıksız FIPS 180-4 uygulamasıdır ve WASM hedefinde de aynıdır.
 
 ## Dilim B — anahtar anlaşması ve türetme
+
+**Uygulandı** (ADR-191, K-460). Uygulamada kesinleşenler, aşağıdaki taslak
+metinden farklarıyla:
+
+- Argümanlar yan yana yazılır, sonra `ile` gelir: `özel karşı_açık ile x25519
+  ortak sırrını almayı dene`, `girdi tuz bilgi ile 68 baytlık hkdf sırrını
+  almayı dene` (taslaktaki `ve` ve virgül işlem çağrısıyla karışıyordu).
+- Ayrı anahtar çifti kalıbı yoktur: özel anahtar `32 rastgele sır`dır.
+- Hata kodu C035'tir (`tür: uzunluk`, `tür: zayıf_anahtar`).
+- Sır dilimi `Sonuç` değil `Sır` verir; sınır dışı dilim C028'dir.
+- Sağlayıcı: `curve25519-dalek` ve `hmac` + `sha2`; ağaca yeni paket girmedi.
 
 ```text
 çift yeni x25519 anahtar çifti olsun                              # Sözlük değil: aşağıya bak

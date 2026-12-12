@@ -675,7 +675,9 @@ pub(super) fn blok_denetle(
                 } => {
                     let satir = *satir;
                     let konu_turu = ifade_denetle(konu, ortam, baglam, satir)?;
-                    if konu_turu.veri_turu().is_none() || konu_turu == Tur::Baytlar {
+                    if konu_turu.veri_turu().is_none()
+                        || matches!(konu_turu, Tur::Baytlar | Tur::Sir)
+                    {
                         return Err(Tani::yeni(
                             "T026",
                             format!(
