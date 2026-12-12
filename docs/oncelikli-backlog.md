@@ -2566,6 +2566,17 @@ HEAD rotası olmayan yolda HEAD artık GET rotasıyla eşleşir, gövde yazılma
 `compiler/tests/dosya_yaniti_testi.rs::head_get_rotasinda_gercek_surecte_200_govdesiz`,
 `regression/security/head-get-ortuk.dil`. GB-185 eki.
 
+## K-460 — Kripto ilkelleri (RFC-0051)
+
+**Durum: AÇIK.** Ürün J uçtan uca anahtar kurulumunun Zee referans ucunu
+yazıyor; Zee'de X25519, HKDF-SHA256, ChaCha20-Poly1305, `Baytlar` üzerinde
+SHA-256, kriptografik rastgele bayt, sabit zamanlı karşılaştırma ve anahtar
+malzemesi için sır değeri yok. [RFC-0051](../rfcs/0051-kripto-ilkelleri.md)
+taslağı yazıldı (dilim A–C); ürün kanıtı 12 Aralık 2026'da geldi. İlkel
+yazılmaz, denetlenmiş sağlayıcı sarılır; sağlayıcı seçimi ADR ister. Kapanma
+kanıtı: RFC kabulü, sağlayıcı ADR'si, spec maddeleri, resmî RFC vektörleri,
+kötüye kullanım testleri, GB kayıtları ve ürün aynası.
+
 ## K-459 — Sınırlı baytlar ve ikili paket okuma/yazma (RFC-0050)
 
 **Durum: KISMİ.** Ürün J ikili bir protokol konuşmak istiyor; Zee'de ham bayt
