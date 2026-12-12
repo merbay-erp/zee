@@ -2583,6 +2583,21 @@ Aynı dalgada (TOOL-02) LSP iptal davranışı teste bağlandı: sunucu istekler
 sırayla ve eşzamanlı yanıtladığından `$/cancelRequest` bildirimi sessizce
 yutulur, oturum sürer (`lsp_testi::iptal_bildirimi_sessizce_yutulur_ve_oturum_surer`).
 Gerçek iptal (uzun analizi yarıda kesme) yoktur; açık sınırdır.
+## K-463 — `unsafe` envanteri ve gerekçe kapısı
+
+**Durum: KAPALI.** Kaynak: rekabet planı uzlaştırması SEC-04 (12 Aralık
+2026). Freeze sınıfı `maintenance`. `compiler/src` altında 22 dosyada 146
+`unsafe` kullanımı vardı; 47 blokta (39 kaynak, 8 test) gerekçe yorumu ya
+yoktu ya da bloğun hemen üstünde değildi. Gerekçeler yazıldı;
+`clippy::undocumented_unsafe_blocks` zorunlu kılındı; dosya başına exact sayı
+`compiler/tests/fixtures/unsafe-envanteri-v1.tsv` kaydına bağlandı. Davranış
+değişmedi (yalnız yorum, lint ayarı, test).
+
+Kanıt: `mimari_sinir_testi::unsafe_envanteri_kaynakla_birebirdir`, CI clippy
+(üç platform), [docs/unsafe-envanteri.md](unsafe-envanteri.md).
+
+Bilinçli sınır: Miri kapsamı genişletilmedi; kullanımların tamamı işletim
+sistemi çağrısıdır ve Miri bunları yürütemez.
 
 ## K-462 — Hata sınıfları (RFC-0052)
 

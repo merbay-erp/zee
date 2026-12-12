@@ -719,3 +719,90 @@ fn ana_io_traiti_aile_islevlerini_geri_almaz() {
     );
     assert!(!kaynak("src/main.rs").contains("impl PostaIo"));
 }
+
+/// Bir kaynak satırının yorum dışı kısmındaki `unsafe {`, `unsafe fn`,
+/// `unsafe impl` ve `unsafe extern` kullanımlarını sayar.
+fn unsafe_kullanimi(satir: &str) -> usize {
+    let kod = satir.split("//").next().unwrap_or("");
+    let mut sayi = 0;
+    let mut kalan = kod;
+    while let Some(konum) = kalan.find("unsafe") {
+        let once = kalan[..konum].chars().next_back();
+        let sonra = kalan[konum + "unsafe".len()..].trim_start();
+        let sozcuk_basi = !once.is_some_and(|c| c.is_alphanumeric() || c == '_');
+        let kullanim = sonra.starts_with('{')
+            || ["fn", "impl", "extern"].iter().any(|anahtar| {
+                sonra.strip_prefix(anahtar).is_some_and(|devam| {
+                    !devam.starts_with(|c: char| c.is_alphanumeric() || c == '_')
+                })
+            });
+        if sozcuk_basi && kullanim {
+            sayi += 1;
+        }
+        kalan = &kalan[konum + "unsafe".len()..];
+    }
+    sayi
+}
+
+fn unsafe_sayimi(dizin: &Path, sonuc: &mut std::collections::BTreeMap<String, usize>) {
+    let mut girdiler: Vec<_> = fs::read_dir(dizin)
+        .expect("kaynak dizini okunmalı")
+        .map(|girdi| girdi.expect("dizin girdisi").path())
+        .collect();
+    girdiler.sort();
+    for yol in girdiler {
+        if yol.is_dir() {
+            unsafe_sayimi(&yol, sonuc);
+        } else if yol.extension().is_some_and(|uzanti| uzanti == "rs") {
+            let metin = fs::read_to_string(&yol).expect("kaynak okunmalı");
+            let sayi: usize = metin.lines().map(unsafe_kullanimi).sum();
+            if sayi > 0 {
+                let goreli = yol
+                    .strip_prefix(env!("CARGO_MANIFEST_DIR"))
+                    .expect("manifest altında")
+                    .to_string_lossy()
+                    .replace('\\', "/");
+                sonuc.insert(format!("compiler/{goreli}"), sayi);
+            }
+        }
+    }
+}
+
+/// K-463: `compiler/src` altında `unsafe` içeren dosya kümesi ve dosya başına
+/// kullanım sayısı envanterle birebirdir; yeni `unsafe` sessizce eklenemez.
+#[test]
+fn unsafe_envanteri_kaynakla_birebirdir() {
+    let mut gercek = std::collections::BTreeMap::new();
+    unsafe_sayimi(&kaynak_yolu("src"), &mut gercek);
+
+    let envanter = kaynak("tests/fixtures/unsafe-envanteri-v1.tsv");
+    assert!(envanter.starts_with("# zee-unsafe-envanteri-1\n"));
+    let mut kayitli = std::collections::BTreeMap::new();
+    for satir in envanter
+        .lines()
+        .filter(|s| !s.starts_with('#') && !s.is_empty())
+    {
+        let alanlar: Vec<_> = satir.split('\t').collect();
+        assert_eq!(alanlar.len(), 4, "dört sütun beklenir: {satir}");
+        assert!(
+            !alanlar[2].is_empty() && alanlar[3].chars().count() >= 10,
+            "sınıf ve açıklama dolu olmalı: {satir}"
+        );
+        let adet: usize = alanlar[1].parse().expect("adet sayı olmalı");
+        assert!(
+            kayitli.insert(alanlar[0].to_string(), adet).is_none(),
+            "yinelenen kayıt: {satir}"
+        );
+    }
+    assert_eq!(
+        gercek, kayitli,
+        "unsafe envanteri kaynaktan saptı; compiler/tests/fixtures/unsafe-envanteri-v1.tsv \
+         satırını sınıfı ve açıklamasıyla bilinçli güncelle"
+    );
+
+    let manifest = kaynak("Cargo.toml");
+    assert!(
+        manifest.contains("[lints.clippy]\nundocumented_unsafe_blocks = \"deny\""),
+        "gerekçesiz unsafe bloğu clippy kapısında reddedilmeli"
+    );
+}

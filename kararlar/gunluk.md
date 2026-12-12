@@ -5,6 +5,14 @@
 Dosya bölünmeden önce 8.100 satırda donduruldu ve haritası yazıldı. Elenen:
 tek işte bölmek (web sunucu yolu için davranış riski, dev fark), bütçesiz
 harita (belge kapısız bayatlar).
+## K-463 — `unsafe` gerekçe kapısı (12 Aralık 2026)
+
+Her `unsafe` bloğuna hemen üstünde `// SAFETY:` gerekçesi; lint
+`Cargo.toml`'da zorunlu; dosya başına sayı envanter kaydıyla birebir. Elenen:
+bloğu güvenli sarmalayıcı pakete (`nix`, `rustix`) taşımak (yeni bağımlılık,
+davranış riski), Miri'yi bu modüllere genişletmek (işletim sistemi çağrısını
+yürütemez), satır numaralı envanter (her düzenlemede kırılır; dosya başına
+sayı yeter).
 
 ## K-462 — Hata sınıfları taslağı (12 Aralık 2026)
 

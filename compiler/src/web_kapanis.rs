@@ -17,6 +17,8 @@ impl WebKapanis {
         // SAFETY: libc sigaction's C integer/pointer/sigset representation admits
         // zero initialization; sigemptyset initializes its mask before registration.
         let mut yeni: libc::sigaction = unsafe { std::mem::zeroed() };
+        // SAFETY: the C plain-data record admits the all-zero bit pattern; the kernel call below
+        // fills it before any field is read.
         let mut onceki: libc::sigaction = unsafe { std::mem::zeroed() };
         yeni.sa_sigaction = sonlandir as *const () as libc::sighandler_t;
         yeni.sa_flags = libc::SA_RESTART;
@@ -121,6 +123,7 @@ mod tests {
         // SAFETY: null new action queries the disposition into live output memory.
         let mut baslangic: libc::sigaction = unsafe { std::mem::zeroed() };
         assert_eq!(
+            // SAFETY: null new action only queries the disposition into the live record.
             unsafe { libc::sigaction(libc::SIGTERM, std::ptr::null(), &mut baslangic) },
             0
         );
@@ -130,8 +133,11 @@ mod tests {
         sonlandir(libc::SIGTERM);
         assert!(nobetci.istendi());
         drop(nobetci);
+        // SAFETY: the C plain-data record admits the all-zero bit pattern; the kernel call below
+        // fills it before any field is read.
         let mut sonraki: libc::sigaction = unsafe { std::mem::zeroed() };
         assert_eq!(
+            // SAFETY: null new action only queries the disposition into the live record.
             unsafe { libc::sigaction(libc::SIGTERM, std::ptr::null(), &mut sonraki) },
             0
         );
@@ -142,7 +148,9 @@ mod tests {
         );
         for signal in 1..=128 {
             assert_eq!(
+                // SAFETY: both masks were filled by sigaction above; sigismember only reads them.
                 unsafe { libc::sigismember(&sonraki.sa_mask, signal) },
+                // SAFETY: both masks were filled by sigaction above; sigismember only reads them.
                 unsafe { libc::sigismember(&baslangic.sa_mask, signal) }
             );
         }

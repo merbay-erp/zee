@@ -105,6 +105,7 @@ impl Plan {
         #[cfg(unix)]
         {
             use std::os::unix::fs::MetadataExt;
+            // SAFETY: geteuid has no arguments, no failure mode and touches no memory.
             let uid = unsafe { libc::geteuid() };
             let out = self.path("--test-output");
             let parent = out.parent().ok_or("native test çıktı rolü geçersiz")?;
