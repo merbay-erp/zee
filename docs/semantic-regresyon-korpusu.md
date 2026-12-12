@@ -173,6 +173,10 @@ hermetik birim yükleyici tarafından okunur. Birim kaynakları ağ/ürün depos
 bağlı değildir. `trace` runtime kipi, kayıt → kanonik şema okuma → replay
 zincirini aynı stdout/exit ve tam tüketimle doğrular.
 
+`birim-tanilari` checker kipi (K-467), vakanın dizinindeki `<ad>.birim`
+dosyalarını yükleyerek bütün tanıları toplar; beklenen tanı ilk tanıdır ve
+çıktı her tanı için `KOD satır köken` satırıdır (ana dosya için `ana`).
+
 `definition` HIR kipi, kullanıcı sembollerinin definition kaydını
 her okuma/yazım SymbolId için ayrıca ister; görünüm LHS eksikliği yalnız
 ifade invariantıyla yakalanamaz. K-213 vaka kimlikleri silinmez.

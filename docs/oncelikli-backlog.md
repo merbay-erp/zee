@@ -2566,6 +2566,41 @@ HEAD rotası olmayan yolda HEAD artık GET rotasıyla eşleşir, gövde yazılma
 `compiler/tests/dosya_yaniti_testi.rs::head_get_rotasinda_gercek_surecte_200_govdesiz`,
 `regression/security/head-get-ortuk.dil`. GB-185 eki.
 
+## K-467 — Birim tanısı çağıran dosyanın tanısından önce
+
+**Durum: KAPALI (sıra); yan tanının bastırılması AÇIK.** Freeze sınıfı
+`bugfix`; kaynak: ürün J iskeleti (12 Aralık 2026). `denetle` tanıları
+dosya ayrımı yapmadan satır numarasına göre sıralıyordu. İçe alınan birimde
+tek sözdizimi hatası varken çağıran dosyanın çağrı satırı da S015 üretiyor
+ve satır numarası küçükse asıl hatadan önce basılıyordu; ürün ekibi ilk
+tanıyı okuyup yanlış nedeni aradı. Birim tanıları artık önce gelir; tanı
+kümesi ve her tanının içeriği değişmez.
+
+Kanıt: `regression/checker/birim-tanisi-once.dil` (yeni `birim-tanilari`
+kipi: birim yükler, bütün tanıların sırasını kaydeder).
+
+Açık: çağıran dosyadaki yan tanı hâlâ basılır ve nedenini (birim
+çözülemedi) söylemez. Bastırmak ya da açıklamak tanı sözleşmesini
+değiştirir; ayrı karar ister.
+## K-466 — Çağrı adayı eşleşmesinde gereksiz sıralama
+
+**Durum: KAPALI (sabit çarpan); doğrusal tarama AÇIK.** Freeze sınıfı
+`maintenance`. Ayrıştırıcı her çağrı ifadesinde görünür bütün işlem adlarını
+yeniden sıralayıp tek tek deniyordu; tek dosyada işlev sayısı iki katına
+çıkınca `denetle` süresi dört katına çıkıyordu. Artık yalnız son kelimesi
+bölgenin son belirteciyle aynı olan adlar aday olur; öteki adlar zaten
+eşleşemezdi ve sıralama kararlı olduğundan sonuç aynıdır.
+
+Yerel gözlem (debug ikili, aynı makine, tek koşu; tarihçe değildir): tek
+dosyada 1.000 / 2.000 işlev için `denetle` 3,6 / 13,8 sn → 0,46 / 1,33 sn.
+
+Kanıt: `golden_testi::islem_adi_eslesmesi_en_uzun_adi_ve_kelime_sinirini_korur`
+(en uzun ad önceliği ve kelime sınırı), bütün test takımı.
+
+Açık: eleme hâlâ ifade başına bütün adları dolaşır (ucuz karşılaştırma);
+6.000 işlevli tek dosya 8,8 sn sürer. Son kelimeye göre dizin ayrı iştir ve
+gerçek üründe ölçülmüş ihtiyaç ister.
+
 ## K-465 — İşletim sistemi izolasyonu değerlendirmesi
 
 **Durum: KAPALI (karar); sınanmış dağıtım profili AÇIK.** Kaynak: rekabet
