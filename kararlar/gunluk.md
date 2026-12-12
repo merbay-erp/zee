@@ -6,6 +6,11 @@ Süreç içi sandbox V1'de yok; izolasyon dağıtım katmanında. Elenenler ve
 yeniden açma koşulu ADR-193'te. Güvenlik sözü olarak değil, açık sınır
 olarak kayıtlı.
 
+## K-464 — `main.rs` bütçesi (12 Aralık 2026)
+
+Dosya bölünmeden önce 8.100 satırda donduruldu ve haritası yazıldı. Elenen:
+tek işte bölmek (web sunucu yolu için davranış riski, dev fark), bütçesiz
+harita (belge kapısız bayatlar).
 ## K-463 — `unsafe` gerekçe kapısı (12 Aralık 2026)
 
 Her `unsafe` bloğuna hemen üstünde `// SAFETY:` gerekçesi; lint
