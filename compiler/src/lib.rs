@@ -301,6 +301,7 @@ pub fn kaynagi_fazli_derle_kokenlerle(
 /// TANIMLANDIĞI kaynağı söyler ki elmas içe alım çakışma sayılmasın
 /// (spec/07, K-164/ADR-072). `alinan_kokenler` bu düzeyde birleşen bütün
 /// kaynak kökenleridir; birim testleri kökeni başına bir kez alınır.
+#[derive(Clone)]
 struct CozulmusDosya {
     cumleler: Vec<Cumle>,
     islemler: HashMap<String, Islem>,
@@ -342,7 +343,53 @@ fn dosyayi_coz(
         yukleyici,
         yigin,
         &mut None,
+        &mut CozumOnbellegi::new(),
     )
+}
+
+/// Bir derlemede çözülmüş paketler: köken → (kaynak metni, çözüm). Aynı
+/// paketi birden çok dosya kullandığında paket bir kez çözülür, ötekiler
+/// kopyasını alır (K-468). Kaynak metni de eşleşmelidir; yükleyici aynı
+/// köken için farklı metin verirse önbellek kullanılmaz. Yalnız paketler
+/// saklanır: bir birimin çözümü içe aldığı her şeyin kopyasını taşır,
+/// hepsini saklamak tepe belleği kullanan dosya sayısıyla çarpar.
+type CozumOnbellegi = HashMap<String, (String, CozulmusDosya)>;
+
+/// Yüklenen birimi çözer; hata birimin kökeniyle etiketlenir. Döngü denetimi
+/// çağıranda ve iç çözümde yapılır: önbellekteki birim ilk çözümünde bütün
+/// alt ağacıyla denetlenmiştir, sonradan döngü oluşturamaz.
+fn birimi_coz(
+    yuklenen: &YuklenenBirim,
+    tur: KullanimTuru,
+    yukleyici: &mut KokenliBirimYukleyici,
+    yigin: &mut Vec<String>,
+    oturum: &mut Option<&mut faz::AnalizOturumu>,
+    onbellek: &mut CozumOnbellegi,
+) -> Result<CozulmusDosya, Tani> {
+    if let Some((kaynak, cozum)) = onbellek.get(&yuklenen.koken) {
+        if *kaynak == yuklenen.kaynak {
+            return Ok(cozum.clone());
+        }
+    }
+    yigin.push(yuklenen.koken.clone());
+    let sonuc = dosyayi_coz_oturumlu(
+        &yuklenen.kaynak,
+        Some(&yuklenen.koken),
+        false,
+        yukleyici,
+        yigin,
+        oturum,
+        onbellek,
+    )
+    .map_err(|tani| birim_kokeniyle(tani, &yuklenen.koken));
+    yigin.pop();
+    if let (Ok(cozum), KullanimTuru::Paket) = (&sonuc, tur) {
+        onbellek.insert(
+            yuklenen.koken.clone(),
+            (yuklenen.kaynak.clone(), cozum.clone()),
+        );
+    }
+    sonuc
 }
 
 fn dosyayi_coz_oturumlu(
@@ -352,6 +399,7 @@ fn dosyayi_coz_oturumlu(
     yukleyici: &mut KokenliBirimYukleyici,
     yigin: &mut Vec<String>,
     oturum: &mut Option<&mut faz::AnalizOturumu>,
+    onbellek: &mut CozumOnbellegi,
 ) -> Result<CozulmusDosya, Tani> {
     let tokenlar = analiz_tokenlari(kaynak, kaynak_kokeni, oturum)?;
     let bu_koken = kaynak_kokeni.unwrap_or("").to_string();
@@ -393,18 +441,7 @@ fn dosyayi_coz_oturumlu(
             )
             .onerili("Ortak tanımları üçüncü bir birime ya da pakete taşı.".into()));
         }
-        yigin.push(yuklenen.koken.clone());
-        let birim = dosyayi_coz_oturumlu(
-            &yuklenen.kaynak,
-            Some(&yuklenen.koken),
-            false,
-            yukleyici,
-            yigin,
-            oturum,
-        )
-        .map_err(|tani| birim_kokeniyle(tani, &yuklenen.koken));
-        yigin.pop();
-        let mut birim = birim?;
+        let mut birim = birimi_coz(&yuklenen, tur, yukleyici, yigin, oturum, onbellek)?;
         if let Some(rotalar) = rota_birimini_ayir(&mut birim, tur, &ad, satir)? {
             rota_birimleri.insert(ad.clone(), rotalar);
         }
@@ -884,6 +921,7 @@ pub(crate) fn kaynagi_tanilari_oturumlu(
     let mut yapilar: Vec<Yapi> = Vec::new();
     let mut testler: Vec<Test> = Vec::new();
     let mut yigin: Vec<String> = Vec::new();
+    let mut onbellek = CozumOnbellegi::new();
     // K-211: rota birimlerinin rotaları denetimde de ana programa katılır.
     let mut rota_birimleri: HashMap<String, Vec<Cumle>> = HashMap::new();
     for (ad, tur, satir) in ayristirici::kullanilan_birimler(tokenlar.tokenlar()) {
@@ -893,14 +931,13 @@ pub(crate) fn kaynagi_tanilari_oturumlu(
             isteyen: koken,
         }) {
             Ok(yuklenen) => {
-                yigin.push(yuklenen.koken.clone());
-                match dosyayi_coz_oturumlu(
-                    &yuklenen.kaynak,
-                    Some(&yuklenen.koken),
-                    false,
+                match birimi_coz(
+                    &yuklenen,
+                    tur,
                     yukleyici,
                     &mut yigin,
                     &mut oturum,
+                    &mut onbellek,
                 ) {
                     Ok(mut birim) => {
                         if tur == KullanimTuru::Rota {
@@ -914,9 +951,8 @@ pub(crate) fn kaynagi_tanilari_oturumlu(
                         );
                         testler.extend(birim.testler);
                     }
-                    Err(tani) => tanilar.push(birim_kokeniyle(tani, &yuklenen.koken)),
+                    Err(tani) => tanilar.push(tani),
                 }
-                yigin.pop();
             }
             Err(hata) => tanilar.push(yukleme_hatasi(&ad, tur, &hata, satir)),
         }
