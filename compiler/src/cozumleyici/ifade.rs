@@ -192,7 +192,8 @@ fn ifade_denetle_ic(
                     Ok(Tur::Metin)
                 }
                 (Ozellik::Utf8Metni, Tur::Baytlar) => Ok(Tur::Sonuc(VeriTuru::Metin)),
-                (Ozellik::OnaltilikBaytlari | Ozellik::Base64Baytlari, Tur::Metin) => {
+                (Ozellik::OnaltilikBaytlari | Ozellik::Base64Baytlari, Tur::Metin)
+                | (Ozellik::TamsayiBaytlari(_), Tur::TamSayi) => {
                     Ok(Tur::Sonuc(VeriTuru::Baytlar))
                 }
                 (Ozellik::Base64Cozumu, Tur::Metin) | (Ozellik::KodNoktasiHarfi, Tur::TamSayi) => {

@@ -34,6 +34,20 @@ pub fn buyuk_uclu_tamsayi(veri: &[u8], konum: i64, boy: usize) -> Result<i64, Ko
         .fold(0i64, |toplam, bayt| (toplam << 8) | i64::from(*bayt)))
 }
 
+/// `deger`in `boy` (1..=7) baytlık işaretsiz büyük uçlu yazımı. Değer biçimin
+/// aralığında değilse kırpılmaz ya da sarmalanmaz: `aralık` hatasıdır.
+pub fn buyuk_uclu_baytlar(deger: i64, boy: usize) -> Result<Vec<u8>, KodlamaHatasi> {
+    debug_assert!((1..=7).contains(&boy));
+    if deger < 0 || deger >> (8 * boy) != 0 {
+        return Err(KodlamaHatasi::yeni(
+            "aralık",
+            None,
+            "değer biçimin taşıyabileceği aralığın dışında",
+        ));
+    }
+    Ok(deger.to_be_bytes()[8 - boy..].to_vec())
+}
+
 #[cfg(test)]
 mod testler {
     use super::*;
@@ -64,6 +78,27 @@ mod testler {
             assert_eq!((hata.tur, hata.konum), (tur, yer), "{konum}/{adet}");
         }
         assert_eq!(buyuk_uclu_tamsayi(&veri, 2, 2).unwrap_err().tur, "eksik");
+    }
+
+    #[test]
+    fn yazim_okumanin_tersidir_ve_aralik_denetler() {
+        for boy in [1usize, 2, 4] {
+            let tavan = 1i64 << (8 * boy);
+            for deger in [0, 1, 255, 256, tavan - 1] {
+                if deger >= tavan {
+                    continue;
+                }
+                let baytlar = buyuk_uclu_baytlar(deger, boy).unwrap();
+                assert_eq!(baytlar.len(), boy);
+                assert_eq!(buyuk_uclu_tamsayi(&baytlar, 0, boy), Ok(deger));
+            }
+            for deger in [tavan, tavan + 1, -1, i64::MIN, i64::MAX] {
+                let hata = buyuk_uclu_baytlar(deger, boy).unwrap_err();
+                assert_eq!((hata.tur, hata.konum), ("aralık", None), "{deger}/{boy}");
+            }
+        }
+        assert_eq!(buyuk_uclu_baytlar(0x0102, 2).unwrap(), [1, 2]);
+        assert_eq!(buyuk_uclu_baytlar(0x01020304, 4).unwrap(), [1, 2, 3, 4]);
     }
 
     /// Kâhin: her (konum, adet) için sonuç ya güvenli dilimle aynıdır ya da hata.

@@ -360,11 +360,29 @@ Hata çalışma hatası değildir ve içeriği taşımaz.
 ZORUNLU (K-459): Konumlu okumada kaynak `Baytlar`, konum ve bayt sayısı
 `TamSayı` OLMAK ZORUNDADIR; başka tür T017'dir. Okuma saftır.
 
-AÇIK (K-459): Durum tutan okuyucu, uzunluk önekli alan, küçük uçlu, işaretli
-ve 64 bit biçimler ürün kanıtı olmadığından açılmadı (ADR-186). Tamsayı yazımı
-ve yerinde büyüme (RFC-0050 Dilim C), bağlantı ve dosyayla `Baytlar`
-alışverişi (Dilim D), yapı alanı ve `base64url` açılmadı.
-`x x ile y olsun` `Baytlar` için her adımda kopyalar.
+ZORUNLU (K-459): `<sayı>nın <biçim> baytlarını almayı dene` `Sonuç<Baytlar>`
+verir: `TamSayı` değerin `u8`, `u16be` ya da `u32be` biçimindeki 1, 2 ya da 4
+baytlık işaretsiz, büyük uçlu yazımı. Yazılan değer aynı biçimle konumlu
+okununca geri gelir. Bilinmeyen biçim S015, `TamSayı` olmayan değer T014'tür.
+Yazım saftır.
+
+ZORUNLU (K-459): Yazımda değer biçimin aralığında değilse (negatif ya da
+`256^boy` ve üstü) sonuç C032 `tür: aralık` başarısız Sonuçtur. Değer
+kırpılmaz ve sarmalanmaz; hata değeri taşımaz ve çalışma hatası değildir.
+
+TANIMLI (K-459): Kendisiyle başlayan `Baytlar` birleştirmesiyle yeniden
+bağlanan değişken (`x x ile y olsun`) yerinde büyür; kural spec/24'teki metin
+kuralının eşidir. Sağ parçalar `Birlestir` sırasıyla ve büyümeden ÖNCE bir kez
+değerlendirilir; toplam boy ayırmadan önce 16 MiB ile denetlenir; zarftan
+yalnız tampon kapasitesindeki artış tüketilir ve döngü birikimi doğrusal
+kalır. Bütçe tükenirse değişken değişmeden C024 üretilir. Büyüme gözlemlenemez:
+kopya ve çağıranın değeri değişmez. `Baytlar` değişkenine metin bağlamak
+T002'dir.
+
+AÇIK (K-459): Durum tutan okuyucu, uzunluk önekli alan okuma ve yazımı, küçük
+uçlu, işaretli ve 64 bit biçimler ürün kanıtı olmadığından açılmadı
+(ADR-186/187). Bağlantı ve dosyayla `Baytlar` alışverişi (RFC-0050 Dilim D),
+yapı alanı ve `base64url` açılmadı.
 
 ## Bellekteki MIME gövdesi — K-432
 

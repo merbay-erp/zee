@@ -2592,8 +2592,15 @@ dilim okuması ([ADR-186](../adr/186-konumlu-bayt-okuma.md), GB-209). Ürün
 alanları mutlak konumdan okuduğu için durum tutan okuyucu açılmadı. Kanıt:
 `baytlar_testi`, `kodlama` kâhini, `dogfood/urun-j/korpus/j008-*`.
 
-Açık: Dilim C (tamsayı yazımı, yerinde büyüme, 1 MiB ölçümü) ve Dilim D
-(bağlantı yüzeyi). Ürünün gerçek vektörlerinin birebir koşusu ürün deposunda
+**Dilim C uygulandı:** aralık denetimli `u8`/`u16be`/`u32be` tamsayı yazımı ve
+`Baytlar` için yerinde büyüme
+([ADR-187](../adr/187-tamsayi-yazimi-ve-yerinde-buyume.md), GB-210). Uzunluk
+önekli yazım açılmadı. Kanıt: `baytlar_testi`, `kodlama` kâhini,
+`dogfood/urun-j/korpus/j009-*`.
+
+Açık: Dilim D (bağlantı ve dosyayla `Baytlar` alışverişi; ayrı RFC) ve ürünün
+gerçek çerçeveleriyle eski/yeni yolun süre, tahsis ve bellek ölçümü (ürün
+deposunda). Ürünün gerçek vektörlerinin birebir koşusu ürün deposunda
 yapılır; açık depoda yalnız yer tutuculu ayna durur.
 
 ## K-458 — Açık depo kapısının PR tetikleyicisi

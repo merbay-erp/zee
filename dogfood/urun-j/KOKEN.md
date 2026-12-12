@@ -34,5 +34,7 @@ alanı değişmedi (ayna yine aynı taban üzerindedir).
 Aynadaki üst bilgi yer tutucudur: sihirli değer, alan adları ve hata kodları
 ürününkiler değildir. Ürünün makine okunur vektörleri alan değerlerini taşır;
 Dilim B (alan okuma) aynı iki kaynağın alan okuma işlemlerinden küçültüldü:
-`korpus/j008-ustbilgi-alanlari.dil`. Gerçek vektörlerin koşusu ürün deposunda
-yapılır; açık depoya girmez.
+`korpus/j008-ustbilgi-alanlari.dil`. Dilim C (çerçeve kurma) paket
+yardımcıları kaynağının alan ekleme işlemlerinden küçültüldü:
+`korpus/j009-cerceve-kurma.dil`; çıktısı j008'in okuduğu çerçeveyle aynıdır.
+Gerçek vektörlerin koşusu ürün deposunda yapılır; açık depoya girmez.

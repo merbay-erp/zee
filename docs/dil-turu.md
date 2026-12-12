@@ -543,7 +543,16 @@ sürüm paketin 2 baytından u16be okumayı dene olsun      # Sonuç<TamSayı>
 yük paketin 32 baytından 8 baytını okumayı dene olsun   # Sonuç<Baytlar>
 ```
 
-Biçimler `u8`, `u16be`, `u32be`dir (işaretsiz, büyük uçlu).
+Biçimler `u8`, `u16be`, `u32be`dir (işaretsiz, büyük uçlu). Aynı biçimlerle
+tamsayı bayta çevrilir; biçime sığmayan değer C032 Sonucudur, kırpılmaz:
+
+```zee
+alan boyun u32be baytlarını almayı dene olsun   # Sonuç<Baytlar>
+alan başarılıysa
+    ek alanın değeri olsun
+    paket paket ile ek olsun
+```
+
 `Baytlar` listeye, sözlüğe ve yapı alanına konmaz; tek değer 16 MiB'ı aşamaz.
 
 ## 17. Tarih, saat, süre

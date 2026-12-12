@@ -1,0 +1,66 @@
+# K-459 (RFC-0050 Dilim C) — ürün J F007: çerçevenin kurulması.
+# Ürün çerçeveyi TamSayı listesinde kuruyor: her alan için değeri 256'nın
+# kuvvetlerine bölüp baytları tek tek ekliyor (u16 ve u32 için ayrı işlemler,
+# çağrı biçimi burada korunur), aralık denetimini ayrı işlemlerle önceden
+# yapıyor ve sonunda listeyi harf harf onaltılık metne çeviriyor. Değişiklik
+# öncesi tamsayıdan `Baytlar` üretmenin yolu yoktu (S015) ve döngüde `paket
+# paket ile ek olsun` her adımda bütün paketi kopyalıyordu. Küçültmede alan
+# adları ve sihirli değer yer tutucudur; yerleşim j008 ile aynıdır
+# (2+2+2+2+4+4+4+4+4+4 = 32).
+işlem u16 ekle
+    paketi Baytlar olarak al
+    değeri TamSayı olarak al
+    Baytlar sonucu döndürür
+
+    alan değerin u16be baytlarını almayı dene olsun
+    alan başarılıysa
+        ek alanın değeri olsun
+        paket paket ile ek olsun
+        paketi döndür
+    "alan_araligi" hatasını döndür
+
+işlem u32 ekle
+    paketi Baytlar olarak al
+    değeri TamSayı olarak al
+    Baytlar sonucu döndürür
+
+    alan değerin u32be baytlarını almayı dene olsun
+    alan başarılıysa
+        ek alanın değeri olsun
+        paket paket ile ek olsun
+        paketi döndür
+    "alan_araligi" hatasını döndür
+
+işlem çerçeveyi kur
+    kanalı TamSayı olarak al
+    yükü Baytlar olarak al
+    Metin sonucu döndürür
+
+    paket boş baytlar olsun
+    kısalar 258, 1, 0, 32 listesi olsun
+    her kısa için
+        adım paket ve kısa ile u16 ekle olsun
+        adım başarısızsa
+            "alan_araligi" hatasını döndür
+        adım başarılıysa
+            paket adımın değeri olsun
+    yük_boyu yükün bayt sayısı olsun
+    uzunlar 0, kanal, 11, 12, yük_boyu, 1 listesi olsun
+    her uzun için
+        adım paket ve uzun ile u32 ekle olsun
+        adım başarısızsa
+            "alan_araligi" hatasını döndür
+        adım başarılıysa
+            paket adımın değeri olsun
+    paket paket ile yük olsun
+    paketin onaltılık karşılığı döndür
+
+yük "beef" onaltılık baytları olsun
+kanallar 42, 4294967296, -1 listesi olsun
+her kanal için
+    sonuç kanal ve yük ile çerçeveyi kur olsun
+    sonuç başarılıysa
+        sonucun değeri yaz
+    sonuç başarısızsa
+        hata sonucun hatası olsun
+        hatanın mesajı yaz
