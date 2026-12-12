@@ -72,6 +72,17 @@ pub(in crate::yorumlayici) fn ortam_girdisi_iade_bayti(ad: &str, deger: &Deger) 
         .saturating_add(deger_iade_bayti(deger))
 }
 
+/// K-461: kapsam nasıl biterse bitsin (olağan son, erken `döndür`, hata,
+/// iptal) düşerken payını iade eden nöbetçi. Erken dönüşte unutulan iade
+/// zarfı gerçek bellekten bağımsız tüketiyordu.
+pub(in crate::yorumlayici) struct IadeNobetcisi(pub(in crate::yorumlayici) usize);
+
+impl Drop for IadeNobetcisi {
+    fn drop(&mut self) {
+        heap_butcesini_iade_et(self.0);
+    }
+}
+
 /// K-393: zarfa iade. Kalan hiçbir zaman başlangıç zarfını aşamaz; böylece
 /// başka bütçeden tüketilmiş bir değerin iadesi bile sınırı genişletmez.
 pub(in crate::yorumlayici) fn heap_butcesini_iade_et(bayt: usize) {

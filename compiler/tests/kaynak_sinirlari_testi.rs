@@ -155,6 +155,21 @@ fn atilan_degerin_zarf_payi_iade_edilir() {
 }
 
 #[test]
+fn dongudan_erken_donus_gezme_payini_iade_eder() {
+    // K-461: gövdeden `döndür` ile çıkış gezme kopyasının payını sızdırıyordu;
+    // ~1 MiB listeyle 200 çağrı gerçek bellek sabitken C024 veriyordu.
+    let erken = "işlem ilk\n    öğeleri Metin listesi olarak al\n    Metin döndürür\n\n    her öğe için\n        öğeyi döndür\n    \"\" döndür\n\nVAKA_ONEK\nson \"\" olsun\n200 kez tekrarla\n    son dizi için ilk olsun\nsonun uzunluğu yaz\n";
+    // Eşleşme yokken döngü sonuna dek gider; davranış değişmez.
+    let tam = "işlem ara\n    öğeleri Metin listesi olarak al\n    Metin döndürür\n\n    her öğe için\n        öğe \"yok\" a eşitse\n            öğeyi döndür\n    \"hiç\" döndür\n\nVAKA_ONEK\nson \"\" olsun\n200 kez tekrarla\n    son dizi için ara olsun\nsonun uzunluğu yaz\n";
+    for (vaka, beklenen) in [(erken, "1024"), (tam, "3")] {
+        let kaynak = vaka.replace("VAKA_ONEK\n", MIB_LISTE);
+        let cikti = dil::kaynagi_calistir(&kaynak)
+            .unwrap_or_else(|hata| panic!("iade beklenirdi: {hata:?}\n{kaynak}"));
+        assert_eq!(cikti, [beklenen], "{kaynak}");
+    }
+}
+
+#[test]
 fn iade_canli_birikimi_zarftan_kacirmaz() {
     // Canlı biriktirme iade almaz; düşen değerlerin iadesi sınırı genişletmez.
     let vakalar = [

@@ -157,7 +157,7 @@ Değişikliğe özel test, belge ve güvenlik kapıları [AGENTS.md](AGENTS.md) 
 | Ölçüm | Tek kaynaklı değer |
 |---|---:|
 | Golden program | **34/34** |
-| Rust + doctest vakası | **1777** |
+| Rust + doctest vakası | **1778** |
 | Tanı kimliği | **196 etkin + 3 ayrılmış** |
 | RFC | **50** (13 kabul, 30 geçici kabul, 7 taslak) |
 | ADR | **181** (181 kabul) |

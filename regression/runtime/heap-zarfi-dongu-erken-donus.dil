@@ -1,0 +1,20 @@
+# K-461: `her … için` gövdesinden erken `döndür`, gezilen listenin zarf payını
+# iade etmiyordu. Her çağrı payı sızdırdığından gerçek bellek sabitken 64 MiB
+# zarf tükeniyor ve program C024 ile duruyordu. Liste büyük tutulur ki sızıntı
+# adım sınırından (C023) çok önce görünsün.
+işlem bul
+    sayıları TamSayı listesi olarak al
+    TamSayı döndürür
+
+    her sayı için
+        sayı 0 dan büyükse
+            sayıyı döndür
+    0 döndür
+
+dizi boş liste olsun
+20000 kez tekrarla
+    diziye 7 ekle
+k 0 olsun
+1000 kez tekrarla
+    k dizi için bul olsun
+k yaz
