@@ -4,6 +4,7 @@
 
 use super::ifade::tekil_ifade;
 use super::*;
+mod anlasma;
 mod totp;
 
 fn kelime(tokenlar: &[Token], i: usize) -> Option<&str> {
@@ -59,6 +60,10 @@ pub(super) fn yapili_kalip(tokenlar: &[Token]) -> Result<Option<Ifade>, Tani> {
             kimlik: GIZLI_COZ.into(),
             argumanlar: vec![tekil_ifade(tokenlar[0].clone())?],
         }));
+    }
+
+    if let Some(ifade) = anlasma::kalip(tokenlar, son)? {
+        return Ok(Some(ifade));
     }
 
     if let Some(ifade) = totp::kalip(tokenlar, son)? {

@@ -4,7 +4,7 @@
 /// Hover açıklamaları: kalıp kelimesi → tek satır Türkçe açıklama + örnek.
 /// (Kaynak: spec/02-dizim ve dil turu; kelime kalıbın son ya da ayırt edici
 /// parçasıdır.)
-pub(super) const KELIME_ACIKLAMALARI: [(&str, &str); 111] = [
+pub(super) const KELIME_ACIKLAMALARI: [(&str, &str); 116] = [
     ("yaz", "Cümleyi bitirir: değeri ekrana (ya da `X dosyasına`) yazar.\n\n`\"Merhaba\" ile isim yaz`"),
     ("olsun", "Ad tanımlar ya da var olan ada atar; tür ilk değerden çıkar ve sonra değişmez.\n\n`yaş 10 olsun`"),
     ("ise", "Koşul dalı açar; koşul yüklem-sonludur (`...se/...sa`).\n\n`yaş 8 veya daha büyükse`"),
@@ -113,6 +113,11 @@ pub(super) const KELIME_ACIKLAMALARI: [(&str, &str); 111] = [
     ("sırrı", "`paketin sırrı` bir Baytlar'ın kopyasını Sır yapar (1–255 bayt). Kaynak Baytlar yerinde kalır ve sıfırlanmaz (K-460)."),
     ("ifşa", "`anahtarın ifşa edilmiş baytları` Sır'ın içeriğini Baytlar olarak verir: tek bilinçli çıkış. Dönen değer artık korunmaz (K-460)."),
     ("edilmiş", "`anahtarın ifşa edilmiş baytları` Sır'ın içeriğini Baytlar olarak verir: tek bilinçli çıkış (K-460)."),
+    ("x25519", "`özelin x25519 açık anahtarı` 32 baytlık açık anahtarı verir; `özel karşı_açık ile x25519 ortak sırrını almayı dene` → Sonuç<Sır> (RFC 7748). Zayıf açık anahtar C035 `tür: zayıf_anahtar`dır (K-460)."),
+    ("hkdf", "`girdi tuz bilgi ile 68 baytlık hkdf sırrını almayı dene` → Sonuç<Sır> (RFC 5869, SHA-256). Girdi Sır, tuz ve bilgi Baytlar; çıktı 1–255 bayt (K-460)."),
+    ("ortak", "`özel karşı_açık ile x25519 ortak sırrını almayı dene` iki ucun aynı değeri hesapladığı ortak sırrı verir → Sonuç<Sır> (K-460)."),
+    ("sırrını", "`... x25519 ortak sırrını almayı dene` ve `... baytlık hkdf sırrını almayı dene` Sonuç<Sır> verir; değer `başarılıysa` dalında alınır (K-460)."),
+    ("baytlık", "`türevin 0 baytından 32 baytlık sırrı` sırrın bir dilimini ayrı Sır olarak verir; `... 68 baytlık hkdf sırrını almayı dene` çıktı boyunu belirtir (K-460)."),
     ("u8", "Baytlar içinden tek baytlık işaretsiz tamsayı okur → Sonuç<TamSayı> (RFC-0050). Konum sıfır tabanlıdır; sınır dışı okuma C032 `eksik` Sonucudur, yetkinlik istemez.\n\n`sürüm paketin 0 baytından u8 okumayı dene olsun`"),
     ("u16be", "Baytlar içinden 2 baytlık işaretsiz, büyük uçlu (ağ sırası) tamsayı okur → Sonuç<TamSayı> (RFC-0050). Konum sıfır tabanlıdır; sınır dışı okuma C032 `eksik` Sonucudur.\n\n`tür paketin 2 baytından u16be okumayı dene olsun`"),
     ("u32be", "Baytlar içinden 4 baytlık işaretsiz, büyük uçlu (ağ sırası) tamsayı okur → Sonuç<TamSayı> (RFC-0050); değer 0..4294967295 aralığındadır, negatife dönmez.\n\n`boy paketin 24 baytından u32be okumayı dene olsun`"),

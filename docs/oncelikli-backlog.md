@@ -2613,9 +2613,14 @@ Kapanan (sır değeri, ADR-190, GB-214): `Sır` türü, `<n> rastgele sır`,
 sabit zamanlı eşitlik, T071, kapsayıcı yasağı, içeriksiz iz olayı. Kanıt:
 `sir_testi`, `dogfood/urun-j/korpus/j012-oturum-sirri.dil`. Dilim A tamam.
 
-Açık: X25519 ve HKDF-SHA256 (Dilim B),
-ChaCha20-Poly1305 (Dilim C), sağlayıcı ADR'si. Kapanma kanıtı: resmî RFC
-vektörleri, kötüye kullanım testleri, GB kayıtları ve ürün aynası.
+Kapanan (Dilim B, ADR-191, GB-215): X25519 açık anahtarı ve ortak sırrı
+(RFC 7748), HKDF-SHA256 (RFC 5869), sır dilimi, `Sonuç<Sır>` taşıyıcısı,
+C035; sağlayıcı `curve25519-dalek` ve `hmac` + `sha2` (yeni paket yok).
+Kanıt: `anlasma_testi`, `guvenlik::anlasma` RFC vektörleri,
+`dogfood/urun-j/korpus/j013-anahtar-kurulumu.dil`.
+
+Açık: ChaCha20-Poly1305 (Dilim C). Kapanma kanıtı: RFC 8439 vektörleri,
+kötüye kullanım testleri, GB kaydı ve ürün aynası.
 
 ## K-459 — Sınırlı baytlar ve ikili paket okuma/yazma (RFC-0050)
 

@@ -20,6 +20,7 @@ pub(super) fn intrinsic_turunu_cevir(tur: IntrinsicTuru) -> Tur {
         IntrinsicTuru::TamSayiSonucu => Tur::Sonuc(VeriTuru::TamSayi),
         IntrinsicTuru::Baytlar => Tur::Baytlar,
         IntrinsicTuru::Sir => Tur::Sir,
+        IntrinsicTuru::SirSonucu => Tur::Sonuc(VeriTuru::Sir),
     }
 }
 
@@ -58,6 +59,9 @@ pub(super) fn parametre_turu(yazim: &str, baglam: &Baglam) -> Option<Tur> {
     match yazim {
         "Baytlar sonucu" => return Some(Tur::Sonuc(VeriTuru::Baytlar)),
         "Baytlar seçeneği" => return Some(Tur::Secenek(VeriTuru::Baytlar)),
+        // RFC-0051 Dilim B (K-460): sır da yalnız Sonuç ve Seçenek içinde taşınır.
+        "Sır sonucu" => return Some(Tur::Sonuc(VeriTuru::Sir)),
+        "Sır seçeneği" => return Some(Tur::Secenek(VeriTuru::Sir)),
         _ => {}
     }
     if let Some(kok) = yazim.strip_suffix(" sonucu") {

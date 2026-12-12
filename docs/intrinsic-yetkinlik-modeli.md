@@ -32,6 +32,10 @@ taşımaz.
 | `guvenlik.totp_anahtari` | `() → Metin` | `Kriptografi` | `Saf` |
 | `guvenlik.rastgele_baytlar` | `TamSayı → Baytlar` | `Kriptografi` | `Saf` |
 | `guvenlik.rastgele_sir` | `TamSayı → Sır` | `Kriptografi` | `Saf` |
+| `guvenlik.x25519_acik_anahtar` | `Sır → Baytlar` | `Kriptografi` | `Saf` |
+| `guvenlik.x25519_ortak_sir` | `Sır, Baytlar → Sonuç<Sır>` | `Kriptografi` | `Saf` |
+| `guvenlik.hkdf_sir` | `Sır, Baytlar, Baytlar, TamSayı → Sonuç<Sır>` | `Kriptografi` | `Saf` |
+| `guvenlik.sir_dilimi` | `Sır, TamSayı, TamSayı → Sır` | `Kriptografi` | `Saf` |
 | `guvenlik.gizli_sifrele` | `Metin → Metin` | `Kriptografi` | `Saf` |
 | `guvenlik.gizli_coz` | `Metin → Metin Sonucu` | `Kriptografi` | `Saf` |
 | `guvenlik.totp_dogrula` | `(Metin, Metin) → Mantıksal` | `Kriptografi` | `Saf` |

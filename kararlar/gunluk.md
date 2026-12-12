@@ -51,6 +51,12 @@ Elenen: `gizli` (K-181 şifreleme kalıplarıyla karışır), `açığa çıkar`
 (değer kalıbı olmalı), `sırrın baytları` (ifşanın bilinçli olduğunu
 söylemez), `Baytlar`a gizlilik bayrağı.
 
+Anahtar anlaşması ve türetme (12 Aralık 2026, ADR-191): argümanlar yan yana,
+sonra `ile` (K-210 ileti kalıbının düzeni); algoritma adı kalıbın içinde
+(`x25519`, `hkdf`). Elenen: `ve` ile ayrılmış argümanlar (işlem çağrısıyla
+karışır), `yeni x25519 anahtar çifti` (sır kapsayıcıya giremez; özel anahtar
+`32 rastgele sır`dır), çıkar ve genişlet için ayrı kalıplar.
+
 ## K-456 — Kapanan çıktı panik metni basmaz (10 Aralık 2026)
 
 Seçilen: `dil … | head` sessizce durur, çıkış kodu 1 korunur (spec/05). Elenen:

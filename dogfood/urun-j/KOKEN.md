@@ -46,7 +46,7 @@ commit'inde okundu.
 
 | Ürün dosyası | SHA-256 | Aynadaki karşılığı |
 |---|---|---|
-| referans uç iskeleti | `5cf2aca724e790f2179dce3d3d1bd826bd4e934ccdadc73714d161772102dd4f` | `korpus/j010-taahhut.dil`, `korpus/j011-kurulum-rastgelesi.dil`, `korpus/j012-oturum-sirri.dil` |
+| referans uç iskeleti | `5cf2aca724e790f2179dce3d3d1bd826bd4e934ccdadc73714d161772102dd4f` | `korpus/j010-taahhut.dil`, `korpus/j011-kurulum-rastgelesi.dil`, `korpus/j012-oturum-sirri.dil`, `korpus/j013-anahtar-kurulumu.dil` |
 | sabit vektör dosyası | `f88800c1fad661c7e3eaaca90bd0c84f964a937bd330287075f9c907c5434919` | ürün deposunda koşar |
 
 İskelet, bugünkü dille yazılamayan altı ilkeli ve sır değerini kullanılacakları

@@ -105,7 +105,8 @@ fn sir_yazilamaz_ve_metne_katilamaz() {
 
 #[test]
 fn sir_kapsayiciya_giremez() {
-    // Liste öğesi, sonradan ekleme, Sonuç/Seçenek/liste dönüşü ve yapı alanı.
+    // Liste öğesi, sonradan ekleme, liste/sözlük dönüşü ve yapı alanı. Sonuç
+    // ve Seçenek taşıyıcısı Dilim B ile açıldı (`anlasma_testi`).
     assert_eq!(
         derleme_kodu(&format!("{URET}dizi anahtar listesi olsun\n")),
         "T011"
@@ -116,7 +117,7 @@ fn sir_kapsayiciya_giremez() {
         )),
         "T011"
     );
-    for tur in ["Sır sonucu", "Sır seçeneği", "Sır listesi", "Sır sözlüğü"] {
+    for tur in ["Sır listesi", "Sır sözlüğü"] {
         assert_eq!(
             derleme_kodu(&format!(
                 "işlem üret\n    {tur} döndürür\n\n    32 rastgele sır döndür\n"

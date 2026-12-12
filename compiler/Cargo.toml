@@ -29,6 +29,9 @@ zeroize = { version = "1.9.0", default-features = false, features = ["alloc"] }
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
 argon2 = { version = "0.6.0", features = ["getrandom"] }
 bcrypt = { version = "=0.19.3", default-features = false, features = ["std", "zeroize"] }
+# K-460 (ADR-191): X25519 ve HKDF; ed25519-dalek ile postgres-protocol üzerinden kilitli aynı sürümler, yeni crate yok.
+curve25519-dalek = { version = "5.1.0", default-features = false, features = ["zeroize"] }
+hmac = "0.13.0"
 ed25519-dalek = "3.0.0"
 getrandom = "0.4.3"
 image = { version = "=0.25.10", default-features = false, features = ["jpeg", "png", "webp"] }

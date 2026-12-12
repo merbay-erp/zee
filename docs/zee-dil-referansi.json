@@ -447,6 +447,26 @@
    "aciklama": "`anahtarın ifşa edilmiş baytları` Sır'ın içeriğini Baytlar olarak verir: tek bilinçli çıkış (K-460)."
   },
   {
+   "kelime": "x25519",
+   "aciklama": "`özelin x25519 açık anahtarı` 32 baytlık açık anahtarı verir; `özel karşı_açık ile x25519 ortak sırrını almayı dene` → Sonuç<Sır> (RFC 7748). Zayıf açık anahtar C035 `tür: zayıf_anahtar`dır (K-460)."
+  },
+  {
+   "kelime": "hkdf",
+   "aciklama": "`girdi tuz bilgi ile 68 baytlık hkdf sırrını almayı dene` → Sonuç<Sır> (RFC 5869, SHA-256). Girdi Sır, tuz ve bilgi Baytlar; çıktı 1–255 bayt (K-460)."
+  },
+  {
+   "kelime": "ortak",
+   "aciklama": "`özel karşı_açık ile x25519 ortak sırrını almayı dene` iki ucun aynı değeri hesapladığı ortak sırrı verir → Sonuç<Sır> (K-460)."
+  },
+  {
+   "kelime": "sırrını",
+   "aciklama": "`... x25519 ortak sırrını almayı dene` ve `... baytlık hkdf sırrını almayı dene` Sonuç<Sır> verir; değer `başarılıysa` dalında alınır (K-460)."
+  },
+  {
+   "kelime": "baytlık",
+   "aciklama": "`türevin 0 baytından 32 baytlık sırrı` sırrın bir dilimini ayrı Sır olarak verir; `... 68 baytlık hkdf sırrını almayı dene` çıktı boyunu belirtir (K-460)."
+  },
+  {
    "kelime": "u8",
    "aciklama": "Baytlar içinden tek baytlık işaretsiz tamsayı okur → Sonuç<TamSayı> (RFC-0050). Konum sıfır tabanlıdır; sınır dışı okuma C032 `eksik` Sonucudur, yetkinlik istemez.\n\n`sürüm paketin 0 baytından u8 okumayı dene olsun`"
   },
@@ -1467,7 +1487,7 @@
   {
    "kod": "C028",
    "ne_oldu": "Kriptografi adaptörü parola özeti ya da TOTP anahtarı üretemedi",
-   "cozum": "`totp adımını almayı dene` Sonucunda kodun doğrulanmadığını bildirir (K-451); `kriptografi` yetkinliğini aç; `<n> rastgele bayt` boyu 1–65536 dışındaysa ya da işletim sistemi üreteci yanıt vermezse de bu koddur (K-460); sır boyu 1–255 dışındaysa ve rastgele sır üreten koşu izden yeniden oynatılmak istenirse de C028'dir; playground üretmez; web'de giriş kovası aşımı C028 değil 429/503 yanıtıdır (spec/12 §5, K-365); \"gizli değeri okunamadı\" nedeninde systemd credential dosyasını/dizinini spec/23 §K-339'a göre düzelt"
+   "cozum": "`totp adımını almayı dene` Sonucunda kodun doğrulanmadığını bildirir (K-451); `kriptografi` yetkinliğini aç; `<n> rastgele bayt` boyu 1–65536 dışındaysa ya da işletim sistemi üreteci yanıt vermezse de bu koddur (K-460); sır boyu 1–255 dışındaysa, rastgele sır üreten koşu izden yeniden oynatılmak istenirse, X25519 özel anahtarı 32 bayt değilse ve sır dilimi sınır dışına taşarsa da C028'dir; playground üretmez; web'de giriş kovası aşımı C028 değil 429/503 yanıtıdır (spec/12 §5, K-365); \"gizli değeri okunamadı\" nedeninde systemd credential dosyasını/dizinini spec/23 §K-339'a göre düzelt"
   },
   {
    "kod": "C029",
@@ -1498,6 +1518,11 @@
    "kod": "C034",
    "ne_oldu": "Posta kimlik doğrulama ilkeli girdiyi reddetti ya da kamu son ek listesi yok (RFC-0044 B1b/B2b)",
    "cozum": "DKIM doğrulama ret `Sonuç`unda Hata verisinin `tür` değerine bak: `algoritma_reddedildi` (`rsa-sha1`, RFC 8301), `algoritma_bilinmiyor` (yalnız `rsa-sha256`, `ed25519-sha256`), `anahtar_iptal` (boş `p=`), `anahtar_bozuk` (SPKI/PKCS#1 DER ya da 32 baytlık Ed25519 değil), `anahtar_kısa` (< 1024 bit), `anahtar_uzun` (> 4096 bit), `imza_bozuk` (`b=` base64 değil ya da boyu anahtara uymuyor), `veri_bozuk` (veride CR: satır sonunu `\\n` yaz, imza girdisinde CRLF olur). Bunlar DKIM `permerror`dır; imzanın tutmaması ret değil, başarı sözlüğünde `doğrulandı=yanlış` (DKIM `fail`) olarak döner. `kurumsal alanı` proje `kamu_son_ekleri` bildirmeden kullanılırsa yürütme C034 ile durur: listeyi `dns` bildirimiyle birlikte ekle. `dkim gövde özeti` CR içeren gövdede yürütmeyi C034 ile durdurur: kanonik gövdede satır sonunu `\\n` yaz (K-390). DKIM imzası (`imzalamayı dene`, K-397) ret `tür` değerleri: `geçersiz` (imza girdisi kâhin önlemini geçmedi: son alan boş `b=` ile biten DKIM-Signature, `v=1`, `bh=` dolu, `h=` `from` içerir, `l=` yok, tek From ve alanı `d=` altında; mesaj nedeni söyler), `anahtar_uyuşmuyor` (`d=`/`s=`/`a=` bildirime uymuyor), `anahtar_bilinmiyor` (ad `dkim_anahtarları`nda yok ya da anahtar yüklenmedi, ör. `dil dene`), `anahtar_dns_uyuşmuyor` ve `anahtar_iptal` (K-413: açılışta DNS'te yayımlanan `p=` uymadığı ya da boş olduğu için anahtar devre dışı; DNS kaydını düzelt, süreci yeniden başlat). Dosyadan gövde özeti (`dosyasının <baş> baytından <kip> kipinde dkim gövde özetini almayı dene`) ret `tür` değerleri: `geçersiz` (kip `simple`/`relaxed` değil ya da baş dosya dışında), `veri_bozuk` (LF'siz CR), `sınır` (gövde 32 MiB üstü), `dosya` (yok, okunamaz ya da izin dışı)"
+  },
+  {
+   "kod": "C035",
+   "ne_oldu": "Kripto ilkeli girdiyi reddetti (RFC-0051 Dilim B)",
+   "cozum": "`Hata` verisinin `tür` değerine bak: `uzunluk` (X25519 anahtarı 32 bayt değil ya da HKDF çıktısı 1–255 bayt dışında), `zayıf_anahtar` (karşı ucun açık anahtarı ortak sır üretmiyor; bağlantıyı reddet). Hata içerik taşımaz (K-460)"
   },
   {
    "kod": "D001",

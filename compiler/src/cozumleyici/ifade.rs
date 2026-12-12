@@ -113,7 +113,7 @@ fn ifade_denetle_ic(
                 // RFC-0050: Baytlar yalnız Sonuç/Seçenek içinde taşınır, liste öğesi olamaz.
                 let veri = tur
                     .veri_turu()
-                    .filter(|v| *v != VeriTuru::Baytlar)
+                    .filter(|v| !matches!(v, VeriTuru::Baytlar | VeriTuru::Sir))
                     .ok_or_else(|| {
                         Tani::yeni(
                             "T011",

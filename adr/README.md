@@ -194,3 +194,4 @@ Güvenlik/mimari sınır değişikliği ADR ister (master plan bölüm 25).
 | ADR-188 | [`Baytlar` SHA-256'sı ve sabit zamanlı eşitlik](188-baytlar-sha256-ve-sabit-zamanli-esitlik.md) | **kabul** (K-460/GB-212; RFC-0051 Dilim A ilk parça) |
 | ADR-189 | [Kriptografik rastgele bayt](189-kriptografik-rastgele-bayt.md) | **kabul** (K-460/GB-213; RFC-0051 Dilim A) |
 | ADR-190 | [Sır değeri](190-sir-degeri.md) | **kabul** (K-460/GB-214; RFC-0051 Dilim A) |
+| ADR-191 | [X25519 anahtar anlaşması, HKDF-SHA256 türetmesi ve sağlayıcı](191-anahtar-anlasmasi-ve-turetme.md) | **kabul** (K-460/GB-215; RFC-0051 Dilim B) |

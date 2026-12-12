@@ -128,6 +128,8 @@ mod tests {
     }
 }
 
+#[cfg(not(target_arch = "wasm32"))]
+pub mod anlasma;
 pub mod gizli;
 mod ozet;
 mod parola;

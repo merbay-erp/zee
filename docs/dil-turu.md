@@ -579,6 +579,13 @@ anahtar 32 rastgele sır olsun
 açık anahtarın ifşa edilmiş baytları olsun
 ```
 
+İki uç X25519 ile ortak sır kurar, HKDF ile oturum anahtarlarını türetir:
+
+```zee
+açık özelin x25519 açık anahtarı olsun
+ortak özel karşı_açık ile x25519 ortak sırrını almayı dene olsun
+```
+
 ## 17. Tarih, saat, süre
 
 ```

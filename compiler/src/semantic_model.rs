@@ -22,6 +22,8 @@ pub enum VeriTuru {
     Hata,
     /// Değişmez oktet dizisi (RFC-0050, K-459): `Sonuç<Baytlar>` taşıyıcısı.
     Baytlar,
+    /// Anahtar malzemesi (RFC-0051, K-460): yalnız `Sonuç<Sır>` ve `Seçenek<Sır>` taşıyıcısı.
+    Sir,
     /// Boş koleksiyonun henüz belirlenmemiş öğe türü (K-045): ilk eklemede
     /// somutlaşır. Guard'lı yollar dışında `ture` çağrılmaz.
     Bilinmeyen,
@@ -86,6 +88,7 @@ impl VeriTuru {
             VeriTuru::MetinListesi => "Metin listesi",
             VeriTuru::Hata => "Hata",
             VeriTuru::Baytlar => "Baytlar",
+            VeriTuru::Sir => "Sır",
         }
     }
 
@@ -102,6 +105,7 @@ impl VeriTuru {
             VeriTuru::MetinListesi => Tur::Liste(VeriTuru::Metin),
             VeriTuru::Hata => Tur::Hata,
             VeriTuru::Baytlar => Tur::Baytlar,
+            VeriTuru::Sir => Tur::Sir,
         }
     }
 }
@@ -157,6 +161,7 @@ impl Tur {
             Tur::Ondalik => Some(VeriTuru::Ondalik),
             Tur::Hata => Some(VeriTuru::Hata),
             Tur::Baytlar => Some(VeriTuru::Baytlar),
+            Tur::Sir => Some(VeriTuru::Sir),
             _ => None,
         }
     }
