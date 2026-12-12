@@ -1,6 +1,25 @@
 use super::*;
 mod baglanti;
 mod gorunum;
+/// RFC-0050: değer metni `<N bayt>`tır; dosyaya içerik yerine bu özetin
+/// yazılması sessiz veri kaybı olurdu.
+fn baytlar_dosyaya_yazilamaz(icerik_turu: Tur, satir: usize) -> Result<(), Tani> {
+    if icerik_turu != Tur::Baytlar {
+        return Ok(());
+    }
+    Err(Tani::yeni(
+        "T025",
+        "Baytlar dosyaya doğrudan yazılamaz: değer metni içeriği göstermez.".into(),
+        satir,
+        1,
+        1,
+    )
+    .onerili(
+        "İçeriği açıkça dönüştür: `paketin onaltılık karşılığı` ya da `paketin base64 karşılığı`."
+            .into(),
+    ))
+}
+
 fn sembol_yazimi_kaydet(
     baglam: &mut Baglam,
     kimlik: SymbolId,
@@ -1051,22 +1070,7 @@ pub(super) fn blok_denetle(
                             1,
                         ));
                     }
-                    // RFC-0050: değer metni `<N bayt>`tır; dosyaya içerik yerine
-                    // bu özetin yazılması sessiz veri kaybı olurdu.
-                    if ifade_denetle(icerik, ortam, baglam, satir)? == Tur::Baytlar {
-                        return Err(Tani::yeni(
-                            "T025",
-                            "Baytlar dosyaya doğrudan yazılamaz: değer metni içeriği göstermez."
-                                .into(),
-                            satir,
-                            1,
-                            1,
-                        )
-                        .onerili(
-                            "İçeriği açıkça dönüştür: `paketin onaltılık karşılığı` ya da `paketin base64 karşılığı`."
-                                .into(),
-                        ));
-                    }
+                    baytlar_dosyaya_yazilamaz(ifade_denetle(icerik, ortam, baglam, satir)?, satir)?;
                 }
                 Cumle::CagriCumlesi { cagri, satir } => {
                     let satir = *satir;
