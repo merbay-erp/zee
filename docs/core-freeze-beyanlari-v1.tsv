@@ -351,3 +351,5 @@ e60e2fba28c32d8e44142de4c82e8647a4ab7462	bugfix	-	K-461	regression/runtime/heap-
 4965b22be8b196f1825c8a1b8057f0294cac971c	maintenance	-	-	-	-	Çağrı adayları sıralamadan önce son kelimeye göre elenir; elenen adlar zaten eşleşemezdi, ayrıştırma sonucu ve tanılar aynıdır.	-
 42bbf12e6f1e7692438d726a293b56e7f5ce9a64	bugfix	-	K-467	regression/checker/birim-tanisi-once.dil	-	Tanı listesine tek kararlı sıralama adımı eklendi; birim tanıları öne alınır. Yeni kalıp, tür, tanı, komut, API ya da bağımlılık yoktur; tanı kümesi ve içerikleri aynıdır.	-
 e8e88e6c15750802aa1892e4b85c348451e127e3	maintenance	-	-	-	-	Master birleştirmesi: iki ebeveynin ayrı ayrı beyanlı kaynak değişikliklerini çakışmasız birleştirir; kendi başına kaynak değişikliği taşımaz.	-
+da85e98eb0625f5d51047b3327ef2f180c8d17f5	maintenance	-	-	-	-	Derleme içi paket çözüm önbelleği: yeni kalıp, tür, tanı, komut, API ya da bağımlılık yoktur; program ve tanılar aynıdır, kalıcı durum eklenmez.	-
+1d3cc589a032c91a2766a6ae0dbe4155aeb5925f	maintenance	-	-	-	-	Dal birleştirmesi: iki ebeveynin ayrı ayrı beyanlı kaynak değişikliklerini çakışmasız birleştirir; kendi başına kaynak değişikliği taşımaz.	-

@@ -10,6 +10,13 @@ sessizce yapılamaz (master plan bölüm 23) — burada duyurulur.
 **Durum:** 1.0.0-dev geliştirme hattı. Bu kayıttaki değişiklik
 v1.0.0-rc.3 adayının kaynağında yoktur.
 
+### Aynı paketi kullanan çok modüllü projeler daha hızlı başlar (K-468)
+
+Yerel paket, onu kullanan her dosya için baştan ayrıştırılıyordu; kaynağını
+modüllere bölen proje, tek dosyalı haline göre belirgin biçimde geç
+başlıyordu. Paket artık derleme başına bir kez çözülür. Davranış, tanılar ve
+kilit dosyası aynıdır; kaynak değişikliği gerekmez.
+
 ### `denetle` içe alınan birimin hatasını önce gösterir (K-467)
 
 İçe alınan birimde sözdizimi hatası varken `dil denetle`, çağıran dosyadaki

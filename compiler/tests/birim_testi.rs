@@ -544,3 +544,42 @@ fn elmas_ice_alimda_gorunurluk_sira_bagimsizdir_ve_denetim_yolu_rotalari_katar()
     );
     assert!(temiz.is_empty(), "{temiz:?}");
 }
+
+/// K-468: aynı paketi birden çok dosya kullandığında paket bir kez çözülür.
+/// Gözlem: paketin iç birimi yükleyiciden yalnız bir kez istenir; derleme
+/// sonucu ve tanı toplama aynı kalır.
+#[test]
+fn ayni_paket_bir_derlemede_bir_kez_cozulur() {
+    use std::cell::Cell;
+    let ic_istek = Cell::new(0usize);
+    let ana = "motor paketini kullan\nbir birimini kullan\niki birimini kullan\n\n\
+               a 1 ile temel bul olsun\nb birinci ver olsun\nc ikinci ver olsun\n\
+               a yaz\nb yaz\nc yaz\n";
+    let mut yukleyici = |istek: dil::BirimIstegi<'_>| -> Result<dil::YuklenenBirim, String> {
+        let kaynak = match istek.ad {
+            "motor" => "ic birimini kullan\n\nişlem temel bul\n    sayıyı TamSayı olarak al\n    TamSayı döndürür\n\n    sonuç sayı ile katla olsun\n    sonucu döndür\n",
+            "ic" => {
+                ic_istek.set(ic_istek.get() + 1);
+                "işlem katla\n    sayıyı TamSayı olarak al\n    TamSayı döndürür\n\n    sonuç sayı olsun\n    sonucu 1 artır\n    sonucu döndür\n"
+            }
+            "bir" => "motor paketini kullan\n\nişlem birinci ver\n    TamSayı döndürür\n\n    değer 10 ile temel bul olsun\n    değeri döndür\n",
+            "iki" => "motor paketini kullan\n\nişlem ikinci ver\n    TamSayı döndürür\n\n    değer 20 ile temel bul olsun\n    değeri döndür\n",
+            _ => return Err("Birim yok".to_string()),
+        };
+        Ok(dil::YuklenenBirim {
+            kaynak: kaynak.to_string(),
+            koken: format!("bellek:{}", istek.ad),
+        })
+    };
+    let program = dil::kaynagi_derle_kokenlerle(ana, Some("bellek:ana"), &mut yukleyici)
+        .expect("üç dosya aynı paketi kullanabilmeli");
+    assert_eq!(ic_istek.get(), 1, "paketin iç birimi bir kez çözülmeli");
+    for ad in ["temel bul", "katla", "birinci ver", "ikinci ver"] {
+        assert!(program.islemler.contains_key(ad), "{ad} bağlanmalı");
+    }
+
+    ic_istek.set(0);
+    let tanilar = dil::kaynagi_tanilari_kokenlerle(ana, Some("bellek:ana"), &mut yukleyici);
+    assert!(tanilar.is_empty(), "{tanilar:?}");
+    assert_eq!(ic_istek.get(), 1, "tanı toplama da paketi bir kez çözmeli");
+}
