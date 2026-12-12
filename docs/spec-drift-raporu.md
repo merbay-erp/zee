@@ -20,7 +20,7 @@ Bu rapor K-171/ADR-065 kapısının güncel görünümüdür. Madde; `spec/` alt
 | `spec/12-web-guvenlik-profili.md` | 112 | 102 | 0 | 10 |
 | `spec/13-surumlu-morfoloji-profili.md` | 9 | 8 | 0 | 1 |
 | `spec/14-yapilandirilmis-eszamanlilik.md` | 2 | 2 | 0 | 0 |
-| `spec/15-yapilandirilmis-hata-degeri.md` | 3 | 3 | 0 | 0 |
+| `spec/15-yapilandirilmis-hata-degeri.md` | 7 | 5 | 1 | 1 |
 | `spec/16-keyfi-hassasiyetli-ondalik.md` | 2 | 2 | 0 | 0 |
 | `spec/17-deger-semantigi-ve-gezme.md` | 11 | 11 | 0 | 0 |
 | `spec/18-paket-yayini.md` | 14 | 13 | 1 | 0 |
@@ -37,12 +37,13 @@ Bu rapor K-171/ADR-065 kapısının güncel görünümüdür. Madde; `spec/` alt
 | `spec/29-test-kapsami.md` | 5 | 5 | 0 | 0 |
 | `spec/30-editor-analizi-ve-lint.md` | 13 | 12 | 0 | 1 |
 | `spec/31-dns-ve-posta-kimlik-dogrulama.md` | 44 | 41 | 0 | 3 |
-| **Toplam** | **569** | **531** | **10** | **28** |
+| **Toplam** | **573** | **533** | **11** | **29** |
 
 ## Kısmi kanıtlı maddeler
 
 - `spec/07-birimler.md#533cdfd1a42d5de3` — TANIMLI: Çalışan programın göreli dosya IO kökü giriş kaynağının klasörü… — K-382: çalıştır <proje>/<giriş dosyası> ve başka çağıran klasörde veri giriş klasöründe; proje kökü dokunulmaz. Worker/işçi grubu/systemd soketi aynı KaynakGirdisi::gercek_io yolundan geçer ama alt klasör girişli gerçek worker yükleme testi yok.
 - `spec/08-kalici-dosya.md#532a9e61aa1fe70f` — - Dayanıklılık/kilit primitive'leri bulunmayan platform işlemi reddetmek… — Primitive'siz platform reddi yalnız desteklenen üç platformda derlenen koda bağlı; böyle bir platform CI matrisinde yok.
+- `spec/15-yapilandirilmis-hata-degeri.md#30fd5391835c896c` — TANIMLI (K-462): PostgreSQL hatası (C025) `hata_sinifi` taşıyorsa `db.re… — K-462: SQLSTATE eşlemesi yalnız yorumlayici::hata_sinifi::veritabani_ve_belirsiz birim testinde; canlı PostgreSQL hatasıyla uçtan uca vaka yok.
 - `spec/18-paket-yayini.md#2af407978947e1d4` — Üretici dört dosyayı yazmadan önce bütün kümeyi tüketici doğrulayıcıyla … — Yazmadan önce tam doğrulama ve yarım küme reddi kanıtlı; süreç çökmesi ortasında yarım küme senaryosu enjekte edilmiyor (söz de verilmiyor).
 - `spec/22-deterministik-io-profili.md#d68db0760744fd45` — Profilin bu gözlemlerinden birini kıran değişiklik yeni profil kimliği, … — Snapshot gözlem değişikliğini yakalar; yeni profil kimliği/RFC zorunluluğu süreç kuralıdır, makinece yalnız snapshot farkıyla görünür.
 - `spec/23-yetkinlik-ve-outbound-guvenligi.md#591e270023c9b87c` — ZORUNLU: Bağlanma `min(Zee son tarihi, 30 sn)` ile sınırlıdır. Görev baş… — K-397: görev başına tek bağlantı, dinleyicide ret, eşzamanlı görev kapatma kanıtlı; 30 sn bağlanma tavanı ve 16 bağlantı sınırı kod sabitidir (ag_satiri), ayrı zaman/sınır testi yok.
@@ -68,6 +69,7 @@ Bu rapor K-171/ADR-065 kapısının güncel görünümüdür. Madde; `spec/` alt
 - `spec/12-web-guvenlik-profili.md#38977a718837f94f` — AÇIK: Kova eşikleri adaydır; başarılı kova eşiği ürünle iOS/Thunderbird … — RFC-0047 kabul ölçütleri 3-4: ölçüm ürünle; dilim C'de yapılmadı.
 - `spec/12-web-guvenlik-profili.md#a969792eb3d50575` — AÇIK: Kaynak değişmezindeki bir betiği gövdeye yansıtan istemci o betiği… — K-379 kapsamı dışı: özet CSP'nin genel sınırı (yalnız geliştirici betikleri); öznitelikli script özetlenmez; durum yanıtı satır içi betik izni taşımaz.
 - `spec/13-surumlu-morfoloji-profili.md#8a414db8b5ca5b82` — AÇIK: `zee-tr-1` `â`, `î`, `û` harflerini ünlü saymaz. Bu harfleri taşıy… — K-367: düzeltme uyumluluk kaydını değiştirir (53.248 üretimin 10.306'sı, 2.865 çözüm kümesi); zee-tr-1 içinde yapılamaz, zee-tr-2 adayı (RFC + yeni kayıt + kilit geçişi + edition). Çözücü doğru yazımı kabul eder.
+- `spec/15-yapilandirilmis-hata-degeri.md#b843805601503a6b` — AÇIK (K-462): sınıf kod düzeyinde kaba kalan yerler ayrışmaz: C030 `kapa… — K-462: ayrım yeni tür ve ürün kanıtı ister; ADR-194 Sonuçlar.
 - `spec/23-yetkinlik-ve-outbound-guvenligi.md#15b3c0c87713d1ae` — AÇIK: Gerçek systemd servis kurulumu ile canlı kabul, çalışan süreçte ro… — K-339 kapsamı dışı; canlı systemd servis kabulü ve rotasyon ürün/işletim tarafında.
 - `spec/23-yetkinlik-ve-outbound-guvenligi.md#6d2ba776755d2562` — AÇIK: Host adı verilirse çözümleme işletim sisteminin engelleyen çözücüs… — K-397: MX → IP yolu ürün kodunda B1a çözücüsüyle (dogfood urun-h/giden-teslim); OS çözücü yolu, TLSA eşlemesi, eşleme türü 0/2 ve gerçek internet teslim kanıtı bu bölümün sözü değil
 - `spec/25-postgresql-veri-erisimi.md#f94f82cb0245cf0a` — Managed-provider sertifika rotasyonu, birden çok worker'ın toplam bütçe … — K-169/K-173 release tatbikatı ve çok-worker toplam bütçe provası bekliyor; async driver, PostgreSQL dışı DB ve ORM vaat edilmiyor.
