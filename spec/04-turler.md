@@ -34,6 +34,18 @@ olabilir (K-060: kayıt tabloları); CSV satırları Metin değerli sözlüklerd
 yeniden atamada iki yönde uzlaşır — bu T002 sayılmaz. Mantıksal bir ad
 tek başına koşuldur: `hazır ise` (K-044); Mantıksal olmayan ad T005.
 
+## Metin harf dönüşümü (TANIMLI — A07)
+
+`büyük harflisi` ve `küçük harflisi` Türkçe kuralla çevirir: `i` ↔ `İ`
+(U+0130) ve `ı` (U+0131) ↔ `I`. Öteki bütün karakterler Unicode'un yerelden
+bağımsız genel eşlemesiyle çevrilir; tek karakter birden çok karaktere
+dönüşebilir (`ß` → `SS`). Sonuç çalışılan ortamın yerel ayarına bağlı
+değildir. Bu, Unicode'un yerelden bağımsız eşlemesinden bilinçli olarak
+ayrılır: orada `İ` küçültülünce `i` ile birleşen nokta (U+0307), `I`
+küçültülünce `i` olur. ASCII protokol adlarını (başlık adı, alan adı)
+karşılaştıran program bu dönüşüme güvenmemelidir: `"TITLE"`ın küçük harflisi
+`"tıtle"`dır.
+
 ## Sayısal genişleme (TANIMLI)
 
 TamSayı, Ondalık beklenen yerde kendiliğinden Ondalığa genişler — işlem

@@ -234,6 +234,11 @@ fn turkce_buyuk_kucuk_harf_i_kurali() {
     let kaynak = "ad \"izmir ılık\" olsun\nadın büyük harflisi yaz\nbaslik \"İZMİR ILIK\" olsun\nbasliğin küçük harflisi yaz\n";
     let cikti = kaynagi_calistir(kaynak).expect("Türkçe harf dönüşümü çalışmalı");
     assert_eq!(cikti, vec!["İZMİR ILIK", "izmir ılık"]);
+    // spec/04: ASCII `I` de Türkçe kuralla küçülür; öteki karakterler Unicode
+    // genel eşlemesiyle çevrilir ve birden çok karaktere dönüşebilir.
+    let kaynak = "metin \"TITLE ß İ\" olsun\nmetnin küçük harflisi yaz\nbaşlık \"title ß ı\" olsun\nbaşlığın büyük harflisi yaz\n";
+    let cikti = kaynagi_calistir(kaynak).expect("harf dönüşümü çalışmalı");
+    assert_eq!(cikti, vec!["tıtle ß i", "TİTLE SS I"]);
 }
 
 #[test]
