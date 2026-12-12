@@ -2566,6 +2566,18 @@ HEAD rotası olmayan yolda HEAD artık GET rotasıyla eşleşir, gövde yazılma
 `compiler/tests/dosya_yaniti_testi.rs::head_get_rotasinda_gercek_surecte_200_govdesiz`,
 `regression/security/head-get-ortuk.dil`. GB-185 eki.
 
+## K-465 — İşletim sistemi izolasyonu değerlendirmesi
+
+**Durum: KAPALI (karar); sınanmış dağıtım profili AÇIK.** Kaynak: rekabet
+planı uzlaştırması SEC-03 (12 Aralık 2026). Kod yok.
+[ADR-193](../adr/193-isletim-sistemi-izolasyonu.md): çalışma zamanı kendi
+sürecine seccomp/Landlock/macOS/Windows sandbox'ı kurmaz; işletim sistemi
+izolasyonu dağıtımın (systemd) işidir; çalışma zamanı sıkı hizmet profiliyle
+uyumlu kalır. Yeniden açma koşulu ADR'dedir.
+
+Açık: dağıtım rehberinde tek, sınanmış systemd sertleştirme profili ve sıkı
+profil altında CI koşusu; macOS/Windows için izolasyon yolu.
+
 ## K-463 — `unsafe` envanteri ve gerekçe kapısı
 
 **Durum: KAPALI.** Kaynak: rekabet planı uzlaştırması SEC-04 (12 Aralık

@@ -160,7 +160,7 @@ Değişikliğe özel test, belge ve güvenlik kapıları [AGENTS.md](AGENTS.md) 
 | Rust + doctest vakası | **1836** |
 | Tanı kimliği | **198 etkin + 3 ayrılmış** |
 | RFC | **52** (14 kabul, 30 geçici kabul, 8 taslak) |
-| ADR | **186** (186 kabul) |
+| ADR | **187** (187 kabul) |
 | Normatif spec bölümü | **31** |
 <!-- ZEE-DEPO-SAYILARI:END -->
 

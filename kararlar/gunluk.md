@@ -1,5 +1,11 @@
 # Syntax karar günlüğü
 
+## K-465 — İşletim sistemi izolasyonu (12 Aralık 2026)
+
+Süreç içi sandbox V1'de yok; izolasyon dağıtım katmanında. Elenenler ve
+yeniden açma koşulu ADR-193'te. Güvenlik sözü olarak değil, açık sınır
+olarak kayıtlı.
+
 ## K-463 — `unsafe` gerekçe kapısı (12 Aralık 2026)
 
 Her `unsafe` bloğuna hemen üstünde `// SAFETY:` gerekçesi; lint
