@@ -85,10 +85,52 @@ Tablo ürün ekibinden 12 Aralık 2026'da alındı; ürün ve protokol adları
 - İşletim sistemi düzeyi ayrımların (reddedildi, sıfırlandı, erişilemez)
   **hiçbiri** kullanılmıyor.
 - Sayaç, metrik uç noktası ve örnekleme bugün yok; yalnız istek olarak var.
-- Ürünün bugünkü Zee kodu hata verisine bakmıyor; uçlar Zee'ye çevrildiğinde
-  bakacak. Bu kanıt bugünkü bir ürün dosyası değil, karar tablosudur.
+- Tablo alındığında ürünün Zee kodu hata verisine bakmıyordu; aynı gün
+  yazılan iskelet aşağıdadır.
 - İleriye dönük tek ihtiyaç: kimlik ya da yetki reddinde geri çekilmenin
   hemen üst sınıra çıkması, geçici ağ hatasında çıkmaması.
+
+### Ürün J (Zee iskeleti, 12 Aralık 2026)
+
+Ürün ekibi karar tablosunu Zee'de yazdı: saf karar işlemleri (sekiz testle)
+ve iki döngü (iş sorgusu, oturum okuma). İskelet ürünün kendi deposundadır,
+henüz işlenmemiştir ve döngüler çalıştırılmamıştır (ağ ister); karar
+işlemleri kurulu derleyicide denetimden ve testlerden geçer. Depoya
+kopyalanmadı; aşağıdakiler ürün ekibinin beyanı ve bu depodaki
+doğrulamalardır.
+
+Bugünkü dille elle yazılan:
+
+- Karar için `kod` ve `tür` değerleri tek tek sayılır: HTTP isteği hatasında
+  sekiz, bağlantı hatasında on altı `tür` değeri. Tabloda olmayan yeni bir
+  değer sessizce `geçici` sayılır; ekibin asıl sürtünme dediği budur.
+- `tür` her hatada yoktur. Olmayan anahtarı okumak çalışma zamanında C010
+  verir (master'da doğrulandı); bu yüzden her okuma `ayrıntıda "tür" varsa`
+  ile korunur.
+
+Ürünün kullandığı sınıflar dörttür: kapanış, geçici, kalıcı, güvenlik.
+`sınır` ayrı bir karara bağlanmaz. İskeletin eşlemesi bu taslağın ilk
+eşlemesinden üç yerde ayrılır:
+
+| `tür` | İskelet | Bu taslak |
+|---|---|---|
+| HTTP `kaynak_sınırı` | geçici | `sınır` |
+| HTTP `yanıt_boyutu` | kalıcı | `sınır` |
+| HTTP `istek_reddi` | kalıcı | `güvenlik` |
+
+HTTP yanıt durum kodları (401, 403, 429, 503) ve karşı ucun adlı reddi dilde
+hata değildir; ürün verisi olarak kalır ve bu RFC'nin kapsamına girmez.
+
+İskeletin gösterdiği, bu RFC'nin **dışında** kalan sürtünmeler (ayrı
+değerlendirilir):
+
+- Hesaplanan süre kadar beklenemez: `3 saniye bekle` geçerlidir,
+  `gecikme saniye bekle` S015 verir (master'da doğrulandı). Geri çekilme
+  bir saniyelik beklemeyi yineleyerek yazıldı.
+- Bekleme ve HTTP isteği sırasında kapanış sinyaliyle döngünün sessizce
+  durması için kalıp bulunamadı (çalıştırılarak doğrulanmadı).
+- Giden bağlantıda TLS sürümü, sabit kök ve sunucu adı doğrulamasının nasıl
+  isteneceği bulunamadı (çalıştırılarak doğrulanmadı).
 
 ## Öneri
 
@@ -105,7 +147,10 @@ Kapalı küme, beş değer:
 | `kapanış` | Karşı uç ya da süreç olağan biçimde kapanıyor | hata sayma; sessizce bitir |
 
 Sınıf, `kod` ve `tür`den tek bir merkezî tabloyla türetilir. `tür` taşımayan
-kodlar kod düzeyinde sınıflanır. Kullanıcının ürettiği hatalar
+kodlar kod düzeyinde sınıflanır. Derleyicinin ürettiği **her** yakalanabilir
+hata bir sınıf taşır; program sınıfı okumadan önce varlığını denetlemek
+zorunda kalmaz (ürün J iskeletindeki `tür` korumasının kalkması buna
+bağlıdır). Kullanıcının ürettiği hatalar
 (`"..." hatasını döndür`) sınıfsızdır.
 
 ### Erişim: iki seçenek
@@ -144,7 +189,9 @@ Normatif değildir; uygulama dilimi her `tür` için satır ve test taşır.
 Tartışmalı satırlar uygulamadan önce çözülmelidir: karşı ucun bağlantıyı
 kapatması (`kapandı`) okuma ortasında olağan da olabilir, kopma da; DNS `ret`
 güvenlik mi kalıcı mı; PostgreSQL için `sqlstate` sınıfı (40 serileştirme,
-08 bağlantı) eşlemesi.
+08 bağlantı) eşlemesi; ürün J iskeletinin ayrıldığı üç HTTP satırı
+(yukarıdaki tablo). `sınır` sınıfının tek ürün kanıtı ürün H'dedir; ürün J
+onu ayrı karara bağlamadığından beş sınıf yerine dört sınıf da seçenektir.
 
 ## Kapsam dışı (kanıt yok)
 
@@ -178,7 +225,8 @@ güvenlik mi kalıcı mı; PostgreSQL için `sqlstate` sınıfı (40 serileştir
 Core freeze altında bu değişikliğin açılıp açılmayacağı proje sahibinin
 kararıdır. Lehte: iki üründe tekrar eden sürtünme; biri depodaki Zee
 kaynağında görülüyor; değişiklik eklemeli ve var olan çıktıyı bozmuyor.
-Aleyhte: ürün J'nin bugünkü Zee kodu hata verisine bakmıyor; ürün H ekibi bu
+Aleyhte: ürün J'nin Zee iskeleti henüz işlenmemiş ve döngüleri
+çalıştırılmamıştır, üretimdeki uçlar başka dillerdedir; ürün H ekibi bu
 değişikliği istemedi, sürtünme kaynaktan okundu; yeni bir kalıp kelimesi
 dondurulmuş yüzeye girer.
 

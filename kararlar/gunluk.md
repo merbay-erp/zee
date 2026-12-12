@@ -7,6 +7,12 @@
 bastırmak (bağımsız gerçek hataları da gizler; RFC-0010'un "bütün tanılar"
 sözünü daraltır), yan tanıya açıklama eklemek (hangi tanının yan etki
 olduğu genel olarak bilinemez).
+## K-466 — Çağrı adayı eleme (12 Aralık 2026)
+
+Adaylar sıralanmadan önce son kelimeye göre elenir. Elenen: ayrıştırıcıda
+son kelimeye göre kalıcı dizin (27 çağrı yerinde imza değişikliği; dondurma
+altında fazla geniş), sıralı listeyi önbelleğe almak (sıralamayı kaldırır ama
+her adayı denemeyi kaldırmaz).
 
 ## K-465 — İşletim sistemi izolasyonu (12 Aralık 2026)
 
