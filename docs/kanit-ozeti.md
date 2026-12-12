@@ -68,7 +68,7 @@ Kaynak: `docs/spec-madde-kaniti-v1.tsv`
 | spec/12-web-guvenlik-profili.md | 102 | 0 | 10 | 112 | 91 |
 | spec/13-surumlu-morfoloji-profili.md | 8 | 0 | 1 | 9 | 88 |
 | spec/14-yapilandirilmis-eszamanlilik.md | 2 | 0 | 0 | 2 | 100 |
-| spec/15-yapilandirilmis-hata-degeri.md | 3 | 0 | 0 | 3 | 100 |
+| spec/15-yapilandirilmis-hata-degeri.md | 5 | 1 | 1 | 7 | 71 |
 | spec/16-keyfi-hassasiyetli-ondalik.md | 2 | 0 | 0 | 2 | 100 |
 | spec/17-deger-semantigi-ve-gezme.md | 11 | 0 | 0 | 11 | 100 |
 | spec/18-paket-yayini.md | 13 | 1 | 0 | 14 | 92 |
@@ -85,7 +85,7 @@ Kaynak: `docs/spec-madde-kaniti-v1.tsv`
 | spec/29-test-kapsami.md | 5 | 0 | 0 | 5 | 100 |
 | spec/30-editor-analizi-ve-lint.md | 12 | 0 | 1 | 13 | 92 |
 | spec/31-dns-ve-posta-kimlik-dogrulama.md | 41 | 0 | 3 | 44 | 93 |
-| **Toplam** | 530 | 10 | 28 | 568 | 93 |
+| **Toplam** | 532 | 11 | 29 | 572 | 93 |
 
 ## Dogfood ürünleri ve korpusu
 
@@ -114,12 +114,12 @@ Kaynak: `docs/dogfood-projeleri-v1.tsv + dogfood/korpus-v1.tsv`
 | urun-g | 1 | 0 | 0 | 1 | 0 | 1 |
 | urun-h | 34 | 9 | 3 | 33 | 13 | 46 |
 | urun-i | 2 | 0 | 0 | 2 | 0 | 2 |
-| urun-j | 3 | 13 | 0 | 15 | 1 | 16 |
+| urun-j | 3 | 14 | 0 | 16 | 1 | 17 |
 | zeedili-com | 0 | 0 | 1 | 1 | 0 | 1 |
 | zee-cekirdek | 16 | 1 | 5 | 22 | 0 | 22 |
 | zee-erp | 2 | 0 | 0 | 2 | 0 | 2 |
 
-Toplam korpus vakası: 129.
+Toplam korpus vakası: 130.
 
 ## Deprecation kayıtları
 

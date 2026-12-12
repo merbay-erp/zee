@@ -38,6 +38,7 @@ pub(super) fn ozellik_kelimesi(ozellik: &Ozellik) -> &'static str {
         Ozellik::HataMesaji => "mesajı",
         Ozellik::HataNedeni => "nedeni",
         Ozellik::HataVerisi => "verisi",
+        Ozellik::HataSinifi => "sınıfı",
         Ozellik::Sha256Ozeti => "özeti",
         Ozellik::Utf8BaytSayisi => "sayısı",
         Ozellik::Base64Karsiligi | Ozellik::QpKarsiligi | Ozellik::UrlKarsiligi => "karşılığı",

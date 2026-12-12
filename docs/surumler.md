@@ -5,6 +5,40 @@
 Her sürüm: ne eklendi, ne değişti, neyin sözü verildi. Kırıcı değişiklik
 sessizce yapılamaz (master plan bölüm 23) — burada duyurulur.
 
+## 12 Aralık 2026 — rc.4 sonrası geliştirme güncellemeleri
+
+**Durum:** 1.0.0-dev geliştirme hattı. Bu kayıttaki değişiklik v1.0.0-rc.4
+adayının kaynağında yoktur.
+
+### Hatanın sınıfı: yeniden dene, vazgeç ya da sessizce bitir (K-462)
+
+Yakalanan bir hatadan sonra ne yapılacağına karar vermek için artık `kod` ve
+`tür` değerlerini tek tek saymak gerekmez:
+
+```
+sonuç başarısızsa
+    hata sonucun hatası olsun
+    sınıf hatanın sınıfı olsun
+    sınıf "geçici" ye eşitse
+        "sonra yeniden denenecek" yaz
+```
+
+Değer altı kelimeden biridir: `geçici` (sonra başarılı olabilir), `kalıcı`
+(aynı istek yine başarısız olur), `sınır` (yerel boyut ya da kaynak sınırı),
+`güvenlik` (doğrulama ya da güven reddi), `kapanış` (karşı uç ya da süreç
+kapanıyor) ve `belirsiz`. Programın kendi `hatasını döndür` ile ürettiği
+hata ve tabloda olmayan her hata `belirsiz`dir; hiçbir hata kendiliğinden
+`geçici` sayılmaz. Tam tablo [spec/15 §3a](../spec/15-yapilandirilmis-hata-degeri.md)
+içindedir.
+
+**Göç:** gerekmez. `hatanın kodu`, `hatanın verisi`, `hatanın json metni` ve
+`yaz` çıktıları değişmedi; sınıf hatada saklanmaz. `sınıf` adlı alanı olan
+yapılar eskisi gibi çalışır. `sınıfı` yeni bir kalıp kelimesidir.
+
+**Sınır:** bağlantının `kapandı` hatası olağan kapanışı da kopmayı da
+kapsar ve hep `kapanış`tır; DNS `ağ` hatası ve e-posta gönderim hatası hep
+`geçici`dir. Daha ince ayrım yeni `tür` ister.
+
 ## v1.0.0-rc.4 — hazırlanıyor (sürüm adayı)
 
 **Durum:** V1'in dördüncü sürüm adayı kaynağı. Bu bir V1 yayını değildir;

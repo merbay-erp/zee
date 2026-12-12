@@ -87,6 +87,10 @@
    "aciklama": "Hata'nın kararlı etiketini verir; `göre` ile eşlenebilir.\n\n`hatanın kodu`"
   },
   {
+   "kelime": "sınıfı",
+   "aciklama": "Hata'nın karar sınıfını verir: `geçici`, `kalıcı`, `sınır`, `güvenlik`, `kapanış` ya da `belirsiz` (programın kendi hatası).\n\n`hatanın sınıfı`"
+  },
+  {
    "kelime": "yapı",
    "aciklama": "Alanları türleriyle bildirilen kayıt türü tanımlar; `yeni <Ad>` ile kurulur."
   },
