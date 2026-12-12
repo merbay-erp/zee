@@ -107,6 +107,7 @@ mod linux {
             assert_eq!(unsafe { libc::pipe(hazir.as_mut_ptr()) }, 0);
             // SAFETY: fresh pipe descriptors owned here exactly once.
             let mut hazir_okur = unsafe { std::fs::File::from_raw_fd(hazir[0]) };
+            // SAFETY: the write end of the same fresh pipe, owned here exactly once.
             let hazir_yazar = unsafe { std::fs::File::from_raw_fd(hazir[1]) };
             let devir = [dinleyici.as_raw_fd(), hazir_yazar.as_raw_fd()];
             let mut komut = Command::new(env!("CARGO_BIN_EXE_dil"));

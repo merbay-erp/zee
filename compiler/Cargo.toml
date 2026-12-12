@@ -14,6 +14,11 @@ path = "src/main.rs"
 # Not: cdylib burada bildirilmez — Windows'ta bin ile PDB adı çakışıp uyarı
 # üretiyordu (K-040). Playground, hedefe özgü olarak şöyle derlenir:
 #   cargo rustc --release --target wasm32-unknown-unknown --lib --crate-type cdylib
+# K-463: her `unsafe` bloğu ve `unsafe impl` hemen üstünde `// SAFETY:` gerekçesi taşır;
+# gerekçesiz blok clippy kapısında (CI: `-D warnings`) derlemeyi durdurur.
+[lints.clippy]
+undocumented_unsafe_blocks = "deny"
+
 [lib]
 name = "dil"
 path = "src/lib.rs"

@@ -1,5 +1,14 @@
 # Syntax karar günlüğü
 
+## K-463 — `unsafe` gerekçe kapısı (12 Aralık 2026)
+
+Her `unsafe` bloğuna hemen üstünde `// SAFETY:` gerekçesi; lint
+`Cargo.toml`'da zorunlu; dosya başına sayı envanter kaydıyla birebir. Elenen:
+bloğu güvenli sarmalayıcı pakete (`nix`, `rustix`) taşımak (yeni bağımlılık,
+davranış riski), Miri'yi bu modüllere genişletmek (işletim sistemi çağrısını
+yürütemez), satır numaralı envanter (her düzenlemede kırılır; dosya başına
+sayı yeter).
+
 ## K-462 — Hata sınıfları taslağı (12 Aralık 2026)
 
 RFC-0052 taslak olarak yazıldı; kod yok. Ürün J'nin karar tablosu kapsamı

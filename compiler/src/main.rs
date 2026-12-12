@@ -5080,6 +5080,8 @@ impl dil::yorumlayici::GirdiCikti for GercekIo {
             if self.test_accept_term {
                 self.test_accept_term = false;
                 // Test-only forced race: real TERM after successful accept, before postcheck.
+                // SAFETY: raises SIGTERM in this process; the installed SIGTERM handler only
+                // stores to an atomic.
                 unsafe {
                     libc::raise(libc::SIGTERM);
                 }
@@ -7874,6 +7876,8 @@ mod web_profili_testleri {
         std::fs::create_dir_all(&root).unwrap();
         let listener = std::net::TcpListener::bind(("127.0.0.1", 0)).unwrap();
         let address = listener.local_addr().unwrap();
+        // SAFETY: duplicates a descriptor that the live listener keeps open; the copy is handed
+        // to the code under test, which takes ownership.
         web_isci_grubu::test_devralinan_dinleyici_ver(unsafe { libc::dup(listener.as_raw_fd()) });
         let mode = WebModu::GuvenliProxy {
             origin: AgHedefi::https_origininden("https://fixture.example").unwrap(),
@@ -7959,10 +7963,16 @@ mod web_profili_testleri {
             let address = listener.local_addr().unwrap();
             let mut ready = [0; 2];
             let mut activate = [0; 2];
+            // SAFETY: writes two descriptors into the live two-element array; the result is
+            // asserted.
             assert_eq!(unsafe { libc::pipe(ready.as_mut_ptr()) }, 0);
+            // SAFETY: writes two descriptors into the live two-element array; the result is
+            // asserted.
             assert_eq!(unsafe { libc::pipe(activate.as_mut_ptr()) }, 0);
             let profile = if inherited {
                 Some(web_listener::Profile {
+                    // SAFETY: duplicates a descriptor that the live listener keeps open; the copy
+                    // is handed to the code under test, which takes ownership.
                     listener: unsafe { libc::dup(listener.as_raw_fd()) },
                     ready: ready[1],
                     activate: activate[0],
@@ -7992,10 +8002,14 @@ mod web_profili_testleri {
             if inherited {
                 io.sunucu_kur(address.port().into()).unwrap();
                 let mut record = String::new();
+                // SAFETY: a pipe end created above and owned by nothing else; ownership transfers
+                // to this handle exactly once.
                 unsafe { std::fs::File::from_raw_fd(ready[0]) }
                     .read_to_string(&mut record)
                     .unwrap();
                 assert!(record.contains("zee-native-listener-ready-1"));
+                // SAFETY: a pipe end created above and owned by nothing else; ownership transfers
+                // to this handle exactly once.
                 let mut writer = unsafe { std::fs::File::from_raw_fd(activate[1]) };
                 writer
                     .write_all(format!("ACTIVATE {}\n", "a".repeat(32)).as_bytes())
@@ -8003,6 +8017,7 @@ mod web_profili_testleri {
                 drop(writer);
             } else {
                 for fd in [ready[0], ready[1], activate[0], activate[1]] {
+                    // SAFETY: closes descriptors this fixture owns and never uses again.
                     unsafe {
                         libc::close(fd);
                     }

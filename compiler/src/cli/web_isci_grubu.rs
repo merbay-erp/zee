@@ -192,6 +192,8 @@ fn cocuk_ortamini_al() -> Result<bool, String> {
             // SAFETY: flags mutation on a borrowed descriptor; ownership moves later.
             let onceki = unsafe { libc::fcntl(fd, libc::F_GETFD) };
             if onceki < 0
+                // SAFETY: sets FD_CLOEXEC on a validated descriptor owned by this process; fcntl
+                // takes no pointers here.
                 || unsafe { libc::fcntl(fd, libc::F_SETFD, onceki | libc::FD_CLOEXEC) } != 0
             {
                 return Err(ret());
@@ -439,6 +441,8 @@ mod unix {
             let mut yeni: libc::sigaction = unsafe { std::mem::zeroed() };
             yeni.sa_sigaction = sinyal as *const () as libc::sighandler_t;
             yeni.sa_flags = libc::SA_RESTART;
+            // SAFETY: live, aligned sigaction records; the mask is initialised before
+            // registration and the handler is async-signal-safe (atomic store only).
             let sonuc = unsafe {
                 libc::sigemptyset(&mut yeni.sa_mask);
                 libc::sigaction(sig, &yeni, std::ptr::null_mut())

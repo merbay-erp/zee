@@ -13,16 +13,24 @@ struct SayanAyirici;
 
 static AYRILAN: AtomicUsize = AtomicUsize::new(0);
 
+// SAFETY: every method forwards to `System` with unchanged arguments, so the allocator
+// contract holds exactly as it does for `System`; the counter is a relaxed atomic add.
 unsafe impl GlobalAlloc for SayanAyirici {
     unsafe fn alloc(&self, layout: Layout) -> *mut u8 {
         AYRILAN.fetch_add(layout.size(), Ordering::Relaxed);
+        // SAFETY: forwards the caller's layout unchanged to the system allocator; the GlobalAlloc
+        // contract is the caller's.
         unsafe { System.alloc(layout) }
     }
     unsafe fn dealloc(&self, ptr: *mut u8, layout: Layout) {
+        // SAFETY: pointer and layout come from this allocator's own alloc/realloc, as GlobalAlloc
+        // requires of the caller.
         unsafe { System.dealloc(ptr, layout) }
     }
     unsafe fn realloc(&self, ptr: *mut u8, layout: Layout, yeni: usize) -> *mut u8 {
         AYRILAN.fetch_add(yeni, Ordering::Relaxed);
+        // SAFETY: pointer, layout and new size are forwarded unchanged; the GlobalAlloc contract
+        // is the caller's.
         unsafe { System.realloc(ptr, layout, yeni) }
     }
 }
