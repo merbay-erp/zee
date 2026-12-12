@@ -61,6 +61,25 @@ yük paketin 32 baytından 8 baytını okumayı dene olsun   # Sonuç<Baytlar>
 Durum tutan okuyucu, küçük uçlu, işaretli ve 64 bit biçimler açılmadı. Üç yeni
 kalıp kelimesi: `u8`, `u16be`, `u32be`. Göç gerekmez.
 
+### Tamsayıdan bayt yazımı ve döngüde paket kurma (K-459, RFC-0050 Dilim C)
+
+Tamsayı, okumadaki aynı üç biçimle `Baytlar`a çevrilir ve paket döngüde
+kopyalamadan büyür.
+
+```zee
+alan boyun u32be baytlarını almayı dene olsun   # Sonuç<Baytlar>
+alan başarılıysa
+    ek alanın değeri olsun
+    paket paket ile ek olsun                    # yerinde büyür
+```
+
+- Değer biçime sığmıyorsa ya da negatifse sonuç C032 `tür: aralık` Sonucudur;
+  değer kırpılmaz.
+- `paket paket ile ek olsun` artık her adımda bütün paketi kopyalamaz. Sonuç
+  ve 16 MiB tavanı aynıdır; yalnız süre değişir.
+
+Uzunluk önekli yazım açılmadı. Yeni kelime yoktur; göç gerekmez.
+
 ## 11 Aralık 2026 — rc.3 sonrası geliştirme güncellemeleri
 
 **Durum:** 1.0.0-dev geliştirme hattı. Bu kayıttaki değişiklik

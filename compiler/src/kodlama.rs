@@ -20,7 +20,7 @@ mod bellek;
 mod json;
 mod onaltilik;
 mod url;
-pub use bayt_alani::{bayt_dilimi, buyuk_uclu_tamsayi};
+pub use bayt_alani::{bayt_dilimi, buyuk_uclu_baytlar, buyuk_uclu_tamsayi};
 pub use bellek::{
     karakter_kumesiyle_coz, mime_govdesini_coz, qp_kodla, qp_kodla_boyu, AktarimKodlamasi,
     KarakterKumesi,

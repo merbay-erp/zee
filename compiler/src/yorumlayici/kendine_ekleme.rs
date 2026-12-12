@@ -28,10 +28,14 @@ pub(super) async fn kendine_metin_ekle(
     if program.sembol_adi(ilk, cozulmus.as_deref()).as_deref() != Some(ad) {
         return Ok(false);
     }
-    let Some(Deger::Metin(hedef)) = ortam.get(ad) else {
-        return Ok(false);
+    let mevcut = match ortam.get(ad) {
+        Some(Deger::Metin(hedef)) => hedef.len(),
+        Some(Deger::Baytlar(_)) => {
+            super::baytlar::kendine_ekle(ad, kalan, ortam, program, cikti, derinlik, satir).await?;
+            return Ok(true);
+        }
+        _ => return Ok(false),
     };
-    let mevcut = hedef.len();
     let mut ek = String::new();
     for parca in kalan {
         let parca = metne_sinirli(

@@ -25,7 +25,7 @@ pub(super) fn kapsar(ozellik: &Ozellik, deger: &Deger) -> bool {
                 | Ozellik::Utf8Metni
                 | Ozellik::Base64Karsiligi,
             Deger::Baytlar(_)
-        )
+        ) | (Ozellik::TamsayiBaytlari(_), Deger::TamSayi(_))
     )
 }
 
@@ -78,6 +78,9 @@ pub(super) fn ozellik(ozellik: Ozellik, deger: Deger, satir: usize) -> Result<De
             Ok(cozum(kodlama::onaltilik_coz(&m, azami())))
         }
         (Ozellik::Base64Baytlari, Deger::Metin(m)) => Ok(cozum(kodlama::base64_coz(&m, azami()))),
+        (Ozellik::TamsayiBaytlari(bicim), Deger::TamSayi(sayi)) => {
+            Ok(cozum(kodlama::buyuk_uclu_baytlar(sayi, bicim.boy())))
+        }
         _ => Err(ic_hata(satir)),
     }
 }
@@ -122,4 +125,59 @@ pub(super) fn konumlu_oku(
         }
         _ => return Err(ic_hata(satir)),
     })
+}
+
+/// Dilim C: `paket paket ile ek olsun` yerinde büyür (metindeki K-323 kuralının
+/// eşi). Sağ parçalar `Birlestir` sırasıyla bir kez değerlendirilir ve hedef
+/// kopyalanmadan uzar. Tür denetimi `Baytlar` değişkenine metin bağlanmasını
+/// T002 ile reddettiğinden karışık zincir buraya ulaşamaz.
+pub(super) async fn kendine_ekle(
+    ad: &str,
+    kalan: &[Ifade],
+    ortam: &mut HashMap<String, Deger>,
+    program: CalistirmaProgrami<'_>,
+    cikti: &mut dyn GirdiCikti,
+    derinlik: usize,
+    satir: usize,
+) -> Result<(), Tani> {
+    let mut parcalar = Vec::with_capacity(kalan.len());
+    for parca in kalan {
+        parcalar.push(degerlendir_async(parca, ortam, program, cikti, derinlik, satir).await?);
+    }
+    match ortam.get_mut(ad) {
+        Some(Deger::Baytlar(hedef)) => yerinde_buyut(hedef, &parcalar, satir),
+        _ => Err(ic_hata(satir)),
+    }
+}
+
+/// Zarftan yalnız gerçek kapasite artışı düşülür (K-393); eski tampon yeniden
+/// tahsiste bırakıldığından döngü birikimi O(n) kalır. Toplam boy ayırmadan
+/// önce 16 MiB ile denetlenir. Bütçe tükenirse kapasite geri bırakılır ve
+/// hedef değişmeden C024 döner.
+fn yerinde_buyut(hedef: &mut Vec<u8>, parcalar: &[Deger], satir: usize) -> Result<(), Tani> {
+    let mut gereken = hedef.len();
+    for parca in parcalar {
+        let Deger::Baytlar(ek) = parca else {
+            return Err(ic_hata(satir));
+        };
+        gereken = gereken
+            .checked_add(ek.len())
+            .ok_or_else(|| ic_hata(satir))?;
+        metin_sinirini_denetle(gereken, satir)?;
+    }
+    let eski = hedef.capacity();
+    if gereken > eski {
+        let yeni = eski.saturating_mul(2).min(azami()).max(gereken);
+        hedef.reserve_exact(yeni - hedef.len());
+        if let Err(tani) = heap_butcesini_tuket(hedef.capacity() - eski, satir) {
+            hedef.shrink_to(eski);
+            return Err(tani);
+        }
+    }
+    for parca in parcalar {
+        if let Deger::Baytlar(ek) = parca {
+            hedef.extend_from_slice(ek);
+        }
+    }
+    Ok(())
 }

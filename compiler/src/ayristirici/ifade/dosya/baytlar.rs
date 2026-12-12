@@ -5,6 +5,7 @@
 //! - `metnin utf8 baytları`, `paketin bayt sayısı`, `paketin onaltılık karşılığı`
 //! - `paketin utf8 metnini almayı dene`
 //! - `kodun onaltılık baytlarını almayı dene`, `kodun base64 baytlarını almayı dene`
+//! - `boyun u32be baytlarını almayı dene` (Dilim C: tamsayı yazımı)
 
 use super::super::*;
 use crate::agac::BaytBicimi;
@@ -38,6 +39,11 @@ pub(super) fn kalip(tokenlar: &[Token]) -> Result<Option<Ifade>, Tani> {
         Some(["utf8", "metnini", "almayı", "dene"]) => Ozellik::Utf8Metni,
         Some(["onaltılık", "baytlarını", "almayı", "dene"]) => Ozellik::OnaltilikBaytlari,
         Some(["base64", "baytlarını", "almayı", "dene"]) => Ozellik::Base64Baytlari,
+        // Dilim C: `boyun u32be baytlarını almayı dene` → `Sonuç<Baytlar>`.
+        Some([bicim, "baytlarını", "almayı", "dene"]) => match BaytBicimi::addan(bicim) {
+            Some(bicim) => Ozellik::TamsayiBaytlari(bicim),
+            None => return Err(bilinmeyen_bicim(&tokenlar[1])),
+        },
         _ => return Ok(None),
     };
     Ok(Some(Ifade::Ozellik {
@@ -79,21 +85,25 @@ fn konumlu_okuma(tokenlar: &[Token]) -> Result<Option<Ifade>, Tani> {
     let bicim = &tokenlar[3];
     match kelime(3).and_then(BaytBicimi::addan) {
         Some(bicim) => Ok(Some(Ifade::BaytOkuma(Some(bicim), argumanlar))),
-        None => Err(Tani::yeni(
-            "S015",
-            format!(
-                "Bilinmeyen tamsayı biçimi; geçerli biçimler: {}.",
-                BaytBicimi::ADLAR
-            ),
-            bicim.satir,
-            bicim.sutun,
-            bicim.uzunluk,
-        )
-        .onerili(
-            "Örnek: `boy paketin 24 baytından u32be okumayı dene olsun`; ham dilim için `paketin 32 baytından 8 baytını okumayı dene`."
-                .into(),
-        )),
+        None => Err(bilinmeyen_bicim(bicim)),
     }
+}
+
+fn bilinmeyen_bicim(bicim: &Token) -> Tani {
+    Tani::yeni(
+        "S015",
+        format!(
+            "Bilinmeyen tamsayı biçimi; geçerli biçimler: {}.",
+            BaytBicimi::ADLAR
+        ),
+        bicim.satir,
+        bicim.sutun,
+        bicim.uzunluk,
+    )
+    .onerili(
+        "Okuma: `boy paketin 24 baytından u32be okumayı dene olsun`; yazım: `alan boyun u32be baytlarını almayı dene olsun`."
+            .into(),
+    )
 }
 
 /// `"0a ff 00" onaltılık baytları`: yalnız metin değişmezi alır ve biçimi

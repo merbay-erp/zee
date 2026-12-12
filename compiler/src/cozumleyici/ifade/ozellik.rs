@@ -49,6 +49,8 @@ pub(super) fn ozellik_kelimesi(ozellik: &Ozellik) -> &'static str {
         Ozellik::BaytSayisi => "sayısı",
         Ozellik::OnaltilikKarsiligi => "karşılığı",
         Ozellik::Utf8Metni => "metnini",
-        Ozellik::OnaltilikBaytlari | Ozellik::Base64Baytlari => "baytlarını",
+        Ozellik::OnaltilikBaytlari | Ozellik::Base64Baytlari | Ozellik::TamsayiBaytlari(_) => {
+            "baytlarını"
+        }
     }
 }

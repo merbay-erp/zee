@@ -18,6 +18,12 @@ Elenen: durum tutan `okuyucu` (`okuyucudan u16be okumayı dene`), `önekli en
 çok` alanı, `atlamayı dene`, Türkçe biçim adı (`2 baytlık büyük uçlu`), biçimi
 metin argümanı yapmak, sınır dışında çalışma hatası veren ikinci kalıp.
 
+Dilim C (12 Aralık 2026, ADR-187): `değerin u16be baytlarını almayı dene`.
+Yeni kelime yok; biçim adları Dilim B'nin, `baytlarını almayı dene` Dilim
+A'nın kelimeleridir. `x x ile y olsun` `Baytlar` için yerinde büyür. Elenen:
+`yazıcı` türü, `u32be önekli baytları`, ayrı `ekle` cümlesi (`pakete değeri
+u16be ekle`), aralık dışında kırpma ya da çalışma hatası.
+
 ## K-456 — Kapanan çıktı panik metni basmaz (10 Aralık 2026)
 
 Seçilen: `dil … | head` sessizce durur, çıkış kodu 1 korunur (spec/05). Elenen:

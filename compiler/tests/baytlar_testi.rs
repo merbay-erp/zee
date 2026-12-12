@@ -1,4 +1,4 @@
-//! K-459 (RFC-0050 Dilim A ve B, ADR-185/186): `Baytlar` değer türü. Değişmez ve
+//! K-459 (RFC-0050 Dilim A–C, ADR-185/186/187): `Baytlar` değer türü. Değişmez ve
 //! dönüşümler, içeriği göstermeyen değer metni, katı onaltılık/base64/UTF-8
 //! çözümü (C032 `tür` + `konum`, girdiyi taşımayan mesaj), tür yönlü `ile`
 //! birleştirmesi, değer semantiği, 16 MiB tavanı ve saflık (IO izi yok).
@@ -333,6 +333,136 @@ fn konumlu_okuma_derleme_tanilari() {
         (
             "paket boş baytlar olsun\nx paketin 0 baytından \"2\" baytını okumayı dene olsun\n",
             "T017",
+        ),
+    ] {
+        let hata = kaynagi_derle(kaynak).expect_err(kaynak);
+        assert_eq!(hata.kod, kod, "{kaynak}: {hata:?}");
+    }
+}
+
+/// `deger`i verilen biçimle yazar; başarıda onaltılık karşılığı, başarısızlıkta
+/// C032 kodu, verisi ve mesajı.
+fn yazim(deger: i64, bicim: &str) -> String {
+    calistir(&format!(
+        "sayı {deger} olsun\nalan sayının {bicim} baytlarını almayı dene olsun\nalan başarılıysa\n    parça alanın değeri olsun\n    parçanın onaltılık karşılığı yaz\nalan başarısızsa\n    hata alanın hatası olsun\n    hatanın kodu yaz\n    hatanın verisi yaz\n    hatanın mesajı yaz\n"
+    ))
+    .join("|")
+}
+
+#[test]
+fn tamsayi_yazimi_buyuk_ucludur() {
+    for (deger, bicim, beklenen) in [
+        (0, "u8", "00"),
+        (255, "u8", "ff"),
+        (0, "u16be", "0000"),
+        (513, "u16be", "0201"),
+        (65_535, "u16be", "ffff"),
+        (1, "u32be", "00000001"),
+        (16_909_060, "u32be", "01020304"),
+        (4_294_967_295, "u32be", "ffffffff"),
+    ] {
+        assert_eq!(yazim(deger, bicim), beklenen, "{deger} {bicim}");
+    }
+}
+
+#[test]
+fn aralik_disi_yazim_sonuctur_kirpilmaz() {
+    for (deger, bicim) in [
+        (256, "u8"),
+        (65_536, "u16be"),
+        (4_294_967_296, "u32be"),
+        (-1, "u8"),
+        (-1, "u32be"),
+        (i64::MAX, "u32be"),
+        (i64::MIN, "u16be"),
+    ] {
+        let sonuc = yazim(deger, bicim);
+        assert!(
+            sonuc.starts_with("C032|tür: aralık|"),
+            "{deger} {bicim}: {sonuc}"
+        );
+        // Hata değeri taşımaz (alan gizli bir sayaç ya da boy olabilir).
+        assert!(
+            !sonuc.contains(&deger.unsigned_abs().to_string()),
+            "{sonuc}"
+        );
+    }
+}
+
+#[test]
+fn yazim_konumlu_okumanin_tersidir() {
+    for (deger, bicim) in [
+        (0i64, "u8"),
+        (200, "u8"),
+        (258, "u16be"),
+        (65_535, "u16be"),
+        (0, "u32be"),
+        (2_147_483_648, "u32be"),
+        (4_294_967_295, "u32be"),
+    ] {
+        let cikti = calistir(&format!(
+            "sayı {deger} olsun\nalan sayının {bicim} baytlarını almayı dene olsun\nalan başarılıysa\n    parça alanın değeri olsun\n    geri parçanın 0 baytından {bicim} okumayı dene olsun\n    geri başarılıysa\n        gerinin değeri yaz\n"
+        ));
+        assert_eq!(cikti, [deger.to_string()], "{bicim}");
+    }
+}
+
+#[test]
+fn kendine_ekleme_yerinde_buyur_ve_degeri_korur() {
+    // Döngüde paket kurmak doğrusaldır; içerik ve sıra olağan birleştirmeyle aynıdır.
+    let cikti = calistir(
+        "parça \"abcd\" onaltılık baytları olsun\ntampon boş baytlar olsun\n100000 kez tekrarla\n    tampon tampon ile parça olsun\ntamponun bayt sayısı yaz\nbaş tamponun 0 baytından 4 baytını okumayı dene olsun\nbaş başarılıysa\n    ilk başın değeri olsun\n    ilkin onaltılık karşılığı yaz\n",
+    );
+    assert_eq!(cikti, ["200000", "abcdabcd"]);
+
+    // Sağ parçalar büyümeden ÖNCE değerlendirilir: hedefin kendisi de parça olabilir.
+    // Kopya ayrı değerdir; hedef büyüyünce değişmez (spec/17).
+    let cikti = calistir(
+        "bir \"01\" onaltılık baytları olsun\niki \"02\" onaltılık baytları olsun\ntampon bir olsun\nkopya tampon olsun\ntampon tampon ile iki ile tampon olsun\ntampon tampon ile tampon olsun\ntamponun onaltılık karşılığı yaz\nkopyanın onaltılık karşılığı yaz\nbirin onaltılık karşılığı yaz\n",
+    );
+    assert_eq!(cikti, ["010201010201", "01", "01"]);
+
+    // İşlem parametresi de yerinde büyür; çağıranın değeri değişmez.
+    let cikti = calistir(
+        "işlem uzat\n    paketi Baytlar olarak al\n    Baytlar döndürür\n\n    ek \"ff\" onaltılık baytları olsun\n    paket paket ile ek olsun\n    paketi döndür\n\nasıl \"00\" onaltılık baytları olsun\nuzun asıl için uzat olsun\nuzunun onaltılık karşılığı yaz\nasılın onaltılık karşılığı yaz\n",
+    );
+    assert_eq!(cikti, ["00ff", "00"]);
+}
+
+#[test]
+fn yerinde_buyume_tavanlari_korur() {
+    // 2^24 bayt = 16 MiB sınırdadır; bir sonraki ikiye katlama C024'tür.
+    let kaynak = "tampon \"00\" onaltılık baytları olsun\n25 kez tekrarla\n    tampon tampon ile tampon olsun\n";
+    let program = kaynagi_derle(kaynak).expect("derlenmeli");
+    let mut io = ToplayanIo::yeni(Vec::new());
+    let hata = yorumlayici::calistir_io(&program, &mut io).expect_err("16 MiB tavanı korunmalı");
+    assert_eq!(hata.kod, "C024", "{hata:?}");
+
+    // Canlı biriktirme 64 MiB zarfını aşamaz: yerinde büyüme zarfı atlatmaz.
+    let kaynak = "yük \"00\" onaltılık baytları olsun\n23 kez tekrarla\n    yük yük ile yük olsun\ndepo boş liste olsun\n20 kez tekrarla\n    depoya yükün onaltılık karşılığı ekle\n";
+    let program = kaynagi_derle(kaynak).expect("derlenmeli");
+    let mut io = ToplayanIo::yeni(Vec::new());
+    let hata = yorumlayici::calistir_io(&program, &mut io).expect_err("zarf korunmalı");
+    assert_eq!(hata.kod, "C024", "{hata:?}");
+}
+
+#[test]
+fn yazim_derleme_tanilari() {
+    for (kaynak, kod) in [
+        // Bilinmeyen biçim derlemede reddedilir.
+        (
+            "sayı 5 olsun\nalan sayının u24be baytlarını almayı dene olsun\n",
+            "S015",
+        ),
+        // Yalnız TamSayı yazılır.
+        (
+            "metin \"5\" olsun\nalan metnin u16be baytlarını almayı dene olsun\n",
+            "T014",
+        ),
+        // Baytlar değişkenine metin bağlanamaz: karışık zincir yerinde büyümeye ulaşmaz.
+        (
+            "tampon boş baytlar olsun\ntampon tampon ile \"x\" olsun\n",
+            "T002",
         ),
     ] {
         let hata = kaynagi_derle(kaynak).expect_err(kaynak);

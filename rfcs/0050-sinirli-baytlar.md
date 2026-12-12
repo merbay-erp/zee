@@ -1,8 +1,9 @@
 # RFC-0050 — Sınırlı baytlar ve ikili paket okuma/yazma
 
-- **Durum:** **kısmi kabul** — Dilim A ve B 12 Aralık 2026'da uygulandı
+- **Durum:** **kısmi kabul** — Dilim A, B ve C 12 Aralık 2026'da uygulandı
   ([ADR-185](../adr/185-baytlar-deger-turu.md), [ADR-186](../adr/186-konumlu-bayt-okuma.md),
-  spec/26). Dilim C ve D taslaktır.
+  [ADR-187](../adr/187-tamsayi-yazimi-ve-yerinde-buyume.md), spec/26). Dilim D
+  ayrı RFC'ye kalır.
 - **Tarih:** 11 Aralık 2026
 - **İş:** K-459
 - **İlgili belgeler:** [RFC-0039](0039-ag-sunucusu-yetkinligi.md),
@@ -30,7 +31,7 @@ kodunda yaparak yazabilir. Bu RFC, sınırları dil tarafından denetlenen bir
 |---|---|---|
 | A | `Baytlar` değer türü, kurma, karşılaştırma, birleştirme, metin/onaltılık/base64 dönüşüm | **uygulandı** (K-459) |
 | B | Konumlu, sınır denetimli okuma: `u8`/`u16be`/`u32be` alan ve dilim | **uygulandı** (K-459; okuyucu yerine durumsuz okuma, ADR-186) |
-| C | Sabit genişlikli tamsayı ve uzunluk önekli alan yazımı | taslak |
+| C | Aralık denetimli `u8`/`u16be`/`u32be` tamsayı yazımı, yerinde büyüme | **uygulandı** (K-459; uzunluk önekli yazım açılmadı, ADR-187) |
 | D | Bağlantıdan `Baytlar` okuma ve bağlantıya `Baytlar` yazma | ayrı RFC'ye kalır; çoklu bağlantı modeline bağlı |
 
 ## Hedef olmayanlar
@@ -143,6 +144,27 @@ yük paketin 32 baytından boy baytını okumayı dene olsun # Sonuç<Baytlar>
 - Ayrı fuzz hedefi yerine `kodlama` hedefinin kâhini genişletildi.
 
 Aşağıdaki "Dilim B — `BaytOkuyucu`" bölümü tasarım tarihçesi olarak korunur.
+
+## Dilim C — uygulanan yüzey (12 Aralık 2026)
+
+Normatif metin spec/26 "Baytlar değer türü" bölümündedir (ADR-187):
+
+```text
+alan boyun u32be baytlarını almayı dene olsun   # Sonuç<Baytlar>
+paket paket ile ek olsun                        # yerinde büyür
+```
+
+- Biçimler Dilim B'dekilerdir. Aralık dışı değer C032 `tür: aralık`
+  Sonucudur; kırpılmaz. Yeni tanı kodu ve kelime yoktur.
+- Değer adla verilir: sayı değişmezi iyelik eki almadığından taslaktaki
+  `513ün u16be baytlarını` yazımı ve değişmez için derleme tanısı yoktur.
+- Uzunluk önekli yazım (`u32be önekli baytları`) açılmadı; ürün boy alanını
+  kendisi yazıyor.
+- Yerinde büyüme taslaktaki kuralla uygulandı. 1 MiB ölçümü performans
+  tarihçesine yazılmadı; ürün çerçeveleriyle karşılaştırma ürün deposunda
+  yapılır.
+
+Aşağıdaki "Dilim C — yazım" bölümü tasarım tarihçesi olarak korunur.
 
 ## Dilim B — `BaytOkuyucu`
 
