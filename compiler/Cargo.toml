@@ -24,6 +24,7 @@ num-bigint = "0.5.1"
 num-traits = "0.2.19"
 # K-460: Baytlar eşitliği sabit zamanlıdır; kilit dosyasındaki aynı sürüm, yeni crate yok. WASM dahil her hedefte.
 subtle = { version = "2.6.1", default-features = false }
+zeroize = { version = "1.9.0", default-features = false, features = ["alloc"] }
 
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
 argon2 = { version = "0.6.0", features = ["getrandom"] }

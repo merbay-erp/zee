@@ -109,6 +109,7 @@ fn gecerli_islem(islem: &str) -> bool {
             | "gizli_coz"
             | "totp_anahtari_uret"
             | "rastgele_baytlar"
+            | "rastgele_sir"
             | "totp_dogrula"
             | "totp_adimi"
             | "eposta_gonder"

@@ -136,9 +136,9 @@ mod totp;
 pub mod uygulama_parolasi;
 pub(crate) use ozet::{sha256, sha256_hex};
 pub use parola::parola_ozeti_uret_tuzlu;
-pub(crate) use rastgele::hermetik_baytlar;
-#[cfg(not(target_arch = "wasm32"))]
-pub use rastgele::rastgele_baytlar;
 pub use rastgele::RASTGELE_BAYT_AZAMI;
+pub(crate) use rastgele::{hermetik_baytlar, hermetik_ham};
+#[cfg(not(target_arch = "wasm32"))]
+pub use rastgele::{rastgele_baytlar, rastgele_ham};
 pub(crate) use totp::base32_kodla;
 pub use totp::{totp_adimi, totp_anahtari_uret, totp_dogrula, totp_kodu, TOTP_REDDI};

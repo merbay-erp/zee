@@ -1,0 +1,47 @@
+# Ürün J aynası (K-460/F008): oturum anahtarı sır olarak tutulur.
+#
+# Referans uç iskeleti türetilmiş anahtarı işlem girdisi olarak alır. Uç onu
+# `Baytlar`da bırakmaz: sırra çevirir, karşı ucun anahtar doğrulamasını sabit
+# zamanlı karşılaştırır ve yalnız doğrulama özetini dışarı verir. Anahtarın
+# kendisi yazılamaz; içeriğe tek çıkış `ifşa edilmiş baytları`dır.
+işlem anahtarı doğrula
+    yereli Sır olarak al
+    karşıyı Sır olarak al
+    Metin sonucu döndürür
+
+    yerel karşıya eşitse
+        "anahtarlar uyuşuyor" döndür
+    "anahtar_uyusmadi" hatasını döndür
+
+işlem doğrulama özeti
+    anahtarı Sır olarak al
+    Baytlar döndürür
+
+    etiket "ornek/dogrulama" olsun
+    baş etiketin utf8 baytları olsun
+    açık anahtarın ifşa edilmiş baytları olsun
+    girdi baş ile açık olsun
+    girdinin sha256 baytları döndür
+
+türetilen "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f" onaltılık baytları olsun
+benim türetilenin sırrı olsun
+karşı türetilenin sırrı olsun
+sonuç benim ve karşı ile anahtarı doğrula olsun
+sonuç başarılıysa
+    sonucun değeri yaz
+
+bozuk "ff0102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f" onaltılık baytları olsun
+yanlış_anahtar bozuğun sırrı olsun
+ret benim ve yanlış_anahtar ile anahtarı doğrula olsun
+ret başarılıysa
+    "beklenmedik kabul" yaz
+değilse
+    "uyuşmazlık reddedildi" yaz
+
+özet benim ile doğrulama özeti olsun
+özetin bayt sayısı yaz
+
+geçici 32 rastgele sır olsun
+öteki 32 rastgele sır olsun
+geçici ötekine eşit değilse
+    "oturum sırları farklı" yaz

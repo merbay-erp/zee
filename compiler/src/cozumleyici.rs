@@ -25,6 +25,7 @@ mod ifade;
 mod ipucu;
 mod kaynak;
 mod sembol;
+mod sir;
 mod sozlesme;
 mod turler;
 mod yetkinlik;

@@ -4,7 +4,7 @@
 /// Hover açıklamaları: kalıp kelimesi → tek satır Türkçe açıklama + örnek.
 /// (Kaynak: spec/02-dizim ve dil turu; kelime kalıbın son ya da ayırt edici
 /// parçasıdır.)
-pub(super) const KELIME_ACIKLAMALARI: [(&str, &str); 107] = [
+pub(super) const KELIME_ACIKLAMALARI: [(&str, &str); 111] = [
     ("yaz", "Cümleyi bitirir: değeri ekrana (ya da `X dosyasına`) yazar.\n\n`\"Merhaba\" ile isim yaz`"),
     ("olsun", "Ad tanımlar ya da var olan ada atar; tür ilk değerden çıkar ve sonra değişmez.\n\n`yaş 10 olsun`"),
     ("ise", "Koşul dalı açar; koşul yüklem-sonludur (`...se/...sa`).\n\n`yaş 8 veya daha büyükse`"),
@@ -109,6 +109,10 @@ pub(super) const KELIME_ACIKLAMALARI: [(&str, &str); 107] = [
     ("baytlar", "`boş baytlar` 0 baytlık Baytlar değeridir (RFC-0050). Baytlar değişmez oktet dizisidir; `yaz` içeriği değil `<N bayt>` özetini gösterir, yetkinlik istemez.\n\n`paket boş baytlar olsun`"),
     ("baytları", "`\"0a ff\" onaltılık baytları` derleme anında denetlenen Baytlar değişmezidir; `metnin utf8 baytları` metnin UTF-8 oktetlerini Baytlar olarak verir. `a ile b` iki Baytlar'ı birleştirir; `paketin sha256 baytları` ham baytların 32 baytlık SHA-256 özetidir. İki Baytlar'ın eşitliği sabit zamanlıdır.\n\n`paket \"0a ff 00\" onaltılık baytları olsun`"),
     ("baytlarını", "Metni katı çözer → Sonuç<Baytlar>: `kodun onaltılık baytlarını almayı dene` (çift hane, çiftler arası en çok tek boşluk) ya da `kodun base64 baytlarını almayı dene` (dolgulu, tek satır); bozuk girdi C032 (`tür`, `konum`), mesaj girdiyi taşımaz. Tamsayı için: `boyun u32be baytlarını almayı dene` büyük uçlu yazar; biçime sığmayan değer C032 `aralık` Sonucudur, kırpılmaz.\n\n`sonuç telin onaltılık baytlarını almayı dene olsun`"),
+    ("sır", "`32 rastgele sır` işletim sistemi üretecinden 1–255 baytlık Sır verir (kriptografi yetkinliği). Sır yazılamaz, listeye konamaz ve düşerken sıfırlanır (K-460)."),
+    ("sırrı", "`paketin sırrı` bir Baytlar'ın kopyasını Sır yapar (1–255 bayt). Kaynak Baytlar yerinde kalır ve sıfırlanmaz (K-460)."),
+    ("ifşa", "`anahtarın ifşa edilmiş baytları` Sır'ın içeriğini Baytlar olarak verir: tek bilinçli çıkış. Dönen değer artık korunmaz (K-460)."),
+    ("edilmiş", "`anahtarın ifşa edilmiş baytları` Sır'ın içeriğini Baytlar olarak verir: tek bilinçli çıkış (K-460)."),
     ("u8", "Baytlar içinden tek baytlık işaretsiz tamsayı okur → Sonuç<TamSayı> (RFC-0050). Konum sıfır tabanlıdır; sınır dışı okuma C032 `eksik` Sonucudur, yetkinlik istemez.\n\n`sürüm paketin 0 baytından u8 okumayı dene olsun`"),
     ("u16be", "Baytlar içinden 2 baytlık işaretsiz, büyük uçlu (ağ sırası) tamsayı okur → Sonuç<TamSayı> (RFC-0050). Konum sıfır tabanlıdır; sınır dışı okuma C032 `eksik` Sonucudur.\n\n`tür paketin 2 baytından u16be okumayı dene olsun`"),
     ("u32be", "Baytlar içinden 4 baytlık işaretsiz, büyük uçlu (ağ sırası) tamsayı okur → Sonuç<TamSayı> (RFC-0050); değer 0..4294967295 aralığındadır, negatife dönmez.\n\n`boy paketin 24 baytından u32be okumayı dene olsun`"),

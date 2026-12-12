@@ -338,4 +338,8 @@ impl crate::kripto_ailesi::KriptoIo for PaylasilanIo<'_> {
     fn rastgele_baytlar(&mut self, adet: usize) -> Result<String, String> {
         self.ic.borrow_mut().rastgele_baytlar(adet)
     }
+
+    fn rastgele_sir(&mut self, adet: usize) -> Result<Vec<u8>, String> {
+        self.ic.borrow_mut().rastgele_sir(adet)
+    }
 }

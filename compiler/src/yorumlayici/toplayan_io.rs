@@ -1077,4 +1077,13 @@ impl crate::kripto_ailesi::KriptoIo for ToplayanIo {
             adet,
         ))
     }
+
+    fn rastgele_sir(&mut self, adet: usize) -> Result<Vec<u8>, String> {
+        // zee-io-1: sır da sayaçtan türetilir; gizlilik sağlamaz.
+        self.guvenli_belirtec_sirasi = self.guvenli_belirtec_sirasi.saturating_add(1);
+        Ok(crate::guvenlik::hermetik_ham(
+            self.guvenli_belirtec_sirasi,
+            adet,
+        ))
+    }
 }

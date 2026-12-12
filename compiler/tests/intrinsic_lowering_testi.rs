@@ -26,10 +26,12 @@ fn intrinsic_kaydi_kimlik_yetkinlik_ve_etkiyi_tekillestirir() {
         .map(|tanim| tanim.kimlik)
         .collect::<HashSet<_>>();
     assert_eq!(kimlikler.len(), intrinsic::TANIMLAR.len());
-    assert_eq!(kimlikler.len(), 65);
+    assert_eq!(kimlikler.len(), 66);
     // K-460: rastgele bayt kriptografi yetkinliği ister ve programın durumunu değiştirmez.
     let rastgele = intrinsic::tanim(intrinsic::RASTGELE_BAYTLAR).expect("K-460 kaydı");
     assert_eq!(rastgele.yetkinlik, Yetkinlik::Kriptografi);
+    let sir = intrinsic::tanim(intrinsic::RASTGELE_SIR).expect("K-460 kaydı");
+    assert_eq!(sir.yetkinlik, Yetkinlik::Kriptografi);
     // K-408: dosyadan dosyaya satırlı base64 ekleme; hedef yazma, kaynak okuma.
     let satirli = intrinsic::tanim(intrinsic::DOSYA_BASE64_SATIRLARI_EKLE).expect("K-408 kaydı");
     assert_eq!(satirli.yetkinlik, Yetkinlik::DosyaYazma);

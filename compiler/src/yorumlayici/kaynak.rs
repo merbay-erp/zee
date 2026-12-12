@@ -129,7 +129,9 @@ fn deger_heap_bayti(deger: &Deger, satir: usize) -> Result<usize, Tani> {
                 | Deger::Yok
                 | Deger::Tarih { .. }
                 | Deger::Saat { .. }
-                | Deger::Sure { .. } => {}
+                | Deger::Sure { .. }
+                // Sır en çok 255 bayttır; değer gövdesinin dışında sayılacak payı yoktur.
+                | Deger::Sir(_) => {}
                 Deger::Ondalik(ondalik) => {
                     toplam = toplam
                         .checked_add(std::mem::size_of::<Ondalik>())

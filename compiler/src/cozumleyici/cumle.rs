@@ -4,6 +4,7 @@ mod gorunum;
 /// RFC-0050: değer metni `<N bayt>`tır; dosyaya içerik yerine bu özetin
 /// yazılması sessiz veri kaybı olurdu.
 fn baytlar_dosyaya_yazilamaz(icerik_turu: Tur, satir: usize) -> Result<(), Tani> {
+    super::sir::metne_katilamaz(icerik_turu, satir)?;
     if icerik_turu != Tur::Baytlar {
         return Ok(());
     }
@@ -41,7 +42,8 @@ pub(super) fn blok_denetle(
             match cumle {
                 Cumle::Yaz { deger, satir } => {
                     let satir = *satir;
-                    ifade_denetle(deger, ortam, baglam, satir)?;
+                    let tur = ifade_denetle(deger, ortam, baglam, satir)?;
+                    super::sir::metne_katilamaz(tur, satir)?;
                 }
                 Cumle::Gorunum { .. } => gorunum::hedefi_denetle(cumle, ortam, baglam)?,
                 Cumle::Olsun {

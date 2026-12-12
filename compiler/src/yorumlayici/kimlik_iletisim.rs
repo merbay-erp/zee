@@ -65,6 +65,7 @@ pub(super) fn intrinsic_degerlendir(
             .map(Deger::Metin)
             .map_err(|hata| parola_ozeti_hatasi(&hata, satir)),
         (RASTGELE_BAYTLAR, [Deger::TamSayi(adet)]) => rastgele_baytlar(io, *adet, satir),
+        (RASTGELE_SIR, [Deger::TamSayi(adet)]) => super::sir::rastgele(io, *adet, satir),
         (TOTP_ANAHTARI, []) => io.totp_anahtari_uret().map(Deger::Metin).map_err(|hata| {
             Tani::yeni(
                 "C028",

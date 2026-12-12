@@ -25,6 +25,8 @@ pub const PAROLA_OZETI: &str = "guvenlik.parola_ozeti";
 pub const TOTP_ANAHTARI: &str = "guvenlik.totp_anahtari";
 /// K-460 (RFC-0051 A): `<n> rastgele bayt` — işletim sistemi üretecinden `Baytlar`.
 pub const RASTGELE_BAYTLAR: &str = "guvenlik.rastgele_baytlar";
+/// K-460 (RFC-0051 A): `<n> rastgele sır` — işletim sistemi üretecinden `Sır`.
+pub const RASTGELE_SIR: &str = "guvenlik.rastgele_sir";
 /// RFC-0047 E (ADR-182 dilim B): `yeni uygulama parolası` — cihaz başına
 /// uygulama parolası; `{görünen, önek, özet}` sözlüğü.
 pub const UYGULAMA_PAROLASI: &str = "guvenlik.uygulama_parolasi";
@@ -213,6 +215,8 @@ pub enum IntrinsicTuru {
     MetinSonucu,
     TamSayiSonucu,
     Baytlar,
+    /// Anahtar malzemesi (RFC-0051, K-460).
+    Sir,
 }
 
 /// Statik etki özeti. `WebAdaptoru`, uygulama eylemlerinin HTTP katmanına
@@ -590,6 +594,14 @@ pub const TANIMLAR: &[IntrinsicTanimi] = &[
         donus_turu: IntrinsicTuru::Baytlar,
         etki: IntrinsicEtkisi::Saf,
         tur_hatasi: "Rastgele bayt sayısı TamSayı olmalı.",
+    },
+    IntrinsicTanimi {
+        kimlik: RASTGELE_SIR,
+        yetkinlik: Yetkinlik::Kriptografi,
+        arguman_turleri: &[IntrinsicTuru::TamSayi],
+        donus_turu: IntrinsicTuru::Sir,
+        etki: IntrinsicEtkisi::Saf,
+        tur_hatasi: "Rastgele sır boyu TamSayı olmalı.",
     },
     IntrinsicTanimi {
         kimlik: UYGULAMA_PAROLASI,

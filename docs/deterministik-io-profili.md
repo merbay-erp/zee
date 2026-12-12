@@ -36,6 +36,10 @@ güvenli belirteç sayacından SHA-256 ile türetilir: aynı program aynı baytl
 ardışık çağrılar farklı baytları üretir. Bu değerler gizli değildir. Üretim
 koşusunda kaynak her zaman işletim sistemi üretecidir.
 
+Rastgele sır (`<n> rastgele sır`) hermetik profilde aynı sayaçtan türetilir.
+IO izi bu olayın içeriğini yazmaz; `rastgele_sir` olayı taşıyan iz yeniden
+oynatılamaz (C028).
+
 ## `ToplayanIo` kısa sözleşmesi
 
 - Girdi ve hazırlanmış rastgele değerler eklenme sırasıyla tüketilir.

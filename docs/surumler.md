@@ -118,8 +118,28 @@ değer 32 rastgele bayt olsun      # Baytlar; işletim sistemi üretecinden
 - Değer `Baytlar`dır ve IO izine açık yazılır: kurulum değeri, tuz ve kimlik
   içindir. Anahtar malzemesi için sır değeri sonraki dilimdedir.
 
-Sır değeri, anahtar anlaşması ve şifreleme sonraki dilimlerdir
-([RFC-0051](../rfcs/0051-kripto-ilkelleri.md)). Yeni kelime yoktur; göç gerekmez.
+### Sır değeri (K-460, RFC-0051 Dilim A)
+
+Anahtar malzemesi için yeni değer türü:
+
+```zee
+anahtar 32 rastgele sır olsun                  # işletim sistemi üretecinden
+anahtar paketin sırrı olsun                    # Baytlar → Sır (kopyalar)
+açık anahtarın ifşa edilmiş baytları olsun     # tek bilinçli çıkış
+```
+
+- 1–255 bayt. Düşerken sıfırlanır; her kopya ayrı sıfırlanır.
+- Yazılamaz, `ile` ile metne katılamaz, dosyaya gidemez (T071). Listeye,
+  sözlüğe, yapıya ve `Sonuç`a giremez. İşlem parametresi ve dönüşü olabilir.
+- İki sırrın eşitliği sabit zamanlıdır.
+- IO izi içeriği yazmaz; rastgele sır üreten koşunun izi yeniden oynatılamaz.
+- Sıfırlama en iyi çabadır (ara kopyaları ve takas alanını kapsamaz).
+
+Yeni kelimeler: `sır`, `sırrı`, `ifşa`, `edilmiş`; yeni tür adı `Sır`. Bu
+adları değer adı olarak kullanan programlar çalışmayı sürdürür; göç gerekmez.
+
+Anahtar anlaşması ve şifreleme sonraki dilimlerdir
+([RFC-0051](../rfcs/0051-kripto-ilkelleri.md)).
 
 ## 11 Aralık 2026 — rc.3 sonrası geliştirme güncellemeleri
 

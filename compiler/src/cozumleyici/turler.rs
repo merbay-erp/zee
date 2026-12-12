@@ -19,6 +19,7 @@ pub(super) fn intrinsic_turunu_cevir(tur: IntrinsicTuru) -> Tur {
         IntrinsicTuru::MetinSonucu => Tur::Sonuc(VeriTuru::Metin),
         IntrinsicTuru::TamSayiSonucu => Tur::Sonuc(VeriTuru::TamSayi),
         IntrinsicTuru::Baytlar => Tur::Baytlar,
+        IntrinsicTuru::Sir => Tur::Sir,
     }
 }
 
@@ -48,6 +49,8 @@ pub(super) fn parametre_turu(yazim: &str, baglam: &Baglam) -> Option<Tur> {
         "Hata" => Some(Tur::Hata),
         // RFC-0050 (K-459): parametre ve dönüş türü.
         "Baytlar" => Some(Tur::Baytlar),
+        // RFC-0051 (K-460): parametre ve dönüş türü; kapsayıcı yazımı yoktur.
+        "Sır" => Some(Tur::Sir),
         _ => baglam.yapi_kimligi(ad).map(Tur::Yapi),
     };
     // RFC-0050 (K-459): Baytlar liste öğesi ya da sözlük değeri olamaz; yalnız

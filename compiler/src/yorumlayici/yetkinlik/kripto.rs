@@ -8,4 +8,9 @@ impl<T: GirdiCikti> crate::kripto_ailesi::KriptoIo for PolitikaliIo<T> {
         self.gerektir(Yetkinlik::Kriptografi)?;
         self.ic.rastgele_baytlar(adet)
     }
+
+    fn rastgele_sir(&mut self, adet: usize) -> Result<Vec<u8>, String> {
+        self.gerektir(Yetkinlik::Kriptografi)?;
+        self.ic.rastgele_sir(adet)
+    }
 }

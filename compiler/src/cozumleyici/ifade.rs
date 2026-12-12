@@ -189,6 +189,8 @@ fn ifade_denetle_ic(
                 (Ozellik::OnaltilikSabiti | Ozellik::Utf8Baytlari, Tur::Metin) => Ok(Tur::Baytlar),
                 (Ozellik::BaytSayisi, Tur::Baytlar) => Ok(Tur::TamSayi),
                 (Ozellik::Sha256Baytlari, Tur::Baytlar) => Ok(Tur::Baytlar),
+                (Ozellik::Sirri, Tur::Baytlar) => Ok(Tur::Sir),
+                (Ozellik::IfsaEdilmisBaytlari, Tur::Sir) => Ok(Tur::Baytlar),
                 (Ozellik::OnaltilikKarsiligi | Ozellik::Base64Karsiligi, Tur::Baytlar) => {
                     Ok(Tur::Metin)
                 }
@@ -806,7 +808,9 @@ fn ifade_denetle_ic(
         Ifade::Birlestir(parcalar) => {
             let mut hepsi_bayt = true;
             for parca in parcalar {
-                hepsi_bayt &= ifade_denetle(parca, ortam, baglam, satir)? == Tur::Baytlar;
+                let tur = ifade_denetle(parca, ortam, baglam, satir)?;
+                super::sir::metne_katilamaz(tur, satir)?;
+                hepsi_bayt &= tur == Tur::Baytlar;
             }
             // RFC-0050: bütün parçalar Baytlar ise zincir Baytlar'dır; aksi
             // hâlde "ile" zinciri yazım bağlamında metne birleşir (K-004).

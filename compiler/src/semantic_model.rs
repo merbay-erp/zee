@@ -68,6 +68,8 @@ pub enum Tur {
     AgYaniti,
     /// Değişmez oktet dizisi (RFC-0050, K-459).
     Baytlar,
+    /// Anahtar malzemesi (RFC-0051, K-460): kapsayıcıya girmez, metne dönmez.
+    Sir,
 }
 
 impl VeriTuru {
@@ -144,6 +146,7 @@ impl Tur {
             Tur::Sure => "Süre".into(),
             Tur::AgYaniti => "AğYanıtı".into(),
             Tur::Baytlar => "Baytlar".into(),
+            Tur::Sir => "Sır".into(),
         }
     }
 
