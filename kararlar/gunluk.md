@@ -32,6 +32,14 @@ A'nın kelimeleridir. `x x ile y olsun` `Baytlar` için yerinde büyür. Elenen:
 `yazıcı` türü, `u32be önekli baytları`, ayrı `ekle` cümlesi (`pakete değeri
 u16be ekle`), aralık dışında kırpma ya da çalışma hatası.
 
+## K-460 — `Baytlar` SHA-256'sı ve sabit zamanlı eşitlik (12 Aralık 2026)
+
+Seçilen: `paketin sha256 baytları` (32 baytlık `Baytlar`, ADR-188) ve var olan
+`eşitse` karşılaştırmasının `Baytlar` için sabit zamanlı uygulanması. Yeni
+kelime yok. Elenen: `sha256 özeti`ni türe göre `Baytlar` döndürmek, ayrı
+`sabit zamanlı eşitse` kalıbı, akışlı özet, algoritma adını metin argümanı
+yapmak.
+
 ## K-456 — Kapanan çıktı panik metni basmaz (10 Aralık 2026)
 
 Seçilen: `dil … | head` sessizce durur, çıkış kodu 1 korunur (spec/05). Elenen:

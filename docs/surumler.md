@@ -88,6 +88,25 @@ alan başarılıysa
 
 Uzunluk önekli yazım açılmadı. Yeni kelime yoktur; göç gerekmez.
 
+### Baytların SHA-256'sı ve sabit zamanlı eşitlik (K-460, RFC-0051 Dilim A)
+
+`Baytlar` ham baytları üzerinden özetlenir ve iki `Baytlar`ın eşitliği artık
+sabit zamanlıdır.
+
+```zee
+girdi etiket ile açık ile rastgele olsun
+taahhüt girdinin sha256 baytları olsun      # 32 baytlık Baytlar
+taahhüt beklenene eşitse                    # sabit zamanlı
+    "kabul" yaz
+```
+
+- `sha256 baytları` yalnız `Baytlar` içindir; metnin `sha256 özeti` değişmedi.
+- Eşitliğin sonucu aynıdır; yalnız karşılaştırma ilk farklı baytta durmaz.
+  Boy gizli sayılmaz.
+
+Sır değeri, rastgele bayt, anahtar anlaşması ve şifreleme sonraki dilimlerdir
+([RFC-0051](../rfcs/0051-kripto-ilkelleri.md)). Yeni kelime yoktur; göç gerekmez.
+
 ## 11 Aralık 2026 — rc.3 sonrası geliştirme güncellemeleri
 
 **Durum:** 1.0.0-dev geliştirme hattı. Bu kayıttaki değişiklik

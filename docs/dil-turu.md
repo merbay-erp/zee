@@ -555,6 +555,15 @@ alan başarılıysa
 
 `Baytlar` listeye, sözlüğe ve yapı alanına konmaz; tek değer 16 MiB'ı aşamaz.
 
+Ham baytların SHA-256'sı 32 baytlık `Baytlar`dır; iki `Baytlar`ın eşitliği
+sabit zamanlıdır (taahhüt ve etiket karşılaştırması için):
+
+```zee
+özet paketin sha256 baytları olsun
+özet beklenene eşitse
+    "kabul" yaz
+```
+
 ## 17. Tarih, saat, süre
 
 ```

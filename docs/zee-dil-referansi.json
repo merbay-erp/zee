@@ -424,7 +424,7 @@
   },
   {
    "kelime": "baytları",
-   "aciklama": "`\"0a ff\" onaltılık baytları` derleme anında denetlenen Baytlar değişmezidir; `metnin utf8 baytları` metnin UTF-8 oktetlerini Baytlar olarak verir. `a ile b` iki Baytlar'ı birleştirir.\n\n`paket \"0a ff 00\" onaltılık baytları olsun`"
+   "aciklama": "`\"0a ff\" onaltılık baytları` derleme anında denetlenen Baytlar değişmezidir; `metnin utf8 baytları` metnin UTF-8 oktetlerini Baytlar olarak verir. `a ile b` iki Baytlar'ı birleştirir; `paketin sha256 baytları` ham baytların 32 baytlık SHA-256 özetidir. İki Baytlar'ın eşitliği sabit zamanlıdır.\n\n`paket \"0a ff 00\" onaltılık baytları olsun`"
   },
   {
    "kelime": "baytlarını",

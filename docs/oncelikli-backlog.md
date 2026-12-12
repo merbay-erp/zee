@@ -2590,14 +2590,22 @@ Kanıt: `kaynak_sinirlari_testi::dongudan_erken_donus_gezme_payini_iade_eder`,
 `regression/runtime/heap-zarfi-dongu-erken-donus.dil`.
 ## K-460 — Kripto ilkelleri (RFC-0051)
 
-**Durum: AÇIK.** Ürün J uçtan uca anahtar kurulumunun Zee referans ucunu
+**Durum: KISMİ.** Ürün J uçtan uca anahtar kurulumunun Zee referans ucunu
 yazıyor; Zee'de X25519, HKDF-SHA256, ChaCha20-Poly1305, `Baytlar` üzerinde
 SHA-256, kriptografik rastgele bayt, sabit zamanlı karşılaştırma ve anahtar
-malzemesi için sır değeri yok. [RFC-0051](../rfcs/0051-kripto-ilkelleri.md)
-taslağı yazıldı (dilim A–C); ürün kanıtı 12 Aralık 2026'da geldi. İlkel
-yazılmaz, denetlenmiş sağlayıcı sarılır; sağlayıcı seçimi ADR ister. Kapanma
-kanıtı: RFC kabulü, sağlayıcı ADR'si, spec maddeleri, resmî RFC vektörleri,
-kötüye kullanım testleri, GB kayıtları ve ürün aynası.
+malzemesi için sır değeri yoktu. [RFC-0051](../rfcs/0051-kripto-ilkelleri.md)
+dilim A–C; ürün kanıtı 12 Aralık 2026'da geldi. İlkel yazılmaz, denetlenmiş
+sağlayıcı sarılır.
+
+Kapanan (Dilim A ilk parça, ADR-188, GB-212): `<baytlar>ın sha256 baytları`
+(32 baytlık `Baytlar`; saf) ve `Baytlar` eşitliğinin sabit zamanlı
+uygulanması (`subtle`; ağaca yeni paket girmedi). Kanıt: `kripto_testi`
+(FIPS 180-4 vektörleri, ham bayt/metin ayrımı, saflık, T014), ürün aynası
+`dogfood/urun-j/korpus/j010-taahhut.dil`.
+
+Açık: sır değeri ve rastgele bayt (Dilim A), X25519 ve HKDF-SHA256 (Dilim B),
+ChaCha20-Poly1305 (Dilim C), sağlayıcı ADR'si. Kapanma kanıtı: resmî RFC
+vektörleri, kötüye kullanım testleri, GB kayıtları ve ürün aynası.
 
 ## K-459 — Sınırlı baytlar ve ikili paket okuma/yazma (RFC-0050)
 

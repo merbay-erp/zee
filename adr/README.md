@@ -191,3 +191,4 @@ Güvenlik/mimari sınır değişikliği ADR ister (master plan bölüm 25).
 | ADR-185 | [`Baytlar` değer türü: değişmez, içeriği görünmeyen, sınırlı](185-baytlar-deger-turu.md) | **kabul** (K-459/GB-208; RFC-0050 Dilim A) |
 | ADR-186 | [Konumlu bayt okuma: durumsuz, sınır denetimli, `Sonuç` dönen](186-konumlu-bayt-okuma.md) | **kabul** (K-459/GB-209; RFC-0050 Dilim B) |
 | ADR-187 | [Tamsayı yazımı ve `Baytlar` için yerinde büyüme](187-tamsayi-yazimi-ve-yerinde-buyume.md) | **kabul** (K-459/GB-210; RFC-0050 Dilim C) |
+| ADR-188 | [`Baytlar` SHA-256'sı ve sabit zamanlı eşitlik](188-baytlar-sha256-ve-sabit-zamanli-esitlik.md) | **kabul** (K-460/GB-212; RFC-0051 Dilim A ilk parça) |

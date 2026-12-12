@@ -1,8 +1,9 @@
 # RFC-0051 — Kripto ilkelleri: sır değeri, anahtar anlaşması, türetme ve kimlik doğrulamalı şifreleme
 
-- **Durum:** **taslak** — kod, spec ve test yok. Ürün kanıtı 12 Aralık 2026'da
-  geldi (aşağıda "Ürün kanıtı"); dilimler sırayla, her biri kendi ADR, spec ve
-  testleriyle uygulanır.
+- **Durum:** **kısmi kabul** — Dilim A'nın ilk parçası (`Baytlar` SHA-256'sı ve
+  sabit zamanlı eşitlik) uygulandı ([ADR-188](../adr/188-baytlar-sha256-ve-sabit-zamanli-esitlik.md),
+  spec/26). Sır değeri, rastgele bayt ve Dilim B–C taslaktır; her biri kendi
+  ADR, spec ve testleriyle uygulanır.
 - **Tarih:** 12 Aralık 2026
 - **İş:** K-460
 - **İlgili belgeler:** [RFC-0050](0050-sinirli-baytlar.md) (`Baytlar`),
@@ -30,7 +31,7 @@ adlandırır.
 
 | Dilim | İçerik | Durum |
 |---|---|---|
-| A | `Sır` değeri, rastgele bayt, `Baytlar` SHA-256'sı, sabit zamanlı eşitlik | taslak |
+| A | `Sır` değeri, rastgele bayt, `Baytlar` SHA-256'sı, sabit zamanlı eşitlik | özet ve eşitlik **uygulandı** (ADR-188); sır değeri ve rastgele bayt taslak |
 | B | X25519 anahtar çifti ve ortak sır, HKDF-SHA256 türetme | taslak |
 | C | ChaCha20-Poly1305 mühürleme ve açma | taslak |
 
@@ -96,7 +97,8 @@ açık anahtarın ifşa edilmiş baytları olsun       # Sır → Baytlar, bilin
 
 Sabit zamanlı eşitlik için yeni kalıp önerilmez: `Baytlar` eşitliği bugün de
 bayt bayt eşitliktir; yalnız uygulaması erken çıkmayan karşılaştırmaya
-değişir. Gözlemlenen sonuç aynıdır.
+değişir. Gözlemlenen sonuç aynıdır. `Baytlar` eşitliği **uygulandı**
+(ADR-188, `subtle`); `Sır` eşitliği sır değeriyle gelir.
 
 ### Rastgele bayt
 
@@ -121,7 +123,8 @@ anahtar 32 rastgele sır olsun     # Sır
 ```
 
 Metindeki `sha256 özeti` (64 hane onaltılık `Metin`) değişmez. Yetkinlik
-istemez; saf ve deterministiktir.
+istemez; saf ve deterministiktir. **Uygulandı** (ADR-188, K-460): özet
+depodaki bağımlılıksız FIPS 180-4 uygulamasıdır ve WASM hedefinde de aynıdır.
 
 ## Dilim B — anahtar anlaşması ve türetme
 

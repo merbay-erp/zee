@@ -1,0 +1,53 @@
+# K-460 (RFC-0051 Dilim A) — ürün J: anahtar kurulumunun taahhüt adımı.
+# Bir uç açık anahtarını göstermeden önce özetine bağlanır; karşı uç sonradan
+# açıklanan değerlerden aynı özeti hesaplayıp ilk gelenle karşılaştırır. Ürün
+# iskeleti baytları onaltılık Metin olarak taşıyor; `sha256 özeti` hanelerin
+# kendisini özetlediği için taahhüt işlem girdisi olarak dışarıdan veriliyordu
+# ve karşılaştırma erken çıkan metin eşitliğiydi. Küçültmede etiket, anahtar ve
+# rastgele değer yer tutucudur; birleşim sırası (etiket ‖ açık ‖ rastgele)
+# aynıdır.
+işlem taahhüt hesapla
+    açığı Baytlar olarak al
+    rastgeleyi Baytlar olarak al
+    Baytlar döndürür
+
+    etiket "ornek/taahhut" olsun
+    baş etiketin utf8 baytları olsun
+    girdi baş ile açık ile rastgele olsun
+    girdinin sha256 baytları döndür
+
+işlem açıklamayı doğrula
+    taahhüdü Baytlar olarak al
+    açığı Baytlar olarak al
+    rastgeleyi Baytlar olarak al
+    Metin sonucu döndürür
+
+    boy açığın bayt sayısı olsun
+    boy 32 ye eşit değilse
+        "anahtar_boyu" hatasını döndür
+    beklenen açık ve rastgele ile taahhüt hesapla olsun
+    beklenen taahhüde eşitse
+        "kabul" döndür
+    "taahhut_tutmadi" hatasını döndür
+
+açık "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f" onaltılık baytları olsun
+rastgele "202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f" onaltılık baytları olsun
+başka "ff0102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f" onaltılık baytları olsun
+kısa "0001" onaltılık baytları olsun
+taahhüt açık ve rastgele ile taahhüt hesapla olsun
+taahhüdün bayt sayısı yaz
+tam taahhüt ve açık ve rastgele ile açıklamayı doğrula olsun
+tam başarılıysa
+    tamın değeri yaz
+değilse
+    tamın hatası yaz
+bozuk taahhüt ve başka ve rastgele ile açıklamayı doğrula olsun
+bozuk başarılıysa
+    bozuğun değeri yaz
+değilse
+    bozuğun hatası yaz
+eksik taahhüt ve kısa ve rastgele ile açıklamayı doğrula olsun
+eksik başarılıysa
+    eksiğin değeri yaz
+değilse
+    eksiğin hatası yaz
