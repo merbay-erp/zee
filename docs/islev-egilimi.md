@@ -48,10 +48,10 @@ kılar. Clippy ölçümü sabit Rust araç zinciriyle üretim `lib` ve `dil` iki
 | `compiler/src/invariant/ifade.rs::ifadenin_faz_bagini_dogrula#1` | 126→126 (+0/+13) | 5→5 (+0/+2) | SABİT |
 | `compiler/src/invariant/ifade.rs::ifadeyi_dogrula#1` | 142→146 (+4/+15) | 4→4 (+0/+2) | PAY İÇİNDE |
 | `compiler/src/lib.rs::birim_ozeti#1` | 52→52 (+0/+8) | 14→14 (+0/+3) | SABİT |
-| `compiler/src/lib.rs::dosyayi_coz#1` | 109→8 (-101/+11) | 6→1 (-5/+2) | İYİLEŞTİ |
-| `compiler/src/lib.rs::dosyayi_coz_oturumlu#1` | 125→125 (+0/+13) | 9→9 (+0/+2) | SABİT |
+| `compiler/src/lib.rs::dosyayi_coz#1` | 109→9 (-100/+11) | 6→1 (-5/+2) | İYİLEŞTİ |
+| `compiler/src/lib.rs::dosyayi_coz_oturumlu#1` | 125→114 (-11/+13) | 9→9 (+0/+2) | İYİLEŞTİ |
 | `compiler/src/lib.rs::kaynagi_tanilari_kokenlerle#1` | 100→1 (-99/+10) | 10→1 (-9/+2) | İYİLEŞTİ |
-| `compiler/src/lib.rs::kaynagi_tanilari_oturumlu#1` | 106→107 (+1/+11) | 11→11 (+0/+3) | PAY İÇİNDE |
+| `compiler/src/lib.rs::kaynagi_tanilari_oturumlu#1` | 106→106 (+0/+11) | 11→11 (+0/+3) | SABİT |
 | `compiler/src/lsp.rs::mesaj_isle#1` | 195→209 (+14/+20) | 12→12 (+0/+3) | PAY İÇİNDE |
 | `compiler/src/lsp.rs::yeniden_adlandirma_plani#1` | 81→80 (-1/+9) | 12→12 (+0/+3) | İYİLEŞTİ |
 | `compiler/src/lsp/esitleme.rs::degisim_parametreleri#1` | 39→39 (+0/+8) | 13→13 (+0/+3) | SABİT |

@@ -1,5 +1,13 @@
 # Syntax karar günlüğü
 
+## K-468 — Paket çözüm önbelleği (12 Aralık 2026)
+
+Aynı derlemede aynı paket bir kez çözülür. Elenen: bütün birimleri saklamak
+(her birimin çözümü içe aldıklarının kopyasını taşır; tepe bellek üç katına
+çıktı), çözümü paylaşımlı işaretçiyle tutmak (birleştirme adımları sahipliği
+tüketiyor; daha geniş değişiklik ister), süreçler arası önbellek (ADR-069
+kapsamını ve geçersiz kılma sorusunu büyütür).
+
 ## K-467 — Birim tanısı önce (12 Aralık 2026)
 
 `denetle` çıktısında içe alınan birimin tanıları çağıran dosyanınkilerden

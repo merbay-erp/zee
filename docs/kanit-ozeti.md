@@ -142,9 +142,9 @@ Kaynak: `docs/soak-gecmisi-v1.tsv`
 
 | Sonuç | Koşu |
 | --- | --- |
-| gecti | 13 |
+| gecti | 14 |
 
-Son koşu: `cd91a1928760d396101c6cb0d5c354c2477425fd` (2026-11-24, macos-aarch64, 1800 sn): derleyici %0, dillsp %0 RSS büyümesi → gecti.
+Son koşu: `da85e98eb0625f5d51047b3327ef2f180c8d17f5` (2026-12-12, macos-aarch64, 1800 sn): derleyici %1, dillsp %0 RSS büyümesi → gecti.
 
 ## Compiler değişiklik ve core freeze beyanları
 
@@ -152,7 +152,7 @@ Kaynak: `docs/compiler-degisiklik-beyanlari-v1.tsv + docs/core-freeze-beyanlari-
 
 | Değişiklik sınıfı | Beyan |
 | --- | --- |
-| maintenance | 187 |
+| maintenance | 189 |
 | semantic-bugfix | 56 |
 | semantic-change | 111 |
 
@@ -161,7 +161,7 @@ Kaynak: `docs/compiler-degisiklik-beyanlari-v1.tsv + docs/core-freeze-beyanlari-
 | bugfix | 7 |
 | correctness | 52 |
 | dogfood-change | 79 |
-| maintenance | 184 |
+| maintenance | 186 |
 | security | 28 |
 
-Toplam: 354 compiler değişiklik beyanı, 350 core freeze beyanı.
+Toplam: 356 compiler değişiklik beyanı, 352 core freeze beyanı.

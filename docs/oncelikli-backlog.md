@@ -2566,6 +2566,31 @@ HEAD rotası olmayan yolda HEAD artık GET rotasıyla eşleşir, gövde yazılma
 `compiler/tests/dosya_yaniti_testi.rs::head_get_rotasinda_gercek_surecte_200_govdesiz`,
 `regression/security/head-get-ortuk.dil`. GB-185 eki.
 
+## K-468 — Aynı paket bir derlemede bir kez çözülür
+
+**Durum: KAPALI.** Freeze sınıfı `maintenance`; kaynak: ürün H'nin tek
+dosyayı modüllere bölme denemesi (12 Aralık 2026). Yerel paket, onu kullanan
+her dosya için baştan sözcüklenip ayrıştırılıyordu; başlangıç süresi paketi
+kullanan dosya sayısıyla çarpılıyordu. Derleme süresince yaşayan bir
+önbellek (köken → kaynak metni + çözüm) paketi bir kez çözer, ötekiler
+kopyasını alır. Kaynak metni eşleşmezse önbellek kullanılmaz. Program,
+tanılar ve döngü denetimi aynıdır; süreçler arası ya da LSP oturumları arası
+kalıcı durum yoktur.
+
+Yalnız paketler saklanır: bütün birimleri saklayan ilk deneme tepe belleği
+kullanan dosya sayısıyla büyütüyordu (aynı sentetik yükte 35 → 100 MB).
+
+Yerel gözlem (yayın ikilisi, aynı makine, üçer koşu; tarihçe değildir):
+1.500 işlevli paketi 20 dosyanın kullandığı sentetik projede `çalıştır`
+0,64 sn → 0,14 sn (bir kullanan: 0,06 sn); tepe bellek 34–35 MB, değişmedi.
+Ürün H'nin beş modüllü düzeninde aynı yönde gözlem alındı. Bu sayılar K-466
+ile birliktedir; K-466 tek başına aynı projede 0,64 sn'de kalır.
+
+Kanıt: `birim_testi::ayni_paket_bir_derlemede_bir_kez_cozulur` (paketin iç
+birimi yükleyiciden bir kez istenir; önbellek kapatılınca üç kez), bütün
+test takımı, ADR-069 soak koşusu (1.800 sn; derleyici RSS medyanı
+20.416 → 20.576 KiB, `dillsp` 19.440 → 19.312 KiB; geçti).
+
 ## K-467 — Birim tanısı çağıran dosyanın tanısından önce
 
 **Durum: KAPALI (sıra); yan tanının bastırılması AÇIK.** Freeze sınıfı
