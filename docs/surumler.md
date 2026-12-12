@@ -5,6 +5,59 @@
 Her sürüm: ne eklendi, ne değişti, neyin sözü verildi. Kırıcı değişiklik
 sessizce yapılamaz (master plan bölüm 23) — burada duyurulur.
 
+## v1.0.0-rc.4 — hazırlanıyor (sürüm adayı)
+
+**Durum:** V1'in dördüncü sürüm adayı kaynağı. Bu bir V1 yayını değildir;
+derleyici kimliği `1.0.0-dev` serisindedir. Etiket, sürüm kapısı aynı temiz
+kaynakta geçtikten sonra atılır; kapı kanıtı ve etiket kaynağı bu kayda sonradan
+eklenir.
+
+### Ne var
+
+v1.0.0-rc.3'ten sonraki tarihli kayıtların hepsi (10–12 Aralık 2026):
+
+- `Baytlar` değer türü: onaltılık/base64 dönüşümü, konumlu alan ve dilim okuma,
+  tamsayıdan bayt yazımı, döngüde yerinde büyüme (K-459, RFC-0050).
+- Kripto ilkelleri: SHA-256, sabit zamanlı eşitlik, kriptografik rastgele bayt,
+  sır değeri, X25519, HKDF-SHA256 ve ChaCha20-Poly1305 (K-460, RFC-0051).
+- Makine uçları için JSON yanıtı, Bearer anahtarı, iç içe JSON okuma ve URL
+  kodlama (K-448, K-449); HTTPS istemcisinde hata nedeni, bekleme süresi ve
+  test CA'sı (K-450); TOTP zaman adımı (K-451).
+- PostgreSQL: NULL ve sayı okuma (K-452); özel türde sütun okuması artık
+  takılmaz (K-437, rc.3'ün bilinen sorunu).
+- Yerel uygulama paketi, platform kasası ve destek tablosu (K-453–K-455).
+- Başarım: çok işlemli dosyalarda ayrıştırma (K-466) ve aynı paketi kullanan
+  çok modüllü projelerde başlangıç (K-468) belirgin biçimde hızlandı; döngüden
+  erken dönüş bellek zarfını tüketmez (K-461).
+- Tanılar: içe alınan birimin hatası önce gösterilir (K-467); iyelikli
+  parametre adında daha açık öneri (K-439); `dil dene` koşulmayan testleri
+  bildirir (K-443).
+- Güvenlik ve bakım: anahtarlar çökme dökümüne yazılmaz (K-440), kapanan
+  çıktıda panik metni yok (K-456), `unsafe` envanteri kapısı (K-463), tokio
+  1.53.3 (K-446).
+- Çevrimdışı playground güncel derleyiciyle yeniden üretildi (K-469).
+
+### Bilinen sınırlar
+
+- İçe alınan birim çözülemediğinde çağıran dosyadaki yan tanı hâlâ basılır;
+  yalnız sırası düzeldi (K-467).
+- İşletim sistemi düzeyi süreç izolasyonu çalışma zamanında yoktur; dağıtım
+  katmanına bırakılmıştır (ADR-193, GB-217).
+
+### V1 öncesi açık kapılar
+
+- İnsan kullanılabilirlik oturumları (P27): 10 öğrenci/çocuk ve 5 profesyonel.
+- Fiziksel Windows cihaz kabulü (P29).
+- Bağımsız güvenlik incelemesi.
+- Kısmi ürün kapıları: P05, P06, P24, P31, P34.
+
+### Uyumluluk ve göç
+
+Kaldırılan ya da yeniden adlandırılan dil yüzeyi yoktur. `dil denetle`
+çıktısında tanı sırası değişti: içe alınan birimin tanıları önce gelir
+(`--json` çıktısını sırasıyla okuyan araçlar için). Diğer değişikliklerin göç
+notu kendi tarihli kaydındadır.
+
 ## 12 Aralık 2026 — rc.3 sonrası geliştirme güncellemeleri
 
 **Durum:** 1.0.0-dev geliştirme hattı. Bu kayıttaki değişiklik

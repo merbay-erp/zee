@@ -2566,6 +2566,15 @@ HEAD rotası olmayan yolda HEAD artık GET rotasıyla eşleşir, gövde yazılma
 `compiler/tests/dosya_yaniti_testi.rs::head_get_rotasinda_gercek_surecte_200_govdesiz`,
 `regression/security/head-get-ortuk.dil`. GB-185 eki.
 
+## K-469 — V1 dördüncü sürüm adayı (v1.0.0-rc.4)
+
+**Durum: SÜRÜYOR — kaynak hazırlanıyor, etiket yok.** Proje sahibi 12 Aralık
+2026'da yeni sürümü onayladı. Bu iş çevrimdışı playground'u güncel derleyiciyle
+yeniden üretir ve [sürüm notunu](surumler.md) açar. Kalan: yeni exact kaynakta
+on ASan hedefi + iki Miri grubu, `guvenlik-kapisi.sh --surum-adayi`, etiket, üç
+platform imzalı ön-sürüm ve kurulum tatbikatı. Son `v1.0.0` için P27, P29,
+bağımsız güvenlik incelemesi ve kısmi ürün kapıları açık kalır.
+
 ## K-468 — Aynı paket bir derlemede bir kez çözülür
 
 **Durum: KAPALI.** Freeze sınıfı `maintenance`; kaynak: ürün H'nin tek
