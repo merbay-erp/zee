@@ -2566,6 +2566,17 @@ HEAD rotası olmayan yolda HEAD artık GET rotasıyla eşleşir, gövde yazılma
 `compiler/tests/dosya_yaniti_testi.rs::head_get_rotasinda_gercek_surecte_200_govdesiz`,
 `regression/security/head-get-ortuk.dil`. GB-185 eki.
 
+## K-470 — Çözülemeyen birim için kök neden notu
+
+**Durum: KAPALI.** Freeze sınıfı `bugfix`; K-467'nin açık bıraktığı parça
+(kaynak: ürün J iskeleti). Birim çözülemediğinde ana dosyanın tanıları
+bastırılmaz; her birinin önerisine `Not: "<birim>" çözülemedi; bu tanı onun
+sonucu olabilir. Önce oradaki hatayı düzelt.` eklenir. Birimin kendi tanısı
+ve hatasız derleme değişmez. v1.0.0-rc.4 kaynağında yoktur.
+
+Kanıt: `birim_testi::cozulemeyen_birim_ana_dosya_tanisina_not_dusurur`,
+spec/07 maddesi.
+
 ## K-469 — V1 dördüncü sürüm adayı (v1.0.0-rc.4)
 
 **Durum: SÜRÜYOR — kaynak hazırlanıyor, etiket yok.** Proje sahibi 12 Aralık

@@ -39,6 +39,14 @@ yapılar eskisi gibi çalışır. `sınıfı` yeni bir kalıp kelimesidir.
 kapsar ve hep `kapanış`tır; DNS `ağ` hatası ve e-posta gönderim hatası hep
 `geçici`dir. Daha ince ayrım yeni `tür` ister.
 
+### Çözülemeyen birim, çağıran dosyanın tanısında adıyla anılır (K-470)
+
+İçe alınan birimde hata olduğunda çağıran dosyanın çağrı satırları da tanı
+üretir. Bu tanıların önerisine artık kök nedeni gösteren bir not eklenir:
+`Not: "hesap" çözülemedi; bu tanı onun sonucu olabilir. Önce oradaki hatayı
+düzelt.` Tanı sayısı ve kodları değişmez; `--json` çıktısında yalnız `öneri`
+metni uzar.
+
 ## v1.0.0-rc.4 — hazırlanıyor (sürüm adayı)
 
 **Durum:** V1'in dördüncü sürüm adayı kaynağı. Bu bir V1 yayını değildir;

@@ -583,3 +583,49 @@ fn ayni_paket_bir_derlemede_bir_kez_cozulur() {
     assert!(tanilar.is_empty(), "{tanilar:?}");
     assert_eq!(ic_istek.get(), 1, "tanı toplama da paketi bir kez çözmeli");
 }
+
+/// K-470: birim çözülemeyince ana dosyanın tanılarına kök nedeni gösteren not
+/// eklenir; birimin kendi tanısı ve hatasız derleme notsuz kalır.
+#[test]
+fn cozulemeyen_birim_ana_dosya_tanisina_not_dusurur() {
+    let ana = "hesap birimini kullan\n\nsonuç 3 ile temel bul olsun\nsonuç yaz\n";
+    let bozuk = "işlem temel bul\n    sayıyı TamSayı olarak al\n    TamSayı döndürür\n\n    iki sayı çarpı 2 olsun\n    ikiyi döndür\n";
+    let saglam = "işlem temel bul\n    sayıyı TamSayı olarak al\n    TamSayı döndürür\n\n    sonuç sayı olsun\n    sonucu 1 artır\n    sonucu döndür\n";
+    let tanilar_icin = |birim: &'static str| {
+        let mut yukleyici =
+            move |istek: dil::BirimIstegi<'_>| -> Result<dil::YuklenenBirim, String> {
+                match istek.ad {
+                    "hesap" => Ok(dil::YuklenenBirim {
+                        kaynak: birim.to_string(),
+                        koken: "bellek:hesap".to_string(),
+                    }),
+                    _ => Err("Birim yok".to_string()),
+                }
+            };
+        dil::kaynagi_tanilari_kokenlerle(ana, Some("bellek:ana"), &mut yukleyici)
+    };
+
+    let tanilar = tanilar_icin(bozuk);
+    let (birim, ana_tanilari): (Vec<_>, Vec<_>) =
+        tanilar.iter().partition(|tani| tani.koken.is_some());
+    assert_eq!(birim.len(), 1, "{tanilar:?}");
+    assert!(
+        !birim[0]
+            .oneri
+            .as_deref()
+            .unwrap_or("")
+            .contains("çözülemedi"),
+        "birimin kendi tanısı not taşımaz: {:?}",
+        birim[0]
+    );
+    assert!(!ana_tanilari.is_empty(), "çağrı satırı yan tanı üretmeli");
+    for tani in &ana_tanilari {
+        let oneri = tani.oneri.as_deref().unwrap_or("");
+        assert!(
+            oneri.contains("Not: \"hesap\" çözülemedi"),
+            "ana dosya tanısı kök nedeni göstermeli: {tani:?}"
+        );
+    }
+
+    assert!(tanilar_icin(saglam).is_empty(), "sağlam birim tanı üretmez");
+}
