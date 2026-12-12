@@ -1,7 +1,8 @@
 # RFC-0050 — Sınırlı baytlar ve ikili paket okuma/yazma
 
-- **Durum:** **kısmi kabul** — Dilim A 12 Aralık 2026'da uygulandı
-  ([ADR-185](../adr/185-baytlar-deger-turu.md), spec/26). Dilim B, C ve D taslaktır.
+- **Durum:** **kısmi kabul** — Dilim A ve B 12 Aralık 2026'da uygulandı
+  ([ADR-185](../adr/185-baytlar-deger-turu.md), [ADR-186](../adr/186-konumlu-bayt-okuma.md),
+  spec/26). Dilim C ve D taslaktır.
 - **Tarih:** 11 Aralık 2026
 - **İş:** K-459
 - **İlgili belgeler:** [RFC-0039](0039-ag-sunucusu-yetkinligi.md),
@@ -28,7 +29,7 @@ kodunda yaparak yazabilir. Bu RFC, sınırları dil tarafından denetlenen bir
 | Dilim | İçerik | Durum |
 |---|---|---|
 | A | `Baytlar` değer türü, kurma, karşılaştırma, birleştirme, metin/onaltılık/base64 dönüşüm | **uygulandı** (K-459) |
-| B | `BaytOkuyucu`: sınırlı, atomik okuma; sabit genişlikli tamsayılar; uzunluk önekli alan; dilim alma | taslak |
+| B | Konumlu, sınır denetimli okuma: `u8`/`u16be`/`u32be` alan ve dilim | **uygulandı** (K-459; okuyucu yerine durumsuz okuma, ADR-186) |
 | C | Sabit genişlikli tamsayı ve uzunluk önekli alan yazımı | taslak |
 | D | Bağlantıdan `Baytlar` okuma ve bağlantıya `Baytlar` yazma | ayrı RFC'ye kalır; çoklu bağlantı modeline bağlı |
 
@@ -67,7 +68,7 @@ a b ye eşitse                                 # bayt bayt eşitlik
 - Ayrı `birleşimi` kalıbı yoktur; `ile` zinciri tür yönlüdür.
 - Değişmez `"…" onaltılık baytları`, çalışma anı çözümü `… onaltılık
   baytlarını almayı dene` yazılır (taslaktaki `onaltılıktan` kelimesi açılmadı).
-- Dilim alma Dilim B'ye taşındı.
+- Dilim alma Dilim B'ye taşındı ve orada uygulandı.
 - `Baytlar` dosyaya doğrudan yazılamaz (T025); liste öğesi, sözlük değeri,
   yapı alanı ve `göre` konusu olamaz.
 - İşlem imzasında `Baytlar`, `Baytlar sonucu`, `Baytlar seçeneği` yazılır.
@@ -122,6 +123,26 @@ a b ye eşitse                                 # bayt bayt eşitlik
 - YASAK: Hata iletisi ve hata verisi girdi baytlarını, çözülmüş içeriği ya da
   onların bir parçasını taşımaz; yalnız `tür`, `konum`, `beklenen` ve `kalan`
   sayıları taşır.
+
+## Dilim B — uygulanan yüzey (12 Aralık 2026)
+
+Normatif metin [spec/26](../spec/26-binary-yukleme-ve-dosya-yasam-dongusu.md)
+"Baytlar değer türü" bölümündedir. Ürün alanları mutlak konumdan okuduğu için
+taslaktaki durum tutan okuyucu yerine durumsuz okuma uygulandı (ADR-186):
+
+```text
+sürüm paketin 2 baytından u16be okumayı dene olsun      # Sonuç<TamSayı>
+boy paketin 24 baytından u32be okumayı dene olsun       # Sonuç<TamSayı>
+yük paketin 32 baytından boy baytını okumayı dene olsun # Sonuç<Baytlar>
+```
+
+- Konum sıfır tabanlıdır. Biçimler: `u8`, `u16be`, `u32be`.
+- Sınır dışı okuma C032 `tür: eksik`, negatif konum/boy C032 `tür: aralık`.
+- `BaytOkuyucu`, uzunluk önekli alan, atlama, küçük uçlu/işaretli/64 bit
+  biçimler açılmadı; ürün kanıtı gelirse yeniden değerlendirilir.
+- Ayrı fuzz hedefi yerine `kodlama` hedefinin kâhini genişletildi.
+
+Aşağıdaki "Dilim B — `BaytOkuyucu`" bölümü tasarım tarihçesi olarak korunur.
 
 ## Dilim B — `BaytOkuyucu`
 

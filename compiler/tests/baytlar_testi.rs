@@ -1,4 +1,4 @@
-//! K-459 (RFC-0050 Dilim A, ADR-185): `Baytlar` değer türü. Değişmez ve
+//! K-459 (RFC-0050 Dilim A ve B, ADR-185/186): `Baytlar` değer türü. Değişmez ve
 //! dönüşümler, içeriği göstermeyen değer metni, katı onaltılık/base64/UTF-8
 //! çözümü (C032 `tür` + `konum`, girdiyi taşımayan mesaj), tür yönlü `ile`
 //! birleştirmesi, değer semantiği, 16 MiB tavanı ve saflık (IO izi yok).
@@ -248,4 +248,94 @@ fn imzada_baytlar_sonuc_ve_secenek_tasir() {
         "işlem çerçeveyi çöz\n    teli Metin olarak al\n    Baytlar sonucu döndürür\n\n    sonuç telin onaltılık baytlarını almayı dene olsun\n    sonuç başarılıysa\n        paket sonucun değeri olsun\n        boy paketin bayt sayısı olsun\n        boy 2 den küçükse\n            \"kisa\" hatasını döndür\n        paketi döndür\n    \"hane\" hatasını döndür\n\nişlem belki ver\n    sayıyı TamSayı olarak al\n    Baytlar seçeneği döndürür\n\n    sayı 1 e eşitse\n        \"0a\" onaltılık baytları döndür\n    yok döndür\n\nteller \"0aff\", \"0a\", \"zz\" listesi olsun\nher tel için\n    sonuç tel için çerçeveyi çöz olsun\n    sonuç başarılıysa\n        paket sonucun değeri olsun\n        paketin bayt sayısı yaz\n    sonuç başarısızsa\n        hata sonucun hatası olsun\n        hatanın mesajı yaz\ndolu 1 için belki ver olsun\ndolu varsa\n    iç dolunun değeri olsun\n    için onaltılık karşılığı yaz\neksik 2 için belki ver olsun\neksik yoksa\n    \"yok\" yaz\n",
     );
     assert_eq!(cikti, ["2", "kisa", "hane", "0a", "yok"]);
+}
+
+const USTBILGI: &str = "paket \"7a7a00010020000000000005 0000ffff ffffffff 0000000a 00000003 aabbcc\" onaltılık baytları olsun\n";
+
+fn oku(ifade: &str) -> String {
+    calistir(&format!(
+        "{USTBILGI}sonuç {ifade} olsun\nsonuç başarılıysa\n    değer sonucun değeri olsun\n    değer yaz\nsonuç başarısızsa\n    hata sonucun hatası olsun\n    hatanın kodu ile \" \" ile hatanın verisi yaz\n"
+    ))
+    .join("|")
+}
+
+#[test]
+fn konumlu_tamsayi_buyuk_uclu_okunur() {
+    assert_eq!(oku("paketin 0 baytından u8 okumayı dene"), "122");
+    assert_eq!(oku("paketin 2 baytından u16be okumayı dene"), "1");
+    assert_eq!(oku("paketin 4 baytından u16be okumayı dene"), "32");
+    assert_eq!(oku("paketin 12 baytından u32be okumayı dene"), "65535");
+    // u32 üst sınırı negatife dönmez.
+    assert_eq!(oku("paketin 16 baytından u32be okumayı dene"), "4294967295");
+    // Son bayt tam sınırda okunur.
+    assert_eq!(oku("paketin 30 baytından u8 okumayı dene"), "204");
+}
+
+#[test]
+fn konumlu_dilim_kopyadir_ve_bos_olabilir() {
+    let cikti = calistir(&format!(
+        "{USTBILGI}yük paketin 28 baytından 3 baytını okumayı dene olsun\nyük başarılıysa\n    gövde yükün değeri olsun\n    gövdenin onaltılık karşılığı yaz\n    gövde yaz\nson paketin 31 baytından 0 baytını okumayı dene olsun\nson başarılıysa\n    boş sonun değeri olsun\n    boşun bayt sayısı yaz\npaketin bayt sayısı yaz\n"
+    ));
+    assert_eq!(cikti, ["aabbcc", "<3 bayt>", "0", "31"]);
+}
+
+#[test]
+fn sinir_disi_okuma_sonuctur_panik_degil() {
+    for (ifade, beklenen) in [
+        (
+            "paketin 28 baytından u32be okumayı dene",
+            "C032 tür: eksik, konum: 28",
+        ),
+        (
+            "paketin 31 baytından u8 okumayı dene",
+            "C032 tür: eksik, konum: 31",
+        ),
+        (
+            "paketin 99 baytından u8 okumayı dene",
+            "C032 tür: eksik, konum: 31",
+        ),
+        (
+            "paketin 30 baytından 2 baytını okumayı dene",
+            "C032 tür: eksik, konum: 30",
+        ),
+        ("paketin -1 baytından u8 okumayı dene", "C032 tür: aralık"),
+        (
+            "paketin 0 baytından -1 baytını okumayı dene",
+            "C032 tür: aralık",
+        ),
+        (
+            "paketin 9223372036854775807 baytından 9223372036854775807 baytını okumayı dene",
+            "C032 tür: eksik, konum: 31",
+        ),
+    ] {
+        assert_eq!(oku(ifade), beklenen, "{ifade}");
+    }
+}
+
+#[test]
+fn konumlu_okuma_derleme_tanilari() {
+    for (kaynak, kod) in [
+        // Bilinmeyen biçim derlemede reddedilir.
+        (
+            "paket boş baytlar olsun\nx paketin 0 baytından u64be okumayı dene olsun\n",
+            "S015",
+        ),
+        // Kaynak Baytlar olmalı.
+        (
+            "metin \"ab\" olsun\nx metnin 0 baytından u8 okumayı dene olsun\n",
+            "T017",
+        ),
+        // Konum ve bayt sayısı TamSayı olmalı.
+        (
+            "paket boş baytlar olsun\nx paketin \"0\" baytından u8 okumayı dene olsun\n",
+            "T017",
+        ),
+        (
+            "paket boş baytlar olsun\nx paketin 0 baytından \"2\" baytını okumayı dene olsun\n",
+            "T017",
+        ),
+    ] {
+        let hata = kaynagi_derle(kaynak).expect_err(kaynak);
+        assert_eq!(hata.kod, kod, "{kaynak}: {hata:?}");
+    }
 }

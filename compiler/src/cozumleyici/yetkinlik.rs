@@ -313,10 +313,9 @@ fn ifade_bilgisi(ifade: &Ifade, bilgi: &mut Bilgi) {
         }
         Ifade::Birlestir(parcalar)
         | Ifade::MantiksalZincir { parcalar, .. }
+        | Ifade::BaytOkuma(_, parcalar)
         | Ifade::ListeSabiti(parcalar) => {
-            parcalar
-                .iter()
-                .for_each(|ifade| ifade_bilgisi(ifade, bilgi));
+            parcalar.iter().for_each(|i| ifade_bilgisi(i, bilgi));
         }
         Ifade::DosyaOkumayiDene(ic)
         | Ifade::DosyaSatirlari(ic)

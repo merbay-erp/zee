@@ -4,7 +4,7 @@
 /// Hover açıklamaları: kalıp kelimesi → tek satır Türkçe açıklama + örnek.
 /// (Kaynak: spec/02-dizim ve dil turu; kelime kalıbın son ya da ayırt edici
 /// parçasıdır.)
-pub(super) const KELIME_ACIKLAMALARI: [(&str, &str); 104] = [
+pub(super) const KELIME_ACIKLAMALARI: [(&str, &str); 107] = [
     ("yaz", "Cümleyi bitirir: değeri ekrana (ya da `X dosyasına`) yazar.\n\n`\"Merhaba\" ile isim yaz`"),
     ("olsun", "Ad tanımlar ya da var olan ada atar; tür ilk değerden çıkar ve sonra değişmez.\n\n`yaş 10 olsun`"),
     ("ise", "Koşul dalı açar; koşul yüklem-sonludur (`...se/...sa`).\n\n`yaş 8 veya daha büyükse`"),
@@ -88,7 +88,7 @@ pub(super) const KELIME_ACIKLAMALARI: [(&str, &str); 104] = [
     ("metnini", "K-406: bellekteki metni kayıtlı metin türüyle (text/plain, text/csv, text/calendar, text/vcard, application/xml, doğrulanan application/json) 200 yanıtı olarak gönderir; nosniff + no-store + sandbox CSP, ek (attachment) yok, gövde bayt bayt aynı. RFC-0047: `… türünde <durum> durumuyla gönder` durumu kapalı kümeden seçer (200, 201, 207, 400, 403, 404, 409, 412, 415). Rotayı bitirir; başka tür ya da durum S037.\n\n`xml metnini \"application/xml\" türünde 207 durumuyla gönder`"),
     ("adıyla", "Dosya yanıtında tarayıcıya önerilen ad; çalışma zamanı `Content-Disposition: attachment` + RFC 6266 `filename*` kurar, CR/LF, tırnak, yol ve yön karakterli ad C013.\n\n`sonuç yol dosyasını \"text/csv\" türünde \"kişiler.csv\" adıyla ek olarak göndermeyi dene olsun`"),
     ("onaltılık", "Dosyanın ilk 1–64 baytını küçük harf onaltılık Metin Sonucu olarak okur (dosya-okuma); içerik imzası denetimi içindir, dosya daha kısaysa olan kadar.\n\n`imza yol dosyasının ilk 8 baytını onaltılık okumayı dene olsun`"),
-    ("baytından", "Dosyanın verilen bayt konumundan en çok 1 MiB'lık aralığını okur (dosya-okuma): `metin olarak` katı UTF-8 Metin, `base64` ikili içeriği base64 Metin olarak verir; dosya sonunda olan kadar.\n\n`bölüm yol dosyasının 0 baytından 65536 baytını metin olarak okumayı dene olsun`"),
+    ("baytından", "Baytlar için: `paketin K baytından u16be okumayı dene` (alan) ya da `… N baytını okumayı dene` (dilim), yetkinliksiz. Dosyanın verilen bayt konumundan en çok 1 MiB'lık aralığını okur (dosya-okuma): `metin olarak` katı UTF-8 Metin, `base64` ikili içeriği base64 Metin olarak verir; dosya sonunda olan kadar.\n\n`bölüm yol dosyasının 0 baytından 65536 baytını metin olarak okumayı dene olsun`"),
     ("base64", "Kodlama adı: aralıklı okumada ikili içeriği RFC 4648 base64 Metin olarak verir; `çözerek` kalıbında MIME base64'ü (CRLF/boşluk atlanır, dolgu zorunlu) baytlara çözer.\n\n`ek parça base64 çözerek yol dosyasına yazmayı dene olsun`"),
     ("quoted_printable", "Kodlama adı: RFC 2045 quoted-printable gövdeyi baytlara çözer; yumuşak satır sonu birleşir, bozuk `=` dizisi C032 `kaçış`. Bellekte `gövdenin quoted_printable çözümünü [latin1|latin5|cp1254 olarak] almayı dene` → Sonuç<Metin> (CRLF ya da LF satır sonu); `metnin quoted_printable karşılığı` UTF-8 metni QP'ye kodlar.\n\n`ek parça quoted_printable çözerek yol dosyasına yazmayı dene olsun`"),
     ("alanlarını", "JSON nesnesinin alanlarını Metin sözlüğü Sonucu olarak verir; her değer kanonik JSON metnidir ve aynı kalıpla yeniden okunur. Yetkinlik istemez; bozuk belge C016.\n\n`kök belgenin json alanlarını almayı dene olsun`"),
@@ -109,4 +109,7 @@ pub(super) const KELIME_ACIKLAMALARI: [(&str, &str); 104] = [
     ("baytlar", "`boş baytlar` 0 baytlık Baytlar değeridir (RFC-0050). Baytlar değişmez oktet dizisidir; `yaz` içeriği değil `<N bayt>` özetini gösterir, yetkinlik istemez.\n\n`paket boş baytlar olsun`"),
     ("baytları", "`\"0a ff\" onaltılık baytları` derleme anında denetlenen Baytlar değişmezidir; `metnin utf8 baytları` metnin UTF-8 oktetlerini Baytlar olarak verir. `a ile b` iki Baytlar'ı birleştirir.\n\n`paket \"0a ff 00\" onaltılık baytları olsun`"),
     ("baytlarını", "Metni katı çözer → Sonuç<Baytlar>: `kodun onaltılık baytlarını almayı dene` (çift hane, çiftler arası en çok tek boşluk) ya da `kodun base64 baytlarını almayı dene` (dolgulu, tek satır); bozuk girdi C032 (`tür`, `konum`), mesaj girdiyi taşımaz.\n\n`sonuç telin onaltılık baytlarını almayı dene olsun`"),
+    ("u8", "Baytlar içinden tek baytlık işaretsiz tamsayı okur → Sonuç<TamSayı> (RFC-0050). Konum sıfır tabanlıdır; sınır dışı okuma C032 `eksik` Sonucudur, yetkinlik istemez.\n\n`sürüm paketin 0 baytından u8 okumayı dene olsun`"),
+    ("u16be", "Baytlar içinden 2 baytlık işaretsiz, büyük uçlu (ağ sırası) tamsayı okur → Sonuç<TamSayı> (RFC-0050). Konum sıfır tabanlıdır; sınır dışı okuma C032 `eksik` Sonucudur.\n\n`tür paketin 2 baytından u16be okumayı dene olsun`"),
+    ("u32be", "Baytlar içinden 4 baytlık işaretsiz, büyük uçlu (ağ sırası) tamsayı okur → Sonuç<TamSayı> (RFC-0050); değer 0..4294967295 aralığındadır, negatife dönmez.\n\n`boy paketin 24 baytından u32be okumayı dene olsun`"),
 ];

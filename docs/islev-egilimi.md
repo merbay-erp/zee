@@ -36,9 +36,9 @@ kılar. Clippy ölçümü sabit Rust araç zinciriyle üretim `lib` ve `dil` iki
 | `compiler/src/cozumleyici/etki.rs::cumle_bilgisi#1` | 178→187 (+9/+18) | 12→13 (+1/+3) | PAY İÇİNDE |
 | `compiler/src/cozumleyici/etki.rs::denetle#1` | 133→132 (-1/+14) | 5→5 (+0/+2) | İYİLEŞTİ |
 | `compiler/src/cozumleyici/etki.rs::ifade_bilgisi#1` | 119→125 (+6/+12) | 7→7 (+0/+2) | PAY İÇİNDE |
-| `compiler/src/cozumleyici/ifade.rs::ifade_denetle_ic#1` | 964→973 (+9/+24) | 37→38 (+1/+5) | PAY İÇİNDE |
+| `compiler/src/cozumleyici/ifade.rs::ifade_denetle_ic#1` | 964→976 (+12/+24) | 37→38 (+1/+5) | PAY İÇİNDE |
 | `compiler/src/cozumleyici/yetkinlik.rs::cumle_bilgisi#1` | 173→178 (+5/+18) | 8→9 (+1/+2) | PAY İÇİNDE |
-| `compiler/src/cozumleyici/yetkinlik.rs::ifade_bilgisi#1` | 112→116 (+4/+12) | 6→6 (+0/+2) | PAY İÇİNDE |
+| `compiler/src/cozumleyici/yetkinlik.rs::ifade_bilgisi#1` | 112→115 (+3/+12) | 6→6 (+0/+2) | PAY İÇİNDE |
 | `compiler/src/eposta.rs::gonder_ic#1` | 87→87 (+0/+9) | 7→7 (+0/+2) | SABİT |
 | `compiler/src/eposta/mime.rs::ileti_kur#1` | 93→98 (+5/+10) | 8→8 (+0/+2) | PAY İÇİNDE |
 | `compiler/src/gorsel.rs::kucult#1` | 82→82 (+0/+9) | 2→2 (+0/+2) | SABİT |
@@ -78,12 +78,12 @@ kılar. Clippy ölçümü sabit Rust araç zinciriyle üretim `lib` ve `dil` iki
 | `compiler/src/registry.rs::zinciri_dogrula#1` | 92→92 (+0/+10) | 1→1 (+0/+2) | SABİT |
 | `compiler/src/sozcukleyici.rs::sozcukle#1` | 320→331 (+11/+24) | 29→31 (+2/+5) | PAY İÇİNDE |
 | `compiler/src/test_kapsami/envanter.rs::cumle#1` | 219→232 (+13/+22) | 11→11 (+0/+3) | PAY İÇİNDE |
-| `compiler/src/test_kapsami/envanter.rs::ifade#1` | 95→98 (+3/+10) | 4→4 (+0/+2) | PAY İÇİNDE |
+| `compiler/src/test_kapsami/envanter.rs::ifade#1` | 95→99 (+4/+10) | 4→4 (+0/+2) | PAY İÇİNDE |
 | `compiler/src/web_listener.rs::extract#1` | 104→89 (-15/+11) | 8→7 (-1/+2) | İYİLEŞTİ |
 | `compiler/src/yorumlayici.rs::gorevleri_calistir#1` | 136→144 (+8/+14) | 2→2 (+0/+2) | PAY İÇİNDE |
 | `compiler/src/yorumlayici.rs::json_nesnesi_ayristir#1` | 96→96 (+0/+10) | 8→8 (+0/+2) | SABİT |
 | `compiler/src/yorumlayici/cumle.rs::blok_calistir_async#1` | 815→819 (+4/+24) | 1→1 (+0/+2) | PAY İÇİNDE |
-| `compiler/src/yorumlayici/ifade.rs::degerlendir_async#1` | 850→825 (-25/+24) | 1→1 (+0/+2) | İYİLEŞTİ |
+| `compiler/src/yorumlayici/ifade.rs::degerlendir_async#1` | 850→834 (-16/+24) | 1→1 (+0/+2) | İYİLEŞTİ |
 | `compiler/src/yorumlayici/io_izi.rs::olay_semasini_denetle#1` | 149→164 (+15/+15) | 20→21 (+1/+4) | PAY İÇİNDE |
 | `compiler/src/yorumlayici/kaynak.rs::deger_heap_bayti#1` | 101→107 (+6/+11) | 8→8 (+0/+2) | PAY İÇİNDE |
 | `compiler/src/yorumlayici/kimlik_iletisim.rs::intrinsic_degerlendir#1` | 125→130 (+5/+13) | 4→4 (+0/+2) | PAY İÇİNDE |

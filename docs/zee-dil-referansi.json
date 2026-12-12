@@ -348,7 +348,7 @@
   },
   {
    "kelime": "baytından",
-   "aciklama": "Dosyanın verilen bayt konumundan en çok 1 MiB'lık aralığını okur (dosya-okuma): `metin olarak` katı UTF-8 Metin, `base64` ikili içeriği base64 Metin olarak verir; dosya sonunda olan kadar.\n\n`bölüm yol dosyasının 0 baytından 65536 baytını metin olarak okumayı dene olsun`"
+   "aciklama": "Baytlar için: `paketin K baytından u16be okumayı dene` (alan) ya da `… N baytını okumayı dene` (dilim), yetkinliksiz. Dosyanın verilen bayt konumundan en çok 1 MiB'lık aralığını okur (dosya-okuma): `metin olarak` katı UTF-8 Metin, `base64` ikili içeriği base64 Metin olarak verir; dosya sonunda olan kadar.\n\n`bölüm yol dosyasının 0 baytından 65536 baytını metin olarak okumayı dene olsun`"
   },
   {
    "kelime": "base64",
@@ -429,6 +429,18 @@
   {
    "kelime": "baytlarını",
    "aciklama": "Metni katı çözer → Sonuç<Baytlar>: `kodun onaltılık baytlarını almayı dene` (çift hane, çiftler arası en çok tek boşluk) ya da `kodun base64 baytlarını almayı dene` (dolgulu, tek satır); bozuk girdi C032 (`tür`, `konum`), mesaj girdiyi taşımaz.\n\n`sonuç telin onaltılık baytlarını almayı dene olsun`"
+  },
+  {
+   "kelime": "u8",
+   "aciklama": "Baytlar içinden tek baytlık işaretsiz tamsayı okur → Sonuç<TamSayı> (RFC-0050). Konum sıfır tabanlıdır; sınır dışı okuma C032 `eksik` Sonucudur, yetkinlik istemez.\n\n`sürüm paketin 0 baytından u8 okumayı dene olsun`"
+  },
+  {
+   "kelime": "u16be",
+   "aciklama": "Baytlar içinden 2 baytlık işaretsiz, büyük uçlu (ağ sırası) tamsayı okur → Sonuç<TamSayı> (RFC-0050). Konum sıfır tabanlıdır; sınır dışı okuma C032 `eksik` Sonucudur.\n\n`tür paketin 2 baytından u16be okumayı dene olsun`"
+  },
+  {
+   "kelime": "u32be",
+   "aciklama": "Baytlar içinden 4 baytlık işaretsiz, büyük uçlu (ağ sırası) tamsayı okur → Sonuç<TamSayı> (RFC-0050); değer 0..4294967295 aralığındadır, negatife dönmez.\n\n`boy paketin 24 baytından u32be okumayı dene olsun`"
   }
  ],
  "ornekler": [
@@ -1454,7 +1466,7 @@
   {
    "kod": "C032",
    "ne_oldu": "Kodlanmış içerik çözülemedi",
-   "cozum": "`Hata` verisinin `tür` değerine bak (K-389, RFC-0043 Dilim 1): `alfabe` (base64 alfabesi dışında ya da QP'de yazdırılabilir ASCII dışı karakter), `dolgu` (ortada/fazla dolgu, kanonik olmayan dolgu bitleri), `uzunluk` (4'e bölünmeyen base64 — dolgu zorunlu), `kaçış` (QP `=` ardından iki onaltılık hane yok), `satır_sonu` (QP'de çıplak CR/LF), `utf8` (aralıklı metin okumada geçersiz UTF-8 ya da bölünen çok baytlı dizi; ikili içerik için `base64 okumayı dene`), `boyut_aşımı` (çağrı başına çözülen çıktı 1 MiB'ı aşıyor; parçalara bölüp `eklemeyi dene` kullan). `konum` ilk hatalı baytın girdi (utf8'de dosya) içi konumudur; mesaj girdiyi taşımaz. Hedef dosyaya dokunulmamıştır. K-402 (Dilim 2): `base64 çözümünü almayı dene` tek satır alanında CR/LF/boşluk/sekmeyi de `alfabe` sayar, çözülen baytlar geçersiz UTF-8 ise `utf8` ve girdi içi konum; `kod noktası harfini almayı dene` aralık dışı ya da vekil değerde `kod_noktası`; `harfin kod noktası` boş ya da çok harfli metinde yakalanamaz çalışma hatasıdır (metni `harfleri` ile ayır) K-459 (RFC-0050 Dilim A): `onaltılık baytlarını almayı dene` tek sayıda hane, alfabe dışı karakter, baştaki/sondaki ya da çift boşlukta `biçim` verir; `base64 baytlarını almayı dene` K-402 kurallarıyla çözer ama UTF-8 istemez; `utf8 metnini almayı dene` geçersiz dizide `utf8` verir. `Baytlar` çözümünde tavan 16 MiB'tır."
+   "cozum": "`Hata` verisinin `tür` değerine bak (K-389, RFC-0043 Dilim 1): `alfabe` (base64 alfabesi dışında ya da QP'de yazdırılabilir ASCII dışı karakter), `dolgu` (ortada/fazla dolgu, kanonik olmayan dolgu bitleri), `uzunluk` (4'e bölünmeyen base64 — dolgu zorunlu), `kaçış` (QP `=` ardından iki onaltılık hane yok), `satır_sonu` (QP'de çıplak CR/LF), `utf8` (aralıklı metin okumada geçersiz UTF-8 ya da bölünen çok baytlı dizi; ikili içerik için `base64 okumayı dene`), `boyut_aşımı` (çağrı başına çözülen çıktı 1 MiB'ı aşıyor; parçalara bölüp `eklemeyi dene` kullan). `konum` ilk hatalı baytın girdi (utf8'de dosya) içi konumudur; mesaj girdiyi taşımaz. Hedef dosyaya dokunulmamıştır. K-402 (Dilim 2): `base64 çözümünü almayı dene` tek satır alanında CR/LF/boşluk/sekmeyi de `alfabe` sayar, çözülen baytlar geçersiz UTF-8 ise `utf8` ve girdi içi konum; `kod noktası harfini almayı dene` aralık dışı ya da vekil değerde `kod_noktası`; `harfin kod noktası` boş ya da çok harfli metinde yakalanamaz çalışma hatasıdır (metni `harfleri` ile ayır) K-459 (RFC-0050 Dilim A): `onaltılık baytlarını almayı dene` tek sayıda hane, alfabe dışı karakter, baştaki/sondaki ya da çift boşlukta `biçim` verir; `base64 baytlarını almayı dene` K-402 kurallarıyla çözer ama UTF-8 istemez; `utf8 metnini almayı dene` geçersiz dizide `utf8` verir. `Baytlar` çözümünde tavan 16 MiB'tır. Konumlu okuma (`paketin K baytından u16be okumayı dene`, `… N baytını okumayı dene`) içeriğin dışına taşarsa `eksik` (`konum` istenen konumdur), konum ya da bayt sayısı negatifse `aralık` verir; önce `paketin bayt sayısı` ile boyu denetle."
   },
   {
    "kod": "C033",

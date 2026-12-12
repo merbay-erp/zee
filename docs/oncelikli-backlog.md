@@ -2576,9 +2576,14 @@ içeriği göstermeyen değer metni ve 16 MiB tavanı
 ([ADR-185](../adr/185-baytlar-deger-turu.md), spec/26, GB-208). Kanıt:
 `baytlar_testi`, `dogfood/urun-j/korpus/j007-*`.
 
-Açık: Dilim B (okuyucu, sabit genişlikli tamsayılar, uzunluk önekli alan, dilim
-alma, `bayt_okuyucu` fuzz hedefi, ürün vektörlerinin birebir koşusu), Dilim C
-(tamsayı yazımı, yerinde büyüme, 1 MiB ölçümü) ve Dilim D (bağlantı yüzeyi).
+**Dilim B uygulandı:** konumlu, sınır denetimli `u8`/`u16be`/`u32be` alan ve
+dilim okuması ([ADR-186](../adr/186-konumlu-bayt-okuma.md), GB-209). Ürün
+alanları mutlak konumdan okuduğu için durum tutan okuyucu açılmadı. Kanıt:
+`baytlar_testi`, `kodlama` kâhini, `dogfood/urun-j/korpus/j008-*`.
+
+Açık: Dilim C (tamsayı yazımı, yerinde büyüme, 1 MiB ölçümü) ve Dilim D
+(bağlantı yüzeyi). Ürünün gerçek vektörlerinin birebir koşusu ürün deposunda
+yapılır; açık depoda yalnız yer tutuculu ayna durur.
 
 ## K-458 — Açık depo kapısının PR tetikleyicisi
 

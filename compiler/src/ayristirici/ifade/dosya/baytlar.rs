@@ -7,8 +7,12 @@
 //! - `kodun onaltılık baytlarını almayı dene`, `kodun base64 baytlarını almayı dene`
 
 use super::super::*;
+use crate::agac::BaytBicimi;
 
 pub(super) fn kalip(tokenlar: &[Token]) -> Result<Option<Ifade>, Tani> {
+    if let Some(ifade) = konumlu_okuma(tokenlar)? {
+        return Ok(Some(ifade));
+    }
     let kuyruk: Option<Vec<&str>> = tokenlar
         .iter()
         .skip(1)
@@ -40,6 +44,56 @@ pub(super) fn kalip(tokenlar: &[Token]) -> Result<Option<Ifade>, Tani> {
         nesne: Box::new(tekil_ifade(tokenlar[0].clone())?),
         ozellik,
     }))
+}
+
+/// Dilim B: konumdan saf okuma. Konum sıfır tabanlıdır.
+///
+/// - `paketin K baytından u16be okumayı dene` → `Sonuç<TamSayı>`
+/// - `paketin K baytından N baytını okumayı dene` → `Sonuç<Baytlar>`
+fn konumlu_okuma(tokenlar: &[Token]) -> Result<Option<Ifade>, Tani> {
+    let kelime = |i: usize| -> Option<&str> {
+        match &tokenlar.get(i)?.tur {
+            TokenTur::Kelime(k) => Some(k.as_str()),
+            _ => None,
+        }
+    };
+    let n = tokenlar.len();
+    if !(n == 6 || n == 7)
+        || kelime(2) != Some("baytından")
+        || kelime(n - 2) != Some("okumayı")
+        || kelime(n - 1) != Some("dene")
+    {
+        return Ok(None);
+    }
+    let mut argumanlar = vec![
+        tekil_ifade(tokenlar[0].clone())?,
+        tekil_ifade(tokenlar[1].clone())?,
+    ];
+    if n == 7 {
+        if kelime(4) != Some("baytını") {
+            return Ok(None);
+        }
+        argumanlar.push(tekil_ifade(tokenlar[3].clone())?);
+        return Ok(Some(Ifade::BaytOkuma(None, argumanlar)));
+    }
+    let bicim = &tokenlar[3];
+    match kelime(3).and_then(BaytBicimi::addan) {
+        Some(bicim) => Ok(Some(Ifade::BaytOkuma(Some(bicim), argumanlar))),
+        None => Err(Tani::yeni(
+            "S015",
+            format!(
+                "Bilinmeyen tamsayı biçimi; geçerli biçimler: {}.",
+                BaytBicimi::ADLAR
+            ),
+            bicim.satir,
+            bicim.sutun,
+            bicim.uzunluk,
+        )
+        .onerili(
+            "Örnek: `boy paketin 24 baytından u32be okumayı dene olsun`; ham dilim için `paketin 32 baytından 8 baytını okumayı dene`."
+                .into(),
+        )),
+    }
 }
 
 /// `"0a ff 00" onaltılık baytları`: yalnız metin değişmezi alır ve biçimi

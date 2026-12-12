@@ -12,7 +12,7 @@ makine istemcisi yüzeylerinin depo içi kanıt aynasıdır. Köken:
 | F004: kullanıcı metni sorgu dizgisine güvenle konamıyor, arama bağlantısı formla dolanıyor | `korpus/j004-url-bileseni.dil` | A (K-448, uygulandı) |
 | F005: TOTP doğrulaması adımı vermediği için hesap her girişten sonra 90 saniye bekletiliyor | `korpus/j005-totp-adimi.dil` | F (K-451, uygulandı) |
 | F006: sorgular sayacı `::text` yapıyor, eksik zamanı SQL'de kullanıcı metnine çeviriyor | `korpus/j006-null-ve-sayac.dil` | G (K-452, uygulandı) |
-| F007: ikili çerçeve onaltılık metin olarak taşınıyor; ürün her haneyi alfabede arayıp baytları `TamSayı` listesinde tutuyor, hane ve boy denetimi ürün kodunda | `korpus/j007-cerceve-onaltilik-elle.dil`, çözüm `korpus/j007-cerceve-onaltilik.dil` | [RFC-0050](../../rfcs/0050-sinirli-baytlar.md) A (K-459, uygulandı); alan okuma B'yi bekliyor |
+| F007: ikili çerçeve onaltılık metin olarak taşınıyor; ürün her haneyi alfabede arayıp baytları `TamSayı` listesinde tutuyor, hane ve boy denetimi ürün kodunda | `korpus/j007-cerceve-onaltilik-elle.dil`, çözüm `korpus/j007-cerceve-onaltilik.dil` | [RFC-0050](../../rfcs/0050-sinirli-baytlar.md) A (K-459, uygulandı); alan okuma B ile geldi: `korpus/j008-ustbilgi-alanlari.dil` |
 
 Dil yüzeyi gerektirmeyen rapor maddeleri: [platform kasası](../../docs/platform-kasasi.md)
 (K-453), [yerel uygulama paketi](../../docs/yerel-uygulama-paketi.md) (K-454),

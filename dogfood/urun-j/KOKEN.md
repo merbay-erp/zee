@@ -33,4 +33,6 @@ alanı değişmedi (ayna yine aynı taban üzerindedir).
 Ürün çerçevesi 32 baytlık, alanları büyük uçlu bir üst bilgi ve yük taşır.
 Aynadaki üst bilgi yer tutucudur: sihirli değer, alan adları ve hata kodları
 ürününkiler değildir. Ürünün makine okunur vektörleri alan değerlerini taşır;
-Zee tarafı onları RFC-0050 Dilim B ile birebir koşacaktır.
+Dilim B (alan okuma) aynı iki kaynağın alan okuma işlemlerinden küçültüldü:
+`korpus/j008-ustbilgi-alanlari.dil`. Gerçek vektörlerin koşusu ürün deposunda
+yapılır; açık depoya girmez.

@@ -5,7 +5,7 @@ baslangic	2026-10-14
 bitis	2026-11-11
 yuzey_fixture	compiler/tests/fixtures/dil-yuzeyi-v1.tsv
 dondurulmus_yuzeyler	kalip,kosul,komut
-dondurulmus_sha256	ef14dfa6db8897a7f57403a0ee20f012cadeef9362bc995f649f74e83560ed2f
+dondurulmus_sha256	d47bd41501c2d6c79a667070e0f9daa255c1b521e2f9cd6eb5c702b55984f7ac
 
 # K-209/ADR-082 gerçek ürün IP talebiyle iki contextual kalıp eklendi; dört haftalık syntax gözlem penceresi bu değişiklikte yeniden başladı. Core freeze yürürlükte, B-001/B-002 insan kanıtı kapatılmaz.
 
@@ -49,3 +49,5 @@ dondurulmus_sha256	ef14dfa6db8897a7f57403a0ee20f012cadeef9362bc995f649f74e83560e
 # K-452/RFC-0049 dilim G (10 Aralık 2026 proje sahibi kararı, dogfood-change): urun-j için `<SQL> sorgusunu <parametreler> ile json olarak okumayı dene` Sonuç kalıbı mevcut kelimelerle eklendi. Yeni kalıp kelimesi, değer türü, yetkinlik, koşul, komut ya da tanı kodu yoktur.
 
 # K-459/ADR-185/RFC-0050 Dilim A (12 Aralık 2026 proje sahibi kararı, dogfood-change): urun-j (F007) ikili çerçevesi için `Baytlar` değer türü ve dokuz özellik kalıbı (`boş baytlar`, `"…" onaltılık baytları`, `metnin utf8 baytları`, `paketin bayt sayısı`, `paketin onaltılık karşılığı`, `paketin base64 karşılığı`, `paketin utf8 metnini almayı dene`, `kodun onaltılık baytlarını almayı dene`, `kodun base64 baytlarını almayı dene`) pencere SONRASI eklendi; yeni kalıp kelimeleri `baytlar`, `baytları`, `baytlarını`. Hepsi mevcut iyelik/özellik ailesidir; `ile` zinciri bütün parçalar Baytlar ise Baytlar verir. Yeni cümle, koşul, komut, yetkinlik ve tanı kodu yoktur (C032 `biçim`).
+
+# K-459/ADR-186/RFC-0050 Dilim B (12 Aralık 2026 proje sahibi kararı, dogfood-change): urun-j (F007) üst bilgi alanları için konumlu okuma `paketin K baytından u16be okumayı dene` ve `paketin K baytından N baytını okumayı dene` pencere SONRASI eklendi. `baytından`, `baytını`, `okumayı`, `dene` K-389 kelimeleridir; yeni kalıp kelimeleri yalnız biçim adlarıdır: `u8`, `u16be`, `u32be`. Yeni cümle, koşul, komut, yetkinlik, değer türü ve tanı kodu yoktur (C032 `eksik`/`aralık`).
