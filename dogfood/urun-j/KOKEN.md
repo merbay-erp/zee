@@ -57,11 +57,17 @@ dizgileri ve vektörleri açık depoya girmez. RFC-0051 Dilim A'nın ilk parças
 
 ## K-462 — hata kararı (F009)
 
-Kaynak ürün ekibinin 12 Aralık 2026 tarihli karar tablosu ve aynı gün yazdığı
-Zee iskeletidir ([RFC-0052](../../rfcs/0052-hata-siniflari.md) "Ürün J"
-bölümleri). İskelet ürün deposunda **işlenmemiş çalışma kopyasıdır**; exact
-commit ve dosya özeti bu kayda yazılamadı. `korpus/j015-hata-sinifi-karari.dil`
-ürün dosyasından küçültülmedi: karar tablosunun dile düşen satırlarından
-(geçici, güvenlik, belirsiz) yazıldı ve hataları ağ olmadan üretir. İskelet
-işlendiğinde commit ve özet buraya eklenir.
+Ürün kaynağı 12 Aralık 2026'da `27aac4f58cf6e223a6ce4a5b25a5e6f951960ca2`
+commit'inde okundu ([RFC-0052](../../rfcs/0052-hata-siniflari.md) "Ürün J"
+bölümleri).
 
+| Ürün dosyası | SHA-256 | Aynadaki karşılığı |
+|---|---|---|
+| karar iskeleti | `188e2e434d696d685d54564a5a9bd1f6f9080ac1f0bf2bed081bc082f91b6ad2` | `korpus/j015-hata-sinifi-karari.dil` |
+| iskelet giriş dosyası | `17749373ea262a1c5a46c22c7009f22cede960ec7e14240d3964db3f4cb2133b` | aynada yok |
+| iskelet proje bildirimi | `3b7836e85f126b88b0173f7bace98061402e1f8affdb7ba175eaa5a70a94ed7a` | aynada yok |
+
+`korpus/j015-hata-sinifi-karari.dil` ürün dosyasından küçültülmedi: karar
+tablosunun dile düşen satırlarından (kalıcı, güvenlik, belirsiz) yazıldı ve
+hataları ağ olmadan üretir. İskelet `hatanın sınıfı` çıkmadan yazıldığından
+`tür` değerlerini tek tek sayar; ürün onu yeni sürüme kadar değiştirmiyor.
