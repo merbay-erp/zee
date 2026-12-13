@@ -1165,3 +1165,56 @@ fn kucuk_bloktan_sonra_sonlanmayan_dongu_yine_c023_ile_kesilir() {
         "{stderr}"
     );
 }
+
+/// K-471 (ürün H, ZM-AUD-16): tek komutun yanıtı 600.000 satırdır ve satır
+/// başına ~20 sayaç artırımı harcar; tek birimin 10 M adımını aşar.
+const BUYUK_YANIT_SUNUCUSU: &str = r#"# K-471 test: gerçek sokette büyük yanıt.
+"smtp_v4" dinleyicisinde bağlantı geldiğinde
+    bağlantıya "+ hazır" satırını yaz
+    komut bağlantıdan satır okumayı dene olsun
+    sıra 0 olsun
+    600000 kez tekrarla
+        sırayı 1 artır
+        sayaç 0 olsun
+        20 kez tekrarla
+            sayacı 1 artır
+        bağlantıya "* " ile sıra ile " FETCH (UID " ile sıra ile " FLAGS ())" satırını yaz
+    bağlantıya "A1 OK bitti" satırını yaz
+    bağlantıyı kapat
+"#;
+
+/// K-471: gerçek süreç ve gerçek TCP. İstemci komutu gönderip üç saniye hiç
+/// okumaz; çekirdek tamponları dolar ve sunucunun yazması geri basınçla
+/// bekler. Sonra tüm yanıt okunur: satır kaybı, sıra bozulması ve `C023`
+/// olmamalıdır (yazılan bayt payı adım bütçesini yanıt boyunca doldurur).
+#[test]
+fn buyuk_yanit_gercek_sokette_geri_basincla_kesilmeden_yazilir() {
+    let ayarlar = "bağlantı_boşta_süresi 120 olsun\n";
+    let mut sunucu = Sunucu::baslat(ayarlar, BUYUK_YANIT_SUNUCUSU, None);
+    let mut a = yavas_istemci(&mut sunucu);
+    assert_eq!(a.satir(), "+ hazır");
+    a.gonder(b"A1 FETCH\r\n");
+    std::thread::sleep(Duration::from_secs(3));
+    let (mut adet, mut son) = (0usize, String::new());
+    loop {
+        let satir = a.satir();
+        if satir.is_empty() {
+            break;
+        }
+        adet += 1;
+        if satir.starts_with("* ") {
+            assert_eq!(
+                satir,
+                format!("* {adet} FETCH (UID {adet} FLAGS ())"),
+                "satır sırası"
+            );
+        }
+        son = satir;
+    }
+    sunucu.sigterm();
+    let (kod, stderr) = sunucu.bitir(Duration::from_secs(60));
+    assert_eq!(adet, 600_001, "son satır {son:?}; {stderr}");
+    assert_eq!(son, "A1 OK bitti", "{stderr}");
+    assert_eq!(kod, Some(0), "{stderr}");
+    assert!(!stderr.contains("C023"), "{stderr}");
+}

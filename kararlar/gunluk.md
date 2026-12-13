@@ -1,5 +1,13 @@
 # Syntax karar günlüğü
 
+## K-471 gerçek soket vakası (13 Aralık 2026)
+
+- Açık kalan uçtan uca vaka eklendi: gerçek süreç, gerçek TCP, istemci üç
+  saniye okumaz. 600.001 satır kayıpsız ve sırayla gelir, `C023` yok. Pay
+  geçici olarak sıfırlanınca test 416.666. satırda düştü (kırmızı/yeşil).
+- Yalnız test eklendi; derleyici kaynağı değişmedi. Ürün H ortam ölçümü
+  beklenmeden depo içi kanıtla kapatıldı.
+
 ## K-469 — v1.0.0-rc.4 etiketi (13 Aralık 2026)
 
 - Etiket `df5b2059` üzerinde atıldı. Kapının ilk koşusu tek süreç testinde
