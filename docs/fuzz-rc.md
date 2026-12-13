@@ -209,6 +209,29 @@ derlemesi kendi içinde eş, CI ikilisinden farklıdır (yerel SDK 27.2). Olası
 SDK/bağlayıcı farkıdır; ayrıca incelenmedi. Yayından indirilen paketle yerel kurulum
 bu kayıtta yapılmadı.
 
+## On üç hedefli kampanya, `df5b2059` — v1.0.0-rc.4 kaynağı (12–13 Aralık 2026)
+
+`df5b20594d8a23ed993bacff8951586b09437b4c` üzerinde yerel kampanyanın sonucu
+`passed-local-technical-campaign`: on üç hedef, hedef başına 1.801 sn, toplam
+111.217.624 yürütme, kaynak boyunca temiz. GitHub `fuzz-rc` koşusu 49006143998
+yeşil (14/14 iş): hedef başına 3.601 sn, toplam 3.801.885.292 yürütme. İki
+ortamda da çökme, zaman aşımı ve sanitizer bulgusu yok; iki Miri grubu (3 test)
+geçti.
+
+`--surum-adayi` kapısı iki kez koştu. İlkinde tam testte tek vaka kaldı:
+`native_isci_saglik_mirasi_regresyonu_gercek_yonetici_ile_korunur` (32 işçili
+gerçek süreç testi; beklenen çıkış 0, gelen 1). Aynı test hemen ardından tek
+başına beş kez geçti; düşüş sırasında makinede başka bir sistem servisi yüksek
+işlemci kullanıyordu. Olası neden yük altında zamanlamadır; kök neden
+incelenmedi. İkinci koşu aynı kaynakta, yalnız ilk koşunun ürettiği hedef
+klasörüyle geçti (1812 geçti, 0 kaldı, 37 yok sayıldı); ikilinin `source_sha`
+değeri adayla aynıdır. Hedef klasörü başka worktree ile paylaşılmadı.
+
+Yayımlanan `dil` ve `dillsp` özetleri üç platformda `surum-adayi` (49084991969) ile
+`kurulum-tatbikati` (49084991968) arasında birebir aynıdır. `soak` etikette elle
+başlatıldı (49085033595). Yerel iki-klon karşılaştırması ve yayından indirilen
+paketle yerel kurulum bu kayıtta yapılmadı.
+
 ## K-265 explicit dış RC kanıtı
 
 [Exact kaynak dış kanıt rehberi](rc-kaniti.md) ve [ADR-124](../adr/124-exact-kaynak-dis-rc-kaniti.md) temiz S’ye bağlı dış paketi tanımlar. Explicit geçersiz paket fallback yapmaz; etiket/build S’de, append-only arşiv commit’i E’de S kimliğini korur. Default tracked yolun self-reference sınırı açıkça korunur. Gerçek uzun kampanya henüz bu kısa entegrasyon testlerinden tamamlanmış sayılamaz.

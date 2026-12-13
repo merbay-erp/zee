@@ -2593,12 +2593,17 @@ spec/07 maddesi.
 
 ## K-469 — V1 dördüncü sürüm adayı (v1.0.0-rc.4)
 
-**Durum: SÜRÜYOR — kaynak hazırlanıyor, etiket yok.** Proje sahibi 12 Aralık
-2026'da yeni sürümü onayladı. Bu iş çevrimdışı playground'u güncel derleyiciyle
-yeniden üretir ve [sürüm notunu](surumler.md) açar. Kalan: yeni exact kaynakta
-on ASan hedefi + iki Miri grubu, `guvenlik-kapisi.sh --surum-adayi`, etiket, üç
-platform imzalı ön-sürüm ve kurulum tatbikatı. Son `v1.0.0` için P27, P29,
-bağımsız güvenlik incelemesi ve kısmi ürün kapıları açık kalır.
+**Durum: KAPALI — `v1.0.0-rc.4` 13 Aralık 2026'da yayımlandı (ön-sürüm).**
+Proje sahibi 12 Aralık 2026'da yeni sürümü onayladı. Etiket kaynağı
+`df5b20594d8a23ed993bacff8951586b09437b4c`. Kanıt: on üç ASan hedefi ve iki
+Miri grubu yerelde ve GitHub `fuzz-rc` koşusunda (49006143998) temiz;
+`guvenlik-kapisi.sh --surum-adayi` aynı kaynakta geçti (ikinci koşu; tam test
+1812/0/37; RC paketi `8a6f4c31`); `surum-adayi` (49084991969) ve
+`kurulum-tatbikati` (49084991968) üç platformda yeşil, ikili özetleri birebir
+aynı. Açık: ilk kapı koşusunda düşen süreç testi yük altında zaman duyarlı
+görünüyor, kök neden incelenmedi; yayından indirilen paketle yerel kurulum
+yapılmadı. Son `v1.0.0` için P27, P29, bağımsız güvenlik incelemesi ve kısmi
+ürün kapıları açık kalır.
 
 ## K-468 — Aynı paket bir derlemede bir kez çözülür
 
