@@ -6,14 +6,13 @@ tutulur (K-170/ADR-066). Bu dosya bildirim kanalını, önem sözlüğünü ve s
 
 ## Bildirim
 
-- Depo özeldir; GitHub tarafından yönetilen eski PR refs/cache nesnelerinin
-  temizliği destek teyidi bekler (GB-046). Depoyu herkese açmak ayrı kullanıcı
-  kararıdır. Depo erişimi olan pilot katılımcıları hassas güvenlik bulgularını
+- Depo 19 Ekim 2026'dan beri herkese açıktır. Güvenlik açığını herkese açık
+  issue ya da PR olarak **yazmayın**;
   [Security Advisories — özel güvenlik bildirimi](https://github.com/merbay-erp/zee/security/advisories/new)
-  üzerinden iletir. Kanal erişimi yoksa depo sahibiyle önceden belirlenen
-  özel pilot iletişim yolu kullanılır; gerçek sırlar ve istismar ayrıntıları
-  herkese açık issue içine yazılmaz. Yeni bir iletişim adresi bu belgeyle
-  tahsis edilmez.
+  formunu kullanın. Form GitHub hesabı olan herkese açıktır; bildirim yalnız
+  depo bakımcılarına görünür. Etkilenen sürüm ya da commit, yeniden üretme
+  adımları ve beklenen etkiyi yazın; gerçek sır ve müşteri verisi eklemeyin.
+  Ayrı bir güvenlik e-posta adresi tahsis edilmemiştir.
 - İlk inceleme hedefi 3 iş günüdür; bu bir SLA değildir. Kabul edilen bulgu önem sınıfıyla
   [`docs/guvenlik-bulgulari-v1.tsv`](docs/guvenlik-bulgulari-v1.tsv)
   kaydına girer; düzeltme K-işi ve regresyon vakasıyla kapanır.

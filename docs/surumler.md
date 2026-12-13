@@ -10,6 +10,12 @@ sessizce yapılamaz (master plan bölüm 23) — burada duyurulur.
 **Durum:** 1.0.0-dev geliştirme hattı. Bu kayıttaki değişiklik v1.0.0-rc.4
 adayının kaynağında yoktur.
 
+### Güvenlik açığı bildirimi
+
+`SECURITY.md` deponun açık olduğunu söyleyecek biçimde düzeltildi: güvenlik
+açığı herkese açık issue yerine GitHub'ın özel güvenlik bildirimi formuyla
+iletilir. Eski metin depoyu özel sayıyordu. GB-046 kapandı.
+
 ### Büyük yanıt yazan bağlantı komutu ortasında kesilmez (K-471)
 
 Bağlantı görevinde tek bir komutun yanıtı çok uzunsa (yüz binlerce satır)
