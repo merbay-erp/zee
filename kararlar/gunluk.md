@@ -7,6 +7,7 @@
   geçici olarak sıfırlanınca test 416.666. satırda düştü (kırmızı/yeşil).
 - Yalnız test eklendi; derleyici kaynağı değişmedi. Ürün H ortam ölçümü
   beklenmeden depo içi kanıtla kapatıldı.
+
 ## K-345 testi tanı çıktısı (13 Aralık 2026)
 
 - rc.4 kapısının ilk koşusundaki düşüş incelendi: bir grup 60 sn'de 32 canlı
