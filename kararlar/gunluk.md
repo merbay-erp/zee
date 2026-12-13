@@ -7,6 +7,15 @@
   geçici olarak sıfırlanınca test 416.666. satırda düştü (kırmızı/yeşil).
 - Yalnız test eklendi; derleyici kaynağı değişmedi. Ürün H ortam ölçümü
   beklenmeden depo içi kanıtla kapatıldı.
+## K-345 testi tanı çıktısı (13 Aralık 2026)
+
+- rc.4 kapısının ilk koşusundaki düşüş incelendi: bir grup 60 sn'de 32 canlı
+  işçiye ulaşmamış. Kapı çakışması elendi; yapay yük altında altı koşuda
+  yinelenmedi. Kök neden belirlenemedi.
+- Karar: bekleme süresi ya da beklenti gevşetilmez (neden bilinmeden testi
+  yumuşatmak gerçek bir başlatma hatasını gizleyebilir). Yalnız tanı eklenir:
+  eksik grupta sağlık gövdesi, yönetici durumu ve stderr'in son 40 satırı.
+  Derleyici kaynağı değişmedi.
 
 ## K-469 — v1.0.0-rc.4 etiketi (13 Aralık 2026)
 

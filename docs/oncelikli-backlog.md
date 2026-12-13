@@ -2611,7 +2611,15 @@ Miri grubu yerelde ve GitHub `fuzz-rc` koşusunda (49006143998) temiz;
 `kurulum-tatbikati` (49084991968) üç platformda yeşil, ikili özetleri birebir
 aynı. Açık: ilk kapı koşusunda düşen süreç testi yük altında zaman duyarlı
 görünüyor, kök neden incelenmedi; yayından indirilen paketle yerel kurulum
-yapılmadı. Son `v1.0.0` için P27, P29, bağımsız güvenlik incelemesi ve kısmi
+yapılmadı. **13.12 eki:** düşüş, bir grubun 60 sn içinde 32 canlı işçiye
+ulaşmamasıdır (test 60 sn'yi aştı; iki grup olağan sürdü). Kapı çakışması
+elendi (ayrılmış ve kilitli kapı aralığı). Sekiz işlemci yükleyici süreç
+altında tam test ikilisi altı kez koşuldu, yinelenmedi; kök neden
+**belirlenemedi**. Yönetici stderr'i atıldığı için o koşudan kanıt yok; test
+artık eksik grupta sağlık gövdesini, yönetici durumunu ve stderr kuyruğunu
+yazar. Yayındaki Linux paketi indirildi, paket özeti `ZEE-PAKETLERI.sha256`
+ile eşleşti; içindeki `dil` on altı üretim sitesinde çalışıyor (kurulum
+betiğiyle değil, doğrudan ikiliyle). Son `v1.0.0` için P27, P29, bağımsız güvenlik incelemesi ve kısmi
 ürün kapıları açık kalır.
 
 ## K-468 — Aynı paket bir derlemede bir kez çözülür
