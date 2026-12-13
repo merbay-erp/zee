@@ -5,6 +5,11 @@
 //! kapısı soketleri sayılır (macOS `lsof`, Linux `/proc`). Proje Cargo hedef
 //! klasöründe geçici kopyadır. ToplayanIo süreç yönetimini taklit edemediği
 //! için toplu replay bu kipi atlar; Unix dışında sahte başarı yoktur.
+//!
+//! Bir grup 60 sn içinde 32 canlı işçiye ulaşmazsa son sağlık gövdesi,
+//! yöneticinin durumu ve stderr günlüğü test çıktısına yazılır: v1.0.0-rc.4
+//! sürüm kapısının ilk koşusunda bu vaka bir kez böyle düştü ve stderr
+//! atıldığı için neden belirlenemedi (yük altında altı koşuda yinelenmedi).
 #![allow(dead_code)]
 
 use std::path::Path;
@@ -128,7 +133,9 @@ pub fn calistir(kaynak_yolu: &Path) -> (i64, Vec<String>) {
                     ana.to_str().expect("UTF-8 kaynak yolu"),
                 ])
                 .stdout(Stdio::null())
-                .stderr(Stdio::null())
+                .stderr(Stdio::from(
+                    std::fs::File::create(proje.join("yonetici.stderr")).expect("stderr dosyası"),
+                ))
                 .process_group(0)
                 .spawn()
                 .expect("yönetici süreci");
@@ -169,9 +176,11 @@ pub fn calistir(kaynak_yolu: &Path) -> (i64, Vec<String>) {
                 let _ = y.join();
             }
             let son = Instant::now() + Duration::from_secs(60);
+            let mut son_govde = String::new();
             let pidler: Vec<u32> = loop {
                 let govde = saglik_govdesi(saglik).unwrap_or_default();
                 if govde.contains("\"canli\":32") || Instant::now() >= son {
+                    son_govde.clone_from(&govde);
                     break govde
                         .split("\"surecler\":[")
                         .nth(1)
@@ -183,6 +192,24 @@ pub fn calistir(kaynak_yolu: &Path) -> (i64, Vec<String>) {
                 }
                 std::thread::sleep(Duration::from_millis(50));
             };
+            if pidler.len() != 32 {
+                let gunluk =
+                    std::fs::read_to_string(proje.join("yonetici.stderr")).unwrap_or_default();
+                let kuyruk: String = gunluk
+                    .lines()
+                    .rev()
+                    .take(40)
+                    .collect::<Vec<_>>()
+                    .into_iter()
+                    .rev()
+                    .collect::<Vec<_>>()
+                    .join("\n");
+                eprintln!(
+                    "K-345 tanı: {} işçi PID'i (32 beklenir); yönetici {:?}; sağlık gövdesi: {son_govde}\n--- yönetici stderr (son 40 satır) ---\n{kuyruk}",
+                    pidler.len(),
+                    yonetici.try_wait()
+                );
+            }
             let miras = tutulan_soketler(saglik, &pidler);
             // SAFETY: SIGTERM, then SIGKILL, to the test-owned manager's group.
             unsafe { libc::kill(-grup, libc::SIGTERM) };
