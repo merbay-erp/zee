@@ -1296,6 +1296,10 @@ ikili eşitliği geçti. Uzak altı iş hesap ödemesi/harcama limiti nedeniyle
 başlayamadı (0 test adımı); Linux/Windows/uzak kapı kanıtı açık kalır.
 GB-046 GitHub PR refs/cache teyidi ve yeniden açılış onayı açıktır.
 
+**13.12.2026 eki:** depo 19.10.2026'da temiz geçmişle yeniden açıldı (K-314, P32); eski PR refs/cache
+yeni depoya geçmedi ve destek yanıtı gerekmez. GB-046 kapandı; `SECURITY.md` açık depo ve özel bildirim
+formuyla düzeltildi. Sonraki tarihçe yeniden yazımının ref/önbellek teyidi K-334'te açıktır.
+
 ## K-216 — Git2 / Gitsrv CI
 
 Durum: **DEVAM**. Kullanıcı koşuların Git2/Gitsrv üzerinden yapılmasını

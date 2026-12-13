@@ -42,14 +42,16 @@ okunmamış adım günlüğü/artefakt içeriği veya Windows runtime kanıtı d
 
 ## Erişim, lisans ve açık kanıt
 
-Ana kaynak ve aynalar özeldir. GitHub yönetilen eski PR refs/cache teyidi
-**GB-046/K-215 kapsamında açıktır**; [hazır destek taslağını](incelemeler/k215/github-destek-talebi.md)
-kullanıcı iletecektir. Taslağın hazırlanması gönderim veya temizlik teyidi
-değildir. Depoyu herkese açma ayrıca kullanıcı kararı ister.
+Ana kaynak 19 Ekim 2026'dan beri herkese açıktır ve kod MIT lisanslıdır
+([LICENSE](../LICENSE), [ADR-154](../adr/154-mit-lisansi.md)). Temiz yeni depoya
+yalnız taranmış master ve etiketler taşındı; eski depo gizli arşivdedir ve
+eski PR refs/cache nesneleri yeni depoya geçmedi (GB-046 kapalı). Açık deponun
+sonraki tarihçe yeniden yazımına ait ref/önbellek teyidi
+[K-334](oncelikli-backlog.md) kapsamında açıktır. Güvenlik bildirimi
+[SECURITY.md](../SECURITY.md) içindeki özel formla yapılır.
 
-Proje lisansı henüz seçilmedi; bağımlılık/font lisansları Zee kaynakları için
-lisans tahsisi veya yeniden dağıtım hakkı sayılmaz. Resmî site kaynakları bu
-sınırı anlatır; kaynak metni düzeltmek canlı siteyi dağıtmak değildir.
+Bağımlılık/font lisansları Zee kaynakları için ayrıca lisans tahsisi sayılmaz;
+marka politikası açıktır.
 
 Gerçek insan formları, temiz fiziksel Windows/macOS ve minimum işletim sistemi
 kanıtları mevcut olmadığından ilgili V1 kapıları açıktır. Freeze penceresi ve
