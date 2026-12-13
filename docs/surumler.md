@@ -62,12 +62,13 @@ kapsar ve hep `kapanış`tır; DNS `ağ` hatası ve e-posta gönderim hatası he
 düzelt.` Tanı sayısı ve kodları değişmez; `--json` çıktısında yalnız `öneri`
 metni uzar.
 
-## v1.0.0-rc.4 — hazırlanıyor (sürüm adayı)
+## v1.0.0-rc.4 — 13 Aralık 2026 (sürüm adayı)
 
-**Durum:** V1'in dördüncü sürüm adayı kaynağı. Bu bir V1 yayını değildir;
-derleyici kimliği `1.0.0-dev` serisindedir. Etiket, sürüm kapısı aynı temiz
-kaynakta geçtikten sonra atılır; kapı kanıtı ve etiket kaynağı bu kayda sonradan
-eklenir.
+**Durum:** V1'in dördüncü sürüm adayı; GitHub'da ön-sürüm olarak yayımlandı. Bu
+bir V1 yayını değildir. Etiket kaynağı
+`df5b20594d8a23ed993bacff8951586b09437b4c`; derleyici kimliği `1.0.0-dev`
+serisindedir. 12 Aralık tarihli "rc.4 sonrası" kayıtları (K-462, K-470, K-471)
+bu adayda yoktur.
 
 ### Ne var
 
@@ -100,6 +101,29 @@ v1.0.0-rc.3'ten sonraki tarihli kayıtların hepsi (10–12 Aralık 2026):
   yalnız sırası düzeldi (K-467).
 - İşletim sistemi düzeyi süreç izolasyonu çalışma zamanında yoktur; dağıtım
   katmanına bırakılmıştır (ADR-193, GB-217).
+
+### zeedili.com
+
+Sürüm rozeti, yol haritası ve Gelişmeler v1.0.0-rc.4'e güncellendi.
+
+### Sürüm kapısı kanıtı
+
+Aynı temiz kaynakta `scripts/guvenlik-kapisi.sh --surum-adayi` geçti: on üç
+AddressSanitizer fuzz hedefi, iki Miri grubu, clippy, uyumluluk korukları ve tam
+test (1812 geçti, 0 kaldı, 37 yok sayıldı). Kapı iki kez koştu; ilk koşuda
+süreç başlatan tek bir regresyon testi düştü, ayrıntı
+[fuzz kaydındadır](fuzz-rc.md). RC kanıt paketi
+`8a6f4c31f9ffb7067d66407844859593c847ac42a0024443d65e84633c258df0`.
+
+### Kurulum
+
+Linux (x86_64), macOS (arm64) ve Windows (x86_64) paketleri
+[GitHub ön-sürüm sayfasındadır](https://github.com/merbay-erp/zee/releases/tag/v1.0.0-rc.4).
+İndirdiğin paketi aç, önce imzayı doğrula, sonra kur
+([runbook](surum-runbook.md)):
+`bash scripts/imza-dogrula.sh <klasör>` (OpenSSL 3+; macOS'ta
+`brew install openssl@3`) → `bash scripts/kur.sh --artefakt <klasör>` →
+`dil sürüm`. Windows: `powershell -File scripts/kur.ps1 -Artefakt <klasör>`.
 
 ### V1 öncesi açık kapılar
 

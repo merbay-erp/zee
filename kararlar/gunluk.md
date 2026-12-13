@@ -1,5 +1,11 @@
 # Syntax karar günlüğü
 
+## K-469 — v1.0.0-rc.4 etiketi (13 Aralık 2026)
+
+- Etiket `df5b2059` üzerinde atıldı. Kapının ilk koşusu tek süreç testinde
+  düştü; test tek başına beş kez geçti ve kapı aynı kaynakta yeniden koşup
+  geçti. Düşüş gizlenmedi, fuzz kaydına yazıldı. Syntax değişmedi.
+
 ## K-471 — Yazma adım payı (12 Aralık 2026)
 
 K-388 "yazma sınır değildir" kararı yeniden açıldı: yazma sınır olmadı ama
