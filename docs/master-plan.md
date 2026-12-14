@@ -1,5 +1,12 @@
 TÜRKÇE PROGRAMLAMA DİLİ
 
+14 Aralık 2026'da [v1.0.0-rc.5](surumler.md) yayımlandı. Üç platformun
+kurulum tatbikatında altı ikili yayımlanan dosyalarla eşleşti.
+[Yayın kaydı](fuzz-rc.md) testlerin ilk iki denemesini, tek iş parçacığıyla
+geçen tam koşuyu ve yerel macOS derlemesinin kimlik farkını gösterir.
+K-476 test yalıtımı bu etiketin ardından geldi. Kararlı V1 ve canlı
+ürün geçişleri ayrı izleniyor.
+
 14 Aralık 2026'da `5f60c9b6` üzerinde
 [37 ortam testinin tamamı](p36-ignored-kampanyasi-20261214.md)
 geçti. Üç milyon satırlık IMAP örneği diğer istemciye de hizmet verdi.

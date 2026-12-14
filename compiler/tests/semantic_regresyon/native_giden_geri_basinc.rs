@@ -27,9 +27,10 @@ pub fn calistir(kaynak: &Path, zincir_siniri: bool) -> (i64, Vec<String>) {
     use std::io::{BufRead, BufReader, Read, Write};
     use std::net::TcpListener;
     use std::os::fd::AsRawFd;
+    use std::os::unix::fs::DirBuilderExt;
     use std::process::Command;
     use std::sync::Arc;
-    use std::time::Duration;
+    use std::time::{Duration, Instant};
 
     struct Temizle(std::path::PathBuf);
     impl Drop for Temizle {
@@ -37,15 +38,19 @@ pub fn calistir(kaynak: &Path, zincir_siniri: bool) -> (i64, Vec<String>) {
             let _ = std::fs::remove_dir_all(&self.0);
         }
     }
-    let alan = std::env::temp_dir().join(format!(
-        "zee-k428-{}-{}",
-        std::process::id(),
-        std::time::SystemTime::now()
-            .duration_since(std::time::UNIX_EPOCH)
-            .expect("saat")
-            .as_nanos()
-    ));
-    std::fs::create_dir_all(&alan).expect("alan");
+    // K-428 ve K-397 aynı süreçte aynı saat değerini okuyabilir. Yalnız
+    // kendimizin atomik olarak oluşturduğu dizini kullanır ve kaldırırız.
+    let kok = std::env::temp_dir();
+    let alan = (0..128)
+        .map(|sira| kok.join(format!("zee-k428-{}-{sira}", std::process::id())))
+        .find(
+            |yol| match std::fs::DirBuilder::new().mode(0o700).create(yol) {
+                Ok(()) => true,
+                Err(hata) if hata.kind() == std::io::ErrorKind::AlreadyExists => false,
+                Err(hata) => panic!("geçici dizin {yol:?}: {hata}"),
+            },
+        )
+        .expect("K-428/K-397 için boş geçici dizin bulunamadı");
     let _temizle = Temizle(alan.clone());
     let openssl = Command::new("openssl")
         .args([
@@ -112,8 +117,25 @@ pub fn calistir(kaynak: &Path, zincir_siniri: bool) -> (i64, Vec<String>) {
     };
     assert_eq!(sonuc, 0, "SO_RCVBUF");
     let adres = dinleyici.local_addr().expect("adres");
+    // İstemci bağlanmadan çıkarsa alıcıyı join içinde sonsuza kadar bekleme.
+    dinleyici.set_nonblocking(true).expect("dinleyici kipi");
     let alici = std::thread::spawn(move || {
-        let (mut akis, _) = dinleyici.accept().expect("kabul");
+        let son = Instant::now() + Duration::from_secs(30);
+        let mut akis = loop {
+            match dinleyici.accept() {
+                Ok((akis, _)) => break akis,
+                Err(hata) if hata.kind() == std::io::ErrorKind::WouldBlock => {
+                    assert!(
+                        Instant::now() < son,
+                        "istemci bağlanmadan kabul süresi doldu"
+                    );
+                    std::thread::sleep(Duration::from_millis(5));
+                }
+                Err(hata) => panic!("kabul: {hata}"),
+            }
+        };
+        // macOS dinleyicinin kipini kabul edilen sokete aktarabilir.
+        akis.set_nonblocking(false).expect("akış kipi");
         let sure = if zincir_siniri { 5 } else { 30 };
         akis.set_read_timeout(Some(Duration::from_secs(sure)))
             .expect("süre");

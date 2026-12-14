@@ -158,8 +158,42 @@ fn bos_kapi() -> u16 {
         .port()
 }
 
+/// Bildirim ya da bağlantı doğrulaması paniklese de kendi çocuğumuzu
+/// toplarız. Proje ve bildirim soketi bu sırada hâlâ yaşar.
+struct SahipliCocuk {
+    surec: Child,
+    kapi: u16,
+}
+
+impl Drop for SahipliCocuk {
+    fn drop(&mut self) {
+        // Olağan çıkışta cikis_ve_stderr hem süreci toplamış hem boruyu almıştır.
+        let Some(boru) = self.surec.stderr.take() else {
+            return;
+        };
+        let pid = self.surec.id();
+        let once = self.surec.try_wait();
+        if matches!(once, Ok(None)) {
+            // SAFETY: process_group(0) ile başlatılan, henüz toplanmamış çocuk.
+            if unsafe { libc::kill(-(pid as libc::pid_t), libc::SIGKILL) } != 0 {
+                let _ = self.surec.kill();
+            }
+        } else if once.is_err() {
+            let _ = self.surec.kill();
+        }
+        let son = self.surec.wait();
+        let mut hata = Vec::new();
+        let okuma = boru.take(8192).read_to_end(&mut hata);
+        eprintln!(
+            "pid={pid}, HTTP kapısı={}, temizlik öncesi={once:?}, wait={son:?}, stderr (ilk 8192 bayt, {okuma:?}):\n{}",
+            self.kapi,
+            String::from_utf8_lossy(&hata)
+        );
+    }
+}
+
 /// `dil`i systemd gibi başlatır: `fdler` sırayla 3, 4, … olur.
-fn baslat(proje: &Proje, fdler: &[i32], ortam: &str, kapi: u16) -> Child {
+fn baslat(proje: &Proje, fdler: &[i32], ortam: &str, kapi: u16) -> SahipliCocuk {
     use std::os::unix::process::CommandExt;
     let mut komut = Command::new("/bin/sh");
     komut
@@ -199,10 +233,14 @@ fn baslat(proje: &Proje, fdler: &[i32], ortam: &str, kapi: u16) -> Child {
             Ok(())
         });
     }
-    komut.spawn().expect("dil")
+    SahipliCocuk {
+        surec: komut.spawn().expect("dil"),
+        kapi,
+    }
 }
 
-fn cikis_ve_stderr(mut cocuk: Child, sure: Duration) -> (Option<i32>, String) {
+fn cikis_ve_stderr(mut sahip: SahipliCocuk, sure: Duration) -> (Option<i32>, String) {
+    let cocuk = &mut sahip.surec;
     let son = Instant::now() + sure;
     let durum = loop {
         if let Some(d) = cocuk.try_wait().expect("durum") {
@@ -222,12 +260,11 @@ fn cikis_ve_stderr(mut cocuk: Child, sure: Duration) -> (Option<i32>, String) {
     (durum.code(), hata)
 }
 
-fn bildirim_bekle(soket: &UnixDatagram, sure: Duration) -> Option<String> {
-    soket.set_read_timeout(Some(sure)).unwrap();
+fn bildirim_bekle(soket: &UnixDatagram, sure: Duration) -> std::io::Result<String> {
+    soket.set_read_timeout(Some(sure))?;
     let mut tampon = [0u8; 256];
     soket
         .recv(&mut tampon)
-        .ok()
         .map(|n| String::from_utf8_lossy(&tampon[..n]).into_owned())
 }
 
@@ -264,7 +301,7 @@ fn karisik_sirali_dort_adli_soket_adla_devralinir_ve_bildirim_gonderilir() {
     // açık kalması yalnız `dil`in tutmasına bağlı olsun.
     drop((smtp4, smtp6, imap4, imap6));
     let hazir = bildirim_bekle(&bildirim, Duration::from_secs(60));
-    assert_eq!(hazir.as_deref(), Some("READY=1"));
+    assert_eq!(hazir.expect("READY bildirimi"), "READY=1");
     // HTTP dinleyicisi de hazır.
     TcpStream::connect(("127.0.0.1", kapi)).expect("http");
     // Adlı soketler dil'de açık: bağlantı çekirdek kuyruğunda kabul edilir.
@@ -273,17 +310,25 @@ fn karisik_sirali_dort_adli_soket_adla_devralinir_ve_bildirim_gonderilir() {
             .unwrap_or_else(|h| panic!("{adres} açık tutulmalı: {h}"));
     }
     // SAFETY: SIGTERM to the test-owned child.
-    unsafe { libc::kill(cocuk.id() as libc::pid_t, libc::SIGTERM) };
-    let duruyor = bildirim_bekle(&bildirim, Duration::from_secs(30));
+    unsafe { libc::kill(cocuk.surec.id() as libc::pid_t, libc::SIGTERM) };
+    let duruyor = bildirim_bekle(&bildirim, Duration::from_secs(30)).expect("STOPPING bildirimi");
     let (kod, hata) = cikis_ve_stderr(cocuk, Duration::from_secs(60));
-    assert_eq!(duruyor.as_deref(), Some("STOPPING=1"), "{hata}");
+    assert_eq!(duruyor, "STOPPING=1", "{hata}");
     assert_eq!(kod, Some(0), "{hata}");
     assert!(
         hata.contains("4 dinleyici adla eşlendi") && hata.contains(&format!("smtp_v6={smtp6_a}")),
         "{hata}"
     );
     // Her ileti tek kez: kuyrukta başka bildirim yok.
-    assert_eq!(bildirim_bekle(&bildirim, Duration::from_millis(300)), None);
+    let hata =
+        bildirim_bekle(&bildirim, Duration::from_millis(300)).expect_err("fazladan bildirim");
+    assert!(
+        matches!(
+            hata.kind(),
+            std::io::ErrorKind::WouldBlock | std::io::ErrorKind::TimedOut
+        ),
+        "{hata}"
+    );
 }
 
 /// (ad, bildirim, devredilen fd'ler, LISTEN_* ortamı, beklenen ileti parçası)
@@ -406,15 +451,15 @@ fn bildirimsiz_proje_listen_ortamini_yok_sayar() {
     );
     let cocuk = baslat(&proje, &[], &ortam, kapi);
     assert_eq!(
-        bildirim_bekle(&bildirim, Duration::from_secs(60)).as_deref(),
-        Some("READY=1")
+        bildirim_bekle(&bildirim, Duration::from_secs(60)).expect("READY bildirimi"),
+        "READY=1"
     );
     TcpStream::connect(("127.0.0.1", kapi)).expect("kendi bind'i çalışır");
     // SAFETY: SIGTERM to the test-owned child.
-    unsafe { libc::kill(cocuk.id() as libc::pid_t, libc::SIGTERM) };
+    unsafe { libc::kill(cocuk.surec.id() as libc::pid_t, libc::SIGTERM) };
     assert_eq!(
-        bildirim_bekle(&bildirim, Duration::from_secs(30)).as_deref(),
-        Some("STOPPING=1")
+        bildirim_bekle(&bildirim, Duration::from_secs(30)).expect("STOPPING bildirimi"),
+        "STOPPING=1"
     );
     let (kod, hata) = cikis_ve_stderr(cocuk, Duration::from_secs(60));
     assert_eq!(kod, Some(0), "{hata}");
@@ -494,7 +539,7 @@ fn udp_ipv6_ve_tcp_ters_sirada_adla_devredilir_cift_yigin_reddedilir() {
                 akis.read_to_string(&mut metin)
             });
         // SAFETY: signal only the child owned by this test.
-        unsafe { libc::kill(cocuk.id() as libc::pid_t, libc::SIGTERM) };
+        unsafe { libc::kill(cocuk.surec.id() as libc::pid_t, libc::SIGTERM) };
         let (kod, hata) = cikis_ve_stderr(cocuk, Duration::from_secs(10));
         assert_eq!(kod, Some(0), "{hata}");
         assert_eq!(&yanit[..alinan.unwrap()], &[0, 255, 13, 10]);

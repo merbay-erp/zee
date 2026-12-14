@@ -142,9 +142,9 @@ Kaynak: `docs/soak-gecmisi-v1.tsv`
 
 | Sonuç | Koşu |
 | --- | --- |
-| gecti | 15 |
+| gecti | 17 |
 
-Son koşu: `9c3aa71f4211c83fda947270edeafbecc7b22813` (2026-12-14, macos-aarch64, 1800 sn): derleyici %1, dillsp %3 RSS büyümesi → gecti.
+Son koşu: `3fe51d56b6f2f1deda571fe2d45a457c6a1ca090` (2026-12-14, linux-x86_64, 1800 sn): derleyici %1, dillsp %0 RSS büyümesi → gecti.
 
 ## Compiler değişiklik ve core freeze beyanları
 

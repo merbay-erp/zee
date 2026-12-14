@@ -25,6 +25,20 @@ medyanı karşılaştırılır; bir süreç hem %10 hem 32 MiB'ı aşarsa **KALD
 Rapor bütün örnekleri tablo olarak taşır; tarihçe satırı exact Git SHA,
 platform, rustc, süre, pencere, dönem sayıları, medyanlar ve sonucu taşır.
 
+## Beşinci adayın kaynak ölçümü (K-475)
+
+14 Aralık 2026'da `3fe51d56b6f2f1deda571fe2d45a457c6a1ca090`
+üzerinde macOS arm64 ve Rust 1.93.1 ile 1.800 saniye boyunca 17.767 derleme
+ve 17.767 LSP döngüsü tamamlandı. Isınma sonrasındaki ilk ve son
+60 saniyelik pencerelerde derleyicinin medyan RSS değeri 21.536 KiB'dan
+20.832 KiB'a, dil sunucusununki 24.656 KiB'dan 21.616 KiB'a indi.
+İki süreç de [bellek sınırını](soak-gecmisi-v1.tsv) geçti.
+
+Aynı etikette [Linux x86_64 koşusu](https://github.com/merbay-erp/zee/actions/runs/49326618495)
+360 örnekte 10.632 derleme ve 10.632 LSP döngüsü tamamladı. Medyan
+değerler derleyicide 18.612 → 18.752 KiB, dil sunucusunda
+12.448 → 10.788 KiB oldu. İki süreç de geçti.
+
 ## K-404 sonrası ölçüm
 
 **14 Aralık 2026.** Ortak oturum deposu değişikliğinin ardından

@@ -2582,18 +2582,37 @@ HEAD rotası olmayan yolda HEAD artık GET rotasıyla eşleşir, gövde yazılma
 `compiler/tests/dosya_yaniti_testi.rs::head_get_rotasinda_gercek_surecte_200_govdesiz`,
 `regression/security/head-get-ortuk.dil`. GB-185 eki.
 
+## K-476 — Paralel TLS testlerini ayır ve dinleyici hatalarını kaydet
+
+**Kapalı, 14 Aralık 2026.** [İki STARTTLS testinin](semantic-regresyon-korpusu.md)
+ortak dizin yarışı yeniden üretildi. Her test kendi oluşturduğu dizini
+kullanıyor. Bağlantı kurmayan istemciyle iki test 30 saniyede beklenen
+kabul hatasını verdi. Olağan paralel koşuda iki vaka altı turda geçti.
+
+[Adlı dinleyici testi](../compiler/tests/adli_dinleyici_testi.rs) artık
+bildirim hatasının işletim sistemi kodunu kaydediyor. Başarısızlıkta
+çocuğun durumunu denetliyor, çalışan grubu durduruyor, süreci topluyor
+ve standart hatanın ilk 8.192 baytını gösteriyor. Kontrollü erken çıkış
+ve bildirimsiz bekleme iki ayrı durum olarak gözlendi. İki süreç de
+toplandı. Olağan beş vaka geçti. İlk bildirim hatasının nedeni açık.
+Bu değişiklikler testlerle sınırlı ve rc.5 etiketinden ayrı tutulur.
+
 ## K-475 — V1 beşinci sürüm adayı (v1.0.0-rc.5)
 
-**Hazırlanıyor, 14 Aralık 2026.** K-144 incelemesinde dokuz işlevin
+**Kapalı, 14 Aralık 2026.** [Ön sürüm](https://github.com/merbay-erp/zee/releases/tag/v1.0.0-rc.5)
+`3fe51d56b6f2f1deda571fe2d45a457c6a1ca090` kaynağından yayımlandı.
+[ASan, Miri ve tam sürüm kapısı](fuzz-rc.md) ile [bellek denetimleri](soak.md)
+geçti. İlk iki tam deneme ve K-476 takip işi ayrı kaydedildi.
+[Üç platformun tatbikatı](https://github.com/merbay-erp/zee/actions/runs/49336862696)
+ve imzalı macOS paketinden yerel kurulum doğrulandı.
+
+K-144 incelemesinde dokuz işlevin
 sorumlulukları ayrıldı. [İşlev raporu](islev-egilimi.md) mevcut taban ve
 eşiklerle güncellendi. K-345 için [iki denetimli hata](semantic-regresyon-korpusu.md)
 aynı tarihsel belirtinin farklı nedenlerle oluşabildiğini gösterdi.
 
-[Sürüm notları](surumler.md) ve
-çevrimdışı oyun alanı aday için yenilendi. [Sürüm sırasına](surum-runbook.md)
-göre birleştirilen kaynak sabitlenecek. On üç ASan hedefi, iki Miri
-grubu, tam kapı ve temiz kaynak kanıtı olmadan etiket atılmaz.
-Üç platformun paketleri ve kurulum tatbikatı ayrı denetlenir.
+[Sürüm notları](surumler.md) ve çevrimdışı oyun alanı yenilendi.
+[Sürüm sırasındaki](surum-runbook.md) kaynak ve kanıt ayrımı korunuyor.
 
 ## K-474 — Faz matrisi boyunca aynı derlemeyi kullan
 

@@ -236,6 +236,61 @@ Yayımlanan `dil` ve `dillsp` özetleri üç platformda `surum-adayi` (490849919
 başlatıldı (49085033595). Yerel iki-klon karşılaştırması ve yayından indirilen
 paketle yerel kurulum bu kayıtta yapılmadı.
 
+## On üç hedefli kampanya, `3fe51d56` — v1.0.0-rc.5 kaynağı (14 Aralık 2026)
+
+[Kaynak](https://github.com/merbay-erp/zee/commit/3fe51d56b6f2f1deda571fe2d45a457c6a1ca090)
+iki ortamda da değişmedi. [Hedef başına ölçümler](fuzz-rc-gecmisi-v1.tsv)
+13 yerel ve 13 GitHub kaydı içerir. Her iki ortamda da AddressSanitizer
+açıktı. Çökme, zaman aşımı veya sanitizer bulgusu yoktu. Miri her ortamda
+ondalık için iki, zaman için bir testi atlama olmadan tamamladı.
+
+| Ortam | Hedef başına süre | Yürütme |
+|---|---:|---:|
+| macOS 26.6.2 arm64, iki paralel hedef | 1.801 sn | 111.244.850 |
+| [Ubuntu 26.04.1 x64, 14/14 iş](https://github.com/merbay-erp/zee/actions/runs/49276775541) | 3.601 sn | 2.599.963.395 |
+
+GitHub'ın 13 korpus manifesti ve günlükleri doğrulandı. Korpus girdileri
+depoya aktarılmadı. [Dış paketin](rc-kaniti.md) manifest SHA-256 değeri
+`f0d9775b17b12c53f8a0ec3778875cce819f5bee7029df2ef01acd4145e2c58f`.
+Paket, tam kapının başında ve sonunda aynı temiz kaynağa karşı doğrulandı.
+
+**Tam kapının üç koşusu.** İlkinde 1.869 test geçti, iki adlı dinleyici
+testi 60 saniyede `READY=1` alamadı. İşletim sistemi hatası ve çocuk
+günlüğü korunmadığından nedeni belirlenemedi. Aynı test ikilisinin
+15 tekrarında beş vakanın tamamı geçti. İkinci tam koşuda 1.870 test
+geçti. K-428, `ileti.bin` yazarken `ENOENT` aldı. Bu hata test hazırlığı
+sırasında oluştu. [Dizin yarışını tekrarlayan deney](semantic-regresyon-korpusu.md)
+ilk düşüşün kaydından ayrı tutulur.
+
+Üçüncü koşuda `RUST_TEST_THREADS=1` ile `--surum-adayi` geçti.
+Tam pakette 1.871 başarılı, 0 başarısız ve her üç koşuda da 37 olağan
+atlama var. Hiçbir seçici çıkarılmadı. [Faz matrisi](faz-test-matrisi.md)
+22 fazda aynı sonucu verdi. K-476 test düzeltmeleri kanıt kaydına aittir.
+Etiket bu düzeltmeleri içermez. [Bellek deneyi](soak.md) de aynı sürüm
+kaynağında yapıldı.
+
+### rc.5 paket ve kurulum karşılaştırması
+
+[Yayın işi](https://github.com/merbay-erp/zee/actions/runs/49326620061)
+üç platformda ikişer temiz klondan eş özetler üretti. Üç arşivin dış
+özetleri, yayıncı imzası, ikili özetleri, kaynak kimliği, SBOM ve derleme
+kayıtları doğrulandı. [İlk tatbikatta](https://github.com/merbay-erp/zee/actions/runs/49326619945)
+Linux ve Windows geçti. GitHub üç denemede macOS makinesi atayamadı.
+[Aynı etiketteki yeni tatbikat](https://github.com/merbay-erp/zee/actions/runs/49336862696)
+üç platformda geçti. Tatbikattaki altı ikilinin SHA-256 değerleri
+[yayımlanan dosyalarla](https://github.com/merbay-erp/zee/releases/tag/v1.0.0-rc.5)
+birebir eşleşti. Yerel macOS arm64 kurulumunda da imzalı paketin
+`dil` ve `dillsp` dosyaları doğrulandı. İki aracın bildirdiği kaynak aynıydı.
+
+**Ayrı makinelerde yeniden derleme.** Yerel SDK 27.2 ve 26.5 ile yapılan
+ikişer temiz derleme kendi içinde aynı sonucu verdi. Yerel dosyaların
+tam özetleri yayımlananlardan farklıydı. GitHub ile aynı SDK 26.5, Apple
+Clang 21.0.0 (2100.1.1.101), ld 1267.0 ve Rust 1.93.1 ile karşılaştırmada
+fark `dil` için 47, `dillsp` için 48 bayttı. Yalnız Mach-O `LC_UUID`
+alanı ve bunu içeren ilk 4 KiB sayfanın CodeDirectory özeti farklıydı.
+Her iki dosya çiftinde de kalan baytlar eşleşti ve sayfa özetleri doğrulandı.
+Makineler arası tam dosya eşliği açık kalır.
+
 ## K-265 explicit dış RC kanıtı
 
 [Exact kaynak dış kanıt rehberi](rc-kaniti.md) ve [ADR-124](../adr/124-exact-kaynak-dis-rc-kaniti.md) temiz S’ye bağlı dış paketi tanımlar. Explicit geçersiz paket fallback yapmaz; etiket/build S’de, append-only arşiv commit’i E’de S kimliğini korur. Default tracked yolun self-reference sınırı açıkça korunur. Gerçek uzun kampanya henüz bu kısa entegrasyon testlerinden tamamlanmış sayılamaz.

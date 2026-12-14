@@ -158,3 +158,29 @@ df5b20594d8a23ed993bacff8951586b09437b4c	2026-12-12	linux-x64-github	Ubuntu-26.0
 df5b20594d8a23ed993bacff8951586b09437b4c	2026-12-12	linux-x64-github	Ubuntu-26.04.1	-	-	rustc 1.100.0-nightly (908501772 2026-08-30)	0.13.2	postgresql_teli	3600	3601	26563277	0	0	address	gecti
 df5b20594d8a23ed993bacff8951586b09437b4c	2026-12-12	linux-x64-github	Ubuntu-26.04.1	-	-	rustc 1.100.0-nightly (908501772 2026-08-30)	0.13.2	tls_oturumu	3600	3601	4404148	0	0	address	gecti
 df5b20594d8a23ed993bacff8951586b09437b4c	2026-12-12	linux-x64-github	Ubuntu-26.04.1	-	-	rustc 1.100.0-nightly (908501772 2026-08-30)	0.13.2	wasm_abi	3600	3601	5649314	0	0	address	gecti
+3fe51d56b6f2f1deda571fe2d45a457c6a1ca090	2026-12-14	macOS-arm64	macOS-26.6.2	Apple M4 Pro	25769803776	rustc 1.100.0-nightly (908501772 2026-08-30)	0.13.2	lexer_parser	1800	1801	7266581	0	0	address	gecti
+3fe51d56b6f2f1deda571fe2d45a457c6a1ca090	2026-12-14	macOS-arm64	macOS-26.6.2	Apple M4 Pro	25769803776	rustc 1.100.0-nightly (908501772 2026-08-30)	0.13.2	morfoloji	1800	1801	7529755	0	0	address	gecti
+3fe51d56b6f2f1deda571fe2d45a457c6a1ca090	2026-12-14	macOS-arm64	macOS-26.6.2	Apple M4 Pro	25769803776	rustc 1.100.0-nightly (908501772 2026-08-30)	0.13.2	http_istegi	1800	1801	6717013	0	0	address	gecti
+3fe51d56b6f2f1deda571fe2d45a457c6a1ca090	2026-12-14	macOS-arm64	macOS-26.6.2	Apple M4 Pro	25769803776	rustc 1.100.0-nightly (908501772 2026-08-30)	0.13.2	dns_yaniti	1800	1801	9222398	0	0	address	gecti
+3fe51d56b6f2f1deda571fe2d45a457c6a1ca090	2026-12-14	macOS-arm64	macOS-26.6.2	Apple M4 Pro	25769803776	rustc 1.100.0-nightly (908501772 2026-08-30)	0.13.2	dkim_imza_girdisi	1800	1801	5087327	0	0	address	gecti
+3fe51d56b6f2f1deda571fe2d45a457c6a1ca090	2026-12-14	macOS-arm64	macOS-26.6.2	Apple M4 Pro	25769803776	rustc 1.100.0-nightly (908501772 2026-08-30)	0.13.2	dkim_anahtari	1800	1801	10387738	0	0	address	gecti
+3fe51d56b6f2f1deda571fe2d45a457c6a1ca090	2026-12-14	macOS-arm64	macOS-26.6.2	Apple M4 Pro	25769803776	rustc 1.100.0-nightly (908501772 2026-08-30)	0.13.2	x509_spki	1800	1801	10568193	0	0	address	gecti
+3fe51d56b6f2f1deda571fe2d45a457c6a1ca090	2026-12-14	macOS-arm64	macOS-26.6.2	Apple M4 Pro	25769803776	rustc 1.100.0-nightly (908501772 2026-08-30)	0.13.2	kodlama	1800	1801	5203450	0	0	address	gecti
+3fe51d56b6f2f1deda571fe2d45a457c6a1ca090	2026-12-14	macOS-arm64	macOS-26.6.2	Apple M4 Pro	25769803776	rustc 1.100.0-nightly (908501772 2026-08-30)	0.13.2	psl	1800	1801	5981170	0	0	address	gecti
+3fe51d56b6f2f1deda571fe2d45a457c6a1ca090	2026-12-14	macOS-arm64	macOS-26.6.2	Apple M4 Pro	25769803776	rustc 1.100.0-nightly (908501772 2026-08-30)	0.13.2	posta_akisi	1800	1801	5945847	0	0	address	gecti
+3fe51d56b6f2f1deda571fe2d45a457c6a1ca090	2026-12-14	macOS-arm64	macOS-26.6.2	Apple M4 Pro	25769803776	rustc 1.100.0-nightly (908501772 2026-08-30)	0.13.2	postgresql_teli	1800	1801	26468171	0	0	address	gecti
+3fe51d56b6f2f1deda571fe2d45a457c6a1ca090	2026-12-14	macOS-arm64	macOS-26.6.2	Apple M4 Pro	25769803776	rustc 1.100.0-nightly (908501772 2026-08-30)	0.13.2	tls_oturumu	1800	1801	3505495	0	0	address	gecti
+3fe51d56b6f2f1deda571fe2d45a457c6a1ca090	2026-12-14	macOS-arm64	macOS-26.6.2	Apple M4 Pro	25769803776	rustc 1.100.0-nightly (908501772 2026-08-30)	0.13.2	wasm_abi	1800	1801	7361712	0	0	address	gecti
+3fe51d56b6f2f1deda571fe2d45a457c6a1ca090	2026-12-14	linux-x64-github	Ubuntu-26.04.1	-	-	rustc 1.100.0-nightly (908501772 2026-08-30)	0.13.2	lexer_parser	3600	3601	5588910	0	0	address	gecti
+3fe51d56b6f2f1deda571fe2d45a457c6a1ca090	2026-12-14	linux-x64-github	Ubuntu-26.04.1	-	-	rustc 1.100.0-nightly (908501772 2026-08-30)	0.13.2	morfoloji	3600	3601	20260571	0	0	address	gecti
+3fe51d56b6f2f1deda571fe2d45a457c6a1ca090	2026-12-14	linux-x64-github	Ubuntu-26.04.1	-	-	rustc 1.100.0-nightly (908501772 2026-08-30)	0.13.2	http_istegi	3600	3601	17361395	0	0	address	gecti
+3fe51d56b6f2f1deda571fe2d45a457c6a1ca090	2026-12-14	linux-x64-github	Ubuntu-26.04.1	-	-	rustc 1.100.0-nightly (908501772 2026-08-30)	0.13.2	dns_yaniti	3600	3601	194229550	0	0	address	gecti
+3fe51d56b6f2f1deda571fe2d45a457c6a1ca090	2026-12-14	linux-x64-github	Ubuntu-26.04.1	-	-	rustc 1.100.0-nightly (908501772 2026-08-30)	0.13.2	dkim_imza_girdisi	3600	3601	12698728	0	0	address	gecti
+3fe51d56b6f2f1deda571fe2d45a457c6a1ca090	2026-12-14	linux-x64-github	Ubuntu-26.04.1	-	-	rustc 1.100.0-nightly (908501772 2026-08-30)	0.13.2	dkim_anahtari	3600	3601	593708406	0	0	address	gecti
+3fe51d56b6f2f1deda571fe2d45a457c6a1ca090	2026-12-14	linux-x64-github	Ubuntu-26.04.1	-	-	rustc 1.100.0-nightly (908501772 2026-08-30)	0.13.2	x509_spki	3600	3601	1657747189	0	0	address	gecti
+3fe51d56b6f2f1deda571fe2d45a457c6a1ca090	2026-12-14	linux-x64-github	Ubuntu-26.04.1	-	-	rustc 1.100.0-nightly (908501772 2026-08-30)	0.13.2	kodlama	3600	3601	5784512	0	0	address	gecti
+3fe51d56b6f2f1deda571fe2d45a457c6a1ca090	2026-12-14	linux-x64-github	Ubuntu-26.04.1	-	-	rustc 1.100.0-nightly (908501772 2026-08-30)	0.13.2	psl	3600	3601	15012271	0	0	address	gecti
+3fe51d56b6f2f1deda571fe2d45a457c6a1ca090	2026-12-14	linux-x64-github	Ubuntu-26.04.1	-	-	rustc 1.100.0-nightly (908501772 2026-08-30)	0.13.2	posta_akisi	3600	3601	48399148	0	0	address	gecti
+3fe51d56b6f2f1deda571fe2d45a457c6a1ca090	2026-12-14	linux-x64-github	Ubuntu-26.04.1	-	-	rustc 1.100.0-nightly (908501772 2026-08-30)	0.13.2	postgresql_teli	3600	3601	19359514	0	0	address	gecti
+3fe51d56b6f2f1deda571fe2d45a457c6a1ca090	2026-12-14	linux-x64-github	Ubuntu-26.04.1	-	-	rustc 1.100.0-nightly (908501772 2026-08-30)	0.13.2	tls_oturumu	3600	3601	4362968	0	0	address	gecti
+3fe51d56b6f2f1deda571fe2d45a457c6a1ca090	2026-12-14	linux-x64-github	Ubuntu-26.04.1	-	-	rustc 1.100.0-nightly (908501772 2026-08-30)	0.13.2	wasm_abi	3600	3601	5450233	0	0	address	gecti

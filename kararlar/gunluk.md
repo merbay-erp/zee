@@ -1,5 +1,22 @@
 # Syntax karar günlüğü
 
+## K-475 — Beşinci adayın yayın kaydı (14 Aralık 2026)
+
+[rc.5](../docs/surumler.md) kaynağı `3fe51d56`. İki ortamda on üç ASan
+hedefi ve iki Miri grubu geçti. [Tam kapı ve kurulum kaydı](../docs/fuzz-rc.md)
+ilk iki denemenin sonuçlarını ve macOS derlemelerinin kimlik farkını
+korur. Üç platformda yayımlanan altı ikili tatbikattakilerle birebir
+eşleşti. K-476 test bakımı ve bu kayıt etiketi değiştirmiyor.
+
+## K-476 — Test dizini sahipliği ve bildirim tanısı (14 Aralık 2026)
+
+Aynı süreçte saat iki teste aynı değeri verebilir. İki STARTTLS sınaması
+[özel dizin oluşturma](../docs/semantic-regresyon-korpusu.md) sonucuna
+göre sahiplik alır. Dinleyici testinde bildirim alınmadığında gerçek
+soket hatası ve çocuk durumu saklanır. Erken çıkış ile hâlâ bekleyen
+çocuk aynı sonuca indirgenmez. İki değişiklik de test yürütücüsündedir.
+Sürüm kaynağına ve ürünlerin davranışına etkisi yoktur.
+
 ## K-144 ve K-345 — Aday öncesi kod incelemesi (14 Aralık 2026)
 
 [Kritik işlev denetiminin](../docs/islev-egilimi.md) işaretlediği dokuz işlevde

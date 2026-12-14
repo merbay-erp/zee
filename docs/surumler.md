@@ -5,6 +5,28 @@
 Her sürüm: ne eklendi, ne değişti, neyin sözü verildi. Kırıcı değişiklik
 sessizce yapılamaz (master plan bölüm 23) — burada duyurulur.
 
+## v1.0.0-rc.5 — 14 Aralık 2026 (sürüm adayı)
+
+**[Beşinci sürüm adayı](https://github.com/merbay-erp/zee/releases/tag/v1.0.0-rc.5)**
+Linux x86_64, macOS arm64 ve Windows x86_64 için imzalı paketlerle
+yayımlandı. Üç platformda da kurulum, program çalıştırma, dil sunucusu
+ve kaldırma sınamaları geçti. [İmza doğrulama ve kurulum](surum-runbook.md)
+adımlarını aynı etiketteki kaynak üzerinden uygulayın. `dil sürüm --json`
+içinde kaynak kimliği `3fe51d56b6f2f1deda571fe2d45a457c6a1ca090`,
+Cargo sürümü `1.0.0-dev` olarak görünür. Kararlı V1 için
+[ayrı koşullar](v1-surum-kapilari.md) var.
+
+Bu aday ham baytlarla dosya ve bağlantı işlemlerini, ayrı TCP ve TLS
+yazma sürelerini, UDP soket devrini, MX ve DANE-TA iyileştirmelerini,
+DAV rotalarını ve toplu oturum iptalini içerir. Ortak oturum deposunda
+**ilk toplu iptalden önce bütün işçileri yükseltin**. rc.4 biçim 2'yi
+okuyamaz. [Geçiş ve geri dönüş](web-production-profili.md) adımlarını inceleyin.
+
+Resmî site kaynaklarındaki sürüm bilgisi, gelişmeler ve yol haritası
+güncellendi. İndirme sayfasında imzalı paket bağlantısı ve doğrulama
+adımları yer alıyor. [Yayın kanıtı](fuzz-rc.md) tam testlerin sonuçlarını
+ve macOS derlemeleri arasındaki farkı açıklar.
+
 ## 14 Aralık 2026 — v1.0.0-rc.5 hazırlığı
 
 **Beşinci sürüm adayının kaynakları hazırlanıyor.** Paket ve etiket için
