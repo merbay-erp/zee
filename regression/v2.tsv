@@ -98,3 +98,4 @@ kapali-stdout	K-456	ad384dc39d1dc612090971e03214c3ffb9516222	-	0.8.0-dev	cli	nat
 heap-zarfi-dongu-erken-donus	K-461	e60e2fba28c32d8e44142de4c82e8647a4ab7462	4d9fc56b89455ba5f756ff52beca4c2d0925edb7	0.8.0-dev	runtime	run	-	-	0	7	regression/runtime/heap-zarfi-dongu-erken-donus.dil
 birim-tanisi-once	K-467	42bbf12e6f1e7692438d726a293b56e7f5ce9a64	-	0.8.0-dev	checker	birim-tanilari	S015	6:14:5	1	S015 6 hesap\nS015 7 ana	regression/checker/birim-tanisi-once.dil
 program-hatasi-sinifi	K-472	dd3cd1f5bc62674dddd0bc920681c0a3a687de91	d6feda989202ea1772a140e6c7c3ec7d75ff894f	1.0.0-dev	runtime	run	-	-	0	belirsiz	regression/runtime/program-hatasi-sinifi.dil
+giden-tls-zincir-siniri	K-397	6211cd134cb742154bbc7035f6c8e2a5f6b3cfc8	ad84995393f83d7710098faccb89542ebbac7fee	1.0.0-dev	runtime	native-giden-zincir-siniri	-	-	0	tls\nalınan 0	regression/runtime/giden-tls-zincir-siniri.dil
