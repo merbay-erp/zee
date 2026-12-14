@@ -118,6 +118,23 @@ beklemeden kapatır. Sunucunun zaman aşımına uğraması testi kırar. Çıkt�
 [`giden-tls-zincir-siniri.dil`](../regression/runtime/giden-tls-zincir-siniri.dil).
 Bu kip de Unix gerektirir.
 
+### İki STARTTLS testinin geçici alanı (K-476)
+
+K-428 ve K-397 aynı test sürecinde eşzamanlı çalışırsa PID ve saat değeri
+aynı olabilir. Her test artık yalnız kendisinin tek işlemle oluşturduğu
+özel dizine yazar. Dizin zaten varsa sonraki adı dener. Her test yalnız
+kendi dizinini siler. İstemci bağlanmadan çıkarsa alıcı en geç 30 saniye
+sonra kabul hatası bildirir. TLS okuma süreleri ve çıktı beklentileri
+değişmedi.
+
+14 Aralık 2026'da iki testin gerçek saatten aynı değeri aldığı gözlendi.
+Saat okumasından sonra çalışma sırası denetlendiğinde K-397 ortak dizini
+sildi ve K-428, `ileti.bin` yazımında `ENOENT` aldı. Aynı saat değeriyle
+tekrarlanan deney aynı hatayı verdi. Yeni düzenle iki farklı dizin oluştu
+ve aynı sırada iki vaka da geçti. Ardından izleme eklenmemiş testler
+iki iş parçacığıyla altı turda 12/12 geçti. Bu deney olası nedeni
+gösteriyor. İlk sürüm koşusunda dizin kimliği kaydedilmedi.
+
 ## Garanti serisi
 
 `014f84c4de6a72d33314e7c28df98c07e9ac7597` tabanındaki 97 tarihsel

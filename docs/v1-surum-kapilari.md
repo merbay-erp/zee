@@ -1,5 +1,15 @@
 # zee v1.0 sürüm kapıları
 
+**14 Aralık 2026, [beşinci sürüm adayı](https://github.com/merbay-erp/zee/releases/tag/v1.0.0-rc.5).**
+`3fe51d56b6f2f1deda571fe2d45a457c6a1ca090` için 22 faz, yerel ve
+GitHub ASan ve Miri koşuları, [tam sürüm denetimi](fuzz-rc.md),
+[iki bellek ölçümü](soak.md) ve üç platformun imzalı paketleriyle
+kurulum tatbikatı geçti. Tam pakette ilk iki denemenin ardından tek
+test iş parçacığıyla 1.871 test geçti ve 37 ortam testi atlandı.
+Bu 37 testin önceki sonuçları kendi kaynaklarına aittir. İki ayrı
+macOS makinesinde tam dosya eşliği sağlanmadı. Fiziksel Windows kabulü,
+bağımsız inceleme ve kararlı V1 koşulları açık.
+
 **14 Aralık 2026, yerel geliştirme.** `5f60c9b6890777cabc6ca00ebaf9cc977c49a1ce`
 üzerinde macOS'ta 22 faz geçti. 1.908 vakanın 1.871'i olağan koşuda,
 kalan [37'si kendi ortamında](p36-ignored-kampanyasi-20261214.md)
