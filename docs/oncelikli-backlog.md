@@ -1,6 +1,6 @@
 # zee — V1 öncesi öncelikli mühendislik backlog'u
 
-## K-477–K-487 · 14 Aralık 2026 · Kararlı V1 hazırlığı
+## K-477–K-489 · 14 Aralık 2026 · Kararlı V1 hazırlığı
 
 [Karar ve ölçüm kapsamı](kararli-v1-kanitlari.md) · [Plan kaydı](urunlesme-plan-v1.tsv)
 
@@ -16,7 +16,9 @@
 | K-484 | [Yayın sırası](surum-runbook.md), rc.5 paket ve tatbikat eşliği, olumsuz veri testleri | Değişen akışın gerçek etiket koşusu |
 | K-485 | [Kararlı kanal](../adr/093-deterministik-build-kimligi.md) ve sürüm eşliği, izole Git sınamaları | Nihai sürüm kabulü |
 | K-486 | [P05 ve P08 kaynak uyumluluğu](urunlesme-p08-kabul-20261019.md), altı pakette rc.4, rc.5 ve rc.4 tekrarında 343/343 | Kalıcı veri ve canlı geri dönüş |
-| K-487 | [Ortam testleri](p36-ignored-kampanyasi-20261214.md) 0102f076 üzerinde macOS 27/27, Linux ikinci koşuda 4/4. Windows'ta altı adı ayrı kaydeden CI adımı eklendi. | İlk HTTP hatasının nedeni ve bu kaynağın Windows tekil sonucu |
+| K-487 | [Ortam testleri](p36-ignored-kampanyasi-20261214.md) 51266b8a üzerinde macOS 27/27, Linux 4/4 ve Windows 6/6 | Önceki 0102f076 kaynağında ilk HTTP hatasının nedeni |
+| K-488 | [Gizlilik taraması](../adr/087-acik-depo-urun-gizliligi.md) aynı satırın eşleşmelerini yalnız tarama içinde yeniden kullanır. Uzun satır ve konum testleri geçti. | GB-131 için GitHub teyidi |
+| K-489 | [rc.5 Windows](urunlesme-p29-cihaz-kabul.md) Nano Server ve Server Core provaları, altı ikili için [ayrı geliştirme tatbikatı](kararli-v1-kanitlari.md) | Fiziksel Windows ve en düşük desteklenen sistemler |
 
 > `a57290f7a1c1fad07cda3f266b2a221f09aa6404` için [K-298 yerel kabulü](urunlesme-k298-kabul-20261016.md) dört stdio kohortunda gözlemsel p95 200 ms hedefini, macOS teslim/kurulum, ordinary UTF-16 ve dar IDE işlev kabulünü kaydeder. Aynı SHA'da ikinci RSS ve dört ASan/Miri3/tam RC kapısı geçti; K-298 dar kabulü kapalı, P19 kısmi kalır. Belge takip commit’i gerçek dış son kapı makbuzuna bağlıdır. [S4](urunlesme-s4-kabul-20261015.md) ve [S3](urunlesme-s3-kabul-20261015.md) kendi kaynaklarında tarihseldir; ürün, insan, fiziksel platform ve yayın kapıları açıktır.
 

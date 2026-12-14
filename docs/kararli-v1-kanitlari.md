@@ -1,6 +1,6 @@
 # Kararlı V1 için kanıt durumu
 
-14 Aralık 2026 · K-477–K-487 · [39 işin kaydı](urunlesme-plan-v1.tsv) · [Sürüm kapıları](v1-surum-kapilari.md)
+14 Aralık 2026 · K-477–K-489 · [39 işin kaydı](urunlesme-plan-v1.tsv) · [Sürüm kapıları](v1-surum-kapilari.md)
 
 **Karar açık.** İmzalı [v1.0.0-rc.5](https://github.com/merbay-erp/zee/releases/tag/v1.0.0-rc.5)
 ön sürümdür. Kararlı etiketten önce aşağıdaki kanıtlar aynı karar dosyasında
@@ -10,7 +10,7 @@ değerlendirilir. Başka bir kaynağa ait ölçüm yeni etikete taşınmaz.
 |---|---|---|
 | P27, V1-P0-07 ve V1-P1-05 | [Onamlı oturum aracı](usability-kiti.md) ve 15 sentetik akış | 0/10 öğrenci ve 0/5 profesyonel. Gerçek formlar, alt grup eşikleri ve K-096 ile K-093 kararları bekleniyor. |
 | P28 | [14 Ekim–11 Kasım gözlemi](urunlesme-p28-k481.md) 135 commit üzerinde doğrulandı. | Sonraki ekler ayrı. Yeni pencere kararı K-333 kapsamında proje yönetiminde. İnsan verisi sözdizimini değiştirirse K-174 yeniden başlar. |
-| P29 | [Mac deneyi](urunlesme-p29-cihaz-kabul.md) ve üç platformun CI tatbikatı | Fiziksel Windows x86_64, en düşük desteklenen sistemlerde kabul ve son paketlerin doğrulanması |
+| P29 | [Mac deneyi ve iki Windows konteyneri](urunlesme-p29-cihaz-kabul.md), üç platformda CI tatbikatı | Fiziksel Windows x86_64, en düşük desteklenen sistemlerde kabul ve son paketlerin doğrulanması |
 | P05, P31, P34 | [Geçişler, PostgreSQL ve hizmet kesintileri](urunlesme-k479-yerel-kabul-20261214.md). [Altı paketle rc.4 ve rc.5](urunlesme-p08-kabul-20261019.md) her turda 343/343 geçti. | Ürün ve kanal geçişi, geri dönüş, gerçek sağlayıcı, sistem çözümleyicisi ve P33 dahil kalan hata senaryoları |
 | P33 ve güvenlik | K-362 ve K-363 ile beş alanın dördü. GB-217 için [iki Linux hizmeti](../adr/193-isletim-sistemi-izolasyonu.md) geçti. [Bulgu kaydı](guvenlik-bulgulari-v1.tsv) önem ve durum bilgisini taşır. | GB-109 dosya yetkinliği incelemesi, bağımsız güvenlik değerlendirmesi, GB-131 için yönetilen ref ve önbellek teyidi. Süreç içi yalıtım ve diğer sistemler bu ölçümün dışında. |
 | P08, P24 ve P39 | [Beş anonim ürün](urunlesme-p08-kabul-20261019.md), [sınırlı pilot](urun-destek-politikasi.md), MIT, [sabit yayıncı ve imzalı kanal](../adr/156-yayin-kanali-ve-yayinci-anahtari.md) | Kararlı paketin kanıtı ve duyurusu sürüm gününe aittir. Pilotun kapsamı aynı kalır. |
@@ -81,6 +81,21 @@ için internet üzerinden gerçek sağlayıcıya teslim, bağımsız DNSSEC zinc
 ve alıcı doğrulaması açıktır. Önceki 182 test takımı ayrı bir hazırlık
 koşusuna aittir. Bu tekrara eklenmedi.
 
+## K-489 · Windows ve üç platformlu tatbikat
+
+[İki Windows denemesi](urunlesme-p29-cihaz-kabul.md) rc.5 tatbikatının
+`3fe51d56` kaynaklı ikililerini kullandı. Nano Server program ve LSP'yi,
+Server Core ayrıca kurulumu, manifesti ve kaldırmayı doğruladı. İlk
+denemeler Docker hizmetine erişirken durdu. Başarı sonuçları ikinci
+denemelerden gelir.
+
+[Yayınsız geliştirme tatbikatı](https://github.com/merbay-erp/zee/actions/runs/49371423059)
+`0102f0761118e25b9cc770623aa21d6301bc0343` üzerinde çalıştı. Windows ve Linux
+ilk seferde tamamlandı. macOS için iki kez makine atanamadı, üçüncü deneme
+geçti. Üç arşivin GitHub SHA-256 değerleri, içlerindeki kaynak kimliği ve
+altı ikilinin `SHA256SUMS` kayıtları eşleşti. Üç çalışma ortamı raporu da
+programı ve LSP oturumunu doğruladı. Bu işlem etiket ya da yayın üretmedi.
+
 ## Diğer plan maddeleri
 
 - P03 davranışı ve P32'nin temiz depoya geçişi kayıtlı. P04, P07, P09–P16
@@ -94,9 +109,13 @@ koşusuna aittir. Bu tekrara eklenmedi.
   `5f60c9b6` üzerinde geçti. K-487 ile `0102f076` üzerinde macOS 27/27,
   Linux ilk denemede 3/4, ikinci denemede 4/4 geçti. İlk HTTP hatasının
   nedeni açık. Windows'ta faz raporu geçti, altı testin tekil kaydı bu
-  kaynakta yok. Yeni CI adımı sonuçları ayrı kaydeder.
+  kaynakta yok. `51266b8a` üzerinde yeni Windows raporuyla birlikte
+  macOS 27/27, Linux 4/4 ve Windows 6/6 tek tek doğrulandı.
 - P37 her değişiklikte tekrar işletilir. `0102f076` üzerinde
   [Ubuntu işinde](https://github.com/merbay-erp/zee/actions/runs/49371233272/job/151944299136)
   1.872 test geçti, 35 test atlandı. PostgreSQL TLS, göç ve parola
   geçişi raporları aynı temiz kaynağa bağlıydı. [K-483 ölçümü](../adr/193-isletim-sistemi-izolasyonu.md)
   iki hizmette de proje köküne yazmanın reddedildiğini doğruladı.
+  [K-488](../adr/087-acik-depo-urun-gizliligi.md) geçmişteki tekrarlı
+  satırların HMAC eşleşmesini tek taramayla sınırlar. Süre aşımı
+  hâlâ başarısız sonuçtur.

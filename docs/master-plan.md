@@ -5,11 +5,15 @@ kurulum tatbikatında altı ikili yayımlanan dosyalarla eşleşti.
 [Yayın kaydı](fuzz-rc.md) testlerin ilk iki denemesini, tek iş parçacığıyla
 geçen tam koşuyu ve yerel macOS derlemesinin kimlik farkını gösterir.
 K-476 test yalıtımı bu etiketin ardından geldi. [Kararlı V1 kanıtları](kararli-v1-kanitlari.md)
-ön sürümle son kaynak arasındaki ayrımı gösterir. K-477–K-487 kapsamında
+ön sürümle son kaynak arasındaki ayrımı gösterir. K-477–K-489 kapsamında
 oturum, cihaz, göç, sistem hizmeti ve yayın denetimleri güçlendirildi.
 [İki systemd örneği](../adr/193-isletim-sistemi-izolasyonu.md) Ubuntu üzerinde geçti.
 `0102f076` için 27 macOS ve dört Linux testi tek tek doğrulandı.
-İlk Linux HTTP denemesinin nedeni açık. Windows faz sonucu toplu kayıttır.
+Bu kaynaktaki ilk Linux HTTP hatasının nedeni açık. Windows sonucu toplu kayıttır.
+`51266b8a` üzerinde [37/37 ortam testi](p36-ignored-kampanyasi-20261214.md)
+geçti. [rc.5 Windows provalarında](urunlesme-p29-cihaz-kabul.md) Nano Server
+ve Server Core bağımsız çalıştı. [Gizlilik taraması](../adr/087-acik-depo-urun-gizliligi.md)
+satır tekrarlarını aynı politika kapsamında işler.
 Gerçek insan çalışması, bağımsız denetim, fiziksel Windows ve ürün
 geçişleri açık.
 

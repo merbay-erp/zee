@@ -28,6 +28,32 @@ veya daha eski sürümleri kapsamaz. Pakette karantina işareti yoktu.
 [19 Ekim kaydındaki](urunlesme-p29-macos-fiziksel-20261019.md) karantina
 senaryosunu tekrarlamadık. Apple noter onayı veya Developer ID iddiası yok.
 
+## K-489 · Windows kapsayıcılarında rc.5 provası
+
+14 Aralık 2026'da Nano Server ve Server Core kapsayıcılarında
+[rc.5 kurulum tatbikatının](https://github.com/merbay-erp/zee/actions/runs/49336862696)
+`dil.exe` ve `dillsp.exe` dosyaları çalıştırıldı. Kaynak ve her iki prova
+aynı `3fe51d56b6f2f1deda571fe2d45a457c6a1ca090` commit'ini kullandı.
+İki dosyanın SHA-256 özetleri [tatbikat raporuyla](../compiler/tests/fixtures/calisma-ortami-v1/3fe51d56b6f2f1deda571fe2d45a457c6a1ca090/windows.json)
+ve imzalı rc.5 paketindeki özetlerle eşleşti.
+
+| Ortam | İlk deneme | İkinci deneme |
+|---|---|---|
+| [Nano Server](https://github.com/merbay-erp/zee/actions/runs/49380787222/job/151980637487) · K-197 | `docker info` 30 saniyede yanıt vermedi. | [Program ve LSP geçti.](temiz-windows-runtime-kaniti-2026-12-14.json) |
+| [Server Core](https://github.com/merbay-erp/zee/actions/runs/49380792756/job/151979369144) · K-198 | Docker API bağlantısı için gereken adlandırılmış kanal bulunamadı. | [Kurulum, program, LSP, kaldırma ve kapsayıcı temizliği geçti.](temiz-windows-kurulum-kaniti-2026-12-14.json) |
+
+İki ortamda da Windows sürümü `10.0.26100.33438` idi. Ağ kapalıydı.
+`ContainerUser` hesabı, salt okunur bağlanan girdi dizinini kullandı.
+PATH içinde Rust araçları yoktu. Program `Dünyaya merhaba` yazıp 0 ile çıktı.
+LSP, `initialize` yanıtında temiz rc.5 kaynak kimliğini bildirdi.
+`shutdown` ve `exit` başarılıydı. Server Core'da `Zee Türkçe` dizinine
+kurulan iki dosyanın manifestindeki özetler ve kaynak kimliği doğrulandı.
+
+[Kanıt defteri](temiz-windows-platform-kaniti-v1.tsv) iki başarılı provanın
+ZIP ve rapor özetlerini ayrı tutar. Kapsayıcılar ana sistemin çekirdeğini
+paylaşır. Fiziksel Windows masaüstünde kurulum, `didOpen` tanısı ve
+desteklenen en eski işletim sistemi sürümündeki kabul hâlâ açık.
+
 ## Windows üzerinde tek komutla deneme
 
 Fiziksel x86_64 masaüstü Windows'ta standart kullanıcı oturumunu ve güvenilir

@@ -1,0 +1,72 @@
+{
+  "sema": "zee-temiz-windows-runtime-1",
+  "sonuc": "gecti",
+  "git_sha": "3fe51d56b6f2f1deda571fe2d45a457c6a1ca090",
+  "prova_git_sha": "3fe51d56b6f2f1deda571fe2d45a457c6a1ca090",
+  "prova_araci_sha256": "79e6b3fedb510a9ba5a105264e4b3a8a323232bf81900e605ed049070d716d8d",
+  "tarih_utc": "2026-12-14T20:10:42.579993+00:00",
+  "base": "mcr.microsoft.com/windows/nanoserver@sha256:4fe6f59e0aadb628a933345eae1f5ab43a2af802969ac0e2ef996c66a3188438",
+  "image_id": "sha256:974fd0e86a90c651e28b63a325cc4dc9b518630331e7928a3980304433d34f58",
+  "image_os_version": "10.0.26100.33438",
+  "repo_digests": [
+    "mcr.microsoft.com/windows/nanoserver@sha256:4fe6f59e0aadb628a933345eae1f5ab43a2af802969ac0e2ef996c66a3188438"
+  ],
+  "docker_server_version": "29.7.2",
+  "inventory": "\r\nMicrosoft Windows [Version 10.0.26100.33438]\r\n",
+  "container_arguments": [
+    "run",
+    "--rm",
+    "--isolation",
+    "process",
+    "--network",
+    "none",
+    "--user",
+    "ContainerUser",
+    "--env",
+    "PATH=C:\\Windows\\System32;C:\\Windows",
+    "--mount",
+    "type=bind,src=C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\zee-clean-windows-mznh3doy,dst=C:\\zee,readonly"
+  ],
+  "rust_araclari": "yok",
+  "program_exit": 0,
+  "program_ciktisi": "Dünyaya merhaba\n",
+  "lsp_initialize_shutdown_exit": "gecti",
+  "lsp_cevaplari": [
+    {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "result": {
+        "capabilities": {
+          "textDocumentSync": 2,
+          "completionProvider": {},
+          "hoverProvider": true,
+          "documentFormattingProvider": true,
+          "definitionProvider": true,
+          "renameProvider": true
+        },
+        "serverInfo": {
+          "name": "dillsp",
+          "version": "1.0.0-dev",
+          "zeeBuild": {
+            "schema": "zee-build-v1",
+            "version": "1.0.0-dev",
+            "source_sha": "3fe51d56b6f2f1deda571fe2d45a457c6a1ca090",
+            "source_date": "2026-12-14",
+            "channel": "development",
+            "dirty": false
+          }
+        }
+      }
+    },
+    {
+      "jsonrpc": "2.0",
+      "id": 2,
+      "result": null
+    }
+  ],
+  "ikililer": {
+    "dil.exe": "5739740257109e03c9a7ff6f33da77467c22f5f0e89975689355b11c734a1f39",
+    "dillsp.exe": "6f905436e29dea85055931116dc3852b0b8516f0091642f97e870787bc0d497d"
+  },
+  "sinir": "Nano Server process isolation paylaşılmış host kernel; yalnız program/LSP. Read-only bind, geçici yazılabilir root. Masaüstü/minimum OS veya bütün IO kanıtı değildir."
+}

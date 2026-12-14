@@ -92,7 +92,7 @@ Güvenlik/mimari sınır değişikliği ADR ister (master plan bölüm 25).
 | ADR-084 | [Rota birimleri: `<ad> rotalarını kullan` (K-211)](084-rota-birimleri.md) | **kabul** |
 | ADR-085 | [Görünüm bloğu: tipli HTML ağacı (K-212)](085-gorunum-blogu.md) | **kabul** |
 | ADR-086 | [Site derleyici hatlarının birleştirilmesi](086-site-hatlarinin-birlestirilmesi.md) | **kabul** (K-213) |
-| ADR-087 | [Açık depoda anonim ürün kanıtı](087-acik-depo-urun-gizliligi.md) | **kabul** (K-214) |
+| ADR-087 | [Açık depoda anonim ürün kanıtı](087-acik-depo-urun-gizliligi.md) | **kabul** (K-214, K-334, K-458 ve K-488) |
 | ADR-088 | [Git2 üzerinde Gitsrv CI](088-git2-gitsrv-kosulari.md) | **kabul** (K-216) |
 | ADR-089 | [Süreç başına bellek oran deposu](089-bellek-oran-deposu.md) | **kabul** (K-218) |
 | ADR-090 | [Bellek oran ayarı ve korunmuş tahliye](090-web-oran-ayarlari.md) | **kabul** (K-219) |

@@ -1,5 +1,42 @@
 # P36 — Üç platformdaki ortam testleri, 14 Aralık 2026
 
+## K-487 · 51266b8a üzerinde 37/37
+
+**37 ortam testinin tamamı aynı kaynakta geçti.**
+`51266b8ab5efe96433e848f2650e9f4d506c3a23` kaynağında
+(ağaç `7c58a2f8aae440165eb5074d79e404518747676f`) macOS'taki 22 fazda
+1.871 test geçti, 0 test başarısız oldu ve 37 test atlandı.
+Atlanan hedef ve tam libtest adları ilk kampanyadaki 37 seçiciyle
+birebir eşleşti. [Vaka listesinin](p36-ignored-20261214.tsv) son 37 satırı
+bu kaynağa aittir. Her hedef ve test çifti bir kez sayılır.
+
+| Ortam | Sonuç | Kanıt |
+|---|---:|---|
+| macOS 26.6.2 arm64 | 27/27 | Temiz `release` derlemesi. Metrik testinin ayrı başlattığı havuz testi dahil. |
+| Linux 6.8.0-155-generic aarch64 | 4/4 | İlk koşuda iki regresyon, dispatcher ve HTTP geçti. Dispatcher 4/4, HTTP 7/7 alt adımı tamamladı. |
+| [Windows CI](https://github.com/merbay-erp/zee/actions/runs/49377414362/job/151966495235) | 6/6 | Üç kalıcı dosya testi ve üç süreç regresyonu faz matrisinden sonra tam adlarıyla tekrar çalıştı. |
+
+Linux'ta yeniden başlatma sırasında eski cgroup boşaldı, `InvocationID`
+değişti ve `NRestarts` 0'dan 1'e çıktı. Önceki `0102f076` denemesindeki
+HTTP hatasının nedeni belirlenemedi. Windows'un altı `rapor` satırı
+arşivdeki aynı `p36-windows.json` dosyasının SHA-256 değerini taşır.
+Bu sonuç fiziksel Windows cihazında kurulum ve kaldırma kabulünü kapsamaz.
+
+| 51266b8a kaydı | SHA-256 |
+|---|---|
+| macOS faz raporu | `3cf385ad6a5fbf3b51e68e77fefcdf25953dd23bf772b8c92b3232f27d55de1f` |
+| macOS `dil` | `4820b5e59cb8cd7fb9e7f208083d2a970815698ee483522989cd2ed458d387ba` |
+| macOS 27 testin sonuç listesi | `e3590b32168593e69ac7221b3465c070cfffd956fabdc012c27a012e3c8baa43` |
+| Linux `dil` | `87f596cf3afaa2bb5c44202b781fe686c864adb1bcce9f4d9295be7fe58de689` |
+| Linux sonuç özeti | `a8e7fd894cc11881bf64e5bedb001c4d0f46acef7c5b86bd6ae4076879bf7161` |
+| [Windows faz arşivi](https://github.com/merbay-erp/zee/actions/runs/49377414362/artifacts/16804100562) | `f1c43400a3a953901d0e9653fe5ec0d90426ea3049d84ab1997130dc7f6129b0` |
+| Windows `p36-windows.json` | `7f28e309b1927fe3094c9d4df29b15ced621e3b5ec53cd171bc67b49f147f7ef` |
+| Bu kaynağın 37 satırlık TSV kaydı | `43c9d38e8d67257d1d7b7020cef99acb5b589505564f020faa4844d30f5a2997` |
+
+Son satırdaki özet için TSV başlığının başındaki `# ` işaretini kaldırın.
+Başlığın altına yalnız bu kaynağın satırlarını dosya sırasıyla alın.
+UTF-8 ve LF kullanın, son satırı da LF ile bitirin.
+
 ## K-474 · İlk kampanya
 
 **`5f60c9b6` üzerinde 37 vaka geçti, 0 başarısız, 0 eksik.** macOS'taki tam faz koşusunun
@@ -85,7 +122,7 @@ libtest adları ilk kampanyayla birebir eşleşti. [Vaka listesinde](p36-ignored
 | Windows faz arşivi `16800562282` | `a0b05a6d71752a1e6686f482f48e0d132990632c80898ec9d5857955cb138cb0` |
 | Windows faz raporu | `fa2754a5989a21654e053c7d3ccd60675f4bc1d2560cedb0a89e4e11fb505eb0` |
 
-### Sonraki Windows koşuları
+## Windows koşularının doğrulanması
 
 [Windows adımı](../.github/workflows/ci.yml) faz matrisinin ardından
 [ilk kampanyanın](p36-ignored-20261214.tsv) altı Windows seçicisini yeniden
@@ -172,7 +209,9 @@ normal kapandı ve test birimleri kaldırıldı.
 ## Kapsam
 
 [19 Kasım kaydı](p36-ignored-kampanyasi-20261119.md) kendi kaynağında
-kalır. P36 için 37/37 tekil yerel kabul `5f60c9b6` kaynağına aittir.
-K-487 sonuçları kendi kaynağına bağlıdır. Uzak CI, bağımsız fiziksel cihaz,
-gerçek ürün kullanımı, sürüm adayı fuzz ve Miri sonuçları ayrı değerlendirilir. [Bellek ölçümünün](soak.md)
+kalır. İlk kampanyada `5f60c9b6` üzerinde üç yerel ortamda 37/37 geçti.
+`0102f076` için 31 tekil sonuç ve Windows faz toplamları kayıtlıdır.
+`51266b8a` üzerinde 37/37 tekil sonuç, Windows için CI kanıtını içerir.
+Fiziksel cihaz, gerçek ürün kullanımı, sürüm adayı fuzz ve Miri sonuçları
+ayrı değerlendirilir. [Bellek ölçümünün](soak.md)
 ayrı bir kaynak kimliği vardır.
