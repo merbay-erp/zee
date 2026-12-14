@@ -13,13 +13,12 @@ istegin "job" değeri isin json metni olsun
 cerceve istegin json metni olsun
 cerceve diye sor
 cevap yanıt olsun
-sonuç cevap HTTP JSON sözlüğünü okumayı dene olsun
+sonuç cevabın json alanlarını almayı dene olsun
 sonuç başarılıysa
     veri sonucun değeri olsun
-    durum verinin "status" değeri olsun
-    durum "\"produced\"" e eşitse
-        "PDF_PLUGIN_DONE" yaz
-    değilse
-        "PDF_PLUGIN_REJECTED" yaz
-değilse
-    "PDF_PLUGIN_REJECTED" yaz
+    veride "status" varsa
+        durum verinin "status" değeri olsun
+        durum "\"produced\"" e eşitse
+            "PDF_PLUGIN_DONE" yaz
+            programı bitir
+"PDF_PLUGIN_REJECTED" yaz

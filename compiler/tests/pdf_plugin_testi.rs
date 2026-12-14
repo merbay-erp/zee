@@ -1,6 +1,43 @@
 //! K281: signed owned PDF stdio invocation; no compiler grammar or native FFI.
+use std::io::Write;
 use std::path::Path;
-use std::process::Command;
+use std::process::{Command, Stdio};
+
+/// K-281. İmzalı arka uç olmasa da Zee örneği ağ izni olmadan
+/// çalışmalı ve yalnız geçerli bir başarı makbuzunu kabul etmelidir.
+#[test]
+fn pdf_ornegi_ag_yetkisi_olmadan_makbuzu_okur() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap();
+    for (makbuz, beklenen) in [
+        (r#"{"status":"produced"}"#, "PDF_PLUGIN_DONE"),
+        (r#"{"status":"unknown"}"#, "PDF_PLUGIN_REJECTED"),
+        ("{}", "PDF_PLUGIN_REJECTED"),
+        (r#"{"status":true}"#, "PDF_PLUGIN_REJECTED"),
+        (
+            r#"{"status":"produced","status":"unknown"}"#,
+            "PDF_PLUGIN_REJECTED",
+        ),
+        ("bozuk", "PDF_PLUGIN_REJECTED"),
+    ] {
+        let mut surec = Command::new(env!("CARGO_BIN_EXE_dil"))
+            .arg("çalıştır")
+            .arg(root.join("golden/pdf-plugin/ana.dil"))
+            .current_dir(root)
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped())
+            .spawn()
+            .unwrap();
+        writeln!(surec.stdin.take().unwrap(), "{makbuz}").unwrap();
+        let sonuc = surec.wait_with_output().unwrap();
+        assert!(sonuc.status.success(), "{makbuz}: {sonuc:?}");
+        let cikti = String::from_utf8(sonuc.stdout).unwrap();
+        let mut satirlar = cikti.lines();
+        let istek: serde_json::Value = serde_json::from_str(satirlar.next().unwrap()).unwrap();
+        assert_eq!(istek["schema"], "zee-pdf-plugin-request-1");
+        assert_eq!(satirlar.collect::<Vec<_>>(), [beklenen], "{makbuz}");
+    }
+}
 
 #[test]
 #[cfg_attr(

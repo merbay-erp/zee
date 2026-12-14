@@ -1,9 +1,9 @@
 # K-281 — imzalı owned PDF çağrısı
 
-`ana.dil` yeni dil özelliği kullanmaz: job JSON'u mevcut `diye sor` ile host'a
-verir, `yanıt` receipt'inin produced durumunu okuyup PDF_PLUGIN_DONE ile devam
-eder. Bu typed stdio invocation, eski K-275 yalnız emitter/ayrı backend örneğinin
-yerine gerçek program içi request/reply sağlar. İn-process native FFI değildir.
+`ana.dil` iş tanımını `diye sor` ile gönderir. Standart girdiden gelen
+makbuzu `cevabın json alanlarını almayı dene` ile ağ izni olmadan okur.
+Yalnız `status` alanı `"produced"` olduğunda `PDF_PLUGIN_DONE` yazar.
+Geçersiz makbuz veya başka bir durum `PDF_PLUGIN_REJECTED` üretir.
 
 [Host protokolü](../../docs/pdf-plugin-host.md) ve
 [ADR-141](../../adr/141-imzali-pdf-stdio-host.md) paket/trust/capture/owned cleanup

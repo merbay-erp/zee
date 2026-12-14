@@ -2,7 +2,9 @@
 
 Bu araç mevcut Zee programının PDF isteği gönderip aynı çalışmada sonucu almasını
 sağlar. `golden/pdf-plugin/ana.dil`, typed job sözlüğünü JSON'a çevirir ve mevcut
-`diye sor` ile tek satır yazar; mevcut `yanıt` değerindeki receipt'i denetleyerek
+`diye sor` ile tek satır yazar. Standart girdiden gelen `yanıt` değerini
+[K-448'in bellekte JSON okuma kalıbıyla](../spec/26-binary-yukleme-ve-dosya-yasam-dongusu.md)
+ağ yetkisi istemeden denetler. `status` alanı `"produced"` ise
 `PDF_PLUGIN_DONE` ile devam eder. Operator tarafından ayrı çalıştırılan eski
 K-275 JSON emitter/backend zincirinin yerine gerçek request/reply vardır.
 
@@ -60,6 +62,8 @@ argv, path, shell, URI veya font seçemez.
 
 Host sistem Python'unda POSIX waitid/WNOWAIT gerekir; eksikse **spawn öncesi** ret
 verir. PDF paketlerini taşıyan ayrı `--python` executable hash'i trust'a bağlıdır;
+yol çözümlendikten sonra çalıştırıldığı için sanal ortamda sistem Python'una
+işaret eden sembolik bağlantı yerine o ortamdaki gerçek ikili seçilir.
 -I/-B ve temiz ortamla çağrılır, exact dependency sürümleri backend tarafından
 PDF işlenmeden denetlenir. Bundled PDF runtime'ının süreç-sahipliği API'sini
 sağladığı varsayılmaz. İndirme/kurulum/PATH değişikliği yoktur.

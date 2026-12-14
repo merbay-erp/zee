@@ -5,6 +5,13 @@
 Her sürüm: ne eklendi, ne değişti, neyin sözü verildi. Kırıcı değişiklik
 sessizce yapılamaz (master plan bölüm 23) — burada duyurulur.
 
+## 14 Aralık 2026 — PDF örneğinde yerel makbuz okuma (K-281)
+
+**1.0.0-dev geliştirme hattı.** [PDF örneği](../golden/pdf-plugin/README.md)
+standart girdideki JSON makbuzunu ağ izni olmadan okur. Önceki örneği
+kopyaladıysanız `cevabın json alanlarını almayı dene` kalıbını kullanın.
+Eksik veya bozuk makbuz için örnek `PDF_PLUGIN_REJECTED` yazar.
+
 ## 14 Aralık 2026 — STARTTLS bağlantısının kapanışı (K-397)
 
 **1.0.0-dev geliştirme hattı.** Sunucu ondan fazla sertifika gönderirse

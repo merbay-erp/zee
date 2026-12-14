@@ -1838,6 +1838,12 @@ Yeni kaynak dalgası bu S kanıtını kendi derleyici kabulü sayamaz.
 
 ## K-281–K-294 — 15 Ekim ikinci teknik dalga
 
+**K-281, 14 Aralık 2026.** PDF örneğinin makbuz okuması K-448'in
+yerel JSON kalıbına taşındı. Ağ izni istemeden başarı, belirsiz durum,
+eksik, yanlış türde, yinelenen ve bozuk alanlar standart
+`pdf_plugin_testi` içinde sınanır. [İmzalı kabul](pdf-plugin-host.md)
+ayrı Python ve sabit kitaplık sürümlerini gerektirir.
+
 Durum: dar yerel S3 teknik kabulü kapandı; C1/P33 araç retleri ve
 ürün/insan/platform/kanal sınırları açıktır.
 [İş bazında sonuç ve açık kapılar](urunlesme-ikinci-dalga-20261015.md) bağlayıcıdır.

@@ -1,5 +1,11 @@
 # Syntax karar günlüğü
 
+## K-281 — İmzalı PDF örneği (14 Aralık 2026)
+
+Ortam sınamasında HTTP kalıbı T054 verdi. [Örnek](../golden/pdf-plugin/ana.dil)
+artık standart girdiyi bellekte çözümlüyor. Normal test koşusu da örneğin
+ağ izni olmadan vereceği kabul ve ret yanıtlarını denetliyor.
+
 ## K-397 — TLS uyarısından sonra TCP kapanışı (14 Aralık 2026)
 
 On bir sertifikalı zincir reddinde uyarı alan yerel eşin bağlantıyı açık
