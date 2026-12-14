@@ -427,14 +427,47 @@ fn hedefi_listele(kimlik: HedefKimligi, yol: PathBuf) -> Result<Hedef, String> {
     })
 }
 
+// K-474. Cargo kendi derleme kilidini testler başlamadan bırakır. Bu yüzden
+// CARGO_BIN_EXE_* yolları bütün koşu boyunca matrise ait kalmalı.
+fn matris_kilidi(compiler: &Path) -> Result<fs::File, String> {
+    let hedef = compiler.join("target/faz-kosusu");
+    fs::create_dir_all(&hedef).map_err(|e| format!("Matris hedefi oluşturulamadı: {e}"))?;
+    let kilit = fs::File::options()
+        .create(true)
+        .truncate(false)
+        .read(true)
+        .write(true)
+        .open(hedef.join("kosu.lock"))
+        .map_err(|e| format!("Matris kilidi açılamadı: {e}"))?;
+    kilit
+        .lock()
+        .map_err(|e| format!("Matris kilitlenemedi: {e}"))?;
+    Ok(kilit)
+}
+
+fn matris_cargo() -> Command {
+    let mut komut = Command::new("cargo");
+    // Tüm komutların çalışma dizini compiler. Derleme ve iki doctest
+    // çağrısı aynı ayrılmış dizini kullanır, normal cargo run etkilenmez.
+    komut.env("CARGO_TARGET_DIR", "target/faz-kosusu");
+    komut
+}
+
+fn git_kaynagi(depo: &Path) -> Option<String> {
+    let cikti = Command::new("git")
+        .args(["rev-parse", "--verify", "HEAD"])
+        .current_dir(depo)
+        .output()
+        .ok()?;
+    cikti
+        .status
+        .success()
+        .then(|| String::from_utf8_lossy(&cikti.stdout).trim().to_string())
+}
+
 fn cargo_envanteri(depo: &Path) -> Result<BTreeMap<HedefKimligi, Hedef>, String> {
     let compiler = depo.join("compiler");
-    // K-182: araç `cargo run` (dev profili) ile koşarken içerideki `cargo test`
-    // varsayılan `test` profiliyle bütün ikilileri (CARGO_BIN_EXE_* bağları)
-    // yeniden derleyip `target/debug/faz_test_matrisi.exe`yi uplift etmeye
-    // kalkar; Windows çalışan .exe'yi sildirmez (Access is denied). Aynı dev
-    // profili kullanılınca artefakt taze sayılır, uplift ve çift derleme olmaz.
-    let mut komut = Command::new("cargo");
+    let mut komut = matris_cargo();
     komut
         .args([
             "test",
@@ -522,7 +555,7 @@ fn cargo_envanteri(depo: &Path) -> Result<BTreeMap<HedefKimligi, Hedef>, String>
         }
     }
 
-    let mut doc_komutu = Command::new("cargo");
+    let mut doc_komutu = matris_cargo();
     doc_komutu
         .args([
             "test",
@@ -737,7 +770,9 @@ fn kanonik_dokuman(fazlar: &[Faz]) -> String {
         "\n## Çalıştırma sözleşmesi\n\n\
          `cargo run --locked --bin faz_test_matrisi -- --denetle --rapor \
          target/faz-test-matrisi.md` önce bütün test hedeflerini JSON Cargo çıktısından\n\
-         derler. Her gerçek test kimliğinin tam bir faz sahibi olduğunu, ek kapsamın\n\
+         derler. İç Cargo komutları `target/faz-kosusu` kullanır. Matrisler bu dizini\n\
+         sırayla kullanır. HEAD değişirse koşu geçerli sayılmaz (K-474).\n\
+         Her gerçek test kimliğinin tam bir faz sahibi olduğunu, ek kapsamın\n\
          yalnız bilinen fazlara ve kendi birincil seçicisine bağlandığını ve bu belgenin\n\
          güncel kaldığını doğrular; ardından fazları ayrı çalıştırıp test sayısı,\n\
          pass/fail/ignored ve duvar süresini dinamik Markdown raporuna yazar. `cfg`\n\
@@ -798,7 +833,7 @@ fn test_ozetini_oku(cikti: &[u8]) -> Result<(usize, usize, usize), String> {
 
 fn seciciyi_calistir(depo: &Path, hedef: &Hedef, secici: &Secici) -> Result<Output, String> {
     if secici.hedef.tur == HedefTuru::Doc {
-        let mut komut = Command::new("cargo");
+        let mut komut = matris_cargo();
         komut
             .args(["test", "--locked", "--profile", "dev", "--doc"])
             .current_dir(depo.join("compiler"))
@@ -966,8 +1001,25 @@ fn raporu_yaz(depo: &Path, yol: &Path, metin: &str) -> Result<PathBuf, String> {
     Ok(tam_yol)
 }
 
+fn kaynagi_dogrula(
+    rapor: String,
+    ilk: Option<String>,
+    son: Option<String>,
+) -> Result<String, String> {
+    if ilk != son {
+        return Err("Matris çalışırken HEAD değişti. Yeni kaynak için yeniden çalıştırın.".into());
+    }
+    Ok(match ilk {
+        Some(sha) => format!("{rapor}\nKaynak HEAD: `{sha}`\n"),
+        None => rapor,
+    })
+}
+
 fn calistir() -> Result<(), String> {
     let ayarlar = argumanlari_oku()?;
+    // Bekleyen ikinci süreç faz tablosunu da ancak kilidi alınca okur.
+    let _kilit = matris_kilidi(&ayarlar.depo.join("compiler"))?;
+    let kaynak = git_kaynagi(&ayarlar.depo);
     let matris_yolu = ayarlar.depo.join(MATRIS_YOLU);
     let matris = fs::read_to_string(&matris_yolu)
         .map_err(|hata| format!("{} okunamadı: {hata}", matris_yolu.display()))?;
@@ -985,6 +1037,7 @@ fn calistir() -> Result<(), String> {
     sahipligi_dogrula(&fazlar, &hedefler)?;
     let sonuclar = fazlari_calistir(&ayarlar.depo, &fazlar, &hedefler);
     let rapor = dinamik_rapor(&fazlar, &sonuclar);
+    let rapor = kaynagi_dogrula(rapor, kaynak, git_kaynagi(&ayarlar.depo))?;
     println!("{rapor}");
     if let Some(yol) = &ayarlar.rapor {
         let tam_yol = raporu_yaz(&ayarlar.depo, yol, &rapor)?;
@@ -999,25 +1052,7 @@ fn calistir() -> Result<(), String> {
     Ok(())
 }
 
-/// Windows çalışan bir .exe'nin silinmesine izin vermez ama yeniden
-/// adlandırılmasına verir. Cargo her çağrıda ikilileri `target/debug` altına
-/// yeniden uplift ettiğinden (K-182: "failed to remove file ... Access is
-/// denied"), araç içerideki `cargo test` başlamadan kendi dosyasını `.old`
-/// adına taşır; cargo boşalan yola yeni dosyayı yazar, bu süreç eski dosyadan
-/// koşmaya devam eder. Eski `.old` bir önceki koşudan kaldıysa silinir.
-#[cfg(windows)]
-fn kendini_kenara_al() {
-    let Ok(exe) = std::env::current_exe() else {
-        return;
-    };
-    let eski = exe.with_extension("exe.old");
-    let _ = fs::remove_file(&eski);
-    let _ = fs::rename(&exe, &eski);
-}
-
 fn main() -> ExitCode {
-    #[cfg(windows)]
-    kendini_kenara_al();
     match calistir() {
         Ok(()) => ExitCode::SUCCESS,
         Err(hata) => {
@@ -1040,6 +1075,53 @@ mod testler {
             calistirilabilir: None,
             testler: testler.iter().map(|test| (*test).to_string()).collect(),
         }
+    }
+
+    #[test]
+    fn rapor_yalniz_ayni_kaynaga_baglanir() {
+        let a = Some("a".repeat(40));
+        let b = Some("b".repeat(40));
+        assert!(kaynagi_dogrula(String::new(), a.clone(), b).is_err());
+        assert!(kaynagi_dogrula(String::new(), a.clone(), None).is_err());
+        assert!(kaynagi_dogrula(String::new(), a.clone(), a)
+            .unwrap()
+            .contains(&"a".repeat(40)));
+        assert_eq!(
+            kaynagi_dogrula("arşiv".into(), None, None).unwrap(),
+            "arşiv"
+        );
+    }
+
+    #[test]
+    fn matris_hedefi_ayridir_ve_kilit_kosu_sonunda_birakilir() {
+        let komut = matris_cargo();
+        assert!(komut
+            .get_envs()
+            .any(|(anahtar, yol)| anahtar == "CARGO_TARGET_DIR"
+                && yol.is_some_and(|yol| yol == "target/faz-kosusu")));
+        let kok = env::temp_dir().join(format!(
+            "zee-faz-{}-{}",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+        fs::create_dir(&kok).unwrap();
+        let sahip = matris_kilidi(&kok).unwrap();
+        let ikinci = fs::File::options()
+            .read(true)
+            .write(true)
+            .open(kok.join("target/faz-kosusu/kosu.lock"))
+            .unwrap();
+        assert!(matches!(
+            ikinci.try_lock(),
+            Err(std::fs::TryLockError::WouldBlock)
+        ));
+        drop(sahip);
+        ikinci.try_lock().unwrap();
+        drop(ikinci);
+        fs::remove_dir_all(kok).unwrap();
     }
 
     #[test]

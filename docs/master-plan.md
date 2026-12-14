@@ -1,5 +1,10 @@
 TÜRKÇE PROGRAMLAMA DİLİ
 
+K-474 ile [faz matrisi](faz-test-matrisi.md) derleme dizinini koşu boyunca
+ayırır. [K-345](semantic-regresyon-korpusu.md) işçi grubu testinde tek bir
+sağlık yanıtının bütünlüğü ve her PID'nin benzersizliği sınanır. İlk rc.4
+denemesinin nedeni için yeterli kayıt yoktur.
+
 > `a57290f7a1c1fad07cda3f266b2a221f09aa6404` için [K-298 yerel kabulü](urunlesme-k298-kabul-20261016.md) dört stdio kohortunda gözlemsel p95 200 ms hedefini, macOS teslim/kurulum, ordinary UTF-16 ve dar IDE işlev kabulünü kaydeder. Aynı SHA'da ikinci RSS ve dört ASan/Miri3/tam RC kapısı geçti; K-298 dar kabulü kapalı, P19 kısmi kalır. Belge takip commit’i gerçek dış son kapı makbuzuna bağlıdır. [S4](urunlesme-s4-kabul-20261015.md) ve [S3](urunlesme-s3-kabul-20261015.md) kendi kaynaklarında tarihseldir; ürün, insan, fiziksel platform ve yayın kapıları açıktır.
 
 K-299 kabul koşucusu bakımının dar durumu: **dar kaynak/native/arşiv kapsamı kapalı; toplu commit öncesi son belge kapısı gerekli**.

@@ -1,5 +1,12 @@
 # Syntax karar günlüğü
 
+## K-474 ve K-345 — Faz koşusu ile işçi sağlığı (14 Aralık 2026)
+
+Matrisin ikilileri normal Cargo derlemesinden ayrıldı. İkinci matris kilidi
+bekliyor. Sağlık regresyonu aynı tam yanıtta 32 ayrı canlı işçiyi arıyor.
+İlk rc.4 denemesinin saklanmamış stderr çıktısı yüzünden bu iki olayı aynı
+nedene bağlayamıyoruz. [ADR-043](../adr/043-faza-ozgu-test-matrisi.md).
+
 ## K-390 ve K-397 — Örtük MX (14 Aralık 2026)
 
 ZeeMail 0.4.0 isteğini ZM-R006 ve RFC-0044 B4 kapsamında izliyoruz.

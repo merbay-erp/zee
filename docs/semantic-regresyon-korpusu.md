@@ -612,6 +612,11 @@ deterministik kanıt `saglik_yaniti_kopya_acikken_de_baglantiyi_bitirir`
 birim testidir. Linux'ta accept4 atomik olduğundan kip değişmez sonucu
 doğrular. Toplu replay bu kipi atlar; Unix dışında görünür ignored.
 
+Hazır sayılması için tek bir HTTP 200 yanıtında Content-Length ile gövdenin
+bayt uzunluğu uyuşmalı, JSON içinde `durum=hazir`, `isci=canli=32` ve
+32 ayrı pozitif PID bulunmalıdır. Yönetici erken çıkarsa bekleme sona
+erer. HTTP 503 geçişi, bağlantı hatası ve son tam 200 gövdesi ayrı tutulur.
+
 Eksik grupta test, 60 saniyelik bekleme sırasında kaç yanıt okuyabildiğini,
 son dolu sağlık gövdesini ve son başarısız yoklamanın hangi aşamada kaldığını
 ayrı gösterir. Grup sırası, port, yöneticinin durumu ve son 40 stderr satırı

@@ -38,6 +38,22 @@ bir test veya yanıltıcı tek toplam, incelemenin blast-radius bilgisini gizler
    yürüttükleri diğer fazları isteğe bağlı `ek_kapsam` ile bildirir. Bu bağlar
    fail-closed doğrulanır ve blast-radius tablosunda aşağı akıştan ayrı görünür.
 
+### K-474 · Koşu boyunca sabit ikililer (14 Aralık 2026)
+
+Cargo derleme kilidi test çalışırken elde tutulmuyor. Başka bir derleme
+`CARGO_BIN_EXE_dil` yolundaki dosyayı değiştirirse testin kütüphanesi ile
+alt süreci farklı kaynaklardan gelebilir. Matris kendi derlemesini ve iki
+doctest çağrısını `compiler/target/faz-kosusu` altında çalıştırır. Bu dizin
+matris için ayrılmıştır. Aynı checkout'taki matrisler işletim sisteminin
+dosya kilidini sırayla alır. Kilit, faz tablosu okunmadan önce alınır ve
+rapor yazılana dek tutulur. Normal Cargo hedefi ayrı kaldığı için Windows'ta
+çalışan aracı yeniden adlandırmaya gerek kalmaz.
+
+Başlangıç ve bitişte okunan Git HEAD farklıysa rapor yayımlanmaz. Git
+olmadan açılan arşivde SHA alanı yoktur. SHA, çalışma ağacının temizliğini
+ya da koşu sırasında düzenleme yapılmadığını kanıtlamaz. Kesin kabul için
+temiz ve değiştirilmeyen bir checkout gerekir.
+
 ## Reddedilen seçenekler
 
 - **Test dosyalarını ad önekleriyle yaklaşık gruplamak:** unit/bin/doctest ve

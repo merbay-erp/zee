@@ -2570,6 +2570,14 @@ HEAD rotası olmayan yolda HEAD artık GET rotasıyla eşleşir, gövde yazılma
 `compiler/tests/dosya_yaniti_testi.rs::head_get_rotasinda_gercek_surecte_200_govdesiz`,
 `regression/security/head-get-ortuk.dil`. GB-185 eki.
 
+## K-474 — Faz matrisi boyunca aynı derlemeyi kullan
+
+**Kapalı.** [ADR-043](../adr/043-faza-ozgu-test-matrisi.md) uyarınca matris
+kendi hedefinde derlenir. Aynı dizindeki ikinci koşu kilidi bekler. HEAD
+değişimi sonucu geçersiz kılar. `faz_test_matrisi` birim testleri ayrı hedefi,
+kilidin yaşam süresini ve kaynak uyuşmazlığı reddini denetler. Test kanıtı
+[koşu sözleşmesinde](faz-test-matrisi.md) tarif edilir.
+
 ## K-473 — İkili literal ve sonraki komut (K-459 Dilim D, ZM-ZEE-02)
 
 **Durum: KISMİ.** [Ürün H küçültmesi](../dogfood/urun-h/imap-literal-baytlari/README.md)
@@ -5389,6 +5397,12 @@ Kabul+CLOEXEC ile işçi başlatma aynı kilitle sıraya kondu; yanıt sonrası
 `shutdown(Both)`. Kanıt: `web_isci_grubu::unix::testler::saglik_yaniti_kopya_acikken_de_baglantiyi_bitirir`,
 regression `cli/isci-grubu-saglik-mirasi` (lsof//proc); 40 grupta miras
 8 → 0.
+
+14 Aralık ek kanıtı. Gerçek yönetici testi, yalnız aynı tam HTTP 200
+yanıtında hazır durumu, 32 canlı işçi ve 32 ayrı PID görünce geçer.
+Eksik grup, yinelenen PID ve önceki gövdenin yanlış kullanımı ayrı test
+edilir. İlk rc.4 koşusunun stderr kaydı yoktur. Tarihsel kesintinin
+nedeni açık kalır. [Korpus](semantic-regresyon-korpusu.md).
 
 ## K-343 — systemd soketiyle kesintisiz yeniden başlatma (zee-cekirdek B6)
 

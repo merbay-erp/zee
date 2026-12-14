@@ -27,12 +27,54 @@ fn saglik_govdesi(kapi: u16) -> Result<String, String> {
     let mut yanit = String::new();
     akis.read_to_string(&mut yanit)
         .map_err(|e| format!("yanıtı okuma: {e}"))?;
-    yanit
-        .split("\r\n\r\n")
-        .nth(1)
-        .filter(|govde| !govde.is_empty())
-        .map(str::to_owned)
-        .ok_or_else(|| "HTTP ayrıştırma: sağlık gövdesi yok".to_owned())
+    let (baslik, govde) = yanit
+        .split_once("\r\n\r\n")
+        .ok_or_else(|| "HTTP ayrıştırma: sağlık gövdesi yok".to_owned())?;
+    if !baslik.starts_with("HTTP/1.1 200 ") && !baslik.starts_with("HTTP/1.1 503 ") {
+        return Err("beklenmeyen sağlık yanıtı".into());
+    }
+    let boy = baslik
+        .lines()
+        .find_map(|s| s.strip_prefix("Content-Length: "))
+        .and_then(|s| s.parse::<usize>().ok());
+    if boy != Some(govde.len()) || govde.is_empty() {
+        return Err("sağlık gövdesi eksik veya fazla".into());
+    }
+    if baslik.starts_with("HTTP/1.1 503 ") {
+        return Err(format!("HTTP 503: {govde}"));
+    }
+    Ok(govde.to_owned())
+}
+
+// Sadece tek bir tamamlanmış hazır yanıtı kullan. Alt dize eşleşmesi yanlış
+// bir işçi sayısını, tekrarlanan PID'leri ya da eski durumu maskeleyebilir.
+fn hazir_pidler(govde: &str) -> Option<Vec<u32>> {
+    let yanit: serde_json::Value = serde_json::from_str(govde).ok()?;
+    if yanit["durum"] != "hazir" || yanit["isci"] != 32 || yanit["canli"] != 32 {
+        return None;
+    }
+    let pidler: Vec<u32> = serde_json::from_value(yanit["surecler"].clone()).ok()?;
+    let benzersiz = pidler.iter().collect::<std::collections::BTreeSet<_>>();
+    (pidler.len() == 32 && benzersiz.len() == 32 && !pidler.contains(&0)).then_some(pidler)
+}
+
+#[test]
+fn saglik_tam_ve_benzersiz_hazir_grup_ister() {
+    let mut g = serde_json::json!({"durum":"hazir", "canli":32, "isci":32,
+        "surecler": (1..=32).collect::<Vec<u32>>()});
+    assert_eq!(hazir_pidler(&g.to_string()).unwrap().len(), 32);
+    for (alan, deger) in [
+        ("canli", serde_json::json!(320)),
+        ("isci", serde_json::json!(31)),
+        ("durum", serde_json::json!("kapaniyor")),
+    ] {
+        let mut bozuk = g.clone();
+        bozuk[alan] = deger;
+        assert!(hazir_pidler(&bozuk.to_string()).is_none());
+    }
+    g["surecler"][1] = serde_json::json!(1);
+    assert!(hazir_pidler(&g.to_string()).is_none());
+    assert!(hazir_pidler("eksik").is_none());
 }
 
 #[derive(Default)]
@@ -40,6 +82,7 @@ struct SaglikTanisi {
     basarili: usize,
     son_govde: Option<String>,
     son_hata: Option<String>,
+    son_gecis: Option<String>,
 }
 
 impl SaglikTanisi {
@@ -51,7 +94,11 @@ impl SaglikTanisi {
                 self.son_govde.insert(govde)
             }
             Err(hata) => {
-                self.son_hata = Some(hata);
+                if hata.starts_with("HTTP 503: ") {
+                    self.son_gecis = Some(hata);
+                } else {
+                    self.son_hata = Some(hata);
+                }
                 ""
             }
         }
@@ -68,6 +115,9 @@ fn saglik_hatasi_onceki_govdeyi_yalniz_tani_icin_saklar() {
     tani.kaydet(Ok(r#"{"canli":31}"#.into()));
     assert_eq!(tani.son_hata.as_deref(), Some("yanıtı okuma"));
     assert_eq!(tani.basarili, 2);
+    assert_eq!(tani.kaydet(Err("HTTP 503: eksik".into())), "");
+    tani.kaydet(Err("EOF".into()));
+    assert_eq!(tani.son_gecis.as_deref(), Some("HTTP 503: eksik"));
 }
 
 /// Linux: `/proc/<pid>/fd` soket inode'ları `/proc/net/tcp` içinde yerel ya
@@ -222,15 +272,11 @@ pub fn calistir(kaynak_yolu: &Path) -> (i64, Vec<String>) {
             let mut tani = SaglikTanisi::default();
             let pidler: Vec<u32> = loop {
                 let govde = tani.kaydet(saglik_govdesi(saglik));
-                if govde.contains("\"canli\":32") || Instant::now() >= son {
-                    break govde
-                        .split("\"surecler\":[")
-                        .nth(1)
-                        .and_then(|k| k.split(']').next())
-                        .unwrap_or_default()
-                        .split(',')
-                        .filter_map(|p| p.parse().ok())
-                        .collect();
+                if let Some(pidler) = hazir_pidler(govde) {
+                    break pidler;
+                }
+                if Instant::now() >= son || yonetici.try_wait().is_ok_and(|c| c.is_some()) {
+                    break Vec::new();
                 }
                 std::thread::sleep(Duration::from_millis(50));
             };
@@ -249,12 +295,13 @@ pub fn calistir(kaynak_yolu: &Path) -> (i64, Vec<String>) {
                 eprintln!(
                     "K-345 tanı: grup {sira}/{GRUP}, {} işçi PID'i (32 beklenir), yönetici {:?}\n\
                      Sağlık portu {saglik}, işçiler beklenirken okunan yanıt sayısı {}\n\
-                     Son sağlık gövdesi: {}\nSon yoklama hatası: {}\n\
+                     Son sağlık gövdesi: {}\nSon geçiş: {}\nSon yoklama hatası: {}\n\
                      --- yönetici stderr (son 40 satır) ---\n{kuyruk}",
                     pidler.len(),
                     yonetici.try_wait(),
                     tani.basarili,
                     tani.son_govde.as_deref().unwrap_or("yok"),
+                    tani.son_gecis.as_deref().unwrap_or("yok"),
                     tani.son_hata.as_deref().unwrap_or("yok"),
                 );
             }

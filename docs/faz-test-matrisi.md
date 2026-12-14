@@ -98,7 +98,9 @@ seçiciler doğrudan kanıt taşır. Aşağı akış sütunu mimari yayılımı 
 ## Çalıştırma sözleşmesi
 
 `cargo run --locked --bin faz_test_matrisi -- --denetle --rapor target/faz-test-matrisi.md` önce bütün test hedeflerini JSON Cargo çıktısından
-derler. Her gerçek test kimliğinin tam bir faz sahibi olduğunu, ek kapsamın
+derler. İç Cargo komutları `target/faz-kosusu` kullanır. Matrisler bu dizini
+sırayla kullanır. HEAD değişirse koşu geçerli sayılmaz (K-474).
+Her gerçek test kimliğinin tam bir faz sahibi olduğunu, ek kapsamın
 yalnız bilinen fazlara ve kendi birincil seçicisine bağlandığını ve bu belgenin
 güncel kaldığını doğrular; ardından fazları ayrı çalıştırıp test sayısı,
 pass/fail/ignored ve duvar süresini dinamik Markdown raporuna yazar. `cfg`
