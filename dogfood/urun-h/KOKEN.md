@@ -42,3 +42,20 @@ adres, yerel yol ve ürünün geri kalan kaynağı taşınmaz (ADR-087). Etkilen
 ürün kaynakları SMTP oturum durum makinesi ve ASCII metin yardımcılarıdır.
 Ürün kaydı compiler değişikliği getirmez; RFC-0039'un her alt RFC'si bu
 kökü kanıt olarak anar.
+
+## K-473, ZM-ZEE-02 — IMAP literal'inin ham baytlarını taşıma
+
+Ürün H’nin özel deposunda `7a0f5dfa7356e9441de012058ebdaacdb75da166` commit’indeki dosyaların Git nesneleri üzerinden alınan özetler aşağıdadır. `docs/plan/rekabet-durum.md` satır 56 ve 68 bu isteği ZEE-02 olarak izler.
+
+| Kaynak | Gözlem | SHA-256 |
+|---|---|---|
+| `imap/kaynak/ana.dil:44–68` | En çok 8192 baytlık bellekte okuma geçersiz UTF-8'i reddeder. | `2fb1360ad879243f1632e523d49ae5f9ea19a758033d27d35e6ed1fcef2dfac9` |
+| `imap/kaynak/imap_ileti.dil:63–125,192–210` | Bir ile üç bayt arasındaki yarım UTF-8 ucu base64'ten geçici dosyaya çözülür. Dosya doğrulanıp bağlantıya aktarılır ve silinir. Ayrı CR ve LF de dosyadan gönderilir. | `6ddf809214ea656e840a5f2caf826fd64b9b10a7a8753a6ce50041b2aba51beb` |
+| `imap/kaynak/imap-literal-cr.bin` | Tek bayt `0d`. | `9d1e0e2d9459d06523ad13e28a4093c2316baafe7aec5b25f30eba2e113599c4` |
+| `imap/kaynak/imap-literal-lf.bin` | Tek bayt `0a`. | `01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b` |
+| `docs/plan/rekabet-durum.md` | Ürün gereksinimi ve ilgili protokol sınırları. | `e5f81ae2c8e9fdfb437088a07da0ab9ea7dd606ca97ac418347b76c8f28a0a12` |
+
+[Küçültme](imap-literal-baytlari/ana.dil) bu iki ürün yolunu tek bağlantıda
+birleştirir. Boy satırı, ilk baytı ayırma, dosya özeti karşılaştırması ve
+`A2 NOOP` sınama içindir. Gerçek ileti veya hesap verisi içermez.
+[Çalıştırma ve kapsam](imap-literal-baytlari/README.md).

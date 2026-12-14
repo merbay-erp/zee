@@ -112,14 +112,14 @@ Kaynak: `docs/dogfood-projeleri-v1.tsv + dogfood/korpus-v1.tsv`
 | legacy-panel | 6 | 4 | 0 | 7 | 3 | 10 |
 | urun-e | 1 | 0 | 0 | 1 | 0 | 1 |
 | urun-g | 1 | 0 | 0 | 1 | 0 | 1 |
-| urun-h | 34 | 9 | 3 | 33 | 13 | 46 |
+| urun-h | 35 | 9 | 3 | 34 | 13 | 47 |
 | urun-i | 2 | 0 | 0 | 2 | 0 | 2 |
 | urun-j | 3 | 14 | 0 | 16 | 1 | 17 |
 | zeedili-com | 0 | 0 | 1 | 1 | 0 | 1 |
 | zee-cekirdek | 16 | 1 | 5 | 22 | 0 | 22 |
 | zee-erp | 2 | 0 | 0 | 2 | 0 | 2 |
 
-Toplam korpus vakası: 130.
+Toplam korpus vakası: 131.
 
 ## Deprecation kayıtları
 

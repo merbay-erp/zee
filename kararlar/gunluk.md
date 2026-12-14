@@ -1,5 +1,13 @@
 # Syntax karar günlüğü
 
+## K-473 — İki parçalı literal (14 Aralık 2026)
+
+K-459 Dilim D'yi [RFC-0053](../rfcs/0053-sinirli-bayt-gc.md) taslağıyla
+izliyoruz. Ürün H'nin tek bağlantıda küçük ikili parçaları gönderebilmek
+için neden dosya oluşturduğunu gerçek TCP sınamasıyla gösterdik. İlk baytı
+ayrı okuma tekniği örneğe aittir. Mevcut metin okuma ve parça yazma
+kuralları korundu. Doğrudan G/Ç için dil kararı açık.
+
 ## K-472 — Programın ürettiği hata (14 Aralık 2026)
 
 K-462'de programın verdiği kod ve veri, çalışma zamanının verdiğiyle aynı

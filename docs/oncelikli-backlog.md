@@ -2570,6 +2570,17 @@ HEAD rotası olmayan yolda HEAD artık GET rotasıyla eşleşir, gövde yazılma
 `compiler/tests/dosya_yaniti_testi.rs::head_get_rotasinda_gercek_surecte_200_govdesiz`,
 `regression/security/head-get-ortuk.dil`. GB-185 eki.
 
+## K-473 — İkili literal ve sonraki komut (K-459 Dilim D, ZM-ZEE-02)
+
+**Durum: KISMİ.** [Ürün H küçültmesi](../dogfood/urun-h/imap-literal-baytlari/README.md)
+mevcut dilde 2–8192 baytı iki blokta alır. Birleşik dosyanın SHA-256
+özetini denetler, parçaları sırayla döndürür ve izleyen komutu korur.
+`ag_baglantisi_surec_testi` içindeki iki `imap_literal_` sınaması TCP,
+sınır aşımı, erken kapanma, yarım okuma, süre dolması ve hedefin korunmasını
+kapsar. Beş dosya oluşturma maliyeti sürer. [RFC-0053](../rfcs/0053-sinirli-bayt-gc.md)
+taslaktır. Doğrudan `Baytlar` yazımı, tam okuma, dosya pencereleri, kısa
+yazma ve TLS kanıtı açık. Yeni kalıp veya üretim yetkinliği eklenmedi.
+
 ## K-472 — Program hatasının çalışma zamanı koduyla çakışması
 
 **Durum: KAPALI.** K-462'nin uygulaması, programın ürettiği `C029` ve
@@ -2601,8 +2612,13 @@ sırayla eşleşmeli, tek bitiş satırının hemen ardından EOF gelmelidir.
 yanlış UID, hatalı satır sonu, eksik satır ve bitişten sonraki ek veri gibi
 durumları aynı okuyucuyla sınar. GB-218 depo içi kanıtla kapandı.
 Çekirdek tamponunun dolma anı ölçülmedi. Ürün H'nin kendi ortamındaki
-ölçümü henüz gelmedi. "Yazma ilerlemiyorsa N saniyede kapat" isteği ayrı
-iştir ve açılmadı. K-471, v1.0.0-rc.4 kaynağında yoktur.
+ölçümü henüz gelmedi. K-471, v1.0.0-rc.4 kaynağında yoktur.
+
+**ZM-ZEE-05 açık (14 Aralık).** Okuma boşta süresinden bağımsız yazma
+ilerleme süresi ayrı bir ürün isteğidir. Tampon dolduğunda okumayan
+istemcinin kaynağı bırakılmalı. Az da olsa düzenli okuyan bir istemci
+kardeş bağlantıyı bekletmemeli. Başarılı yazmanın adım payı bu süreyi
+tanımlamaz. Üç milyon satırlık ürün denemesi de bekleniyor.
 
 ## K-470 — Çözülemeyen birim için kök neden notu
 
@@ -2845,7 +2861,7 @@ alanları mutlak konumdan okuduğu için durum tutan okuyucu açılmadı. Kanıt
 önekli yazım açılmadı. Kanıt: `baytlar_testi`, `kodlama` kâhini,
 `dogfood/urun-j/korpus/j009-*`.
 
-Açık: Dilim D (bağlantı ve dosyayla `Baytlar` alışverişi; ayrı RFC) ve ürünün
+Açık: Dilim D (bağlantı ve dosyayla `Baytlar` alışverişi, K-473, [RFC-0053](../rfcs/0053-sinirli-bayt-gc.md)) ve ürünün
 gerçek çerçeveleriyle eski/yeni yolun süre, tahsis ve bellek ölçümü (ürün
 deposunda). Ürünün gerçek vektörlerinin birebir koşusu ürün deposunda
 yapılır; açık depoda yalnız yer tutuculu ayna durur.
@@ -3513,6 +3529,16 @@ alınması; gerçek internette DANE/MTA-STS
 Açık: açılışta DNS `p=` eşleme denetimi; gerçek internette DANE/MTA-STS
 teslim ve `dkim=pass` kanıtı (insan adımı).
 
+**B4c açık (ürün H, 14 Aralık).** RFC-0044 B4a'da `istemci_kaydi`
+PKIX sonucunu ve sunulan zincirin özetlerini verir. Bir özetin bu listede
+yer alması, doğrulanmış bir sertifika yolunu kanıtlamaz. Ürün, DNSSEC ile
+doğrulanmış TLSA kullanım 2 için MX adıyla birlikte belirlenen güven
+çapasına kadar yol doğrulaması istiyor. Genel güven deposunu değiştirmeyen
+yerel test CA'sıyla `2 0 1` ve `2 1 1` olumlu vakaları, yola katılmayan
+eşleşen CA, yanlış MX, süresi dolmuş yaprak ve kopuk yol retleri gerekli.
+Ret halinde düz metne geçiş yapılmadan teslim ertelenmeli. Bu kontroller
+B4a kanıtına dahil değildir.
+
 ## K-390 — DNS stub çözücü ve gelen posta doğrulaması (RFC-0044 B1, B2)
 
 **Durum: AÇIK — B1a KAPALI (24 Kasım 2026), B1b + B2b KAPALI (25 Kasım
@@ -3945,6 +3971,15 @@ ayrı K-işi olur. GB-175.
 
 Kanıt: `compiler/tests/web_testi.rs`
 `parola_degisiminde_oteki_oturumlar_mevcut_yuzeyle_kapatilir`.
+
+**Eşzamanlı giriş açık (ürün H, 14 Aralık).** Mevcut iptal işlemi başka
+bir süreçte henüz kaydedilmemiş girişi göremez. Öneri, parola değişiminde
+kullanıcı neslini ilerletmek ve doğrulamada okunan nesli oturum kaydıyla
+aynı atomik işlemde karşılaştırmak. Ortak depolu iki süreçte eski parola
+doğrulamasını durdurup değişikliği tamamlayan sınama gerekli. Geciken
+istek oturum veya geçerli çerez üretememeli. Ters sırada önceki oturum
+iptal edilmeli. Başka kullanıcının oturumu ve yeni giriş geçerli kalmalı.
+Geri alınan işlem nesli ilerletmemeli. GB-175'in mevcut kapsamı değişmedi.
 
 ## K-403 — Yanıt ve yönlendirme rota gövdesini bitirir (ADR-178)
 
@@ -4540,6 +4575,10 @@ tekil kapılar; koşu başına benzersiz birim adı; başta eski birim temizliğ
 soket başlatma hatasında status/günlük/`ss` teşhisi ve en çok üç deneme.
 Ürün kodu değişmedi.
 
+**Ürün J, 14 Aralık.** UDP gereksinimi açık. ADR-162'deki adlı akış
+soketi devri datagram desteğini kapsamaz. Ürünün datagram sınırlarını ve
+gönderen adresini koruyan ayrı bir örneğine ihtiyaç var.
+
 ## K-374 — Erken red yanıtı okunmamış istekle RST'ye dönüşmesin
 
 **Durum: KAPALI.** Kaynak: RFC-0041 (K-373) incelemesi; ZeeMail (urun-h)
@@ -4914,6 +4953,12 @@ compiler, grammar, tanı, CLI, spec ve dil yüzeyi değişmedi; uygulama ayrıca
 `dogfood-change` kapısı ve proje sahibi kararı ister (büyük olasılıkla V1
 sonrası). RFC-0039'a bağımlı değildir, büyük gövde tutamak ilkelini onunla
 paylaşır. V1 kapısı değildir.
+
+**ZM-ZEE-04 açık (14 Aralık).** Ürün H koleksiyon ve zamanlama kutusu için
+`MKCALENDAR`, `PROPPATCH`, `MKCOL` ve gerekli DAV `POST` yönlendirmesini
+istiyor. Her yöntem kimlik, kaynak sahibi ve izin denetimleriyle kabul ve
+ret sınaması gerektirir. RFC-0047'nin uygulanmış dilimi genişletilmedi.
+ZM-ZEE-03 JMAP beklemede kalır.
 
 ## K-354 — Ağ sunucusu yetkinliği çatı RFC taslağı
 

@@ -1264,3 +1264,116 @@ fn buyuk_yanit_gercek_sokette_geri_basincla_kesilmeden_yazilir() {
     assert_eq!(kod, Some(0), "{stderr}");
     assert!(!stderr.contains("C023"), "{stderr}");
 }
+
+/// K-473 (ürün H, ZM-ZEE-02). Sunucu yardımcısının devrettiği soketin adı
+/// smtp_v4. Proje kaynağında yalnızca dinleyicinin bu adını uyarla.
+fn imap_literal_sunucusu(bosta_sn: u64) -> Sunucu {
+    let kaynak = include_str!("../../dogfood/urun-h/imap-literal-baytlari/ana.dil")
+        .replace("\"imap_v4\" dinleyicisinde", "\"smtp_v4\" dinleyicisinde");
+    let ayarlar = format!(
+        "yetkinlikler \"ağ-dinleyici\", \"dosya-okuma\", \"dosya-yazma\" listesi olsun\n\
+         bağlantı_sınırı 1 olsun\nbağlantı_boşta_süresi {bosta_sn} olsun\n"
+    );
+    Sunucu::baslat(&ayarlar, &kaynak, None)
+}
+
+const IMAP_ISTEK: &[u8] = b"5\r\n\x00\x80\xff\r\nA2 NOOP\r\n";
+
+fn imap_literal_yaniti(sunucu: &Sunucu, mut a: Istemci, beklenen: &[u8]) {
+    let mut gelen = Vec::new();
+    a.okuyucu
+        .by_ref()
+        .take(beklenen.len() as u64 + 1)
+        .read_to_end(&mut gelen)
+        .expect("literal ve EOF");
+    assert_eq!(gelen, beklenen);
+    assert!(bekle_ki(|| sunucu.blok_dosyalari().is_empty()));
+}
+
+fn imap_yarim_blok(sunucu: &Sunucu, beklenen: &[u8]) -> bool {
+    matches!(sunucu.blok_dosyalari().as_slice(), [yol]
+        if std::fs::read(yol).ok().as_deref() == Some(beklenen))
+}
+
+fn imap_beklenen(ham: &[u8]) -> Vec<u8> {
+    let mut yanit = ham.to_vec();
+    yanit.extend_from_slice(format!("A2 OK {}\r\n", sha256(ham)).as_bytes());
+    yanit
+}
+
+#[test]
+fn imap_literal_iki_blok_ve_ardindaki_komut_bayt_bayt_korunur() {
+    let mut sunucu = imap_literal_sunucusu(30);
+    let hedef = sunucu.kok().join("literal.bin");
+    let yanit = imap_beklenen(b"\x00\x80\xff\r\n");
+    let mut a = sunucu.baglan();
+    a.gonder(IMAP_ISTEK);
+    imap_literal_yaniti(&sunucu, a, &yanit);
+    assert!(!hedef.try_exists().unwrap());
+
+    // TCP yazımları birleşebilir. İkinci bloğun önce ilk baytını, sonra
+    // CR'ye kadarki bölümünü dosyada görmeden sonrakini gönderme.
+    let mut b = sunucu.baglan();
+    b.gonder(b"5\r\n\x00\x80");
+    assert!(bekle_ki(|| imap_yarim_blok(&sunucu, b"\x80")));
+    b.gonder(b"\xff\r");
+    assert!(bekle_ki(|| imap_yarim_blok(&sunucu, b"\x80\xff\r")));
+    b.gonder(b"\nA2 NOOP\r\n");
+    imap_literal_yaniti(&sunucu, b, &yanit);
+
+    // Beş baytlık örneğe sabitlenmediğini ve üst sınırın dahil olduğunu göster.
+    for boy in [2, 8192] {
+        let ham: Vec<_> = (0..boy).map(|i| (i % 256) as u8).collect();
+        let mut c = sunucu.baglan();
+        c.gonder(format!("{boy}\r\n").as_bytes());
+        c.gonder(&ham);
+        c.gonder(b"A2 NOOP\r\n");
+        imap_literal_yaniti(&sunucu, c, &imap_beklenen(&ham));
+        assert!(!hedef.try_exists().unwrap());
+    }
+    sunucu.sigterm();
+    let (kod, stderr) = sunucu.bitir(Duration::from_secs(30));
+    assert_eq!(kod, Some(0), "{stderr}");
+}
+
+#[test]
+fn imap_literal_sinir_eof_yarim_blok_ve_sureyi_ayirir_hedefi_ezmez() {
+    let mut sunucu = imap_literal_sunucusu(2);
+    let hedef = sunucu.kok().join("literal.bin");
+    for (istek, tur) in [
+        ("8193\r\n", "boyut_aşımı"),
+        ("1\r\n", "geçersiz"),
+        ("x\r\n", "geçersiz"),
+        ("2\r\nabA9 NOOP\r\n", "komut"),
+    ] {
+        let mut a = sunucu.baglan();
+        a.gonder(istek.as_bytes());
+        imap_literal_yaniti(&sunucu, a, format!("A2 NO {tur}\r\n").as_bytes());
+    }
+
+    // Boy satırından sonra 0, 1 ve 4 baytta yazma ucunu kapat.
+    for (boy, tur) in [(0, "kapandı"), (1, "yarım"), (4, "yarım")] {
+        let mut a = sunucu.baglan();
+        a.gonder(&IMAP_ISTEK[..3 + boy]);
+        a.akis.shutdown(std::net::Shutdown::Write).unwrap();
+        imap_literal_yaniti(&sunucu, a, format!("A2 NO {tur}\r\n").as_bytes());
+        assert!(!hedef.try_exists().unwrap());
+    }
+    // Yazma ucu açık ve aynı son bayt eksik. Hata türü farklı olmalı.
+    let mut a = sunucu.baglan();
+    a.gonder(&IMAP_ISTEK[..7]);
+    imap_literal_yaniti(&sunucu, a, "A2 NO zaman_aşımı\r\n".as_bytes());
+    assert!(!hedef.try_exists().unwrap());
+
+    let mut a = sunucu.baglan();
+    a.gonder(IMAP_ISTEK);
+    imap_literal_yaniti(&sunucu, a, &imap_beklenen(b"\x00\x80\xff\r\n"));
+    std::fs::write(&hedef, b"ilk").unwrap();
+    let mut a = sunucu.baglan();
+    a.gonder(IMAP_ISTEK);
+    imap_literal_yaniti(&sunucu, a, b"A2 NO dosya\r\n");
+    assert_eq!(std::fs::read(hedef).unwrap(), b"ilk");
+    sunucu.sigterm();
+    let (kod, stderr) = sunucu.bitir(Duration::from_secs(30));
+    assert_eq!(kod, Some(0), "{stderr}");
+}

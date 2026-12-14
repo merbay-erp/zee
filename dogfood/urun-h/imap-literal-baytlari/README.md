@@ -1,0 +1,33 @@
+# K-473 — İki parçalı ikili literal
+
+[Ürün H'deki iki ayrı dosya yolunu](../KOKEN.md) tek bağlantıda sınayan
+küçültme. Bu program yalnızca yerel sınama içindir. Bir IMAP hizmeti sunmaz.
+
+```sh
+cd compiler
+cargo run --locked -- denetle ../dogfood/urun-h/imap-literal-baytlari
+cargo test --locked --test ag_baglantisi_surec_testi imap_literal_
+```
+
+Unix sınaması geçici proje ve çekirdeğin seçtiği bir TCP portu kullanır.
+Her oturum için ondalık boy ve CRLF, ardından tam o kadar bayt, ardından
+`A2 NOOP` ve CRLF gönderilir. Başarılı yanıt ham baytlar, `A2 OK `, 64
+haneli SHA-256 özeti ve CRLF içerir. Ardından bağlantı kapanır.
+
+| Sınama | Gözlem |
+|---|---|
+| `5\r\n`, `00 80 ff 0d 0a`, `A2 NOOP\r\n` | Aynı beş bayt ve `800dd28a75a5b25650c7017756a8637a27fdf5779f8bcd50f7e10892c751b307` |
+| 2 ve 8192 bayt | Her iki sınır da kabul edilir |
+| 8193 bayt bildirimi | Gövde beklemeden `boyut_aşımı` |
+| İlk bayttan önce EOF | `kapandı` |
+| İlk bayttan sonra eksik gövde ve EOF | `yarım` |
+| Son bayt gelmez, yazma ucu açık kalır | `zaman_aşımı` |
+| Hedef dosya önceden var | `dosya`, eski içerik korunur |
+
+Örnek ilk baytı ayrı alarak eksik gövdeyi ayırt eder. Her blok geçici
+dosyadan base64 ile belleğe geçer. Birleşimin dosya özetini doğrulamak
+için bir, iki parçayı geri göndermek için iki dosya daha oluşturulur.
+Toplam beş dosya bu örneğin maliyetidir. Sabit hedef yalnız tek bağlantılı
+sınama projesine aittir. İki aktarım çağrısı işletim sistemini kısa yazmaya
+zorlamaz. Doğrudan bayt işlemleri [RFC-0053](../../../rfcs/0053-sinirli-bayt-gc.md)
+taslağındadır.

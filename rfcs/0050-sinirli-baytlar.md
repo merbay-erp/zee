@@ -3,7 +3,7 @@
 - **Durum:** **kısmi kabul** — Dilim A, B ve C 12 Aralık 2026'da uygulandı
   ([ADR-185](../adr/185-baytlar-deger-turu.md), [ADR-186](../adr/186-konumlu-bayt-okuma.md),
   [ADR-187](../adr/187-tamsayi-yazimi-ve-yerinde-buyume.md), spec/26). Dilim D
-  ayrı RFC'ye kalır.
+  [RFC-0053](0053-sinirli-bayt-gc.md) taslağında izlenir.
 - **Tarih:** 11 Aralık 2026
 - **İş:** K-459
 - **İlgili belgeler:** [RFC-0039](0039-ag-sunucusu-yetkinligi.md),
@@ -32,7 +32,7 @@ kodunda yaparak yazabilir. Bu RFC, sınırları dil tarafından denetlenen bir
 | A | `Baytlar` değer türü, kurma, karşılaştırma, birleştirme, metin/onaltılık/base64 dönüşüm | **uygulandı** (K-459) |
 | B | Konumlu, sınır denetimli okuma: `u8`/`u16be`/`u32be` alan ve dilim | **uygulandı** (K-459; okuyucu yerine durumsuz okuma, ADR-186) |
 | C | Aralık denetimli `u8`/`u16be`/`u32be` tamsayı yazımı, yerinde büyüme | **uygulandı** (K-459; uzunluk önekli yazım açılmadı, ADR-187) |
-| D | Bağlantıdan `Baytlar` okuma ve bağlantıya `Baytlar` yazma | ayrı RFC'ye kalır; çoklu bağlantı modeline bağlı |
+| D | Bağlantıdan `Baytlar` okuma ve bağlantıya `Baytlar` yazma | [RFC-0053](0053-sinirli-bayt-gc.md) taslağı, bağlantı modeli açık |
 
 ## Hedef olmayanlar
 
