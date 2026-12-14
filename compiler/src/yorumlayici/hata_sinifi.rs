@@ -1,4 +1,4 @@
-//! Hata sınıfı (K-462, RFC-0052): yakalanabilir hatanın `kod` ve `tür`ünden
+//! Hata sınıfı (K-462, RFC-0052): çalışma zamanı hatasının `kod` ve `tür`ünden
 //! türetilen, kapalı kümeden karar alanı. Hata değerinde saklanmaz; var olan
 //! `kod`, `tür`, `verisi` ve JSON çıktıları değişmez.
 
@@ -17,6 +17,7 @@ pub(super) const BELIRSIZ: &str = "belirsiz";
 const TUR_TABLOSU: &[(&str, &str, &str)] = &[
     // C030 — ağ bağlantısı
     ("C030", "kapandı", KAPANIS),
+    ("C030", "eksik", KALICI),
     ("C030", "kapanıyor", KAPANIS),
     ("C030", "zaman_aşımı", GECICI),
     ("C030", "yazılamadı", GECICI),
@@ -136,6 +137,9 @@ fn veritabani_sinifi(hata: &HataDegeri) -> &'static str {
 }
 
 pub(super) fn sinif(hata: &HataDegeri) -> &'static str {
+    if hata.program_uretti {
+        return BELIRSIZ;
+    }
     if hata.kod == "C025" {
         return veritabani_sinifi(hata);
     }
@@ -157,6 +161,7 @@ mod testler {
 
     fn hata(kod: &str, veri: &[(&str, &str)]) -> HataDegeri {
         HataDegeri {
+            program_uretti: false,
             kod: kod.into(),
             mesaj: String::new(),
             neden: None,
@@ -261,6 +266,16 @@ mod testler {
         // Ürün H: uzun satır kalıcı yanıt ister, zaman aşımı geçici.
         assert_eq!(sinif(&hata("C030", &[("tür", "satır_uzun")])), SINIR);
         assert_eq!(sinif(&hata("C030", &[("tür", "zaman_aşımı")])), GECICI);
+    }
+
+    #[test]
+    fn koken_yalniz_sinifi_degistirir() {
+        let asil = hata("C025", &[("sqlstate", "40001")]);
+        let mut taklit = asil.clone();
+        taklit.program_uretti = true;
+        assert_eq!(asil, taklit);
+        assert_eq!(sinif(&asil), GECICI);
+        assert_eq!(sinif(&taklit), BELIRSIZ);
     }
 
     #[test]

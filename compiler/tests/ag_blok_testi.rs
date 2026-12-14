@@ -708,3 +708,152 @@ fn base64_aktarim_son_satiri_tam_kisa_dosyada_toplam_otesi_bos() {
         }
     }
 }
+
+#[test]
+fn ham_baytlar_parcalanma_tur_sinir_ve_sifir_uzunluk() {
+    let kaynak = r#"
+"smtp_v4" dinleyicisinde bağlantı geldiğinde
+    aşım bağlantıdan 65 baytı ham okumayı dene olsun
+    aşım başarısızsa
+        hata aşımın hatası olsun
+        veri hatanın verisi olsun
+        verinin "tür" değeri yaz
+    sıfır bağlantıdan 0 baytı ham okumayı dene olsun
+    sıfır başarılıysa
+        paket sıfırın değeri olsun
+        sonuç bağlantıya paket baytlarını yazmayı dene olsun
+        sonuç başarılıysa
+            sonucun değeri yaz
+    alınan bağlantıdan 64 baytı ham okumayı dene olsun
+    alınan başarılıysa
+        paket alınanın değeri olsun
+        fazla paket ile paket olsun
+        ret bağlantıya fazla baytlarını yazmayı dene olsun
+        ret başarısızsa
+            hata retin hatası olsun
+            veri hatanın verisi olsun
+            verinin "tür" değeri yaz
+        sonuç bağlantıya paket baytlarını yazmayı dene olsun
+        sonuç başarılıysa
+            sonucun değeri yaz
+    komut bağlantıdan satır okumayı dene olsun
+    komut başarılıysa
+        komutun değeri yaz
+    bağlantıyı kapat
+"#;
+    let mut veri: Vec<u8> = (0..64).map(|n| (n * 73) as u8).collect();
+    veri.extend_from_slice(b"A2 NOOP\r\n");
+    let program = dil::kaynagi_derle(kaynak).unwrap();
+    for kesim in 1..veri.len() {
+        let mut io = ToplayanIo::yeni(Vec::new());
+        io.baglanti.ayar.satir_siniri = 64;
+        io.baglanti.bekleyenler.push_back(SahteBaglanti::yeni(
+            "smtp_v4",
+            "127.0.0.1",
+            &[&veri[..kesim], &veri[kesim..]],
+        ));
+        calistir_io(&program, &mut io).unwrap();
+        assert_eq!(
+            io.cikti,
+            ["boyut_aşımı", "0", "boyut_aşımı", "64", "A2 NOOP"],
+            "{kesim}"
+        );
+        assert_eq!(io.baglanti.baglantilar[0].ham_giden, veri[..64]);
+    }
+    for ifade in [
+        "bağlantıdan 1 baytı ham okumayı dene",
+        "bağlantıya paket baytlarını yazmayı dene",
+    ] {
+        let kaynak = format!("paket boş baytlar olsun\nsonuç {ifade} olsun\n");
+        let program = dil::kaynagi_derle(&kaynak).unwrap();
+        let hata = dil::cozumleyici::yetkinlikleri_denetle(
+            &program,
+            &dil::yetkinlik::YetkinlikPolitikasi::kapali(),
+        )
+        .expect_err("ağ veya ağ-dinleyici gerekir");
+        assert_eq!(hata.kod, "T054");
+        let hata = calistir_io(&program, &mut ToplayanIo::yeni(Vec::new()))
+            .expect_err("etkin bağlantı gerekir");
+        assert_eq!(hata.kod, "C030");
+    }
+    for ifade in [
+        "bağlantıdan \"2\" baytı ham okumayı dene",
+        "bağlantıya \"metin\" baytlarını yazmayı dene",
+    ] {
+        assert_eq!(
+            dil::kaynagi_derle(&format!("sonuç {ifade} olsun\n"))
+                .unwrap_err()
+                .kod,
+            "T034"
+        );
+    }
+}
+
+#[test]
+fn ham_baytlar_eksik_akisi_yeni_komut_olarak_okumaz() {
+    let kaynak = r#"
+"smtp_v4" dinleyicisinde bağlantı geldiğinde
+    okuma bağlantıdan 16 baytı ham okumayı dene olsun
+    okuma başarısızsa
+        hata okumanın hatası olsun
+        veri hatanın verisi olsun
+        verinin "tür" değeri yaz
+        hatanın sınıfı yaz
+    komut bağlantıdan satır okumayı dene olsun
+    komut başarısızsa
+        hata komutun hatası olsun
+        veri hatanın verisi olsun
+        verinin "tür" değeri yaz
+"#;
+    for (sessiz, tur, sinif) in [(true, "zaman_aşımı", "geçici"), (false, "eksik", "kalıcı")]
+    {
+        let mut io = ToplayanIo::yeni(Vec::new());
+        let mut b = SahteBaglanti::yeni("smtp_v4", "127.0.0.1", &[b"A2 NOOP\r\n"]);
+        b.sessiz_kalir = sessiz;
+        io.baglanti.bekleyenler.push_back(b);
+        calistir(kaynak, &mut io);
+        assert_eq!(io.cikti, [tur, sinif, "kapandı"]);
+    }
+}
+
+#[test]
+fn ham_baytlar_izi_iceriksiz_yazim_oynar_basarili_okuma_reddedilir() {
+    for (ifade, okuma) in [
+        ("bağlantıdan 5 baytı ham okumayı dene", true),
+        ("bağlantıya paket baytlarını yazmayı dene", false),
+    ] {
+        let kaynak = format!(
+            r#"
+"smtp_v4" dinleyicisinde bağlantı geldiğinde
+    içerik "GIZLI" olsun
+    paket içeriğin utf8 baytları olsun
+    sonuç {ifade} olsun
+    bağlantıyı kapat
+"#
+        );
+        let program = dil::kaynagi_derle(&kaynak).unwrap();
+        let mut io = IzKaydedenIo::yeni(ToplayanIo::yeni(Vec::new()));
+        io.ic.baglanti.bekleyenler.push_back(SahteBaglanti::yeni(
+            "smtp_v4",
+            "127.0.0.1",
+            &[b"GIZLI"],
+        ));
+        calistir_io(&program, &mut io).unwrap();
+        let iz = io.iz_metni().unwrap();
+        let hex = |s: &str| s.bytes().map(|b| format!("{b:02x}")).collect::<String>();
+        assert!(!iz.contains(&hex("GIZLI")) && !iz.contains(&hex("R0laTEk=")));
+        let ozet = "228d674587a5c2fd404dfd20318ff0b7147e622f840b83e3f6db8cd7c24faad3";
+        assert!(iz.contains(&hex(ozet)));
+        let mut tekrar = IzYenidenOynatici::yeni(&iz).unwrap();
+        let _ = calistir_io(&program, &mut tekrar);
+        if okuma {
+            assert!(tekrar.bitir().unwrap_err().contains("yeniden oynatılamaz"));
+        } else {
+            tekrar.bitir().unwrap();
+            let mut tekrar = IzYenidenOynatici::yeni(&iz).unwrap();
+            let degisik = dil::kaynagi_derle(&kaynak.replace("GIZLI", "FARKI")).unwrap();
+            let _ = calistir_io(&degisik, &mut tekrar);
+            assert!(tekrar.bitir().is_err());
+        }
+    }
+}

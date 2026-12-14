@@ -5,7 +5,8 @@
 //! engellemeyen kipte tutar; yorumlayıcının bağlantı scheduler'ı ilerleyemeyen
 //! görevleri `bekle` ile buraya sorar. Sınırlar burada zorlanır: eşzamanlı ve
 //! uzak adres başına bağlantı, satır uzunluğu (ortak `dil::ag_satiri`), okuma
-//! ve tıkanan yazma için çağrının başından mutlak boşta süresi, 64 KiB giden
+//! ve aksi bildirilmedikçe tıkanan yazma için mutlak boşta süresi, K-471
+//! isteğe bağlı soket yazma ilerleme süresi, 64 KiB giden
 //! tampon. Sınır dolunca bağlantı kabul edilip bildirilen kibar ret satırı tek
 //! engellemeyen yazımla gönderilir ve kapatılır; Zee görevi kurulmaz.
 //!
@@ -23,6 +24,8 @@
 //! `AZAMI_GIDEN_BAGLANTI` açık giden bağlantı. İstemci STARTTLS'i sunucu
 //! yükseltmesiyle aynı tampon kuralını izler.
 
+mod datagram;
+use super::adli_dinleyici::Dinleyici;
 use super::ag_tls::Kanal;
 use super::web_yukleme::{
     yetim_parcalari_supur_dizinde, AkanYukleme, IstekYuklemesi, BAGLANTI_BLOK_DIZINI,
@@ -35,7 +38,7 @@ use dil::ag_satiri::{
 use dil::yorumlayici::{BaglantiIslemi, BaglantiOlayi, BaglantiSonucu, YeniBaglanti};
 use std::collections::BTreeMap;
 use std::io::{ErrorKind, Read, Write};
-use std::net::{IpAddr, Shutdown, TcpListener, TcpStream};
+use std::net::{IpAddr, Shutdown, TcpStream};
 use std::os::fd::AsRawFd;
 use std::time::{Duration, Instant};
 
@@ -143,6 +146,19 @@ struct Baglanti {
     aktarim: Option<Aktarim>,
 }
 
+impl Baglanti {
+    /// K-471: normal yazmada ayrı süre boşta süresinin yerini alır.
+    /// Okuma ve dosya aktarımında mutlak sınır ayrıca yürür.
+    fn bekleme_sonu(&self) -> Option<Instant> {
+        match (&self.bekleme, self.kanal.yazma_sonu()) {
+            (Some(w), Some(son)) if w.ilgi == Ilgi::Yazma && self.aktarim.is_none() => Some(son),
+            (Some(w), Some(son)) => Some(w.son.min(son)),
+            (Some(w), None) => Some(w.son),
+            (None, yazma) => yazma,
+        }
+    }
+}
+
 struct Kapanan {
     kanal: Kanal,
     giden: Vec<u8>,
@@ -152,7 +168,8 @@ struct Kapanan {
 pub(crate) struct Reaktor {
     ayar: BaglantiAyari,
     baslangic: Instant,
-    dinleyiciler: Vec<(String, TcpListener)>,
+    dinleyiciler: Vec<(String, Dinleyici)>,
+    datagramlar: BTreeMap<u64, datagram::Yanit>,
     baglantilar: BTreeMap<u64, Baglanti>,
     kapananlar: Vec<Kapanan>,
     sonraki: u64,
@@ -180,18 +197,38 @@ fn uzak_yazimi(ip: IpAddr) -> String {
 /// Giden tamponu (ve bekleyen TLS kayıtlarını) engellemeden olabildiğince
 /// boşaltır; `false`: bağlantı kırık.
 fn bosalt(kanal: &mut Kanal, giden: &mut Vec<u8>) -> bool {
-    while !giden.is_empty() {
-        match kanal.write(giden) {
-            Ok(0) => return false,
-            Ok(n) => {
-                giden.drain(..n);
+    // Süre dolduktan sonra gelen POLLOUT bağlantıyı canlandıramaz.
+    if kanal.yazma_suresi_doldu() {
+        return false;
+    }
+    let saglam =
+        yazilabileni_tuket(kanal, giden) && (!giden.is_empty() || kanal.tls_bosalt().is_ok());
+    kanal.ciktiyi_izle(!giden.is_empty());
+    saglam
+}
+
+/// K-473: kısa yazımda yalnız kabul edilen öneki çıkar. Bir sonraki
+/// uyanışta kalan son ek gönderilir. Tampon en çok bir kez kaydırılır.
+fn yazilabileni_tuket(yazici: &mut impl Write, giden: &mut Vec<u8>) -> bool {
+    let mut yazilan = 0;
+    let mut saglam = true;
+    while yazilan < giden.len() {
+        match yazici.write(&giden[yazilan..]) {
+            Ok(0) => {
+                saglam = false;
+                break;
             }
-            Err(e) if e.kind() == ErrorKind::WouldBlock => return true,
+            Ok(n) => yazilan += n,
+            Err(e) if e.kind() == ErrorKind::WouldBlock => break,
             Err(e) if e.kind() == ErrorKind::Interrupted => {}
-            Err(_) => return false,
+            Err(_) => {
+                saglam = false;
+                break;
+            }
         }
     }
-    kanal.tls_bosalt().is_ok()
+    giden.drain(..yazilan);
+    saglam
 }
 
 /// Kapanmamış giden veri (düz tampon ya da TLS kaydı) var mı.
@@ -238,6 +275,7 @@ impl Reaktor {
             ayar,
             baslangic,
             dinleyiciler: Vec::new(),
+            datagramlar: BTreeMap::new(),
             baglantilar: BTreeMap::new(),
             kapananlar: Vec::new(),
             sonraki: 1,
@@ -279,14 +317,17 @@ impl Reaktor {
     }
 
     /// Bağlantı bloğu kaydı: adlı dinleyiciyi devralınanlardan alır.
-    pub(crate) fn kaydet(&mut self, ad: &str) -> Result<i64, String> {
+    pub(crate) fn kaydet(&mut self, ad: &str, datagram: bool) -> Result<i64, String> {
         if !self.dinleyiciler.iter().any(|(a, _)| a == ad) {
             let dinleyici = super::adli_dinleyici::al(ad).ok_or_else(|| {
                 "systemd'den adla devralınan dinleyiciler arasında yok (proje.dil `dinleyiciler` ve .socket FileDescriptorName= aynı ad olmalı)".to_string()
             })?;
-            dinleyici
-                .set_nonblocking(true)
-                .map_err(|e| format!("dinleyici engellemeyen kipe alınamadı: {e}"))?;
+            if matches!(dinleyici, Dinleyici::Udp(_)) != datagram {
+                return Err(
+                    "UDP için `datagram geldiğinde`, TCP için `bağlantı geldiğinde` bloğu gerekir"
+                        .into(),
+                );
+            }
             self.dinleyiciler.push((ad.to_string(), dinleyici));
         }
         if self.kapanis.is_none() {
@@ -322,7 +363,10 @@ impl Reaktor {
 
     fn kabul_et(&mut self, sira: usize, olaylar: &mut Vec<BaglantiOlayi>) {
         for _ in 0..KABUL_DILIMI {
-            let (ad, dinleyici) = &self.dinleyiciler[sira];
+            let (ad, Dinleyici::Tcp(dinleyici)) = &self.dinleyiciler[sira] else {
+                self.datagram_al(sira, olaylar);
+                return;
+            };
             let ad = ad.clone();
             let (akis, es) = match dinleyici.accept() {
                 Ok(kabul) => kabul,
@@ -333,15 +377,12 @@ impl Reaktor {
                 continue;
             }
             let uzak = es.ip();
-            let acik =
-                self.baglantilar.values().filter(|b| !b.giden_mi).count() + self.kapananlar.len();
-            let ayni_uzak = self.baglantilar.values().filter(|b| b.uzak == uzak).count();
-            if acik >= self.ayar.sinir || ayni_uzak >= self.ayar.uzak_adres_siniri {
+            if self.kabul_siniri_dolu(uzak) {
                 self.reddet(akis);
                 continue;
             }
             let yerel_kapi = akis.local_addr().map(|a| a.port()).unwrap_or(0);
-            let mut kanal = Kanal::duz(akis);
+            let mut kanal = Kanal::duz(akis, self.ayar.yazma_suresi_ms);
             let implicit = self.implicit_tls.contains(&ad);
             if implicit && kanal.tls_ac().is_err() {
                 continue;
@@ -394,7 +435,10 @@ impl Reaktor {
         }
         let mut tampon = [0u8; OKUMA_PARCASI];
         loop {
-            match b.kanal.read(&mut tampon[..alan]) {
+            let sonuc = b.kanal.read(&mut tampon[..alan]);
+            // TLS, okuma sırasında da kayıt gönderebilir.
+            b.kanal.ciktiyi_izle(!b.giden.is_empty());
+            match sonuc {
                 Ok(0) => {
                     b.eof = true;
                     return true;
@@ -440,23 +484,22 @@ impl Reaktor {
 
     /// Giden tamponları boşaltır; süresi dolan ya da kırılan bekleyenleri uyandırır.
     fn suresi_dolanlar(&mut self, bekleyenler: &[u64], simdi: Instant) -> Vec<BaglantiOlayi> {
-        self.kapananlar.retain_mut(|k| {
-            bosalt(&mut k.kanal, &mut k.giden)
-                && bekleyen_cikti(&k.kanal, &k.giden)
-                && simdi < k.son
-        });
-        for b in self.baglantilar.values_mut() {
+        self.kapananlari_ilerlet();
+        self.baglantilar.retain(|_, b| {
             if bekleyen_cikti(&b.kanal, &b.giden) && !bosalt(&mut b.kanal, &mut b.giden) {
                 b.kirik = true;
             }
-        }
+            // Zee görevi süreli uykudayken de soket serbest kalır. IO
+            // bekleyen göreve hata, hemen aşağıdaki Hazır olayıyla döner.
+            b.bekleme.is_some() || !b.kanal.yazma_suresi_doldu()
+        });
         let mut olaylar = Vec::new();
         for kimlik in bekleyenler {
             let Some(b) = self.baglantilar.get_mut(kimlik) else {
                 olaylar.push(BaglantiOlayi::Hazir(*kimlik));
                 continue;
             };
-            let doldu = b.bekleme.as_ref().is_none_or(|w| simdi >= w.son);
+            let doldu = b.bekleme_sonu().is_none_or(|son| simdi >= son);
             if doldu || b.kirik {
                 b.zaman_asti = doldu && !b.kirik;
                 olaylar.push(BaglantiOlayi::Hazir(*kimlik));
@@ -539,9 +582,18 @@ impl Reaktor {
     fn poll_suresi(&self, bekleyenler: &[u64], uyanma: Option<Instant>, simdi: Instant) -> i64 {
         let sinir = bekleyenler
             .iter()
-            .filter_map(|k| self.baglantilar.get(k)?.bekleme.as_ref().map(|w| w.son))
+            .filter_map(|k| self.baglantilar.get(k)?.bekleme_sonu())
             .chain(uyanma)
-            .chain(self.kapananlar.iter().map(|k| k.son))
+            .chain(
+                self.kapananlar
+                    .iter()
+                    .map(|k| k.kanal.yazma_sonu().map_or(k.son, |son| son.min(k.son))),
+            )
+            .chain(
+                self.baglantilar
+                    .values()
+                    .filter_map(|b| b.kanal.yazma_sonu()),
+            )
             .chain(
                 self.baglantilar
                     .values()
@@ -569,7 +621,12 @@ impl Reaktor {
         if revents & !libc::POLLOUT == 0 {
             return false;
         }
-        Self::doldur(b);
+        // K-397 B4c: STARTTLS sürerken el sıkışma kaydını uygulama
+        // okuyucusu tüketmesin. Çapa denetimi öncesi zincir sınırı
+        // reddini el_sikis doğrudan alıp bağlantıyı kapatmalı.
+        if !b.yukseltiliyor {
+            Self::doldur(b);
+        }
         true
     }
 
@@ -679,11 +736,7 @@ impl Reaktor {
 
     /// Satır (CRLF eklenir) ya da K-384 parça (satır sonu eklenmez) yazımı.
     fn satir_yaz(&mut self, kimlik: u64, metin: &str, satir_sonu: bool) -> BaglantiSonucu {
-        let bosta = self.ayar.bosta_suresi_ms;
         let sinir = self.ayar.satir_siniri;
-        let Some(b) = self.baglantilar.get_mut(&kimlik) else {
-            return BaglantiSonucu::hata("kapandı", "bağlantı kapatıldı");
-        };
         let bayt = if satir_sonu {
             giden_satir(metin, sinir)
         } else {
@@ -692,6 +745,15 @@ impl Reaktor {
         let bayt = match bayt {
             Ok(bayt) => bayt,
             Err(neden) => return BaglantiSonucu::hata("yazılamadı", neden),
+        };
+        self.kuyruga_yaz(kimlik, &bayt)
+    }
+
+    // Tam parça sığmadan ekleme yapma. Bekle, aynı parçayı yeniden sunar.
+    fn kuyruga_yaz(&mut self, kimlik: u64, bayt: &[u8]) -> BaglantiSonucu {
+        let bosta = self.ayar.bosta_suresi_ms;
+        let Some(b) = self.baglantilar.get_mut(&kimlik) else {
+            return BaglantiSonucu::hata("kapandı", "bağlantı kapatıldı");
         };
         if b.kirik {
             b.bekleme = None;
@@ -720,7 +782,7 @@ impl Reaktor {
         }
         b.bekleme = None;
         b.zaman_asti = false;
-        b.giden.extend_from_slice(&bayt);
+        b.giden.extend_from_slice(bayt);
         if !bosalt(&mut b.kanal, &mut b.giden) {
             b.kirik = true;
             return BaglantiSonucu::hata("yazılamadı", "karşı taraf bağlantıyı kapattı");
@@ -734,11 +796,16 @@ impl Reaktor {
         };
         b.kanal.kapanis_bildir();
         if !b.kirik && bosalt(&mut b.kanal, &mut b.giden) && bekleyen_cikti(&b.kanal, &b.giden) {
-            let bosta = Duration::from_millis(self.ayar.bosta_suresi_ms as u64);
+            // Yazma süresi açıkken de kapanış beş saniyeyi aşamaz.
+            let sure = if self.ayar.yazma_suresi_ms.is_some() {
+                KAPANIS_BOSALTMA
+            } else {
+                KAPANIS_BOSALTMA.min(Duration::from_millis(self.ayar.bosta_suresi_ms as u64))
+            };
             self.kapananlar.push(Kapanan {
                 kanal: b.kanal,
                 giden: b.giden,
-                son: Instant::now() + bosta.min(KAPANIS_BOSALTMA),
+                son: Instant::now() + sure,
             });
         } else {
             let _ = b.kanal.akis.shutdown(Shutdown::Write);
@@ -831,23 +898,23 @@ impl Reaktor {
     /// okuma için beklemeye aynı son anla devam edilir.
     fn engelle(&mut self, kimlik: u64, son_ms: Option<i64>) -> BaglantiSonucu {
         let son = son_ms.map(|ms| self.an(ms));
-        let Some(b) = self.baglantilar.get(&kimlik) else {
-            return BaglantiSonucu::Tamam(0);
-        };
-        let bekleme_sonu = b.bekleme.as_ref().map(|w| w.son);
-        let mut sinir = bekleme_sonu
-            .unwrap_or_else(|| Instant::now() + Duration::from_millis(AZAMI_POLL_MS as u64));
-        if let Some(son) = son {
-            sinir = sinir.min(son);
-        }
-        let hazir = loop {
-            let simdi = Instant::now();
-            if simdi >= sinir || self.sigterm_geldi() {
-                break false;
-            }
+        let varsayilan = Instant::now() + Duration::from_millis(AZAMI_POLL_MS as u64);
+        while !self.sigterm_geldi() {
             let Some(b) = self.baglantilar.get_mut(&kimlik) else {
-                return BaglantiSonucu::Tamam(0);
+                break;
             };
+            // Okuma beklerken POLLOUT tek başına süreyi yenilemez.
+            // Gerçek bir kısmi yazma yaptıysak yeni son anı kullan.
+            let simdi = Instant::now();
+            let bekleme_sonu = b.bekleme_sonu();
+            let mut sinir = bekleme_sonu.unwrap_or(varsayilan);
+            if let Some(son) = son {
+                sinir = sinir.min(son);
+            }
+            if simdi >= sinir {
+                b.zaman_asti = bekleme_sonu.is_some_and(|an| simdi >= an);
+                break;
+            }
             let mut olay = [libc::pollfd {
                 fd: b.kanal.akis.as_raw_fd(),
                 events: Self::ilgi(b),
@@ -858,20 +925,14 @@ impl Reaktor {
                 sinir.saturating_duration_since(simdi).as_millis() as i64,
             );
             if olay[0].revents != 0 && Self::hazirligi_isle(b, olay[0].revents) {
-                break true;
+                break;
             }
-        };
-        let Some(b) = self.baglantilar.get_mut(&kimlik) else {
-            return BaglantiSonucu::Tamam(0);
-        };
-        if !hazir && bekleme_sonu.is_some_and(|an| Instant::now() >= an) {
-            b.zaman_asti = true;
         }
         BaglantiSonucu::Tamam(0)
     }
 
     /// K-384: bayt-kesin okuma (en çok satır sınırı, bellekte).
-    fn bayt_oku(&mut self, kimlik: u64, adet: i64) -> BaglantiSonucu {
+    fn bayt_oku(&mut self, kimlik: u64, adet: i64, ham: bool) -> BaglantiSonucu {
         let bosta = self.ayar.bosta_suresi_ms;
         let sinir = self.ayar.satir_siniri;
         let kapaniyor = self.kapaniyor;
@@ -885,7 +946,10 @@ impl Reaktor {
             b.bekleme = None;
             return BaglantiSonucu::hata("kapanıyor", "sunucu kapanıyor");
         }
-        let adet = adet.max(0) as usize;
+        if adet < 0 {
+            return BaglantiSonucu::hata("geçersiz", "bayt sayısı negatif olamaz");
+        }
+        let adet = usize::try_from(adet).unwrap_or(usize::MAX);
         if adet > sinir {
             return BaglantiSonucu::hata("boyut_aşımı", BAYT_OKUMA_SINIRI);
         }
@@ -893,6 +957,9 @@ impl Reaktor {
             if let Some(bayt) = b.okuyucu.bayt_al(adet) {
                 b.bekleme = None;
                 b.zaman_asti = false;
+                if ham {
+                    return BaglantiSonucu::Baytlar(bayt);
+                }
                 return match bayt_metni(bayt) {
                     Ok(metin) => BaglantiSonucu::Satir(metin),
                     Err(hata) => BaglantiSonucu::hata(hata.turu(), hata.mesaji()),
@@ -901,6 +968,9 @@ impl Reaktor {
             if b.eof || b.kirik {
                 b.bekleme = None;
                 b.okuma_kapali = true;
+                if ham && b.okuyucu.tamponlu_bayt() > 0 {
+                    return BaglantiSonucu::hata("eksik", "ham bayt akışı yarım kaldı");
+                }
                 return BaglantiSonucu::hata("kapandı", "karşı taraf baytlar bitmeden kapattı");
             }
             if b.zaman_asti {
@@ -1219,6 +1289,9 @@ impl Reaktor {
         veri: Option<&str>,
         kodlu: Option<(u64, u64)>,
     ) -> BaglantiSonucu {
+        if let Some(hata) = self.yazma_suresini_denetle(kimlik, true) {
+            return hata;
+        }
         let bosta = self.ayar.bosta_suresi_ms;
         let blok_siniri = self.ayar.blok_siniri;
         let Some(b) = self.baglantilar.get_mut(&kimlik) else {
@@ -1276,7 +1349,36 @@ impl Reaktor {
         }
     }
 
+    /// Süreyi aşan eşin dosyası ve bağlantısı birlikte bırakılır. Önceki
+    /// yazmalar başarılı dönmüş olsa da bekleyen okuma artık sürdürülemez.
+    fn yazma_suresini_denetle(&mut self, kimlik: u64, yazma: bool) -> Option<BaglantiSonucu> {
+        if self.ayar.yazma_suresi_ms.is_none()
+            || !self.baglantilar.get(&kimlik)?.kanal.yazma_suresi_doldu()
+        {
+            return None;
+        }
+        self.baglantilar.remove(&kimlik);
+        Some(BaglantiSonucu::hata(
+            if yazma { "yazılamadı" } else { "kapandı" },
+            "bağlantı_yazma_süresi içinde sokete hiçbir bayt yazılamadı",
+        ))
+    }
+
     pub(crate) fn islem(&mut self, kimlik: u64, islem: &BaglantiIslemi) -> BaglantiSonucu {
+        if self.datagramlar.contains_key(&kimlik) {
+            return self.datagram_islemi(kimlik, islem);
+        }
+        if !matches!(islem, BaglantiIslemi::Kapat | BaglantiIslemi::Engelle(_)) {
+            let yazma = matches!(
+                islem,
+                BaglantiIslemi::SatirYaz(_)
+                    | BaglantiIslemi::ParcaYaz(_)
+                    | BaglantiIslemi::HamYaz(_)
+            );
+            if let Some(hata) = self.yazma_suresini_denetle(kimlik, yazma) {
+                return hata;
+            }
+        }
         match islem {
             BaglantiIslemi::SatirOku => self.satir_oku(kimlik, self.ayar.bosta_suresi_ms),
             BaglantiIslemi::SatirOkuSureli(ms) => self.satir_oku(kimlik, *ms),
@@ -1284,7 +1386,14 @@ impl Reaktor {
             BaglantiIslemi::ParcaYaz(metin) => self.satir_yaz(kimlik, metin, false),
             BaglantiIslemi::NoktaBlogu => self.blok_al(kimlik, None),
             BaglantiIslemi::BaytBlogu(adet) => self.blok_al(kimlik, Some(*adet)),
-            BaglantiIslemi::BaytOku(adet) => self.bayt_oku(kimlik, *adet),
+            BaglantiIslemi::BaytOku(adet) => self.bayt_oku(kimlik, *adet, false),
+            BaglantiIslemi::HamOku(adet) => self.bayt_oku(kimlik, *adet, true),
+            BaglantiIslemi::HamYaz(bayt) => {
+                if bayt.len() > self.ayar.satir_siniri {
+                    return BaglantiSonucu::hata("boyut_aşımı", "ham yazma satır sınırını aşıyor");
+                }
+                self.kuyruga_yaz(kimlik, bayt)
+            }
             // Yol çözümü ve `dosya-okuma` denetimi adaptörde (main.rs) yapılır.
             BaglantiIslemi::DosyaAktar(_) | BaglantiIslemi::Base64Aktar { .. } => {
                 BaglantiSonucu::hata("dosya", "dosya yolu adaptörde çözülmedi")
@@ -1364,7 +1473,7 @@ impl Reaktor {
         self.baglantilar.insert(
             kimlik,
             Baglanti {
-                kanal: Kanal::duz(akis),
+                kanal: Kanal::duz(akis, self.ayar.yazma_suresi_ms),
                 dinleyici: "giden".into(),
                 uzak: hedef.ip(),
                 okuyucu: SatirOkuyucu::yeni(self.ayar.satir_siniri),
@@ -1425,4 +1534,140 @@ fn tls_on_kosulu(b: &Baglanti, istemci: Option<&str>) -> Option<BaglantiSonucu> 
         _ => return None,
     };
     Some(ret)
+}
+
+#[cfg(test)]
+mod testler {
+    use super::*;
+
+    #[test]
+    fn ham_yazim_kisa_yazmada_son_ekten_surer_hata_verince_tekrarlamaz() {
+        #[derive(Default)]
+        struct Yazici {
+            cikan: Vec<u8>,
+            adim: usize,
+        }
+        impl Write for Yazici {
+            fn write(&mut self, bayt: &[u8]) -> std::io::Result<usize> {
+                self.adim += 1;
+                match self.adim {
+                    1 => Err(ErrorKind::Interrupted.into()),
+                    3 => Err(ErrorKind::WouldBlock.into()),
+                    7 => Err(ErrorKind::BrokenPipe.into()),
+                    _ => {
+                        let adet = bayt.len().min(2);
+                        self.cikan.extend_from_slice(&bayt[..adet]);
+                        Ok(adet)
+                    }
+                }
+            }
+            fn flush(&mut self) -> std::io::Result<()> {
+                Ok(())
+            }
+        }
+        let mut yazici = Yazici::default();
+        let mut kuyruk = b"\x00\x80\xff\r\n".to_vec();
+        assert!(yazilabileni_tuket(&mut yazici, &mut kuyruk));
+        assert_eq!(kuyruk, b"\xff\r\n");
+        assert!(yazilabileni_tuket(&mut yazici, &mut kuyruk));
+        assert!(kuyruk.is_empty());
+        kuyruk.extend_from_slice(b"abc");
+        assert!(!yazilabileni_tuket(&mut yazici, &mut kuyruk));
+        assert_eq!(kuyruk, b"c");
+        assert_eq!(yazici.cikan, b"\x00\x80\xff\r\nab");
+    }
+
+    fn deneme_esleri(yazma_ms: i64) -> (Reaktor, TcpStream) {
+        let dinleyici = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        dinleyici.set_nonblocking(true).unwrap();
+        let uzak = TcpStream::connect(dinleyici.local_addr().unwrap()).unwrap();
+        let ayar = BaglantiAyari {
+            yazma_suresi_ms: Some(yazma_ms),
+            satir_siniri: GIDEN_TAMPON_BAYTI,
+            ..BaglantiAyari::default()
+        };
+        let mut r = Reaktor::yeni(ayar, Instant::now(), std::env::temp_dir());
+        r.dinleyiciler
+            .push(("deneme".into(), Dinleyici::Tcp(dinleyici)));
+        // connect döndüğünde dinleyicinin accept kuyruğu henüz hazır
+        // olmayabilir. Üretimdeki gibi dinleyiciyi poll ile bekle.
+        while r.baglantilar.is_empty() {
+            let (mut olaylar, sahip) = r.poll_listesi(&[]);
+            poll_et(&mut olaylar, AZAMI_POLL_MS);
+            r.poll_sonucu(&olaylar, &sahip);
+            assert!(r.baslangic.elapsed() < Duration::from_secs(10));
+        }
+        (r, uzak)
+    }
+
+    #[test]
+    fn yazma_suresi_yalniz_soket_cikisiyla_yenilenir_ve_mutlak_sinirlari_korur() {
+        let (mut r, _uzak) = deneme_esleri(10_000);
+        let b = r.baglantilar.get_mut(&1).unwrap();
+        let erken = Instant::now() + Duration::from_secs(1);
+        b.kanal.ciktiyi_izle(true);
+        let ilk = b.kanal.yazma_sonu().unwrap();
+        std::thread::sleep(Duration::from_millis(2));
+        b.kanal.ciktiyi_izle(true);
+        assert_eq!(b.kanal.write(&[]).unwrap(), 0);
+        assert_eq!(b.kanal.yazma_sonu(), Some(ilk));
+        assert_eq!(b.kanal.write(&[1]).unwrap(), 1);
+        let yeni = b.kanal.yazma_sonu().unwrap();
+        assert!(yeni > ilk);
+        b.bekleme = Some(Bekleme {
+            ilgi: Ilgi::Okuma,
+            son: erken,
+        });
+        assert_eq!(b.bekleme_sonu(), Some(erken));
+        b.bekleme = Some(Bekleme {
+            ilgi: Ilgi::Yazma,
+            son: erken,
+        });
+        assert_eq!(b.bekleme_sonu(), Some(yeni));
+        b.aktarim = Some(Aktarim {
+            dosya: std::fs::File::open(std::env::current_exe().unwrap()).unwrap(),
+            kalan: 1,
+            toplam: 1,
+            son: erken,
+            kodlu: None,
+        });
+        assert_eq!(b.bekleme_sonu(), Some(erken));
+        b.kanal.ciktiyi_izle(false);
+        assert!(b.kanal.yazma_sonu().is_none());
+    }
+
+    #[test]
+    fn yazma_suresi_ham_cikti_beklerken_engelleyici_okumayi_uyandirir() {
+        let (mut r, _uzak) = deneme_esleri(2_000);
+        // Okumayan eşin penceresini doldur. Henüz sıradaki yazmayı
+        // istemeden bekleyen son ham parçanın arkasından okumaya geç.
+        let parca = BaglantiIslemi::HamYaz(vec![0xff; GIDEN_TAMPON_BAYTI]);
+        loop {
+            assert_eq!(
+                r.islem(1, &parca),
+                BaglantiSonucu::Tamam(GIDEN_TAMPON_BAYTI as i64)
+            );
+            let b = r.baglantilar.get_mut(&1).unwrap();
+            if b.kanal.yazma_sonu().is_some() {
+                std::thread::sleep(Duration::from_millis(100));
+                assert!(bosalt(&mut b.kanal, &mut b.giden));
+                if !b.giden.is_empty() {
+                    break;
+                }
+            }
+            assert!(r.baslangic.elapsed() < Duration::from_secs(10));
+        }
+        assert_eq!(r.islem(1, &BaglantiIslemi::SatirOku), BaglantiSonucu::Bekle);
+        let son = r.baglantilar[&1].kanal.yazma_sonu().unwrap();
+        assert_eq!(
+            r.poll_suresi(&[1], None, son - Duration::from_millis(40)),
+            40
+        );
+        r.engelle(1, Some(15_000));
+        assert!(matches!(
+            r.islem(1, &BaglantiIslemi::SatirOku),
+            BaglantiSonucu::Hata(tur, mesaj) if tur == "kapandı" && mesaj.contains("bağlantı_yazma_süresi")
+        ));
+        assert!(r.baglantilar.is_empty());
+    }
 }

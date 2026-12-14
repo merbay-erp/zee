@@ -7,6 +7,8 @@
 //! `alınan <bayt>` satırıdır. Düzeltme öncesi son TLS kaydı yanıt beklenirken
 //! gönderilmez: `yanıt hatası: zaman_aşımı`. Giden bağlantı reaktörü unix
 //! dışında yoktur; kip orada ignored.
+//! K-397 B4c aynı sunucuda yalnız el sıkışma sınırını sınar. 11 sertifika
+//! verilir. İstemci eş zaman aşımını beklemeden TLS hatası döndürmelidir.
 #![allow(dead_code)]
 
 use std::path::Path;
@@ -16,12 +18,12 @@ use std::path::Path;
 const GOVDE: usize = 6 * 1024 * 1024;
 
 #[cfg(not(unix))]
-pub fn calistir(_kaynak: &Path) -> (i64, Vec<String>) {
+pub fn calistir(_kaynak: &Path, _zincir_siniri: bool) -> (i64, Vec<String>) {
     panic!("giden bağlantı reaktörü unix dışında yok; sahte başarı yok")
 }
 
 #[cfg(unix)]
-pub fn calistir(kaynak: &Path) -> (i64, Vec<String>) {
+pub fn calistir(kaynak: &Path, zincir_siniri: bool) -> (i64, Vec<String>) {
     use std::io::{BufRead, BufReader, Read, Write};
     use std::net::TcpListener;
     use std::os::fd::AsRawFd;
@@ -74,11 +76,14 @@ pub fn calistir(kaynak: &Path) -> (i64, Vec<String>) {
     let yapilandirma = {
         use rustls::pki_types::pem::PemObject;
         use rustls::pki_types::{CertificateDer, PrivateKeyDer};
-        let zincir: Vec<CertificateDer<'static>> =
+        let mut zincir: Vec<CertificateDer<'static>> =
             CertificateDer::pem_file_iter(alan.join("k.pem"))
                 .expect("pem")
                 .collect::<Result<_, _>>()
                 .expect("sertifika");
+        if zincir_siniri {
+            zincir.resize(11, zincir[0].clone());
+        }
         let anahtar = PrivateKeyDer::from_pem_file(alan.join("k.key")).expect("anahtar");
         Arc::new(
             rustls::ServerConfig::builder_with_provider(Arc::new(
@@ -109,7 +114,8 @@ pub fn calistir(kaynak: &Path) -> (i64, Vec<String>) {
     let adres = dinleyici.local_addr().expect("adres");
     let alici = std::thread::spawn(move || {
         let (mut akis, _) = dinleyici.accept().expect("kabul");
-        akis.set_read_timeout(Some(Duration::from_secs(30)))
+        let sure = if zincir_siniri { 5 } else { 30 };
+        akis.set_read_timeout(Some(Duration::from_secs(sure)))
             .expect("süre");
         akis.write_all(b"220 mx.zee.test ESMTP\r\n").expect("selam");
         let mut okuyucu = BufReader::new(akis.try_clone().expect("klon"));
@@ -119,6 +125,41 @@ pub fn calistir(kaynak: &Path) -> (i64, Vec<String>) {
         akis.write_all(b"220 2.0.0 hazir\r\n").expect("hazır");
         let oturum = rustls::ServerConnection::new(yapilandirma).expect("oturum");
         let mut tls = rustls::StreamOwned::new(oturum, akis);
+        if zincir_siniri {
+            // TLS uyarısı tek başına TCP kapanışını kanıtlamaz. Eş uyarıyı
+            // okuyunca önce kendisi kapatırsa eski istemci de geçer.
+            match tls.read(&mut [0u8; 1]) {
+                Ok(n) => return n,
+                Err(e)
+                    if matches!(
+                        e.kind(),
+                        std::io::ErrorKind::TimedOut | std::io::ErrorKind::WouldBlock
+                    ) =>
+                {
+                    panic!("K-397: istemci zincir reddini eşin zaman aşımına bıraktı")
+                }
+                Err(_) => {}
+            }
+            let mut son = [0u8; 1024];
+            loop {
+                match tls.sock.read(&mut son) {
+                    Ok(0) => return 0,
+                    Ok(_) => continue,
+                    Err(e)
+                        if matches!(
+                            e.kind(),
+                            std::io::ErrorKind::ConnectionReset
+                                | std::io::ErrorKind::ConnectionAborted
+                        ) =>
+                    {
+                        return 0
+                    }
+                    Err(e) => {
+                        panic!("K-397: uyarıdan sonra istemci TCP bağlantısını kapatmadı: {e}")
+                    }
+                }
+            }
+        }
         std::thread::sleep(Duration::from_millis(1500));
         let (mut alinan, mut son) = (0usize, Vec::new());
         let mut parca = [0u8; 4 * 1024];
@@ -160,10 +201,12 @@ pub fn calistir(kaynak: &Path) -> (i64, Vec<String>) {
         metin.replace("127.0.0.1:0", &adres.to_string()),
     )
     .expect("kaynak kopyası");
-    let govde: Vec<u8> = (0..GOVDE as u64)
-        .map(|i| (i.wrapping_mul(2_654_435_761) >> 13) as u8)
-        .collect();
-    std::fs::write(proje.join("ileti.bin"), govde).expect("gövde");
+    if !zincir_siniri {
+        let govde: Vec<u8> = (0..GOVDE as u64)
+            .map(|i| (i.wrapping_mul(2_654_435_761) >> 13) as u8)
+            .collect();
+        std::fs::write(proje.join("ileti.bin"), govde).expect("gövde");
+    }
 
     let cikti = Command::new(env!("CARGO_BIN_EXE_dil"))
         .args(["çalıştır", "."])

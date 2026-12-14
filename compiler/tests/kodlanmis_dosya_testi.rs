@@ -825,3 +825,136 @@ fn dosya_ozeti_tavani_32_mib_tam_sinirda() {
         "{satirlar:?}"
     );
 }
+
+#[test]
+fn ham_baytlar_dosya_penceresi_eof_tasmasi_ve_yeni_hedef() {
+    let kaynak = r#"
+paket "00 80 ff 0d 0a" onaltılık baytları olsun
+yazım paket baytlarını "yeni.bin" dosyasına yazmayı dene olsun
+yazım başarılıysa
+    bilgi yazımın değeri olsun
+    bilginin "bayt" değeri yaz
+    bilginin "sha256" değeri yaz
+kısa "ff" onaltılık baytları olsun
+yeniden kısa baytlarını "yeni.bin" dosyasına yazmayı dene olsun
+yeniden başarısızsa
+    hata yenidenin hatası olsun
+    hatanın kodu yaz
+kaçış kısa baytlarını "../disari.bin" dosyasına yazmayı dene olsun
+kaçış başarısızsa
+    hata kaçışın hatası olsun
+    hatanın kodu yaz
+işlem pencere
+    konumu TamSayı olarak al
+    adedi TamSayı olarak al
+    değer döndürmez
+
+    okuma "yeni.bin" dosyasının konum baytından adet baytını ham okumayı dene olsun
+    okuma başarılıysa
+        veri okumanın değeri olsun
+        boy verinin bayt sayısı olsun
+        boy yaz
+        boy 0 dan büyükse
+            verinin onaltılık karşılığı yaz
+    değilse
+        hata okumanın hatası olsun
+        hatanın kodu yaz
+0 ve 5 ile pencere
+2 ve 1048576 ile pencere
+5 ve 1 ile pencere
+7 ve 1 ile pencere
+0 ve 0 ile pencere
+0 ve 1048577 ile pencere
+9223372036854775807 ve 1 ile pencere
+"#;
+    let proje = Proje::yeni("\"dosya-okuma\", \"dosya-yazma\"", kaynak);
+    let (tamam, cikti, hata) = proje.calistir();
+    assert!(tamam, "{cikti}\n{hata}");
+    let bayt = b"\x00\x80\xff\r\n";
+    assert_eq!(
+        cikti.lines().collect::<Vec<_>>(),
+        [
+            "5",
+            &sha256(bayt),
+            "C013",
+            "C013",
+            "5",
+            "0080ff0d0a",
+            "3",
+            "ff0d0a",
+            "0",
+            "0",
+            "C013",
+            "C013",
+            "C013"
+        ]
+    );
+    assert_eq!(std::fs::read(proje.0.join("yeni.bin")).unwrap(), bayt);
+}
+
+#[test]
+fn ham_baytlar_dosya_yetkisi_tur_ve_bir_mib_siniri() {
+    for (yetki,kaynak) in [
+        ("\"dosya-okuma\"","paket boş baytlar olsun\nsonuç paket baytlarını \"a.bin\" dosyasına yazmayı dene olsun\n"),
+        ("\"dosya-yazma\"","sonuç \"a.bin\" dosyasının 0 baytından 1 baytını ham okumayı dene olsun\n"),
+    ] {
+        let proje=Proje::yeni(yetki,kaynak);
+        let (tamam,cikti,hata)=proje.calistir();
+        assert!(!tamam && format!("{cikti}{hata}").contains("T054"),"{cikti} {hata}");
+        assert!(!proje.0.join("a.bin").exists());
+    }
+    let hata = kaynagi_derle("sonuç \"metin\" baytlarını \"a.bin\" dosyasına yazmayı dene olsun\n")
+        .unwrap_err();
+    assert_eq!(hata.kod, "T034");
+    let kaynak = r#"
+okuma "girdi.bin" dosyasının 0 baytından 1048576 baytını ham okumayı dene olsun
+okuma başarılıysa
+    paket okumanın değeri olsun
+    tam paket baytlarını "tam.bin" dosyasına yazmayı dene olsun
+    tam başarılıysa
+        bilgi tamın değeri olsun
+        bilginin "bayt" değeri yaz
+    ek "ff" onaltılık baytları olsun
+    büyük paket ile ek olsun
+    fazla büyük baytlarını "fazla.bin" dosyasına yazmayı dene olsun
+    fazla başarısızsa
+        hata fazlanın hatası olsun
+        hatanın kodu yaz
+"#;
+    let mut io = ToplayanIo::yeni(Vec::new());
+    let girdi = ikili(1024 * 1024);
+    io.ikili_dosyalar.insert("girdi.bin".into(), girdi.clone());
+    assert_eq!(hermetik(kaynak, &mut io), ["1048576", "C013"]);
+    assert_eq!(io.ikili_dosyalar["tam.bin"], girdi);
+    assert!(!io.ikili_dosyalar.contains_key("fazla.bin"));
+}
+
+#[test]
+fn ham_baytlar_dosya_izi_ozetle_sinirlidir() {
+    let yazim = r#"
+içerik "K473-iz-ham" olsun
+paket içeriğin utf8 baytları olsun
+sonuç paket baytlarını "a.bin" dosyasına yazmayı dene olsun
+"#;
+    let okuma = "okuma \"a.bin\" dosyasının 0 baytından 11 baytını ham okumayı dene olsun\n";
+    for oku in [false, true] {
+        let kaynak = format!("{yazim}{}", if oku { okuma } else { "" });
+        let program = kaynagi_derle(&kaynak).unwrap();
+        let mut io = IzKaydedenIo::yeni(ToplayanIo::yeni(Vec::new()));
+        yorumlayici::calistir_io(&program, &mut io).unwrap();
+        let iz = io.iz_metni().unwrap();
+        let hex = |s: &str| s.bytes().map(|b| format!("{b:02x}")).collect::<String>();
+        assert!(!iz.contains(&hex("K473-iz-ham")));
+        assert_eq!(
+            iz.matches(&hex(&sha256(b"K473-iz-ham"))).count(),
+            if oku { 3 } else { 2 }
+        );
+        let mut tekrar = IzYenidenOynatici::yeni(&iz).unwrap();
+        let _ = yorumlayici::calistir_io(&program, &mut tekrar);
+        if oku {
+            assert!(tekrar.bitir().unwrap_err().contains("yeniden oynatılamaz"));
+        } else {
+            tekrar.bitir().unwrap();
+        }
+    }
+}

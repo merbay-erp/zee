@@ -1,0 +1,9 @@
+proje "paket-denetimi" olsun
+sürüm "0.1.0" olsun
+morfoloji "zee-tr-1" olsun
+giriş "ana.dil" olsun
+yetkinlikler "ağ-dinleyici" listesi olsun
+ağ_hedefleri boş liste olsun
+dinleyiciler "medya_v4 udp 127.0.0.1:4400" listesi olsun
+bağlantı_satır_sınırı 1200 olsun
+bağlantı_ömrü 10 olsun

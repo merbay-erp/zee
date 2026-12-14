@@ -9,32 +9,23 @@ pub(super) fn oturum_yonetimi_kalibi(tokenlar: &[Token]) -> Result<Option<Ifade>
             _ => None,
         }
     };
-    match tokenlar.len() {
-        6 if kelime(1) == Some("ile")
-            && kelime(2) == Some("web")
-            && kelime(3) == Some("oturumlarını")
-            && kelime(4) == Some("listelemeyi")
-            && kelime(5) == Some("dene") =>
-        {
-            Ok(Some(Ifade::Intrinsic {
-                kimlik: WEB_OTURUMLARINI_LISTELE.into(),
-                argumanlar: vec![tekil_ifade(tokenlar[0].clone())?],
-            }))
-        }
-        7 if kelime(1) == Some("ile")
-            && kelime(2) == Some("web")
-            && kelime(3) == Some("oturumunu")
-            && kelime(4) == Some("iptal")
-            && kelime(5) == Some("etmeyi")
-            && kelime(6) == Some("dene") =>
-        {
-            Ok(Some(Ifade::Intrinsic {
-                kimlik: WEB_OTURUMUNU_IPTAL_ET.into(),
-                argumanlar: vec![tekil_ifade(tokenlar[0].clone())?],
-            }))
-        }
-        _ => Ok(None),
+    if !(6..=7).contains(&tokenlar.len()) || kelime(1) != Some("ile") || kelime(2) != Some("web") {
+        return Ok(None);
     }
+    let kimlik = match (tokenlar.len(), kelime(3), kelime(4), kelime(5)) {
+        (6, Some("oturumlarını"), Some("listelemeyi"), Some("dene")) => WEB_OTURUMLARINI_LISTELE,
+        (7, Some(nesne), Some("iptal"), Some("etmeyi")) if kelime(6) == Some("dene") => match nesne
+        {
+            "oturumunu" => WEB_OTURUMUNU_IPTAL_ET,
+            "oturumlarını" => crate::intrinsic::WEB_OTURUMLARINI_IPTAL_ET,
+            _ => return Ok(None),
+        },
+        _ => return Ok(None),
+    };
+    Ok(Some(Ifade::Intrinsic {
+        kimlik: kimlik.into(),
+        argumanlar: vec![tekil_ifade(tokenlar[0].clone())?],
+    }))
 }
 
 /// Contextual, zero-argument HTTP metadata expressions (K-209).

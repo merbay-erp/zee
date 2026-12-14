@@ -44,6 +44,29 @@ DELETE/GET/HEAD, kapalı üç başlıklık okuma listesi (`Depth`, `If-Match`,
 HMAC'li uygulama parolası ve ayrı oran kovaları, bu sınıfa özgü CSRF/Origin
 muafiyeti. XML ağacı (D) ve well-known keşif (G) sonraki alt RFC'dedir.
 
+## 14 Aralık 2026 eki — ZM-ZEE-04
+
+K-364 kapsamında [ürün H örneği](../dogfood/urun-h/korpus/zm-zee-04-dav-yazma.dil)
+dört yeni yazma rotasını doğrular. Bu ek ilk dilimdeki yöntem, gövde ve
+POST sınırlamalarını günceller. [ADR-182](../adr/182-dav-istemci-rotasi-ilk-dilim.md)
+kararı uyarınca yöntem desteği, takvimde değişiklik yapma ya da davet
+gönderme yetkisini kendiliğinden vermez. Rota uygulama parolasının kanonik
+kullanıcısını gerçek kaynak sahibiyle karşılaştırır. İzin ve depolama
+kuralları üründe kalır.
+
+| DAV yöntemi | Amaç | Gövde | Tavan |
+|---|---|---|---|
+| `MKCALENDAR` | Takvim oluşturma | İsteğe bağlı XML | 256 KiB |
+| `MKCOL` | Koleksiyon oluşturma | İsteğe bağlı XML | 256 KiB |
+| `PROPPATCH` | Özellik değiştirme | Zorunlu XML | 256 KiB |
+| `POST` | Zamanlama kutusuna ileti | Zorunlu `text/calendar` | 1 MiB |
+
+Dört yöntemde `tam` kapsamı aranır. Web veya makine POST yolu ile
+çakışabilen DAV POST bildirimi T065 alır. Açık DAV POST rotası olmadan
+olağan POST'un CSRF ve gövde kuralları aynen sürer. DAV `OPTIONS`
+yalnız eşleşen DAV yöntemlerini bildirir. Yeni XML ağacı, protokol
+ayrıştırıcısı veya genel amaçlı başlık erişimi eklenmedi.
+
 ## Konum ve karar zinciri
 
 - 21 Kasım 2026: RFC-0040 taslağı (K-364), katman başına dogfood kapısı.
@@ -57,7 +80,7 @@ muafiyeti. XML ağacı (D) ve well-known keşif (G) sonraki alt RFC'dedir.
 
 | Katman | Bu alt RFC'de | Sonraki alt RFC'ye |
 |---|---|---|
-| A — yöntem kaydı | PROPFIND, REPORT; PUT/DELETE/GET/HEAD'in DAV rotasında kullanımı; 405 + `Allow`, kayıt dışı yöntem 501 | OPTIONS'ın Zee rotası olarak yazılması, PROPPATCH, MKCOL, MKCALENDAR, MOVE/COPY |
+| A — yöntem kaydı | PROPFIND, REPORT, MKCALENDAR, PROPPATCH, MKCOL, PUT, DELETE, GET, HEAD ve zamanlama POST. 405 ile `Allow`, kayıt dışı yönteme 501 | OPTIONS'ın Zee rotası olarak yazılması, MOVE/COPY |
 | B — istek başlığı | Yalnız `Depth`, `If-Match`, `If-None-Match` | `Prefer`, `Brief`, `Destination`, `Overwrite`, `Content-Type` okuma |
 | C — yanıt | Türlü yanıt + durum birleşimi (207 dahil), `text/vcard` web metin satırı, `ETag` | `Location`/`Content-Location`/`Preference-Applied`, dosyadan yanıta akıtma |
 | D — XML gövde | Yalnız ham gövdenin `Metin` olarak alınması (K-405 ilkeli, DAV rotasına taşınır) | Sınırlı XML ağacı, XML kaçış yardımcısı, CRLF çevirisi kararı, büyük gövde tutamağı |
@@ -124,11 +147,10 @@ kimlik yalnız istekte açıkça taşınan Basic + uygulama parolasından gelir.
 
 - **Politika.** Rota önsözünün ilk ve tek politika cümlesi `dav istemcisi
   gerekli` (aday) olabilir; T049/T050 kuralı aynen geçerlidir.
-- **Yöntemler.** Cümle yalnız GET, HEAD, PROPFIND, REPORT, PUT ve DELETE
-  rotalarında yazılabilir. POST ve PATCH ile birleşimi derleme tanısıdır
-  (aday). POST yasağının nedeni: HTML formu ve CORS önuçuşu gerektirmeyen
-  `fetch` ile tarayıcının çapraz kökenden sahte üretebildiği durum
-  değiştiren tek yöntem POST'tur; DAV POST kullanmaz.
+- **Yöntemler.** Cümle GET, HEAD, PROPFIND, REPORT, PUT, DELETE,
+  MKCALENDAR, MKCOL, PROPPATCH ve zamanlama POST rotalarında yazılabilir.
+  PATCH derlemede T065 alır. POST'un taşıdığı `text/calendar` zorunludur.
+  Form türleri 415 alır, yabancı köken ve çapraz site denetimleri sürer.
 - **Yol.** Makine uç noktasının (T060) tersine önekli yol (`"/dav/" önekli
   adrese`) serbesttir. DAV kaynak yolları değişkendir ve yol parametresi
   sözdizimi yoktur (RFC-0040 açık soru). Rota `istek` sözlüğünün `"yol"`
@@ -167,10 +189,11 @@ kimlik yalnız istekte açıkça taşınan Basic + uygulama parolasından gelir.
 
 - `HttpYontemi` kapalı kaydı `PROPFIND` ve `REPORT` ile genişler. İkisi
   **salt okuma** sınıfındadır: T045 kanıtı GET/HEAD ile aynı biçimde
-  uygulanır (yazıcı eylem, çerez, dosya yazımı yok). Ürün yazımı PUT/DELETE
-  rotalarında yapar.
-- PROPFIND ve REPORT yalnız `dav istemcisi gerekli` rotasında yazılabilir;
-  başka politikayla ya da politikasız birleşim derleme tanısıdır (aday). Bu,
+  uygulanır (yazıcı eylem, çerez, dosya yazımı yok). Koleksiyon, özellik ve zamanlama yazımı
+  14 Aralık ekindeki yeni yöntemleri kullanabilir.
+- PROPFIND, REPORT, MKCALENDAR, PROPPATCH ve MKCOL yalnız
+  `dav istemcisi gerekli` rotasında yazılabilir.
+  Başka politika ya da politikasız birleşim T064 alır. Bu,
   `rfc0040-a-propfind`/`rfc0040-a-report` vakalarındaki `herkese açık makine
   uç noktası` + PROPFIND birleşimini kapsar.
 - T047 (aynı yöntem + yol iki kez) yeni yöntemlere de uygulanır. Önekli
@@ -182,8 +205,8 @@ kimlik yalnız istekte açıkça taşınan Basic + uygulama parolasından gelir.
   §15.5.6). Bu kural yalnız DAV sınıfı için değil, bütün rotalar için
   düzeltmedir; bugün 405 `Allow` taşımaz. Kapsamı (yalnız DAV mı, her yol mu)
   uygulama ADR'sinin kararıdır, öneri her yol.
-- **501.** Kapalı kayıtta hiç olmayan yöntem (örn. `LOCK`, `MKCALENDAR`,
-  `PROPPATCH`, `MOVE`) yoldan bağımsız 501'dir. Bugünkü davranış (405 ya da
+- **501.** Kapalı kayıtta hiç olmayan yöntem (örn. `LOCK`, `COPY`,
+  `MOVE`) yoldan bağımsız 501'dir. Bugünkü davranış (405 ya da
   404) RFC 9110 §15.6.2 ile uyumsuzdur.
 - **OPTIONS.** İlk dilimde Zee rotası olarak yazılamaz. Bazı istemciler
   yetenek keşfi için OPTIONS gönderir ve `DAV` başlığına bakar. Öneri:
@@ -235,15 +258,15 @@ kimlik yalnız istekte açıkça taşınan Basic + uygulama parolasından gelir.
 - Yöntem başına tür kuralı (çalışma zamanı, rota çalışmadan):
   - PROPFIND: gövde isteğe bağlıdır (yoksa boş Metin; RFC 4918 `allprop`);
     varsa `application/xml` ya da `text/xml`.
-  - REPORT: gövde zorunlu; `application/xml` ya da `text/xml`.
+  - REPORT ve PROPPATCH, `application/xml` ya da `text/xml` ister.
+  - MKCALENDAR ve MKCOL gövdesiz olabilir. Gövde varsa XML türü gerekir.
+  - Zamanlama POST'u `text/calendar` ister.
   - PUT: gövde zorunlu; `text/calendar` ya da `text/vcard`.
   - GET, HEAD, DELETE: gövde yasak; `Content-Length` > 0 ya da gövde 400.
-  - `charset` parametresi varsa yalnız `utf-8`. Eksik ya da başka tür 415.
-- **Tavan.** Varsayılan 64 KiB (spec/11 §5 istek gövde tavanı), makine
-  ucunun 8 KiB'ı değil: `calendar-multiget` REPORT'u yüzlerce `href`, tek
-  etkinlik uzun açıklama taşıyabilir. Aşım gövde okunmadan 413 ve K-374
-  boşaltması. Katı UTF-8; geçersiz bayt 400. Daha yüksek tavan (K-391
-  `geniş_gövde_rotaları` genişlemesi) Açık sorulardadır.
+  - `charset` varsa yalnız `utf-8` kabul edilir. Uygunsuz tür 415 alır.
+- **Tavan.** XML için 256 KiB, PUT ve zamanlama POST için 1 MiB
+  uygulanır. Aşım gövde okunmadan 413 alır. Geçersiz UTF-8 için yanıt
+  400'dür.
 - **CRLF.** Gövde baytları olduğu gibi verilir; CR, LF ve CRLF dönüştürülmez.
   Bu, K-406 yanıt kuralıyla (spec/11 "CR, LF ve CRLF dönüştürülmez")
   simetriktir. RFC-0040 D'nin "türlü yanıtta LF→CRLF" (i) önerisi K-406 ile
@@ -385,7 +408,7 @@ kilitlemesine (DoS) izin verir.
 | Çevrimiçi kaba kuvvet | Hızlı HMAC doğrulamasının denemeyi ucuzlatması | 160 bit gizli kısım; kovalar; GB kaydı uygulamada |
 | Çevrimdışı deneme | Depo (PostgreSQL) sızıntısı | Yalnız HMAC özeti; anahtar ayrı credential'da, depoda değil |
 | Kullanıcı adı numaralandırma | 401 gövdesi ya da süresi farkı | Tek sabit 401; kayıt yoksa sahte karşılaştırma; sabit zamanlı eşitlik |
-| CSRF | Saldırgan sayfası tarayıcının Basic önbelleğiyle DAV'a yazar | PUT/DELETE/PROPFIND/REPORT basit olmayan yöntem → önuçuş, CORS izni yok; POST/PATCH DAV sınıfında derleme tanısı; yabancı `Origin` 403; çerez okunmaz, `Set-Cookie` yok; statik kapı (T061 ilkesi) |
+| CSRF | Saldırgan sayfası tarayıcının Basic önbelleğiyle DAV'a yazar | PUT/DELETE/PROPFIND/REPORT basit olmayan yöntem → önuçuş, CORS izni yok; POST yalnız ayrı yolda `text/calendar` ile, PATCH T065, yabancı `Origin` 403; çerez okunmaz, `Set-Cookie` yok; statik kapı (T061 ilkesi) |
 | Muafiyetin sızması | Tarayıcı rotası CSRF'siz kalır | Muafiyet yalnız açık `dav istemcisi gerekli` cümlesinde; başka rota bugünkü CSRF/Origin kurallarında |
 | Başlık enjeksiyonu | ETag değerine CR/LF ile ek başlık | ETag kapalı etagc kümesi (CR/LF/denetim yok), ≤ 128 bayt; geçersiz değer başlığa girmez, 500 |
 | Yanıt bölme | Başlık değeriyle ikinci yanıt kurmak | Keyfi başlık adı yok; tek yazılabilir başlık `ETag`; durum ve tür literal |
@@ -421,7 +444,7 @@ Hiçbiri bu taslakla `dil-yuzeyi-v1.tsv`'ye girmez; uygulama commit'inde
 
 | Yüzey sınıfı | Aday |
 |---|---|
-| Rota yöntemi | `PROPFIND`, `REPORT` |
+| Rota yöntemi | `PROPFIND`, `REPORT`, `MKCALENDAR`, `PROPPATCH`, `MKCOL`, zamanlama için var olan `POST` |
 | Politika cümlesi | `dav istemcisi gerekli` |
 | İfade | `isteğin "<ad>" başlığı` |
 | Başlık adı kaydı (okuma) | `Depth`, `If-Match`, `If-None-Match` |
@@ -436,9 +459,8 @@ Hiçbiri bu taslakla `dil-yuzeyi-v1.tsv`'ye girmez; uygulama commit'inde
 
 ### Tanı kodu adayları (numara verilmez)
 
-- DAV sınıfı politikası POST/PATCH rotasında (T ailesi adayı; T060 ile
-  aynı aile).
-- PROPFIND/REPORT `dav istemcisi gerekli` dışında (T ailesi adayı).
+- DAV sınıfı politikası PATCH ya da çakışan POST rotasında T065 alır.
+- PROPFIND, REPORT, MKCALENDAR, MKCOL ve PROPPATCH DAV dışında T064 alır.
 - `isteğin "<ad>" başlığı` kayıt dışı ya da hesaplanmış adla (S ailesi
   adayı).
 - Güven başlığı (`Authorization`, `Cookie`, `Origin`…) okuma girişimi,
@@ -467,10 +489,10 @@ Bu alt RFC şunlar kanıtlandığında "geçici kabul"e aday olur:
 2. Olumsuz testler: çerezli ama Basic'siz DAV isteği (401, çerez yok
    sayılır), hesap parolasıyla Basic (401, Argon2id çalışmadı), iptal
    edilmiş uygulama parolası (bir sonraki istekte 401), yanlış kullanıcı
-   adı + doğru önek, yabancı `Origin` 403, POST + DAV politikası derleme
+   adı + doğru önek, yabancı `Origin` 403, çakışan DAV POST yolları derleme
    tanısı, başlıksız ve `infinity` PROPFIND 403, iki `Depth` 400, kayıt dışı
    yöntem 501, tanımsız yöntem 405 + `Allow`, CR/LF'li ETag 500 ve başlığa
-   girmemesi, 64 KiB üstü gövde 413, yanlış tür 415, başarısız kova 429.
+   girmemesi, yöntem tavanı üstü gövde 413, yanlış tür 415, başarısız kova 429.
 3. 401 süresinin kullanıcı varlığından bağımsızlığı ölçülür (dağılım
    karşılaştırması, eşik uygulama ADR'sinde).
 4. İlk eşitleme (≥ 1000 etkinlik, ≥ 1000 kişi) normal istemciyle 429

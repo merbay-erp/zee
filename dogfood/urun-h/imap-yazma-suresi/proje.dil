@@ -1,0 +1,11 @@
+proje "imap-yazma-suresi" olsun
+sürüm "0.1.0" olsun
+morfoloji "zee-tr-1" olsun
+giriş "ana.dil" olsun
+yetkinlikler "ağ-dinleyici" listesi olsun
+ağ_hedefleri boş liste olsun
+dinleyiciler "imap_v4 127.0.0.1:1143" listesi olsun
+bağlantı_boşta_süresi 1800 olsun
+bağlantı_yazma_süresi 2 olsun
+bağlantı_sınırı 2 olsun
+bağlantı_dolu_yanıtı "421 Dolu" olsun

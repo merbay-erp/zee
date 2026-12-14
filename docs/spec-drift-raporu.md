@@ -17,7 +17,7 @@ Bu rapor K-171/ADR-065 kapısının güncel görünümüdür. Madde; `spec/` alt
 | `spec/09-son-tarih-ve-iptal.md` | 1 | 1 | 0 | 0 |
 | `spec/10-disari-acik-islem-sozlesmesi.md` | 4 | 4 | 0 | 0 |
 | `spec/11-uygulama-eylemleri-ve-web-adaptoru.md` | 48 | 48 | 0 | 0 |
-| `spec/12-web-guvenlik-profili.md` | 113 | 103 | 0 | 10 |
+| `spec/12-web-guvenlik-profili.md` | 120 | 110 | 0 | 10 |
 | `spec/13-surumlu-morfoloji-profili.md` | 9 | 8 | 0 | 1 |
 | `spec/14-yapilandirilmis-eszamanlilik.md` | 2 | 2 | 0 | 0 |
 | `spec/15-yapilandirilmis-hata-degeri.md` | 7 | 5 | 1 | 1 |
@@ -28,22 +28,22 @@ Bu rapor K-171/ADR-065 kapısının güncel görünümüdür. Madde; `spec/` alt
 | `spec/20-ifade-grameri.md` | 9 | 9 | 0 | 0 |
 | `spec/21-deterministik-io-izi.md` | 6 | 6 | 0 | 0 |
 | `spec/22-deterministik-io-profili.md` | 5 | 4 | 1 | 0 |
-| `spec/23-yetkinlik-ve-outbound-guvenligi.md` | 56 | 53 | 1 | 2 |
+| `spec/23-yetkinlik-ve-outbound-guvenligi.md` | 57 | 54 | 1 | 2 |
 | `spec/24-kaynak-guvenlik-profili.md` | 12 | 12 | 0 | 0 |
 | `spec/25-postgresql-veri-erisimi.md` | 14 | 13 | 0 | 1 |
-| `spec/26-binary-yukleme-ve-dosya-yasam-dongusu.md` | 80 | 70 | 4 | 6 |
+| `spec/26-binary-yukleme-ve-dosya-yasam-dongusu.md` | 84 | 74 | 4 | 6 |
 | `spec/27-uyumluluk-ve-surumleme.md` | 13 | 11 | 1 | 1 |
 | `spec/28-gorunum-blogu.md` | 2 | 2 | 0 | 0 |
 | `spec/29-test-kapsami.md` | 5 | 5 | 0 | 0 |
 | `spec/30-editor-analizi-ve-lint.md` | 13 | 12 | 0 | 1 |
-| `spec/31-dns-ve-posta-kimlik-dogrulama.md` | 44 | 41 | 0 | 3 |
-| **Toplam** | **575** | **535** | **11** | **29** |
+| `spec/31-dns-ve-posta-kimlik-dogrulama.md` | 45 | 42 | 0 | 3 |
+| **Toplam** | **588** | **548** | **11** | **29** |
 
 ## Kısmi kanıtlı maddeler
 
 - `spec/07-birimler.md#533cdfd1a42d5de3` — TANIMLI: Çalışan programın göreli dosya IO kökü giriş kaynağının klasörü… — K-382: çalıştır <proje>/<giriş dosyası> ve başka çağıran klasörde veri giriş klasöründe; proje kökü dokunulmaz. Worker/işçi grubu/systemd soketi aynı KaynakGirdisi::gercek_io yolundan geçer ama alt klasör girişli gerçek worker yükleme testi yok.
 - `spec/08-kalici-dosya.md#532a9e61aa1fe70f` — - Dayanıklılık/kilit primitive'leri bulunmayan platform işlemi reddetmek… — Primitive'siz platform reddi yalnız desteklenen üç platformda derlenen koda bağlı; böyle bir platform CI matrisinde yok.
-- `spec/15-yapilandirilmis-hata-degeri.md#30fd5391835c896c` — TANIMLI (K-462): PostgreSQL hatası (C025) `hata_sinifi` taşıyorsa `db.re… — K-462: SQLSTATE eşlemesi yalnız yorumlayici::hata_sinifi::veritabani_ve_belirsiz birim testinde; canlı PostgreSQL hatasıyla uçtan uca vaka yok.
+- `spec/15-yapilandirilmis-hata-degeri.md#30fd5391835c896c` — TANIMLI (K-462): PostgreSQL hatası (C025) `hata_sinifi` taşıyorsa `db.re… — K-462 ve K-472. C025 ve SQLSTATE sınıfları birim testinde, programın C025 üretmesi dil testinde sınanır. Canlı PostgreSQL kanıtı açık.
 - `spec/18-paket-yayini.md#2af407978947e1d4` — Üretici dört dosyayı yazmadan önce bütün kümeyi tüketici doğrulayıcıyla … — Yazmadan önce tam doğrulama ve yarım küme reddi kanıtlı; süreç çökmesi ortasında yarım küme senaryosu enjekte edilmiyor (söz de verilmiyor).
 - `spec/22-deterministik-io-profili.md#d68db0760744fd45` — Profilin bu gözlemlerinden birini kıran değişiklik yeni profil kimliği, … — Snapshot gözlem değişikliğini yakalar; yeni profil kimliği/RFC zorunluluğu süreç kuralıdır, makinece yalnız snapshot farkıyla görünür.
 - `spec/23-yetkinlik-ve-outbound-guvenligi.md#591e270023c9b87c` — ZORUNLU: Bağlanma `min(Zee son tarihi, 30 sn)` ile sınırlıdır. Görev baş… — K-397: görev başına tek bağlantı, dinleyicide ret, eşzamanlı görev kapatma kanıtlı; 30 sn bağlanma tavanı ve 16 bağlantı sınırı kod sabitidir (ag_satiri), ayrı zaman/sınır testi yok.
@@ -61,7 +61,7 @@ Bu rapor K-171/ADR-065 kapısının güncel görünümüdür. Madde; `spec/` alt
 - `spec/12-web-guvenlik-profili.md#f0003f30d3695cf6` — AÇIK: Parola ve TOTP doğrulaması aşımda rotaya `yanlış` döndürüp rotayı … — K-368 kapsamı dışı: aşımı Zee koduna ayrı değerle göstermek ya da rotayı kesmek GirdiCikti bool sözleşmesini ve IO izi şemasını değiştirir; ZM-F021 hesap kilidi sayacı etkisi bu madde altında izlenir.
 - `spec/12-web-guvenlik-profili.md#2e5226f743e35a39` — AÇIK (K-400): Host'u `127.0.0.1` ya da `localhost` olarak yeniden yazan … — K-400: Host yeniden yazan yerel proxy/tünel çalışma zamanınca ayırt edilemez; operatör kuralı ve filo süreç denetimi (25.11.2026: hiçbir üretim sürecinde --deneysel-web yok) ile kapsanır.
 - `spec/12-web-guvenlik-profili.md#5d930da7687a2f1e` — AÇIK: Windows'ta paylaşılan dinleyici devri yoktur; `--web-isci-sayisi` … — Windows paylaşılan dinleyici devri, dengeli dağılım, ağ dosya sistemi ve çok hostlu birincillik açık (K-340 `zee.ayar` alanını, K-341 tek makinede elle kurulumda tek birincili bu maddeden çıkardı); Windows'taki çıkış 2 reddi web_cok_surec_testi::isci_grubu_gecersiz_birlesimleri_ve_platform_siniri_reddedilir cfg(windows) vakasıyla Windows CI'da koşar.
-- `spec/12-web-guvenlik-profili.md#c0c4aaba019b2440` — AÇIK: Adlı dinleyicilerden bağlantı kabulü yalnız §9'daki bağlantı bloğu… — K-381: çok işçi grubuna adla aktarım ve HTTP dinleyicisinin adlı devirden alınması açık; bloksuz dinleyici K-376 gibi tutulur.
+- `spec/12-web-guvenlik-profili.md#7d0a6fe0548a82d0` — AÇIK: TCP kabulü §9’daki bağlantı bloğu, UDP alımı bu bölümdeki datagram… — K-381: çok işçi grubuna adla aktarım ve HTTP dinleyicisinin adlı devirden alınması açık; bloksuz dinleyici K-376 gibi tutulur.
 - `spec/12-web-guvenlik-profili.md#1cbfffe0b684d7eb` — AÇIK: Bağlantı görevi içindeki PostgreSQL, dosya ve HTTP çağrıları ile b… — Katman C, bağlantılar arası uyandırma, Unix dışı ret, RSS ölçümü ve ham dosyanın kısmi aktarımı açık (base64 kodlu kısmi getirme K-396 A2d). K-388: birimler arası canlı değer birikimi ve birim içi atılan değer iadesi açık.
 - `spec/12-web-guvenlik-profili.md#d0c68c44c7c98c4b` — AÇIK: `Vary`, ETag/koşullu istek, `stale-while-revalidate` ve önbellek t… — K-335 kapsamı dışı; Vary/ETag/purge ve sorgu anahtarı ön kapının sorumluluğundadır.
 - `spec/12-web-guvenlik-profili.md#fb4d5c0671986673` — AÇIK: Dil XML ayrıştırmaz; ürün XML gövdeyi metin işlemleriyle işler. JS… — K-405/RFC-0046: XML ayrıştırma ve sayım koruması ürün sorumluluğu; JSON K-448 ile okunur.
@@ -76,12 +76,12 @@ Bu rapor K-171/ADR-065 kapısının güncel görünümüdür. Madde; `spec/` alt
 - `spec/26-binary-yukleme-ve-dosya-yasam-dongusu.md#c542d15269525148` — AÇIK (K-389): Çağrılar arası yarım base64 dörtlüsü saklanmaz; akışlı ekl… — K-389: çağrılar arası yarım base64 dörtlüsü bilinçli olarak tutulmaz (K-173 uzun ömürlü durum yok); akışlı eklemede tam dörtlü/tam satır.
 - `spec/26-binary-yukleme-ve-dosya-yasam-dongusu.md#618a71eaaf81e888` — AÇIK (K-402): `base64url` ürün kanıtı olmadığından açılmadı (DKIM anahta… — K-402/K-459: base64url için ürün sürtünme kaydı yok (DKIM K-390 host yüzeyinde); onaltılık ve ham bayt K-459 ile açıldı.
 - `spec/26-binary-yukleme-ve-dosya-yasam-dongusu.md#317ace214b1fa2e0` — AÇIK (K-460): Sabit zamanlılık karşılaştırma adımının sözüdür; değerleri… — K-460/ADR-188–192: süre sözü yalnız karşılaştırma adımınadır; rastgele bayt sıfırlanmaz ve ize açık yazılır; sır sıfırlaması en iyi çabadır; eğri, HMAC ve şifre süresi sağlayıcının sözüdür; dil açık anahtar sahibini doğrulamaz ve nonce tekrarını önlemez; açılan metin sıfırlanmaz; akışlı mühürleme yok.
-- `spec/26-binary-yukleme-ve-dosya-yasam-dongusu.md#a5420786b7d048e0` — AÇIK (K-459): Durum tutan okuyucu, uzunluk önekli alan okuma ve yazımı, … — K-459/ADR-186/187: durum tutan okuyucu, uzunluk önekli alan ve öteki biçimler için ürün kanıtı yok; bağlantı ve dosya alışverişi RFC-0050 Dilim D; yapı alanı ve base64url kanıt bekler.
+- `spec/26-binary-yukleme-ve-dosya-yasam-dongusu.md#4c66e88cf066c36e` — AÇIK (K-459): Durum tutan okuyucu, uzunluk önekli alan okuma ve yazımı, … — K-459/ADR-186/187: durum tutan okuyucu, uzunluk öneki, öteki biçimler, yapı alanı ve base64url ürün kanıtı bekler.
 - `spec/26-binary-yukleme-ve-dosya-yasam-dongusu.md#119abb6eb135a6ee` — AÇIK (K-432): Onarımlı UTF-8, başka karakter kümeleri, RFC 2047 başlık ç… — K-432: ürün kaydı yok; RFC-0048 Açık bölümü.
 - `spec/26-binary-yukleme-ve-dosya-yasam-dongusu.md#42aaaa375b51c45b` — AÇIK (K-448): JSON Schema, akışlı okuma ve URL çözme ürün kaydı olmadığı… — K-448: ürün kaydı yok; RFC-0049 Açık bölümü.
 - `spec/27-uyumluluk-ve-surumleme.md#285d87941dc0c3ba` — 1.0 sonrasında dondurulmuş yüzeylerde kırıcı değişiklik yalnız yeni ana … — Edition alanının `proje.dil` sözdizimi ayrı RFC ister; 1.0 öncesi bağlayıcı yalnız RFC-0028 çerçevesidir.
 - `spec/30-editor-analizi-ve-lint.md#38480ce75d9537ab` — Kapsam ve performans (AÇIK) — K-287: artımlı HIR ve genel gerçek ürün gecikmesi açık; tarihsel S3 66e4149e53451111d153f47283c219079a8d1cab kaynağındaki kabul korunur. S4 4b7dd76ad5e10bdf1b16bded82b3ea20ad55a9e2 kaynağında ayrı 1800sn RSS ve lint açık/kapalı 1/41 belge stdio gözlemi vardır; 41 belge lint açık p95 223,698ms ile 200ms hedefi açıktır, UI/ürün SLA'sı değildir.
-- `spec/31-dns-ve-posta-kimlik-dogrulama.md#f6da609c2bdaca46` — AÇIK: Zee yüzeyinde NXDOMAIN/NODATA ayrımı, olumsuz yanıtın doğrulanmışl… — K-390: NXDOMAIN/NODATA Zee ayrımı ve CNAME adı B4; dil dene bölge dosyası, PTR, SRV ve SVCB, U-label, süreç/oturum bütçesi B2 açık.
+- `spec/31-dns-ve-posta-kimlik-dogrulama.md#b95bf73acf9e78bf` — AÇIK: MX dışındaki sorgularda yanıt düzeyinde durum, doğrulama ve kanoni… — K-390: diğer sorgularda ayrıntı, statik bölge, PTR, SRV ve SVCB, U-label, süreç/oturum bütçesi B2 açık.
 - `spec/31-dns-ve-posta-kimlik-dogrulama.md#127befa58277c7a2` — AÇIK: Başlık ayrıştırıcısı, `Authentication-Results`, SPF, DMARC, ARC (R… — K-390: B2a/B2c–B2e, dil dene listesi, IDN ve DMARCbis açık (psl ve dkim_anahtari fuzz hedefleri K-418/K-419 ile gecelik koşuya, 27 Kasım 2026'da RC kapısına alındı).
 - `spec/31-dns-ve-posta-kimlik-dogrulama.md#d3928f56d8f67042` — AÇIK: `dil dkim-denetle` komutu (K-415, backlog adayı) ve gerçek alıcıda… — K-415 backlog adayı; gerçek alıcı dkim=pass yöntemi K-416 (docs/dkim-alici-kaniti.md), kayıt satırı yok; açılış p= denetimi K-413, fuzz K-411 ile kapandı.
 

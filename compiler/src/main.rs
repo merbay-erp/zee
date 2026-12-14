@@ -2178,8 +2178,8 @@ type GuvenilirBetikler = std::sync::Arc<DerlemeKumeleri>;
 struct DerlemeKumeleri {
     betikler: std::sync::OnceLock<std::collections::BTreeSet<String>>,
     makine_yollari: std::sync::OnceLock<std::collections::BTreeSet<String>>,
-    /// RFC-0047: `dav istemcisi gerekli` rotalarının (yol, önekli) kümesi.
-    dav_yollari: std::sync::OnceLock<Vec<(String, bool)>>,
+    /// RFC-0047: `dav istemcisi gerekli` rotalarının yol ve POST bilgisi.
+    dav_yollari: std::sync::OnceLock<dil::agac::DavYollari>,
 }
 
 #[derive(Clone)]
@@ -2553,6 +2553,9 @@ impl GercekIo {
     }
 
     fn oturum_cerezini_yaz(&mut self, yeni: dil::web_guvenligi::YeniOturum) {
+        let ad = self.oturum_cerez_adi();
+        self.bekleyen_silinen_cerezler
+            .retain(|silinen| silinen != ad);
         self.bekleyen_cerezler.push(BekleyenCerez {
             ad: self.oturum_cerez_adi().to_string(),
             deger: yeni.belirtec,
@@ -4883,7 +4886,7 @@ impl dil::yorumlayici::GirdiCikti for GercekIo {
         db.metrik_ozetini_yayinla();
         result
     }
-    fn baglanti_dinleyicisi_kaydet(&mut self, ad: &str) -> Result<i64, String> {
+    fn baglanti_dinleyicisi_kaydet(&mut self, ad: &str, datagram: bool) -> Result<i64, String> {
         self.politika
             .gerektir(dil::yetkinlik::Yetkinlik::AgDinleyici)?;
         #[cfg(unix)]
@@ -4891,11 +4894,11 @@ impl dil::yorumlayici::GirdiCikti for GercekIo {
             self.ag_baglanti
                 .as_mut()
                 .ok_or_else(|| "proje.dil `dinleyiciler` bildirimi yok".to_string())?
-                .kaydet(ad)
+                .kaydet(ad, datagram)
         }
         #[cfg(not(unix))]
         {
-            let _ = ad;
+            let _ = (ad, datagram);
             Err("bağlantı dinleyicisi Unix (systemd) ister".into())
         }
     }
@@ -5207,6 +5210,9 @@ impl dil::yorumlayici::GirdiCikti for GercekIo {
             Ok(commit) => commit,
             Err(hata) => {
                 eprintln!("Web güvenlik durumu commit edilemedi: {hata}");
+                // Geç kalan girişi reddederken açık PostgreSQL bağlamını
+                // da geri al. Sonraki istek önceki transaction'ı devralamaz.
+                self.istek_islemini_geri_al();
                 self.web_guvenligi.istegi_geri_al();
                 self.bekleyen_cerezler = yedek.bekleyen_cerezler;
                 self.bekleyen_silinen_cerezler = yedek.bekleyen_silinen_cerezler;
@@ -5653,20 +5659,22 @@ impl dil::yorumlayici::GirdiCikti for GercekIo {
                     .collect()
             })
     }
-    fn oturum_kimligini_iptal_et(&mut self, kimlik: &str) -> Result<i64, String> {
+    fn oturum_iptal_et(
+        &mut self,
+        hedef: dil::web_guvenligi::OturumIptali<'_>,
+    ) -> Result<i64, String> {
         self.politika
             .gerektir(dil::yetkinlik::Yetkinlik::WebOturumu)?;
         self.istek_oturuma_dokundu = true;
-        let mevcut = self
+        let (sonuc, sil) = self
             .web_guvenligi
-            .oturum_bilgisi(web_duvar_saati_ms())
-            .is_some_and(|bilgi| bilgi.kimlik == kimlik);
-        let adet = self.web_guvenligi.oturum_kimligini_iptal_et(kimlik)?;
-        if mevcut && adet == 1 {
-            self.bekleyen_silinen_cerezler
-                .push(self.oturum_cerez_adi().to_string());
+            .oturum_iptal_et(hedef, web_duvar_saati_ms())?;
+        if sil {
+            let ad = self.oturum_cerez_adi();
+            self.bekleyen_cerezler.retain(|c| c.ad != ad);
+            self.bekleyen_silinen_cerezler.push(ad.to_string());
         }
-        Ok(adet)
+        Ok(sonuc)
     }
     fn totp_anahtari_uret(&mut self) -> Result<String, String> {
         self.politika

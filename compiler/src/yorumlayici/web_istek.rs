@@ -44,7 +44,6 @@ pub(super) fn web_istegini_calistir(
             return Ok(None);
         }
     };
-    let istek_sozlugu = metin_sozlugu(veriler.iter().cloned());
     let cerez_sozlugu = metin_sozlugu(cerezler);
     let oturum_sozlugu = metin_sozlugu(oturum_bilgileri);
     let mut eslesti = false;
@@ -116,8 +115,9 @@ pub(super) fn web_istegini_calistir(
             io.yanit_onbellegine_izin_ver(saniye);
         }
         makine_istegi::ortama_ekle(&mut rota_ortami, kip, &ham_govde, *satir)?;
+        let istek_sozlugu = istek_sozlugu(&veriler, kip, &yol, &gelen_yontem);
         ortama_yazma_butcesini_tuket(&rota_ortami, "istek", &istek_sozlugu, *satir)?;
-        rota_ortami.insert("istek".into(), istek_sozlugu.clone());
+        rota_ortami.insert("istek".into(), istek_sozlugu);
         ortama_yazma_butcesini_tuket(&rota_ortami, "çerezler", &cerez_sozlugu, *satir)?;
         rota_ortami.insert("çerezler".into(), cerez_sozlugu);
         ortama_yazma_butcesini_tuket(&rota_ortami, "oturum", &oturum_sozlugu, *satir)?;
@@ -162,6 +162,12 @@ pub fn istek_hatasi_yaniti(kod: &str) -> Option<(u16, &'static str)> {
         Some(mesaj) => (503, mesaj),
         None => (500, "istek işlenemedi; sunucu hatası"),
     })
+}
+
+fn istek_sozlugu(veriler: &[(String, String)], kip: RotaKipi, yol: &str, yontem: &str) -> Deger {
+    let alan =
+        |(ad, deger): &(String, String)| dav_istegi::istek_alani(kip, ad, deger, yol, yontem);
+    metin_sozlugu(veriler.iter().map(alan))
 }
 
 fn metin_sozlugu(ciftler: impl IntoIterator<Item = (String, String)>) -> Deger {

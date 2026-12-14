@@ -37,7 +37,7 @@ sürüm notu aynı committe güncellenir; vaka soy ağacı korunur.
 2. düzeltmenin `kararlar/gunluk.md` içinde var olan `K-NNN` bug kimliği;
 3. düzeltmeyi taşıyan tam 40 haneli `fixed_by` Git SHA;
 4. kanıtlandıysa tam `introduced_by` SHA, bilinmiyorsa `-`;
-5. güvencenin başladığı SemVer serisi (`0.8.0-dev`);
+5. güvencenin başladığı SemVer serisi (K-472 için `1.0.0-dev`);
 6. birincil faz;
 7. çalışma kipi;
 8. beklenen tanı kodu, başarı için `-`;
@@ -79,6 +79,7 @@ hatası kaynak tanısı üretmediği için tanı/span alanı `-` kalır.
 | `lsp-uri` | LSP fazında gerçek stdio ikilisi, yüzde UTF-8 dosya URI'si ve hermetik disk birimi |
 | `native-veri-koku-sert-bag` | Security fazında gerçek `dil` ikilisi, geçici paylaşılan veri kökü ve kök dışı dosyaya sert bağlı yaprak (K-422) |
 | `native-giden-geri-basinc` | Runtime fazında gerçek `dil` ikilisi, giden bağlantı + istemci STARTTLS ve küçük alma tamponlu, önce susan sonra yavaş okuyan rustls alıcısı (K-428) |
+| `native-giden-zincir-siniri` | Runtime fazında gerçek istemci STARTTLS ve 11 sertifika sunup istemcinin reddini bekleyen yerel rustls sunucusu (K-397) |
 
 K-248 `lsp-uri`, iki satırlık kaynağı ve aynı dizindeki `yardimci.birim`
 girdisini geçici Türkçe/emoji klasörüne kopyalar. Initialize, didOpen,
@@ -108,6 +109,23 @@ değiştirir; harness `proje.dil` (`ağ`, `yerel-ağ`, `dosya-okuma`, tek
 kaydı yanıt beklenirken gönderilmez: `yanıt hatası: zaman_aşımı` ve eksik
 `alınan`. Giden bağlantı reaktörü unix dışında yoktur; libtest vakası orada
 ignored.
+
+K-397 `native-giden-zincir-siniri` aynı yerel sunucuyla el sıkışma
+sınırını sınar. On bir sertifika sunan sunucu uygulama verisi almaz.
+İstemci TLS hatasını bildirir ve sunucunun beş saniyelik okuma süresini
+beklemeden kapatır. Sunucunun zaman aşımına uğraması testi kırar. Çıktı
+`tls` ve `alınan 0` satırlarıdır. Kaynak
+[`giden-tls-zincir-siniri.dil`](../regression/runtime/giden-tls-zincir-siniri.dil).
+Bu kip de Unix gerektirir.
+
+## Garanti serisi
+
+`014f84c4de6a72d33314e7c28df98c07e9ac7597` tabanındaki 97 tarihsel
+kaydın `0.8.0-dev` değeri korunur. Daha yeni düzeltmelerin serisi
+`fixed_by` içindeki `compiler/Cargo.toml` dosyasının paket sürümüdür.
+Böylece bir sonraki sürüm artışı eski güvenceyi değiştirmez. İlk örnek
+K-472, `runtime/program-hatasi-sinifi.dil` dosyasında programın verdiği
+`C029` kodu için yalnız `belirsiz` çıktısını bekler.
 
 ## Yeni bug düzeltme protokolü
 
@@ -602,6 +620,75 @@ olasılıksaldır (macOS'ta grup başına ≈%20; üç grupta yakalama ≈%50);
 deterministik kanıt `saglik_yaniti_kopya_acikken_de_baglantiyi_bitirir`
 birim testidir. Linux'ta accept4 atomik olduğundan kip değişmez sonucu
 doğrular. Toplu replay bu kipi atlar; Unix dışında görünür ignored.
+
+Hazır sayılması için tek bir HTTP 200 yanıtında Content-Length ile gövdenin
+bayt uzunluğu uyuşmalı, JSON içinde `durum=hazir`, `isci=canli=32` ve
+32 ayrı pozitif PID bulunmalıdır. Yönetici erken çıkarsa bekleme sona
+erer. HTTP 503 geçişi, bağlantı hatası ve son tam 200 gövdesi ayrı tutulur.
+
+Eksik grupta test, 60 saniyelik bekleme sırasında kaç yanıt okuyabildiğini,
+son dolu sağlık gövdesini ve son başarısız yoklamanın hangi aşamada kaldığını
+ayrı gösterir. Grup sırası, işçi ve sağlık portları, yönetici PID'si ve
+durumu aynı kayıtta yer alır. İlk dört saniyenin altı yoklayıcısı,
+okuyabildikleri HTTP 200 ve 503 öneklerini, diğer yanıtları ve bağlanma,
+yazma, okuma hatalarını ayrı sayar. Bu sayaçlar bekleme döngüsünün
+başarı sayısına katılmaz. Yönetici günlüğünün ilk dört satırında
+başlangıç ve dinleme bilgileri, son 40 satırında son olaylar korunur.
+Kısa günlük tek kez yazılır. Önceki gövde yalnız tanı içindir. İşçi sayısı için
+son deneme kullanılır. Bekleme süresi ve son denemenin HTTP 200, HTTP 503
+ya da yoklama hatası olduğu ayrıca yazılır. Hazır grup doğrulanamadığında
+boş dönen PID listesi, sıfır canlı işçi gözlemi olarak sunulmaz. rc.4 ilk
+koşusundaki eksik grubun nedeni hâlâ açık.
+
+14 Aralık 2026'da macOS üzerinde, `59125849` tabanında bu sınama
+değişikliğiyle yapılan yerel tekrarların 14'ü de geçti. Her tekrarda üç
+grup kuruldu. 42 grupta miras kalmış soket ve asılı istek sayıları sıfırdı.
+
+Ayrı bir deneyde, imzası doğrulanmış macOS arm64 rc.4 ikilisi
+(`df5b20594d8a23ed993bacff8951586b09437b4c`) çalıştırıldı.
+`9c3aa71f` sınamasıyla altı ve [ortam testlerinin kaynağındaki](p36-ignored-kampanyasi-20261214.md)
+`5f60c9b6` sınamasıyla altı tekrar geçti. Her tekrarda üç grup, her seride
+toplam 18 grup hazır oldu. Her birinde 32 farklı canlı PID görüldü. Miras
+soket ve asılı istek sayıları iki seride de sıfırdı. Yönetici yerine
+17 koduyla çıkan kontrollü süreç kullanıldığında üç grup da reddedildi.
+Günlükte son yoklama hatası ve süreç çıktısı görüldü. Bu olumsuz kontrol
+ilk rc.4 kesintisinin nedenini belirlemez.
+`web_cok_surec_testi` içindeki `isci_grubu_` seçicisiyle 10 sınama da geçti.
+Her iki sonuç da gözlemseldir. İlk kesintinin nedeni belirlenemedi.
+
+### 14 Aralık 2026 · İlk rc.4 koşusunda ne biliniyor?
+
+İlk kapı günlüğünde `semantic_regresyon_korpusu_testi` 72,53 saniyede
+53 başarı, 1 hata ve 5 atlama bildirdi. Yalnız K-345 kaldı. İkinci
+koşuda aynı adlı test ikilisi 47,77 saniyede 54 başarı ve 5 atlama
+bildirdi. Bu süreler bütün test ikilisini kapsar. İlk koşunun sakladığı
+`1` değeri testin üç gruptan en az birinde son yanıttan 32 PID
+çıkaramadığını gösterir. Bu, yöneticinin çıkış kodunu veya o anda
+kaç işçinin çalıştığını göstermez. Etiketteki test, yöneticinin stderr
+çıktısını atıyor ve yoklama hatasını boş gövdeye çeviriyordu.
+
+Ayrı bir macOS deneyinde `df5b2059` etiketindeki test düzeneği ve
+arşivde kalan debug ikilisinin kopyası kullanıldı. Yönetici başlatılırken
+yalnız ikinci gruba aşağıdaki koşullar uygulandı. Süreler üç grubu kapsar.
+
+| Koşul | Etiketteki test | Yeni tanıyla test |
+|---|---|---|
+| Olağan başlatma | 0, 12,51 sn | 0, 12,52 sn |
+| Birincil işçiye var olmayan kaynak yolu verildi | 1, 72,44 sn | 1, 12,47 sn, yönetici erken çıktı |
+| Yönetici ayrı bir sağlık portunda dinledi | 1, 72,61 sn | 1, 72,50 sn, yönetici çalışıyor ve iki port görünür |
+
+Ayrı port deneyinde etiketteki testi çalıştırırken yöneticinin gerçek
+portundan 5, 20, 40, 60 ve 63. saniyelerde bağımsız yanıt alındı. Her
+seferinde aynı 32 PID ve hazır durumu görüldü. PID'ler yöneticinin
+süreç grubundaydı. İki farklı arıza aynı tarihsel belirtiyi üretebilir.
+İlk olayda hangisinin gerçekleştiği veya başka bir neden olduğu
+belirlenemedi. Bu deneyler olayın yeniden üretildiği iddiası taşımaz.
+
+| Yerel kayıt | SHA-256 |
+|---|---|
+| İlk kapı günlüğü | `ffc276d66a7b1ce342868890990302491a7976fcb422143794a2e00db0ed5d14` |
+| İkinci kapı günlüğü | `b098c2f219e79d139c6a3da894f8e4b5d0295a9dea7b015198b7182e64f79256` |
+| Deneydeki debug `dil` ikilisi | `007b874b1fca04d502fe9cc2ec49a491c6fb4c699c88465d70364b1bc44e41a6` |
 
 ## Native ayrı port birincillik kipi (K-341)
 

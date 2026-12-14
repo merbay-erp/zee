@@ -3,7 +3,7 @@
 # Sayı ya da dosya kümesi değişince `mimari_sinir_testi::unsafe_envanteri_kaynakla_birebirdir` kırılır; satır bilinçli güncellenir.
 # dosya	adet	sinif	aciklama
 compiler/src/bin/olcum.rs	2	ölçüm	getrusage ile süreç tepe belleği okunur
-compiler/src/cli/adli_dinleyici.rs	8	tanımlayıcı devri	devralınan dinleyici tanımlayıcısının türü ve adresi doğrulanır, FD_CLOEXEC verilir, sahiplik bir kez devralınır; devir ortam değişkeni silinir
+compiler/src/cli/adli_dinleyici.rs	8	tanımlayıcı devri	devralınan TCP veya UDP dinleyicisinin türü ve adresi doğrulanır, FD_CLOEXEC verilir, sahiplik bir kez OwnedFd ile devralınır ve devir ortam değişkeni silinir
 compiler/src/cli/ag_baglantisi.rs	1	olay bekleme	poll ile bağlantı tanımlayıcıları süre sınırlı beklenir
 compiler/src/cli/cekirdek_dokumu.rs	2	süreç sınırı	getrlimit/setrlimit ile çekirdek dökümü kapatılır (K-440)
 compiler/src/cli/kapsam.rs	1	kimlik sorgusu	geteuid ile etkin kullanıcı kimliği okunur

@@ -476,8 +476,36 @@ mühürleme yoktur (ADR-188/190/191/192).
 
 AÇIK (K-459): Durum tutan okuyucu, uzunluk önekli alan okuma ve yazımı, küçük
 uçlu, işaretli ve 64 bit biçimler ürün kanıtı olmadığından açılmadı
-(ADR-186/187). Bağlantı ve dosyayla `Baytlar` alışverişi (RFC-0050 Dilim D),
-yapı alanı ve `base64url` açılmadı.
+(ADR-186/187). Yapı alanı ve `base64url` açılmadı.
+
+## Bağlantı ve dosyada sınırlı Baytlar G/Ç — K-473
+
+TANIMLI (K-473): `bağlantıdan N baytı ham okumayı dene` o anki bağlantıda
+tam N baytlık `Sonuç<Baytlar>` verir. Ardındaki baytları tüketmez. Negatif
+N için C030 `geçersiz`, `bağlantı_satır_sınırı` aşılırsa okumadan
+`boyut_aşımı` döner. İlk bayttan önce EOF `kapandı`, bir kısım geldikten
+sonra EOF `eksik`, süre bitimi `zaman_aşımı` verir. Bu üç durumda
+okuma yönü kapanır. N sıfırsa boş Baytlar döner ve bütçe yenilenmez.
+
+ZORUNLU (K-473): `bağlantıya P baytlarını yazmayı dene` yalnız `Baytlar`
+alır. `bağlantı_satır_sınırı` üzeri C030 `boyut_aşımı` verir. Başarıda
+CRLF eklemeden sıraya giren bayt sayısı `Sonuç<TamSayı>` ile döner.
+64 KiB kuyrukta yer yoksa görev bekler. Kısa yazımda yalnız kalan bölüm
+yazılır. Yazma payı kabul edilen bayt başına bir kez işler. Sıfır bayt
+pay vermez. İki bağlantı kalıbı da spec/12 §9 görev ve yetkinliklerine tabidir.
+
+TANIMLI (K-473): `Y dosyasının K baytından N baytını ham okumayı dene`
+sıfır tabanlı konumdan en çok N baytlık `Sonuç<Baytlar>` verir. Sona
+taşınca kalan, sonda ve ötesinde boş değer döner. K negatifse, K + N
+TamSayı sınırını aşarsa veya N 1–1.048.576 dışında ise dosya açılmadan
+C013 döner. `P baytlarını Y dosyasına yazmayı dene` en çok 1 MiB
+`Baytlar` değerini yeni dosyaya atomik yazar. Başarıda `yol`, `sha256`,
+`bayt` içeren Metin sözlüğü Sonucu verir. Hedef varsa C013 döner ve
+içerik korunur. K-389 yol ve okuma/yazma izinleri geçerlidir.
+
+ZORUNLU (K-473): Ham G/Ç izi, içerik yerine uzunluk ve SHA-256 taşır.
+Yazımı oynatmak aynı baytları gerektirir. Başarılı ham okumayı yeniden
+oynatma, içerik izde bulunmadığından açık hatayla durur.
 
 ## Bellekteki MIME gövdesi — K-432
 

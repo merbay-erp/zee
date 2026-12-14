@@ -168,8 +168,10 @@ impl GirdiCikti for PaylasilanIo<'_> {
     fn dosya_yaniti_gonder(&mut self, yol: &str, tur: &str, ad: &str) -> Result<i64, String> {
         self.ic.borrow_mut().dosya_yaniti_gonder(yol, tur, ad)
     }
-    fn baglanti_dinleyicisi_kaydet(&mut self, ad: &str) -> Result<i64, String> {
-        self.ic.borrow_mut().baglanti_dinleyicisi_kaydet(ad)
+    fn baglanti_dinleyicisi_kaydet(&mut self, ad: &str, datagram: bool) -> Result<i64, String> {
+        self.ic
+            .borrow_mut()
+            .baglanti_dinleyicisi_kaydet(ad, datagram)
     }
     fn baglanti_olaylarini_bekle(
         &mut self,
@@ -233,8 +235,11 @@ impl GirdiCikti for PaylasilanIo<'_> {
             .borrow_mut()
             .kullanici_oturumlarini_listele(kullanici)
     }
-    fn oturum_kimligini_iptal_et(&mut self, kimlik: &str) -> Result<i64, String> {
-        self.ic.borrow_mut().oturum_kimligini_iptal_et(kimlik)
+    fn oturum_iptal_et(
+        &mut self,
+        hedef: crate::web_guvenligi::OturumIptali<'_>,
+    ) -> Result<i64, String> {
+        self.ic.borrow_mut().oturum_iptal_et(hedef)
     }
     fn parola_dogrula(&mut self, parola: &str, ozet: &str) -> bool {
         self.ic.borrow_mut().parola_dogrula(parola, ozet)

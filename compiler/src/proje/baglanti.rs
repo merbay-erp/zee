@@ -12,11 +12,12 @@ pub const BAGLANTI_OMRU_UST_SANIYE: i64 = 86_400;
 pub use crate::ag_satiri::BaglantiAyari;
 
 /// Bağlantı ayarı alan adları (dinleyici bildirimi şartı için).
-pub(super) const ALANLAR: [&str; 10] = [
+pub(super) const ALANLAR: [&str; 11] = [
     "bağlantı_sınırı",
     "uzak_adres_bağlantı_sınırı",
     "bağlantı_satır_sınırı",
     "bağlantı_boşta_süresi",
+    "bağlantı_yazma_süresi",
     "bağlantı_ömrü",
     "bağlantı_dolu_yanıtı",
     "bağlantı_blok_sınırı",
@@ -86,24 +87,10 @@ fn blok_siniri_al(alanlar: &mut HashMap<String, (Ifade, usize)>) -> Result<i64, 
     Ok(deger)
 }
 
-pub(super) fn alanlari_al(
+fn baglanti_sinirlarini_al(
     alanlar: &mut HashMap<String, (Ifade, usize)>,
-    dinleyici_adlari: &[&str],
-) -> Result<BaglantiAyari, Tani> {
-    let dinleyici_var = !dinleyici_adlari.is_empty();
-    let ilk_satir = ALANLAR
-        .iter()
-        .filter_map(|ad| alanlar.get(*ad).map(|(_, satir)| *satir))
-        .min();
-    if let (Some(satir), false) = (ilk_satir, dinleyici_var) {
-        return Err(proje_hatasi(
-            "P020",
-            "Bağlantı ayarı var ama `dinleyiciler` bildirimi yok.",
-            satir,
-            "Önce devralınacak dinleyicileri bildir: dinleyiciler \"smtp_v4 0.0.0.0:25\" listesi olsun",
-        ));
-    }
-    let varsayilan = BaglantiAyari::default();
+    varsayilan: &BaglantiAyari,
+) -> Result<(usize, usize), Tani> {
     let (sinir, _) = sayi_al(
         alanlar,
         "bağlantı_sınırı",
@@ -120,16 +107,38 @@ pub(super) fn alanlari_al(
         varsayilan.uzak_adres_siniri as i64,
     )?;
     if uzak > sinir && uzak_yazildi {
+        let mesaj = format!(
+            "\"uzak_adres_bağlantı_sınırı\" {uzak}; \"bağlantı_sınırı\" ({sinir}) değerini aşamaz."
+        );
         return Err(proje_hatasi(
-                "P020",
-                &format!(
-                    "\"uzak_adres_bağlantı_sınırı\" {uzak}; \"bağlantı_sınırı\" ({sinir}) değerini aşamaz."
-                ),
-                uzak_satiri.unwrap_or(1),
-                ORNEK,
-            ));
+            "P020",
+            &mesaj,
+            uzak_satiri.unwrap_or(1),
+            ORNEK,
+        ));
     }
-    let uzak = uzak.min(sinir);
+    Ok((sinir as usize, uzak.min(sinir) as usize))
+}
+
+pub(super) fn alanlari_al(
+    alanlar: &mut HashMap<String, (Ifade, usize)>,
+    dinleyiciler: &[DinleyiciBildirimi],
+) -> Result<BaglantiAyari, Tani> {
+    let dinleyici_var = !dinleyiciler.is_empty();
+    let ilk_satir = ALANLAR
+        .iter()
+        .filter_map(|ad| alanlar.get(*ad).map(|(_, satir)| *satir))
+        .min();
+    if let (Some(satir), false) = (ilk_satir, dinleyici_var) {
+        return Err(proje_hatasi(
+            "P020",
+            "Bağlantı ayarı var ama `dinleyiciler` bildirimi yok.",
+            satir,
+            "Önce devralınacak dinleyicileri bildir: dinleyiciler \"smtp_v4 0.0.0.0:25\" listesi olsun",
+        ));
+    }
+    let varsayilan = BaglantiAyari::default();
+    let (sinir, uzak_adres_siniri) = baglanti_sinirlarini_al(alanlar, &varsayilan)?;
     let (satir_siniri, _) = sayi_al(
         alanlar,
         "bağlantı_satır_sınırı",
@@ -144,6 +153,13 @@ pub(super) fn alanlari_al(
         BAGLANTI_BOSTA_UST_SANIYE,
         varsayilan.bosta_suresi_ms / 1000,
     )?;
+    let (yazma, yazma_bildirildi) = sayi_al(
+        alanlar,
+        "bağlantı_yazma_süresi",
+        1,
+        BAGLANTI_BOSTA_UST_SANIYE,
+        0,
+    )?;
     let (omur, _) = sayi_al(
         alanlar,
         "bağlantı_ömrü",
@@ -153,12 +169,19 @@ pub(super) fn alanlari_al(
     )?;
     let dolu_yaniti = dolu_yanitini_al(alanlar)?;
     let blok_siniri = blok_siniri_al(alanlar)?;
-    let tls = super::baglanti_tls::alanlari_al(alanlar, dinleyici_adlari)?;
+    // TLS akış dinleyicilerine özgüdür. UDP üzerinde DTLS açılmaz.
+    let tcp_adlari: Vec<_> = dinleyiciler
+        .iter()
+        .filter(|d| !d.udp)
+        .map(|d| d.ad.as_str())
+        .collect();
+    let tls = super::baglanti_tls::alanlari_al(alanlar, &tcp_adlari)?;
     Ok(BaglantiAyari {
-        sinir: sinir as usize,
-        uzak_adres_siniri: uzak as usize,
+        sinir,
+        uzak_adres_siniri,
         satir_siniri: satir_siniri as usize,
         bosta_suresi_ms: bosta * 1000,
+        yazma_suresi_ms: yazma_bildirildi.then_some(yazma * 1000),
         omur_ms: omur * 1000,
         dolu_yaniti,
         tls,

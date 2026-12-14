@@ -16,6 +16,8 @@ pub enum VeriTuru {
     MetinSozluk,
     /// PostgreSQL okumasının metin değerli satır listesi.
     MetinSozlukListesi,
+    /// K-390/K-397: MX sorgusunun salt okunur yanıtı.
+    MxYaniti,
     /// Dış kaynak işlemlerinin metin listesi sonucu.
     MetinListesi,
     /// Yapılandırılmış beklenen hata değeri (K-091).
@@ -68,6 +70,8 @@ pub enum Tur {
     Sure,
     /// HTTP yanıtı: durum kodu + gövde (golden 24).
     AgYaniti,
+    /// K-390/K-397: kayıt bulunmadığında da erişilebilen yanıt bilgisi.
+    MxYaniti,
     /// Değişmez oktet dizisi (RFC-0050, K-459).
     Baytlar,
     /// Anahtar malzemesi (RFC-0051, K-460): kapsayıcıya girmez, metne dönmez.
@@ -85,6 +89,7 @@ impl VeriTuru {
             VeriTuru::Sozluk => "Sözlük",
             VeriTuru::MetinSozluk => "satır",
             VeriTuru::MetinSozlukListesi => "Metin sözlüğü listesi",
+            VeriTuru::MxYaniti => "MXYanıtı",
             VeriTuru::MetinListesi => "Metin listesi",
             VeriTuru::Hata => "Hata",
             VeriTuru::Baytlar => "Baytlar",
@@ -102,6 +107,7 @@ impl VeriTuru {
             VeriTuru::Sozluk => Tur::Sozluk(SozlukDegerTuru::TamSayi),
             VeriTuru::MetinSozluk => Tur::Sozluk(SozlukDegerTuru::Metin),
             VeriTuru::MetinSozlukListesi => Tur::Liste(VeriTuru::MetinSozluk),
+            VeriTuru::MxYaniti => Tur::MxYaniti,
             VeriTuru::MetinListesi => Tur::Liste(VeriTuru::Metin),
             VeriTuru::Hata => Tur::Hata,
             VeriTuru::Baytlar => Tur::Baytlar,
@@ -149,6 +155,7 @@ impl Tur {
             Tur::Saat => "Saat".into(),
             Tur::Sure => "Süre".into(),
             Tur::AgYaniti => "AğYanıtı".into(),
+            Tur::MxYaniti => VeriTuru::MxYaniti.adi().into(),
             Tur::Baytlar => "Baytlar".into(),
             Tur::Sir => "Sır".into(),
         }

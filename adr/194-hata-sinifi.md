@@ -37,6 +37,20 @@ tablosu ve Zee iskeleti). Proje sahibi 12 Aralık 2026'da uygulamayı onayladı.
 
 ## Sonuçlar
 
+### K-472 düzeltmesi (14 Aralık 2026)
+
+Program da aynı `kod` ve `tür` çiftini üretebildiği için bu iki alan
+tek başına karar vermeye yetmez. Yeni bir hata oluşturulurken yorumlayıcı
+kaynak olarak programı veya çalışma zamanını işaretler. Sınıf okunurken
+program hatası doğrudan `belirsiz` döner. PostgreSQL kuralı dahil bütün
+tablo aramaları çalışma zamanı hatalarına uygulanır.
+
+İşaret kopyalama ve yeniden yaymada korunur. Sarmalayan hata ile nedeni
+ayrı kökenler taşıyabilir. Eşitlik dört açık alana bağlı kalır. JSON ve
+`verisi` sözlüğüne iç işaret eklenmez. Uygulama sınıfı saklamaz.
+
+### Diğer sonuçlar
+
 - Dondurulmuş yüzeye bir kalıp kelimesi girer: `sınıfı`
   (`dil-yuzeyi-v1.tsv`). Yapı alanı `sınıf` olan programlar etkilenmez:
   K-064 kuralı gereği yapıda alan erişimi önce gelir.

@@ -413,3 +413,137 @@ fn starttls_bos_tamponda_yukseltir_ikinci_yukseltme_ve_kimliksiz_surec_reddedili
         vec!["220 hazır", "454 tls", "250 NOOP"]
     );
 }
+
+const URUN_J_DATAGRAM: &str = include_str!("../../dogfood/urun-j/datagram/ana.dil");
+
+#[test]
+fn datagram_tek_yuk_kaynak_adresi_ve_kapi_urun_j() {
+    let mut io = ToplayanIo::yeni(vec![]);
+    let mut yuk = vec![0u8; 32];
+    yuk[27] = 4;
+    yuk.extend([0, 0xff, 13, 10]);
+    for (es, paket) in [
+        ("192.0.2.9:12345", yuk.as_slice()),
+        ("192.0.2.9:12346", &yuk[..34]),
+        ("[2001:db8::1]:64444", &yuk[34..]),
+        ("[2001:db8::1]:64445", yuk.as_slice()),
+    ] {
+        io.baglanti.bekleyenler.push_back(SahteBaglanti::datagram(
+            "medya_v4",
+            es.parse().unwrap(),
+            paket,
+        ));
+    }
+    calistir(URUN_J_DATAGRAM, &mut io);
+    assert_eq!(io.cikti, ["192.0.2.9 12345 36", "2001:db8::1 64445 36"]);
+    let yanitlar: Vec<_> = io
+        .baglanti
+        .baglantilar
+        .iter()
+        .map(|b| b.ham_giden.as_slice())
+        .collect();
+    assert_eq!(yanitlar, [yuk.as_slice(), &[], &[], yuk.as_slice()]);
+}
+
+#[test]
+fn datagram_izi_govde_ve_adres_icermez_uydurma_paketle_oynatilmaz() {
+    let mut io = IzKaydedenIo::yeni(ToplayanIo::yeni(vec![]));
+    io.ic
+        .baglanti
+        .bekleyenler
+        .push_back(SahteBaglanti::datagram(
+            "medya_v4",
+            "192.0.2.7:54321".parse().unwrap(),
+            b"duyarliveri",
+        ));
+    let program = dil::kaynagi_derle(URUN_J_DATAGRAM).unwrap();
+    calistir_io(&program, &mut io).unwrap();
+    let iz = io.iz_metni().unwrap();
+    let hex = |s: &str| s.bytes().map(|b| format!("{b:02x}")).collect::<String>();
+    assert!(iz.contains(&hex("datagram")) && iz.contains(&hex("udp")));
+    assert!(!iz.contains(&hex("duyarliveri")) && !iz.contains(&hex("192.0.2.7")));
+    let bozuk = iz.replacen(&hex("datagram"), &hex("datagrXX"), 1);
+    assert!(IzYenidenOynatici::yeni(&bozuk).is_err());
+    let mut oynatici = IzYenidenOynatici::yeni(&iz).unwrap();
+    assert!(calistir_io(&program, &mut oynatici).is_err());
+    assert!(oynatici.uyusmazlik().unwrap().contains("datagram"));
+}
+
+#[test]
+fn datagram_blok_turu_ve_ortuk_yuk_yalniz_udp_icin() {
+    let program = dil::kaynagi_derle(URUN_J_DATAGRAM).unwrap();
+    let mut io = ToplayanIo::yeni(vec![]);
+    io.baglanti
+        .bekleyenler
+        .push_back(SahteBaglanti::yeni("medya_v4", "192.0.2.5", &[]));
+    assert_eq!(calistir_io(&program, &mut io).unwrap_err().kod, "C030");
+    let yanlis = URUN_J_DATAGRAM.replace("datagram geldiğinde", "bağlantı geldiğinde");
+    assert!(dil::kaynagi_derle(&yanlis).is_err());
+}
+
+#[test]
+fn datagram_uc_kat_tavan_tek_yanit_ve_akis_reddi() {
+    let kaynak = r#"
+"medya" dinleyicisinde datagram geldiğinde
+    satır bağlantıdan satır okumayı dene olsun
+    satır başarısızsa
+        "akış yok" yaz
+    uzun "11223344" onaltılık baytlarını almayı dene olsun
+    uzun başarılıysa
+        yük uzunun değeri olsun
+        ret bağlantıya yük baytlarını yazmayı dene olsun
+        ret başarısızsa
+            "boy" yaz
+    kısa "112233" onaltılık baytlarını almayı dene olsun
+    kısa başarılıysa
+        paket kısanın değeri olsun
+        ilk bağlantıya paket baytlarını yazmayı dene olsun
+        ilk başarılıysa
+            ilkin değeri yaz
+    ikinci bağlantıya datagram baytlarını yazmayı dene olsun
+    ikinci başarısızsa
+        "tek" yaz
+"#;
+    let mut io = ToplayanIo::yeni(vec![]);
+    io.baglanti.bekleyenler.push_back(SahteBaglanti::datagram(
+        "medya",
+        "192.0.2.5:12345".parse().unwrap(),
+        &[99],
+    ));
+    calistir(kaynak, &mut io);
+    assert_eq!(io.cikti, ["akış yok", "boy", "3", "tek"]);
+    assert_eq!(io.baglanti.baglantilar[0].ham_giden, [0x11, 0x22, 0x33]);
+}
+
+#[test]
+fn datagram_adres_ve_kaynak_siniri_asiminda_yanitsiz_duser() {
+    let mut io = ToplayanIo::yeni(vec![]);
+    io.baglanti.ayar.sinir = 2;
+    io.baglanti.ayar.uzak_adres_siniri = 1;
+    io.baglanti.ayar.dolu_yaniti = Some("TCP dolu".into());
+    for es in [
+        "224.0.0.1:1234",
+        "255.255.255.255:1234",
+        "0.0.0.0:1234",
+        "192.0.2.1:0",
+        "192.0.2.1:10",
+        "192.0.2.1:11",
+        "192.0.2.2:10",
+        "192.0.2.3:10",
+    ] {
+        io.baglanti.bekleyenler.push_back(SahteBaglanti::datagram(
+            "medya_v4",
+            es.parse().unwrap(),
+            &[0],
+        ));
+    }
+    calistir(URUN_J_DATAGRAM, &mut io);
+    assert_eq!(io.baglanti.baglantilar.len(), 2);
+    assert_eq!(
+        io.baglanti.reddedilenler,
+        [
+            ("192.0.2.1".to_string(), None),
+            ("192.0.2.3".to_string(), None)
+        ]
+    );
+}

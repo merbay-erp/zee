@@ -56,19 +56,14 @@ fn katalog_kaynakla_birebir() {
     for dosya in dosyalar {
         let icerik = std::fs::read_to_string(&dosya)
             .unwrap_or_else(|_| panic!("{} okunmalı", dosya.display()));
-        // Yalnız gerçekten üretilen kodlar: Tani::yeni("...") ilk argümanları.
-        for parca in icerik.split("Tani::yeni(") {
-            if let Some(tirnakli) = parca.trim_start().strip_prefix('"') {
-                if let Some(kapali) = tirnakli.split('"').next() {
-                    kaynak_kodlari.extend(kodlari_topla(kapali));
-                }
-            }
-        }
-        // proje.rs aynı tanı iskeletini `proje_hatasi` yardımcısıyla kurar.
-        for parca in icerik.split("proje_hatasi(") {
-            if let Some(tirnakli) = parca.trim_start().strip_prefix('"') {
-                if let Some(kapali) = tirnakli.split('"').next() {
-                    kaynak_kodlari.extend(kodlari_topla(kapali));
+        // Tanı ve yakalanabilir hata kurucularındaki sabit ilk argümanı tara.
+        // Sınıflandırma tablosundaki kodlar tek başına üretim kanıtı sayılmaz.
+        for kurucu in ["Tani::yeni(", "proje_hatasi(", "Deger::hatali_sonuc("] {
+            for parca in icerik.split(kurucu).skip(1) {
+                if let Some(tirnakli) = parca.trim_start().strip_prefix('"') {
+                    if let Some(kod) = tirnakli.split('"').next() {
+                        kaynak_kodlari.extend(kodlari_topla(kod));
+                    }
                 }
             }
         }

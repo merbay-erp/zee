@@ -1,5 +1,13 @@
 # zee v1.0 sürüm kapıları
 
+**14 Aralık 2026, yerel geliştirme.** `5f60c9b6890777cabc6ca00ebaf9cc977c49a1ce`
+üzerinde macOS'ta 22 faz geçti. 1.908 vakanın 1.871'i olağan koşuda,
+kalan [37'si kendi ortamında](p36-ignored-kampanyasi-20261214.md)
+doğrulandı. [1.800 saniyelik bellek ölçümü](soak.md) ayrı
+`9c3aa71f` kaynağına aittir. İki kaynakta `compiler/src` aynıdır.
+Yeni bir etiket için o etikete ait ASan, Miri ve sürüm adayı kapıları
+ayrıca gerekir.
+
 > `a57290f7a1c1fad07cda3f266b2a221f09aa6404` için [K-298 yerel kabulü](urunlesme-k298-kabul-20261016.md) dört stdio kohortunda gözlemsel p95 200 ms hedefini, macOS teslim/kurulum, ordinary UTF-16 ve dar IDE işlev kabulünü kaydeder. Aynı SHA'da ikinci RSS ve dört ASan/Miri3/tam RC kapısı geçti; K-298 dar kabulü kapalı, P19 kısmi kalır. Belge takip commit’i gerçek dış son kapı makbuzuna bağlıdır. [S4](urunlesme-s4-kabul-20261015.md) ve [S3](urunlesme-s3-kabul-20261015.md) kendi kaynaklarında tarihseldir; ürün, insan, fiziksel platform ve yayın kapıları açıktır.
 
 Bu liste bir dilek listesi değildir: `1.0.0` etiketi bu kapılar kapatılmadan
@@ -72,6 +80,12 @@ K-188/ADR-079, V1-P0-03'ün revoke kanıtını gerçek Zee ERP ihtiyacıyla
 genişletir: kullanıcı oturumları ham bearer/CSRF açılmadan özet kimlik ve zaman
 metadata'sıyla listelenir; seçili kimlik ortak kalıcı depoda transaction
 kapsamında, worker ve restart sınırlarını aşarak iptal edilir.
+
+K-404/GB-225, V1-P0-03 için iki süreçli parola yarışı kanıtıdır.
+`web_cok_surec_testi` içindeki `k404_` vakaları önceki girişin silinmesini,
+geciken girişin çerezsiz reddini, yeni parolayı ve başka kullanıcıyı doğrular.
+[Ürün H kaydı](../dogfood/urun-h/KOKEN.md) yalnız ortak oturum deposunu
+kapsar. Ayrı PostgreSQL kaydı ve canlı ürün kabulü açık.
 
 ## P1 — profesyonel kapasite kapıları
 

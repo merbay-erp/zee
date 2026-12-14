@@ -184,7 +184,7 @@
   },
   {
    "kelime": "oturum",
-   "aciklama": "Kimliği doğrulanmış kullanıcı isteyen rota politikasıdır.\n\n`oturum gerekli`"
+   "aciklama": "Kimliği doğrulanmış kullanıcı isteyen rota politikasıdır. `kullanıcı ile web oturumlarını iptal etmeyi dene` aynı kullanıcının bekleyen eski girişlerini de reddeder. Geçerli oturumu döndürmek için ardından `oturuma al` kullanılır.\n\n`oturum gerekli`"
   },
   {
    "kelime": "yetkisi",
@@ -279,12 +279,20 @@
    "aciklama": "`zee1:` metnini gizli anahtarla çözer; anahtar farklı ya da veri bozuksa başarısız Sonuç.\n\n`sonuç sifreli gizli çözmeyi dene olsun`"
   },
   {
+   "kelime": "yanıtını",
+   "aciklama": "Tek MX sorgusunun sonucunu alır (`dns` yetkinliği). Başarıda yanıtın durumu (`var`, `kayıt_yok`, `alan_yok`), doğrulaması (Mantıksal), kanonik_adı ve kayıtları okunabilir. Geçici hata C033.\n\n`sonuç \"ornek.test\" için MX yanıtını almayı dene olsun`"
+  },
+  {
    "kelime": "sorgulamayı",
    "aciklama": "Bildirilmiş loopback çözücüye DNS sorgusu (`dns` yetkinliği, `dns_çözücü`, `dns_dnssec`): MX, TXT, TLSA ya da adres (A + AAAA) → kayıt başına satırlı Metin sözlük listesi Sonucu (`ad`, `ttl`, `doğrulanmış` + türe özgü alanlar). Kayıt/alan yoksa boş liste; geçici hata C033 `tür` verisiyle.\n\n`kayıtlar \"ornek.test\" için MX kayıtlarını sorgulamayı dene olsun`"
   },
   {
    "kelime": "kurumsal",
    "aciklama": "Alan adının RFC 7489 kurumsal alanı (DMARC hizalaması): proje `kamu_son_ekleri` listesi + bir etiket, küçük harfli; ad geçersizse ya da kamu son ekinin kendisiyse boş Metin. `dns` yetkinliği; liste exact SHA-256 ile açılışta yüklenir.\n\n`kök gönderen_alanı alanının kurumsal alanı olsun`"
+  },
+  {
+   "kelime": "datagram",
+   "aciklama": "Adla devralınan UDP dinleyicisinde her paket için ayrı bir görev başlatır. `datagram` tam Baytlar yüküdür. `bağlantı` sözlüğü gönderen adres ve kapısını taşır. Yalnız gönderene tek bir ham bayt yanıtı yazılabilir.\n\n`\"medya_v4\" dinleyicisinde datagram geldiğinde`"
   },
   {
    "kelime": "dinleyicisinde",
@@ -303,8 +311,12 @@
    "aciklama": "SMTP DATA gövdesini (nokta doldurma çözülür, yalnız birebir CRLF.CRLF biter) belleğe almadan `0600` geçici dosyaya akıtır → Sözlük Sonucu (`yol`, `sha256`, `bayt`); çıplak CR/LF `satır_sonu`, sınır `boyut_aşımı` (blok sonlandırıcıya kadar tüketilir, dosya silinir).\n\n`ileti bağlantıdan nokta bloğunu dosyaya almayı dene olsun`"
   },
   {
+   "kelime": "ham",
+   "aciklama": "Bağlantıda tam sayıda bayt okur. Dosyada 1 MiB'a kadar pencere okur ve dosya sonunda kalan baytları verir. İkisi de Sonuç<Baytlar> döndürür.\n\n`okuma bağlantıdan 5 baytı ham okumayı dene olsun`\n\n`okuma yol dosyasının 0 baytından 5 baytını ham okumayı dene olsun`"
+  },
+  {
    "kelime": "baytı",
-   "aciklama": "IMAP literal'inin tam n baytını geçici dosyaya akıtır → Sözlük Sonucu (`yol`, `sha256`, `bayt`); n `bağlantı_blok_sınırı`nı aşarsa hiç bayt okunmadan `boyut_aşımı`.\n\n`ek bağlantıdan uzunluk baytı dosyaya almayı dene olsun`"
+   "aciklama": "`bağlantıdan n baytı ham okumayı dene` tam n baytı bellekte Baytlar olarak verir. Dosyaya alma biçimi IMAP literal'inin tam n baytını geçici dosyaya akıtır → Sözlük Sonucu (`yol`, `sha256`, `bayt`); n `bağlantı_blok_sınırı`nı aşarsa hiç bayt okunmadan `boyut_aşımı`.\n\n`ek bağlantıdan uzunluk baytı dosyaya almayı dene olsun`"
   },
   {
    "kelime": "parçasını",
@@ -328,7 +340,7 @@
   },
   {
    "kelime": "istemcisi",
-   "aciklama": "Giden bağlantıda istemci STARTTLS → Sözlük Sonucu (`doğrulandı` evet/hayır, `doğrulama_hatası`, `sürüm`, `takım`, `sunucu_adı`, `sertifika_sha256`, `spki_sha256`, `zincir_sha256`, `zincir_spki_sha256`). PKIX hatası el sıkışmayı durdurmaz ama açıkça raporlanır (DANE/fırsatçı TLS); MTA-STS `enforce` için `doğrulandı` denetlenmeli.\n\n`tls bağlantıda TLS istemcisi başlatmayı dene \"mx1.alici.ornek\" ile olsun`"
+   "aciklama": "Giden bağlantıda istemci STARTTLS → Sözlük Sonucu (`doğrulandı` evet/hayır, `doğrulama_hatası`, `sürüm`, `takım`, `sunucu_adı`, `sertifika_sha256`, `spki_sha256`, `zincir_sha256`, `zincir_spki_sha256`, `dane_ta_sha256`, `dane_ta_spki_sha256`). DANE-TA alanlarında yalnız bu ad için sertifika yolu doğrulanan çapa adayları bulunur. DNSSEC ve TLSA eşleşmesi ayrıca denetlenir. PKIX hatası el sıkışmayı durdurmaz ama açıkça raporlanır (DANE/fırsatçı TLS); MTA-STS `enforce` için `doğrulandı` denetlenmeli.\n\n`tls bağlantıda TLS istemcisi başlatmayı dene \"mx1.alici.ornek\" ile olsun`"
   },
   {
    "kelime": "bağlantıya",
@@ -432,7 +444,7 @@
   },
   {
    "kelime": "baytlarını",
-   "aciklama": "Metni katı çözer → Sonuç<Baytlar>: `kodun onaltılık baytlarını almayı dene` (çift hane, çiftler arası en çok tek boşluk) ya da `kodun base64 baytlarını almayı dene` (dolgulu, tek satır); bozuk girdi C032 (`tür`, `konum`), mesaj girdiyi taşımaz. Tamsayı için: `boyun u32be baytlarını almayı dene` büyük uçlu yazar; biçime sığmayan değer C032 `aralık` Sonucudur, kırpılmaz.\n\n`sonuç telin onaltılık baytlarını almayı dene olsun`"
+   "aciklama": "`bağlantıya paket baytlarını yazmayı dene` ham bayt sayısını, `paket baytlarını yol dosyasına yazmayı dene` yeni dosyanın bilgilerini Sonuç ile verir. Metni katı çözer → Sonuç<Baytlar>: `kodun onaltılık baytlarını almayı dene` (çift hane, çiftler arası en çok tek boşluk) ya da `kodun base64 baytlarını almayı dene` (dolgulu, tek satır); bozuk girdi C032 (`tür`, `konum`), mesaj girdiyi taşımaz. Tamsayı için: `boyun u32be baytlarını almayı dene` büyük uçlu yazar; biçime sığmayan değer C032 `aralık` Sonucudur, kırpılmaz.\n\n`sonuç telin onaltılık baytlarını almayı dene olsun`"
   },
   {
    "kelime": "sır",
@@ -1142,8 +1154,8 @@
   },
   {
    "kod": "T028",
-   "ne_oldu": "Yapı alanı yok / yanlış tür",
-   "cozum": "Tanı mevcut alanları listeler"
+   "ne_oldu": "Yapı alanı yok / yanlış tür veya salt okunur MX alanına atama",
+   "cozum": "MX yanıtında yalnız `durum`, `doğrulama`, `kanonik_ad` ve `kayıtlar` okunur"
   },
   {
    "kod": "T029",
@@ -1228,7 +1240,7 @@
   {
    "kod": "T045",
    "ne_oldu": "GET/HEAD durum değiştirebilir",
-   "cozum": "Değişikliği POST/PUT/PATCH/DELETE rotasından açık bir eylemle çağır"
+   "cozum": "Uygulama yazımını POST/PUT/PATCH/DELETE rotasından açık bir eylemle çağır. K-404 toplu oturum iptalini CSRF doğrulanan rotanın gövdesinde yap."
   },
   {
    "kod": "T046",
@@ -1322,13 +1334,13 @@
   },
   {
    "kod": "T064",
-   "ne_oldu": "PROPFIND ya da REPORT rotası `dav istemcisi gerekli` dışında",
-   "cozum": "PROPFIND/REPORT kimlikli DAV istemci yöntemleridir; rotanın ilk satırına `dav istemcisi gerekli` yaz; makine ucu ya da oturumlu rota olamaz (RFC-0047, ADR-182)"
+   "ne_oldu": "PROPFIND, REPORT, MKCALENDAR, MKCOL ya da PROPPATCH rotası `dav istemcisi gerekli` dışında",
+   "cozum": "Rotanın ilk satırına `dav istemcisi gerekli` yaz. Bu yöntemler yalnız kimlikli DAV istemci rotalarında kullanılabilir (RFC-0047, ADR-182)"
   },
   {
    "kod": "T065",
-   "ne_oldu": "`dav istemcisi gerekli` POST/PATCH rotasında ya da sabit olmayan yolda",
-   "cozum": "DAV yalnız GET, HEAD, PROPFIND, REPORT, PUT ve DELETE'tedir; durum değiştiren işi PUT/DELETE'e taşı, yolu sabit (tam ya da önekli) metin yap (RFC-0047, ADR-182)"
+   "ne_oldu": "`dav istemcisi gerekli` PATCH rotasında, sabit olmayan yolda ya da başka sınıfla çakışan POST yolunda",
+   "cozum": "Desteklenen bir DAV yöntemiyle sabit tam yol ya da önek kullan. Zamanlama POST yolunu web ve makine POST yollarından ayır (RFC-0047, ADR-182)"
   },
   {
    "kod": "T066",
@@ -1428,7 +1440,7 @@
   {
    "kod": "C013",
    "ne_oldu": "Dosyaya yazılamadı",
-   "cozum": "Yol/izin, var olan no-clobber hedef ve owner/group/ACL/xattr desteğini kontrol et. `... dene` yaşam döngüsü yüzeyleri de bu kararlı dosya hata ailesini yapılandırılmış Hata olarak döndürür; doğrudan yazma arızasında web adaptörü ayrıntı sızdırmayan 503 ile worker'ı yaşatır. Ayrı bağlama noktaları arasındaki taşıma (EXDEV) hata değildir; runtime kopya + atomik adlandırmayla tamamlar (K-329). İmza okumasında (`ilk N baytını onaltılık okumayı dene`, K-333) 1–64 dışı bayt sayısı, normal dosya olmayan hedef ve proje sınırı reddi de C013'tür. Dosya yanıtında (`… adıyla ek olarak göndermeyi dene`, K-378) kayıtsız içerik türü, geçersiz ad (CR/LF, tırnak, yön karakteri, yol), proje sınırı, sembolik bağ/dizin, 32 MiB aşımı (K-401 öncesi 16 MiB) ve yanıtı zaten belirlenmiş istek yanıt yazılmadan C013 başarısız Sonuç'tur. Aralıklı okumada (`… baytından … baytını metin olarak|base64 okumayı dene`, K-389) negatif konum, 1–1048576 dışı bayt sayısı ve normal dosya olmayan hedef; çözerek yazmada (`… çözerek … dosyasına yazmayı|eklemeyi dene`) var olan hedef (`hedef dosyası zaten var`), 32 MiB toplam tavanı (K-395 öncesi 16 MiB), eylem içinde ekleme ve proje sınırı reddi de C013'tür; kodlama hatası C032. Satırlı base64 eklemede (`… dosyasını base64 satırlarıyla … dosyasına eklemeyi dene`, K-408) 32 MiB kaynak tavanı, 32 MiB hedef toplam tavanı, normal dosya olmayan kaynak/hedef, okuma sırasında boyu değişen kaynak, eylem içinde çağrı ve kaynak/hedef proje sınırı reddi hiçbir bayt yayımlanmadan C013'tür. Atomik yazım arızasının iletisi düştüğü adımı (ör. `yazma kilidi`, `ReplaceFileW`) taşır (K-351). Proje kipinde göreli yol giriş dosyasının klasöründen çözülür (spec/07); hedef klasör yoksa ileti `hedef klasör \"…\" yok`, kaynak yoksa `\"…\" bulunamadı` der, `dosya yolu güvenle çözülemedi` yalnız yokluk dışı çözüm hatasıdır (K-382). Paylaşılan veri kökünde (`veri:`, K-394) eksik `veri_kökü` ortam/credential değeri, göreli/bağlı/başkalarınca yazılabilir kök, `..`/mutlak/boş bileşenli yol, ara ya da yaprak sembolik bağ, çok hard-link'li okuma, paylaşılan yazılabilir ata klasörü, `veri-*` yetkinlik reddi ve desteklenmeyen işlem (listeleme, görsel küçültme) de C013'tür; ileti kökün mutlak yolunu taşımaz"
+   "cozum": "Yol/izin, var olan no-clobber hedef ve owner/group/ACL/xattr desteğini kontrol et. K-473 ham dosya penceresinde konum, taşma ve 1 MiB sınırını denetle. `... dene` yaşam döngüsü yüzeyleri de bu kararlı dosya hata ailesini yapılandırılmış Hata olarak döndürür; doğrudan yazma arızasında web adaptörü ayrıntı sızdırmayan 503 ile worker'ı yaşatır. Ayrı bağlama noktaları arasındaki taşıma (EXDEV) hata değildir; runtime kopya + atomik adlandırmayla tamamlar (K-329). İmza okumasında (`ilk N baytını onaltılık okumayı dene`, K-333) 1–64 dışı bayt sayısı, normal dosya olmayan hedef ve proje sınırı reddi de C013'tür. Dosya yanıtında (`… adıyla ek olarak göndermeyi dene`, K-378) kayıtsız içerik türü, geçersiz ad (CR/LF, tırnak, yön karakteri, yol), proje sınırı, sembolik bağ/dizin, 32 MiB aşımı (K-401 öncesi 16 MiB) ve yanıtı zaten belirlenmiş istek yanıt yazılmadan C013 başarısız Sonuç'tur. Aralıklı okumada (`… baytından … baytını metin olarak|base64 okumayı dene`, K-389) negatif konum, 1–1048576 dışı bayt sayısı ve normal dosya olmayan hedef; çözerek yazmada (`… çözerek … dosyasına yazmayı|eklemeyi dene`) var olan hedef (`hedef dosyası zaten var`), 32 MiB toplam tavanı (K-395 öncesi 16 MiB), eylem içinde ekleme ve proje sınırı reddi de C013'tür; kodlama hatası C032. Satırlı base64 eklemede (`… dosyasını base64 satırlarıyla … dosyasına eklemeyi dene`, K-408) 32 MiB kaynak tavanı, 32 MiB hedef toplam tavanı, normal dosya olmayan kaynak/hedef, okuma sırasında boyu değişen kaynak, eylem içinde çağrı ve kaynak/hedef proje sınırı reddi hiçbir bayt yayımlanmadan C013'tür. Atomik yazım arızasının iletisi düştüğü adımı (ör. `yazma kilidi`, `ReplaceFileW`) taşır (K-351). Proje kipinde göreli yol giriş dosyasının klasöründen çözülür (spec/07); hedef klasör yoksa ileti `hedef klasör \"…\" yok`, kaynak yoksa `\"…\" bulunamadı` der, `dosya yolu güvenle çözülemedi` yalnız yokluk dışı çözüm hatasıdır (K-382). Paylaşılan veri kökünde (`veri:`, K-394) eksik `veri_kökü` ortam/credential değeri, göreli/bağlı/başkalarınca yazılabilir kök, `..`/mutlak/boş bileşenli yol, ara ya da yaprak sembolik bağ, çok hard-link'li okuma, paylaşılan yazılabilir ata klasörü, `veri-*` yetkinlik reddi ve desteklenmeyen işlem (listeleme, görsel küçültme) de C013'tür; ileti kökün mutlak yolunu taşımaz"
   },
   {
    "kod": "C014",
@@ -1513,7 +1525,7 @@
   {
    "kod": "C030",
    "ne_oldu": "Ağ bağlantısı işlemi başarısız ya da bağlantı kalıbı bağlamı dışında",
-   "cozum": "Okuma/yazma ret Sonuç'unda Hata verisinin `tür` değerine bak: `kapandı`, `zaman_aşımı`, `satır_uzun`, `satır_sonu` (çıplak CR/LF), `kodlama`, `kapanıyor` (SIGTERM), `yazılamadı`, `tls` (STARTTLS reddi: aynı pakette gelen düz metin — bağlantı kapanır —, zaten TLS, kimlik yok, el sıkışma başarısız); K-384 blok/bayt/aktarım: `boyut_aşımı` (`bağlantı_blok_sınırı` ya da bellekte satır sınırı; nokta bloğu sonlandırıcıya kadar tüketilir, literal hiç okunmaz; base64 aktarımında ayrıca 32 MiB kaynak dosya tavanı, bayt yazılmaz), `geçersiz` (negatif bayt sayısı, 1 sn'den kısa okuma süresi), `dosya` (blok dosyası açılamadı/yazılamadı, aktarılacak dosya yok, normal değil ya da dosya sınırı dışında); K-396 satırlı base64 aktarımı (`… dosyasını base64 satırlarıyla bağlantıya aktarmayı dene`, aralıklı `… satırlarının K baytından N baytını …`) aynı türleri kullanır, negatif konum/bayt sayısı `geçersiz`, kodlanmış çıktının sonunu aşan konum hata değil 0 bayttır. Zaman aşımı bağlantıyı kapatmaz; yarıda kalan blok okuma yönünü kapatır (sonraki okumalar `kapandı`). Protokolün uygun yanıtını yaz. `bağlantıya … satırını yaz` cümlesinin hatası yalnız o bağlantıyı kapatır. Kayıtsız dinleyici, ikinci blok, web sunucusuyla birlikte kullanım ve blok dışı kullanım yürütmeyi durdurur (K-381). K-397 giden bağlantı (`adresine bağlanmayı dene`, ADR-173): `hedef_yasak` (`ağ` kapalı, hedef `ağ_hedefleri` `tcp://` listesinde değil, joker 25 dışında ya da çözülen IP'lerden biri public değil/IPv4-mapped — hiç bağlantı açılmaz), `çözülemedi`, `bağlanamadı`, `zaman_aşımı` (bağlanma en çok 30 sn), `zaten_bağlı` (görevin açık giden bağlantısı var; önce `bağlantıyı kapat`), `sınır` (süreçte 16 giden bağlantı), `geçersiz` (`<ana>:<kapı>` biçimi değil; dinleyici görevinde giden bağlantı; TLS istemcisinde sunucu adı ASCII DNS adı değil). İstemci TLS'inde `tls` ayrıca STARTTLS yanıtından sonra gelen şifresiz veriyi (bağlantı kapanır) ve el sıkışma hatasını kapsar; sertifika doğrulama hatası ret değildir, başarı sözlüğünde `doğrulandı=hayır` + `doğrulama_hatası` olarak döner"
+   "cozum": "Okuma/yazma ret Sonuç'unda Hata verisinin `tür` değerine bak: `kapandı`, `zaman_aşımı`, `satır_uzun`, `satır_sonu` (çıplak CR/LF), `kodlama`, `kapanıyor` (SIGTERM), `yazılamadı`, `tls` (STARTTLS reddi: aynı pakette gelen düz metin — bağlantı kapanır —, zaten TLS, kimlik yok, el sıkışma başarısız); K-473 ham okumasında ilk bayttan önce EOF `kapandı`, kısmi veriden sonra EOF `eksik` verir. Yarım akışta yeniden komut okuma. K-384 blok/bayt/aktarım: `boyut_aşımı` (`bağlantı_blok_sınırı` ya da bellekte satır sınırı; nokta bloğu sonlandırıcıya kadar tüketilir, literal hiç okunmaz; base64 aktarımında ayrıca 32 MiB kaynak dosya tavanı, bayt yazılmaz), `geçersiz` (negatif bayt sayısı, 1 sn'den kısa okuma süresi), `dosya` (blok dosyası açılamadı/yazılamadı, aktarılacak dosya yok, normal değil ya da dosya sınırı dışında); K-396 satırlı base64 aktarımı (`… dosyasını base64 satırlarıyla bağlantıya aktarmayı dene`, aralıklı `… satırlarının K baytından N baytını …`) aynı türleri kullanır, negatif konum/bayt sayısı `geçersiz`, kodlanmış çıktının sonunu aşan konum hata değil 0 bayttır. Zaman aşımı bağlantıyı kapatmaz; yarıda kalan blok okuma yönünü kapatır (sonraki okumalar `kapandı`). Protokolün uygun yanıtını yaz. `bağlantıya … satırını yaz` cümlesinin hatası yalnız o bağlantıyı kapatır. Kayıtsız dinleyici, ikinci blok, web sunucusuyla birlikte kullanım ve blok dışı kullanım yürütmeyi durdurur (K-381). K-397 giden bağlantı (`adresine bağlanmayı dene`, ADR-173): `hedef_yasak` (`ağ` kapalı, hedef `ağ_hedefleri` `tcp://` listesinde değil, joker 25 dışında ya da çözülen IP'lerden biri public değil/IPv4-mapped — hiç bağlantı açılmaz), `çözülemedi`, `bağlanamadı`, `zaman_aşımı` (bağlanma en çok 30 sn), `zaten_bağlı` (görevin açık giden bağlantısı var; önce `bağlantıyı kapat`), `sınır` (süreçte 16 giden bağlantı), `geçersiz` (`<ana>:<kapı>` biçimi değil; dinleyici görevinde giden bağlantı; TLS istemcisinde sunucu adı ASCII DNS adı değil). İstemci TLS'inde `tls` ayrıca STARTTLS yanıtından sonra gelen şifresiz veriyi (bağlantı kapanır) ve el sıkışma hatasını kapsar; sertifika doğrulama hatası ret değildir, başarı sözlüğünde `doğrulandı=hayır` + `doğrulama_hatası` olarak döner"
   },
   {
    "kod": "C031",
@@ -1528,7 +1540,7 @@
   {
    "kod": "C033",
    "ne_oldu": "DNS sorgusu geçici olarak başarısız (RFC-0044 B1)",
-   "cozum": "Hata verisinin `tür` değerine bak: `zaman_aşımı` (5 sn ya da son tarihin kalanı), `sunucu_hatası` (SERVFAIL — DNSSEC doğrulaması başarısız yanıt dahil —, FORMERR, NOTIMP), `ret` (REFUSED), `ağ` (yerel çözücüye ulaşılamadı ya da `dns_çözücü` bildirilmedi), `boyut_aşımı` (64 kayıt, 4 KiB TXT/TLSA, 8 CNAME), `bütçe`, `geçersiz_ad` (ASCII harf/rakam/`-`/`_`, etiket 1–63, ≤ 253 oktet; paket gönderilmez), `bozuk_yanıt`. Geçici hata \"kayıt yok\" değildir: posta akışında `451 4.4.3` gibi yeniden dene yanıtı ver. Kayıt yok/alan yok başarılı boş listedir (K-390)"
+   "cozum": "Hata verisinin `tür` değerine bak: `zaman_aşımı` (5 sn ya da son tarihin kalanı), `sunucu_hatası` (SERVFAIL — DNSSEC doğrulaması başarısız yanıt dahil —, FORMERR, NOTIMP), `ret` (REFUSED), `ağ` (yerel çözücüye ulaşılamadı ya da `dns_çözücü` bildirilmedi), `boyut_aşımı` (64 kayıt, 4 KiB TXT/TLSA, 8 CNAME), `bütçe`, `geçersiz_ad` (ASCII harf/rakam/`-`/`_`, etiket 1–63, ≤ 253 oktet; paket gönderilmez), `bozuk_yanıt`. Geçici hata \"kayıt yok\" değildir: posta akışında `451 4.4.3` gibi yeniden dene yanıtı ver. Liste sorgularında kayıt yok/alan yok başarılı boş listedir. `MX yanıtını almayı dene` bu durumları `kayıt_yok` ve `alan_yok` olarak ayırır (K-390/K-397)"
   },
   {
    "kod": "C034",
@@ -1632,7 +1644,7 @@
   },
   {
    "kod": "P018",
-   "ne_oldu": "`dinleyiciler` bildirimi `<ad> <adres>:<kapı>` değil; ad/adres yinelenmiş, kapı 0, IPv6 kapsamlı ya da IPv4 eşlemeli, 64'ten fazla öğe",
+   "ne_oldu": "`dinleyiciler` öğesinde TCP için `<ad> <adres>:<kapı>`, UDP için `<ad> udp <adres>:<kapı>` biçimi bozuk, ad veya aynı taşıma türünde adres/kapı yinelenmiş, kapı 0, IPv6 kapsamlı ya da IPv4 eşlemeli, 64'ten fazla öğe",
    "cozum": "Her dinleyiciyi `\"smtp_v4 0.0.0.0:25\"` biçiminde, systemd `FileDescriptorName=` ile aynı tekil adla yaz; çift yığında aileye ayrı ad ver"
   },
   {
@@ -1642,13 +1654,13 @@
   },
   {
    "kod": "P020",
-   "ne_oldu": "Bağlantı ayarı (`bağlantı_sınırı`, `uzak_adres_bağlantı_sınırı`, `bağlantı_satır_sınırı`, `bağlantı_boşta_süresi`, `bağlantı_ömrü`, `bağlantı_dolu_yanıtı`, `bağlantı_blok_sınırı`) aralık dışı, sabit değil, kibar ret satırı ASCII/CR-LF kuralını bozuyor ya da `dinleyiciler` bildirimi yok",
+   "ne_oldu": "Bağlantı ayarı (`bağlantı_sınırı`, `uzak_adres_bağlantı_sınırı`, `bağlantı_satır_sınırı`, `bağlantı_boşta_süresi`, `bağlantı_yazma_süresi`, `bağlantı_ömrü`, `bağlantı_dolu_yanıtı`, `bağlantı_blok_sınırı`) aralık dışı, sabit değil, kibar ret satırı ASCII/CR-LF kuralını bozuyor ya da `dinleyiciler` bildirimi yok",
    "cozum": "Aralıkları tanıdaki gibi yaz; uzak adres sınırı genel sınırı aşamaz; ret satırını en çok 512 baytlık yazdırılabilir ASCII yaz"
   },
   {
    "kod": "P021",
    "ne_oldu": "TLS bildirimi bozuk: `tls_sertifika_değişkeni` / `tls_anahtar_değişkeni` eksik, aynı ya da A-Z/0-9/_ dışı ad; `tls_dinleyicileri` kimliksiz, `dinleyiciler`de olmayan ya da yinelenen ad",
-   "cozum": "Zincir ve anahtar için iki ayrı credential/ortam adı yaz (değerin kendisini değil); implicit TLS dinleyicilerini `dinleyiciler`deki adlarla yaz"
+   "cozum": "Zincir ve anahtar için iki ayrı credential/ortam adı yaz (değerin kendisini değil); implicit TLS dinleyicilerini `dinleyiciler`deki TCP adlarıyla yaz"
   },
   {
    "kod": "P022",

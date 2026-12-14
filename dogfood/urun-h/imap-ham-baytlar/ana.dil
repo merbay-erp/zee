@@ -1,0 +1,47 @@
+# K-473. Tam ham okuma, onu izleyen komut ve dosyasız yanıt.
+işlem yanıtı ilet
+    adedi TamSayı olarak al
+    Metin sonucu döndürür
+
+    adet 2 den küçükse
+        "geçersiz" hatasını döndür
+    içerik bağlantıdan adet baytı ham okumayı dene olsun
+    içerik başarısızsa
+        hata içeriğin hatası olsun
+        veri hatanın verisi olsun
+        tür verinin "tür" değeri olsun
+        tür "eksik" e eşitse
+            "yarım" hatasını döndür
+        tür hatasını döndür
+    içerik başarılıysa
+        paket içeriğin değeri olsun
+        komut bağlantıdan satır okumayı dene olsun
+        komut başarılıysa
+            satır komutun değeri olsun
+            satır "A2 NOOP" a eşitse
+                gönderim bağlantıya paket baytlarını yazmayı dene olsun
+                gönderim başarılıysa
+                    özet paketin sha256 baytları olsun
+                    özetin onaltılık karşılığı döndür
+                "AKTARIM" kodlu "yazılamadı" hatasını döndür
+    "komut" hatasını döndür
+
+"imap_v4" dinleyicisinde bağlantı geldiğinde
+    başlık bağlantıdan satır okumayı dene olsun
+    başlık başarılıysa
+        satır başlığın değeri olsun
+        sayı satırın sayısını almayı dene olsun
+        sayı başarılıysa
+            boy sayının değeri olsun
+            yanıt boy için yanıtı ilet olsun
+            yanıt başarılıysa
+                bağlantıya "A2 OK " ile yanıtın değeri satırını yaz
+            değilse
+                hata yanıtın hatası olsun
+                # Aktarım denenmişse hata satırı eksik gövdeye karışabilir.
+                kod hatanın kodu olsun
+                kod "AKTARIM" a eşit değilse
+                    bağlantıya "A2 NO " ile hatanın mesajı satırını yaz
+        değilse
+            bağlantıya "A2 NO geçersiz" satırını yaz
+    bağlantıyı kapat

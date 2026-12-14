@@ -28,6 +28,8 @@ use super::*;
 pub enum BaglantiSonucu {
     /// CRLF'siz tam satır.
     Satir(String),
+    /// K-473: tek çağrıda eksiksiz okunan ham pencere.
+    Baytlar(Vec<u8>),
     /// Yazmada kuyruğa alınan bayt; kapatma ve beklemede 0.
     Tamam(i64),
     /// İşlem henüz ilerleyemez (veri yok ya da giden tampon dolu).
@@ -64,6 +66,10 @@ pub struct TlsIstemciKaydi {
     /// Sunucunun gönderdiği sırayla bütün sertifikaların özetleri.
     pub zincir_sha256: Vec<String>,
     pub zincir_spki_sha256: Vec<String>,
+    /// K-397 B4c: yalnız sunucu adı ve sertifika yolu denetiminden geçen
+    /// çapa adayları. Karşılık gelen iki özet aynı sıradadır.
+    pub dane_ta_sha256: Vec<String>,
+    pub dane_ta_spki_sha256: Vec<String>,
 }
 
 impl BaglantiSonucu {
@@ -86,6 +92,9 @@ pub enum BaglantiIslemi {
     BaytBlogu(i64),
     /// K-384: tam `n` bayt → Metin (en çok satır sınırı).
     BaytOku(i64),
+    /// K-473: tam uzunlukta, kodlama dönüşümsüz Baytlar.
+    HamOku(i64),
+    HamYaz(Vec<u8>),
     /// K-384: satır sonu eklemeden yazma.
     ParcaYaz(String),
     /// K-384: dosyayı bağlantıya akıtma; yol Zee yoludur, adaptör çözer.
@@ -109,6 +118,32 @@ pub enum BaglantiIslemi {
     TlsIstemci(String),
 }
 
+impl BaglantiIslemi {
+    /// K-376: iki adaptörde de yalnız gönderme girişimi tek yanıtı tüketir.
+    pub fn datagram_yaniti(&self, kalan: &mut Option<usize>) -> Result<&[u8], BaglantiSonucu> {
+        let Self::HamYaz(yuk) = self else {
+            return Err(BaglantiSonucu::hata(
+                "geçersiz",
+                "UDP görevinde yalnız ham bayt yanıtı verilebilir",
+            ));
+        };
+        let Some(sinir) = *kalan else {
+            return Err(BaglantiSonucu::hata(
+                "kapandı",
+                "datagram yanıtı daha önce denendi",
+            ));
+        };
+        if yuk.len() > sinir {
+            return Err(BaglantiSonucu::hata(
+                "boyut_aşımı",
+                "datagram yanıt sınırı aşıldı",
+            ));
+        }
+        *kalan = None;
+        Ok(yuk)
+    }
+}
+
 /// Hostun kabul ettiği yeni bağlantı.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct YeniBaglanti {
@@ -125,6 +160,8 @@ pub struct YeniBaglanti {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum BaglantiOlayi {
     Yeni(YeniBaglanti),
+    /// Yalnız UDP. Ham yük tek olaya aittir.
+    Datagram(YeniBaglanti, Vec<u8>),
     /// Bekleyen görevin işlemi artık ilerleyebilir (ya da zaman aşımıyla
     /// sınıflandırılmış sonuca hazırdır).
     Hazir(u64),
@@ -268,15 +305,7 @@ async fn islemi_yurut(
 }
 
 fn hata_sonucu(tur: String, mesaj: String) -> Deger {
-    Deger::Sonuc {
-        basarili: false,
-        icerik: Box::new(Deger::Hata(Box::new(HataDegeri {
-            kod: "C030".into(),
-            mesaj,
-            neden: None,
-            veri: vec![("tür".into(), Deger::Metin(tur))],
-        }))),
-    }
+    Deger::hatali_sonuc("C030", mesaj, vec![("tür".into(), Deger::Metin(tur))])
 }
 
 fn basari(icerik: Deger) -> Deger {
@@ -421,6 +450,8 @@ pub(super) fn a2c_mi(kimlik: &str) -> bool {
         i::BAGLANTI_NOKTA_BLOGU,
         i::BAGLANTI_BAYT_BLOGU,
         i::BAGLANTI_BAYT_OKU,
+        i::BAGLANTI_HAM_OKU,
+        i::BAGLANTI_HAM_YAZ,
         i::BAGLANTI_SATIR_OKU_SURELI,
         i::BAGLANTI_PARCA_YAZ,
         i::BAGLANTI_DOSYA_AKTAR,
@@ -430,6 +461,84 @@ pub(super) fn a2c_mi(kimlik: &str) -> bool {
         i::BAGLANTI_TLS_ISTEMCI,
     ]
     .contains(&kimlik)
+}
+
+async fn ham_oku(io: &mut dyn GirdiCikti, adet: i64, satir: usize) -> Result<Deger, Tani> {
+    if adet < 0 {
+        return Ok(gecersiz_sonuc("bayt sayısı negatif olamaz"));
+    }
+    Ok(
+        match islemi_yurut(io, BaglantiIslemi::HamOku(adet), satir).await? {
+            BaglantiSonucu::Baytlar(bayt) if bayt.len() as i64 == adet => {
+                // Sıfır baytla dönen bir döngü bütçeyi yenileyemez.
+                if adet > 0 {
+                    calistirma_butcesini_yenile();
+                }
+                basari(Deger::Baytlar(bayt))
+            }
+            BaglantiSonucu::Hata(tur, mesaj) => okuma_hatasi(false, tur, mesaj),
+            _ => return Err(ic_hata(satir)),
+        },
+    )
+}
+
+async fn ham_yaz(io: &mut dyn GirdiCikti, bayt: &[u8], satir: usize) -> Result<Deger, Tani> {
+    // Bağlantının kendi sınırı daha düşük olabilir. Büyük bir Baytlar
+    // değerini sıraya kopyalamadan önce mutlak üst sınırı uygula.
+    if bayt.len() > crate::ag_satiri::SATIR_SINIRI_UST {
+        return Ok(hata_sonucu(
+            "boyut_aşımı".into(),
+            "ham yazma satır sınırını aşıyor".into(),
+        ));
+    }
+    Ok(
+        match islemi_yurut(io, BaglantiIslemi::HamYaz(bayt.to_vec()), satir).await? {
+            BaglantiSonucu::Tamam(n) if n == bayt.len() as i64 => {
+                if n > 0 {
+                    super::calistirma_adimina_yazma_payi_ekle(n);
+                }
+                basari(Deger::TamSayi(n))
+            }
+            BaglantiSonucu::Hata(tur, mesaj) => hata_sonucu(tur, mesaj),
+            _ => return Err(ic_hata(satir)),
+        },
+    )
+}
+
+async fn cikis_islemini_yurut(
+    kimlik: &str,
+    degerler: &[Deger],
+    io: &mut dyn GirdiCikti,
+    satir: usize,
+) -> Result<Deger, Tani> {
+    use crate::intrinsic as i;
+    match (kimlik, degerler) {
+        (i::BAGLANTI_HAM_YAZ, [Deger::Baytlar(bayt)]) => ham_yaz(io, bayt, satir).await,
+        (i::BAGLANTI_PARCA_YAZ, [metin]) => {
+            let metin = metne_sinirli(metin, satir)?;
+            let sonuc = bayt_yaz(io, BaglantiIslemi::ParcaYaz(metin), satir).await?;
+            yazma_payini_isle(&sonuc);
+            Ok(sonuc)
+        }
+        (i::BAGLANTI_DOSYA_AKTAR, [yol]) => {
+            let yol = metne_sinirli(yol, satir)?;
+            bayt_yaz(io, BaglantiIslemi::DosyaAktar(yol), satir).await
+        }
+        (i::BAGLANTI_BASE64_AKTAR, [yol]) => {
+            let yol = metne_sinirli(yol, satir)?;
+            let islem = BaglantiIslemi::Base64Aktar { yol, aralik: None };
+            bayt_yaz(io, islem, satir).await
+        }
+        (i::BAGLANTI_BASE64_ARALIK_AKTAR, [yol, Deger::TamSayi(konum), Deger::TamSayi(adet)]) => {
+            let (Ok(konum), Ok(adet)) = (u64::try_from(*konum), u64::try_from(*adet)) else {
+                return Ok(gecersiz_sonuc("konum ve bayt sayısı negatif olamaz"));
+            };
+            let yol = metne_sinirli(yol, satir)?;
+            let aralik = Some((konum, adet));
+            bayt_yaz(io, BaglantiIslemi::Base64Aktar { yol, aralik }, satir).await
+        }
+        _ => Err(ic_hata(satir)),
+    }
 }
 
 /// K-384 (A2c), K-396 ve K-397 intrinsic'lerinin dağıtımı (tür denetimi derleme zamanında).
@@ -449,33 +558,11 @@ pub(super) async fn a2c_yurut(
         (i::BAGLANTI_SATIR_OKU_SURELI, [Deger::TamSayi(saniye)]) => {
             satir_oku_sureli(io, *saniye, satir).await
         }
-        (i::BAGLANTI_PARCA_YAZ, [metin]) => {
-            let metin = metne_sinirli(metin, satir)?;
-            let sonuc = bayt_yaz(io, BaglantiIslemi::ParcaYaz(metin), satir).await?;
-            yazma_payini_isle(&sonuc);
-            Ok(sonuc)
-        }
-        (i::BAGLANTI_DOSYA_AKTAR, [yol]) => {
-            let yol = metne_sinirli(yol, satir)?;
-            bayt_yaz(io, BaglantiIslemi::DosyaAktar(yol), satir).await
-        }
+        (i::BAGLANTI_HAM_OKU, [Deger::TamSayi(adet)]) => ham_oku(io, *adet, satir).await,
         // K-397: giden bağlanma ve istemci STARTTLS.
         (i::GIDEN_BAGLAN, [adres]) => giden_baglan(io, metne_sinirli(adres, satir)?, satir).await,
         (i::BAGLANTI_TLS_ISTEMCI, [ad]) => tls_istemci(io, metne_sinirli(ad, satir)?, satir).await,
-        (i::BAGLANTI_BASE64_AKTAR, [yol]) => {
-            let yol = metne_sinirli(yol, satir)?;
-            let islem = BaglantiIslemi::Base64Aktar { yol, aralik: None };
-            bayt_yaz(io, islem, satir).await
-        }
-        (i::BAGLANTI_BASE64_ARALIK_AKTAR, [yol, Deger::TamSayi(konum), Deger::TamSayi(adet)]) => {
-            let (Ok(konum), Ok(adet)) = (u64::try_from(*konum), u64::try_from(*adet)) else {
-                return Ok(gecersiz_sonuc("konum ve bayt sayısı negatif olamaz"));
-            };
-            let yol = metne_sinirli(yol, satir)?;
-            let aralik = Some((konum, adet));
-            bayt_yaz(io, BaglantiIslemi::Base64Aktar { yol, aralik }, satir).await
-        }
-        _ => Err(ic_hata(satir)),
+        _ => cikis_islemini_yurut(kimlik, degerler, io, satir).await,
     }
 }
 
@@ -626,6 +713,11 @@ fn tls_kaydi_sozlugu(k: TlsIstemciKaydi) -> Deger {
             "zincir_spki_sha256".into(),
             metin(k.zincir_spki_sha256.join(" ")),
         ),
+        ("dane_ta_sha256".into(), metin(k.dane_ta_sha256.join(" "))),
+        (
+            "dane_ta_spki_sha256".into(),
+            metin(k.dane_ta_spki_sha256.join(" ")),
+        ),
     ])
 }
 
@@ -639,13 +731,16 @@ pub(super) async fn cumle_yurut(
 ) -> Result<(), Tani> {
     match cumle {
         Cumle::BaglantiGeldiginde {
-            dinleyici, satir, ..
+            dinleyici,
+            datagram,
+            satir,
+            ..
         } => {
             let deger =
                 degerlendir_async(dinleyici, ortam, program, cikti, derinlik, *satir).await?;
             let ad = metne_sinirli(&deger, *satir)?;
             son_tarihi_denetle(cikti, *satir)?;
-            kaydet(&ad, ortam, cikti, *satir)
+            kaydet(&ad, *datagram, ortam, cikti, *satir)
         }
         Cumle::BaglantiyaYaz {
             deger,
@@ -672,6 +767,7 @@ pub(super) async fn cumle_yurut(
 /// yürütülmesi. Gövde scheduler'da bağlantı başına koşar.
 fn kaydet(
     ad: &str,
+    datagram: bool,
     ortam: &mut HashMap<String, Deger>,
     io: &mut dyn GirdiCikti,
     satir: usize,
@@ -683,12 +779,14 @@ fn kaydet(
             satir,
         ));
     }
-    let omur = io.baglanti_dinleyicisi_kaydet(ad).map_err(|hata| {
-        baglanti_tanisi(
-            format!("\"{ad}\" dinleyicisi kullanılamıyor: {hata}."),
-            satir,
-        )
-    })?;
+    let omur = io
+        .baglanti_dinleyicisi_kaydet(ad, datagram)
+        .map_err(|hata| {
+            baglanti_tanisi(
+                format!("\"{ad}\" dinleyicisi kullanılamıyor: {hata}."),
+                satir,
+            )
+        })?;
     ortama_yaz(ortam, &anahtar, Deger::TamSayi(omur), satir)?;
     ortama_yaz(ortam, "(bağlantı)", Deger::Mantiksal(true), satir)?;
     Ok(())
@@ -749,8 +847,8 @@ fn baglanti_sozlugu(yeni: &YeniBaglanti) -> Deger {
     ])
 }
 
-/// Kayıtlı dinleyici adı → (gövde, ömür ms).
-type Isleyiciler<'a> = Vec<(String, &'a [Cumle], i64)>;
+/// Kayıtlı dinleyici adı → (gövde, ömür ms, datagram mı).
+type Isleyiciler<'a> = Vec<(String, &'a [Cumle], i64, bool)>;
 
 fn isleyicileri_topla<'a>(
     program: CalistirmaProgrami<'a>,
@@ -761,6 +859,7 @@ fn isleyicileri_topla<'a>(
     for cumle in &program.program().cumleler {
         let Cumle::BaglantiGeldiginde {
             dinleyici,
+            datagram,
             govde,
             satir,
         } = cumle
@@ -777,7 +876,7 @@ fn isleyicileri_topla<'a>(
                 *satir,
             ));
         };
-        isleyiciler.push((ad, govde.as_slice(), *omur));
+        isleyiciler.push((ad, govde.as_slice(), *omur, *datagram));
     }
     Ok(isleyiciler)
 }
@@ -896,11 +995,11 @@ impl<'a> BaglantiSunucusu<'a> {
         Ok(None)
     }
 
-    fn gorev_kur(&mut self, yeni: YeniBaglanti) {
-        let Some((_, govde, omur)) = self
+    fn gorev_kur(&mut self, yeni: YeniBaglanti, yuk: Option<Vec<u8>>) {
+        let Some((_, govde, omur, _)) = self
             .isleyiciler
             .iter()
-            .find(|(ad, _, _)| *ad == yeni.dinleyici)
+            .find(|(ad, _, _, udp)| *ad == yeni.dinleyici && *udp == yuk.is_some())
         else {
             self.kapat(yeni.kimlik);
             return;
@@ -912,6 +1011,9 @@ impl<'a> BaglantiSunucusu<'a> {
         };
         let mut gorev_ortami = HashMap::new();
         gorev_ortami.insert("bağlantı".to_string(), baglanti_sozlugu(&yeni));
+        if let Some(yuk) = yuk {
+            gorev_ortami.insert("datagram".to_string(), Deger::Baytlar(yuk));
+        }
         let bitis = self.simdi().saturating_add(*omur);
         let gelecek: GorevGelecegi<'a> = Box::pin(async move {
             let _omur = SonTarihNobetcisi::yeni(bitis);
@@ -946,7 +1048,8 @@ impl<'a> BaglantiSunucusu<'a> {
                 }
             }
             BaglantiOlayi::Kapanis => {}
-            BaglantiOlayi::Yeni(yeni) => self.gorev_kur(yeni),
+            BaglantiOlayi::Yeni(yeni) => self.gorev_kur(yeni, None),
+            BaglantiOlayi::Datagram(yeni, yuk) => self.gorev_kur(yeni, Some(yuk)),
         }
     }
 

@@ -83,6 +83,9 @@ pub enum HttpYontemi {
     /// RFC-0047 A (ADR-182 dilim C): yalnız `dav istemcisi gerekli` rotasında.
     Propfind,
     Report,
+    Mkcalendar,
+    Proppatch,
+    Mkcol,
 }
 
 /// Rota erişim sözleşmesi. Güvenli olmayan her rota bunu gövdesinin ilk
@@ -157,17 +160,37 @@ impl Program {
     }
 }
 
+/// RFC-0047: (yol, önekli, POST) kaydı. POST için yalnız açık DAV POST
+/// bildirimi tarayıcı oturumu ve form işleme yolunu devre dışı bırakır.
+pub struct DavYollari(Vec<(String, bool, bool)>);
+
+impl DavYollari {
+    pub fn bos_mu(&self) -> bool {
+        self.0.is_empty()
+    }
+
+    pub fn eslesir(&self, yol: &str, yontem: &str) -> bool {
+        let post = yontem == "POST";
+        (yontem == "OPTIONS" || HttpYontemi::ayristir(yontem).is_some_and(HttpYontemi::dav_yontemi))
+            && self.0.iter().any(|(kayitli, onekli, dav_post)| {
+                (!post || *dav_post) && (yol == kayitli || (*onekli && yol.starts_with(kayitli)))
+            })
+    }
+}
+
 impl Program {
-    /// RFC-0047 (ADR-182 dilim C): `dav istemcisi gerekli` rotalarının sabit
-    /// yolları ve önek bayrağı. Native adaptör isteği gövde/Origin/çerez
-    /// işinden önce bu kümeye göre DAV sınıfı sayar.
-    pub fn dav_yollari(&self) -> Vec<(String, bool)> {
-        let mut yollar: Vec<(String, bool)> = self
+    /// Native adaptör ve yorumlayıcı gövdeyi okumadan aynı sınıfı seçer.
+    pub fn dav_yollari(&self) -> DavYollari {
+        let mut yollar: Vec<_> = self
             .cumleler
             .iter()
             .filter_map(|cumle| match cumle {
                 Cumle::IstekGeldiginde {
-                    yol, onekli, govde, ..
+                    yontem,
+                    yol,
+                    onekli,
+                    govde,
+                    ..
                 } if matches!(
                     govde.first(),
                     Some(Cumle::RotaPolitikasi {
@@ -177,7 +200,9 @@ impl Program {
                 ) =>
                 {
                     match yol.turu() {
-                        Ifade::MetinSabiti(yol) => Some((yol.clone(), *onekli)),
+                        Ifade::MetinSabiti(yol) => {
+                            Some((yol.clone(), *onekli, *yontem == Some(HttpYontemi::Post)))
+                        }
                         _ => None,
                     }
                 }
@@ -186,7 +211,7 @@ impl Program {
             .collect();
         yollar.sort();
         yollar.dedup();
-        yollar
+        DavYollari(yollar)
     }
 }
 
@@ -201,6 +226,9 @@ impl HttpYontemi {
             "DELETE" => Some(Self::Delete),
             "PROPFIND" => Some(Self::Propfind),
             "REPORT" => Some(Self::Report),
+            "MKCALENDAR" => Some(Self::Mkcalendar),
+            "PROPPATCH" => Some(Self::Proppatch),
+            "MKCOL" => Some(Self::Mkcol),
             _ => None,
         }
     }
@@ -215,6 +243,9 @@ impl HttpYontemi {
             Self::Delete => "DELETE",
             Self::Propfind => "PROPFIND",
             Self::Report => "REPORT",
+            Self::Mkcalendar => "MKCALENDAR",
+            Self::Proppatch => "PROPPATCH",
+            Self::Mkcol => "MKCOL",
         }
     }
 
@@ -226,12 +257,12 @@ impl HttpYontemi {
     /// RFC-0047 (ADR-182 dilim C): `dav istemcisi gerekli` rotasının
     /// yazılabildiği yöntemler.
     pub fn dav_yontemi(self) -> bool {
-        !matches!(self, Self::Post | Self::Patch)
+        !matches!(self, Self::Patch)
     }
 
     /// RFC-0047 A (ADR-182): kapalı yöntem kaydı, `Allow` başlığının kanonik
     /// sırasıyla. Kayıtta olmayan yöntem yoldan bağımsız 501'dir.
-    pub const KAYIT: [Self; 8] = [
+    pub const KAYIT: [Self; 11] = [
         Self::Get,
         Self::Head,
         Self::Post,
@@ -240,6 +271,9 @@ impl HttpYontemi {
         Self::Delete,
         Self::Propfind,
         Self::Report,
+        Self::Mkcalendar,
+        Self::Proppatch,
+        Self::Mkcol,
     ];
 
     /// RFC-0047 A (ADR-182): yol eşleşip yöntem eşleşmediğinde 405 yanıtının
@@ -990,6 +1024,8 @@ pub enum Cumle {
     /// dinleyiciden kabul edilen her bağlantı için taze ortamda koşar.
     BaglantiGeldiginde {
         dinleyici: Ifade,
+        /// UDP'de her datagram tek görevdir ve yük örtük `datagram` değeridir.
+        datagram: bool,
         govde: Vec<Cumle>,
         satir: usize,
     },

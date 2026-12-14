@@ -1868,6 +1868,14 @@ fn baglanti_ayarlari_aralikli_okunur_ve_p020_ile_reddedilir() {
     let taban = "proje \"posta\" olsun\nsürüm \"0.1.0\" olsun\ngiriş \"ana.dil\" olsun\ndinleyiciler \"smtp_v4 0.0.0.0:25\" listesi olsun\n";
     let varsayilan = bildirimi_oku(taban).expect("varsayılan").baglanti;
     assert_eq!(varsayilan, dil::proje::BaglantiAyari::default());
+    assert_eq!(varsayilan.yazma_suresi_ms, None);
+    for sure in [1, 3600] {
+        let ayar = bildirimi_oku(&format!("{taban}bağlantı_yazma_süresi {sure} olsun\n"))
+            .unwrap()
+            .baglanti;
+        assert_eq!(ayar.yazma_suresi_ms, Some(sure * 1000));
+        assert_eq!(ayar.bosta_suresi_ms, varsayilan.bosta_suresi_ms);
+    }
     assert_eq!(
         (
             varsayilan.sinir,
@@ -1877,7 +1885,7 @@ fn baglanti_ayarlari_aralikli_okunur_ve_p020_ile_reddedilir() {
         (64, 8, 1000)
     );
     let ayar = bildirimi_oku(&format!(
-        "{taban}bağlantı_sınırı 256 olsun\nuzak_adres_bağlantı_sınırı 16 olsun\nbağlantı_satır_sınırı 512 olsun\nbağlantı_boşta_süresi 60 olsun\nbağlantı_ömrü 900 olsun\nbağlantı_dolu_yanıtı \"421 4.3.2 Hizmet mesgul\" olsun\nbağlantı_blok_sınırı 52428800 olsun\n"
+        "{taban}bağlantı_sınırı 256 olsun\nuzak_adres_bağlantı_sınırı 16 olsun\nbağlantı_satır_sınırı 512 olsun\nbağlantı_boşta_süresi 60 olsun\nbağlantı_yazma_süresi 10 olsun\nbağlantı_ömrü 900 olsun\nbağlantı_dolu_yanıtı \"421 4.3.2 Hizmet mesgul\" olsun\nbağlantı_blok_sınırı 52428800 olsun\n"
     ))
     .expect("ayarlar")
     .baglanti;
@@ -1888,6 +1896,7 @@ fn baglanti_ayarlari_aralikli_okunur_ve_p020_ile_reddedilir() {
             uzak_adres_siniri: 16,
             satir_siniri: 512,
             bosta_suresi_ms: 60_000,
+            yazma_suresi_ms: Some(10_000),
             omur_ms: 900_000,
             dolu_yaniti: Some("421 4.3.2 Hizmet mesgul".into()),
             tls: None,
@@ -1905,6 +1914,9 @@ fn baglanti_ayarlari_aralikli_okunur_ve_p020_ile_reddedilir() {
         ("bağlantı_sınırı \"64\" olsun", "sabit Sayı"),
         ("bağlantı_satır_sınırı 63 olsun", "64 ile 65536"),
         ("bağlantı_boşta_süresi 0 olsun", "1 ile 3600"),
+        ("bağlantı_yazma_süresi 0 olsun", "1 ile 3600"),
+        ("bağlantı_yazma_süresi 3601 olsun", "1 ile 3600"),
+        ("bağlantı_yazma_süresi \"1\" olsun", "sabit Sayı"),
         ("bağlantı_ömrü 86401 olsun", "1 ile 86400"),
         ("bağlantı_dolu_yanıtı \"421 meşgul\" olsun", "ASCII"),
         ("bağlantı_dolu_yanıtı \"\" olsun", "ASCII"),
@@ -1924,6 +1936,8 @@ fn baglanti_ayarlari_aralikli_okunur_ve_p020_ile_reddedilir() {
         assert!(tani.mesaj.contains(ifade), "{satir}: {}", tani.mesaj);
     }
     let dinleyicisiz = "proje \"posta\" olsun\nsürüm \"0.1.0\" olsun\ngiriş \"ana.dil\" olsun\nbağlantı_sınırı 8 olsun\n";
+    let yazma = dinleyicisiz.replace("bağlantı_sınırı", "bağlantı_yazma_süresi");
+    assert_eq!(bildirimi_oku(&yazma).unwrap_err().kod, "P020");
     let tani = bildirimi_oku(dinleyicisiz).unwrap_err();
     assert_eq!(tani.kod, "P020");
     assert!(tani.mesaj.contains("dinleyiciler"), "{}", tani.mesaj);
@@ -2086,4 +2100,30 @@ fn dav_bildirimi_p015_ve_cozucu_t067() {
     let yazici = "işlem kimlik_coz\n    kullanıcıyı Metin olarak al\n    öneki Metin olarak al\n    Metin sözlüğü döndürür\n    \"iz.txt\" dosyasına kullanıcı yaz\n    bilgi boş sözlük olsun\n    bilginin \"önek\" değeri önek olsun\n    bilgiyi döndür\n\n";
     let sonuc = denetle(Some("kimlik_coz"), &format!("{yazici}{rota}"));
     assert!(sonuc.contains("T067") || sonuc.contains("T054"), "{sonuc}");
+}
+
+#[test]
+fn udp_adli_devir_tasima_ve_tls_sinirini_korur() {
+    let taban = "proje \"medya\" olsun\nsürüm \"0.1.0\" olsun\ngiriş \"ana.dil\" olsun\n";
+    let bildirim = format!("{taban}dinleyiciler \"akis 127.0.0.1:4400\", \"medya udp 127.0.0.1:4400\", \"medya_v6 udp [::1]:4400\" listesi olsun\n");
+    let ayar = bildirimi_oku(&bildirim).unwrap();
+    assert!(!ayar.dinleyiciler[0].udp);
+    assert!(ayar.dinleyiciler[1].udp && ayar.dinleyiciler[2].udp);
+    for liste in [
+        r#""a udp 127.0.0.1:4400", "b udp 127.0.0.1:4400""#,
+        r#""a udp 127.0.0.1:4400", "a 127.0.0.1:4400""#,
+        r#""a udp 127.0.0.1:0""#,
+        r#""a udp [::ffff:127.0.0.1]:4400""#,
+        r#""a udp örnek.test:4400""#,
+        r#""a tcp 127.0.0.1:4400""#,
+    ] {
+        assert_eq!(
+            bildirimi_oku(&format!("{taban}dinleyiciler {liste} listesi olsun\n"))
+                .unwrap_err()
+                .kod,
+            "P018"
+        );
+    }
+    let tls = format!("{bildirim}tls_sertifika_değişkeni \"ZINCIR\" olsun\ntls_anahtar_değişkeni \"ANAHTAR\" olsun\ntls_dinleyicileri \"medya\" listesi olsun\n");
+    assert_eq!(bildirimi_oku(&tls).unwrap_err().kod, "P021");
 }

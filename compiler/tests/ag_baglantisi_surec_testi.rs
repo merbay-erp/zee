@@ -7,7 +7,7 @@
 #![cfg(unix)]
 
 use std::io::{BufRead, BufReader, Read, Write};
-use std::net::{SocketAddr, TcpListener, TcpStream};
+use std::net::{SocketAddr, TcpListener, TcpStream, UdpSocket};
 use std::os::fd::AsRawFd;
 use std::os::unix::net::UnixDatagram;
 use std::path::PathBuf;
@@ -114,16 +114,27 @@ impl Sunucu {
         bildirim: Option<&std::path::Path>,
         ek_ortam: &str,
     ) -> Self {
-        use std::os::unix::process::CommandExt;
         let dinleyici = TcpListener::bind("127.0.0.1:0").expect("dinleyici");
         let adres = dinleyici.local_addr().unwrap();
         let proje = Proje::yeni(adres, ayarlar, kaynak);
+        Self::devral(proje, adres, dinleyici, bildirim, ek_ortam, "smtp_v4")
+    }
+
+    fn devral(
+        proje: Proje,
+        adres: SocketAddr,
+        dinleyici: impl AsRawFd,
+        bildirim: Option<&std::path::Path>,
+        ek_ortam: &str,
+        ad: &str,
+    ) -> Self {
+        use std::os::unix::process::CommandExt;
         let ortam = match bildirim {
             Some(yol) => format!(
-                "NOTIFY_SOCKET={} LISTEN_PID=$$ LISTEN_FDS=1 LISTEN_FDNAMES=smtp_v4",
+                "NOTIFY_SOCKET={} LISTEN_PID=$$ LISTEN_FDS=1 LISTEN_FDNAMES={ad}",
                 yol.display()
             ),
-            None => "LISTEN_PID=$$ LISTEN_FDS=1 LISTEN_FDNAMES=smtp_v4".into(),
+            None => format!("LISTEN_PID=$$ LISTEN_FDS=1 LISTEN_FDNAMES={ad}"),
         };
         let mut komut = Command::new("/bin/sh");
         komut
@@ -1183,38 +1194,529 @@ const BUYUK_YANIT_SUNUCUSU: &str = r#"# K-471 test: gerçek sokette büyük yan�
     bağlantıyı kapat
 "#;
 
-/// K-471: gerçek süreç ve gerçek TCP. İstemci komutu gönderip üç saniye hiç
-/// okumaz; çekirdek tamponları dolar ve sunucunun yazması geri basınçla
-/// bekler. Sonra tüm yanıt okunur: satır kaybı, sıra bozulması ve `C023`
-/// olmamalıdır (yazılan bayt payı adım bütçesini yanıt boyunca doldurur).
+fn yanit_satirini_denetle(
+    okuyucu: &mut impl BufRead,
+    sira: usize,
+    beklenen: &str,
+) -> Result<(), String> {
+    let mut gelen = String::new();
+    let adet = okuyucu
+        .read_line(&mut gelen)
+        .map_err(|hata| format!("{sira}. satır okunamadı: {hata}"))?;
+    if adet == 0 {
+        return Err(format!("{sira}. satır beklenirken erken EOF"));
+    }
+    if gelen != beklenen {
+        return Err(format!(
+            "{sira}. satırda {beklenen:?} beklendi, {gelen:?} geldi"
+        ));
+    }
+    Ok(())
+}
+
+fn buyuk_yaniti_denetle(okuyucu: &mut impl BufRead, adet: usize) -> Result<(), String> {
+    for sira in 1..=adet {
+        let satir = format!("* {sira} FETCH (UID {sira} FLAGS ())\r\n");
+        yanit_satirini_denetle(okuyucu, sira, &satir)?;
+    }
+    yanit_satirini_denetle(okuyucu, adet + 1, "A1 OK bitti\r\n")?;
+    // Boş bir CRLF satırı bile fazladır. Önce BufReader'da kalan baytları gör.
+    let kalan = okuyucu
+        .fill_buf()
+        .map_err(|hata| format!("{}. satırdan sonra EOF okunamadı: {hata}", adet + 1))?;
+    if !kalan.is_empty() {
+        return Err(format!("{}. satırda EOF yerine ek veri geldi", adet + 2));
+    }
+    Ok(())
+}
+
+#[test]
+fn buyuk_yanit_denetimi_bozuk_eksik_ve_fazla_satirlari_reddeder() {
+    let tam = "* 1 FETCH (UID 1 FLAGS ())\r\n* 2 FETCH (UID 2 FLAGS ())\r\nA1 OK bitti\r\n";
+    buyuk_yaniti_denetle(&mut tam.as_bytes(), 2).unwrap();
+    for (bozuk, sira) in [
+        (tam.replace("* 2", "? 2"), 2),
+        (tam.replace("UID 2", "UID 1"), 2),
+        (tam.replacen("\r\n", "\n", 1), 1),
+        (tam.replace("* 2 FETCH (UID 2 FLAGS ())\r\n", ""), 2),
+        (tam.replace("A1 OK bitti\r\n", ""), 3),
+        (tam.replace("A1 OK", "A1 NO"), 3),
+        (format!("{tam}\r\n"), 4),
+        (format!("{tam}fazla\r\n"), 4),
+        (format!("{tam}x"), 4),
+    ] {
+        let hata = buyuk_yaniti_denetle(&mut bozuk.as_bytes(), 2).unwrap_err();
+        assert!(hata.starts_with(&format!("{sira}. satır")), "{hata}");
+    }
+}
+
+fn buyuk_yaniti_iste(mut a: Istemci) -> Result<(), String> {
+    yanit_satirini_denetle(&mut a.okuyucu, 0, "+ hazır\r\n")?;
+    a.akis
+        .write_all(b"A1 FETCH\r\n")
+        .map_err(|hata| format!("FETCH gönderilemedi: {hata}"))?;
+    std::thread::sleep(Duration::from_secs(3));
+    buyuk_yaniti_denetle(&mut a.okuyucu, 600_000)
+}
+
+/// K-471: gerçek süreç ve gerçek TCP. İstemci komutu gönderip üç saniye
+/// okumaz. Gecikmeli okumada tüm yanıt sırayla ve C023 olmadan gelmelidir.
+/// Çekirdek tamponunun ne zaman dolduğu ayrıca ölçülmez.
 #[test]
 fn buyuk_yanit_gercek_sokette_geri_basincla_kesilmeden_yazilir() {
     let ayarlar = "bağlantı_boşta_süresi 120 olsun\n";
     let mut sunucu = Sunucu::baslat(ayarlar, BUYUK_YANIT_SUNUCUSU, None);
+    let sonuc = buyuk_yaniti_iste(yavas_istemci(&mut sunucu));
+    sunucu.sigterm();
+    let (kod, stderr) = sunucu.bitir(Duration::from_secs(60));
+    if let Err(hata) = sonuc {
+        panic!("{hata}; sunucu çıkışı {kod:?}, stderr: {stderr}");
+    }
+    assert_eq!(kod, Some(0), "{stderr}");
+    assert!(!stderr.contains("C023"), "{stderr}");
+}
+
+/// K-473 (ürün H, ZM-ZEE-02). Sunucu yardımcısının devrettiği soketin adı
+/// smtp_v4. Proje kaynağında yalnızca dinleyicinin bu adını uyarla.
+fn imap_literal_sunucusu(bosta_sn: u64) -> Sunucu {
+    let kaynak = include_str!("../../dogfood/urun-h/imap-literal-baytlari/ana.dil")
+        .replace("\"imap_v4\" dinleyicisinde", "\"smtp_v4\" dinleyicisinde");
+    let ayarlar = format!(
+        "yetkinlikler \"ağ-dinleyici\", \"dosya-okuma\", \"dosya-yazma\" listesi olsun\n\
+         bağlantı_sınırı 1 olsun\nbağlantı_boşta_süresi {bosta_sn} olsun\n"
+    );
+    Sunucu::baslat(&ayarlar, &kaynak, None)
+}
+
+const IMAP_ISTEK: &[u8] = b"5\r\n\x00\x80\xff\r\nA2 NOOP\r\n";
+
+fn imap_literal_yaniti(sunucu: &Sunucu, mut a: Istemci, beklenen: &[u8]) {
+    let mut gelen = Vec::new();
+    a.okuyucu
+        .by_ref()
+        .take(beklenen.len() as u64 + 1)
+        .read_to_end(&mut gelen)
+        .expect("literal ve EOF");
+    assert_eq!(gelen, beklenen);
+    assert!(bekle_ki(|| sunucu.blok_dosyalari().is_empty()));
+}
+
+fn imap_yarim_blok(sunucu: &Sunucu, beklenen: &[u8]) -> bool {
+    matches!(sunucu.blok_dosyalari().as_slice(), [yol]
+        if std::fs::read(yol).ok().as_deref() == Some(beklenen))
+}
+
+fn imap_beklenen(ham: &[u8]) -> Vec<u8> {
+    let mut yanit = ham.to_vec();
+    yanit.extend_from_slice(format!("A2 OK {}\r\n", sha256(ham)).as_bytes());
+    yanit
+}
+
+#[test]
+fn imap_literal_iki_blok_ve_ardindaki_komut_bayt_bayt_korunur() {
+    let mut sunucu = imap_literal_sunucusu(30);
+    let hedef = sunucu.kok().join("literal.bin");
+    let yanit = imap_beklenen(b"\x00\x80\xff\r\n");
+    let mut a = sunucu.baglan();
+    a.gonder(IMAP_ISTEK);
+    imap_literal_yaniti(&sunucu, a, &yanit);
+    assert!(!hedef.try_exists().unwrap());
+
+    // TCP yazımları birleşebilir. İkinci bloğun önce ilk baytını, sonra
+    // CR'ye kadarki bölümünü dosyada görmeden sonrakini gönderme.
+    let mut b = sunucu.baglan();
+    b.gonder(b"5\r\n\x00\x80");
+    assert!(bekle_ki(|| imap_yarim_blok(&sunucu, b"\x80")));
+    b.gonder(b"\xff\r");
+    assert!(bekle_ki(|| imap_yarim_blok(&sunucu, b"\x80\xff\r")));
+    b.gonder(b"\nA2 NOOP\r\n");
+    imap_literal_yaniti(&sunucu, b, &yanit);
+
+    // Beş baytlık örneğe sabitlenmediğini ve üst sınırın dahil olduğunu göster.
+    for boy in [2, 8192] {
+        let ham: Vec<_> = (0..boy).map(|i| (i % 256) as u8).collect();
+        let mut c = sunucu.baglan();
+        c.gonder(format!("{boy}\r\n").as_bytes());
+        c.gonder(&ham);
+        c.gonder(b"A2 NOOP\r\n");
+        imap_literal_yaniti(&sunucu, c, &imap_beklenen(&ham));
+        assert!(!hedef.try_exists().unwrap());
+    }
+    sunucu.sigterm();
+    let (kod, stderr) = sunucu.bitir(Duration::from_secs(30));
+    assert_eq!(kod, Some(0), "{stderr}");
+}
+
+#[test]
+fn imap_literal_sinir_eof_yarim_blok_ve_sureyi_ayirir_hedefi_ezmez() {
+    let mut sunucu = imap_literal_sunucusu(2);
+    let hedef = sunucu.kok().join("literal.bin");
+    for (istek, tur) in [
+        ("8193\r\n", "boyut_aşımı"),
+        ("1\r\n", "geçersiz"),
+        ("x\r\n", "geçersiz"),
+        ("2\r\nabA9 NOOP\r\n", "komut"),
+    ] {
+        let mut a = sunucu.baglan();
+        a.gonder(istek.as_bytes());
+        imap_literal_yaniti(&sunucu, a, format!("A2 NO {tur}\r\n").as_bytes());
+    }
+
+    // Boy satırından sonra 0, 1 ve 4 baytta yazma ucunu kapat.
+    for (boy, tur) in [(0, "kapandı"), (1, "yarım"), (4, "yarım")] {
+        let mut a = sunucu.baglan();
+        a.gonder(&IMAP_ISTEK[..3 + boy]);
+        a.akis.shutdown(std::net::Shutdown::Write).unwrap();
+        imap_literal_yaniti(&sunucu, a, format!("A2 NO {tur}\r\n").as_bytes());
+        assert!(!hedef.try_exists().unwrap());
+    }
+    // Yazma ucu açık ve aynı son bayt eksik. Hata türü farklı olmalı.
+    let mut a = sunucu.baglan();
+    a.gonder(&IMAP_ISTEK[..7]);
+    imap_literal_yaniti(&sunucu, a, "A2 NO zaman_aşımı\r\n".as_bytes());
+    assert!(!hedef.try_exists().unwrap());
+
+    let mut a = sunucu.baglan();
+    a.gonder(IMAP_ISTEK);
+    imap_literal_yaniti(&sunucu, a, &imap_beklenen(b"\x00\x80\xff\r\n"));
+
+    // İlk bayt gittiğinde ikinci dosya oluşturulamazsa, hata satırı da
+    // istemcinin gözünde literal'in parçasıdır. Yalnız ilk bayt ve EOF gelmeli.
+    let devam = sunucu.kok().join("devam.bin");
+    assert!(!devam.try_exists().unwrap());
+    std::fs::write(&devam, b"koru").unwrap();
+    let mut a = sunucu.baglan();
+    a.gonder(IMAP_ISTEK);
+    imap_literal_yaniti(&sunucu, a, b"\x00");
+    assert_eq!(std::fs::read(&devam).unwrap(), b"koru");
+    assert!(!hedef.try_exists().unwrap());
+    std::fs::remove_file(&devam).unwrap();
+
+    std::fs::write(&hedef, b"ilk").unwrap();
+    let mut a = sunucu.baglan();
+    a.gonder(IMAP_ISTEK);
+    imap_literal_yaniti(&sunucu, a, b"A2 NO dosya\r\n");
+    assert_eq!(std::fs::read(&hedef).unwrap(), b"ilk");
+    std::fs::remove_file(&hedef).unwrap();
+
+    // Her iki çakışmadan sonra yeni bağlantı tam yanıt alabilmeli.
+    let mut a = sunucu.baglan();
+    a.gonder(IMAP_ISTEK);
+    imap_literal_yaniti(&sunucu, a, &imap_beklenen(b"\x00\x80\xff\r\n"));
+    assert!(!hedef.try_exists().unwrap());
+    assert!(!devam.try_exists().unwrap());
+    sunucu.sigterm();
+    let (kod, stderr) = sunucu.bitir(Duration::from_secs(30));
+    assert_eq!(kod, Some(0), "{stderr}");
+}
+
+#[test]
+fn imap_ham_baytlar_dosyasiz_sinir_eof_eksik_ve_zaman_asimi() {
+    let kaynak = include_str!("../../dogfood/urun-h/imap-ham-baytlar/ana.dil")
+        .replace("\"imap_v4\" dinleyicisinde", "\"smtp_v4\" dinleyicisinde");
+    // Dosya yetkileri yok. Eski iki aktarma yolu doluyken de çalışmalı.
+    let mut sunucu = Sunucu::baslat(
+        "bağlantı_satır_sınırı 8192 olsun\nbağlantı_boşta_süresi 2 olsun\n",
+        &kaynak,
+        None,
+    );
+    for yol in ["literal.bin", "devam.bin"] {
+        std::fs::write(sunucu.kok().join(yol), b"koru").unwrap();
+    }
+    for boy in [2, 5, 8192] {
+        let ham = if boy == 5 {
+            IMAP_ISTEK[3..8].to_vec()
+        } else {
+            ikili_ek(boy)
+        };
+        let mut a = sunucu.baglan();
+        a.gonder(format!("{boy}\r\n").as_bytes());
+        for k in ham.chunks(137) {
+            a.gonder(k);
+        }
+        a.gonder(b"A2 NOOP\r\n");
+        imap_literal_yaniti(&sunucu, a, &imap_beklenen(&ham));
+    }
+    for (istek, tur) in [
+        ("8193\r\n", "boyut_aşımı"),
+        ("1\r\n", "geçersiz"),
+        ("2\r\nabA9 NOOP\r\n", "komut"),
+    ] {
+        let mut a = sunucu.baglan();
+        a.gonder(istek.as_bytes());
+        imap_literal_yaniti(&sunucu, a, format!("A2 NO {tur}\r\n").as_bytes());
+    }
+    for (adet, tur) in [(0, "kapandı"), (1, "yarım"), (4, "yarım")] {
+        let mut a = sunucu.baglan();
+        a.gonder(&IMAP_ISTEK[..3 + adet]);
+        a.akis.shutdown(std::net::Shutdown::Write).unwrap();
+        imap_literal_yaniti(&sunucu, a, format!("A2 NO {tur}\r\n").as_bytes());
+    }
+    let mut a = sunucu.baglan();
+    a.gonder(&IMAP_ISTEK[..7]);
+    imap_literal_yaniti(&sunucu, a, "A2 NO zaman_aşımı\r\n".as_bytes());
+    for yol in ["literal.bin", "devam.bin"] {
+        assert_eq!(std::fs::read(sunucu.kok().join(yol)).unwrap(), b"koru");
+    }
+    sunucu.sigterm();
+    let (kod, stderr) = sunucu.bitir(Duration::from_secs(30));
+    assert_eq!(kod, Some(0), "{stderr}");
+}
+
+#[test]
+fn ham_baytlar_yavas_istemci_hizliyi_bekletmez_ve_sira_korunur() {
+    let kaynak = r#"
+"smtp_v4" dinleyicisinde bağlantı geldiğinde
+    başlangıç bağlantıdan 8192 baytı ham okumayı dene olsun
+    başlangıç başarılıysa
+        paket başlangıcın değeri olsun
+        512 kez tekrarla
+            yazım bağlantıya paket baytlarını yazmayı dene olsun
+            yazım başarısızsa
+                bağlantıyı kapat
+        bağlantıya "SON" satırını yaz
+    bağlantıyı kapat
+"#;
+    let mut sunucu = Sunucu::baslat(
+        "bağlantı_satır_sınırı 8192 olsun\nbağlantı_boşta_süresi 60 olsun\n",
+        kaynak,
+        None,
+    );
+    let veri = ikili_ek(8192);
+    let mut yavas = sunucu.baglan();
+    yavas.gonder(&veri);
+    let mut farkli = veri.clone();
+    farkli.reverse();
+    let mut hizli = sunucu.baglan();
+    hizli.gonder(&farkli);
+    for (istemci, beklenen) in [(&mut hizli, &farkli), (&mut yavas, &veri)] {
+        for _ in 0..512 {
+            assert_eq!(&istemci.bayt(8192), beklenen);
+        }
+        assert_eq!(istemci.satir(), "SON");
+        assert!(istemci.kapandi_mi());
+    }
+    sunucu.sigterm();
+    let (kod, stderr) = sunucu.bitir(Duration::from_secs(30));
+    assert_eq!(kod, Some(0), "{stderr}");
+}
+
+/// K-471, ürün H, ZM-ZEE-05. Aynı ürün küçültmesi, test dinleyicisinin adıyla.
+fn imap_yazma_sunucusu(adet: usize, okuma: usize, yazma: usize) -> Sunucu {
+    let kaynak = include_str!("../../dogfood/urun-h/imap-yazma-suresi/ana.dil")
+        .replace("\"imap_v4\"", "\"smtp_v4\"")
+        .replace("3000000 kez", &format!("{adet} kez"));
+    let ayarlar = format!(
+        "bağlantı_boşta_süresi {okuma} olsun\nbağlantı_yazma_süresi {yazma} olsun\n\
+         bağlantı_sınırı 2 olsun\nbağlantı_dolu_yanıtı \"421 Dolu\" olsun\n"
+    );
+    Sunucu::baslat(&ayarlar, &kaynak, None)
+}
+
+#[test]
+fn yazma_suresi_okumayan_imap_esini_keser_ve_yuvayi_birakir() {
+    let mut sunucu = imap_yazma_sunucusu(3_000_000, 1800, 2);
+    let mut a = sunucu.baglan();
+    let mut b = sunucu.baglan();
+    assert_eq!(a.satir(), "+ hazır");
+    assert_eq!(b.satir(), "+ hazır");
+    let bas = Instant::now();
+    a.gonder(b"A1 FETCH\r\n");
+    // İlk satırı gördükten sonra A hiçbir bayt okumaz. B okumada bekler.
+    assert_eq!(a.satir(), "* 1 FETCH (UID 1 FLAGS ())");
+    assert_eq!(sunucu.baglan().satir(), "421 Dolu");
+    // İki yuvadan biri serbest kalınca yeni eş hemen hizmet alabilmeli.
+    assert!(bekle_ki(|| {
+        let mut c = sunucu.baglan();
+        match c.satir().as_str() {
+            "421 Dolu" => false,
+            "+ hazır" => {
+                assert_eq!(c.komut("A2 NOOP"), "A2 OK");
+                true
+            }
+            yanit => panic!("beklenmeyen karşılama {yanit:?}"),
+        }
+    }));
+    assert!(bas.elapsed() >= Duration::from_secs(2));
+    assert_eq!(b.komut("A2 NOOP"), "A2 OK");
+    sunucu.sigterm();
+    let (kod, stderr) = sunucu.bitir(Duration::from_secs(30));
+    assert_eq!(kod, Some(0), "{stderr}");
+    assert!(
+        stderr.contains("C030")
+            && stderr.contains("yazılamadı")
+            && stderr.contains("bağlantı_yazma_süresi"),
+        "{stderr}"
+    );
+    assert!(!stderr.contains("C023"), "{stderr}");
+}
+
+#[test]
+fn yazma_suresi_ilerleyen_imap_yanitini_ve_kardesini_kesmez() {
+    // Release koşusu ürünün üç milyon satırlık yanıtını birebir doğrular.
+    // Günlük debug kapısında aynı akışın ilk 150 bin satırı yeterli.
+    let adet = if cfg!(debug_assertions) {
+        150_000
+    } else {
+        3_000_000
+    };
+    let mut sunucu = imap_yazma_sunucusu(adet, 1, 4);
     let mut a = yavas_istemci(&mut sunucu);
     assert_eq!(a.satir(), "+ hazır");
     a.gonder(b"A1 FETCH\r\n");
-    std::thread::sleep(Duration::from_secs(3));
-    let (mut adet, mut son) = (0usize, String::new());
-    loop {
-        let satir = a.satir();
-        if satir.is_empty() {
-            break;
+    // İlk okuma duraklaması okuma süresini aşar. Sonra istemci 4 sn'den
+    // uzun bir süre boyunca küçük dilimler halinde okumaya devam eder.
+    std::thread::sleep(Duration::from_secs(2));
+    let mut b = sunucu.baglan();
+    assert_eq!(b.satir(), "+ hazır");
+    assert_eq!(b.komut("A2 NOOP"), "A2 OK");
+    for sira in 1..=adet {
+        if sira <= 120_000 && sira % 5_000 == 0 {
+            std::thread::sleep(Duration::from_millis(200));
         }
-        adet += 1;
-        if satir.starts_with("* ") {
-            assert_eq!(
-                satir,
-                format!("* {adet} FETCH (UID {adet} FLAGS ())"),
-                "satır sırası"
-            );
-        }
-        son = satir;
+        let satir = format!("* {sira} FETCH (UID {sira} FLAGS ())\r\n");
+        yanit_satirini_denetle(&mut a.okuyucu, sira, &satir).unwrap();
     }
+    yanit_satirini_denetle(&mut a.okuyucu, adet + 1, "A1 OK bitti\r\n").unwrap();
+    assert!(a.okuyucu.fill_buf().unwrap().is_empty());
     sunucu.sigterm();
-    let (kod, stderr) = sunucu.bitir(Duration::from_secs(60));
-    assert_eq!(adet, 600_001, "son satır {son:?}; {stderr}");
-    assert_eq!(son, "A1 OK bitti", "{stderr}");
+    let (kod, stderr) = sunucu.bitir(Duration::from_secs(30));
     assert_eq!(kod, Some(0), "{stderr}");
-    assert!(!stderr.contains("C023"), "{stderr}");
+    assert!(
+        !stderr.contains("C023") && !stderr.contains("C030"),
+        "{stderr}"
+    );
+}
+
+const URUN_J_UDP: &str = include_str!("../../dogfood/urun-j/datagram/ana.dil");
+const UDP_PROJE: &str = include_str!("../../dogfood/urun-j/datagram/proje.dil");
+
+fn udp_sunucu(adres: SocketAddr, soket: impl AsRawFd, kaynak: &str, bildirim: &str) -> Sunucu {
+    let proje = Proje::yeni(adres, "", kaynak);
+    std::fs::write(
+        proje.0.join("proje.dil"),
+        bildirim.replace("127.0.0.1:4400", &adres.to_string()),
+    )
+    .unwrap();
+    Sunucu::devral(proje, adres, soket, None, "", "medya_v4")
+}
+
+fn udp_istemci(sunucu: &Sunucu) -> UdpSocket {
+    let soket = UdpSocket::bind((sunucu.adres.ip(), 0)).unwrap();
+    soket.connect(sunucu.adres).unwrap();
+    soket
+        .set_read_timeout(Some(Duration::from_secs(10)))
+        .unwrap();
+    soket
+}
+
+fn udp_yanit(soket: &UdpSocket, beklenen: &[u8]) {
+    let mut yanit = [0; 1500];
+    let n = soket.recv(&mut yanit).unwrap();
+    assert_eq!(&yanit[..n], beklenen);
+}
+
+#[test]
+fn udp_urun_j_iki_gonderen_tek_paket_kesme_ve_birlestirme_yok() {
+    let soket = UdpSocket::bind("127.0.0.1:0").unwrap();
+    let s = udp_sunucu(soket.local_addr().unwrap(), soket, URUN_J_UDP, UDP_PROJE);
+    let (a, b) = (udp_istemci(&s), udp_istemci(&s));
+    let mut tam = vec![0u8; 1200];
+    tam[24..28].copy_from_slice(&1168u32.to_be_bytes());
+    tam[32..36].copy_from_slice(&[0, 0xff, 13, 10]);
+    let mut uzun = tam.clone();
+    uzun[32] = 9;
+    uzun.push(1);
+    // Kesilmiş 1200 baytlık ilk kısmı tek başına geçerli olurdu.
+    a.send(&uzun).unwrap();
+    a.send(&uzun[..100]).unwrap();
+    a.send(&uzun[100..1200]).unwrap();
+    let mut diger = tam.clone();
+    diger[32] = 8;
+    a.send(&tam).unwrap();
+    b.send(&diger).unwrap();
+    udp_yanit(&a, &tam);
+    udp_yanit(&b, &diger);
+    a.send(&diger).unwrap();
+    udp_yanit(&a, &diger);
+    s.sigterm();
+    let (kod, hata) = s.bitir(Duration::from_secs(10));
+    assert_eq!(kod, Some(0), "{hata}");
+}
+
+const DATAGRAM_YANKI: &str = r#"
+"medya_v4" dinleyicisinde datagram geldiğinde
+    ilk bağlantıya datagram baytlarını yazmayı dene olsun
+    ikinci bağlantıya datagram baytlarını yazmayı dene olsun
+"#;
+
+#[test]
+fn udp_bos_datagram_eof_degil_ve_tek_yanit_var() {
+    let soket = UdpSocket::bind("127.0.0.1:0").unwrap();
+    let s = udp_sunucu(
+        soket.local_addr().unwrap(),
+        soket,
+        DATAGRAM_YANKI,
+        UDP_PROJE,
+    );
+    let a = udp_istemci(&s);
+    for yuk in [&[][..], &[0, 13, 10, 0xff], &[0x42]] {
+        a.send(yuk).unwrap();
+        udp_yanit(&a, yuk);
+    }
+    s.sigterm();
+    let (kod, hata) = s.bitir(Duration::from_secs(10));
+    assert_eq!(kod, Some(0), "{hata}");
+}
+
+#[test]
+fn udp_yanlis_tur_bagli_es_ve_yetkisiz_program_reddedilir() {
+    let bitir = |s: Sunucu, beklenen: &str| {
+        let (kod, hata) = s.bitir(Duration::from_secs(10));
+        assert!(
+            matches!(kod, Some(1 | 2)) && hata.contains(beklenen),
+            "{kod:?} {hata}"
+        );
+    };
+    let tcp = TcpListener::bind("127.0.0.1:0").unwrap();
+    bitir(
+        udp_sunucu(tcp.local_addr().unwrap(), tcp, URUN_J_UDP, UDP_PROJE),
+        "datagram soketi değil",
+    );
+    let udp = UdpSocket::bind("127.0.0.1:0").unwrap();
+    let hedef = UdpSocket::bind("127.0.0.1:0").unwrap();
+    udp.connect(hedef.local_addr().unwrap()).unwrap();
+    bitir(
+        udp_sunucu(udp.local_addr().unwrap(), udp, URUN_J_UDP, UDP_PROJE),
+        "eşe bağlı olmayan",
+    );
+    let udp = UdpSocket::bind("127.0.0.1:0").unwrap();
+    let adres = udp.local_addr().unwrap();
+    bitir(
+        udp_sunucu(
+            adres,
+            udp.try_clone().unwrap(),
+            URUN_J_UDP,
+            &UDP_PROJE.replace(" udp ", " "),
+        ),
+        "TCP soketi değil",
+    );
+    bitir(
+        udp_sunucu(
+            adres,
+            udp.try_clone().unwrap(),
+            URUN_J_UDP,
+            &UDP_PROJE.replace("\"ağ-dinleyici\" listesi", "boş liste"),
+        ),
+        "ağ-dinleyici",
+    );
+    bitir(
+        udp_sunucu(
+            adres,
+            udp,
+            "\"medya_v4\" dinleyicisinde bağlantı geldiğinde\n    bağlantıyı kapat\n",
+            UDP_PROJE,
+        ),
+        "C030",
+    );
 }

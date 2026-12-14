@@ -27,22 +27,20 @@ pub(super) fn oturum_yonetimini_degerlendir(
             )
         })
     } else {
-        io.oturum_kimligini_iptal_et(arguman).map(Deger::TamSayi)
+        use crate::web_guvenligi::OturumIptali;
+        let hedef = match kimlik {
+            WEB_OTURUMLARINI_IPTAL_ET => OturumIptali::Kullanici(arguman),
+            WEB_OTURUMUNU_IPTAL_ET => OturumIptali::Kimlik(arguman),
+            _ => return Err(ic_hata(satir)),
+        };
+        io.oturum_iptal_et(hedef).map(Deger::TamSayi)
     };
     Ok(match sonuc {
         Ok(deger) => Deger::Sonuc {
             basarili: true,
             icerik: Box::new(deger),
         },
-        Err(mesaj) => Deger::Sonuc {
-            basarili: false,
-            icerik: Box::new(Deger::Hata(Box::new(HataDegeri {
-                kod: "C022".into(),
-                mesaj,
-                neden: None,
-                veri: Vec::new(),
-            }))),
-        },
+        Err(mesaj) => Deger::hatali_sonuc("C022", mesaj, Vec::new()),
     })
 }
 

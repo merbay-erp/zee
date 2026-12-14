@@ -5,6 +5,139 @@
 Her sürüm: ne eklendi, ne değişti, neyin sözü verildi. Kırıcı değişiklik
 sessizce yapılamaz (master plan bölüm 23) — burada duyurulur.
 
+## 14 Aralık 2026 — v1.0.0-rc.5 hazırlığı
+
+**Beşinci sürüm adayının kaynakları hazırlanıyor.** Paket ve etiket için
+aynı kaynakta sürüm kapısının geçmesi gerekiyor. Derleyicinin bildirdiği
+Cargo sürümü `1.0.0-dev` olarak kalıyor.
+
+rc.4 sonrasındaki 12–14 Aralık kayıtları bu adayın kapsamını açıklar.
+Bağlantıda ve dosyada ham baytlar, TCP ve TLS için ayrı yazma süresi,
+adıyla devralınan UDP soketi, MX yanıtının durumu ve DANE-TA doğrulaması
+eklendi. DAV koleksiyonları ve zamanlama istekleri için yeni rotalar var.
+Büyük yanıtlardaki adım bütçesi ve hata sınıfları düzeltildi. Çevrimdışı
+[oyun alanı](../playground/zee-playground.html) yeni kaynakla üretildi.
+
+**Ortak oturum deposu kullananlar** ilk toplu iptalden önce bütün
+işçileri yükseltmeli. İlk toplu iptal depoyu biçim 2'ye taşır. rc.4
+bu biçimi okuyamaz. Geri dönüş planını [geçiş rehberine](web-production-profili.md)
+göre hazırlayın. Parola veritabanıyla eşgüdüm uygulamanın sorumluluğunda.
+
+**Bilinen sınırlar.** İşçi grubunun rc.4 kapısındaki ilk zaman aşımı
+tekrar üretilemedi. [Yenilenen sınama](semantic-regresyon-korpusu.md)
+işçilerin son sağlık yanıtını ve yöneticinin hata günlüğünü ayrı saklar.
+[Üç platformun yerel sonuçları](p36-ignored-kampanyasi-20261214.md)
+kendi kaynaklarına aittir. Yeni adayın yayın kanıtı ayrıca kaydedilecek.
+
+## 14 Aralık 2026 — PDF örneğinde yerel makbuz okuma (K-281)
+
+**1.0.0-dev geliştirme hattı.** [PDF örneği](../golden/pdf-plugin/README.md)
+standart girdideki JSON makbuzunu ağ izni olmadan okur. Önceki örneği
+kopyaladıysanız `cevabın json alanlarını almayı dene` kalıbını kullanın.
+Eksik veya bozuk makbuz için örnek `PDF_PLUGIN_REJECTED` yazar.
+
+## 14 Aralık 2026 — STARTTLS bağlantısının kapanışı (K-397)
+
+**1.0.0-dev geliştirme hattı.** Sunucu ondan fazla sertifika gönderirse
+istemci TLS hatası verir ve sunucunun bağlantıyı kapatmasını beklemez.
+Proje ayarlarını değiştirmeniz gerekmez. Bu düzeltme rc.4 sürümünde yoktur.
+
+## 14 Aralık 2026 — Parola değişirken yarışan web girişleri (K-404)
+
+**1.0.0-dev geliştirme hattı.** Parola değişimi ve sıfırlamasında
+tekil iptal döngüsünü `kullanıcı ile web oturumlarını iptal etmeyi dene`
+ile değiştirin. Bu işlem, eski parolayla doğrulanmış ancak henüz
+kaydedilmemiş girişleri de engeller. Geçerli cihazı oturumda tutmak için
+aynı istekte ardından `oturuma al` çağırın. Sıfırlamada bu çağrıyı atlayın.
+Geciken giriş çerezsiz 503 alır ve yeniden doğrulama gerekir.
+
+İlk toplu iptal ortak deponun iç biçimini 2'ye geçirir. Önce tüm işçileri
+yükseltin. rc.4 bu biçimi okuyamaz. [Geçiş rehberi](web-production-profili.md)
+parola verisinin ayrı kaydedildiği uygulamalar için gereken denetimleri
+açıklar. Listeleme ve tekil iptal kullanılmaya devam eder.
+
+## 14 Aralık 2026 — Adlı UDP dinleyicisi (K-376 eki)
+
+**1.0.0-dev geliştirme hattı.** `dinleyiciler` içinde
+`"medya_v4 udp 127.0.0.1:4400"` yazımı systemd'den UDP soketi alır.
+`"medya_v4" dinleyicisinde datagram geldiğinde` bloğu her pakette tam
+`Baytlar` yükünü, göndericinin IP adresini ve kapısını görür. Yalnız
+gönderene tek ve boyutu sınırlı yanıt verilebilir. TCP bildirimleri
+değişmeden çalışır. DTLS desteği açık. [İşletim örneği](adli-dinleyici-devri.md).
+
+## 14 Aralık 2026 — TCP yazması için ayrı süre (K-471)
+
+**1.0.0-dev geliştirme hattı.** Uzun süre komut bekleyen bir sunucuda
+yanıtı okumayan istemciyi daha erken kapatabilirsiniz. Örneğin
+`proje.dil` içinde `bağlantı_yazma_süresi 30 olsun` yazarsanız çıkış
+beklerken 30 saniye boyunca sokete hiçbir bayt yazılamadığında yalnız o
+bağlantı kapanır. TLS'de de aynı kural geçerlidir. Süre 1–3600 saniyedir.
+Ayarı eklemezseniz mevcut davranış korunur. Bu ayar v1.0.0-rc.4
+paketinde yoktur. [Kullanım örneği](adli-dinleyici-devri.md).
+
+## 14 Aralık 2026 — DAV koleksiyonları ve zamanlama (K-364)
+
+**1.0.0-dev geliştirme hattı.** `dav istemcisi gerekli` rotalarında
+`MKCALENDAR`, `MKCOL`, `PROPPATCH` ve zamanlama için `POST` kullanılabilir.
+Dört yöntem de `tam` kapsamlı uygulama parolası ister. Zamanlama POST'u
+`text/calendar` kabul eder. Web ve makine POST rotalarından ayrı bir yol
+seçin. Çakışan yollar T065 alır. DAV rotasında sorgu alanları artık
+isteğin `yol` ve `yöntem` değerlerini değiştiremez. Özel sorgu bilgileri
+için farklı adlar kullanın. Kaynak sahibi denetimi ve kalıcı yazım
+uygulamaya aittir. Bu genişletme rc.4 paketinde yoktur.
+
+## 14 Aralık 2026 — Bağlantıda ve dosyada ham baytlar (K-473)
+
+**1.0.0-dev geliştirme hattı.** Artık bir bağlantı görevinde
+`bağlantıdan 5 baytı ham okumayı dene` ile tam beş bayt alabilir,
+`bağlantıya paket baytlarını yazmayı dene` ile satır sonu eklemeden
+gönderebilirsiniz. Tam okumada ilk bayt gelmeden kapanış `kapandı`,
+yarım kalan veri `eksik` verir. Yazma hatasında gönderimi baştan
+tekrarlamayın.
+
+Dosyada en çok 1 MiB'lık ham pencereleri doğrudan okuyabilir ve yeni
+dosyaya yazabilirsiniz. Önceki metin, blok ve base64 kalıpları çalışmaya
+devam ediyor. Zorunlu bir geçiş yok. [Örnek ve sınırlar](dil-turu.md)
+1.0.0-dev içindir. v1.0.0-rc.4 bu dört kalıbı içermez.
+
+## 14 Aralık 2026 — İstemci STARTTLS ve DANE-TA (K-397)
+
+**1.0.0-dev geliştirme hattı.** TLSA kullanım 2 için MX adını
+`bağlantıda TLS istemcisi başlatmayı dene` çağrısına verin. Sunucu
+sertifikasının o ad için doğrulandığı çapalara ait iki alan eklendi.
+`2 0 1` için `dane_ta_sha256`, `2 1 1` için `dane_ta_spki_sha256`
+kullanın. Eşlemeden önce hem MX hem TLSA yanıtının doğrulamasını denetleyin.
+[Örnek](../dogfood/urun-h/korpus/zm-f041-dane-ta.dil) eşleşme yoksa teslimi erteler.
+
+`zincir_*` alanları sunulan sertifikaları göstermeye devam eder.
+PKIX sonucu değişmedi. Eski izler oynatıldığında yeni alanlar boş gelir.
+On sertifikayı aşan zincirlerde istemci artık TLS hatasını karşı tarafın
+kapanmasını beklemeden bildirir.
+Bu ekler v1.0.0-rc.4 paketinde yoktur.
+
+## 14 Aralık 2026 — Boş MX yanıtının nedeni (K-390 ve K-397)
+
+**1.0.0-dev geliştirme hattı.** Alan adı yoksa ve alanın MX kaydı
+yoksa kayıt listesi iki durumda da boştur. Ayrım gerektiğinde
+`"ornek.test" için MX yanıtını almayı dene` kullanın. Başarıda aynı
+yanıttan `durum`, `doğrulama`, `kanonik_ad` ve `kayıtlar` okunabilir.
+`doğrulama` yalnız `dns_dnssec "zorunlu"` kipinde o yanıtın AD bitini
+taşır. Geçici hatalar C033 olarak kalır.
+
+Mevcut liste sorgularında değişiklik gerekmez. Yeni kalıp
+v1.0.0-rc.4'te yoktur. [Kullanım örneği](../spec/31-dns-ve-posta-kimlik-dogrulama.md).
+
+## 14 Aralık 2026 — Program hatalarının sınıfı (K-472)
+
+**1.0.0-dev geliştirme hattı.** Programın `hatasını döndür` ile oluşturduğu
+yeni bir hatanın sınıfı her zaman `belirsiz` olur. Örneğin programın verdiği
+`C029` kodu eskiden `geçici` sayılıyor ve gereksiz yeniden denemeye yol
+açabiliyordu. Aynı düzeltme `C025` ve `tür` alanı verilmiş hataları da kapsar.
+
+Çalışma zamanından gelen hatayı aynen yeniden yayarsanız sınıfı korunur.
+Kodu, mesajı, nedeni ve verisi değişmez. Kendi hatalarınızda yeniden deneme
+kararını koda göre verin. Bu özellik v1.0.0-rc.4'te yoktur.
+
 ## 12 Aralık 2026 — rc.4 sonrası geliştirme güncellemeleri
 
 **Durum:** 1.0.0-dev geliştirme hattı. Bu kayıttaki değişiklik v1.0.0-rc.4

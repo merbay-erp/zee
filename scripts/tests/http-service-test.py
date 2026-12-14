@@ -140,4 +140,89 @@ class Cases(unittest.TestCase):
             code,result,calls=self.watch(probe)
         self.assertEqual(code,2);self.assertEqual(calls,[False,False,True,False,'closed'])
 
+class RestartCases(unittest.TestCase):
+    def setUp(self):
+        native=runpy.run_path(str(ROOT/'tests/http-service-native.py'))
+        self.fail_owned=native['fail_owned_http']
+        self.evidence=native['restart_evidence']
+        campaign=native['Campaign']
+        self.c=campaign.__new__(campaign)
+        self.c.stopped=False
+        self.c.deadline=time.monotonic()+5
+        self.c.units={'zee-http.service':True}
+        self.c.system=mock.Mock(side_effect=self.system)
+        self.c.wait=lambda check,budget:self.c.need(check())
+        self.version=b'255.4-1ubuntu8.18'
+        self.after_id='b'*32
+        self.count=1
+        self.mode='mixed'
+        self.final_kill='yes'
+        self.group='/user.slice/owned/zee-http.service'
+        temp=tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        base=Path(temp.name)
+        self.events=base/self.group.lstrip('/')/'cgroup.events'
+        self.events.parent.mkdir(parents=True)
+        self.events.write_bytes(b'populated 1\n')
+        self.after=b'populated 0\n'
+        def path(value):return base if value=='/sys/fs/cgroup' else Path(value)
+        for method in (self.fail_owned,self.c.empty):
+            patcher=mock.patch.dict(method.__globals__,Path=path)
+            patcher.start();self.addCleanup(patcher.stop)
+    def system(self,label,*args):
+        if label=='manager-version':return self.version
+        if label in ('before-restart','after-restart'):
+            ident,count=('a'*32,0) if label=='before-restart' else (self.after_id,self.count)
+            return (f'InvocationID={ident}\nNRestarts={count}\nControlGroup={self.group}\n'
+                    f'KillMode={self.mode}\nSendSIGKILL={self.final_kill}\nActiveState=active\n').encode()
+        if label=='kill-owned-http':
+            self.events.write_bytes(self.after)
+            return b''
+        if label=='cgroup-zee-http.service':return self.group.encode()
+        self.fail(label)
+    def test_255_fails_main_then_checks_drained_group_and_one_restart(self):
+        _,before=self.fail_owned(self.c)
+        self.c.system.assert_any_call('kill-owned-http','kill','--kill-whom=main','--signal=SIGKILL','zee-http.service')
+        self.assertEqual(self.evidence(self.c,before),dict(invocation_changed=True,restarts_before=0,
+                         restarts_after=1,previous_cgroup_drained=True))
+    def test_other_managers_keep_all_process_signal(self):
+        for version in (b'254',b'256.1',b'2550.1'):
+            self.version=version
+            self.c.system.reset_mock()
+            _,before=self.fail_owned(self.c)
+            self.assertIsNone(before)
+            self.c.system.assert_called_with('kill-owned-http','kill','--kill-who=all','--signal=SIGKILL','zee-http.service')
+            self.assertEqual(self.evidence(self.c,before),{})
+    def test_unchanged_invocation_rejected(self):
+        _,before=self.fail_owned(self.c)
+        self.after_id='a'*32
+        with self.assertRaises(ValueError):self.evidence(self.c,before)
+    def test_stalled_or_skipped_restart_counter_rejected(self):
+        _,before=self.fail_owned(self.c)
+        for self.count in (0,2):
+            with self.assertRaises(ValueError):self.evidence(self.c,before)
+    def test_populated_cgroup_rejected(self):
+        self.after=b'populated 1\n'
+        with self.assertRaises(ValueError):self.fail_owned(self.c)
+    def test_without_mixed_mode_or_final_kill_never_signals(self):
+        for self.mode,self.final_kill in (('process','yes'),('mixed','no')):
+            self.c.system.reset_mock()
+            with self.assertRaises(ValueError):self.fail_owned(self.c)
+            self.assertNotIn('kill-owned-http',[call.args[0] for call in self.c.system.call_args_list])
+    def test_new_group_or_invalid_invocation_rejected(self):
+        _,before=self.fail_owned(self.c)
+        self.after_id='0'*32
+        with self.assertRaises(ValueError):self.evidence(self.c,before)
+        self.after_id='b'*32
+        self.group='/user.slice/other/zee-http.service'
+        with self.assertRaises(ValueError):self.evidence(self.c,before)
+    def test_missing_or_ambiguous_population_rejected(self):
+        for self.after in (b'',b'populated 0\npopulated 1\n',b'populated 2\n'):
+            self.events.write_bytes(b'populated 1\n')
+            with self.assertRaises(ValueError):self.fail_owned(self.c)
+    def test_unowned_unit_never_signalled(self):
+        self.c.units.clear()
+        with self.assertRaises(ValueError):self.fail_owned(self.c)
+        self.c.system.assert_not_called()
+
 if __name__=='__main__':unittest.main()

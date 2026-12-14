@@ -8,6 +8,7 @@ use crate::guvenlik::sabit_zamanli_esit;
 use std::collections::BTreeSet;
 
 mod depo;
+mod nesil;
 mod oran_bellek;
 pub use oran_bellek::{BellekOranAyari, OranDoluluk};
 mod oturum_yonetimi;
@@ -171,6 +172,7 @@ pub struct RateLimitKarari {
 #[derive(Clone, Default)]
 struct BekleyenOturumIslemi {
     silinecekler: BTreeSet<String>,
+    iptaller: BTreeSet<String>,
     eklenecekler: Vec<(String, Oturum)>,
 }
 
@@ -182,6 +184,16 @@ pub(super) struct OturumGeriAlmaKaydi {
 
 pub(super) struct OturumGeriAlma {
     pub(super) kayitlar: Vec<OturumGeriAlmaKaydi>,
+    nesiller: Option<nesil::GeriAlma>,
+    sira: u64,
+}
+
+/// İki ayrı kalıbın tek adaptör işlemi. Kullanıcı adı 64 haneli bir
+/// özete benzese de tekil kimliğe dönüştürülmez.
+#[derive(Clone, Copy)]
+pub enum OturumIptali<'a> {
+    Kimlik(&'a str),
+    Kullanici(&'a str),
 }
 
 pub struct WebOturumCommit {
@@ -196,6 +208,8 @@ pub struct WebGuvenligi {
     gelen_oturum: Option<Oturum>,
     istemci_kimligi: Option<String>,
     bekleyen: BekleyenOturumIslemi,
+    istek_sirasi: u64,
+    csrf_dogrulandi: bool,
     azami_oturum: usize,
     azami_anonim_oturum: usize,
     oturum_ayari: OturumAyari,
@@ -212,6 +226,8 @@ impl Default for WebGuvenligi {
             gelen_oturum: None,
             istemci_kimligi: None,
             bekleyen: BekleyenOturumIslemi::default(),
+            istek_sirasi: 0,
+            csrf_dogrulandi: false,
             azami_oturum: AZAMI_OTURUM_SAYISI,
             azami_anonim_oturum: AZAMI_ANONIM_OTURUM_SAYISI,
             oturum_ayari: OturumAyari::default(),
@@ -290,12 +306,14 @@ impl WebGuvenligi {
         let aranan = gelen_anahtar.clone();
         let ayar = self.oturum_ayari;
         let mut kayar_cerez_omru = None;
-        // Belirteç yoksa bu kipte oturum deposuna dokunmak gerekmez. Temizlik
-        // oturum okuma/commit sırasında yapılır; revoke okumaları önbelleklenmez.
+        // Parola özeti okunmadan önce ortak sıra alınır. K-218'de
+        // belirteçsiz istek depoya dokunmaz ve POST CSRF kapısını
+        // geçemez. Bu durumda en sıkı başlangıç (0) korunur.
         let oturum = if self.oran_bellek.is_some() && aranan.is_none() {
             None
         } else {
             self.depo.guncelle(|durum| {
+                self.istek_sirasi = durum.degisiklik_sirasi;
                 durum
                     .oturumlar
                     .retain(|_, oturum| oturum.son_gecerlilik_ms > an_ms);
@@ -368,6 +386,7 @@ impl WebGuvenligi {
         csrf_gerekli: bool,
         an_ms: i64,
     ) -> Result<(), WebReddi> {
+        self.csrf_dogrulandi = false;
         let oturum = self.gecerli_oturum(an_ms);
         if csrf_gerekli {
             let Some(oturum) = oturum else {
@@ -390,7 +409,7 @@ impl WebGuvenligi {
             }
         }
 
-        match erisim {
+        let karar = match erisim {
             RotaErisimi::HerkeseAcik => Ok(()),
             RotaErisimi::Oturumlu => match oturum {
                 Some(oturum) if oturum.kullanici.is_some() => Ok(()),
@@ -414,7 +433,9 @@ impl WebGuvenligi {
                     mesaj: "bu rota kimliği doğrulanmış oturum istiyor",
                 }),
             },
-        }
+        };
+        self.csrf_dogrulandi = csrf_gerekli && karar.is_ok();
+        karar
     }
 
     /// Girişte session fixation'ı önlemek için anonim/eski oturumu siler ve
@@ -464,9 +485,7 @@ impl WebGuvenligi {
     pub fn oturum_sayisi(&self) -> Result<usize, String> {
         self.depo.guncelle(|durum| {
             let mut gorunum = durum.clone();
-            for anahtar in &self.bekleyen.silinecekler {
-                gorunum.oturumlar.remove(anahtar);
-            }
+            self.bekleyen.silinecekleri_cikar(&mut gorunum);
             for (anahtar, oturum) in &self.bekleyen.eklenecekler {
                 oturum_yeri_ac(
                     &mut gorunum,
@@ -508,9 +527,7 @@ impl WebGuvenligi {
     fn oturum_yerini_hesapla(&self, anonim: bool) -> Result<(), String> {
         self.depo.guncelle(|durum| {
             let mut gorunum = durum.clone();
-            for anahtar in &self.bekleyen.silinecekler {
-                gorunum.oturumlar.remove(anahtar);
-            }
+            self.bekleyen.silinecekleri_cikar(&mut gorunum);
             for (anahtar, oturum) in &self.bekleyen.eklenecekler {
                 oturum_yeri_ac(
                     &mut gorunum,
@@ -530,19 +547,29 @@ impl WebGuvenligi {
     }
 
     pub fn istegi_tamamla(&mut self, an_ms: i64) -> Result<WebOturumCommit, String> {
+        self.csrf_dogrulandi = false;
         let bekleyen = std::mem::take(&mut self.bekleyen);
-        if bekleyen.silinecekler.is_empty() && bekleyen.eklenecekler.is_empty() {
+        if bekleyen.silinecekler.is_empty()
+            && bekleyen.eklenecekler.is_empty()
+            && bekleyen.iptaller.is_empty()
+        {
             return Ok(WebOturumCommit { geri: None });
         }
         let azami_oturum = self.azami_oturum;
         let azami_anonim = self.azami_anonim_oturum;
         let geri = self.depo.oturum_islemlerini_uygula(|durum| {
+            for kullanici in bekleyen.iptaller.iter().chain(
+                bekleyen
+                    .eklenecekler
+                    .iter()
+                    .filter_map(|(_, o)| o.kullanici.as_ref()),
+            ) {
+                durum.nesli_denetle(kullanici, self.istek_sirasi)?;
+            }
             durum
                 .oturumlar
                 .retain(|_, oturum| oturum.son_gecerlilik_ms > an_ms);
-            for anahtar in &bekleyen.silinecekler {
-                durum.oturumlar.remove(anahtar);
-            }
+            bekleyen.silinecekleri_cikar(durum);
             for (anahtar, mut oturum) in bekleyen.eklenecekler.clone() {
                 oturum_yeri_ac(
                     durum,
@@ -554,8 +581,10 @@ impl WebGuvenligi {
                 durum.sonraki_olusturma_sirasi = durum.sonraki_olusturma_sirasi.saturating_add(1);
                 durum.oturumlar.insert(anahtar, oturum);
             }
-            Ok(())
-        })?;
+            durum.nesilleri_ilerlet(&bekleyen.iptaller)
+        });
+        // Reddedilen giriş, adaptör yanıtı yazmadan da görünmez olmalı.
+        let geri = geri.inspect_err(|_| self.istegi_geri_al())?;
         Ok(WebOturumCommit { geri: Some(geri) })
     }
 
@@ -572,6 +601,8 @@ impl WebGuvenligi {
         self.gelen_anahtar = None;
         self.gelen_oturum = None;
         self.istemci_kimligi = None;
+        self.istek_sirasi = 0;
+        self.csrf_dogrulandi = false;
     }
 
     fn rate_anahtari(&self, etiket: &str, kapsam: &str) -> String {

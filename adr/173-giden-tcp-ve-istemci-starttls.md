@@ -73,14 +73,15 @@ giden TCP yüksek riskli bir yüzeydir: SSRF ve DNS yeniden bağlama bu kararın
 6. **İstemci STARTTLS.** Yüzey
    `bağlantıda TLS istemcisi başlatmayı dene "<ad>" ile` →
    `Sonuç<Sözlük>{doğrulandı, doğrulama_hatası, sürüm, takım, sunucu_adı,
-   sertifika_sha256, spki_sha256, zincir_sha256, zincir_spki_sha256}`.
+   sertifika_sha256, spki_sha256, zincir_sha256, zincir_spki_sha256,
+   dane_ta_sha256, dane_ta_spki_sha256}`.
    - Sunucu tarafıyla aynı `rustls`/`ring` sağlayıcısı ve sürüm/takım
      politikası kullanılır; kökler `webpki-roots 1.0.10` (kilitli ağaçta,
      doğrudan bağımlılığa yükseltildi).
    - PKIX sonucu el sıkışmayı durdurmaz, ayrı alan olarak döner. DANE-EE(3)
      ve fırsatçı TLS el sıkışmanın tamamlanmasını ister; MTA-STS `enforce`
      için ürün `doğrulandı = evet` olmadan teslim etmez.
-   - `KayitliDogrulayici` yalnız `verify_server_cert`'in sonucunu kaydeder.
+   - `KayitliDogrulayici`, `verify_server_cert` sonucunu ve doğrulama anını kaydeder.
      El sıkışma imzaları `WebPkiServerVerifier`'a bırakılır ve atlanmaz:
      karşı taraf raporlanan SPKI'nin özel anahtarına sahiptir.
    - Hata adları: `ad_uyuşmuyor`, `süresi_dolmuş`, `henüz_geçerli_değil`,
@@ -109,6 +110,49 @@ giden TCP yüksek riskli bir yüzeydir: SSRF ve DNS yeniden bağlama bu kararın
 9. **Test kökü yalnız hata ayıklama derlemesinde.** `ZEE_TEST_TLS_KOKLERI`
    (PEM yolu) yalnız `debug_assertions` ile okunur; sürüm ikilisi bu
    değişkeni hiç okumaz.
+
+## K-397 B4c — Sunulan çapalara yol doğrulaması (GB-223, 14 Aralık 2026)
+
+Bir sunucu zincirin sonuna ilgisiz bir CA ekleyebilir. Bu nedenle
+`zincir_sha256` ile `zincir_spki_sha256` yalnız sunulan sertifikaları
+gösterir. Ürün TLSA kullanım 2 için bu listelerden güven kararı veremez.
+
+- Tamamlanan el sıkışmasında yaprağın imzasına ek olarak istenen DNS adı
+  doğrulanır. En çok 10 sertifikada, yaprak dışındaki en çok 9 aday
+  denenir. Aynı sertifika tek kez sınanır. Yaprağın anahtarı çapa olamaz.
+  Yükseltme boyunca TLS kayıtlarını yalnız el sıkışma okuyucusu işler.
+  Böylece 11. sertifikanın reddi uygulama okuyucusunda kaybolmaz ve
+  istemci eşin zaman aşımını beklemeden kapanır.
+- Her aday için DER yürüyücüsü açık `basicConstraints CA=TRUE` ve varsa
+  `keyUsage keyCertSign` arar. Rustls güven çapası oluştururken tek başına
+  bu yetkiyi aramadığından denetim önce yapılır.
+- Her aday yalnız kendisini içeren geçici bir `RootCertStore` içinde,
+  kalan aracılarla aynı doğrulama anında sınanır. Rustls'in
+  `verify_server_cert_signed_by_trust_anchor` denetimi yapraktan o
+  çapaya kadar geçmelidir. Sistem, PKIX ve diğer bağlantıların depolarına
+  yazılmaz. Çapa kendi başına bir güven girdisidir. Çapanın kendi
+  imzası, süresi veya iptal durumu hakkında ek güvence verilmez.
+- Başarılı adaylar sunum sırasıyla `dane_ta_sha256` ve
+  `dane_ta_spki_sha256` alanlarında çift olarak döner. Bu işlem PKIX
+  sonucunu değiştirmez. MX ve o MX'in TLSA kayıtları ayrı ayrı
+  doğrulanmadan bu çiftler teslim yetkisi vermez.
+- Eski on alanlı `tls_istemci` izlerinde iki yeni alan da boştur.
+  Yeni izde çapa çiftinin sunulan zincirdeki sırası ve adı denetlenir.
+  İz oynatma sertifika yolunu tekrar doğrulamaz.
+
+[Gerçek STARTTLS testleri](../compiler/tests/giden_baglanti_surec_testi.rs)
+geçerli kök ve aracı, eksik aracı, ilgisiz CA, yetkisiz aynı anahtar,
+yanlış ad ve süresi dolmuş yaprağı sınar. [Ürün H örneği](../dogfood/urun-h/korpus/zm-f041-dane-ta.dil)
+iki seçici için eşleşmeyi uygular. İnternette teslim kanıtı açık kalır.
+
+## El sıkışma sırasında okuma sahipliği (K-397, GB-220)
+
+14 Aralık 2026. Yükseltme sürerken okunabilirlik bildirimi yalnız TLS
+el sıkışmasını ilerletir. Uygulama okuyucusu el sıkışma hatasını tüketirse
+eş TLS uyarısını aldığı halde iki taraf TCP kapanışını bekleyebilir.
+On sertifika sınırı aşılınca istemci hata döndürür ve bağlantıyı kapatır.
+[Regresyon](../docs/semantic-regresyon-korpusu.md) uyarı sonrasında
+sunucunun soketi açık tutmasını ve istemcinin kapatmasını sınar.
 
 ## Reddedilen seçenekler
 

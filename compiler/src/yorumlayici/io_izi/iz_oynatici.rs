@@ -252,8 +252,8 @@ impl GirdiCikti for IzYenidenOynatici {
         self.bos_sonuc("turlu_durumlu_yanit_gonder", sonuc);
     }
 
-    fn baglanti_dinleyicisi_kaydet(&mut self, ad: &str) -> Result<i64, String> {
-        super::baglanti::kaydet_oynat(self, ad)
+    fn baglanti_dinleyicisi_kaydet(&mut self, ad: &str, datagram: bool) -> Result<i64, String> {
+        super::baglanti::kaydet_oynat(self, ad, datagram)
     }
 
     fn baglanti_olaylarini_bekle(
@@ -369,23 +369,14 @@ impl GirdiCikti for IzYenidenOynatici {
         })
     }
 
-    fn oturum_kimligini_iptal_et(&mut self, kimlik: &str) -> Result<i64, String> {
-        let sonuc = self.siradaki("oturum_kimligini_iptal_et", vec![kimlik.into()]);
-        let Some(alanlar) = sonuc else {
-            return Err(self
-                .hata
-                .clone()
-                .unwrap_or_else(|| "IO izi uyuşmazlığı".into()));
-        };
-        tamsayi_sonuc_coz(&alanlar).unwrap_or_else(|hata| {
-            self.bozuk_sonuc("oturum_kimligini_iptal_et", hata);
-            Err(self
-                .hata
-                .clone()
-                .unwrap_or_else(|| "IO izi sonucu bozuk".into()))
-        })
+    fn oturum_iptal_et(
+        &mut self,
+        hedef: crate::web_guvenligi::OturumIptali<'_>,
+    ) -> Result<i64, String> {
+        let (islem, arguman) = oturum::iptal_hedefi(hedef);
+        let sonuc = self.siradaki(islem, vec![arguman]);
+        self.tamsayi_sonuc(islem, sonuc)
     }
-
     fn parola_dogrula(&mut self, parola: &str, ozet: &str) -> bool {
         let sonuc = self.siradaki(
             "parola_dogrula",

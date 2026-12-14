@@ -84,7 +84,7 @@ aktif	T024	tur.secenek_sonuc_erisimi	değeri/hatası/başarılıysa yanlış tü
 aktif	T025	tur.dosya_yolu	Dosya yolu Metin değil
 aktif	T026	tur.eslestirme	`göre` eşleştirme türleri
 aktif	T027	tur.taninmayan_yapi_alani_turu	Yapı alanının türü tanınmadı
-aktif	T028	tur.yapi_alani	Yapı alanı yok / yanlış tür
+aktif	T028	tur.yapi_alani	Yapı alanı yok / yanlış tür veya salt okunur MX alanına atama
 aktif	T029	tur.tarih_gun_toplami	`gün sonrası` Tarih + TamSayı ister
 aktif	T030	tur.bosluk_sorgusu	`boşsa` liste/sözlük/metin ister
 aktif	T031	tur.boolean_parcasi	ve/veya parçası ya da `değilse` içi koşul değil
@@ -120,8 +120,8 @@ aktif	T060	tur.makine_rotasi	Makine uç noktası POST dışı rotada ya da sabit
 aktif	T061	tur.makine_oturumu	Makine uç noktası oturum, CSRF belirteci ya da çerez kullanıyor
 aktif	T062	tur.ham_govde_yeri	`isteğin ham gövdesi` makine uç noktası rotası dışında okunuyor
 aktif	T063	tur.uygulama_parolasi_yeri	`yeni uygulama parolası` herkese açık, salt okuma (GET/HEAD) ya da makine/önbellekli rotada üretiliyor
-aktif	T064	tur.dav_yontemi	PROPFIND ya da REPORT rotası `dav istemcisi gerekli` dışında
-aktif	T065	tur.dav_rotasi	`dav istemcisi gerekli` POST/PATCH rotasında ya da sabit olmayan yolda
+aktif	T064	tur.dav_yontemi	PROPFIND, REPORT, MKCALENDAR, MKCOL ya da PROPPATCH rotası `dav istemcisi gerekli` dışında
+aktif	T065	tur.dav_rotasi	`dav istemcisi gerekli` PATCH rotasında, sabit olmayan yolda ya da başka sınıfla çakışan POST yolunda
 aktif	T066	tur.dav_oturumu	DAV istemci rotası çerez oturumu, CSRF belirteci ya da çerez kullanıyor
 aktif	T067	tur.dav_cozucusu	DAV kimlik çözücüsü bildirilmemiş, tanımsız ya da salt okuma değil
 aktif	T068	tur.dav_basligi_yeri	DAV istek başlığı `dav istemcisi gerekli` rotası dışında okunuyor
@@ -182,9 +182,9 @@ aktif	P014	proje.registry_hedef_politikasi	Exact hedef bulunamadı; targets yay�
 aktif	P015	proje.yetkinlik_politikasi	Yetkinlik listesi/hedefi geçersiz ya da paket üst projenin iznini aşıyor
 aktif	P016	proje.registry_tasima_cache	Registry HTTPS taşıması, içerik-adresli cache veya atomik kalıcı durum işlemi başarısız
 aktif	P017	proje.uzak_bagimlilik_bildirimi	Uzak bağımlılık exact `ad@X.Y.Z` değil ya da HTTPS registry/root sabitlemesi eksik/geçersiz
-aktif	P018	proje.dinleyici_bildirimi	`dinleyiciler` bildirimi `<ad> <adres>:<kapı>` değil; ad/adres yinelenmiş, kapı 0, IPv6 kapsamlı ya da IPv4 eşlemeli, 64'ten fazla öğe
+aktif	P018	proje.dinleyici_bildirimi	`dinleyiciler` öğesinde TCP için `<ad> <adres>:<kapı>`, UDP için `<ad> udp <adres>:<kapı>` biçimi bozuk, ad veya aynı taşıma türünde adres/kapı yinelenmiş, kapı 0, IPv6 kapsamlı ya da IPv4 eşlemeli, 64'ten fazla öğe
 aktif	P019	proje.eposta_ek_turleri	`e_posta_ek_türleri` boş, Metin listesi değil, ek türü kaydında olmayan (makro/yürütülebilir/betik dahil) ya da yinelenen tür
-aktif	P020	proje.baglanti_ayarlari	Bağlantı ayarı (`bağlantı_sınırı`, `uzak_adres_bağlantı_sınırı`, `bağlantı_satır_sınırı`, `bağlantı_boşta_süresi`, `bağlantı_ömrü`, `bağlantı_dolu_yanıtı`, `bağlantı_blok_sınırı`) aralık dışı, sabit değil, kibar ret satırı ASCII/CR-LF kuralını bozuyor ya da `dinleyiciler` bildirimi yok
+aktif	P020	proje.baglanti_ayarlari	Bağlantı ayarı (`bağlantı_sınırı`, `uzak_adres_bağlantı_sınırı`, `bağlantı_satır_sınırı`, `bağlantı_boşta_süresi`, `bağlantı_yazma_süresi`, `bağlantı_ömrü`, `bağlantı_dolu_yanıtı`, `bağlantı_blok_sınırı`) aralık dışı, sabit değil, kibar ret satırı ASCII/CR-LF kuralını bozuyor ya da `dinleyiciler` bildirimi yok
 aktif	P021	proje.baglanti_tls	TLS bildirimi bozuk: `tls_sertifika_değişkeni` / `tls_anahtar_değişkeni` eksik, aynı ya da A-Z/0-9/_ dışı ad; `tls_dinleyicileri` kimliksiz, `dinleyiciler`de olmayan ya da yinelenen ad
 aktif	P022	proje.govde_siniri	Boyut ayarı geçersiz: `gövde_aşımı_rotası` ya da `geniş_gövde_rotaları` ögesi `/` ile başlamıyor, 256 baytı aşıyor, sorgu/parça/yüzde/boşluk/denetim karakteri taşıyor ya da yinelenmiş; `geniş_gövde_rotaları` ile `geniş_gövde_sınırı` birlikte değil ya da sınır 65 537–1 048 576 dışında; `veritabanı_parametre_sınırı` 65 536–4 194 304 dışında ya da veritabanı bildirimi yok
 aktif	P023	proje.veri_koku	Paylaşılan veri kökü bildirimi bozuk: `veri_kökü` A-Z/0-9/_ dışı ya da 128 baytı aşan ad, `veri-okuma`/`veri-yazma` yetkinliği olmadan `veri_kökü`, ana projede `veri_kökü` olmadan `veri-*` yetkinliği ya da paketin `veri_kökü` bildirmesi (kök yalnız ana projeden gelir)

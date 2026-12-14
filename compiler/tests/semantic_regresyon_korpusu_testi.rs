@@ -128,6 +128,7 @@ const KIPLER: &[&str] = &[
     "native-buyuk-dosya-tasima",
     "native-veri-koku-sert-bag",
     "native-giden-geri-basinc",
+    "native-giden-zincir-siniri",
     "native-postgresql-ozel-tur",
     "native-kapali-stdout",
 ];
@@ -253,6 +254,33 @@ fn git_atasidir(ata: &str, torun: &str) -> bool {
         .is_ok_and(|durum| durum.success())
 }
 
+// K-472 öncesindeki 97 vakanın ilk garanti serisi değiştirilemez.
+// Yeni vakalarda bugün çalışan ikilinin değil, düzeltmenin sürümü geçerlidir.
+fn garanti_surumu(fixed_by: &str) -> String {
+    const ESKI_TABAN: &str = "014f84c4de6a72d33314e7c28df98c07e9ac7597";
+    if git_atasidir(fixed_by, ESKI_TABAN) {
+        return "0.8.0-dev".into();
+    }
+    let cikti = std::process::Command::new("git")
+        .args(["show", &format!("{fixed_by}:compiler/Cargo.toml")])
+        .current_dir(depo())
+        .output()
+        .expect("düzeltmenin Cargo.toml dosyası okunmalı");
+    assert!(cikti.status.success(), "{fixed_by}: Cargo.toml bulunamadı");
+    let metin = String::from_utf8(cikti.stdout).expect("Cargo.toml UTF-8 olmalı");
+    metin
+        .lines()
+        .map(str::trim)
+        .skip_while(|satir| *satir != "[package]")
+        .skip(1)
+        .take_while(|satir| !satir.starts_with('['))
+        .find_map(|satir| {
+            let (ad, deger) = satir.split_once('=')?;
+            (ad.trim() == "version").then(|| deger.trim().trim_matches('"').to_owned())
+        })
+        .expect("düzeltmenin paket sürümü bulunmalı")
+}
+
 fn dil_dosyalarini_topla(klasor: &Path, sonuc: &mut BTreeSet<String>) {
     let mut girdiler = std::fs::read_dir(klasor)
         .expect("regression klasörü okunmalı")
@@ -306,6 +334,7 @@ fn faz_kipi_kabul_eder(faz: &str, kip: &str) -> bool {
                 | "native-paylasilan-dizin-kilidi"
                 | "native-buyuk-dosya-tasima"
                 | "native-giden-geri-basinc"
+                | "native-giden-zincir-siniri"
                 | "native-postgresql-ozel-tur"
         ),
         "concurrency" => kip == "run",
@@ -566,8 +595,14 @@ fn vakayi_calistir(vaka: &Vaka, kaynak: &str) -> Gozlem {
             cikti,
         };
     }
-    if vaka.kip == "native-giden-geri-basinc" {
-        let (cikis, cikti) = native_giden_geri_basinc_fixture::calistir(&depo().join(&vaka.dosya));
+    if matches!(
+        vaka.kip.as_str(),
+        "native-giden-geri-basinc" | "native-giden-zincir-siniri"
+    ) {
+        let (cikis, cikti) = native_giden_geri_basinc_fixture::calistir(
+            &depo().join(&vaka.dosya),
+            vaka.kip == "native-giden-zincir-siniri",
+        );
         return Gozlem {
             tani: None,
             cikis,
@@ -966,8 +1001,9 @@ fn semantic_regresyon_manifesti_tam_tekil_ve_minimaldir() {
             );
         }
         assert_eq!(
-            vaka.guaranteed_since, "0.8.0-dev",
-            "{}: garanti sürümü güncel geliştirme serisi olmalı",
+            vaka.guaranteed_since,
+            garanti_surumu(&vaka.fixed_by),
+            "{}: garanti sürümü düzeltmenin serisiyle uyuşmalı",
             vaka.ad
         );
         assert!(
@@ -1117,6 +1153,7 @@ fn duzeltilmis_semantic_buglar_tani_span_cikis_ve_ciktiyi_korur() {
                 | "native-unicode-kimlik"
                 | "native-veri-koku-sert-bag"
                 | "native-giden-geri-basinc"
+                | "native-giden-zincir-siniri"
                 | "native-postgresql-ozel-tur"
         )
     }) {
@@ -2126,6 +2163,27 @@ fn native_giden_geri_basinc_regresyonu_gercek_surecle_korunur() {
         assert_eq!(gozlem.cikis, vaka.cikis, "{}: çıkış", vaka.ad);
         assert_eq!(gozlem.cikti, vaka.cikti, "{}: boşaltma", vaka.ad);
     }
+}
+
+/// K-397 B4c: on bir sertifikayı reddeden istemci TLS el sıkışması
+/// uygulama okuyucusunun veya karşı tarafın zaman aşımını beklemez.
+#[test]
+#[cfg_attr(not(unix), ignore = "native outgoing connection reactor is Unix-only")]
+fn native_giden_zincir_siniri_esin_zaman_asimini_beklemez() {
+    let kip = "native-giden-zincir-siniri";
+    assert!(KIPLER.contains(&kip));
+    for faz in FAZLAR {
+        assert_eq!(faz_kipi_kabul_eder(faz, kip), *faz == "runtime");
+    }
+    let vaka = vakalari_oku()
+        .into_iter()
+        .find(|v| v.kip == kip)
+        .expect("K-397 zincir sınırı");
+    let kaynak = std::fs::read_to_string(depo().join(&vaka.dosya)).expect("fixture kaynağı");
+    let gozlem = vakayi_calistir(&vaka, &kaynak);
+    assert!(gozlem.tani.is_none());
+    assert_eq!(gozlem.cikis, vaka.cikis);
+    assert_eq!(gozlem.cikti, vaka.cikti);
 }
 
 #[test]

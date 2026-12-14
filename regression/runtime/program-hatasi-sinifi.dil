@@ -1,0 +1,12 @@
+işlem sıraya ekle
+    sayıyı TamSayı olarak al
+    Metin sonucu döndürür
+
+    sayı 0 dan büyükse
+        "tamam" döndür
+    "C029" kodlu "dolu" hatasını döndür
+
+sonuç 0 ile sıraya ekle olsun
+sonuç başarısızsa
+    hata sonucun hatası olsun
+    hatanın sınıfı yaz

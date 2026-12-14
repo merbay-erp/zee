@@ -1,0 +1,45 @@
+# K-390/K-397, ürün H. Denenen tek aday ornek.test, STS enforce yalnız
+# posta.ornek.test için geçerli. DANE seçimi teslim izni vermez.
+yanıt "ornek.test" için MX yanıtını almayı dene olsun
+yanıt başarısızsa
+    hata yanıtın hatası olsun
+    hatanın kodunu yaz
+    veri hatanın verisi olsun
+    verinin "tür" değeri yaz
+yanıt başarılıysa
+    bilgi yanıtın değeri olsun
+    durum bilginin durumu olsun
+    mx_kanıtı bilginin doğrulaması olsun
+    kanonik bilginin kanonik_adı olsun
+    mxler bilginin kayıtları olsun
+    mxlerin adedini yaz
+    aday "ornek.test" olsun
+    uygun yanlış olsun
+    durum "kayıt_yok" a eşitse ve kanonik adaya eşitse
+        uygun doğru olsun
+    mxlerdeki her öğe için
+        hedef öğenin "hedef" değeri olsun
+        hedef adaya eşitse
+            uygun doğru olsun
+    uygun değilse
+        "aday yok" yaz
+    değilse
+        cevap "_25._tcp.ornek.test" için TLSA kayıtlarını sorgulamayı dene olsun
+        cevap başarısızsa
+            hata cevabın hatası olsun
+            hatanın kodunu yaz
+            veri hatanın verisi olsun
+            verinin "tür" değeri yaz
+        cevap başarılıysa
+            kayıtlar cevabın değeri olsun
+            tlsa_kanıtı yanlış olsun
+            kayıtlardaki her satır için
+                doğrulama satırın "doğrulanmış" değeri olsun
+                doğrulama yaz
+                doğrulama "doğru" ya eşitse
+                    tlsa_kanıtı doğru olsun
+            mx_kanıtı ise ve tlsa_kanıtı ise
+                "DANE denetle" yaz
+            değilse
+                aday "posta.ornek.test" e eşit değilse
+                    "STS ertele" yaz

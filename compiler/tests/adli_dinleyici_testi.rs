@@ -64,6 +64,10 @@ impl Drop for Proje {
 
 /// Belirli aileye bağlı dinleyen soket; IPv6'da V6ONLY açık/kapalı seçilir.
 fn soket(adres: SocketAddr, v6only: bool) -> OwnedFd {
+    bagla(adres, v6only, libc::SOCK_STREAM)
+}
+
+fn bagla(adres: SocketAddr, v6only: bool, tur: i32) -> OwnedFd {
     let aile = if adres.is_ipv4() {
         libc::AF_INET
     } else {
@@ -72,7 +76,7 @@ fn soket(adres: SocketAddr, v6only: bool) -> OwnedFd {
     // SAFETY: fresh socket owned below; option/bind/listen use correctly sized
     // initialized native address records.
     unsafe {
-        let fd = libc::socket(aile, libc::SOCK_STREAM, 0);
+        let fd = libc::socket(aile, tur, 0);
         assert!(fd >= 0, "socket");
         let sahip = OwnedFd::from_raw_fd(fd);
         let bir = 1i32;
@@ -129,7 +133,9 @@ fn soket(adres: SocketAddr, v6only: bool) -> OwnedFd {
             "bind {adres}: {}",
             std::io::Error::last_os_error()
         );
-        assert_eq!(libc::listen(fd, 16), 0, "listen");
+        if tur == libc::SOCK_STREAM {
+            assert_eq!(libc::listen(fd, 16), 0, "listen");
+        }
         sahip
     }
 }
@@ -427,4 +433,72 @@ fn guvenli_cocuk_modu_adli_devri_reddeder() {
         .expect("dil");
     assert_eq!(cikti.status.code(), Some(2));
     assert!(String::from_utf8_lossy(&cikti.stderr).contains("çocuk modu adlı dinleyici"));
+}
+
+#[test]
+fn udp_ipv6_ve_tcp_ters_sirada_adla_devredilir_cift_yigin_reddedilir() {
+    use std::net::UdpSocket;
+    for v6only in [false, true] {
+        let udp = UdpSocket::from(bagla("[::]:0".parse().unwrap(), v6only, libc::SOCK_DGRAM));
+        let adres = udp.local_addr().unwrap();
+        let tcp = TcpListener::bind("127.0.0.1:0").unwrap();
+        let proje = Proje::yeni(&[
+            format!("medya_v6 udp {adres}"),
+            format!("akis {}", tcp.local_addr().unwrap()),
+        ]);
+        let yol = proje.0.join("proje.dil");
+        let ayar = std::fs::read_to_string(&yol)
+            .unwrap()
+            .replace("ağ-sunucusu", "ağ-dinleyici");
+        std::fs::write(yol, ayar).unwrap();
+        std::fs::write(
+            proje.0.join("ana.dil"),
+            r#"
+"medya_v6" dinleyicisinde datagram geldiğinde
+    adres bağlantının "uzak_adres" değeri olsun
+    adres "::1" e eşitse
+        alındı bağlantıya datagram baytlarını yazmayı dene olsun
+
+"akis" dinleyicisinde bağlantı geldiğinde
+    bağlantıya "tamam" satırını yaz
+"#,
+        )
+        .unwrap();
+        let ortam = "LISTEN_PID=$$ LISTEN_FDS=2 LISTEN_FDNAMES=akis:medya_v6";
+        let cocuk = baslat(
+            &proje,
+            &[tcp.as_raw_fd(), udp.as_raw_fd()],
+            ortam,
+            bos_kapi(),
+        );
+        let tcp_adres = tcp.local_addr().unwrap();
+        drop((tcp, udp));
+        if !v6only {
+            let (kod, hata) = cikis_ve_stderr(cocuk, Duration::from_secs(10));
+            assert_eq!(kod, Some(2), "{hata}");
+            assert!(hata.contains("IPV6_V6ONLY"), "{hata}");
+            continue;
+        }
+        let istemci = UdpSocket::bind("[::1]:0").unwrap();
+        istemci
+            .set_read_timeout(Some(Duration::from_secs(5)))
+            .unwrap();
+        istemci.connect(("::1", adres.port())).unwrap();
+        istemci.send(&[0, 255, 13, 10]).unwrap();
+        let mut yanit = [0; 32];
+        let alinan = istemci.recv(&mut yanit);
+        let mut metin = String::new();
+        let tcp_sonuc =
+            TcpStream::connect_timeout(&tcp_adres, Duration::from_secs(3)).and_then(|mut akis| {
+                akis.set_read_timeout(Some(Duration::from_secs(5)))?;
+                akis.read_to_string(&mut metin)
+            });
+        // SAFETY: signal only the child owned by this test.
+        unsafe { libc::kill(cocuk.id() as libc::pid_t, libc::SIGTERM) };
+        let (kod, hata) = cikis_ve_stderr(cocuk, Duration::from_secs(10));
+        assert_eq!(kod, Some(0), "{hata}");
+        assert_eq!(&yanit[..alinan.unwrap()], &[0, 255, 13, 10]);
+        tcp_sonuc.unwrap();
+        assert_eq!(metin, "tamam\r\n");
+    }
 }

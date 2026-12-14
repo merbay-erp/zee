@@ -65,7 +65,7 @@ pub(super) fn alanlari_al(
             return Err(proje_hatasi(
                 "P021",
                 &format!(
-                    "\"{ad}\" `dinleyiciler` bildiriminde olmayan ya da yinelenen TLS dinleyicisi."
+                    "\"{ad}\" `dinleyiciler` bildiriminde TCP olarak bulunmayan ya da yinelenen TLS dinleyicisi."
                 ),
                 liste_satiri,
                 ORNEK,

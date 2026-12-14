@@ -31,7 +31,20 @@ TANIMLI: `doğrulanmış` yalnız `dns_dnssec "zorunlu"` kipinde çözücünün 
 
 ### 1.3 Sonuç ve hata
 
-TANIMLI: Yetkili "alan yok" (NXDOMAIN) ve "kayıt yok" (NODATA) cevabı başarılı boş listedir.
+TANIMLI: Kayıt listesi sorgularında yetkili "alan yok" (NXDOMAIN) ve "kayıt yok" (NODATA) cevabı başarılı boş listedir.
+
+TANIMLI: `AD için MX yanıtını almayı dene` aynı `dns` yetkinliğiyle tek MX sorgusundan `Sonuç<MXYanıtı>` verir. Başarılı değerin salt okunur alanları `durum` (Metin, `var`, `kayıt_yok` veya `alan_yok`), `doğrulama` (Mantıksal, yalnız zorunlu kipte bu yanıtın AD biti, bilgi kipinde yanlış), `kanonik_ad` (Metin, CNAME zincirinin sonundaki ad) ve `kayıtlar` (mevcut MX satır listesi) olur. Boş listede de ilk üç alan okunabilir. Null MX tek satırdır, hedefi `.` olur. Geçici hata aynı C033 sonucunu verir.
+
+```zee
+sonuç "ornek.test" için MX yanıtını almayı dene olsun
+sonuç başarılıysa
+    bilgi sonucun değeri olsun
+    bilginin durumu yaz
+    bilginin doğrulaması yaz
+    bilginin kanonik_adı yaz
+    satırlar bilginin kayıtları olsun
+    satırların adedini yaz
+```
 
 ZORUNLU: Başarısız Sonuç yalnız geçici hatadır ve C033 kodlu Hata taşır; Hata verisinin `tür` değeri `zaman_aşımı`, `sunucu_hatası`, `ret`, `ağ`, `boyut_aşımı`, `bütçe`, `geçersiz_ad` ya da `bozuk_yanıt`tır.
 
@@ -55,7 +68,7 @@ TANIMLI: Çalışma zamanı DNS önbelleği tutmaz; önbellek ve zehirleme diren
 
 TANIMLI: DNS sorgusu IO izine `dns_sorgula` olayı olarak argüman `[ad, tür]` ve yapılandırılmış sonuçla girer; replay ağa gitmez, argümanı farklı sorgu izle eşleşmez. Hermetik adaptörün sahte çözücüsünde kayıtlı olmayan ad "alan yok"tur.
 
-AÇIK: Zee yüzeyinde NXDOMAIN/NODATA ayrımı, olumsuz yanıtın doğrulanmışlığı ve CNAME kanonik adının ayrı alanı (RFC-0044 B4); `dil dene` için statik bölge dosyası; PTR, SRV ve SVCB türleri; U-label alanlar; süreç ve oturum başına DNS bütçesi (B2).
+AÇIK: MX dışındaki sorgularda yanıt düzeyinde durum, doğrulama ve kanonik ad alanları (RFC-0044 B4), `dil dene` için statik bölge dosyası; PTR, SRV ve SVCB türleri; U-label alanlar; süreç ve oturum başına DNS bütçesi (B2).
 
 ## 2. Kurumsal alan (B1b)
 

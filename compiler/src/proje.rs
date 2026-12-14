@@ -207,7 +207,7 @@ pub fn bildirimi_oku(kaynak: &str) -> Result<ProjeBildirimi, Tani> {
                 "P001",
                 &format!("\"{}\" proje bildirimi alanı değil.", ad),
                 satir,
-                "Geçerli alanlar: proje, sürüm, morfoloji, giriş, yetkinlikler, ağ_hedefleri, yerel_bağımlılıklar, registry, registry_kök_sürümü, registry_kök_özeti, uzak_bağımlılıklar, veritabanı_hedefi, veritabanı_bağlantı_değişkeni, veritabanı_göçleri, veritabanı_istek_bağlamı, e_posta_bağlantı_değişkeni, gizli_anahtar_değişkeni, http_gizli_değişkenleri, http_test_güven_kökü, oturum_ömrü_saniye, oturum_kayar, dinleyiciler, bağlantı_sınırı, uzak_adres_bağlantı_sınırı, bağlantı_satır_sınırı, bağlantı_boşta_süresi, bağlantı_ömrü, bağlantı_dolu_yanıtı, çok_parçalı_yükleme, e_posta_ek_türleri, gövde_aşımı_rotası, geniş_gövde_rotaları, geniş_gövde_sınırı, veritabanı_parametre_sınırı, dns_çözücü, dns_dnssec, veri_kökü, kamu_son_ekleri, kamu_son_ekleri_özeti, dkim_anahtarları, uygulama_parolası_anahtarları, dav_kimlik_çözücüsü, dav_kökeni, makine_anahtarı_çözücüsü.",
+                "Geçerli alanlar: proje, sürüm, morfoloji, giriş, yetkinlikler, ağ_hedefleri, yerel_bağımlılıklar, registry, registry_kök_sürümü, registry_kök_özeti, uzak_bağımlılıklar, veritabanı_hedefi, veritabanı_bağlantı_değişkeni, veritabanı_göçleri, veritabanı_istek_bağlamı, e_posta_bağlantı_değişkeni, gizli_anahtar_değişkeni, http_gizli_değişkenleri, http_test_güven_kökü, oturum_ömrü_saniye, oturum_kayar, dinleyiciler, bağlantı_sınırı, uzak_adres_bağlantı_sınırı, bağlantı_satır_sınırı, bağlantı_boşta_süresi, bağlantı_yazma_süresi, bağlantı_ömrü, bağlantı_dolu_yanıtı, çok_parçalı_yükleme, e_posta_ek_türleri, gövde_aşımı_rotası, geniş_gövde_rotaları, geniş_gövde_sınırı, veritabanı_parametre_sınırı, dns_çözücü, dns_dnssec, veri_kökü, kamu_son_ekleri, kamu_son_ekleri_özeti, dkim_anahtarları, uygulama_parolası_anahtarları, dav_kimlik_çözücüsü, dav_kökeni, makine_anahtarı_çözücüsü.",
             ));
         }
         if alanlar.insert(ad.clone(), (deger, satir)).is_some() {
@@ -241,8 +241,7 @@ pub fn bildirimi_oku(kaynak: &str) -> Result<ProjeBildirimi, Tani> {
     let http_gizli_degiskenleri = http_istek::gizli_adlari_al(&mut alanlar, &yetkinlik_yazimlari)?;
     let web_oturumu = web_oturumu::alanlari_al(&mut alanlar, &yetkinlik_yazimlari)?;
     let dinleyiciler = dinleyici::alanlari_al(&mut alanlar)?;
-    let adlar: Vec<&str> = dinleyiciler.iter().map(|d| d.ad.as_str()).collect();
-    let baglanti = baglanti::alanlari_al(&mut alanlar, &adlar)?;
+    let baglanti = baglanti::alanlari_al(&mut alanlar, &dinleyiciler)?;
     let cok_parcali_yukleme = form_yukleme::alani_al(&mut alanlar, &yetkinlik_yazimlari)?;
     let govde_siniri = govde_siniri::alanlari_al(&mut alanlar, veritabani.is_some())?;
     let dns = dns::alanlari_al(&mut alanlar, &yetkinlik_yazimlari, yetkinlik_satiri)?;

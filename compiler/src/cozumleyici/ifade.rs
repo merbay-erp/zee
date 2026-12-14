@@ -492,6 +492,7 @@ fn ifade_denetle_ic(
         Ifade::AlanErisim { nesne, alan } => {
             let nesne_turu = ifade_denetle(nesne, ortam, baglam, satir)?;
             let yapi_kimligi = match nesne_turu {
+                Tur::MxYaniti => return ozellik::mx_yaniti_alani(alan, satir),
                 Tur::Yapi(kimlik) => kimlik,
                 baska => {
                     return Err(Tani::yeni(

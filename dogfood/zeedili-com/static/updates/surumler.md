@@ -5,10 +5,506 @@
 Her sürüm: ne eklendi, ne değişti, neyin sözü verildi. Kırıcı değişiklik
 sessizce yapılamaz (master plan bölüm 23) — burada duyurulur.
 
+## 14 Aralık 2026 — v1.0.0-rc.5 hazırlığı
+
+**Beşinci sürüm adayının kaynakları hazırlanıyor.** Paket ve etiket için
+aynı kaynakta sürüm kapısının geçmesi gerekiyor. Derleyicinin bildirdiği
+Cargo sürümü `1.0.0-dev` olarak kalıyor.
+
+rc.4 sonrasındaki 12–14 Aralık kayıtları bu adayın kapsamını açıklar.
+Bağlantıda ve dosyada ham baytlar, TCP ve TLS için ayrı yazma süresi,
+adıyla devralınan UDP soketi, MX yanıtının durumu ve DANE-TA doğrulaması
+eklendi. DAV koleksiyonları ve zamanlama istekleri için yeni rotalar var.
+Büyük yanıtlardaki adım bütçesi ve hata sınıfları düzeltildi. Çevrimdışı
+[oyun alanı](../playground/zee-playground.html) yeni kaynakla üretildi.
+
+**Ortak oturum deposu kullananlar** ilk toplu iptalden önce bütün
+işçileri yükseltmeli. İlk toplu iptal depoyu biçim 2'ye taşır. rc.4
+bu biçimi okuyamaz. Geri dönüş planını [geçiş rehberine](web-production-profili.md)
+göre hazırlayın. Parola veritabanıyla eşgüdüm uygulamanın sorumluluğunda.
+
+**Bilinen sınırlar.** İşçi grubunun rc.4 kapısındaki ilk zaman aşımı
+tekrar üretilemedi. [Yenilenen sınama](semantic-regresyon-korpusu.md)
+işçilerin son sağlık yanıtını ve yöneticinin hata günlüğünü ayrı saklar.
+[Üç platformun yerel sonuçları](p36-ignored-kampanyasi-20261214.md)
+kendi kaynaklarına aittir. Yeni adayın yayın kanıtı ayrıca kaydedilecek.
+
+## 14 Aralık 2026 — PDF örneğinde yerel makbuz okuma (K-281)
+
+**1.0.0-dev geliştirme hattı.** [PDF örneği](../golden/pdf-plugin/README.md)
+standart girdideki JSON makbuzunu ağ izni olmadan okur. Önceki örneği
+kopyaladıysanız `cevabın json alanlarını almayı dene` kalıbını kullanın.
+Eksik veya bozuk makbuz için örnek `PDF_PLUGIN_REJECTED` yazar.
+
+## 14 Aralık 2026 — STARTTLS bağlantısının kapanışı (K-397)
+
+**1.0.0-dev geliştirme hattı.** Sunucu ondan fazla sertifika gönderirse
+istemci TLS hatası verir ve sunucunun bağlantıyı kapatmasını beklemez.
+Proje ayarlarını değiştirmeniz gerekmez. Bu düzeltme rc.4 sürümünde yoktur.
+
+## 14 Aralık 2026 — Parola değişirken yarışan web girişleri (K-404)
+
+**1.0.0-dev geliştirme hattı.** Parola değişimi ve sıfırlamasında
+tekil iptal döngüsünü `kullanıcı ile web oturumlarını iptal etmeyi dene`
+ile değiştirin. Bu işlem, eski parolayla doğrulanmış ancak henüz
+kaydedilmemiş girişleri de engeller. Geçerli cihazı oturumda tutmak için
+aynı istekte ardından `oturuma al` çağırın. Sıfırlamada bu çağrıyı atlayın.
+Geciken giriş çerezsiz 503 alır ve yeniden doğrulama gerekir.
+
+İlk toplu iptal ortak deponun iç biçimini 2'ye geçirir. Önce tüm işçileri
+yükseltin. rc.4 bu biçimi okuyamaz. [Geçiş rehberi](web-production-profili.md)
+parola verisinin ayrı kaydedildiği uygulamalar için gereken denetimleri
+açıklar. Listeleme ve tekil iptal kullanılmaya devam eder.
+
+## 14 Aralık 2026 — Adlı UDP dinleyicisi (K-376 eki)
+
+**1.0.0-dev geliştirme hattı.** `dinleyiciler` içinde
+`"medya_v4 udp 127.0.0.1:4400"` yazımı systemd'den UDP soketi alır.
+`"medya_v4" dinleyicisinde datagram geldiğinde` bloğu her pakette tam
+`Baytlar` yükünü, göndericinin IP adresini ve kapısını görür. Yalnız
+gönderene tek ve boyutu sınırlı yanıt verilebilir. TCP bildirimleri
+değişmeden çalışır. DTLS desteği açık. [İşletim örneği](adli-dinleyici-devri.md).
+
+## 14 Aralık 2026 — TCP yazması için ayrı süre (K-471)
+
+**1.0.0-dev geliştirme hattı.** Uzun süre komut bekleyen bir sunucuda
+yanıtı okumayan istemciyi daha erken kapatabilirsiniz. Örneğin
+`proje.dil` içinde `bağlantı_yazma_süresi 30 olsun` yazarsanız çıkış
+beklerken 30 saniye boyunca sokete hiçbir bayt yazılamadığında yalnız o
+bağlantı kapanır. TLS'de de aynı kural geçerlidir. Süre 1–3600 saniyedir.
+Ayarı eklemezseniz mevcut davranış korunur. Bu ayar v1.0.0-rc.4
+paketinde yoktur. [Kullanım örneği](adli-dinleyici-devri.md).
+
+## 14 Aralık 2026 — DAV koleksiyonları ve zamanlama (K-364)
+
+**1.0.0-dev geliştirme hattı.** `dav istemcisi gerekli` rotalarında
+`MKCALENDAR`, `MKCOL`, `PROPPATCH` ve zamanlama için `POST` kullanılabilir.
+Dört yöntem de `tam` kapsamlı uygulama parolası ister. Zamanlama POST'u
+`text/calendar` kabul eder. Web ve makine POST rotalarından ayrı bir yol
+seçin. Çakışan yollar T065 alır. DAV rotasında sorgu alanları artık
+isteğin `yol` ve `yöntem` değerlerini değiştiremez. Özel sorgu bilgileri
+için farklı adlar kullanın. Kaynak sahibi denetimi ve kalıcı yazım
+uygulamaya aittir. Bu genişletme rc.4 paketinde yoktur.
+
+## 14 Aralık 2026 — Bağlantıda ve dosyada ham baytlar (K-473)
+
+**1.0.0-dev geliştirme hattı.** Artık bir bağlantı görevinde
+`bağlantıdan 5 baytı ham okumayı dene` ile tam beş bayt alabilir,
+`bağlantıya paket baytlarını yazmayı dene` ile satır sonu eklemeden
+gönderebilirsiniz. Tam okumada ilk bayt gelmeden kapanış `kapandı`,
+yarım kalan veri `eksik` verir. Yazma hatasında gönderimi baştan
+tekrarlamayın.
+
+Dosyada en çok 1 MiB'lık ham pencereleri doğrudan okuyabilir ve yeni
+dosyaya yazabilirsiniz. Önceki metin, blok ve base64 kalıpları çalışmaya
+devam ediyor. Zorunlu bir geçiş yok. [Örnek ve sınırlar](dil-turu.md)
+1.0.0-dev içindir. v1.0.0-rc.4 bu dört kalıbı içermez.
+
+## 14 Aralık 2026 — İstemci STARTTLS ve DANE-TA (K-397)
+
+**1.0.0-dev geliştirme hattı.** TLSA kullanım 2 için MX adını
+`bağlantıda TLS istemcisi başlatmayı dene` çağrısına verin. Sunucu
+sertifikasının o ad için doğrulandığı çapalara ait iki alan eklendi.
+`2 0 1` için `dane_ta_sha256`, `2 1 1` için `dane_ta_spki_sha256`
+kullanın. Eşlemeden önce hem MX hem TLSA yanıtının doğrulamasını denetleyin.
+[Örnek](../dogfood/urun-h/korpus/zm-f041-dane-ta.dil) eşleşme yoksa teslimi erteler.
+
+`zincir_*` alanları sunulan sertifikaları göstermeye devam eder.
+PKIX sonucu değişmedi. Eski izler oynatıldığında yeni alanlar boş gelir.
+On sertifikayı aşan zincirlerde istemci artık TLS hatasını karşı tarafın
+kapanmasını beklemeden bildirir.
+Bu ekler v1.0.0-rc.4 paketinde yoktur.
+
+## 14 Aralık 2026 — Boş MX yanıtının nedeni (K-390 ve K-397)
+
+**1.0.0-dev geliştirme hattı.** Alan adı yoksa ve alanın MX kaydı
+yoksa kayıt listesi iki durumda da boştur. Ayrım gerektiğinde
+`"ornek.test" için MX yanıtını almayı dene` kullanın. Başarıda aynı
+yanıttan `durum`, `doğrulama`, `kanonik_ad` ve `kayıtlar` okunabilir.
+`doğrulama` yalnız `dns_dnssec "zorunlu"` kipinde o yanıtın AD bitini
+taşır. Geçici hatalar C033 olarak kalır.
+
+Mevcut liste sorgularında değişiklik gerekmez. Yeni kalıp
+v1.0.0-rc.4'te yoktur. [Kullanım örneği](../spec/31-dns-ve-posta-kimlik-dogrulama.md).
+
+## 14 Aralık 2026 — Program hatalarının sınıfı (K-472)
+
+**1.0.0-dev geliştirme hattı.** Programın `hatasını döndür` ile oluşturduğu
+yeni bir hatanın sınıfı her zaman `belirsiz` olur. Örneğin programın verdiği
+`C029` kodu eskiden `geçici` sayılıyor ve gereksiz yeniden denemeye yol
+açabiliyordu. Aynı düzeltme `C025` ve `tür` alanı verilmiş hataları da kapsar.
+
+Çalışma zamanından gelen hatayı aynen yeniden yayarsanız sınıfı korunur.
+Kodu, mesajı, nedeni ve verisi değişmez. Kendi hatalarınızda yeniden deneme
+kararını koda göre verin. Bu özellik v1.0.0-rc.4'te yoktur.
+
+## 12 Aralık 2026 — rc.4 sonrası geliştirme güncellemeleri
+
+**Durum:** 1.0.0-dev geliştirme hattı. Bu kayıttaki değişiklik v1.0.0-rc.4
+adayının kaynağında yoktur.
+
+### Güvenlik açığı bildirimi
+
+`SECURITY.md` deponun açık olduğunu söyleyecek biçimde düzeltildi: güvenlik
+açığı herkese açık issue yerine GitHub'ın özel güvenlik bildirimi formuyla
+iletilir. Eski metin depoyu özel sayıyordu. GB-046 kapandı.
+
+### Büyük yanıt yazan bağlantı komutu ortasında kesilmez (K-471)
+
+Bağlantı görevinde tek bir komutun yanıtı çok uzunsa (yüz binlerce satır)
+program adım sınırına takılıp `C023` ile kesiliyordu. Artık bağlantıya
+başarıyla yazılan her bayt adım bütçesine 8 adım geri verir; yanıt yazıldıkça
+bütçe dolar.
+
+**Göç:** gerekmez. Yanıtı bölmek için araya süreli okuma koyan programlar
+aynen çalışır; dolanma artık gereksizdir.
+
+**Sınır:** bütçe 10 milyon adımı bu yolla aşamaz; bellek ve çıktı bütçesi
+değişmedi. Dosya aktarımı pay vermez. Yazdığı bayta göre çok hesap yapan
+döngü yine `C023` ile biter. Durmadan yazan hatalı döngü artık adım
+sınırıyla değil karşı uç kopunca ya da `bağlantı_ömrü` dolunca biter.
+
+### Hatanın sınıfı: yeniden dene, vazgeç ya da sessizce bitir (K-462)
+
+Yakalanan bir hatadan sonra ne yapılacağına karar vermek için artık `kod` ve
+`tür` değerlerini tek tek saymak gerekmez:
+
+```
+sonuç başarısızsa
+    hata sonucun hatası olsun
+    sınıf hatanın sınıfı olsun
+    sınıf "geçici" ye eşitse
+        "sonra yeniden denenecek" yaz
+```
+
+Değer altı kelimeden biridir: `geçici` (sonra başarılı olabilir), `kalıcı`
+(aynı istek yine başarısız olur), `sınır` (yerel boyut ya da kaynak sınırı),
+`güvenlik` (doğrulama ya da güven reddi), `kapanış` (karşı uç ya da süreç
+kapanıyor) ve `belirsiz`. Programın kendi `hatasını döndür` ile ürettiği
+hata ve tabloda olmayan her hata `belirsiz`dir; hiçbir hata kendiliğinden
+`geçici` sayılmaz. Tam tablo [spec/15 §3a](../spec/15-yapilandirilmis-hata-degeri.md)
+içindedir.
+
+**Göç:** gerekmez. `hatanın kodu`, `hatanın verisi`, `hatanın json metni` ve
+`yaz` çıktıları değişmedi; sınıf hatada saklanmaz. `sınıf` adlı alanı olan
+yapılar eskisi gibi çalışır. `sınıfı` yeni bir kalıp kelimesidir.
+
+**Sınır:** bağlantının `kapandı` hatası olağan kapanışı da kopmayı da
+kapsar ve hep `kapanış`tır; DNS `ağ` hatası ve e-posta gönderim hatası hep
+`geçici`dir. Daha ince ayrım yeni `tür` ister.
+
+### Çözülemeyen birim, çağıran dosyanın tanısında adıyla anılır (K-470)
+
+İçe alınan birimde hata olduğunda çağıran dosyanın çağrı satırları da tanı
+üretir. Bu tanıların önerisine artık kök nedeni gösteren bir not eklenir:
+`Not: "hesap" çözülemedi; bu tanı onun sonucu olabilir. Önce oradaki hatayı
+düzelt.` Tanı sayısı ve kodları değişmez; `--json` çıktısında yalnız `öneri`
+metni uzar.
+
+## v1.0.0-rc.4 — 13 Aralık 2026 (sürüm adayı)
+
+**Durum:** V1'in dördüncü sürüm adayı; GitHub'da ön-sürüm olarak yayımlandı. Bu
+bir V1 yayını değildir. Etiket kaynağı
+`df5b20594d8a23ed993bacff8951586b09437b4c`; derleyici kimliği `1.0.0-dev`
+serisindedir. 12 Aralık tarihli "rc.4 sonrası" kayıtları (K-462, K-470, K-471)
+bu adayda yoktur.
+
+### Ne var
+
+v1.0.0-rc.3'ten sonraki tarihli kayıtların hepsi (10–12 Aralık 2026):
+
+- `Baytlar` değer türü: onaltılık/base64 dönüşümü, konumlu alan ve dilim okuma,
+  tamsayıdan bayt yazımı, döngüde yerinde büyüme (K-459, RFC-0050).
+- Kripto ilkelleri: SHA-256, sabit zamanlı eşitlik, kriptografik rastgele bayt,
+  sır değeri, X25519, HKDF-SHA256 ve ChaCha20-Poly1305 (K-460, RFC-0051).
+- Makine uçları için JSON yanıtı, Bearer anahtarı, iç içe JSON okuma ve URL
+  kodlama (K-448, K-449); HTTPS istemcisinde hata nedeni, bekleme süresi ve
+  test CA'sı (K-450); TOTP zaman adımı (K-451).
+- PostgreSQL: NULL ve sayı okuma (K-452); özel türde sütun okuması artık
+  takılmaz (K-437, rc.3'ün bilinen sorunu).
+- Yerel uygulama paketi, platform kasası ve destek tablosu (K-453–K-455).
+- Başarım: çok işlemli dosyalarda ayrıştırma (K-466) ve aynı paketi kullanan
+  çok modüllü projelerde başlangıç (K-468) belirgin biçimde hızlandı; döngüden
+  erken dönüş bellek zarfını tüketmez (K-461).
+- Tanılar: içe alınan birimin hatası önce gösterilir (K-467); iyelikli
+  parametre adında daha açık öneri (K-439); `dil dene` koşulmayan testleri
+  bildirir (K-443).
+- Güvenlik ve bakım: anahtarlar çökme dökümüne yazılmaz (K-440), kapanan
+  çıktıda panik metni yok (K-456), `unsafe` envanteri kapısı (K-463), tokio
+  1.53.3 (K-446).
+- Çevrimdışı playground güncel derleyiciyle yeniden üretildi (K-469).
+
+### Bilinen sınırlar
+
+- İçe alınan birim çözülemediğinde çağıran dosyadaki yan tanı hâlâ basılır;
+  yalnız sırası düzeldi (K-467).
+- İşletim sistemi düzeyi süreç izolasyonu çalışma zamanında yoktur; dağıtım
+  katmanına bırakılmıştır (ADR-193, GB-217).
+
+### zeedili.com
+
+Sürüm rozeti, yol haritası ve Gelişmeler v1.0.0-rc.4'e güncellendi.
+
+### Sürüm kapısı kanıtı
+
+Aynı temiz kaynakta `scripts/guvenlik-kapisi.sh --surum-adayi` geçti: on üç
+AddressSanitizer fuzz hedefi, iki Miri grubu, clippy, uyumluluk korukları ve tam
+test (1812 geçti, 0 kaldı, 37 yok sayıldı). Kapı iki kez koştu; ilk koşuda
+süreç başlatan tek bir regresyon testi düştü, ayrıntı
+[fuzz kaydındadır](fuzz-rc.md). RC kanıt paketi
+`8a6f4c31f9ffb7067d66407844859593c847ac42a0024443d65e84633c258df0`.
+
+### Kurulum
+
+Linux (x86_64), macOS (arm64) ve Windows (x86_64) paketleri
+[GitHub ön-sürüm sayfasındadır](https://github.com/merbay-erp/zee/releases/tag/v1.0.0-rc.4).
+İndirdiğin paketi aç, önce imzayı doğrula, sonra kur
+([runbook](surum-runbook.md)):
+`bash scripts/imza-dogrula.sh <klasör>` (OpenSSL 3+; macOS'ta
+`brew install openssl@3`) → `bash scripts/kur.sh --artefakt <klasör>` →
+`dil sürüm`. Windows: `powershell -File scripts/kur.ps1 -Artefakt <klasör>`.
+
+### V1 öncesi açık kapılar
+
+- İnsan kullanılabilirlik oturumları (P27): 10 öğrenci/çocuk ve 5 profesyonel.
+- Fiziksel Windows cihaz kabulü (P29).
+- Bağımsız güvenlik incelemesi.
+- Kısmi ürün kapıları: P05, P06, P24, P31, P34.
+
+### Uyumluluk ve göç
+
+Kaldırılan ya da yeniden adlandırılan dil yüzeyi yoktur. `dil denetle`
+çıktısında tanı sırası değişti: içe alınan birimin tanıları önce gelir
+(`--json` çıktısını sırasıyla okuyan araçlar için). Diğer değişikliklerin göç
+notu kendi tarihli kaydındadır.
+
+## 12 Aralık 2026 — rc.3 sonrası geliştirme güncellemeleri
+
+**Durum:** 1.0.0-dev geliştirme hattı. Bu kayıttaki değişiklik
+v1.0.0-rc.3 adayının kaynağında yoktur.
+
+### Aynı paketi kullanan çok modüllü projeler daha hızlı başlar (K-468)
+
+Yerel paket, onu kullanan her dosya için baştan ayrıştırılıyordu; kaynağını
+modüllere bölen proje, tek dosyalı haline göre belirgin biçimde geç
+başlıyordu. Paket artık derleme başına bir kez çözülür. Davranış, tanılar ve
+kilit dosyası aynıdır; kaynak değişikliği gerekmez.
+
+### `denetle` içe alınan birimin hatasını önce gösterir (K-467)
+
+İçe alınan birimde sözdizimi hatası varken `dil denetle`, çağıran dosyadaki
+çağrı satırı için de tanı üretir (birim çözülemediğinden dışa açtığı adlar
+bilinmez). Tanılar dosya ayrımı yapılmadan satır numarasına göre
+sıralandığından bu yan tanı asıl hatadan önce basılabiliyordu. Birimin
+tanıları artık önce gelir. Tanıların kendisi değişmedi; `--json` çıktısını
+sırasıyla okuyan araçlar birim tanılarını listenin başında görür.
+
+Çağıran dosyadaki yan tanı hâlâ basılır; önce `Birim:` satırı taşıyan tanıyı
+düzelt.
+
+### Çok işlemli dosyalar daha hızlı ayrıştırılır (K-466)
+
+Tek dosyada yüzlerce işlem tanımlı olduğunda ayrıştırma süresi işlem
+sayısının karesiyle büyüyordu. Çağrı adayları artık son kelimelerine göre
+önceden elenir; davranış ve tanılar aynıdır.
+
+### Döngüden erken dönüş artık bellek zarfını tüketmiyor (K-461)
+
+`her … için` gövdesinden `döndür` ile çıkan işlem, gezilen listenin bellek
+zarfı payını iade etmiyordu. Listede arama yapan küçük bir işlem çok kez
+çağrılınca, gerçek bellek kullanımı sabitken program "64 MiB heap sınırı"
+(C024) ile duruyordu. Pay artık döngüden her çıkışta iade edilir. Kaynak
+değişikliği gerekmez; canlı veri biriktiren program yine C024 alır.
+
+### `Baytlar` değer türü (K-459, RFC-0050 Dilim A)
+
+Ham bayt dizisi artık bir değerdir. Bugüne dek ikili içerik ancak onaltılık ya
+da base64 metin olarak, harf harf ve denetimi ürün kodunda yaparak taşınıyordu.
+
+```zee
+paket "0a ff 00" onaltılık baytları olsun
+paketin bayt sayısı yaz                       # 3
+paketin onaltılık karşılığı yaz               # 0aff00
+sonuç telin onaltılık baytlarını almayı dene olsun
+```
+
+- Kurma: `boş baytlar`, `"…" onaltılık baytları` (derlemede denetlenir),
+  `metnin utf8 baytları`.
+- Çözme (`Sonuç<Baytlar>`): `kodun onaltılık baytlarını almayı dene`,
+  `kodun base64 baytlarını almayı dene`. Bozuk girdi C032'dir; onaltılık için
+  yeni `tür` değeri `biçim`.
+- Okuma: `bayt sayısı`, `onaltılık karşılığı`, `base64 karşılığı`,
+  `utf8 metnini almayı dene`.
+- `a ile b` iki parça da `Baytlar` ise `Baytlar` verir; eşitlik bayt bayttır.
+- `yaz paket` içeriği göstermez, `<3 bayt>` yazar. Anahtar ve belirteç kazara
+  günlüğe düşmesin diye içerik yalnız açık dönüşümle metne çıkar.
+- Tek değer 16 MiB ile sınırlıdır. Yetkinlik istemez.
+
+Sınırlar: `Baytlar` liste öğesi, sözlük değeri ve yapı alanı olamaz; dosyaya
+doğrudan yazılamaz. Tamsayı yazımı ve bağlantıyla bayt alışverişi sonraki
+dilimlerdedir. Göç gerekmez; var olan programların
+davranışı değişmedi. Üç yeni kalıp kelimesi (`baytlar`, `baytları`,
+`baytlarını`) bu adları değişken olarak kullanan programı etkileyebilir.
+
+### Baytlardan alan ve dilim okuma (K-459, RFC-0050 Dilim B)
+
+İkili paketin alanları konumdan, sınır denetimiyle okunur. Konum sıfır
+tabanlıdır.
+
+```zee
+sürüm paketin 2 baytından u16be okumayı dene olsun      # Sonuç<TamSayı>
+boy paketin 24 baytından u32be okumayı dene olsun
+yük paketin 32 baytından 8 baytını okumayı dene olsun   # Sonuç<Baytlar>
+```
+
+- Biçimler: `u8`, `u16be`, `u32be` (işaretsiz, büyük uçlu). Bilinmeyen biçim
+  derleme hatasıdır (S015).
+- Paketin dışına taşan okuma programı durdurmaz: C032 `tür: eksik` Sonucudur.
+  Negatif konum ya da bayt sayısı `tür: aralık`tır.
+- Dilim yalnız var olan baytlar kadar yer ayırır; paketteki boy alanı belleği
+  büyütemez.
+
+Durum tutan okuyucu, küçük uçlu, işaretli ve 64 bit biçimler açılmadı. Üç yeni
+kalıp kelimesi: `u8`, `u16be`, `u32be`. Göç gerekmez.
+
+### Tamsayıdan bayt yazımı ve döngüde paket kurma (K-459, RFC-0050 Dilim C)
+
+Tamsayı, okumadaki aynı üç biçimle `Baytlar`a çevrilir ve paket döngüde
+kopyalamadan büyür.
+
+```zee
+alan boyun u32be baytlarını almayı dene olsun   # Sonuç<Baytlar>
+alan başarılıysa
+    ek alanın değeri olsun
+    paket paket ile ek olsun                    # yerinde büyür
+```
+
+- Değer biçime sığmıyorsa ya da negatifse sonuç C032 `tür: aralık` Sonucudur;
+  değer kırpılmaz.
+- `paket paket ile ek olsun` artık her adımda bütün paketi kopyalamaz. Sonuç
+  ve 16 MiB tavanı aynıdır; yalnız süre değişir.
+
+Uzunluk önekli yazım açılmadı. Yeni kelime yoktur; göç gerekmez.
+
+### Baytların SHA-256'sı ve sabit zamanlı eşitlik (K-460, RFC-0051 Dilim A)
+
+`Baytlar` ham baytları üzerinden özetlenir ve iki `Baytlar`ın eşitliği artık
+sabit zamanlıdır.
+
+```zee
+girdi etiket ile açık ile rastgele olsun
+taahhüt girdinin sha256 baytları olsun      # 32 baytlık Baytlar
+taahhüt beklenene eşitse                    # sabit zamanlı
+    "kabul" yaz
+```
+
+- `sha256 baytları` yalnız `Baytlar` içindir; metnin `sha256 özeti` değişmedi.
+- Eşitliğin sonucu aynıdır; yalnız karşılaştırma ilk farklı baytta durmaz.
+  Boy gizli sayılmaz.
+
+Yeni kelime yoktur; göç gerekmez.
+
+### Kriptografik rastgele bayt (K-460, RFC-0051 Dilim A)
+
+```zee
+değer 32 rastgele bayt olsun      # Baytlar; işletim sistemi üretecinden
+```
+
+- `kriptografi` yetkinliği ister. Boy 1–65 536'dır.
+- Üreteç yanıt vermezse program C028 ile durur; zayıf kaynağa düşülmez.
+- `dil dene` ve hermetik testlerde değerler deterministiktir (gizli değildir).
+- Değer `Baytlar`dır ve IO izine açık yazılır: kurulum değeri, tuz ve kimlik
+  içindir. Anahtar malzemesi için sır değeri sonraki dilimdedir.
+
+### Sır değeri (K-460, RFC-0051 Dilim A)
+
+Anahtar malzemesi için yeni değer türü:
+
+```zee
+anahtar 32 rastgele sır olsun                  # işletim sistemi üretecinden
+anahtar paketin sırrı olsun                    # Baytlar → Sır (kopyalar)
+açık anahtarın ifşa edilmiş baytları olsun     # tek bilinçli çıkış
+```
+
+- 1–255 bayt. Düşerken sıfırlanır; her kopya ayrı sıfırlanır.
+- Yazılamaz, `ile` ile metne katılamaz, dosyaya gidemez (T071). Listeye,
+  sözlüğe, yapıya ve `Sonuç`a giremez. İşlem parametresi ve dönüşü olabilir.
+- İki sırrın eşitliği sabit zamanlıdır.
+- IO izi içeriği yazmaz; rastgele sır üreten koşunun izi yeniden oynatılamaz.
+- Sıfırlama en iyi çabadır (ara kopyaları ve takas alanını kapsamaz).
+
+Yeni kelimeler: `sır`, `sırrı`, `ifşa`, `edilmiş`; yeni tür adı `Sır`. Bu
+adları değer adı olarak kullanan programlar çalışmayı sürdürür; göç gerekmez.
+
+### Anahtar anlaşması ve türetme (K-460, RFC-0051 Dilim B)
+
+```zee
+özel 32 rastgele sır olsun
+açık özelin x25519 açık anahtarı olsun                          # Baytlar (32)
+ortak özel karşı_açık ile x25519 ortak sırrını almayı dene olsun  # Sır sonucu
+türev paylaşılan tuz bilgi ile 68 baytlık hkdf sırrını almayı dene olsun
+giden türevin 0 baytından 32 baytlık sırrı olsun                # Sır dilimi
+```
+
+- X25519 RFC 7748, HKDF RFC 5869'dur (SHA-256). Özel anahtar ve bütün
+  türevler `Sır`dır; açık anahtar, tuz ve bilgi `Baytlar`dır.
+- Karşı ucun açık anahtarı ortak sır üretmiyorsa (düşük dereceli nokta)
+  sonuç C035 `tür: zayıf_anahtar`dır; boy hataları C035 `tür: uzunluk`tur.
+- HKDF çıktısı 1–255 bayttır. Dilim sınır dışına taşarsa program C028 ile
+  durur.
+- `Sır` artık `Sonuç` ve `Seçenek` içinde taşınabilir (`Sır sonucu`
+  döndürür); liste, sözlük ve yapı yasağı sürer.
+- Saftır: IO izine olay yazmaz. `kriptografi` yetkinliği ister. Playground
+  desteklemez.
+
+Yeni kelimeler: `x25519`, `hkdf`, `ortak`, `sırrını`, `baytlık`. Göç gerekmez.
+
+### Kimlik doğrulamalı şifreleme (K-460, RFC-0051 Dilim C)
+
+```zee
+mühürlü anahtar nonce ek açık ile chacha20 mühürlemeyi dene olsun   # Baytlar sonucu
+açılan anahtar nonce ek mühür ile chacha20 açmayı dene olsun        # Baytlar sonucu
+```
+
+- RFC 8439 ChaCha20-Poly1305. Anahtar 32 baytlık `Sır`, nonce 12 baytlık
+  `Baytlar`; ek veri şifrelenmez ama doğrulanır. 16 baytlık etiket mührün
+  sonundadır.
+- Mühür doğrulanamazsa sonuç C035 `tür: doğrulama`dır: yanlış anahtar, nonce,
+  ek veri ve bozuk mühür aynı hatayı verir, açık metin dönmez. Boy hataları
+  C035 `tür: uzunluk`tur.
+- **Aynı anahtarla aynı nonce'u iki kez kullanma.** Dil bunu önleyemez;
+  nonce'u sayaçtan kur (örnek: `dogfood/urun-j/korpus/j014-cerceve-muhru.dil`).
+- Saftır: IO izine olay yazmaz. `kriptografi` yetkinliği ister.
+
+Yeni kelimeler: `chacha20`, `mühürlemeyi`, `açmayı`. Göç gerekmez. Bununla
+[RFC-0051](../rfcs/0051-kripto-ilkelleri.md)'in üç dilimi de uygulandı.
+
+## 11 Aralık 2026 — rc.3 sonrası geliştirme güncellemeleri
+
+**Durum:** 1.0.0-dev geliştirme hattı. Bu kayıttaki değişiklik
+v1.0.0-rc.3 adayının kaynağında yoktur.
+
+### `dil-kur` eylemi önbelleği koşucular arasında paylaşır
+
+`.github/actions/dil-kur` derleyici önbelleğini artık koşucuya özgü geçici
+dizin yerine çalışma alanına göreli sabit bir yolla kaydeder. Geçici dizini
+koşucudan koşucuya değişen ortamlarda aynı kaynak için her koşucu derleyiciyi
+yeniden derliyordu; artık ilk derlemenin kaydını hepsi kullanır. İkili yine
+geçici dizinden `PATH`'e eklenir, çağıran deponun ağacında dosya kalmaz. Dil
+davranışı değişmedi. Göç: eylemi SHA ile sabitleyen depo yeni SHA'ya geçince
+ilk koşuda bir kez yeniden derler.
+
 ## 10 Aralık 2026 — rc.3 sonrası geliştirme güncellemeleri
 
 **Durum:** 1.0.0-dev geliştirme hattı. Bu kayıttaki değişiklikler
 v1.0.0-rc.3 adayının kaynağında yoktur.
+
+### Web süreci ölçümü (K-447)
+
+[Web üretim profili](web-production-profili.md#ölçülen-kapasite-k-447) artık
+release ikiliyle alınmış ölçümü içerir: işçi sayısına göre istek/sn ve p99,
+işçi başına bellek, 30 dakikalık yükte hata ve bellek büyümesi olmadığı. Davranış
+değişmedi, göç gerekmez.
 
 ### Kapanan çıktıda panik metni yok (K-456)
 

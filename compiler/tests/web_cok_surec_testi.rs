@@ -2227,3 +2227,179 @@ fn makine_uc_noktasi_origin_csrf_cerezsiz_calisir_413_415_verir() {
     akis.read_to_string(&mut duz).expect("yanıt");
     assert_eq!(durum(&duz), 403, "{duz}");
 }
+
+/// K-404. Zamanlama tahminine dayanmaz. Bir işçi parola doğrulamayı
+/// bitirince (ters sırada toplu iptali hazırlayınca) açık bir işaret verir.
+/// İkinci işçinin yanıtını aldıktan sonra birincinin commit'ine izin verilir.
+fn parola_yarisi(giris_geciksin: bool) {
+    let gecici = GeciciKlasor::yeni();
+    let kaynak = include_str!("../../dogfood/urun-h/korpus/k404-oturum-iptali.dil");
+    let a_yolu = gecici.0.join("a.dil");
+    let b_yolu = gecici.0.join("b.dil");
+    let bariyer = r#"
+eylem işaret bırak
+    değer döndürmez
+    "hazir.txt" dosyasına "doğrulandı" yaz
+
+işlem izni gözet
+    değer döndürmez
+    hazır yanlış olsun
+    hazır doğru olana kadar tekrarla
+        sonuç "devam.txt" dosyasını okumayı dene olsun
+        sonuç başarılıysa
+            hazır doğru olsun
+        değilse
+            1 saniye bekle
+"#;
+    let konum = if giris_geciksin {
+        "        \"ali\" kullanıcısını"
+    } else {
+        "            yeni_özet ile parolayı değiştir"
+    };
+    let girinti = &konum[..konum.len() - konum.trim_start().len()];
+    let durak = format!("{girinti}işaret bırak\n{girinti}izni gözet\n{konum}");
+    assert!(kaynak.contains(konum));
+    let a = format!("{bariyer}\n{}", kaynak.replace(konum, &durak));
+    dil::kaynagi_derle(&a).expect("K-404 doğrulama durağı derlenmeli");
+    let b = format!(
+        "{kaynak}\n{}",
+        r#"
+POST "/diger" adresine istek geldiğinde
+    herkese açık
+    "veli" kullanıcısını "kullanıcı" rolüyle oturuma al
+    "/posta" adresine yönlendir
+"#
+    );
+    std::fs::write(&a_yolu, a).unwrap();
+    std::fs::write(&b_yolu, b).unwrap();
+    // Tek kullanımlık sınama hesabının gerçek Argon2id özeti.
+    std::fs::write(
+        gecici.0.join("ozet.txt"),
+        dil::guvenlik::parola_ozeti_uret("eski").unwrap(),
+    )
+    .unwrap();
+    let a_kapi = bos_kapi();
+    let _a = sunucuyu_baslat_oranla(&a_yolu, a_kapi, giris_geciksin);
+    let b_kapi = bos_kapi();
+    let _b = sunucuyu_baslat(&b_yolu, b_kapi);
+    let gonder = |kapi, ip: &str, yol: &str, oturum: Option<&str>, alanlar: &str| {
+        let form = istek(kapi, ip, "GET", "/form", oturum, "");
+        assert_eq!(durum(&form), 200, "CSRF formu");
+        let anonim;
+        let belirtec = match oturum {
+            Some(oturum) => oturum,
+            None => {
+                anonim = cerez(&form);
+                &anonim
+            }
+        };
+        istek(
+            kapi,
+            ip,
+            "POST",
+            yol,
+            Some(belirtec),
+            &format!("_csrf={}{}", csrf(&form), alanlar),
+        )
+    };
+    let kimlik = |yanit: &str| {
+        assert_eq!(durum(yanit), 303, "{yanit}");
+        assert_eq!(yanit.matches("Set-Cookie:").count(), 1);
+        cerez(yanit)
+    };
+    let giris = |kapi| gonder(kapi, "192.0.2.2", "/giris", None, "&parola=eski");
+    let mevcut = kimlik(&giris(b_kapi));
+    let diger = kimlik(&gonder(b_kapi, "192.0.2.3", "/diger", None, ""));
+    let degisim = |kapi| {
+        gonder(
+            kapi,
+            "192.0.2.4",
+            "/ayarlar/parola",
+            Some(&mevcut),
+            "&mevcut=eski&yeni=yeni",
+        )
+    };
+    let (giris_yaniti, degisim_yaniti) = std::thread::scope(|kapsam| {
+        let bekleyen = kapsam.spawn(|| {
+            if giris_geciksin {
+                giris(a_kapi)
+            } else {
+                degisim(a_kapi)
+            }
+        });
+        let son = Instant::now() + Duration::from_secs(12);
+        while !gecici.0.join("hazir.txt").exists() {
+            assert!(
+                !bekleyen.is_finished() && Instant::now() < son,
+                "ilk işçi doğrulama durağına ulaşmadı"
+            );
+            std::thread::sleep(Duration::from_millis(10));
+        }
+        let ikinci = if giris_geciksin {
+            degisim(b_kapi)
+        } else {
+            giris(b_kapi)
+        };
+        std::fs::write(gecici.0.join("devam.txt"), "devam").unwrap();
+        let ilk = bekleyen.join().unwrap();
+        if giris_geciksin {
+            (ilk, ikinci)
+        } else {
+            (ikinci, ilk)
+        }
+    });
+    let yeni = kimlik(&degisim_yaniti);
+    assert_ne!(yeni, mevcut);
+    let denetle = |kapi, belirtec: &str| {
+        durum(&istek(
+            kapi,
+            "192.0.2.5",
+            "GET",
+            "/posta",
+            Some(belirtec),
+            "",
+        ))
+    };
+    if giris_geciksin {
+        assert_eq!(durum(&giris_yaniti), 503, "{giris_yaniti}");
+        assert!(giris_yaniti.contains("web güvenlik durumu güvenle kaydedilemedi"));
+        assert!(!giris_yaniti.contains("Set-Cookie:"));
+    } else {
+        let eski = kimlik(&giris_yaniti);
+        assert_eq!(
+            denetle(a_kapi, &eski),
+            401,
+            "önce tamamlanan giriş de kapanmalı"
+        );
+    }
+    for kapi in [a_kapi, b_kapi] {
+        assert_eq!(denetle(kapi, &mevcut), 401);
+        assert_eq!(denetle(kapi, &yeni), 200);
+        assert_eq!(denetle(kapi, &diger), 200);
+    }
+    let depo: serde_json::Value =
+        serde_json::from_slice(&std::fs::read(gecici.0.join(".zee/web-durumu-v1.json")).unwrap())
+            .unwrap();
+    assert_eq!(
+        depo["oturumlar"]
+            .as_object()
+            .unwrap()
+            .values()
+            .filter(|o| o["kullanici"] == "ali")
+            .count(),
+        1
+    );
+    assert_eq!(durum(&giris(b_kapi)), 401);
+    let yeni_giris = kimlik(&gonder(b_kapi, "192.0.2.6", "/giris", None, "&parola=yeni"));
+    assert_eq!(denetle(a_kapi, &yeni_giris), 200);
+}
+
+#[test]
+fn k404_parola_degisti_geciken_giris_iki_surecte_cerez_alamaz() {
+    parola_yarisi(true);
+}
+
+#[test]
+fn k404_giris_once_biterse_iki_surecte_de_iptal_edilir() {
+    parola_yarisi(false);
+}

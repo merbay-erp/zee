@@ -148,8 +148,18 @@ fn kimligi_coz(
         io.dav_kova_reddi_gonder(saniye);
         return Ok(None);
     }
+    // K-364: yeni yazma yöntemleri yalnız ürünün açık "tam" yetkisini tanır.
+    // PUT ve DELETE için mevcut özel kapsamların anlamı korunur.
+    let tam_gerekli = matches!(
+        yontem,
+        HttpYontemi::Mkcalendar | HttpYontemi::Mkcol | HttpYontemi::Proppatch | HttpYontemi::Post
+    );
     if kayit.kapsam == "salt_okuma" && !yontem.guvenli() {
         io.durum_yaniti_gonder(403, "uygulama parolası salt okuma kapsamında");
+        return Ok(None);
+    }
+    if tam_gerekli && kayit.kapsam != "tam" {
+        io.durum_yaniti_gonder(403, "uygulama parolası bu yönteme izin vermiyor");
         return Ok(None);
     }
     Ok(Some(Deger::Sozluk(vec![
@@ -203,7 +213,6 @@ pub(super) fn secenekler(
     yol: &str,
 ) -> Result<(), Tani> {
     let mut izinli = Vec::new();
-    let mut dav = false;
     for cumle in &program.program().cumleler {
         let Cumle::IstekGeldiginde {
             yontem,
@@ -225,18 +234,19 @@ pub(super) fn secenekler(
         } else {
             kayitli == yol
         };
-        if uydu {
-            izinli.push(yontem.unwrap_or(HttpYontemi::Get));
-            dav |= matches!(
+        if uydu
+            && matches!(
                 govde.first(),
                 Some(Cumle::RotaPolitikasi {
                     kip: RotaKipi::Dav,
                     ..
                 })
-            );
+            )
+        {
+            izinli.push(yontem.unwrap_or(HttpYontemi::Get));
         }
     }
-    if dav {
+    if !izinli.is_empty() {
         io.secenekler_gonder(&format!("{}, OPTIONS", HttpYontemi::allow_degeri(&izinli)));
     } else {
         io.durum_yaniti_gonder(501, "bu HTTP yöntemi desteklenmiyor");

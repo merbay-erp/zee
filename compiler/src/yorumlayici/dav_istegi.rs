@@ -10,9 +10,9 @@
 
 use super::*;
 
-/// PUT gövde tavanı (ürün görüşü, soru 7): `text/calendar` / `text/vcard`.
+/// PUT ve zamanlama POST gövde tavanı (ürün görüşü, soru 7): `text/calendar` / `text/vcard`.
 pub const DAV_PUT_GOVDE_SINIRI: usize = 1024 * 1024;
-/// PROPFIND ve REPORT gövde tavanı.
+/// DAV XML gövde tavanı.
 pub const DAV_XML_GOVDE_SINIRI: usize = 256 * 1024;
 /// Tek başlık değerinin bayt tavanı.
 const BASLIK_DEGERI_AZAMI: usize = 1024;
@@ -25,8 +25,12 @@ pub const PROPFIND_SONLU_DERINLIK: &str = "<?xml version=\"1.0\" encoding=\"utf-
 /// Yöntem başına gövde tavanı; `None` gövdenin yasak olduğunu söyler.
 pub fn govde_siniri(yontem: HttpYontemi) -> Option<usize> {
     match yontem {
-        HttpYontemi::Put => Some(DAV_PUT_GOVDE_SINIRI),
-        HttpYontemi::Propfind | HttpYontemi::Report => Some(DAV_XML_GOVDE_SINIRI),
+        HttpYontemi::Put | HttpYontemi::Post => Some(DAV_PUT_GOVDE_SINIRI),
+        HttpYontemi::Propfind
+        | HttpYontemi::Report
+        | HttpYontemi::Mkcalendar
+        | HttpYontemi::Proppatch
+        | HttpYontemi::Mkcol => Some(DAV_XML_GOVDE_SINIRI),
         _ => None,
     }
 }
@@ -44,14 +48,7 @@ pub(super) fn ayir(
     let Some(yontem) = HttpYontemi::ayristir(&yontem.to_ascii_uppercase()) else {
         return Ok(None);
     };
-    let dav_yolu = program.dav_yollari().iter().any(|(kayitli, onekli)| {
-        if *onekli {
-            yol.starts_with(kayitli.as_str())
-        } else {
-            yol == kayitli
-        }
-    });
-    if !dav_yolu || !yontem.dav_yontemi() {
+    if !program.dav_yollari().eslesir(yol, yontem.yazimi()) {
         return Ok(None);
     }
     match (govde_siniri(yontem), govde.is_empty()) {
@@ -61,6 +58,9 @@ pub(super) fn ayir(
         }
         (Some(_), true) if matches!(yontem, HttpYontemi::Put | HttpYontemi::Report) => {
             return Err((400, "PUT ve REPORT istek gövdesi ister"))
+        }
+        (Some(_), true) if matches!(yontem, HttpYontemi::Post | HttpYontemi::Proppatch) => {
+            return Err((400, "DAV POST ve PROPPATCH istek gövdesi ister"))
         }
         _ => {}
     }
@@ -194,6 +194,22 @@ pub(super) fn intrinsic_degerlendir(
     })
 }
 
+/// K-364: sorgu, DAV yetkisi denetlenmiş yolu veya yöntemi gölgeleyemez.
+pub(super) fn istek_alani(
+    kip: RotaKipi,
+    ad: &str,
+    deger: &str,
+    yol: &str,
+    yontem: &str,
+) -> (String, String) {
+    let gercek = match (kip, ad) {
+        (RotaKipi::Dav, "yol") => yol,
+        (RotaKipi::Dav, "yöntem") => yontem,
+        _ => deger,
+    };
+    (ad.into(), gercek.into())
+}
+
 #[cfg(test)]
 mod testler {
     use super::*;
@@ -276,6 +292,14 @@ mod testler {
         assert_eq!(govde_siniri(HttpYontemi::Put), Some(1024 * 1024));
         assert_eq!(govde_siniri(HttpYontemi::Report), Some(256 * 1024));
         assert_eq!(govde_siniri(HttpYontemi::Propfind), Some(256 * 1024));
+        assert_eq!(govde_siniri(HttpYontemi::Post), Some(1024 * 1024));
+        for yontem in [
+            HttpYontemi::Mkcalendar,
+            HttpYontemi::Mkcol,
+            HttpYontemi::Proppatch,
+        ] {
+            assert_eq!(govde_siniri(yontem), Some(256 * 1024));
+        }
         assert_eq!(govde_siniri(HttpYontemi::Get), None);
         assert_eq!(govde_siniri(HttpYontemi::Delete), None);
     }

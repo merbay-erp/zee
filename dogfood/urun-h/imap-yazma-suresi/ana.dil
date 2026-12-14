@@ -1,0 +1,15 @@
+# Ürün H, ZM-ZEE-05. Tek FETCH, sayacı yenilemek için araya okuma girmez.
+"imap_v4" dinleyicisinde bağlantı geldiğinde
+    bağlantıya "+ hazır" satırını yaz
+    komut bağlantıdan satır okumayı dene olsun
+    komut başarılıysa
+        metin komutun değeri olsun
+        metin "A1 FETCH" e eşitse
+            sıra 0 olsun
+            3000000 kez tekrarla
+                sırayı 1 artır
+                bağlantıya "* " ile sıra ile " FETCH (UID " ile sıra ile " FLAGS ())" satırını yaz
+            bağlantıya "A1 OK bitti" satırını yaz
+        değilse metin "A2 NOOP" e eşitse
+            bağlantıya "A2 OK" satırını yaz
+    bağlantıyı kapat

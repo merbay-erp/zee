@@ -66,63 +66,100 @@ fn dav_mi(govde: &[Cumle]) -> Option<usize> {
     }
 }
 
+/// Adaptör kimlik ve gövde sınıfını rota çalışmadan seçer. Dinamik bir
+/// POST yolunun ayrık kaldığı statik olarak kanıtlanamaz.
+fn baska_postla_cakisiyor(program: &Program, dav: &str, dav_onekli: bool) -> bool {
+    program.cumleler.iter().any(|cumle| {
+        let Cumle::IstekGeldiginde {
+            yontem: Some(HttpYontemi::Post),
+            yol,
+            onekli,
+            govde,
+            ..
+        } = cumle
+        else {
+            return false;
+        };
+        if dav_rotasi(govde) {
+            return false;
+        }
+        let Ifade::MetinSabiti(yol) = yol.turu() else {
+            return true;
+        };
+        yol == dav || (dav_onekli && yol.starts_with(dav)) || (*onekli && dav.starts_with(yol))
+    })
+}
+
+fn dav_politikasi_olmayan_rota(
+    yontem: HttpYontemi,
+    satir: usize,
+    dogrudan: &OnbellekIzi,
+) -> Result<(), Tani> {
+    if matches!(
+        yontem,
+        HttpYontemi::Propfind
+            | HttpYontemi::Report
+            | HttpYontemi::Mkcalendar
+            | HttpYontemi::Proppatch
+            | HttpYontemi::Mkcol
+    ) {
+        let mesaj = format!(
+            "{} rotası yalnız `dav istemcisi gerekli` politikasıyla yazılır.",
+            yontem.yazimi()
+        );
+        let oneri = "Rotanın ilk satırına `dav istemcisi gerekli` yaz. Bu yöntem yalnız kimlikli DAV istemci rotalarında kullanılabilir.";
+        return Err(Tani::yeni("T064", mesaj, satir, 1, 1).onerili(oneri.into()));
+    }
+    if let Some(satir) = dogrudan.baslik {
+        return Err(baslik_tanisi(satir));
+    }
+    if let Some(satir) = dogrudan.etag {
+        return Err(etag_tanisi(
+            satir,
+            "ETag yalnız `dav istemcisi gerekli` rotasında yazılır.",
+        ));
+    }
+    Ok(())
+}
+
 /// Rota başına DAV sınıfı kuralları; `rota` bir `IstekGeldiginde` cümlesidir.
 pub(super) fn rotayi_denetle(
+    program: &Program,
     rota: &Cumle,
     yontem: HttpYontemi,
     dogrudan: &OnbellekIzi,
     toplam: &OnbellekIzi,
 ) -> Result<(), Tani> {
     let Cumle::IstekGeldiginde {
-        yol, govde, satir, ..
+        yol,
+        onekli,
+        govde,
+        satir,
+        ..
     } = rota
     else {
         return Ok(());
     };
     let Some(politika) = dav_mi(govde) else {
-        if matches!(yontem, HttpYontemi::Propfind | HttpYontemi::Report) {
-            return Err(Tani::yeni(
-                "T064",
-                format!(
-                    "{} rotası yalnız `dav istemcisi gerekli` politikasıyla yazılır.",
-                    yontem.yazimi()
-                ),
-                *satir,
-                1,
-                1,
-            )
-            .onerili(
-                "Rotanın ilk satırına `dav istemcisi gerekli` yaz; PROPFIND ve REPORT kimlikli DAV istemci yöntemleridir, makine ucu ya da oturumlu rota olamaz."
-                    .into(),
-            ));
-        }
-        if let Some(satir) = dogrudan.baslik {
-            return Err(baslik_tanisi(satir));
-        }
-        if let Some(satir) = dogrudan.etag {
-            return Err(etag_tanisi(
-                satir,
-                "ETag yalnız `dav istemcisi gerekli` rotasında yazılır.",
-            ));
-        }
-        return Ok(());
+        return dav_politikasi_olmayan_rota(yontem, *satir, dogrudan);
     };
     if let Some(satir) = dogrudan.etag_ikinci {
         return Err(etag_tanisi(satir, "DAV rotasında ETag bir kez yazılır."));
     }
     let bicim = if !yontem.dav_yontemi() {
         Some(format!(
-            "{} rotası DAV istemci rotası olamaz; DAV yalnız GET, HEAD, PROPFIND, REPORT, PUT ve DELETE yöntemlerindedir.",
+            "{} rotası DAV istemci rotası olamaz.",
             yontem.yazimi()
         ))
-    } else if !matches!(yol.turu(), Ifade::MetinSabiti(_)) {
-        Some("DAV istemci rotasının yolu sabit bir metin (tam ya da önekli) olmalı.".into())
+    } else if let Ifade::MetinSabiti(yol) = yol.turu() {
+        (yontem == HttpYontemi::Post && baska_postla_cakisiyor(program, yol, *onekli))
+            .then(|| "DAV POST yolu web ya da makine POST rotasıyla çakışabilir.".into())
     } else {
-        None
+        Some("DAV istemci rotasının yolu sabit bir metin (tam ya da önekli) olmalı.".into())
     };
     if let Some(mesaj) = bicim {
         return Err(Tani::yeni("T065", mesaj, politika, 1, 1).onerili(
-            "Durum değiştiren DAV işini PUT ya da DELETE rotasına taşı; POST/PATCH tarayıcının çapraz kökenden sahteleyebildiği yöntemlerdir."
+            "Desteklenen bir DAV yöntemiyle sabit bir yol kullan. Zamanlama POST yolunu web ve makine POST yollarından ayır."
                 .into(),
         ));
     }

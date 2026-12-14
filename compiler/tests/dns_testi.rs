@@ -78,9 +78,28 @@ fn mx_kayitlari_satir_satir_ve_kanonik_adla_sorgulanir() {
 }
 
 #[test]
-fn kayit_yok_ve_alan_yok_bos_listedir_gecici_hata_c031() {
+fn kayit_yok_ve_alan_yok_bos_listedir_gecici_hata_c033() {
     let mut io = ToplayanIo::yeni(Vec::new());
     assert_eq!(calistir(RAPOR, &mut io), ["0"], "kayıtsız ad alan_yok");
+    for durum in [Durum::KayitYok, Durum::AlanYok] {
+        for dogrulanmis in [false, true] {
+            let mut io = ToplayanIo::yeni(Vec::new());
+            io.dns_bolgesi.insert(
+                ("ornek.test".into(), KayitTuru::Mx),
+                Ok(Cozum {
+                    durum,
+                    kayitlar: vec![],
+                    dogrulanmis,
+                    kanonik_ad: "ornek.test".into(),
+                }),
+            );
+            assert_eq!(
+                calistir(RAPOR, &mut io),
+                ["0"],
+                "{durum:?}, AD={dogrulanmis}"
+            );
+        }
+    }
     for (tur, yazim) in [
         (DnsHataTuru::SunucuHatasi, "sunucu_hatası"),
         (DnsHataTuru::ZamanAsimi, "zaman_aşımı"),
@@ -283,6 +302,38 @@ fn proje_dns_bildirimi_loopback_ve_kip_ister() {
 }
 
 #[test]
+fn bos_mx_izi_durum_ve_dogrulamayi_birlikte_korur() {
+    use dil::yorumlayici::{GirdiCikti, IzKaydedenIo, IzYenidenOynatici};
+
+    let ad = "ornek.test";
+    for durum in [Durum::KayitYok, Durum::AlanYok] {
+        for dogrulanmis in [false, true] {
+            let beklenen = Cozum {
+                durum,
+                kayitlar: vec![],
+                dogrulanmis,
+                kanonik_ad: "hedef.ornek.test".into(),
+            };
+            let mut taban = ToplayanIo::yeni(Vec::new());
+            taban
+                .dns_bolgesi
+                .insert((ad.into(), KayitTuru::Mx), Ok(beklenen.clone()));
+            let mut kayit = IzKaydedenIo::yeni(taban);
+            assert_eq!(
+                kayit.dns_sorgula(ad, KayitTuru::Mx, 5000).unwrap(),
+                beklenen
+            );
+            let mut tekrar = IzYenidenOynatici::yeni(&kayit.iz_metni().unwrap()).unwrap();
+            assert_eq!(
+                tekrar.dns_sorgula(ad, KayitTuru::Mx, 5000).unwrap(),
+                beklenen
+            );
+            tekrar.bitir().unwrap();
+        }
+    }
+}
+
+#[test]
 fn io_izi_dns_sorgusunu_kaydeder_ve_agsiz_oynatir() {
     let program = dil::kaynagi_derle(RAPOR).expect("derlenmeli");
     let mut taban = ToplayanIo::yeni(Vec::new());
@@ -306,4 +357,134 @@ fn io_izi_dns_sorgusunu_kaydeder_ve_agsiz_oynatir() {
         sonuc.is_err() || oynatici.bitir().is_err(),
         "uyuşmaz iz kabul edildi: {cikti:?}"
     );
+}
+
+const MX_YANITI: &str = r#"sonuç "ornek.test" için MX yanıtını almayı dene olsun
+sonuç başarılıysa
+    bilgi sonucun değeri olsun
+    bilginin durumu yaz
+    bilginin kanonik_adı yaz
+    güvenilir bilginin doğrulaması olsun
+    güvenilir ise
+        "doğrulanmış" yaz
+    değilse
+        "doğrulanmamış" yaz
+    satırlar bilginin kayıtları olsun
+    satırların adedini yaz
+    satırlardaki her satır için
+        satırın "öncelik" değeri yaz
+        satırın "hedef" değeri yaz
+        satırın "doğrulanmış" değeri yaz
+değilse
+    hata sonucun hatası olsun
+    hatanın kodunu yaz
+    veri hatanın verisi olsun
+    verinin "tür" değeri yaz
+"#;
+
+#[test]
+fn mx_yaniti_tek_sorguda_durum_dogrulama_kanonik_ad_ve_kayitlari_verir() {
+    let program = dil::kaynagi_derle(MX_YANITI).unwrap();
+    let ad = "ornek.test";
+    for (durum, dogrulanmis, kayitlar, beklenen) in [
+        (
+            Durum::KayitYok,
+            true,
+            vec![],
+            vec!["kayıt_yok", "hedef.test", "doğrulanmış", "0"],
+        ),
+        (
+            Durum::AlanYok,
+            false,
+            vec![],
+            vec!["alan_yok", "hedef.test", "doğrulanmamış", "0"],
+        ),
+        (
+            Durum::Var,
+            false,
+            vec![mx(0, "")],
+            vec![
+                "var",
+                "hedef.test",
+                "doğrulanmamış",
+                "1",
+                "0",
+                ".",
+                "yanlış",
+            ],
+        ),
+        (
+            Durum::Var,
+            true,
+            vec![mx(5, "a.test"), mx(20, "b.test")],
+            vec![
+                "var",
+                "hedef.test",
+                "doğrulanmış",
+                "2",
+                "5",
+                "a.test",
+                "doğru",
+                "20",
+                "b.test",
+                "doğru",
+            ],
+        ),
+    ] {
+        let mut io = ToplayanIo::yeni(Vec::new());
+        io.dns_bolgesi.insert(
+            (ad.into(), KayitTuru::Mx),
+            Ok(Cozum {
+                durum,
+                dogrulanmis,
+                kanonik_ad: "hedef.test".into(),
+                kayitlar: kayitlar
+                    .into_iter()
+                    .map(|mut k| {
+                        k.ad = "hedef.test".into();
+                        k
+                    })
+                    .collect(),
+            }),
+        );
+        assert_eq!(calistir(MX_YANITI, &mut io), beklenen);
+        assert_eq!(io.dns_sorgulari, [(ad.to_string(), KayitTuru::Mx, 5_000)]);
+        let mut kayit = dil::yorumlayici::IzKaydedenIo::yeni(io);
+        calistir_io(&program, &mut kayit).unwrap();
+        let mut tekrar =
+            dil::yorumlayici::IzYenidenOynatici::yeni(&kayit.iz_metni().unwrap()).unwrap();
+        calistir_io(&program, &mut tekrar).unwrap();
+        assert_eq!(tekrar.cikti, beklenen);
+        tekrar.bitir().unwrap();
+    }
+}
+
+#[test]
+fn mx_yaniti_izin_tur_ve_salt_okunur_alan_sinirlarini_korur() {
+    let program = dil::kaynagi_derle(MX_YANITI).unwrap();
+    let yok = YetkinlikPolitikasi::proje(Default::default(), Default::default());
+    let tani = dil::cozumleyici::yetkinlikleri_denetle(&program, &yok).unwrap_err();
+    assert!(tani.mesaj.contains("dns"), "{tani:?}");
+    for (once, sonra, kod) in [
+        ("\"ornek.test\"", "42", "T034"),
+        ("bilginin durumu yaz", "bilginin bölgesi yaz", "T028"),
+        (
+            "bilginin durumu yaz",
+            "bilginin durumu \"var\" olsun",
+            "T028",
+        ),
+    ] {
+        let kaynak = MX_YANITI.replace(once, sonra);
+        assert_eq!(
+            dil::kaynagi_derle(&kaynak).unwrap_err().kod,
+            kod,
+            "{kaynak}"
+        );
+    }
+    let mut io = ToplayanIo::yeni(Vec::new());
+    assert_eq!(
+        calistir(&MX_YANITI.replace("ornek.test", "örnek.test"), &mut io),
+        ["C033", "geçersiz_ad"]
+    );
+    assert!(io.dns_sorgulari.is_empty());
 }

@@ -18,6 +18,7 @@ pub const WEB_HAM_GOVDE: &str = "web.istek_ham_govdesi";
 pub const WEB_BIRINCIL_SUREC: &str = "web.birincil_surec";
 pub const PAROLA_DOGRULA: &str = "guvenlik.parola_dogrula";
 pub const WEB_OTURUMLARINI_LISTELE: &str = "web.oturumlarini_listele";
+pub const WEB_OTURUMLARINI_IPTAL_ET: &str = "web.oturumlarini_iptal_et";
 pub const WEB_OTURUMUNU_IPTAL_ET: &str = "web.oturumunu_iptal_et";
 /// K-210: `<parola>nın argon2 özeti` — Argon2id PHC parola özeti üretimi.
 pub const PAROLA_OZETI: &str = "guvenlik.parola_ozeti";
@@ -70,9 +71,11 @@ pub const DOSYA_ARALIK_METIN: &str = "dosya.aralik_metin";
 /// K-389: `<yol> dosyasının <konum> baytından <n> baytını base64 okumayı dene`
 /// — ikili aralık RFC 4648 base64 Metin Sonucu olarak.
 pub const DOSYA_ARALIK_BASE64: &str = "dosya.aralik_base64";
+pub const DOSYA_ARALIK_HAM: &str = "dosya.aralik_ham";
 /// K-389: `<içerik> base64 çözerek <yol> dosyasına yazmayı dene` — MIME base64'ü
 /// çözüp yeni dosyaya no-clobber bayt-kesin yazar → `yol`/`sha256`/`bayt` sözlüğü.
 pub const DOSYA_BASE64_YAZ: &str = "dosya.base64_cozerek_yaz";
+pub const DOSYA_HAM_YAZ: &str = "dosya.ham_yaz";
 /// K-389: `<içerik> base64 çözerek <yol> dosyasına eklemeyi dene` — akışlı ekleme.
 pub const DOSYA_BASE64_EKLE: &str = "dosya.base64_cozerek_ekle";
 /// K-389: `<içerik> quoted_printable çözerek <yol> dosyasına yazmayı dene`.
@@ -106,9 +109,11 @@ pub const BAGLANTI_NOKTA_BLOGU: &str = "ag.baglanti_nokta_blogu";
 pub const BAGLANTI_BAYT_BLOGU: &str = "ag.baglanti_bayt_blogu";
 /// K-384 (ZM-F031): `bağlantıdan <n> bayt okumayı dene` → Metin Sonucu.
 pub const BAGLANTI_BAYT_OKU: &str = "ag.baglanti_bayt_oku";
+pub const BAGLANTI_HAM_OKU: &str = "ag.baglanti_ham_oku";
 /// K-384 (ZM-F031): `bağlantıya <metin> parçasını yazmayı dene` — satır
 /// sonu eklemeden → TamSayı Sonucu.
 pub const BAGLANTI_PARCA_YAZ: &str = "ag.baglanti_parca_yaz";
+pub const BAGLANTI_HAM_YAZ: &str = "ag.baglanti_ham_yaz";
 /// K-384: `bağlantıya <yol> dosyasını aktarmayı dene` → TamSayı Sonucu.
 pub const BAGLANTI_DOSYA_AKTAR: &str = "ag.baglanti_dosya_aktar";
 /// K-396 (RFC-0039 A2d, ZM-F040): `<yol> dosyasını base64 satırlarıyla
@@ -150,6 +155,9 @@ pub const BAGLANTI_TLS_ISTEMCI: &str = "ag.baglanti_tls_istemci";
 /// K-390 (RFC-0044 B1): `<ad> için MX kayıtlarını sorgulamayı dene` →
 /// kayıt başına satırlı Metin sözlük listesi Sonucu (C033 `tür` verili ret).
 pub const DNS_MX: &str = "dns.mx_sorgula";
+/// K-390/K-397: `<ad> için MX yanıtını almayı dene` → aynı sorgudan
+/// durum, doğrulama, kanonik ad ve satırlar (boş MX'te de).
+pub const DNS_MX_YANITI: &str = "dns.mx_yaniti";
 /// K-390: `<ad> için TXT kayıtlarını sorgulamayı dene`.
 pub const DNS_TXT: &str = "dns.txt_sorgula";
 /// K-390: `<ad> için adres kayıtlarını sorgulamayı dene` (A, sonra AAAA).
@@ -204,7 +212,9 @@ pub fn baglanti_islemi_mi(kimlik: &str) -> bool {
             | BAGLANTI_NOKTA_BLOGU
             | BAGLANTI_BAYT_BLOGU
             | BAGLANTI_BAYT_OKU
+            | BAGLANTI_HAM_OKU
             | BAGLANTI_PARCA_YAZ
+            | BAGLANTI_HAM_YAZ
             | BAGLANTI_DOSYA_AKTAR
             | BAGLANTI_BASE64_AKTAR
             | BAGLANTI_BASE64_ARALIK_AKTAR
@@ -223,6 +233,7 @@ pub enum IntrinsicTuru {
     MetinSozlukSonucu,
     MetinListesi,
     MetinSozlukListesiSonucu,
+    MxYanitiSonucu,
     MetinListesiSonucu,
     MetinSonucu,
     TamSayiSonucu,
@@ -343,6 +354,14 @@ pub const TANIMLAR: &[IntrinsicTanimi] = &[
         tur_hatasi: "MX sorgusunun alan adı Metin olmalı.",
     },
     IntrinsicTanimi {
+        kimlik: DNS_MX_YANITI,
+        yetkinlik: Yetkinlik::Dns,
+        arguman_turleri: METIN,
+        donus_turu: IntrinsicTuru::MxYanitiSonucu,
+        etki: IntrinsicEtkisi::DisOkuma,
+        tur_hatasi: "MX sorgusunun alan adı Metin olmalı.",
+    },
+    IntrinsicTanimi {
         kimlik: DNS_TXT,
         yetkinlik: Yetkinlik::Dns,
         arguman_turleri: METIN,
@@ -407,12 +426,28 @@ pub const TANIMLAR: &[IntrinsicTanimi] = &[
         tur_hatasi: "Dosyaya alınacak bayt sayısı TamSayı olmalı.",
     },
     IntrinsicTanimi {
+        kimlik: BAGLANTI_HAM_OKU,
+        yetkinlik: Yetkinlik::AgDinleyici,
+        arguman_turleri: SAYI,
+        donus_turu: IntrinsicTuru::BaytlarSonucu,
+        etki: IntrinsicEtkisi::GeriAlinamaz,
+        tur_hatasi: "Okunacak ham bayt sayısı TamSayı olmalı.",
+    },
+    IntrinsicTanimi {
         kimlik: BAGLANTI_BAYT_OKU,
         yetkinlik: Yetkinlik::AgDinleyici,
         arguman_turleri: SAYI,
         donus_turu: IntrinsicTuru::MetinSonucu,
         etki: IntrinsicEtkisi::GeriAlinamaz,
         tur_hatasi: "Okunacak bayt sayısı TamSayı olmalı.",
+    },
+    IntrinsicTanimi {
+        kimlik: BAGLANTI_HAM_YAZ,
+        yetkinlik: Yetkinlik::AgDinleyici,
+        arguman_turleri: &[IntrinsicTuru::Baytlar],
+        donus_turu: IntrinsicTuru::TamSayiSonucu,
+        etki: IntrinsicEtkisi::GeriAlinamaz,
+        tur_hatasi: "Bağlantıya yazılacak veri Baytlar olmalı.",
     },
     IntrinsicTanimi {
         kimlik: BAGLANTI_PARCA_YAZ,
@@ -578,6 +613,14 @@ pub const TANIMLAR: &[IntrinsicTanimi] = &[
         donus_turu: IntrinsicTuru::MetinSozlukListesiSonucu,
         etki: IntrinsicEtkisi::WebAdaptoru,
         tur_hatasi: "Oturumları listelenecek kullanıcı Metin olmalı.",
+    },
+    IntrinsicTanimi {
+        kimlik: WEB_OTURUMLARINI_IPTAL_ET,
+        yetkinlik: Yetkinlik::WebOturumu,
+        arguman_turleri: METIN,
+        donus_turu: IntrinsicTuru::TamSayiSonucu,
+        etki: IntrinsicEtkisi::WebAdaptoru,
+        tur_hatasi: "Oturumları iptal edilecek kullanıcı Metin olmalı.",
     },
     IntrinsicTanimi {
         kimlik: WEB_OTURUMUNU_IPTAL_ET,
@@ -791,12 +834,28 @@ pub const TANIMLAR: &[IntrinsicTanimi] = &[
         tur_hatasi: "Okunacak dosya yolu Metin, konum ve bayt sayısı TamSayı olmalı.",
     },
     IntrinsicTanimi {
+        kimlik: DOSYA_ARALIK_HAM,
+        yetkinlik: Yetkinlik::DosyaOkuma,
+        arguman_turleri: METIN_VE_IKI_SAYI,
+        donus_turu: IntrinsicTuru::BaytlarSonucu,
+        etki: IntrinsicEtkisi::DisOkuma,
+        tur_hatasi: "Okunacak dosya yolu Metin, konum ve bayt sayısı TamSayı olmalı.",
+    },
+    IntrinsicTanimi {
         kimlik: DOSYA_ARALIK_BASE64,
         yetkinlik: Yetkinlik::DosyaOkuma,
         arguman_turleri: METIN_VE_IKI_SAYI,
         donus_turu: IntrinsicTuru::MetinSonucu,
         etki: IntrinsicEtkisi::DisOkuma,
         tur_hatasi: "Okunacak dosya yolu Metin, konum ve bayt sayısı TamSayı olmalı.",
+    },
+    IntrinsicTanimi {
+        kimlik: DOSYA_HAM_YAZ,
+        yetkinlik: Yetkinlik::DosyaYazma,
+        arguman_turleri: &[IntrinsicTuru::Baytlar, IntrinsicTuru::Metin],
+        donus_turu: IntrinsicTuru::MetinSozlukSonucu,
+        etki: IntrinsicEtkisi::DisYazma,
+        tur_hatasi: "Yazılacak veri Baytlar, hedef dosya yolu Metin olmalı.",
     },
     IntrinsicTanimi {
         kimlik: DOSYA_BASE64_YAZ,

@@ -173,6 +173,10 @@ impl Drop for Sunucu {
 
 /// `implicit`: dinleyici `tls_dinleyicileri` içinde. `ortam`: TLS değişkenleri.
 fn baslat(implicit: bool, ortam: &[(&str, &str)], ek_proje: &str) -> Sunucu {
+    kaynakla_baslat(implicit, ortam, ek_proje, SUNUCU)
+}
+
+fn kaynakla_baslat(implicit: bool, ortam: &[(&str, &str)], ek_proje: &str, kaynak: &str) -> Sunucu {
     use std::os::unix::process::CommandExt;
     let dinleyici = TcpListener::bind("127.0.0.1:0").unwrap();
     let adres = dinleyici.local_addr().unwrap();
@@ -194,7 +198,7 @@ fn baslat(implicit: bool, ortam: &[(&str, &str)], ek_proje: &str) -> Sunucu {
         ),
     )
     .unwrap();
-    std::fs::write(kok.join("ana.dil"), SUNUCU).unwrap();
+    std::fs::write(kok.join("ana.dil"), kaynak).unwrap();
     let mut komut = Command::new("/bin/sh");
     komut
         .arg("-c")
@@ -463,4 +467,72 @@ fn tls_kimligi_dogrulanir_anahtar_sizmaz_credential_dizini_okunur() {
     let cikti = sunucu.cocuk.take().unwrap().wait_with_output().unwrap();
     assert_eq!(cikti.status.code(), Some(2));
     assert!(!String::from_utf8_lossy(&cikti.stderr).contains("BEGIN"));
+}
+
+#[test]
+fn imap_ham_baytlar_tls_uzerinde_dosyaya_ugramaz() {
+    let kimlik = kimlik_uret();
+    let ortam = tls_ortami(&kimlik);
+    let kaynak = include_str!("../../dogfood/urun-h/imap-ham-baytlar/ana.dil")
+        .replace("\"imap_v4\" dinleyicisinde", "\"posta\" dinleyicisinde");
+    let sunucu = kaynakla_baslat(
+        true,
+        &ortam_ref(&ortam),
+        "bağlantı_satır_sınırı 8192 olsun\n",
+        &kaynak,
+    );
+    for surum in [&rustls::version::TLS13, &rustls::version::TLS12] {
+        let mut tls = tls_baglan(baglan(&sunucu), &kimlik.ca, &[surum]);
+        tls.write_all(b"5\r\n\x00\x80").unwrap();
+        tls.write_all(b"\xff\r\nA2 NOOP\r\n").unwrap();
+        tls.flush().unwrap();
+        let mut yanit = Vec::new();
+        tls.take(100).read_to_end(&mut yanit).unwrap();
+        assert_eq!(yanit, b"\x00\x80\xff\r\nA2 OK 800dd28a75a5b25650c7017756a8637a27fdf5779f8bcd50f7e10892c751b307\r\n");
+    }
+}
+
+#[test]
+fn yazma_suresi_tls_kuyrugunda_okumayan_esi_keser() {
+    let kimlik = kimlik_uret();
+    let ortam = tls_ortami(&kimlik);
+    let kaynak = include_str!("../../dogfood/urun-h/imap-yazma-suresi/ana.dil")
+        .replace("\"imap_v4\"", "\"posta\"");
+    let mut sunucu = kaynakla_baslat(
+        true,
+        &ortam_ref(&ortam),
+        "bağlantı_yazma_süresi 1 olsun\n",
+        &kaynak,
+    );
+    // TLS kapanış kaydının teslimine güvenme. C030'u doğrudan gözle.
+    let stderr = sunucu.cocuk.as_mut().unwrap().stderr.take().unwrap();
+    let (ilet, al) = std::sync::mpsc::channel();
+    std::thread::spawn(move || {
+        for satir in BufReader::new(stderr).lines().map_while(Result::ok) {
+            if satir.contains("C030") {
+                let _ = ilet.send(satir);
+            }
+        }
+    });
+    let mut a = BufReader::new(tls_baglan(
+        baglan(&sunucu),
+        &kimlik.ca,
+        rustls::ALL_VERSIONS,
+    ));
+    assert_eq!(satir(&mut a), "+ hazır");
+    a.get_mut().write_all(b"A1 FETCH\r\n").unwrap();
+    assert_eq!(satir(&mut a), "* 1 FETCH (UID 1 FLAGS ())");
+    let hata = al.recv_timeout(Duration::from_secs(30)).expect("C030");
+    assert!(
+        hata.contains("bağlantı_yazma_süresi") && hata.contains("yazılamadı"),
+        "{hata}"
+    );
+    let mut b = BufReader::new(tls_baglan(
+        baglan(&sunucu),
+        &kimlik.ca,
+        rustls::ALL_VERSIONS,
+    ));
+    assert_eq!(satir(&mut b), "+ hazır");
+    b.get_mut().write_all(b"A2 NOOP\r\n").unwrap();
+    assert_eq!(satir(&mut b), "A2 OK");
 }

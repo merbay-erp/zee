@@ -23,6 +23,29 @@ pub const OKUMA_PARCASI: usize = 4096;
 pub const SATIR_SINIRI_ALT: usize = 64;
 pub const SATIR_SINIRI_UST: usize = 65_536;
 
+/// K-376: iki ailede de tek bir UDP yükü için uygulanan mutlak tavan.
+pub const DATAGRAM_UST: usize = 65_507;
+
+/// Tek görev bir kez, aldığı yükün en çok üç katıyla yanıt verebilir.
+/// Boş pakete boş datagram dışında yanıt verilmez.
+pub fn datagram_yanit_siniri(
+    es: std::net::SocketAddr,
+    gelen: usize,
+    proje_siniri: usize,
+) -> Option<usize> {
+    let tavan = proje_siniri.min(DATAGRAM_UST);
+    let uygun = match es.ip() {
+        std::net::IpAddr::V4(ip) => !ip.is_broadcast(),
+        std::net::IpAddr::V6(ip) => ip.to_ipv4_mapped().is_none(),
+    };
+    (uygun
+        && es.port() != 0
+        && !es.ip().is_multicast()
+        && !es.ip().is_unspecified()
+        && gelen <= tavan)
+        .then(|| (3 * gelen).min(tavan))
+}
+
 /// Bir projenin bağlantı yüzeyi sınırları (proje.dil P020; K-381).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct BaglantiAyari {
@@ -32,8 +55,10 @@ pub struct BaglantiAyari {
     pub uzak_adres_siniri: usize,
     /// CRLF dahil en çok satır baytı (okuma ve yazma).
     pub satir_siniri: usize,
-    /// Bir okuma ya da tıkanan yazma çağrısının mutlak süresi.
+    /// Okumanın ve ayrı yazma süresi yoksa tıkanan yazmanın mutlak süresi.
     pub bosta_suresi_ms: i64,
+    /// K-471: bekleyen çıkışta soket yazmaları arasında izin verilen süre.
+    pub yazma_suresi_ms: Option<i64>,
     /// Bağlantı görevinin mutlak ömrü.
     pub omur_ms: i64,
     /// Sınır dolunca yazılan tek satır (CRLF'yi çalışma zamanı ekler).
@@ -63,6 +88,7 @@ impl Default for BaglantiAyari {
             uzak_adres_siniri: 8,
             satir_siniri: 1000,
             bosta_suresi_ms: 300_000,
+            yazma_suresi_ms: None,
             omur_ms: 3_600_000,
             dolu_yaniti: None,
             tls: None,

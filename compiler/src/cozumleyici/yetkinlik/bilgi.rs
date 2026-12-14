@@ -67,6 +67,7 @@ impl Bilgi {
                 dinleyici,
                 govde,
                 satir,
+                ..
             } => {
                 self.ekle(Yetkinlik::AgDinleyici, (*satir, 1, 1));
                 ifade_bilgisi(dinleyici, self);

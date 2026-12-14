@@ -1,5 +1,16 @@
 TÜRKÇE PROGRAMLAMA DİLİ
 
+14 Aralık 2026'da `5f60c9b6` üzerinde
+[37 ortam testinin tamamı](p36-ignored-kampanyasi-20261214.md)
+geçti. Üç milyon satırlık IMAP örneği diğer istemciye de hizmet verdi.
+[K-404 sonrası bellek ölçümü](soak.md) `9c3aa71f` kaynağında geçti.
+Canlı ürünlerin yeni ikiliye geçişi ve sahadaki ölçümleri açık.
+
+K-474 ile [faz matrisi](faz-test-matrisi.md) derleme dizinini koşu boyunca
+ayırır. [K-345](semantic-regresyon-korpusu.md) işçi grubu testinde tek bir
+sağlık yanıtının bütünlüğü ve her PID'nin benzersizliği sınanır. İlk rc.4
+denemesinin nedeni için yeterli kayıt yoktur.
+
 > `a57290f7a1c1fad07cda3f266b2a221f09aa6404` için [K-298 yerel kabulü](urunlesme-k298-kabul-20261016.md) dört stdio kohortunda gözlemsel p95 200 ms hedefini, macOS teslim/kurulum, ordinary UTF-16 ve dar IDE işlev kabulünü kaydeder. Aynı SHA'da ikinci RSS ve dört ASan/Miri3/tam RC kapısı geçti; K-298 dar kabulü kapalı, P19 kısmi kalır. Belge takip commit’i gerçek dış son kapı makbuzuna bağlıdır. [S4](urunlesme-s4-kabul-20261015.md) ve [S3](urunlesme-s3-kabul-20261015.md) kendi kaynaklarında tarihseldir; ürün, insan, fiziksel platform ve yayın kapıları açıktır.
 
 K-299 kabul koşucusu bakımının dar durumu: **dar kaynak/native/arşiv kapsamı kapalı; toplu commit öncesi son belge kapısı gerekli**.
@@ -157,7 +168,10 @@ yalnız rota kapsamındaki `oturum` sözlüğüne açtı; istemci girdisi ve otu
 sırları bu sınırın dışındadır. K-188/ADR-079 aynı gerçek ürünün güvenlik yaşam
 döngüsü için kullanıcı oturumlarını sır taşımayan özet kimlikle listeleme ve
 ortak depoda tekil iptal yüzeyini ekledi; ham bearer/CSRF açılmadı ve syntax
-freeze yeniden başladı. K-330/ADR-158 gerçek mini ERP (ürün G) talebiyle
+freeze yeniden başladı. K-404/GB-225 ürün H için toplu iptali ve girişin
+ortak kilitte kullanıcı nesliyle doğrulanmasını ekledi. İki işçi her iki
+sırada sınandı. [Ürün geçişi](web-production-profili.md), bağımsız parola
+tablosuyla uzlaştırma ve gerçek ZeeMail kabulü açık. K-330/ADR-158 gerçek mini ERP (ürün G) talebiyle
 kimlikli oturum ömrünü proje bildirimine (300 sn–30 gün) ve isteğe bağlı kayar
 yenilemeye açtı; 30 günlük mutlak tavan, anonim oturumun mutlaklığı ve sunucu
 tarafı çıkış korunur. K-335/ADR-160 zee-cekirdek W3 talebiyle sabit
@@ -167,6 +181,12 @@ yanıtında `public, max-age=0, s-maxage=N` alır; oturum/CSRF/çerez kullanım�
 T057, diğer yöntem T056'dır. `Vary`, ETag ve önbellek temizleme açık
 sınırdır. Secret dağıtımı, çok-hostlu backend ve idempotency ayrı deployment/RFC
 kapılarıdır.
+
+**K-376 UDP eki (ürün J).** [RFC-0054](../rfcs/0054-adli-udp-datagramlari.md)
+ile adlı UDP dinleyicisinde paket başına görev, tam yük ve gönderen
+bilgisi, o gönderene tek yanıt gerçekleşti. TCP ve UDP ayrı adlarla
+aynı kapıyı kullanabilir. DTLS, giden UDP, hız kotası ve ürünün
+uçtan uca kabulü açıktır.
 
 Genel ağ sunucusu yetkinliği (IPv4/IPv6 dinleyici, bağlantı ve bayt akışı,
 sunucu TLS'i, binlerce uzun oturum için engellemeyen IO, DNS MX/TXT, imza
@@ -180,7 +200,8 @@ aile/adres/kapı/V6ONLY doğrulanır; `"<ad>" dinleyicisinde bağlantı
 geldiğinde` bloğu bağlantı kabul eder, CRLF satırı okur/yazar (çıplak CR/LF,
 uzun satır, kodlama reddi), eşzamanlı oturumlar tek iş parçacıklı bağlantı
 scheduler'ında `poll(2)` ile ilerler; bağlantı/uzak adres sınırı ve kibar
-ret, mutlak boşta süresi, 64 KiB geri basınç, SIGTERM boşaltması;
+ret, mutlak okuma süresi, isteğe bağlı `bağlantı_yazma_süresi` ile TCP ve
+TLS çıkışında ilerleme denetimi (K-471, GB-224), 64 KiB geri basınç, SIGTERM boşaltması;
 `NOTIFY_SOCKET` varsa `READY=1`/`STOPPING=1`; ayrıcalıksız `~@privileged`
 sandbox'ta çalışır (gerçek systemd 255 ölçümü, CI adımı). A2b ile sunucu
 TLS'i: implicit TLS dinleyicileri ve STARTTLS (enjeksiyon reddi, TLS
@@ -231,7 +252,10 @@ dilim B `yeni uygulama parolası` ve kimlikli HMAC anahtarlarını
 (`uygulama_parolası_anahtarları`) ekledi; dilim C `dav istemcisi gerekli`
 sınıfını (PROPFIND/REPORT, çerezsiz Basic, kovalar, CSRF muafiyeti, ayrı
 DAV origin'i, OPTIONS) açtı; dilim D başlık okumayı, ham DAV gövdesini ve
-ETag'i ekledi (RFC-0047 kabul, uygulandı; saha kabulü ürünle). K-391 ([ADR-168](../adr/168-istek-boyut-sinirlari-ve-govde-asimi.md)
+ETag'i ekledi. K-364 ZM-ZEE-04 ekiyle MKCALENDAR, MKCOL, PROPPATCH ve
+zamanlama POST'u `tam` kapsamıyla çalışır. [Ürün örneği](../dogfood/urun-h/korpus/zm-zee-04-dav-yazma.dil)
+sahibi doğrular. Kalıcı koleksiyonlar, davet teslimi ve istemci kabulü
+üründe açıktır. K-391 ([ADR-168](../adr/168-istek-boyut-sinirlari-ve-govde-asimi.md)
 Dilim 1, ZM-F037) multipart metin alanlarını sıradan form alanı yaptı
 (dosyasız form, metin toplamı 64 KiB) ve `gövde_aşımı_rotası` ile gövde
 boyutu 413'ünü salt okuma GET sayfasına bağladı. **Açık:** `inline`/Range/ETag
@@ -242,6 +266,12 @@ Outlook POX'un kimliksiz yarısı K-405/ADR-179 `herkese açık makine uç nokta
 ve `veritabanı_parametre_sınırı`nı (≤ 4 MiB, toplam 6 400 KiB) ekledi;
 hermetik adaptörde bu bütçeler açıktır. V1 sözü değildir.
 
+K-473 ile tek bağlantı görevinde `Baytlar` üzerinden tam okuma ve ham
+yazma, dosyada 1 MiB pencere ve atomik yeni hedef uygulandı.
+[ZeeMail küçültmesi](../dogfood/urun-h/imap-ham-baytlar/ana.dil) gerçek
+TCP ve TLS üzerinde geçici dosya açmadan çalışır. Ürünün kendi deposunda
+geçiş ve performans ölçümü halen açıktır.
+
 Giden teslimin ağ tarafı **gerçekleşti**: K-397
 ([ADR-173](../adr/173-giden-tcp-ve-istemci-starttls.md),
 [RFC-0044](../rfcs/0044-dns-posta-kimlik-dogrulama-ve-teslim-guvenligi.md)
@@ -250,7 +280,9 @@ B4a) ile `"<ana>:<kapı>" adresine bağlanmayı dene` `ağ_hedefleri`
 public IP, tek çözümleme, denetlenen IP'ye sabitleme) giden TCP açar; A2/A2c
 bağlantı kalıpları bu bağlantıda çalışır. `bağlantıda TLS istemcisi
 başlatmayı dene "<ad>" ile` rustls istemci STARTTLS'idir; PKIX sonucu açık
-alan, SPKI/sertifika özetleri DANE için. MTA-STS ilkesi `https://mta-sts.*`
+alan, SPKI/sertifika özetleri DANE için. B4c'de [DANE-TA örneği](../dogfood/urun-h/korpus/zm-f041-dane-ta.dil)
+yalnız istenen MX adına geçerli yol kurulan CA'ların özetlerini kullanır.
+Bunu yerel STARTTLS sınaması doğrular (GB-223). MTA-STS ilkesi `https://mta-sts.*`
 ile mevcut HTTP istemcisinden. MX → IP yolu K-390 B1a çözücüsüdür; IP
 değişmeziyle bağlanma ikinci ad çözümü yapmaz. K-428 (ZM-F056) ile yanıt
 beklerken geri basınçta kalan TLS kaydı ve giden tampon boşalır; yüksek
@@ -258,7 +290,10 @@ gecikmeli MX'e büyük DATA gövdesi artık kilitlenmez. Giden DKIM imzası da
 **gerçekleşti** (K-397 Dilim 2, [ADR-174](../adr/174-dkim-imza-ilkeli.md)):
 `dkim_anahtarları` credential anahtarı ve imza kâhini önlemiyle
 `imzalamayı dene`. **Açık:** gerçek internette DANE/MTA-STS teslim ve
-`dkim=pass` kanıtı. Açılışta yayımlanmış DKIM anahtarı denetimi K-413 ile
+`dkim=pass` kanıtı. K-390/K-397'de `MX yanıtını almayı dene` boş
+yanıtta da durum, doğrulama ve kanonik adı aynı sorgudan verir. Eski
+liste sorguları değişmedi. GB-219'daki STS kararı yalnız [yerel ürün örneğinde](../dogfood/urun-h/korpus/zm-r006-bos-mx.dil)
+sınandı. Açılışta yayımlanmış DKIM anahtarı denetimi K-413 ile
 gerçekleşti; K-424 (ZM-F050) ile çok alanlı kurulum 128 anahtara kadar
 bildirilir, TXT denetimi 16'lık eşzamanlı gruplarla yapılır. V1 sözü değildir.
 

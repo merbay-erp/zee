@@ -39,19 +39,14 @@ pub(super) fn degerlendir(
             basarili: true,
             icerik: Box::new(icerik),
         },
-        Err(tur) => Deger::Sonuc {
-            basarili: false,
-            icerik: Box::new(Deger::Hata(Box::new(HataDegeri {
-                kod: "C018".into(),
-                mesaj: "HTTP işlemi başarısız; sır içeren ayrıntılar gizlendi".into(),
-                neden: None,
-                // K-450: yalnız sabit sınıf adı; adaptör ayrıntısı taşınmaz.
-                veri: tur
-                    .map(|tur: &str| ("tür".into(), Deger::Metin(tur.into())))
-                    .into_iter()
-                    .collect(),
-            }))),
-        },
+        Err(tur) => Deger::hatali_sonuc(
+            "C018",
+            "HTTP işlemi başarısız; sır içeren ayrıntılar gizlendi",
+            // K-450: Yalnız sabit sınıf adı taşınır.
+            tur.map(|tur: &str| ("tür".into(), Deger::Metin(tur.into())))
+                .into_iter()
+                .collect(),
+        ),
     })
 }
 

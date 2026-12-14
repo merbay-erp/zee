@@ -287,6 +287,7 @@ impl Gezici {
                 dinleyici,
                 govde,
                 satir,
+                ..
             } => {
                 self.ifade(dinleyici, *satir, d + 1)?;
                 self.blok(govde, d + 1)?;

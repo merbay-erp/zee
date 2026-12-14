@@ -59,3 +59,27 @@ pub(super) fn ozellik_kelimesi(ozellik: &Ozellik) -> &'static str {
         }
     }
 }
+
+/// K-390/K-397: dört salt okunur alan. İyelik biçimleri yalnız bu
+/// yanıta aittir, kullanıcı yapılarının kök çözümü değişmez.
+pub(super) fn mx_yaniti_alani(alan: &mut String, satir: usize) -> Result<Tur, Tani> {
+    for (ad, iyelik, tur) in [
+        ("durum", "durumu", Tur::Metin),
+        ("doğrulama", "doğrulaması", Tur::Mantiksal),
+        ("kanonik_ad", "kanonik_adı", Tur::Metin),
+        ("kayıtlar", "kayıtları", Tur::Liste(VeriTuru::MetinSozluk)),
+    ] {
+        if alan == ad || alan == iyelik {
+            *alan = ad.into();
+            return Ok(tur);
+        }
+    }
+    Err(Tani::yeni(
+        "T028",
+        format!("MX yanıtında `{alan}` alanı yok."),
+        satir,
+        1,
+        1,
+    )
+    .onerili("Yanıtın durumu, doğrulaması, kanonik_adı veya kayıtları okunabilir.".into()))
+}

@@ -3,7 +3,7 @@
 - **Durum:** **kısmi kabul** — Dilim A, B ve C 12 Aralık 2026'da uygulandı
   ([ADR-185](../adr/185-baytlar-deger-turu.md), [ADR-186](../adr/186-konumlu-bayt-okuma.md),
   [ADR-187](../adr/187-tamsayi-yazimi-ve-yerinde-buyume.md), spec/26). Dilim D
-  ayrı RFC'ye kalır.
+  [RFC-0053](0053-sinirli-bayt-gc.md) ile K-473 kapsamında uygulandı.
 - **Tarih:** 11 Aralık 2026
 - **İş:** K-459
 - **İlgili belgeler:** [RFC-0039](0039-ag-sunucusu-yetkinligi.md),
@@ -32,7 +32,7 @@ kodunda yaparak yazabilir. Bu RFC, sınırları dil tarafından denetlenen bir
 | A | `Baytlar` değer türü, kurma, karşılaştırma, birleştirme, metin/onaltılık/base64 dönüşüm | **uygulandı** (K-459) |
 | B | Konumlu, sınır denetimli okuma: `u8`/`u16be`/`u32be` alan ve dilim | **uygulandı** (K-459; okuyucu yerine durumsuz okuma, ADR-186) |
 | C | Aralık denetimli `u8`/`u16be`/`u32be` tamsayı yazımı, yerinde büyüme | **uygulandı** (K-459; uzunluk önekli yazım açılmadı, ADR-187) |
-| D | Bağlantıdan `Baytlar` okuma ve bağlantıya `Baytlar` yazma | ayrı RFC'ye kalır; çoklu bağlantı modeline bağlı |
+| D | Bağlantıdan `Baytlar` okuma ve bağlantıya `Baytlar` yazma | [RFC-0053](0053-sinirli-bayt-gc.md) uygulandı (K-473), mevcut bağlantı görevi |
 
 ## Hedef olmayanlar
 
@@ -289,5 +289,5 @@ vektörleri Dilim B ile birebir koşar.
 1. Biçim adları kısaltma mı (`u16be`) yoksa Türkçe tamlama mı olmalı?
    Kullanılabilirlik kartıyla karar verilir.
 2. `Baytlar` sözlük anahtarı olabilir mi? İlk sürümde hayır; yalnız değer.
-3. Dilim D'nin bağlantı yüzeyi: mevcut tek bağlantılı görev modelinde mi, yoksa
-   çoklu bağlantı modeliyle birlikte mi gelmeli? Öneri: onunla birlikte.
+3. Dilim D için tek bağlantılı görev modeli seçildi. Çoklu bağlantıya ihtiyaç
+   duymayan ürün H örneği RFC-0053 ile çalışır.

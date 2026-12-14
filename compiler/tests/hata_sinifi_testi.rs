@@ -26,12 +26,65 @@ fn gercek_hatalar_siniflanir() {
 
 #[test]
 fn programin_kendi_hatasi_belirsizdir() {
+    let kaynak = include_str!("../../regression/runtime/program-hatasi-sinifi.dil");
+    // PostgreSQL'in özel eşlemesi ve türsüz yerleşik kodlar da programdan gelebilir.
+    for kod in [
+        "C029",
+        "C025",
+        "C028",
+        "C013",
+        "SAYI_BICIMI",
+        "C030",
+        "DOLU",
+    ] {
+        assert_eq!(
+            calistir(&kaynak.replace("C029", kod)),
+            ["belirsiz"],
+            "{kod}"
+        );
+    }
+}
+
+#[test]
+fn sarmalayan_program_hatasi_ile_yeniden_yayilan_neden_ayrilir() {
     let cikti = calistir(
-        "işlem kuyruğa yaz\n    boş_yeri TamSayı olarak al\n    Metin sonucu döndürür\n\n    boş_yer 0 dan büyükse\n        \"yazıldı\" döndür\n    \"C030\" kodlu \"dolu\" hatasını döndür\n\ndolu 0 ile kuyruğa yaz olsun\ndolu başarısızsa\n    hata dolunun hatası olsun\n    hatanın sınıfı yaz\n",
+        r#"işlem yeniden yay
+    metni Metin olarak al
+    sonuç metnin sayısını almayı dene olsun
+    sonuç başarısızsa
+        hata sonucun hatası olsun
+        hata hatasını döndür
+    1 döndür
+
+işlem sar
+    metni Metin olarak al
+    sonuç metin için yeniden yay olsun
+    sonuç başarısızsa
+        neden sonucun hatası olsun
+        bilgi boş sözlük olsun
+        bilginin "tür" değeri "kapandı" olsun
+        "C030" kodlu "dolu" hatasını neden nedeniyle bilgi verisiyle döndür
+    1 döndür
+
+çıktı "12x" için sar olsun
+çıktı başarısızsa
+    hata çıktının hatası olsun
+    hatanın sınıfı yaz
+    hatanın json metni yaz
+    neden hatanın nedeni olsun
+    neden varsa
+        alt nedenin değeri olsun
+        altın sınıfı yaz
+"#,
     );
-    // Program derleyicinin kodunu taklit etse de `tür` taşımayan C030
-    // tabloda yoktur; sessizce "geçici" sayılmaz.
-    assert_eq!(cikti, ["belirsiz"]);
+    assert_eq!(
+        cikti,
+        [
+            "belirsiz",
+            r#"{"kod":"C030","mesaj":"dolu","neden":{"kod":"SAYI_BICIMI","mesaj":"\"12x\" sayıya çevrilemedi","neden":null,"veri":{}},"veri":{"tür":"kapandı"}}"#,
+            "kalıcı",
+        ]
+    );
 }
 
 #[test]

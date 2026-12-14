@@ -1,0 +1,46 @@
+# K-364 / ZM-ZEE-04. ZeeMail DAV yazma rotasından indirgeme.
+# Depolama yerine yalnız doğrulanmış sahibin ham yükünü geri verir.
+
+MKCALENDAR "/dav/takvim/" önekli adrese istek geldiğinde
+    dav istemcisi gerekli
+    kim oturumun "kullanıcı" değeri olsun
+    yol isteğin "yol" değeri olsun
+    beklenen "/dav/takvim/" ile kim ile "/" olsun
+    yol beklenene eşitse
+        gövde isteğin ham gövdesi olsun
+        gövde yanıtını 201 durumuyla gönder
+    değilse
+        "sahip uyuşmuyor" yanıtını 403 durumuyla gönder
+
+MKCOL "/dav/rehber/" önekli adrese istek geldiğinde
+    dav istemcisi gerekli
+    kim oturumun "kullanıcı" değeri olsun
+    yol isteğin "yol" değeri olsun
+    beklenen "/dav/rehber/" ile kim ile "/" olsun
+    yol beklenene eşitse
+        gövde isteğin ham gövdesi olsun
+        gövde yanıtını 201 durumuyla gönder
+    değilse
+        "sahip uyuşmuyor" yanıtını 403 durumuyla gönder
+
+PROPPATCH "/dav/ozellik/" önekli adrese istek geldiğinde
+    dav istemcisi gerekli
+    kim oturumun "kullanıcı" değeri olsun
+    yol isteğin "yol" değeri olsun
+    beklenen "/dav/ozellik/" ile kim ile "/" olsun
+    yol beklenene eşitse
+        gövde isteğin ham gövdesi olsun
+        gövde yanıtını 207 durumuyla gönder
+    değilse
+        "sahip uyuşmuyor" yanıtını 403 durumuyla gönder
+
+POST "/dav/giden/" önekli adrese istek geldiğinde
+    dav istemcisi gerekli
+    kim oturumun "kullanıcı" değeri olsun
+    yol isteğin "yol" değeri olsun
+    beklenen "/dav/giden/" ile kim ile "/" olsun
+    yol beklenene eşitse
+        gövde isteğin ham gövdesi olsun
+        gövde yanıtını 200 durumuyla gönder
+    değilse
+        "sahip uyuşmuyor" yanıtını 403 durumuyla gönder

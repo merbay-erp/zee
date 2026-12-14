@@ -1,0 +1,118 @@
+# K-473. İlk satır literal boyudur. İki parçadan sonra A2 NOOP gelir.
+# Yeni blok eskisinin dosyasını siler. Önce Baytlar değerine dönüştür.
+işlem parçayı al
+    uzunluğu TamSayı olarak al
+    Baytlar sonucu döndürür
+
+    blok bağlantıdan uzunluk baytı dosyaya almayı dene olsun
+    blok başarısızsa
+        hata bloğun hatası olsun
+        veri hatanın verisi olsun
+        tür verinin "tür" değeri olsun
+        tür hatasını döndür
+    blok başarılıysa
+        bilgi bloğun değeri olsun
+        yol bilginin "yol" değeri olsun
+        okuma yol dosyasının 0 baytından uzunluk baytını base64 okumayı dene olsun
+        okuma başarılıysa
+            kodlu okumanın değeri olsun
+            çözüm kodlunun base64 baytlarını almayı dene olsun
+            çözüm başarılıysa
+                çözümün değeri döndür
+    "dosya" hatasını döndür
+
+# Tek oturumluk örnekte yalnız oluşturabildiğimiz dosyayı sil.
+işlem dosyadan geçir
+    paketi Baytlar olarak al
+    gönderi Mantıksal olarak al
+    yolu Metin olarak al
+    Mantıksal döndürür
+
+    kodlu paketin base64 karşılığı olsun
+    yazım kodlu base64 çözerek yol dosyasına yazmayı dene olsun
+    yazım başarısızsa
+        yanlış döndür
+    tamam yanlış olsun
+    gönder ise
+        aktarım bağlantıya yol dosyasını aktarmayı dene olsun
+        aktarım başarılıysa
+            boy paketin bayt sayısı olsun
+            yazılan aktarımın değeri olsun
+            yazılan boya eşitse
+                tamam doğru olsun
+    değilse
+        denetim yol dosyasının sha256 özetini almayı dene olsun
+        denetim başarılıysa
+            özet paketin sha256 baytları olsun
+            beklenen özetin onaltılık karşılığı olsun
+            ölçülen denetimin değeri olsun
+            ölçülen beklenene eşitse
+                tamam doğru olsun
+    silme yol dosyasını silmeyi dene olsun
+    silme başarısızsa
+        yanlış döndür
+    tamam döndür
+
+işlem yanıtı ilet
+    adedi TamSayı olarak al
+    Metin sonucu döndürür
+
+    adet 8192 den büyükse
+        "boyut_aşımı" hatasını döndür
+    adet 2 den küçükse
+        "geçersiz" hatasını döndür
+    # İlk baytı ayırınca bayt gelmeden EOF ile yarım literal ayrışır.
+    ilk 1 için parçayı al olsun
+    ilk başarısızsa
+        hata ilkin hatası olsun
+        hata hatasını döndür
+    ilk başarılıysa
+        sol ilkin değeri olsun
+        kalan adet olsun
+        kalanı 1 azalt
+        son kalan için parçayı al olsun
+        son başarısızsa
+            hata sonun hatası olsun
+            tür hatanın mesajı olsun
+            tür "kapandı" ya eşitse
+                "yarım" hatasını döndür
+            hata hatasını döndür
+        son başarılıysa
+            sağ sonun değeri olsun
+            komut bağlantıdan satır okumayı dene olsun
+            komut başarılıysa
+                satır komutun değeri olsun
+                satır "A2 NOOP" a eşitse
+                    paket sol ile sağ olsun
+                    doğrulandı paket ve yanlış ve "literal.bin" ile dosyadan geçir olsun
+                    doğrulandı değilse
+                        "dosya" hatasını döndür
+                    gönderildi sol ve doğru ve "literal.bin" ile dosyadan geçir olsun
+                    gönderildi değilse
+                        "AKTARIM" kodlu "yazılamadı" hatasını döndür
+                    gönderildi sağ ve doğru ve "devam.bin" ile dosyadan geçir olsun
+                    gönderildi değilse
+                        "AKTARIM" kodlu "yazılamadı" hatasını döndür
+                    özet paketin sha256 baytları olsun
+                    özetin onaltılık karşılığı döndür
+    "komut" hatasını döndür
+
+"imap_v4" dinleyicisinde bağlantı geldiğinde
+    başlık bağlantıdan satır okumayı dene olsun
+    başlık başarılıysa
+        satır başlığın değeri olsun
+        sayı satırın sayısını almayı dene olsun
+        sayı başarılıysa
+            boy sayının değeri olsun
+            yanıt boy için yanıtı ilet olsun
+            yanıt başarılıysa
+                bağlantıya "A2 OK " ile yanıtın değeri satırını yaz
+            değilse
+                hata yanıtın hatası olsun
+                # Aktarım denenmişse hata satırı eksik gövdeye karışabilir.
+                kod hatanın kodu olsun
+                kod "AKTARIM" a eşit değilse
+                    bağlantıya "A2 NO " ile hatanın mesajı satırını yaz
+        değilse
+            bağlantıya "A2 NO geçersiz" satırını yaz
+    bağlantıyı kapat

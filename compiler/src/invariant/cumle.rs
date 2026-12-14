@@ -289,6 +289,7 @@ impl Denetleyici<'_> {
                 dinleyici,
                 govde,
                 satir,
+                ..
             } => {
                 self.ifadeyi_dogrula(dinleyici, &format!("{yol}.dinleyici"), *satir, false)?;
                 self.cumleleri_dogrula(govde, &format!("{yol}.gövde"), hoist_sonrasi)?;

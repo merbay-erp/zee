@@ -1,10 +1,11 @@
 //! K-390 (RFC-0044 B1, ADR-169): DNS sorgu intrinsic'lerinin yorumlayıcı
-//! sınırı. Başarı kayıt başına bir Metin sözlüğüdür (boş liste = kayıt yok
-//! ya da alan yok); başarısız Sonuç yalnız geçici hatadır (C033, `tür`).
+//! sınırı. Liste sorguları kayıt başına bir Metin sözlüğü verir. Ayrıntılı
+//! MX aynı çözümdeki durum, doğrulama ve kanonik adı da taşır. Başarısız
+//! Sonuç geçici hatadır (C033, `tür`).
 //! `posta.` önekli ilkeller (B1b/B2b) yorumlayici/posta.rs'e dağıtılır.
 use super::*;
 use crate::dns_teli::{Cozum, DnsHatasi, KayitTuru, KayitVerisi};
-use crate::intrinsic::{DNS_ADRES, DNS_MX, DNS_TLSA, DNS_TXT};
+use crate::intrinsic::{DNS_ADRES, DNS_MX, DNS_MX_YANITI, DNS_TLSA, DNS_TXT};
 
 /// Tek sorgunun Zee tarafındaki en uzun bütçesi (adaptör de 5 sn ile keser).
 const SORGU_MS: i64 = 5_000;
@@ -40,7 +41,7 @@ async fn intrinsic_degerlendir(
         return Err(ic_hata(satir));
     };
     let turler: &[KayitTuru] = match kimlik {
-        DNS_MX => &[KayitTuru::Mx],
+        DNS_MX | DNS_MX_YANITI => &[KayitTuru::Mx],
         DNS_TXT => &[KayitTuru::Txt],
         DNS_ADRES => &[KayitTuru::A, KayitTuru::Aaaa],
         DNS_TLSA => &[KayitTuru::Tlsa],
@@ -52,6 +53,18 @@ async fn intrinsic_degerlendir(
         let sonuc = io.dns_sorgula(ad, *tur, sure);
         son_tarihi_denetle(io, satir)?;
         match sonuc {
+            Ok(cozum) if kimlik == DNS_MX_YANITI => {
+                // Boş listeye kayıt eklemeden aynı çözümün üst bilgisini taşı.
+                return Ok(Deger::Sonuc {
+                    basarili: true,
+                    icerik: Box::new(Deger::Yapi(vec![
+                        ("durum".into(), metin(cozum.durum.yazimi())),
+                        ("doğrulama".into(), Deger::Mantiksal(cozum.dogrulanmis)),
+                        ("kanonik_ad".into(), metin(ad_yazimi(&cozum.kanonik_ad))),
+                        ("kayıtlar".into(), Deger::Liste(satirlari(&cozum))),
+                    ])),
+                });
+            }
             Ok(cozum) => satirlar.extend(satirlari(&cozum)),
             Err(hata) => return Ok(hata_sonucu(hata)),
         }
@@ -134,13 +147,9 @@ fn satirlari(cozum: &Cozum) -> Vec<Deger> {
 }
 
 fn hata_sonucu(hata: DnsHatasi) -> Deger {
-    Deger::Sonuc {
-        basarili: false,
-        icerik: Box::new(Deger::Hata(Box::new(HataDegeri {
-            kod: "C033".into(),
-            mesaj: format!("DNS sorgusu geçici olarak başarısız: {}", hata.mesaj),
-            neden: None,
-            veri: vec![("tür".into(), metin(hata.tur.yazimi()))],
-        }))),
-    }
+    Deger::hatali_sonuc(
+        "C033",
+        format!("DNS sorgusu geçici olarak başarısız: {}", hata.mesaj),
+        vec![("tür".into(), metin(hata.tur.yazimi()))],
+    )
 }

@@ -87,58 +87,74 @@ adaptörü henüz yoktur.
 
 ## Parola değişiminde öteki oturumları kapatma (K-404)
 
-Parola değiştirildiğinde ya da sıfırlandığında kullanıcının öteki cihazlardaki
-oturumları kapatılmalı, işlemi yapan oturum korunmalı ya da döndürülmelidir.
-Bunun için yeni bir dil ifadesi yoktur ve gerekmez: K-188 listeleme/iptal
-ifadeleri ile `oturuma al` döndürmesi yeterlidir (spec/12 §2, K-404 maddesi).
+**1.0.0-dev.** Parola değişimi ve sıfırlamasında hedef olarak hesabın
+girişte kullanılan kanonik adını verin. Adı oturumdan ya da doğrulanmış
+tek kullanımlık sıfırlama kaydından alın. Formdaki kullanıcı adını
+doğrudan kullanmayın. Aşağıdaki kesit rota içinde mevcut parola ve yeni
+parola ilkesi doğrulandıktan sonraki aşamayı gösterir.
 
 ```text
-POST "/parola" adresine istek geldiğinde
-    oturum gerekli
-    kullanıcı oturumun "kullanıcı" değeri olsun
+    sahip oturumun "kullanıcı" değeri olsun
     rol oturumun "rol" değeri olsun
-    mevcut oturumun "kimlik" değeri olsun
-    # ... eski parolayı doğrula, yeni özeti eylem içinde kaydet ...
-    sonuç kullanıcı ile web oturumlarını listelemeyi dene olsun
-    sonuç başarılıysa
-        girdiler sonucun değeri olsun
-        her girdi için
-            kimlik girdinin "kimlik" değeri olsun
-            kimlik mevcut a eşit değilse
-                iptal kimlik ile web oturumunu iptal etmeyi dene olsun
-        kullanıcı kullanıcısını rol rolüyle oturuma al
+    iptal sahip ile web oturumlarını iptal etmeyi dene olsun
+    iptal başarılıysa
+        yeni_özet ile parolayı değiştir
+        sahip kullanıcısını rol rolüyle oturuma al
         "/hesap" adresine yönlendir
     değilse
         "oturumlar kapatılamadı" yanıtını 503 durumuyla gönder
 ```
 
-- Son `oturuma al` satırı geçerli oturumu yeni belirteç ve CSRF ile döndürür;
-  oturumu aynı belirteçle tutmak isteyen uygulama bu satırı atlar. Döndürme
-  önerilir: parola değişimi bir yetki değişimidir.
-- Hepsi tek istek transaction'ıdır. Rota başarıyla biterse parola eylemi,
-  iptaller ve döndürme birlikte commit edilir; hata olursa hiçbiri uygulanmaz
-  ve kullanıcı yeniden deneyebilir. İptal başarısız `Sonuç` döndürürse rota
-  başarı yanıtı vermemeli, 503 ile bitmelidir.
-- Oturumsuz "parolamı unuttum" akışında `mevcut` yoktur; aynı liste koşulsuz
-  iptal edilir.
-- Yalnız aynı kullanıcının oturumları listelenir; başka kullanıcı etkilenmez.
-  N işçi ve restart aynı `.zee/web-durumu-v1.json` durumunu gördüğü için iptal
-  bütün işçilerde hemen 401 olur.
-- Bilinçli sınır: listeleme yalnız commit edilmiş oturumları görür. Eski
-  parolayı bilen biri, değişim isteği sürerken eski parolayla girişini
-  tamamlarsa o oturum listeye girmeyebilir. Bu pencere değişim isteğinin
-  süresi kadardır ve saldırganın o anda eski parolayı bilmesini ister.
-  Uygulama giriş ve parola değişimini PostgreSQL'de aynı kullanıcı satırı
-  üzerinde `SELECT … FOR UPDATE` ile sıraya sokarak ve girişte doğrulanan özeti
-  koşul alan `UPDATE … WHERE parola_ozeti = $2` ile daraltabilir. İstek başına
-  denetlenen kullanıcı oturum kuşağı gibi bir çalışma zamanı ilkeli yoktur;
-  gerçek ürün kanıtı olmadan core freeze altında eklenmez.
+`parolayı değiştir` uygulamanın eylemidir. Burada başarısızlığın isteği
+geri aldığı varsayılır. Eyleminiz hata değeri döndürüyorsa başarıyı
+denetlemeden oturum açmayın. Sıfırlama jetonuyla parola yenilemede aynı
+iptali uygulayın ve `oturuma al` satırını atlayın. Hesap için o an kayıt
+bulunmasa da iptali çağırın. Yineleme aynı istekte 0, ilk kabul 1 verir.
+İptalden sonra açılan oturumun yeni belirteci ve CSRF değeri vardır.
 
-Kanıt: `compiler/tests/web_testi.rs`
-`parola_degisiminde_oteki_oturumlar_mevcut_yuzeyle_kapatilir` (aynı
-kullanıcının iki öteki oturumu 401, eski belirteç 401, yeni belirteç 200,
-başka kullanıcı 200, ikinci değişim idempotent; iptallerden sonra rota
-hatası 500 ve hiçbir oturum kapanmaz).
+### İki işçi eşzamanlı çalıştığında
+
+İstek başında alınan sıra, giriş oturumu kaydedilirken yeniden denetlenir.
+Bu sırada başka işçi aynı hesabı topluca iptal etmişse giriş, oturum
+ve çerez üretemeden `503 web güvenlik durumu güvenle kaydedilemedi`
+yanıtı alır. Yeni bir form açıp parolayı yeniden doğrulayın. Giriş önce
+yazılmışsa sonradan gelen iptal o oturumu da siler. Diğer hesapların
+oturumları korunur. Depo 4096 kullanıcı özetini aşarsa en eski sıranın
+kayıtlarını çıkarır. Bu sınırdan önce başlamış yeni girişler güvenlik
+için tekrar doğrulama ister.
+
+`web oturumlarını listelemeyi dene` cihazları gösterir.
+`kimlik ile web oturumunu iptal etmeyi dene` tek bir cihazı kapatır.
+Listeyi dolaşmak, henüz kaydedilmeyen bir girişe karşı koruma sağlamaz.
+Parola yollarında bu döngüyü toplu iptalle değiştirin.
+
+### Geçiş ve veri tutarlılığı
+
+- Önce aynı depoya yazan bütün işçileri yükseltin. İlk toplu iptal
+  `.zee/web-durumu-v1.json` dosyasını yerinde iç biçim 2'ye geçirir.
+  Eski okuyucu bu biçimi reddeder. Eski sürüme dönüş zorunluysa
+  işçileri durdurun ve tüm oturumları kapatmayı, oran pencerelerini
+  sıfırlamayı planlayın. İptalden önceki dosyayı geri yüklemek eski
+  oturumları yeniden açabilir.
+- Oturum dosyası ile ürünün parola tablosu ayrı işlem sınırlarıdır.
+  Hesabın parolası okunmadan önce giriş ve değişim aynı satır kilidini
+  almalı, doğrulanan özetin değişmediğini koşullu güncellemeyle
+  denetlemelidir. Kilitlerin sırasını tüm yollarda aynı tutun. Eski
+  kimlik doğrulamasını başka bir isteğe taşımayın.
+- Rota hatası hazırlanan iptali yayımlamaz. İstek transaction'ı geri
+  alınırsa oturum ve nesil kaydı birlikte geri alınır. Çelişen yeni
+  bir iptal varsa telafi önceki oturumu canlandırmaz. Bağımsız parola
+  yazımı daha önce tamamlanmışsa, süreç kesildiyse veya yanıt
+  teslim edilemediyse eski oturumların kapandığı varsayılamaz.
+  Ürün, kalıcı değişim kaydıyla hesabı uzlaştırmalı ve gerekli durumda
+  yeniden toplu iptal uygulamalıdır. Bu işlem bitene kadar o hesabın
+  erişimini ürün tarafında durdurun.
+
+[ZeeMail küçültmesi](../dogfood/urun-h/korpus/k404-oturum-iptali.dil)
+yalnız testte geçici bir dosya kullanır. İki süreçli sınama
+`cd compiler && cargo test --locked --test web_cok_surec_testi k404`
+ile çalışır. [Sözleşme](../spec/12-web-guvenlik-profili.md) ve
+[karar](../adr/079-erp-oturum-listeleme-ve-iptal.md) işlem kapsamını tanımlar.
 
 ## Proxy güven sözleşmesi
 

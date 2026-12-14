@@ -52,6 +52,34 @@ exact eşleşen `sslmode=require` URL'si ve
 `hostaddr` ve örtük `prefer` kullanılmaz. Worker başına 4 bağlantılık sınır ve
 ayrıntılı işletim kuralları [PostgreSQL TLS/havuz profilindedir](postgresql-tls-havuz-profili.md).
 
+## MX kaydı bulunmadığında
+
+`proje.dil` içinde yalnız yerel doğrulayıcı çözücüyü bildirin.
+
+```zee
+yetkinlikler "dns" listesi olsun
+dns_çözücü "127.0.0.1:53" olsun
+dns_dnssec "zorunlu" olsun
+```
+
+`AD için MX yanıtını almayı dene` aynı sorgudan durum, doğrulama,
+kanonik ad ve kayıtları verir. [Çalışan örnekte](../dogfood/urun-h/korpus/zm-r006-bos-mx.dil)
+yalnız `kayıt_yok` durumunda alanın kendisi örtük MX adayı olur.
+`alan_yok` durumunda ve hedefi `.` olan Null MX kaydında bu adım atlanır.
+Geçici hata C033'tür. `bilgi` kipinde doğrulama daima yanlıştır.
+Ayrı TLSA yanıtı MX yanıtının doğrulamasını göstermez.
+[Ayrıntılı sözleşme](../spec/31-dns-ve-posta-kimlik-dogrulama.md).
+
+### Giden bağlantıda DANE-TA
+
+İstemci STARTTLS çağrısında MX adını kullanın. `zincir_*` alanlarına
+sunucu ilgisiz bir CA da ekleyebilir. [DANE-TA örneği](../dogfood/urun-h/korpus/zm-f041-dane-ta.dil)
+doğrulanmış MX ve TLSA yanıtlarıyla `dane_ta_sha256` veya
+`dane_ta_spki_sha256` alanında birebir eşleşme arar. Bu alanlar yalnız
+o MX için doğrulanmış sertifika yolunun çapalarını taşır. Eski
+izlerde ve uygun yol bulunamadığında boş kalırlar. PKIX sonucu bugün de
+`doğrulandı` alanındadır. [Sınırlar](../adr/173-giden-tcp-ve-istemci-starttls.md).
+
 ## Neyi korur?
 
 - T054 programın istemediğin bir dış dünya yetkisini kullanacağını çalışmadan

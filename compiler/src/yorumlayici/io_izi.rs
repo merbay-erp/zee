@@ -103,6 +103,7 @@ fn gecerli_islem(islem: &str) -> bool {
             | "oturum_kapat"
             | "kullanici_oturumlarini_listele"
             | "oturum_kimligini_iptal_et"
+            | "kullanici_oturumlarini_iptal_et"
             | "parola_dogrula"
             | "parola_ozeti_uret"
             | "gizli_sifrele"
@@ -214,6 +215,37 @@ fn turlu_durumlu_yanit_semasi(olay: &IzOlay) -> Result<(), String> {
     }
 }
 
+fn http_getir_semasi(olay: &IzOlay) -> Result<(), String> {
+    let arguman_gecerli = match olay.argumanlar.as_slice() {
+        [_, etiket] if etiket == "yok" => true,
+        [_, etiket, sure] if etiket == "var" && kanonik_tamsayi::<i64>(sure) => true,
+        _ => false,
+    };
+    let sonuc_gecerli = match olay.sonuc.as_slice() {
+        [etiket, durum, _] if etiket == "ok" && kanonik_tamsayi::<i64>(durum) => true,
+        [etiket, _] if etiket == "hata" => true,
+        _ => false,
+    };
+    if arguman_gecerli && sonuc_gecerli {
+        Ok(())
+    } else {
+        Err("HTTP argüman/sonuç şeması geçersiz".into())
+    }
+}
+
+fn zaman_semasi(olay: &IzOlay) -> Result<(), String> {
+    alan_sayisi(olay, 0, 5)?;
+    let gecerli = kanonik_tamsayi::<i64>(&olay.sonuc[0])
+        && olay.sonuc[1..]
+            .iter()
+            .all(|alan| kanonik_tamsayi::<u32>(alan));
+    if gecerli {
+        Ok(())
+    } else {
+        Err("zaman alanları kanonik sayı olmalı".into())
+    }
+}
+
 fn olay_semasini_denetle(olay: &IzOlay) -> Result<(), String> {
     match olay.islem.as_str() {
         "yazdir" | "yanit_gonder" => alan_sayisi(olay, 1, 0),
@@ -273,18 +305,7 @@ fn olay_semasini_denetle(olay: &IzOlay) -> Result<(), String> {
                 veritabani_degistirme_coz(&olay.sonuc).map(|_| ())
             }
         }
-        "simdi" => {
-            alan_sayisi(olay, 0, 5)?;
-            let gecerli = kanonik_tamsayi::<i64>(&olay.sonuc[0])
-                && olay.sonuc[1..]
-                    .iter()
-                    .all(|alan| kanonik_tamsayi::<u32>(alan));
-            if gecerli {
-                Ok(())
-            } else {
-                Err("zaman alanları kanonik sayı olmalı".into())
-            }
-        }
+        "simdi" => zaman_semasi(olay),
         "argumanlar" => {
             if olay.argumanlar.is_empty() {
                 Ok(())
@@ -292,23 +313,7 @@ fn olay_semasini_denetle(olay: &IzOlay) -> Result<(), String> {
                 Err("`argumanlar` çağrısı argüman taşıyamaz".into())
             }
         }
-        "http_getir" => {
-            let arguman_gecerli = match olay.argumanlar.as_slice() {
-                [_, etiket] if etiket == "yok" => true,
-                [_, etiket, sure] if etiket == "var" && kanonik_tamsayi::<i64>(sure) => true,
-                _ => false,
-            };
-            let sonuc_gecerli = match olay.sonuc.as_slice() {
-                [etiket, durum, _] if etiket == "ok" && kanonik_tamsayi::<i64>(durum) => true,
-                [etiket, _] if etiket == "hata" => true,
-                _ => false,
-            };
-            if arguman_gecerli && sonuc_gecerli {
-                Ok(())
-            } else {
-                Err("HTTP argüman/sonuç şeması geçersiz".into())
-            }
-        }
+        "http_getir" => http_getir_semasi(olay),
         "sunucu_kur" => {
             birim_semasi(olay, 1)?;
             if kanonik_tamsayi::<i64>(&olay.argumanlar[0]) {
@@ -336,6 +341,17 @@ fn olay_semasini_denetle(olay: &IzOlay) -> Result<(), String> {
             }
         }
         "oturum_kimligini_iptal_et" => tamsayi_sonuc_semasi(olay, 1),
+        "kullanici_oturumlarini_iptal_et" => {
+            tamsayi_sonuc_semasi(olay, 1)?;
+            let ozet = &olay.argumanlar[0];
+            if ozet.len() != 64
+                || !ozet.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'))
+                || !matches!(tamsayi_sonuc_coz(&olay.sonuc)?, Ok(0 | 1) | Err(_))
+            {
+                return Err("web oturum toplu iptal şeması geçersiz".into());
+            }
+            Ok(())
+        }
         "eylem_baslat" | "eylem_tamamla" | "eylem_geri_al" => eylem_semasi(olay),
         "parola_dogrula" => {
             alan_sayisi(olay, 2, 1)?;
@@ -777,11 +793,11 @@ impl<T: GirdiCikti> GirdiCikti for IzKaydedenIo<T> {
         );
     }
 
-    fn baglanti_dinleyicisi_kaydet(&mut self, ad: &str) -> Result<i64, String> {
-        let sonuc = self.ic.baglanti_dinleyicisi_kaydet(ad);
+    fn baglanti_dinleyicisi_kaydet(&mut self, ad: &str, datagram: bool) -> Result<i64, String> {
+        let sonuc = self.ic.baglanti_dinleyicisi_kaydet(ad, datagram);
         self.kaydet(
             "baglanti_kaydet",
-            vec![ad.into()],
+            baglanti::kayit_argumanlari(ad, datagram),
             tamsayi_sonuc_yaz(&sonuc),
         );
         sonuc
@@ -923,16 +939,15 @@ impl<T: GirdiCikti> GirdiCikti for IzKaydedenIo<T> {
         sonuc
     }
 
-    fn oturum_kimligini_iptal_et(&mut self, kimlik: &str) -> Result<i64, String> {
-        let sonuc = self.ic.oturum_kimligini_iptal_et(kimlik);
-        self.kaydet(
-            "oturum_kimligini_iptal_et",
-            vec![kimlik.into()],
-            tamsayi_sonuc_yaz(&sonuc),
-        );
+    fn oturum_iptal_et(
+        &mut self,
+        hedef: crate::web_guvenligi::OturumIptali<'_>,
+    ) -> Result<i64, String> {
+        let sonuc = self.ic.oturum_iptal_et(hedef);
+        let (islem, arguman) = oturum::iptal_hedefi(hedef);
+        self.kaydet(islem, vec![arguman], tamsayi_sonuc_yaz(&sonuc));
         sonuc
     }
-
     fn parola_dogrula(&mut self, parola: &str, ozet: &str) -> bool {
         let sonuc = self.ic.parola_dogrula(parola, ozet);
         self.kaydet(

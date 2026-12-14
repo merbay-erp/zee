@@ -1,5 +1,7 @@
 # P36 — Güncel master'da yoksayılan Cargo vakaları (19 Kasım 2026)
 
+> [14 Aralık 2026 sonuçları](p36-ignored-kampanyasi-20261214.md) daha yeni bir kaynağa aittir.
+
 Bu kayıt [K-298 kabul tablosundaki](urunlesme-k298-kabul-20261016.md) P36
 borcunu günceller: K-306 kampanyasında 25 `#[ignore]` vakanın 23'ü kendi
 kaynağında koşmamıştı. Burada **tek exact kaynakta** hangi vakaların gerçekten

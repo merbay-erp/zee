@@ -1,11 +1,11 @@
 //! K-376 (RFC-0039 Aşama A1): adlı dinleyici bildirimi.
 //!
 //! `dinleyiciler "smtp_v4 0.0.0.0:25", "smtp_v6 [::]:25" listesi olsun`
-//! biçiminde her öğe `<ad> <adres>:<kapı>` taşır. Ad systemd
+//! TCP için `<ad> <adres>:<kapı>`, UDP için `<ad> udp <adres>:<kapı>`. Ad systemd
 //! `FileDescriptorName=` değeridir; çift yığın aile sonekli iki ayrı adla
 //! bildirilir (tek ad yalnız tek aileye bağlanır). Bildirim yalnız dış
 //! yöneticiden devralınacak dinleyicilerin sözleşmesidir; süreç kendisi bind
-//! etmez ve Zee kodu bu sürümde dinleyiciye erişmez.
+//! etmez. Her dinleyici yalnız kendi taşıma türündeki blokla açılır.
 use super::*;
 use std::net::SocketAddr;
 
@@ -17,12 +17,14 @@ pub const DINLEYICI_AZAMI: usize = 64;
 pub struct DinleyiciBildirimi {
     /// `^[a-z][a-z0-9_]{0,31}$` (systemd `FileDescriptorName=`).
     pub ad: String,
+    /// K-376: yalnız açık `udp` belirteciyle datagram devri.
+    pub udp: bool,
     /// Aile, adres ve kapı tam eşleşir; IPv6'da kapsam/akış etiketi yoktur.
     pub adres: SocketAddr,
 }
 
 impl DinleyiciBildirimi {
-    /// `<ad> <adres>:<kapı>` yazımını doğrular.
+    /// Ad, taşıma, aile ve yerel adres bildirimini doğrular.
     pub fn ayristir(yazim: &str) -> Result<Self, String> {
         let (ad, adres) = yazim
             .split_once(' ')
@@ -32,6 +34,10 @@ impl DinleyiciBildirimi {
                 "\"{ad}\" dinleyici adı küçük harfle başlamalı; yalnız a-z, 0-9 ve _ içermeli, en çok 32 karakter olmalı"
             ));
         }
+        let (udp, adres) = match adres.strip_prefix("udp ") {
+            Some(yerel) => (true, yerel),
+            None => (false, adres),
+        };
         let adres: SocketAddr = adres.parse().map_err(|_| {
             format!("\"{adres}\" adres:kapı değil (IPv6 köşeli parantezle yazılır)")
         })?;
@@ -51,6 +57,7 @@ impl DinleyiciBildirimi {
         }
         Ok(Self {
             ad: ad.to_string(),
+            udp,
             adres,
         })
     }
@@ -97,12 +104,15 @@ pub(super) fn alanlari_al(
                 "Çift yığında her aileye ayrı ad ver: smtp_v4 ve smtp_v6.",
             ));
         }
-        if dinleyiciler.iter().any(|d| d.adres == dinleyici.adres) {
+        if dinleyiciler
+            .iter()
+            .any(|d| d.adres == dinleyici.adres && d.udp == dinleyici.udp)
+        {
             return Err(proje_hatasi(
                 "P018",
                 &format!("{} adresi birden çok dinleyicide yazıldı.", dinleyici.adres),
                 satir,
-                "Her adres:kapı tek bir dinleyiciye aittir.",
+                "Her adres:kapı aynı taşıma türünde tek bir dinleyiciye aittir.",
             ));
         }
         dinleyiciler.push(dinleyici);

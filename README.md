@@ -99,9 +99,13 @@ yetkinliklerini tanımlar. Dosyayı doğrudan çalıştırmak da mümkündür:
 - **Veri ve işlemler:** tam sayılar, keyfî hassasiyetli ondalıklar, metin,
   listeler (1 tabanlı sıra erişimi: `harflerin 3. öğesi`), sözlükler, yapılar,
   işlemler ve desen eşleştirme.
+- Geliştirme hattında `Baytlar` ile [dosyasız ikili aktarım](dogfood/urun-h/imap-ham-baytlar/ana.dil)
+  ve dosyada 1 MiB'a kadar ham okuma ve yazma.
 - **Hata yönetimi:** `Seçenek`, `Sonuç`, kaynak konumlu Türkçe tanılar ve öneriler.
 - **Uygulamalar:** dosya, JSON/CSV, tarih/saat, HTTP istemcisi,
-  deneysel web sunucusu ve PostgreSQL adaptörü.
+  deneysel web sunucusu ve PostgreSQL adaptörü. Geliştirme hattında
+  [parola değişiminde toplu oturum iptali](docs/web-production-profili.md)
+  henüz kaydedilmeyen eski girişleri de engeller.
 - **Proje araçları:** yerel/registry paketleri, kilit dosyası, test blokları ve biçimleyici.
 - **Editör desteği:** tanılar, tamamlama, hover, tanıma gitme ve Türkçe ekleri koruyan yeniden adlandırma.
 
@@ -157,9 +161,9 @@ Katkıya başlarken [katkı rehberini](KATKI.md) oku. Değişikliğe özel test,
 | Ölçüm | Tek kaynaklı değer |
 |---|---:|
 | Golden program | **34/34** |
-| Rust + doctest vakası | **1856** |
+| Rust + doctest vakası | **1914** |
 | Tanı kimliği | **198 etkin + 3 ayrılmış** |
-| RFC | **52** (15 kabul, 30 geçici kabul, 7 taslak) |
+| RFC | **54** (17 kabul, 30 geçici kabul, 7 taslak) |
 | ADR | **188** (188 kabul) |
 | Normatif spec bölümü | **31** |
 <!-- ZEE-DEPO-SAYILARI:END -->

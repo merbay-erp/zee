@@ -707,9 +707,13 @@ pub(super) fn blok_calistir_async<'a>(
                         degerlendir_async(mesaj, ortam, program, cikti, derinlik, *satir).await?;
                     let mut hata = match (kod, mesaj) {
                         (None, hata @ Deger::Hata(_)) => hata,
-                        (kod, Deger::Metin(mesaj)) => {
-                            Deger::hata(kod.clone().unwrap_or_else(|| "GENEL".into()), mesaj)
-                        }
+                        (kod, Deger::Metin(mesaj)) => Deger::Hata(Box::new(HataDegeri {
+                            program_uretti: true,
+                            kod: kod.clone().unwrap_or_else(|| "GENEL".into()),
+                            mesaj,
+                            neden: None,
+                            veri: Vec::new(),
+                        })),
                         _ => return Err(ic_hata(*satir)),
                     };
                     let neden = match neden {

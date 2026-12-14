@@ -90,8 +90,8 @@ use crate::intrinsic::{
     GORSEL_KUCULT, HKDF_SIR, HTTP_GETIR, ISTEMCI_ADRESI, PAROLA_DOGRULA, PAROLA_OZETI,
     POSTGRESQL_DEGISTIR, POSTGRESQL_JSON_OKU, POSTGRESQL_OKU, RASTGELE_BAYTLAR, RASTGELE_SIR,
     SENSOR_ACIK_MI, SIR_DILIMI, TOTP_ADIMI, TOTP_ANAHTARI, TOTP_DOGRULA, UYGULAMA_PAROLASI,
-    WEB_BIRINCIL_SUREC, WEB_DOSYA_YANITI, WEB_OTURUMLARINI_LISTELE, WEB_OTURUMUNU_IPTAL_ET,
-    X25519_ACIK_ANAHTAR, X25519_ORTAK_SIR,
+    WEB_BIRINCIL_SUREC, WEB_DOSYA_YANITI, WEB_OTURUMLARINI_IPTAL_ET, WEB_OTURUMLARINI_LISTELE,
+    WEB_OTURUMUNU_IPTAL_ET, X25519_ACIK_ANAHTAR, X25519_ORTAK_SIR,
 };
 use crate::kripto_ailesi::KriptoIo;
 use crate::ondalik::Ondalik;
@@ -485,7 +485,7 @@ pub trait GirdiCikti: PostaIo + KriptoIo {
     }
     /// K-381: `"<ad>" dinleyicisinde bağlantı geldiğinde` kaydı. Ad devralınan
     /// dinleyicilerden biri olmalıdır; başarıda bağlantı ömrü (ms) döner.
-    fn baglanti_dinleyicisi_kaydet(&mut self, _ad: &str) -> Result<i64, String> {
+    fn baglanti_dinleyicisi_kaydet(&mut self, _ad: &str, _datagram: bool) -> Result<i64, String> {
         Err("bu çalıştırma adlı dinleyici bağlantısı desteklemiyor (proje.dil `dinleyiciler` + systemd soket devri gerekir)".into())
     }
     /// K-381: yeni bağlantı, bekleyen bağlantıların hazırlığı, SIGTERM ya da
@@ -625,7 +625,10 @@ pub trait GirdiCikti: PostaIo + KriptoIo {
     ) -> Result<Vec<Vec<(String, String)>>, String> {
         Err("IO adaptörü web oturumu listelemeyi desteklemiyor".into())
     }
-    fn oturum_kimligini_iptal_et(&mut self, _kimlik: &str) -> Result<i64, String> {
+    fn oturum_iptal_et(
+        &mut self,
+        _hedef: crate::web_guvenligi::OturumIptali<'_>,
+    ) -> Result<i64, String> {
         Err("IO adaptörü web oturumu iptalini desteklemiyor".into())
     }
     fn parola_dogrula(&mut self, _parola: &str, _ozet: &str) -> bool {
@@ -699,12 +702,24 @@ struct PaylasilanIo<'a> {
     ic: Rc<RefCell<&'a mut dyn GirdiCikti>>,
 }
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone)]
 pub struct HataDegeri {
+    // Yalnız sınıf erişimi için. Kullanıcı aynı kodu ve veriyi üretebilir.
+    program_uretti: bool,
     pub kod: String,
     pub mesaj: String,
     pub neden: Option<Box<HataDegeri>>,
     pub veri: Vec<(String, Deger)>,
+}
+
+// K-472: Eşitlik spec/15'teki dört alana bağlı kalır.
+impl PartialEq for HataDegeri {
+    fn eq(&self, diger: &Self) -> bool {
+        self.kod == diger.kod
+            && self.mesaj == diger.mesaj
+            && self.neden == diger.neden
+            && self.veri == diger.veri
+    }
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -759,13 +774,19 @@ const AY_ADLARI: [&str; 12] = [
 ];
 
 impl Deger {
-    fn hata(kod: impl Into<String>, mesaj: impl Into<String>) -> Self {
-        Self::Hata(Box::new(HataDegeri {
+    /// Çalışma zamanının ürettiği hata. Programdaki yeni hatayı HataDondur kurar.
+    fn hatali_sonuc(kod: &str, mesaj: impl Into<String>, veri: Vec<(String, Deger)>) -> Self {
+        let hata = HataDegeri {
+            program_uretti: false,
             kod: kod.into(),
             mesaj: mesaj.into(),
             neden: None,
-            veri: Vec::new(),
-        }))
+            veri,
+        };
+        Self::Sonuc {
+            basarili: false,
+            icerik: Box::new(Self::Hata(Box::new(hata))),
+        }
     }
 }
 

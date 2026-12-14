@@ -59,13 +59,17 @@ fn sahte_cozucu(udp: Arc<Isleyici>, tcp: Option<Arc<Isleyici>>) -> SahteCozucu {
     SahteCozucu { port, sorgular }
 }
 
-/// Sorgunun kimlik + soru bölümünü kopyalayıp yanıt başlığı kurar.
-fn yanit(sorgu: &[u8], bayrak: u16, cevaplar: &[Vec<u8>]) -> Vec<u8> {
+fn soru_sonu(sorgu: &[u8]) -> usize {
     let mut i = 12;
     while sorgu[i] != 0 {
         i += 1 + usize::from(sorgu[i]);
     }
-    let soru_sonu = i + 5;
+    i + 5
+}
+
+/// Sorgunun kimlik + soru bölümünü kopyalayıp yanıt başlığı kurar.
+fn yanit(sorgu: &[u8], bayrak: u16, cevaplar: &[Vec<u8>]) -> Vec<u8> {
+    let soru_sonu = soru_sonu(sorgu);
     let mut p = sorgu[..2].to_vec();
     p.extend_from_slice(&bayrak.to_be_bytes());
     p.extend_from_slice(&1u16.to_be_bytes());
@@ -100,6 +104,7 @@ const PROGRAM: &str = "\
 sonuç \"ornek.test\" için MX kayıtlarını sorgulamayı dene olsun
 sonuç başarılıysa
     kayıtlar sonucun değeri olsun
+    kayıtların adedini yaz
     kayıtlardaki her satır için
         satırın \"hedef\" değeri yaz
         satırın \"doğrulanmış\" değeri yaz
@@ -157,7 +162,7 @@ fn eslesmeyen_paketler_atilir_dogru_yanit_kullanilir() {
     );
     let (kod, cikti, hata) = calistir(cozucu.port, "bilgi", PROGRAM);
     assert_eq!(kod, 0, "{hata}");
-    assert_eq!(cikti, "mx1.ornek.test\nyanlış\nmx2.ornek.test\nyanlış\n");
+    assert_eq!(cikti, "2\nmx1.ornek.test\nyanlış\nmx2.ornek.test\nyanlış\n");
     let sorgular = cozucu.sorgular.lock().unwrap();
     assert_eq!(sorgular.len(), 1);
     assert_eq!(&sorgular[0][2..4], &[0x01, 0x20], "RD + AD bitleri");
@@ -178,16 +183,17 @@ fn kesik_udp_yaniti_tcp_ile_yinelenir() {
     );
     let (kod, cikti, hata) = calistir(cozucu.port, "bilgi", PROGRAM);
     assert_eq!(kod, 0, "{hata}");
-    assert_eq!(cikti, "tcp.ornek.test\nyanlış\n");
+    assert_eq!(cikti, "1\ntcp.ornek.test\nyanlış\n");
 }
 
 #[test]
 fn servfail_bozuk_ve_sinir_disi_yanit_gecici_hatadir() {
-    let durumlar: [(Arc<Isleyici>, &str); 3] = [
+    let durumlar: [(Arc<Isleyici>, &str); 4] = [
         (
             Arc::new(|s: &[u8]| vec![yanit(s, 0x8182, &[])]),
             "sunucu_hatası",
         ),
+        (Arc::new(|s: &[u8]| vec![yanit(s, 0x81A5, &[])]), "ret"),
         (
             Arc::new(|s: &[u8]| {
                 let mut p = yanit(s, 0x8180, &[mx(1, "a")]);
@@ -252,11 +258,205 @@ fn dnssec_zorunlu_kipi_acilista_ad_bitini_sinar() {
     );
     let (kod, cikti, hata) = calistir(dogrulayan.port, "zorunlu", PROGRAM);
     assert_eq!(kod, 0, "{hata}");
-    assert_eq!(cikti, "mx.ornek.test\ndoğru\n");
+    assert_eq!(cikti, "1\nmx.ornek.test\ndoğru\n");
     // Bilgi kipinde AD=1 güvenlik kararına bağlanmaz.
     let (kod, cikti, _) = calistir(dogrulayan.port, "bilgi", PROGRAM);
     assert_eq!(kod, 0);
-    assert_eq!(cikti, "mx.ornek.test\nyanlış\n");
+    assert_eq!(cikti, "1\nmx.ornek.test\nyanlış\n");
+}
+
+// K-390/K-397. Kök SOA doğrulanmış olsa da MX ve TLSA ayrı yanıtlardır.
+fn teslim_cozucusu(mx_bayrak: u16, mxler: Vec<Vec<u8>>, tlsa_bayrak: u16) -> SahteCozucu {
+    sahte_cozucu(
+        Arc::new(move |s| {
+            let son = soru_sonu(s);
+            let tur = u16::from_be_bytes([s[son - 4], s[son - 3]]);
+            vec![match tur {
+                6 => yanit(s, 0x81A0, &[kayit(6, &[0; 22])]),
+                15 => yanit(s, mx_bayrak, &mxler),
+                52 if tlsa_bayrak & 15 == 0 => {
+                    let veri = [vec![3, 1, 1], vec![0xab; 32]].concat();
+                    yanit(s, tlsa_bayrak, &[kayit(52, &veri)])
+                }
+                52 => yanit(s, tlsa_bayrak, &[]),
+                _ => yanit(s, 0x8185, &[]),
+            }]
+        }),
+        None,
+    )
+}
+
+#[test]
+fn bos_mx_durumu_ve_ad_biti_cozumde_kalir_zee_listesi_bostur() {
+    use dil::dns_teli::{DnsAyari, DnssecKipi, Durum, KayitTuru};
+
+    for (bayrak, durum, ad) in [
+        (0x8180, Durum::KayitYok, false),
+        (0x81A0, Durum::KayitYok, true),
+        (0x8183, Durum::AlanYok, false),
+        (0x81A3, Durum::AlanYok, true),
+    ] {
+        let cozucu = teslim_cozucusu(bayrak, vec![], 0x81A0);
+        for kip in [DnssecKipi::Zorunlu, DnssecKipi::Bilgi] {
+            let ayar = DnsAyari::yeni(&format!("127.0.0.1:{}", cozucu.port), kip).unwrap();
+            let cozum = dil::dns_istemcisi::sorgula(
+                &ayar,
+                "ornek.test",
+                KayitTuru::Mx,
+                std::time::Duration::from_secs(5),
+            )
+            .unwrap();
+            assert_eq!(cozum.durum, durum);
+            assert_eq!(cozum.dogrulanmis, ad && kip == DnssecKipi::Zorunlu);
+            assert!(cozum.kayitlar.is_empty());
+            let (kod, cikti, hata) = calistir(cozucu.port, kip.yazimi(), PROGRAM);
+            assert_eq!(kod, 0, "{hata}");
+            assert_eq!(cikti, "0\n", "{durum:?} {kip:?}");
+        }
+    }
+    // Null MX (0 .) alanın posta kabul etmediğini söyleyen gerçek bir kayıttır.
+    let cozucu = teslim_cozucusu(0x81A0, vec![kayit(15, &[0, 0, 0])], 0x81A0);
+    let (kod, cikti, hata) = calistir(cozucu.port, "zorunlu", PROGRAM);
+    assert_eq!(kod, 0, "{hata}");
+    assert_eq!(cikti, "1\n.\ndoğru\n");
+}
+
+#[test]
+fn dogrulanmis_tlsa_tek_basina_mx_kaniti_olmaz() {
+    use dil::dns_teli::{sorgu_kur, KayitTuru};
+
+    let kaynak = include_str!("../../dogfood/urun-h/korpus/zm-r006-bos-mx.dil");
+    // Kök SOA AD=1. Aday ornek.test, ayrı bir vakada MX başka adı gösterir.
+    let acik_mx = || vec![kayit(15, &[0, 10, 0xc0, 0x0c])];
+    for (kip, mx, kayitlar, tlsa, tlsa_sor, beklenen) in [
+        (
+            "zorunlu",
+            0x8180,
+            vec![],
+            0x81A0,
+            true,
+            "0\ndoğru\nSTS ertele\n",
+        ),
+        (
+            "zorunlu",
+            0x81A0,
+            vec![],
+            0x81A0,
+            true,
+            "0\ndoğru\nDANE denetle\n",
+        ),
+        (
+            "zorunlu",
+            0x81A0,
+            vec![],
+            0x8180,
+            true,
+            "0\nyanlış\nSTS ertele\n",
+        ),
+        (
+            "bilgi",
+            0x81A0,
+            vec![],
+            0x81A0,
+            true,
+            "0\nyanlış\nSTS ertele\n",
+        ),
+        ("zorunlu", 0x81A3, vec![], 0x81A0, false, "0\naday yok\n"),
+        ("zorunlu", 0x8183, vec![], 0x81A0, false, "0\naday yok\n"),
+        (
+            "zorunlu",
+            0x81A0,
+            vec![kayit(15, &[0, 0, 0])],
+            0x81A0,
+            false,
+            "1\naday yok\n",
+        ),
+        (
+            "zorunlu",
+            0x81A0,
+            vec![mx(10, "baska")],
+            0x81A0,
+            false,
+            "1\naday yok\n",
+        ),
+        (
+            "zorunlu",
+            0x81A0,
+            vec![kayit(5, b"\x05baska\xc0\x0c")],
+            0x81A0,
+            false,
+            "0\naday yok\n",
+        ),
+        (
+            "zorunlu",
+            0x8180,
+            acik_mx(),
+            0x81A0,
+            true,
+            "1\ndoğru\nSTS ertele\n",
+        ),
+        (
+            "zorunlu",
+            0x81A0,
+            acik_mx(),
+            0x8180,
+            true,
+            "1\nyanlış\nSTS ertele\n",
+        ),
+        (
+            "bilgi",
+            0x81A0,
+            acik_mx(),
+            0x81A0,
+            true,
+            "1\nyanlış\nSTS ertele\n",
+        ),
+        (
+            "zorunlu",
+            0x81A0,
+            acik_mx(),
+            0x81A0,
+            true,
+            "1\ndoğru\nDANE denetle\n",
+        ),
+        (
+            "zorunlu",
+            0x81A2,
+            vec![],
+            0x81A0,
+            false,
+            "C033\nsunucu_hatası\n",
+        ),
+        ("zorunlu", 0x81A5, vec![], 0x81A0, false, "C033\nret\n"),
+        (
+            "zorunlu",
+            0x81A0,
+            acik_mx(),
+            0x81A2,
+            true,
+            "1\nC033\nsunucu_hatası\n",
+        ),
+    ] {
+        let cozucu = teslim_cozucusu(mx, kayitlar, tlsa);
+        let (kod, cikti, hata) = calistir(cozucu.port, kip, kaynak);
+        assert_eq!(kod, 0, "{hata}");
+        assert_eq!(cikti, beklenen, "{kip} MX={mx:#x} TLSA={tlsa:#x}");
+        // Geçici MX hatasında TLSA sorgusu yapılmaz. Adları ve sırayı da denetle.
+        let mut beklenen = Vec::new();
+        if kip == "zorunlu" {
+            beklenen.push((".", KayitTuru::Soa));
+        }
+        beklenen.push(("ornek.test", KayitTuru::Mx));
+        if tlsa_sor {
+            beklenen.push(("_25._tcp.ornek.test", KayitTuru::Tlsa));
+        }
+        let sorgular = cozucu.sorgular.lock().unwrap();
+        assert_eq!(sorgular.len(), beklenen.len());
+        for (sorgu, (ad, tur)) in sorgular.iter().zip(beklenen) {
+            let paket = sorgu_kur(0, ad, tur).unwrap();
+            assert_eq!(&sorgu[12..soru_sonu(sorgu)], &paket[12..soru_sonu(&paket)]);
+        }
+    }
 }
 
 #[test]

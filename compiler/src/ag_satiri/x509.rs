@@ -1,11 +1,13 @@
 //! K-397 (RFC-0044 B4a, ADR-173): X.509 sertifikasından `SubjectPublicKeyInfo`
-//! DER diliminin çıkarımı (DANE TLSA seçici 1 özeti için).
+//! DER diliminin çıkarımı (DANE TLSA seçici 1 özeti için) ve B4c'de
+//! güven çapası adayının CA/anahtar kullanımı uzantılarının ön denetimi.
 //!
 //! Kapsam bilinçli olarak dardır: yalnız `Certificate → tbsCertificate`
 //! içinde sırayla `[0] version` (isteğe bağlı), `serialNumber`, `signature`,
 //! `issuer`, `validity`, `subject` atlanır ve yedinci öğe `subjectPublicKeyInfo`
-//! SEQUENCE'ı tam TLV olarak döner. Sertifika bu çağrıdan önce rustls
-//! tarafından ayrıştırılmış ve el sıkışma imzası doğrulanmıştır; yine de
+//! SEQUENCE'ı tam TLV olarak döner. Çapa adayı için yalnız bundan sonraki
+//! uzantılar taranır. El sıkışma imzası yaprağa aittir. Diğer sertifikalar
+//! rustls tarafından henüz doğrulanmamış olabilir. Bu nedenle
 //! yürüyücü saldırganın gönderdiği bayt üzerinde çalıştığı için her uzunluk
 //! sınır denetimlidir: belirsiz uzunluk yok, uzun biçim en çok 4 bayt,
 //! kanonik olmayan (gereksiz uzun) uzunluk ret, girdi en çok 64 KiB,
@@ -52,6 +54,10 @@ fn tlv(veri: &[u8], bas: usize) -> Option<(u8, usize, usize)> {
 
 /// Sertifika DER'inden `SubjectPublicKeyInfo` TLV dilimi.
 pub fn spki_dilimi(sertifika: &[u8]) -> Option<&[u8]> {
+    spki_ve_kalan(sertifika).map(|(spki, _)| spki)
+}
+
+fn spki_ve_kalan(sertifika: &[u8]) -> Option<(&[u8], &[u8])> {
     if sertifika.len() > AZAMI_SERTIFIKA_BAYTI {
         return None;
     }
@@ -72,7 +78,87 @@ pub fn spki_dilimi(sertifika: &[u8]) -> Option<&[u8]> {
         konum = tlv(tbs, konum)?.2;
     }
     let (etiket, _, spki_son) = tlv(tbs, konum)?;
-    (etiket == SEQUENCE).then(|| &tbs[konum..spki_son])
+    (etiket == SEQUENCE).then(|| (&tbs[konum..spki_son], &tbs[spki_son..]))
+}
+
+/// Bir DER alanını tüket. İç okuyucular yalnız kendi TLV sınırını görür.
+fn al<'a>(kalan: &mut &'a [u8], beklenen: u8) -> Option<&'a [u8]> {
+    let (etiket, ic, son) = tlv(kalan, 0)?;
+    if etiket != beklenen {
+        return None;
+    }
+    let alan = &kalan[ic..son];
+    *kalan = &kalan[son..];
+    Some(alan)
+}
+
+fn tek(mut icerik: &[u8], etiket: u8) -> Option<&[u8]> {
+    let alan = al(&mut icerik, etiket)?;
+    icerik.is_empty().then_some(alan)
+}
+
+/// K-397 B4c: rustls bir güven çapasına dönüştürürken CA bitini aramaz.
+/// Yalnız açık basicConstraints CA=TRUE ve varsa keyUsage keyCertSign
+/// taşıyan adayları al. İmzalar, ad ve sertifika yolu rustls'e aittir.
+pub fn ca_adayi(sertifika: &[u8]) -> bool {
+    ca_uzantilari(sertifika) == Some(true)
+}
+
+fn ca_sinirini_denetle(deger: &[u8]) -> Option<()> {
+    let mut sinir = tek(deger, SEQUENCE)?;
+    if al(&mut sinir, 0x01)? != [0xff] {
+        return None;
+    }
+    if !sinir.is_empty() {
+        let uzunluk = tek(sinir, 0x02)?;
+        if *uzunluk.first()? > 127 || matches!(uzunluk, [0, 0..=127, ..]) {
+            return None;
+        }
+    }
+    Some(())
+}
+
+fn anahtar_imzalamaya_uygun(deger: &[u8]) -> Option<bool> {
+    // KeyUsage en çok dokuz anlamlı bit taşır. DER'de son
+    // bir bitin ardından yalnız bildirilen dolgu bitleri gelir.
+    let ilk = match tek(deger, 0x03)? {
+        [bos, ilk] if ilk.trailing_zeros() == u32::from(*bos) => ilk,
+        [7, ilk, 0x80] => ilk,
+        _ => return None,
+    };
+    Some(ilk & 0x04 != 0)
+}
+
+fn ca_uzantilari(sertifika: &[u8]) -> Option<bool> {
+    let (_, kalan) = spki_ve_kalan(sertifika)?;
+    let mut uzantilar = tek(tek(kalan, 0xa3)?, SEQUENCE)?;
+    let mut ca = false;
+    let mut kullanim = false;
+    while !uzantilar.is_empty() {
+        let mut uzanti = al(&mut uzantilar, SEQUENCE)?;
+        let oid = al(&mut uzanti, 0x06)?;
+        if uzanti.first() == Some(&0x01) && al(&mut uzanti, 0x01)? != [0xff] {
+            return None;
+        }
+        let deger = tek(uzanti, 0x04)?;
+        match oid {
+            [0x55, 0x1d, 0x13] => {
+                if ca {
+                    return None;
+                }
+                ca_sinirini_denetle(deger)?;
+                ca = true;
+            }
+            [0x55, 0x1d, 0x0f] => {
+                if kullanim || !anahtar_imzalamaya_uygun(deger)? {
+                    return None;
+                }
+                kullanim = true;
+            }
+            _ => {}
+        }
+    }
+    Some(ca)
 }
 
 #[cfg(test)]
@@ -94,6 +180,10 @@ mod testler {
     }
 
     fn sertifika(surumlu: bool, spki: &[u8]) -> Vec<u8> {
+        uzantili_sertifika(surumlu, spki, b"uzantilar")
+    }
+
+    fn uzantili_sertifika(surumlu: bool, spki: &[u8], uzantilar: &[u8]) -> Vec<u8> {
         let mut tbs = Vec::new();
         if surumlu {
             tbs.extend(tlv_yaz(SURUM, &tlv_yaz(0x02, &[2])));
@@ -104,11 +194,39 @@ mod testler {
         tbs.extend(tlv_yaz(SEQUENCE, b"gecerlilik"));
         tbs.extend(tlv_yaz(SEQUENCE, &[0u8; 200]));
         tbs.extend_from_slice(spki);
-        tbs.extend(tlv_yaz(0xa3, b"uzantilar"));
+        tbs.extend(tlv_yaz(0xa3, uzantilar));
         let mut govde = tlv_yaz(SEQUENCE, &tbs);
         govde.extend(tlv_yaz(SEQUENCE, &tlv_yaz(0x06, &[0x2a])));
         govde.extend(tlv_yaz(0x03, &[0, 1, 2]));
         tlv_yaz(SEQUENCE, &govde)
+    }
+
+    #[test]
+    fn ca_adayi_tek_yetki_ve_kanonik_anahtar_kullanimi_ister() {
+        let uzanti = |kimlik, deger: &[u8]| {
+            let mut it = tlv_yaz(0x06, &[0x55, 0x1d, kimlik]);
+            it.extend(tlv_yaz(0x04, deger));
+            tlv_yaz(SEQUENCE, &it)
+        };
+        let aday = |uzantilar: &[u8]| {
+            ca_adayi(&uzantili_sertifika(
+                true,
+                &tlv_yaz(SEQUENCE, &[0x55; 32]),
+                &tlv_yaz(SEQUENCE, uzantilar),
+            ))
+        };
+        let ca = uzanti(0x13, &tlv_yaz(SEQUENCE, &[1, 1, 0xff]));
+        let kullanim = |bitler: &[u8]| uzanti(0x0f, &tlv_yaz(0x03, bitler));
+        let imza = kullanim(&[2, 4]);
+        assert!(aday(&ca));
+        assert!(aday(&[ca.clone(), imza.clone()].concat()));
+        assert!(aday(&[ca.clone(), kullanim(&[7, 4, 0x80])].concat()));
+        assert!(!aday(&imza));
+        assert!(!aday(&[ca.clone(), ca.clone()].concat()));
+        assert!(!aday(&[ca.clone(), imza.clone(), imza].concat()));
+        for hatali in [&[3, 4][..], &[0, 4], &[2, 4, 0], &[7, 0x80], &[8], &[]] {
+            assert!(!aday(&[ca.clone(), kullanim(hatali)].concat()));
+        }
     }
 
     #[test]

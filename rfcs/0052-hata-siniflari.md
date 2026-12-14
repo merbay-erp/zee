@@ -152,8 +152,9 @@ Sınıf, `kod` ve `tür`den tek bir merkezî tabloyla türetilir. `tür` taşım
 kodlar kod düzeyinde sınıflanır. Derleyicinin ürettiği **her** yakalanabilir
 hata bir sınıf taşır; program sınıfı okumadan önce varlığını denetlemek
 zorunda kalmaz (ürün J iskeletindeki `tür` korumasının kalkması buna
-bağlıdır). Kullanıcının ürettiği hatalar
-(`"..." hatasını döndür`) sınıfsızdır.
+bağlıdır). Kabul edilen kararda programın yeni ürettiği hatanın sınıfı
+`belirsiz`dir. Yerleşik kod ve türlerle çakışma ve yeniden yayma için
+[ADR-194'teki K-472 düzeltmesi](../adr/194-hata-sinifi.md) geçerlidir.
 
 ### Erişim: iki seçenek
 

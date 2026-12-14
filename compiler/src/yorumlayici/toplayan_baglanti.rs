@@ -18,6 +18,9 @@ use std::net::{IpAddr, SocketAddr};
 pub struct SahteBaglanti {
     pub dinleyici: String,
     pub uzak_adres: String,
+    /// UDP örneği bir ve yalnız bir paket içerir.
+    datagram_esi: Option<SocketAddr>,
+    datagram_yanit_siniri: Option<usize>,
     /// Sırayla teslim edilen ham bayt parçaları.
     pub parcalar: VecDeque<Vec<u8>>,
     /// Parçalar bitince karşı taraf kapatmaz, susar (okuma zaman aşımına düşer).
@@ -62,6 +65,8 @@ impl SahteBaglanti {
         Self {
             dinleyici: dinleyici.into(),
             uzak_adres: uzak_adres.into(),
+            datagram_esi: None,
+            datagram_yanit_siniri: None,
             parcalar: parcalar.iter().map(|p| p.to_vec()).collect(),
             sessiz_kalir: false,
             giden: Vec::new(),
@@ -77,6 +82,13 @@ impl SahteBaglanti {
             giden_mi: false,
             tls_kaydi: None,
         }
+    }
+
+    /// Tek bir UDP göndericisi ve tek bir datagramı.
+    pub fn datagram(dinleyici: &str, es: SocketAddr, yuk: &[u8]) -> Self {
+        let mut b = Self::yeni(dinleyici, &es.ip().to_string(), &[yuk]);
+        b.datagram_esi = Some(es);
+        b
     }
 
     /// K-397: giden bağlantının betiklenmiş karşı sunucusu (ör. SMTP MX).
@@ -136,7 +148,14 @@ pub struct ToplayanBaglanti {
 }
 
 impl ToplayanBaglanti {
-    pub(super) fn kaydet(&self, ad: &str) -> Result<i64, String> {
+    pub(super) fn kaydet(&self, ad: &str, datagram: bool) -> Result<i64, String> {
+        if self
+            .bekleyenler
+            .iter()
+            .any(|b| b.dinleyici == ad && b.datagram_esi.is_some() != datagram)
+        {
+            return Err("dinleyici türü uyuşmuyor".into());
+        }
         match &self.dinleyici_adlari {
             Some(adlar) if !adlar.iter().any(|a| a == ad) => {
                 Err("proje.dil `dinleyiciler` bildiriminde yok".into())
@@ -210,20 +229,44 @@ impl ToplayanBaglanti {
                 if self.acik_sayisi(None) >= self.ayar.sinir
                     || self.acik_sayisi(Some(&yeni.uzak_adres)) >= self.ayar.uzak_adres_siniri
                 {
-                    self.reddedilenler
-                        .push((yeni.uzak_adres, self.ayar.dolu_yaniti.clone()));
+                    self.reddedilenler.push((
+                        yeni.uzak_adres,
+                        if yeni.datagram_esi.is_some() {
+                            None
+                        } else {
+                            self.ayar.dolu_yaniti.clone()
+                        },
+                    ));
                     continue;
                 }
-                yeni.okuyucu = Some(SatirOkuyucu::yeni(self.ayar.satir_siniri));
                 let kimlik = self.baglantilar.len() as u64 + 1;
-                olaylar.push(BaglantiOlayi::Yeni(YeniBaglanti {
+                let mut olay = YeniBaglanti {
                     kimlik,
                     dinleyici: yeni.dinleyici.clone(),
                     uzak_adres: yeni.uzak_adres.clone(),
                     uzak_kapi: 40000 + kimlik as u16,
                     yerel_kapi: 2525,
                     tls: yeni.tls,
-                }));
+                };
+                if let Some(es) = yeni.datagram_esi {
+                    let Some(yuk) = yeni.parcalar.pop_front() else {
+                        continue;
+                    };
+                    let Some(sinir) = crate::ag_satiri::datagram_yanit_siniri(
+                        es,
+                        yuk.len(),
+                        self.ayar.satir_siniri,
+                    ) else {
+                        continue;
+                    };
+                    olay.uzak_kapi = es.port();
+                    olay.tls = false;
+                    yeni.datagram_yanit_siniri = Some(sinir);
+                    olaylar.push(BaglantiOlayi::Datagram(olay, yuk));
+                } else {
+                    yeni.okuyucu = Some(SatirOkuyucu::yeni(self.ayar.satir_siniri));
+                    olaylar.push(BaglantiOlayi::Yeni(olay));
+                }
                 self.baglantilar.push(yeni);
             }
         }
@@ -266,6 +309,7 @@ impl ToplayanBaglanti {
             BaglantiIslemi::SatirOku
                 | BaglantiIslemi::SatirOkuSureli(_)
                 | BaglantiIslemi::BaytOku(_)
+                | BaglantiIslemi::HamOku(_)
                 | BaglantiIslemi::NoktaBlogu
                 | BaglantiIslemi::BaytBlogu(_)
         );
@@ -273,13 +317,29 @@ impl ToplayanBaglanti {
         if (b.kapandi && !kapatma) || (okuma && b.okuma_kapali) {
             return BaglantiSonucu::hata("kapandı", "bağlantı kapatıldı");
         }
+        if b.datagram_esi.is_some() && !kapatma {
+            let yuk = match islem.datagram_yaniti(&mut b.datagram_yanit_siniri) {
+                Ok(yuk) => yuk,
+                Err(hata) => return hata,
+            };
+            b.ham_giden.extend(yuk);
+            return BaglantiSonucu::Tamam(yuk.len() as i64);
+        }
         if okuma && kapaniyor && b.blok.is_none() {
             return BaglantiSonucu::hata("kapanıyor", "sunucu kapanıyor");
         }
         match islem {
             BaglantiIslemi::SatirOku => b.satir_oku(None, ayar.bosta_suresi_ms),
             BaglantiIslemi::SatirOkuSureli(ms) => b.satir_oku(Some(*ms), ayar.bosta_suresi_ms),
-            BaglantiIslemi::BaytOku(adet) => b.bayt_oku(*adet, &ayar),
+            BaglantiIslemi::BaytOku(adet) => b.bayt_oku(*adet, &ayar, false),
+            BaglantiIslemi::HamOku(adet) => b.bayt_oku(*adet, &ayar, true),
+            BaglantiIslemi::HamYaz(bayt) => {
+                if bayt.len() > ayar.satir_siniri {
+                    return BaglantiSonucu::hata("boyut_aşımı", "ham yazma satır sınırını aşıyor");
+                }
+                b.ham_giden.extend_from_slice(bayt);
+                BaglantiSonucu::Tamam(bayt.len() as i64)
+            }
             BaglantiIslemi::NoktaBlogu | BaglantiIslemi::BaytBlogu(_) => {
                 let sonuc = b.blok_al(islem, &ayar, kapaniyor, blok_sirasi);
                 if let BaglantiSonucu::Blok { yol, .. } = &sonuc {
@@ -373,7 +433,10 @@ impl SahteBaglanti {
         }
     }
 
-    fn bayt_oku(&mut self, adet: i64, ayar: &BaglantiAyari) -> BaglantiSonucu {
+    fn bayt_oku(&mut self, adet: i64, ayar: &BaglantiAyari, ham: bool) -> BaglantiSonucu {
+        if adet < 0 {
+            return BaglantiSonucu::hata("geçersiz", "bayt sayısı negatif olamaz");
+        }
         if adet as u64 > ayar.satir_siniri as u64 {
             return BaglantiSonucu::hata("boyut_aşımı", crate::ag_satiri::BAYT_OKUMA_SINIRI);
         }
@@ -382,11 +445,20 @@ impl SahteBaglanti {
             return BaglantiSonucu::hata("kapandı", "bağlantı yok");
         };
         match okuyucu.bayt_al(adet as usize) {
+            Some(bayt) if ham => BaglantiSonucu::Baytlar(bayt),
             Some(bayt) => match bayt_metni(bayt) {
                 Ok(metin) => BaglantiSonucu::Satir(metin),
                 Err(hata) => BaglantiSonucu::hata(hata.turu(), hata.mesaji()),
             },
-            None => self.veri_yok("baytlar süresi içinde gelmedi", true),
+            None => {
+                let eksik = ham && okuyucu.tamponlu_bayt() > 0;
+                match self.veri_yok("baytlar süresi içinde gelmedi", true) {
+                    BaglantiSonucu::Hata(tur, _) if eksik && tur == "kapandı" => {
+                        BaglantiSonucu::hata("eksik", "ham bayt akışı yarım kaldı")
+                    }
+                    sonuc => sonuc,
+                }
+            }
         }
     }
 
@@ -483,9 +555,13 @@ impl SahteBaglanti {
                 "TLS el sıkışması başarısız ya da süresinde bitmedi",
             );
         };
-        if kayit.dogrulandi && !kayit.sunucu_adi.eq_ignore_ascii_case(ad) {
-            kayit.dogrulandi = false;
-            kayit.dogrulama_hatasi = "ad_uyuşmuyor".into();
+        if !kayit.sunucu_adi.eq_ignore_ascii_case(ad) {
+            kayit.dane_ta_sha256.clear();
+            kayit.dane_ta_spki_sha256.clear();
+            if kayit.dogrulandi {
+                kayit.dogrulandi = false;
+                kayit.dogrulama_hatasi = "ad_uyuşmuyor".into();
+            }
         }
         kayit.sunucu_adi = ad.to_ascii_lowercase();
         self.tls = true;

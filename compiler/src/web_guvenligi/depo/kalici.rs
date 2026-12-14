@@ -96,11 +96,21 @@ impl KaliciDepo {
 
     fn dogrula(&self, durum: &DepoDurumu) -> Result<(), String> {
         let sinirlar = crate::kaynak_sinirlari::VARSAYILAN_KAYNAK_SINIRLARI.web();
-        if durum.bicim_surumu != 1 {
+        if !matches!(
+            (durum.bicim_surumu, &durum.nesiller),
+            (1, None) | (2, Some(_))
+        ) {
             return Err(format!(
                 "kalıcı web deposu biçim sürümü desteklenmiyor: {}",
                 durum.bicim_surumu
             ));
+        }
+        if durum
+            .nesiller
+            .as_ref()
+            .is_some_and(|n| !n.gecerli(durum.degisiklik_sirasi))
+        {
+            return Err("kalıcı web deposu oturum nesilleri geçersiz".into());
         }
         if durum.oturumlar.len() > sinirlar.oturum_sayisi()
             || durum.oranlar.len() > sinirlar.oran_anahtari_sayisi()
@@ -120,6 +130,7 @@ impl KaliciDepo {
             .oturumlar
             .keys()
             .chain(durum.oranlar.keys())
+            .chain(durum.nesiller.iter().flat_map(|n| n.son.keys()))
             .any(|anahtar| {
                 anahtar.len() != 64
                     || !anahtar

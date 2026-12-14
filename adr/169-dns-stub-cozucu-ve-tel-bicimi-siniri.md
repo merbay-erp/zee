@@ -93,7 +93,7 @@ değerlendirmesi (cargo-deny, RustSec, ağaç):
 7. **Kalıcı yanıt başarı, geçici hata Sonuç.** NXDOMAIN ve NODATA boş
    listedir (RFC 7208/7489 için ikisi de "kayıt yok"). Ayrımları ve olumsuz
    yanıtın doğrulanmışlığı host iç API'sinde (`Cozum::durum`) ve IO izinde
-   taşınır; Zee yüzeyinde B4 (MX örtük A, DANE) ihtiyacıyla açılır.
+   taşınır. MX için B4 eki bu bilgileri Zee koduna açar.
    Başarısız Sonuç yalnız geçici hatadır: yeni çalışma zamanı kodu **C033**,
    Hata verisi `tür` ∈ `zaman_aşımı`, `sunucu_hatası` (SERVFAIL — DNSSEC
    `bogus` dahil —, FORMERR, NOTIMP, diğer), `ret` (REFUSED), `ağ`,
@@ -126,11 +126,31 @@ değerlendirmesi (cargo-deny, RustSec, ağaç):
 - Kendi ayrıştırıcımızın bakım yükü kâhin + fuzz + RC kapısıyla karşılanır;
   yeni kayıt türü ihtiyacı (PTR, SRV, SVCB) bu ADR'ye ek ister.
 
+## Boş MX yanıtı ve B4 (14 Aralık 2026, GB-219)
+
+K-390 ve K-397 için [ürün H kanıtı](../dogfood/urun-h/KOKEN.md) §7'deki
+sınırı gösterir. `Cozum.durum`, `dogrulanmis` ve `kanonik_ad` birlikte
+kaydedilir ve oynatılır. Kayıt yoksa Zee listesinden bu üçü okunamaz.
+Kök SOA sınaması sonraki MX cevabına güven kazandırmaz. Ayrı TLSA
+cevabının AD biti de MX sorgusu hakkında bilgi vermez.
+
+[RFC-0044 B4](../rfcs/0044-dns-posta-kimlik-dogrulama-ve-teslim-guvenligi.md)
+için `AD için MX yanıtını almayı dene` aynı çözümden salt okunur
+`MXYanıtı` verir. `durum` alanı `var`, `kayıt_yok` veya `alan_yok` olur.
+`doğrulama` Mantıksal değerdir. `kanonik_ad` CNAME zincirinin sonunda
+kalır. `kayıtlar` mevcut listeyle aynı satırlardan oluşur.
+
+Ayrı bir sorgu iki farklı cevabın karıştırılmasına yol açabilirdi.
+Listeye üst bilgi satırı eklemek eski programlarda kayıt sayısını ve
+Null MX kararını değiştirirdi. Bu yüzden yalnız MX için ayrı bir ifade
+ve mevcut yapı alanı okuması kullanıldı. Yanıt yalnız başarılı Sonuç
+üzerinden alınır. Kullanıcı yapılarında değişiklik, yeni yetkinlik,
+önbellek veya iz biçimi yoktur. Tek `dns_sorgula` olayı korunur.
+Ürünün bu kalıba geçişi ve gerçek teslim sınaması GB-219'da açık.
+
 ## Açık
 
-- PSL veri dosyası ve kurumsal alan (B1b, ZM-F025) B2 dilimiyle gelir.
-- Zee yüzeyinde NXDOMAIN/NODATA ayrımı, olumsuz yanıtın doğrulanmışlığı,
-  CNAME kanonik adının ayrı alanı (B4 ihtiyacı).
+- MX dışındaki sorgularda yanıt düzeyinde durum, doğrulama ve kanonik ad.
 - `dil dene` için statik bölge dosyası; gerçek unbound ile imzalı/imzasız/
   bogus entegrasyon koşusu (RFC-0044 B1 kabul 5, CI'da isteğe bağlı) yapılmadı.
 - SMTP oturumu ve süreç başına DNS bütçesi B2 değerlendiricileriyle gelir;

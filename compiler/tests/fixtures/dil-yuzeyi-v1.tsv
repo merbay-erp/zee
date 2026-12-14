@@ -6,6 +6,8 @@ api	ag.baglanti_base64_aralik_aktar	aktif	1.0.0-dev	compiler/src/intrinsic.rs	pu
 api	ag.baglanti_bayt_blogu	aktif	1.0.0-dev	compiler/src/intrinsic.rs	pub const BAGLANTI_BAYT_BLOGU: &str = "ag.baglanti_bayt_blogu";
 api	ag.baglanti_bayt_oku	aktif	1.0.0-dev	compiler/src/intrinsic.rs	pub const BAGLANTI_BAYT_OKU: &str = "ag.baglanti_bayt_oku";
 api	ag.baglanti_dosya_aktar	aktif	1.0.0-dev	compiler/src/intrinsic.rs	pub const BAGLANTI_DOSYA_AKTAR: &str = "ag.baglanti_dosya_aktar";
+api	ag.baglanti_ham_oku	aktif	1.0.0-dev	compiler/src/intrinsic.rs	pub const BAGLANTI_HAM_OKU: &str = "ag.baglanti_ham_oku";
+api	ag.baglanti_ham_yaz	aktif	1.0.0-dev	compiler/src/intrinsic.rs	pub const BAGLANTI_HAM_YAZ: &str = "ag.baglanti_ham_yaz";
 api	ag.baglanti_nokta_blogu	aktif	1.0.0-dev	compiler/src/intrinsic.rs	pub const BAGLANTI_NOKTA_BLOGU: &str = "ag.baglanti_nokta_blogu";
 api	ag.baglanti_parca_yaz	aktif	1.0.0-dev	compiler/src/intrinsic.rs	pub const BAGLANTI_PARCA_YAZ: &str = "ag.baglanti_parca_yaz";
 api	ag.baglanti_satir_oku	aktif	1.0.0-dev	compiler/src/intrinsic.rs	pub const BAGLANTI_SATIR_OKU: &str = "ag.baglanti_satir_oku";
@@ -15,12 +17,15 @@ api	ag.baglanti_tls_baslat	aktif	1.0.0-dev	compiler/src/intrinsic.rs	pub const B
 api	ag.baglanti_tls_istemci	aktif	1.0.0-dev	compiler/src/intrinsic.rs	pub const BAGLANTI_TLS_ISTEMCI: &str = "ag.baglanti_tls_istemci";
 api	ag.giden_baglan	aktif	1.0.0-dev	compiler/src/intrinsic.rs	pub const GIDEN_BAGLAN: &str = "ag.giden_baglan";
 api	db.response_frame_limit	aktif	0.8.0-dev	compiler/src/postgresql.rs	"db.response_frame_limit"
+api	dns.mx_yaniti	aktif	1.0.0-dev	compiler/src/intrinsic.rs	pub const DNS_MX_YANITI: &str = "dns.mx_yaniti";
 api	dosya.aralik_base64	aktif	1.0.0-dev	compiler/src/intrinsic.rs	pub const DOSYA_ARALIK_BASE64: &str = "dosya.aralik_base64";
+api	dosya.aralik_ham	aktif	1.0.0-dev	compiler/src/intrinsic.rs	pub const DOSYA_ARALIK_HAM: &str = "dosya.aralik_ham";
 api	dosya.aralik_metin	aktif	1.0.0-dev	compiler/src/intrinsic.rs	pub const DOSYA_ARALIK_METIN: &str = "dosya.aralik_metin";
 api	dosya.base64_cozerek_ekle	aktif	1.0.0-dev	compiler/src/intrinsic.rs	pub const DOSYA_BASE64_EKLE: &str = "dosya.base64_cozerek_ekle";
 api	dosya.base64_cozerek_yaz	aktif	1.0.0-dev	compiler/src/intrinsic.rs	pub const DOSYA_BASE64_YAZ: &str = "dosya.base64_cozerek_yaz";
 api	dosya.base64_satirlari_ekle	aktif	1.0.0-dev	compiler/src/intrinsic.rs	pub const DOSYA_BASE64_SATIRLARI_EKLE: &str = "dosya.base64_satirlari_ekle";
 api	dosya.ham_kopya	aktif	1.0.0-dev	compiler/src/intrinsic.rs	pub const DOSYA_HAM_KOPYA: &str = "dosya.ham_kopya";
+api	dosya.ham_yaz	aktif	1.0.0-dev	compiler/src/intrinsic.rs	pub const DOSYA_HAM_YAZ: &str = "dosya.ham_yaz";
 api	dosya.ilk_baytlar	aktif	1.0.0-dev	compiler/src/intrinsic.rs	pub const DOSYA_ILK_BAYTLAR: &str = "dosya.ilk_baytlar";
 api	dosya.qp_cozerek_ekle	aktif	1.0.0-dev	compiler/src/intrinsic.rs	pub const DOSYA_QP_EKLE: &str = "dosya.qp_cozerek_ekle";
 api	dosya.qp_cozerek_yaz	aktif	1.0.0-dev	compiler/src/intrinsic.rs	pub const DOSYA_QP_YAZ: &str = "dosya.qp_cozerek_yaz";
@@ -88,7 +93,7 @@ api	web.istek_ham_govdesi	aktif	1.0.0-dev	compiler/src/intrinsic.rs	pub const WE
 api	web.istek_kosulu	aktif	1.0.0-dev	compiler/src/intrinsic.rs	pub const WEB_ISTEK_KOSULU: &str = "web.istek_kosulu";
 api	web.istemci_adresi	aktif	0.8.0-dev	compiler/src/intrinsic.rs	pub const ISTEMCI_ADRESI: &str = "web.istemci_adresi";
 bicim	dav-govde-sinirlari	aktif	1.0.0-dev	compiler/src/yorumlayici/dav_istegi.rs	pub const DAV_PUT_GOVDE_SINIRI: usize = 1024 * 1024;
-bicim	http-yontem-kaydi	aktif	1.0.0-dev	compiler/src/agac.rs	pub const KAYIT: [Self; 8] = [
+bicim	http-yontem-kaydi	aktif	1.0.0-dev	compiler/src/agac.rs	pub const KAYIT: [Self; 11] = [
 bicim	icerik-turu.csv	aktif	1.0.0-dev	compiler/src/icerik_turu.rs	mime: "text/csv",
 bicim	icerik-turu.docx	aktif	1.0.0-dev	compiler/src/icerik_turu.rs	mime: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
 bicim	icerik-turu.ics	aktif	1.0.0-dev	compiler/src/icerik_turu.rs	mime: "text/calendar",
@@ -111,6 +116,7 @@ bicim	smtp-yerel-ek-reddi	aktif	1.0.0-dev	compiler/src/eposta.rs	pub const MIME_
 bicim	turlu-yanit-durumlari	aktif	1.0.0-dev	compiler/src/agac.rs	[200, 201, 207, 400, 401, 403, 404, 409, 412, 415, 429, 503];
 bicim	web-dosya-yaniti-disposition	aktif	1.0.0-dev	compiler/src/icerik_turu.rs	"attachment; filename=\"{}\"; filename*=UTF-8''{}",
 bicim	web-metin-yaniti-turleri	aktif	1.0.0-dev	compiler/src/icerik_turu.rs	pub const WEB_METIN_TURLERI: &[&str] = &["txt", "csv", "ics", "vcf", "xml", "json"];
+bicim	web-oturum-nesilleri-v2	aktif	1.0.0-dev	compiler/src/web_guvenligi/nesil.rs	self.bicim_surumu = 2;
 bicim	yayin-zarfi	aktif	0.8.0-dev	compiler/src/artefakt_dogrulama.rs	const IMZA_ALANI: &[u8] = b"zee-yayin-v1\0";
 bicim	zee-active-1	aktif	0.8.0-dev	scripts/modul-yoneticisi.py	zee-active-1
 bicim	zee-app-dispatch-inflight-1	aktif	0.8.0-dev	scripts/dispatcher-service.py	zee-app-dispatch-inflight-1
@@ -183,10 +189,13 @@ kalip	GET	aktif	0.8.0-dev	compiler/src/lsp.rs	-
 kalip	HEAD	aktif	0.8.0-dev	compiler/src/lsp.rs	-
 kalip	HTTP	aktif	0.8.0-dev	compiler/src/lsp.rs	-
 kalip	JSON	aktif	0.8.0-dev	compiler/src/lsp.rs	-
+kalip	MKCALENDAR	aktif	1.0.0-dev	compiler/src/lsp.rs	-
+kalip	MKCOL	aktif	1.0.0-dev	compiler/src/lsp.rs	-
 kalip	MX	aktif	1.0.0-dev	compiler/src/lsp.rs	-
 kalip	PATCH	aktif	0.8.0-dev	compiler/src/lsp.rs	-
 kalip	POST	aktif	0.8.0-dev	compiler/src/lsp.rs	-
 kalip	PROPFIND	aktif	1.0.0-dev	compiler/src/lsp.rs	-
+kalip	PROPPATCH	aktif	1.0.0-dev	compiler/src/lsp.rs	-
 kalip	PUT	aktif	0.8.0-dev	compiler/src/lsp.rs	-
 kalip	REPORT	aktif	1.0.0-dev	compiler/src/lsp.rs	-
 kalip	TLS	aktif	1.0.0-dev	compiler/src/lsp.rs	-
@@ -237,6 +246,7 @@ kalip	böl	aktif	0.7.0	compiler/src/lsp.rs	-
 kalip	chacha20	aktif	1.0.0-dev	compiler/src/lsp.rs	-
 kalip	cp1254	aktif	1.0.0-dev	compiler/src/lsp.rs	-
 kalip	dakika	aktif	0.7.0	compiler/src/lsp.rs	-
+kalip	datagram	aktif	1.0.0-dev	compiler/src/lsp.rs	-
 kalip	dav	aktif	1.0.0-dev	compiler/src/lsp.rs	-
 kalip	dene	aktif	0.7.0	compiler/src/lsp.rs	-
 kalip	değilse	aktif	0.7.0	compiler/src/lsp.rs	-
@@ -262,6 +272,7 @@ kalip	gövde	aktif	1.0.0-dev	compiler/src/lsp.rs	-
 kalip	gövdesi	aktif	1.0.0-dev	compiler/src/lsp.rs	-
 kalip	gövdesinin	aktif	1.0.0-dev	compiler/src/lsp.rs	-
 kalip	günler	aktif	0.7.0	compiler/src/lsp.rs	-
+kalip	ham	aktif	1.0.0-dev	compiler/src/lsp.rs	-
 kalip	harfini	aktif	1.0.0-dev	compiler/src/lsp.rs	-
 kalip	harfleri	aktif	0.7.0	compiler/src/lsp.rs	-
 kalip	hatasını	aktif	0.7.0	compiler/src/lsp.rs	-
@@ -361,6 +372,7 @@ kalip	veya	aktif	0.7.0	compiler/src/lsp.rs	-
 kalip	x25519	aktif	1.0.0-dev	compiler/src/lsp.rs	-
 kalip	yanlış	aktif	0.7.0	compiler/src/lsp.rs	-
 kalip	yanıt	aktif	0.7.0	compiler/src/lsp.rs	-
+kalip	yanıtını	aktif	1.0.0-dev	compiler/src/lsp.rs	-
 kalip	yapı	aktif	0.7.0	compiler/src/lsp.rs	-
 kalip	yaz	aktif	0.7.0	compiler/src/lsp.rs	-
 kalip	yeni	aktif	0.7.0	compiler/src/lsp.rs	-
@@ -495,6 +507,7 @@ profil	web-oran-doluluk.en-eski	aktif	0.8.0-dev	compiler/src/main.rs	"--web-oran
 profil	web-oran-doluluk.reddet	aktif	0.8.0-dev	compiler/src/main.rs	"--web-oran-doluluk"
 profil	web-oran-kapasitesi	aktif	0.8.0-dev	compiler/src/main.rs	"--web-oran-kapasitesi"
 profil	web-oran-siniri	aktif	0.8.0-dev	compiler/src/main.rs	"--web-oran-siniri"
+profil	web-oturum-toplu-iptal-v1	aktif	1.0.0-dev	compiler/src/intrinsic.rs	"web.oturumlarini_iptal_et"
 profil	web-ready-fd	aktif	0.8.0-dev	compiler/src/web_listener.rs	"--web-ready-fd"
 profil	yetkinlik-ag-dinleyici	aktif	1.0.0-dev	compiler/src/yetkinlik.rs	Self::AgDinleyici => "ağ-dinleyici",
 profil	yetkinlik-dns	aktif	1.0.0-dev	compiler/src/yetkinlik.rs	Self::Dns => "dns",

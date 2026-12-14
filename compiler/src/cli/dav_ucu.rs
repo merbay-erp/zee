@@ -48,17 +48,23 @@ pub(super) fn uretim_anahtarlarini_sina(
 /// DAV isteğinden yorumlayıcıya geçen başlıklar (kapalı liste).
 const DAV_BASLIKLARI: [&str; 3] = ["Depth", "If-Match", "If-None-Match"];
 
-/// RFC-0047 §4: PUT `text/calendar`/`text/vcard`; PROPFIND (isteğe bağlı)
-/// ve REPORT `application/xml`/`text/xml`; `charset` varsa yalnız `utf-8`.
+/// RFC-0047 §4: zamanlama POST'u yalnız text/calendar kabul eder.
+/// Tarayıcı formlarının gönderebildiği türler bu sınıfa giremez.
 fn dav_icerik_turu(baslik: &HttpIstekBasligi<'_>) -> Result<(), (u16, &'static str)> {
     let yontem = baslik.yontem().to_ascii_uppercase();
     let izinli: &[&str] = match yontem.as_str() {
         "PUT" => &["text/calendar", "text/vcard"],
-        "PROPFIND" | "REPORT" => &["application/xml", "text/xml"],
+        "POST" => &["text/calendar"],
+        "PROPFIND" | "REPORT" | "MKCALENDAR" | "PROPPATCH" | "MKCOL" => {
+            &["application/xml", "text/xml"]
+        }
         _ => return Ok(()),
     };
     let tur = match baslik.baslik_degerleri("Content-Type").as_slice() {
         [] if yontem == "PROPFIND" => return Ok(()),
+        [] if matches!(yontem.as_str(), "MKCALENDAR" | "MKCOL") && baslik.govde_uzunlugu() == 0 => {
+            return Ok(())
+        }
         [] => return Err((415, "DAV isteği Content-Type istiyor")),
         [tur] => *tur,
         _ => return Err((400, "birden çok Content-Type başlığı reddedildi")),
@@ -93,22 +99,10 @@ impl GercekIo {
     pub(super) fn dav_istegi_mi(&self, baslik: &HttpIstekBasligi<'_>) -> bool {
         let yol = baslik.hedef().split('?').next().unwrap_or_default();
         let yontem = baslik.yontem().to_ascii_uppercase();
-        let dav_yontemi = yontem == "OPTIONS"
-            || dil::agac::HttpYontemi::ayristir(&yontem).is_some_and(|y| y.dav_yontemi());
-        dav_yontemi
-            && self
-                .guvenilir_betikler
-                .dav_yollari
-                .get()
-                .is_some_and(|yollar| {
-                    yollar.iter().any(|(kayitli, onekli)| {
-                        if *onekli {
-                            yol.starts_with(kayitli.as_str())
-                        } else {
-                            yol == kayitli
-                        }
-                    })
-                })
+        self.guvenilir_betikler
+            .dav_yollari
+            .get()
+            .is_some_and(|yollar| yollar.eslesir(yol, &yontem))
     }
 
     /// Üretim profilinde DAV rotaları ayrı origin ister (ADR-182 soru 8).
@@ -117,7 +111,7 @@ impl GercekIo {
             .guvenilir_betikler
             .dav_yollari
             .get()
-            .is_some_and(|yollar| !yollar.is_empty());
+            .is_some_and(|yollar| !yollar.bos_mu());
         let Some(ana) = self.guvenli_proxy_origin() else {
             return Ok(());
         };
@@ -198,7 +192,7 @@ impl GercekIo {
     }
 
     /// DAV isteğinin zarfı: istek satırı ve açık boş çerez satırı. Gövde bu
-    /// dilimde okunur ve atılır. Yanıt yazıldıysa `None`.
+    /// zarfta form olarak ayrıştırılmadan taşınır. Yanıt yazıldıysa `None`.
     pub(super) fn dav_zarfini_kur(
         &mut self,
         akis: &mut web_metrikleri::Akis,

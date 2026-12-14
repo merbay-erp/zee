@@ -7,8 +7,8 @@
 
 use super::*;
 use crate::intrinsic::{
-    DOSYA_ARALIK_BASE64, DOSYA_ARALIK_METIN, DOSYA_BASE64_EKLE, DOSYA_BASE64_YAZ, DOSYA_QP_EKLE,
-    DOSYA_QP_YAZ,
+    DOSYA_ARALIK_BASE64, DOSYA_ARALIK_HAM, DOSYA_ARALIK_METIN, DOSYA_BASE64_EKLE, DOSYA_BASE64_YAZ,
+    DOSYA_HAM_YAZ, DOSYA_QP_EKLE, DOSYA_QP_YAZ,
 };
 use crate::kodlama::{self, KodlamaHatasi, AZAMI_PARCA_BAYTI};
 
@@ -22,11 +22,20 @@ pub(super) fn degerlendir(
 ) -> Result<Deger, Tani> {
     son_tarihi_denetle(io, satir)?;
     match (kimlik, degerler) {
-        (DOSYA_ARALIK_METIN | DOSYA_ARALIK_BASE64, [Deger::Metin(yol), konum, adet]) => {
+        (
+            DOSYA_ARALIK_METIN | DOSYA_ARALIK_BASE64 | DOSYA_ARALIK_HAM,
+            [Deger::Metin(yol), konum, adet],
+        ) => {
             let (Deger::TamSayi(konum), Deger::TamSayi(adet)) = (konum, adet) else {
                 return Err(ic_hata(satir));
             };
-            araligi_oku(io, yol, *konum, *adet, kimlik == DOSYA_ARALIK_METIN, satir)
+            araligi_oku(io, yol, *konum, *adet, kimlik, satir)
+        }
+        (DOSYA_HAM_YAZ, [Deger::Baytlar(baytlar), Deger::Metin(yol)]) => {
+            if baytlar.len() > AZAMI_PARCA_BAYTI {
+                return Ok(dosya_hatasi("ham yazma sınırı 1 MiB".into()));
+            }
+            Ok(dosyaya_yaz(io, yol, baytlar, false))
         }
         (
             DOSYA_BASE64_YAZ | DOSYA_BASE64_EKLE | DOSYA_QP_YAZ | DOSYA_QP_EKLE,
@@ -42,16 +51,20 @@ pub(super) fn degerlendir(
                 Err(hata) => return Ok(kodlama_hatasi(hata)),
             };
             let ekleme = matches!(kimlik, DOSYA_BASE64_EKLE | DOSYA_QP_EKLE);
-            Ok(match io.dosyaya_bayt_yaz(yol, &baytlar, ekleme) {
-                Ok((sha256, bayt)) => basarili(Deger::Sozluk(vec![
-                    ("yol".into(), Deger::Metin(yol.clone())),
-                    ("sha256".into(), Deger::Metin(sha256)),
-                    ("bayt".into(), Deger::Metin(bayt.to_string())),
-                ])),
-                Err(mesaj) => dosya_hatasi(mesaj),
-            })
+            Ok(dosyaya_yaz(io, yol, &baytlar, ekleme))
         }
         _ => Err(ic_hata(satir)),
+    }
+}
+
+fn dosyaya_yaz(io: &mut dyn GirdiCikti, yol: &str, baytlar: &[u8], ekleme: bool) -> Deger {
+    match io.dosyaya_bayt_yaz(yol, baytlar, ekleme) {
+        Ok((sha256, bayt)) => basarili(Deger::Sozluk(vec![
+            ("yol".into(), Deger::Metin(yol.to_owned())),
+            ("sha256".into(), Deger::Metin(sha256)),
+            ("bayt".into(), Deger::Metin(bayt.to_string())),
+        ])),
+        Err(mesaj) => dosya_hatasi(mesaj),
     }
 }
 
@@ -60,10 +73,13 @@ fn araligi_oku(
     yol: &str,
     konum: i64,
     adet: i64,
-    metin: bool,
+    kimlik: &str,
     satir: usize,
 ) -> Result<Deger, Tani> {
-    if konum < 0 || !(1..=AZAMI_PARCA_BAYTI as i64).contains(&adet) {
+    if konum < 0
+        || !(1..=AZAMI_PARCA_BAYTI as i64).contains(&adet)
+        || (kimlik == DOSYA_ARALIK_HAM && konum.checked_add(adet).is_none())
+    {
         return Ok(dosya_hatasi(format!(
             "geçersiz aralık: konum 0 ya da daha büyük, bayt sayısı 1 ile {AZAMI_PARCA_BAYTI} arasında olmalı; konum {konum}, bayt {adet} verildi"
         )));
@@ -73,7 +89,10 @@ fn araligi_oku(
         Ok(_) => return Err(ic_hata(satir)),
         Err(mesaj) => return Ok(dosya_hatasi(mesaj)),
     };
-    let sonuc = if metin {
+    if kimlik == DOSYA_ARALIK_HAM {
+        return Ok(basarili(Deger::Baytlar(baytlar)));
+    }
+    let sonuc = if kimlik == DOSYA_ARALIK_METIN {
         match kodlama::utf8_coz(baytlar, konum as u64) {
             Ok(metin) => metin,
             Err(hata) => return Ok(kodlama_hatasi(hata)),
@@ -93,15 +112,7 @@ fn basarili(deger: Deger) -> Deger {
 }
 
 fn dosya_hatasi(mesaj: String) -> Deger {
-    Deger::Sonuc {
-        basarili: false,
-        icerik: Box::new(Deger::Hata(Box::new(HataDegeri {
-            kod: "C013".into(),
-            mesaj,
-            neden: None,
-            veri: Vec::new(),
-        }))),
-    }
+    Deger::hatali_sonuc("C013", mesaj, Vec::new())
 }
 
 pub(super) fn kodlama_hatasi(hata: KodlamaHatasi) -> Deger {
@@ -113,13 +124,5 @@ pub(super) fn kodlama_hatasi_kodlu(kod: &str, hata: KodlamaHatasi) -> Deger {
     if let Some(konum) = hata.konum {
         veri.push(("konum".into(), Deger::Metin(konum.to_string())));
     }
-    Deger::Sonuc {
-        basarili: false,
-        icerik: Box::new(Deger::Hata(Box::new(HataDegeri {
-            kod: kod.into(),
-            mesaj: hata.mesaj,
-            neden: None,
-            veri,
-        }))),
-    }
+    Deger::hatali_sonuc(kod, hata.mesaj, veri)
 }

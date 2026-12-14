@@ -338,9 +338,9 @@ birim sınırı olmaya devam etmez: heap ve çıktı bütçesi yenilenmez. Başa
 yazma, sıfır baytlık yazma ve dosya/base64 aktarımı pay almaz (aktarılan
 bayt Zee adımı harcamaz).
 
-DoS değerlendirmesi (GB-218): pay hızı karşı ucun okuduğu bayta bağlıdır.
-Giden tampon sınırlıdır; dolunca yazma bekler ve `bağlantı_boşta_süresi`
-içinde boşalmazsa `yazılamadı` döner. Okumayan istemci payı büyütemez;
+GB-218 kapsamında pay, kuyruğa kabul edilen bayttan gelir.
+Giden tampon sınırlıdır. Dolunca yazma bekler ve ayrı süre yoksa
+`bağlantı_boşta_süresi` içinde yer açılmazsa `yazılamadı` döner. Okumayan istemci payı büyütemez;
 okuyan istemci yalnız kendi bağlantısını sürdürür, toplam süre
 `bağlantı_ömrü`, eşzamanlılık bağlantı sınırlarıyla çevrilidir. Değişen
 davranış: durmadan yazan hatalı döngü artık `C023` ile değil karşı ucun
@@ -355,6 +355,59 @@ sorunu yalnız tek biçim için çözer). Elenen: yazmayı birim sınırı yapma
 Kanıt: `compiler/tests/baglanti_butce_yenileme_testi.rs` (600.000 satırlık
 yanıt pay olmadan `C023`, payla tamam; `yazmayı dene` biçimi; az yazıp çok
 hesaplayan döngü ve boş parça döngüsü `C023`), `kaynak_sinirlari::testler`.
-Açık: kanıt sahte bağlantıyladır; gerçek soket üzerinde geri basınçla uçtan
-uca vaka yok.
 
+13–14 Aralık 2026'da gerçek süreç ve TCP kanıtı eklendi.
+`ag_baglantisi_surec_testi::buyuk_yanit_gercek_sokette_geri_basincla_kesilmeden_yazilir`
+istemcinin okumayı üç saniye geciktirdiği durumda 600.000 yanıt satırının
+her birini sıra numarası, UID ve CRLF dahil karşılaştırır. Ardından tek
+`A1 OK bitti` satırı ve hemen EOF bekler. Sunucu başarıyla çıkmalı ve
+`C023` üretmemelidir. Aynı okuyucunun bozuk ve eksik satırlarla bitişten
+sonraki ek veriyi reddettiği bellekte de sınanır. GB-218'in depo içi kanıtı
+tamamlandı. Çekirdek tamponunun dolma anı ölçülmedi. Ürün H ortamındaki
+doğrulama ayrıca bekleniyor.
+
+
+## K-473 eki — Sınırlı ham G/Ç (14 Aralık 2026, GB-221)
+
+[Ürün H](../dogfood/urun-h/KOKEN.md) tek bir CR, LF veya geçersiz UTF-8
+parçasını geçici dosyadan göndermek zorundaydı. [RFC-0053](../rfcs/0053-sinirli-bayt-gc.md)
+mevcut görevde açık `Baytlar` okuma ve yazmayı seçer. Eski satır ve parça
+doğrulamaları aynen sürer. Ham akışta çerçeve sınırı ürünün sorumluluğudur.
+
+Tek okumada `bağlantı_satır_sınırı` aşılmaz. Yarım kalan akış yeni komuta
+dönüşemez. C030 `eksik` kalıcıdır. Tam ve sıfırdan büyük okuma birimi yeniler.
+Yazıcı, tamponda yer açılana dek tüm parçayı bekletir. Kısa yazmada yalnız
+kabul edilen öneki kaldırır. K-471 payı tek başarılı kuyruk kabulüne aittir.
+Yazma hatasında gövdenin bir kısmı gitmiş olabilir. Ürün aynı yanıta hata
+satırı eklemeden kapatır. Çıkış kuyruğu 64 KiB, bağlantı görevi ve TLS yolu
+ortaktır. İz, dosyadaki [ADR-167](167-dosya-kodlanmis-icerik-ve-bellek-ozeti.md)
+gibi yalnız boyut ve özeti taşır. Okuma başarısını yeniden oynatmaz.
+
+## K-471 eki — TCP yazma ilerleme süresi (14 Aralık 2026, GB-224)
+
+[Ürün H](../dogfood/urun-h/KOKEN.md) IMAP komutunu 1800 saniye bekliyor.
+Yanıtını okumayan bir istemciye de bu kadar süre ayırmak bağlantı
+yuvalarını gereksiz yere meşgul ediyor. Tek bir yanıtın tamamına kısa
+bir son tarih vermekse düzenli okuyan istemcileri büyük kutularda keser.
+
+`proje.dil` içinde isteğe bağlı `bağlantı_yazma_süresi` iki durumu
+ayırır. İlk kez çıkış beklediğinde kanal bir son an tutar. TCP'ye en az
+bir bayt yazmak bu süreyi baştan başlatır. TLS'de `write_tls` sonucuna
+bakılır. Kullanıcı alanındaki tampona ekleme, salt yazılabilirlik
+bildirimi veya gelen bir komut bu süreyi uzatmaz. Soket kabulü karşı
+uygulamanın baytları tükettiğini kanıtlamaz. Bekleyen çıktı bittiğinde
+sayaç durur.
+
+Satır, parça, ham bayt ve dosya aktarımı aynı kuralı uygular. Ardından
+okuma beklenirken de `poll` ve iç içe görevin engelleyici beklemesi
+bu son anı gözetir. Yazma süresi dolduğunda yalnız ilgili eş kapatılır.
+Okuma, el sıkışması, aktarım, Zee son tarihi ve bağlantı ömrünün mutlak
+sınırları sürer. Kapanışta boşaltma en çok beş saniyedir. K-471 adım
+payı ve 64 KiB kuyruk büyümez. Yeni alan yoksa önceki yazma beklemesi
+geçerlidir. Süre yalnız TCP akışına uygulanır.
+
+[Spec/12 §9](../spec/12-web-guvenlik-profili.md) bu davranışı tanımlar.
+`ag_baglantisi_surec_testi` içinde okumayan eşin yuvası tekrar kullanılır
+ve düzenli okuyan eşin yanıtı bayt bayt doğrulanır. `ag_baglantisi_tls_testi`
+TLS yazma süresinin C030 ile sonuçlandığını denetler. Reaktör birim
+testleri ham çıktı varken engelleyici okuma ve mutlak süreleri sınar.

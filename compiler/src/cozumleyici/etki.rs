@@ -5,7 +5,6 @@
 //! GET/HEAD adaptörleri hiçbir durum-yazma etkisine ulaşamaz.
 
 use crate::agac::{Cumle, HttpYontemi, Ifade, Islem, IslemTuru, Program};
-use crate::intrinsic::{self, IntrinsicEtkisi};
 use crate::tani::Tani;
 use std::collections::{HashMap, HashSet};
 
@@ -13,6 +12,7 @@ mod baglanti;
 pub(super) mod dav;
 pub(super) mod makine;
 mod onbellek;
+mod yerlesik;
 use onbellek::OnbellekIzi;
 
 #[derive(Clone, Default)]
@@ -105,7 +105,13 @@ pub(super) fn denetle(program: &Program) -> Result<(), Tani> {
         rota_onsozunu_denetle(yontem, govde, *satir)?;
         let dogrudan_rota = blok_bilgisi(govde);
         let toplam = toplam_bilgi(&dogrudan_rota, &etkiler);
-        dav::rotayi_denetle(cumle, yontem, &dogrudan_rota.onbellek, &toplam.onbellek)?;
+        dav::rotayi_denetle(
+            program,
+            cumle,
+            yontem,
+            &dogrudan_rota.onbellek,
+            &toplam.onbellek,
+        )?;
         makine::ozel_kipleri_denetle(cumle, yontem, &dogrudan_rota.onbellek, &toplam.onbellek)?;
 
         if yontem.guvenli() && toplam.durum_yazma {
@@ -575,20 +581,7 @@ fn ifade_bilgisi(ifade: &Ifade, bilgi: &mut Bilgi) {
             for arguman in argumanlar {
                 ifade_bilgisi(arguman, bilgi);
             }
-            if let Some(tanim) = intrinsic::tanim(kimlik) {
-                bilgi.onbellek.intrinsic(tanim.yetkinlik, ifade);
-                match tanim.etki {
-                    IntrinsicEtkisi::DisYazma => {
-                        bilgi.uygulama_yazma = true;
-                        bilgi.durum_yazma = true;
-                    }
-                    // Uygulama durumu değil, güvenlik adaptörünün kısa ömürlü ve
-                    // anlam taşımayan synchronizer oturumudur. GET'te üretilebilir.
-                    IntrinsicEtkisi::WebAdaptoru => bilgi.web = true,
-                    IntrinsicEtkisi::GeriAlinamaz => bilgi.geri_alinamaz = true,
-                    IntrinsicEtkisi::Saf | IntrinsicEtkisi::DisOkuma => {}
-                }
-            }
+            yerlesik::etkisi(kimlik, ifade, bilgi);
         }
         Ifade::Birlestir(parcalar)
         | Ifade::MantiksalZincir { parcalar, .. }

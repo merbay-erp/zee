@@ -1,0 +1,27 @@
+# K-397 B4c. Tek adayın MX ve TLSA doğrulamasını çağıran ayrı ayrı verir.
+# Uygun aday yoksa teslimi ertele. Bu işlem SMTP teslimi yapmaz.
+işlem çapayı denetle
+    raporu Metin sözlüğü olarak al
+    mxi Mantıksal olarak al
+    tlsayı Mantıksal olarak al
+    türü Metin olarak al
+    özeti Metin olarak al
+    Metin döndürür
+
+    mx değilse
+        "ertele" döndür
+    tlsa değilse
+        "ertele" döndür
+    boy özetin uzunluğu olsun
+    boy 64 e eşit değilse
+        "ertele" döndür
+    adaylar "" olsun
+    tür "2 0 1" e eşitse
+        adaylar raporun "dane_ta_sha256" değeri olsun
+    tür "2 1 1" e eşitse
+        adaylar raporun "dane_ta_spki_sha256" değeri olsun
+    parçalar adayların " " ile parçaları olsun
+    parçalardaki her öğe için
+        öğe özete eşitse
+            "eşleşti" döndür
+    "ertele" döndür

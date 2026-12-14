@@ -85,7 +85,7 @@ Güvenlik/mimari sınır değişikliği ADR ister (master plan bölüm 25).
 | ADR-076 | [Doğrulanmış oturum bilgisi rota ortamında okunur](076-dogrulanmis-oturum-bilgisi.md) | **kabul** (K-185/GB-026) |
 | ADR-077 | [Request-bound PostgreSQL tenant bağlamı](077-request-bound-postgresql-tenant-baglami.md) | **kabul** (K-186/GB-027) |
 | ADR-078 | [Migration SQL seviye ayrıştırması](078-migration-sql-seviye-ayristirma.md) | **kabul** (K-187) |
-| ADR-079 | [ERP için güvenli oturum listeleme ve tekil iptal](079-erp-oturum-listeleme-ve-iptal.md) | **kabul** (K-188/GB-028) |
+| ADR-079 | [ERP için güvenli oturum listeleme ve tekil iptal](079-erp-oturum-listeleme-ve-iptal.md) | **kabul** (K-188/GB-028, K-404 toplu iptal ve kullanıcı nesli GB-225) |
 | ADR-081 | [Resmî site ve üretim sınırı](081-resmi-site-ve-uretim-siniri.md) | **kabul** (K-203/GB-038) |
 | ADR-082 | [Legacy giriş ve kanonik istemci kimliği](082-legacy-giris-ve-kanonik-istemci-kimligi.md) | **kabul** (K-208/K-209) |
 | ADR-083 | [Site E dogfood'u: parola özeti, TOTP, SMTP ve görsel küçültme](083-urun-e-kriptografi-iletisim-gorsel.md) | **kabul** (K-410 eki: `zee1:` gövdesi tek katı base64 çözücüyle/GB-182) |
@@ -166,18 +166,18 @@ Güvenlik/mimari sınır değişikliği ADR ister (master plan bölüm 25).
 | ADR-159 | [Yüklenen dosyanın ilk baytlarını sınırlı okuma (içerik imzası)](159-dosya-imzasi-okuma.md) | **kabul** (K-333/GB-130) |
 | ADR-160 | [Herkese açık rota için dar önbellek başlığı izni](160-rota-onbellek-basligi.md) | **kabul** (K-335/GB-132) |
 | ADR-161 | [Resmî çok işçi web profili ve açılış birincilliği](161-cok-isci-web-profili-ve-acilis-birincilligi.md) | **kabul** (K-336/K-337/GB-133) |
-| ADR-162 | [Adlı dinleyici devri ve systemd hizmet bildirimi](162-adli-dinleyici-devri-ve-hizmet-bildirimi.md) | **kabul** (K-376/GB-152) |
+| ADR-162 | [Adlı dinleyici devri ve systemd hizmet bildirimi](162-adli-dinleyici-devri-ve-hizmet-bildirimi.md) | **kabul** (K-376/GB-152, RFC-0054 UDP eki/GB-226) |
 | ADR-163 | [İkili dosya yanıtı, multipart yükleme ve SMTP ek türü kaydı](163-ikili-yanit-multipart-ve-ek-turu-kaydi.md) | **kabul** (K-378/GB-154–156; K-401 dosya yanıtı 32 MiB) |
 | ADR-164 | [Satır içi betik CSP özeti yalnız kaynak değişmezinden](164-satir-ici-betik-csp-ozeti.md) | **kabul** (K-379/GB-153) |
-| ADR-165 | [Adlı dinleyici bağlantı yüzeyi ve bağlantı scheduler'ı](165-ag-dinleyici-baglanti-yuzeyi.md) | **kabul** (K-381/GB-157, GB-158; A2c eki K-384/GB-159; birim bütçesi eki K-388/GB-162) |
+| ADR-165 | [Adlı dinleyici bağlantı yüzeyi ve bağlantı scheduler'ı](165-ag-dinleyici-baglanti-yuzeyi.md) | **kabul** (K-381/GB-157, GB-158; A2c eki K-384/GB-159; birim bütçesi eki K-388/GB-162, ham G/Ç K-473/GB-221, yazma ilerleme süresi K-471/GB-224) |
 | ADR-166 | [Liste sıra erişimi: dar sıra eki tokeni ve ödünç alan O(1) okuma](166-liste-sira-erisimi.md) | **kabul** (K-386, RFC-0029) |
-| ADR-167 | [Dosya ↔ kodlanmış içerik ve bellekte SHA-256](167-dosya-kodlanmis-icerik-ve-bellek-ozeti.md) | **kabul** (K-389/GB-163; RFC-0043 Dilim 1; K-395 eki 32 MiB hedef tavanı/GB-167; K-401 eki özet/dosya yanıtı 32 MiB, izsiz taşıma/GB-169; K-402 eki Dilim 2 bellekteki metin ↔ bayt/GB-178) |
+| ADR-167 | [Dosya ↔ kodlanmış içerik ve bellekte SHA-256](167-dosya-kodlanmis-icerik-ve-bellek-ozeti.md) | **kabul** (K-389/GB-163; RFC-0043 Dilim 1; K-395 eki 32 MiB hedef tavanı/GB-167; K-401 eki özet/dosya yanıtı 32 MiB, izsiz taşıma/GB-169; K-402 eki Dilim 2 bellekteki metin ↔ bayt/GB-178, ham pencere K-473/GB-221) |
 | ADR-168 | [İstek boyut sınırları: multipart metin alanı, gövde aşımı rotası, rota bazlı gövde ve SQL parametre tavanı](168-istek-boyut-sinirlari-ve-govde-asimi.md) | **kabul** (K-391/GB-164, GB-165; Dilim 1 ve 2 uygulandı) |
-| ADR-169 | [DNS stub çözücü, loopback AD biti ve kendi tel biçimi sınırı](169-dns-stub-cozucu-ve-tel-bicimi-siniri.md) | **kabul** (K-390/GB-166) |
+| ADR-169 | [DNS stub çözücü, loopback AD biti ve kendi tel biçimi sınırı](169-dns-stub-cozucu-ve-tel-bicimi-siniri.md) | **kabul** (K-390/GB-166, K-390/K-397 ayrıntılı MX yanıtı GB-219) |
 | ADR-170 | [Paylaşılan veri kökü: `veri_kökü`, `veri:` öneki ve ayrı okuma/yazma yetkinliği](170-paylasilan-veri-koku.md) | **kabul** (K-394/GB-168; RFC-0045; K-422/GB-189, K-423/GB-191, K-426/GB-192 ekleri) |
 | ADR-171 | [C024 heap zarfı düşen değerin payını iade eder](171-heap-zarfi-iadesi.md) | **kabul** (K-393/GB-170; ADR-033 iade-yok ilkesini değiştirir; ek: değişken okuması ödünç ve yeniden ölçümsüz) |
 | ADR-172 | [Bağlantıya satırlı base64 aktarımı ve kodlanmış çıktı aralığı](172-baglantiya-satirli-base64-aktarimi.md) | **kabul** (K-396/GB-171; RFC-0039 A2d; ek K-408/GB-181 dosya hedefli ayna) |
-| ADR-173 | [Giden TCP, `ağ_hedefleri` `tcp://` politikası ve istemci STARTTLS](173-giden-tcp-ve-istemci-starttls.md) | **kabul** (K-397 Dilim 1, RFC-0044 B4a) |
+| ADR-173 | [Giden TCP, `ağ_hedefleri` `tcp://` politikası ve istemci STARTTLS](173-giden-tcp-ve-istemci-starttls.md) | **kabul** (K-397 Dilim 1, RFC-0044 B4a, B4c çapa yolları GB-223) |
 | ADR-174 | [DKIM imza ilkeli ve `dkim_anahtarları` bildirimi](174-dkim-imza-ilkeli.md) | **kabul** (K-397 Dilim 2/GB-177; RFC-0044 B3; K-424/GB-195 eki 128 anahtar) |
 | ADR-175 | [Parametre bağlama adı sözlük köküne bağlanır (profil değişmeden)](175-parametre-baglama-adi-sozluk-koku.md) | **kabul** (K-398; ZM-F030, K-164/F006) |
 | ADR-176 | [Deneysel web yalnız localhost; üretim yalnız proxy/worker yolu](176-deneysel-web-yalniz-localhost-uretim-sozlesmesi.md) | **kabul** (K-400/GB-173) |
@@ -185,7 +185,7 @@ Güvenlik/mimari sınır değişikliği ADR ister (master plan bölüm 25).
 | ADR-178 | [Yanıt ve yönlendirme rota gövdesini bitirir](178-yanit-rota-sonu.md) | **kabul** (K-403/GB-176) |
 | ADR-179 | [Makine uç noktası: CSRF muafiyeti yalnız kimliksiz rotaya](179-makine-uc-noktasi.md) | **kabul** (K-405/GB-180; RFC-0046) |
 | ADR-181 | [`dil göçür` ileri kayıt toleransı (A/B kök geri dönüşü)](181-goc-ileri-kayit-toleransi.md) | **kabul** (K-407; `urun-i` dogfood) |
-| ADR-182 | [DAV istemci rotası: RFC-0047 uygulaması, dilim sırası ve açık soruların kapanışı](182-dav-istemci-rotasi-ilk-dilim.md) | **kabul** (K-364/GB-185–188; RFC-0047 dört dilim uygulandı) |
+| ADR-182 | [DAV istemci rotası: RFC-0047 uygulaması, dilim sırası ve açık soruların kapanışı](182-dav-istemci-rotasi-ilk-dilim.md) | **kabul** (K-364, GB-185–188 ve GB-222. RFC-0047 dört dilim ve ZM-ZEE-04 yöntemleri uygulandı) |
 | ADR-183 | [Çalışma zamanı ve alan modüllerinin sınırı](183-calisma-zamani-alan-sinirlari.md) | **kabul** (K-444; posta/DKIM dilimi uygulandı, kalan aileler karar bekliyor) |
 | ADR-184 | [Bearer anahtarlı makine ucunun güven sınırı](184-makine-anahtari-siniri.md) | **kabul** (K-449/GB-203; RFC-0049 dilim B ve C) |
 | ADR-185 | [`Baytlar` değer türü: değişmez, içeriği görünmeyen, sınırlı](185-baytlar-deger-turu.md) | **kabul** (K-459/GB-208; RFC-0050 Dilim A) |

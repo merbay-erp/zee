@@ -1838,6 +1838,18 @@ Yeni kaynak dalgası bu S kanıtını kendi derleyici kabulü sayamaz.
 
 ## K-281–K-294 — 15 Ekim ikinci teknik dalga
 
+**K-283 · 14 Aralık 2026.** Linux üzerinde HTTP hizmetini yeniden
+başlatma sınaması, systemd 255'te ana süreç kaybını tetikler. Önceki
+cgroup'un boşalması, yeni çalıştırma kimliği, sayaçta tek artış ve
+iki işçiden yeniden alınan sağlıklı yanıtlar birlikte aranır.
+[Karar](../adr/140-surekli-http-user-service.md).
+
+**K-281, 14 Aralık 2026.** PDF örneğinin makbuz okuması K-448'in
+yerel JSON kalıbına taşındı. Ağ izni istemeden başarı, belirsiz durum,
+eksik, yanlış türde, yinelenen ve bozuk alanlar standart
+`pdf_plugin_testi` içinde sınanır. [İmzalı kabul](pdf-plugin-host.md)
+ayrı Python ve sabit kitaplık sürümlerini gerektirir.
+
 Durum: dar yerel S3 teknik kabulü kapandı; C1/P33 araç retleri ve
 ürün/insan/platform/kanal sınırları açıktır.
 [İş bazında sonuç ve açık kapılar](urunlesme-ikinci-dalga-20261015.md) bağlayıcıdır.
@@ -2570,6 +2582,60 @@ HEAD rotası olmayan yolda HEAD artık GET rotasıyla eşleşir, gövde yazılma
 `compiler/tests/dosya_yaniti_testi.rs::head_get_rotasinda_gercek_surecte_200_govdesiz`,
 `regression/security/head-get-ortuk.dil`. GB-185 eki.
 
+## K-475 — V1 beşinci sürüm adayı (v1.0.0-rc.5)
+
+**Hazırlanıyor, 14 Aralık 2026.** K-144 incelemesinde dokuz işlevin
+sorumlulukları ayrıldı. [İşlev raporu](islev-egilimi.md) mevcut taban ve
+eşiklerle güncellendi. K-345 için [iki denetimli hata](semantic-regresyon-korpusu.md)
+aynı tarihsel belirtinin farklı nedenlerle oluşabildiğini gösterdi.
+
+[Sürüm notları](surumler.md) ve
+çevrimdışı oyun alanı aday için yenilendi. [Sürüm sırasına](surum-runbook.md)
+göre birleştirilen kaynak sabitlenecek. On üç ASan hedefi, iki Miri
+grubu, tam kapı ve temiz kaynak kanıtı olmadan etiket atılmaz.
+Üç platformun paketleri ve kurulum tatbikatı ayrı denetlenir.
+
+## K-474 — Faz matrisi boyunca aynı derlemeyi kullan
+
+**Kapalı.** [ADR-043](../adr/043-faza-ozgu-test-matrisi.md) uyarınca matris
+kendi hedefinde derlenir. Aynı dizindeki ikinci koşu kilidi bekler. HEAD
+değişimi sonucu geçersiz kılar. `faz_test_matrisi` birim testleri ayrı hedefi,
+kilidin yaşam süresini ve kaynak uyuşmazlığı reddini denetler. Test kanıtı
+[koşu sözleşmesinde](faz-test-matrisi.md) tarif edilir.
+
+**14 Aralık 2026, yerel doğrulama.** `5f60c9b6` kaynağında 22 fazın
+tamamı geçti. macOS'ta 1.871 başarı ve sıfır hata kaydedildi.
+[37 ortam testi](p36-ignored-kampanyasi-20261214.md) aynı kaynakta
+macOS, Linux ve Windows üzerinde sınandı. P36'nın bu kaynak için
+yerel çalıştırma eksiği kapandı. Matris sürerken başka bir hedefte
+Cargo envanteri çıkarıldı ve Clippy çalıştı. Matris kaynak kimliğini
+korudu.
+
+## K-473 — İkili literal ve sonraki komut (K-459 Dilim D, ZM-ZEE-02)
+
+**Durum: KAPALI.** [Ürün H örneği](../dogfood/urun-h/imap-ham-baytlar/ana.dil)
+2–8192 baytlık gönderiyi bir tam okumayla alır. Sonraki komutu korur,
+özetini hesaplar ve dosya açmadan yanıtlar. [Eski örnek](../dogfood/urun-h/imap-literal-baytlari/README.md)
+beş dosya işlemini ve çakışma durumunda yarım yanıta metin eklememe
+kuralını sınamaya devam eder.
+
+[RFC-0053](../rfcs/0053-sinirli-bayt-gc.md) ve spec/26 dört kalıbı kapsar.
+`ag_baglantisi_surec_testi` TCP, iki istemci, boyut, EOF ve süreyi,
+`ag_baglantisi_tls_testi` TLS 1.2/1.3'ü, CLI yazıcı testi kısa yazmayı,
+`ag_blok_testi` bölünmüş akışı ve içeriksiz izi, `kodlanmis_dosya_testi`
+1 MiB pencereyi, hedef ve izinleri doğrular. ADR-165/167 ekleri ve GB-221.
+Ürün deposundaki geçiş ve ölçüm ayrıca izlenir.
+
+## K-472 — Program hatasının çalışma zamanı koduyla çakışması
+
+**Durum: KAPALI.** K-462'nin uygulaması, programın ürettiği `C029` ve
+`C025` hatalarına `geçici`, `C030` ve `tür=kapandı` çiftine `kapanış`
+veriyordu. Yorumlayıcı artık hatanın kökenini sınıf tablosundan önce kontrol
+eder. Yeni program hatası `belirsiz` kalır. Aynen yayılan hata ve sarılan
+neden kendi sınıfını korur. Freeze sınıfı `bugfix`. Kanıtlar spec/15 §3a,
+ADR-194, `hata_sinifi_testi` ve `yorumlayici::hata_sinifi::testler`.
+Geliştirme serisi 1.0.0-dev, rc.4'te bu erişim yoktur.
+
 ## K-471 — Yazılan bayt adım bütçesine pay verir (ZM-AUD-16)
 
 **Durum: KAPALI.** Ürün H: bir milyon
@@ -2583,12 +2649,29 @@ onayladı; freeze sınıfı `dogfood-change` (ürün H). Kanıt:
 olumsuz vaka), `kaynak_sinirlari::testler`, spec/12 ve spec/24 ZORUNLU
 maddeler, ADR-165 eki, GB-218. Gerçek soket vakası 13 Aralık'ta eklendi:
 `ag_baglantisi_surec_testi::buyuk_yanit_gercek_sokette_geri_basincla_kesilmeden_yazilir`
-gerçek süreç ve gerçek TCP ile 600.000 satırlık yanıtı, istemci üç saniye
-okumazken (geri basınç) kayıpsız ve sırayla alır; pay sıfırlanınca aynı test
-416.666. satırda `C023` ile düşer. Ürün H'nin kendi ortamındaki ölçümü
-gelmedi; bu depo içi kanıttır. "Yazma ilerlemiyorsa N saniyede kapat" isteği
-ayrı iştir ve açılmadı.
-v1.0.0-rc.4 kaynağında yoktur.
+gerçek süreçte istemcinin okumayı üç saniye geciktirdiği TCP yanıtını
+sınar. 13 Aralık'ta pay sıfırlandığında 416.666. satırda `C023` görüldü.
+14 Aralık'ta denetim sıkılaştırıldı. Artık 600.000 satırın tümü CRLF dahil
+sırayla eşleşmeli, tek bitiş satırının hemen ardından EOF gelmelidir.
+`buyuk_yanit_denetimi_bozuk_eksik_ve_fazla_satirlari_reddeder` bozuk önek,
+yanlış UID, hatalı satır sonu, eksik satır ve bitişten sonraki ek veri gibi
+durumları aynı okuyucuyla sınar. GB-218 depo içi kanıtla kapandı.
+Çekirdek tamponunun dolma anı ölçülmedi. Ürün H'nin kendi ortamındaki
+ölçümü henüz gelmedi. K-471, v1.0.0-rc.4 kaynağında yoktur.
+
+**ZM-ZEE-05 merkezde kapalı (14 Aralık).** İsteğe bağlı
+`bağlantı_yazma_süresi` TCP ve TLS çıkışında soketin ilerlemesini izler.
+Yazmayı sürdüremeyen eşin yuvası boşalır. Kardeş bağlantı hizmet alır.
+[Ürün H küçültmesi](../dogfood/urun-h/KOKEN.md) ile gerçek TCP üzerinde
+release profilinde üç milyon satır, tek bitiş satırı ve EOF doğrulandı.
+`5f60c9b6` koşusunda 117.777.805 baytlık yanıtın SHA-256 özeti
+`17ac44242d7b9d39d41df31c29eb61a505e04da48c1ef560703a161874a10906`
+bağımsız hesapla eşleşti. Diğer bağlantı NOOP yanıtını aldı.
+`ag_baglantisi_surec_testi`, `ag_baglantisi_tls_testi` ve
+`ag_baglantisi::testler` içindeki `yazma_suresi_` testleri, P020, spec/12
+§9, ADR-165 ve GB-224 bu genişletmeyi kapsıyor. Ürün ekibinin kendi
+kurulumunda ölçüm yapması ve geçici okumayı kaldırması açık.
+
 ## K-470 — Çözülemeyen birim için kök neden notu
 
 **Durum: KAPALI.** Freeze sınıfı `bugfix`; K-467'nin açık bıraktığı parça
@@ -2611,8 +2694,8 @@ Miri grubu yerelde ve GitHub `fuzz-rc` koşusunda (49006143998) temiz;
 `kurulum-tatbikati` (49084991968) üç platformda yeşil, ikili özetleri birebir
 aynı. Açık: ilk kapı koşusunda düşen süreç testi yük altında zaman duyarlı
 görünüyor, kök neden incelenmedi; yayından indirilen paketle yerel kurulum
-yapılmadı. **13.12 eki:** düşüş, bir grubun 60 sn içinde 32 canlı işçiye
-ulaşmamasıdır (test 60 sn'yi aştı; iki grup olağan sürdü). Kapı çakışması
+yapılmadı. **13.12 eki:** test bir grupta 60 sn içinde 32 canlı işçiyi
+doğrulayamadı (test 60 sn'yi aştı; iki grup olağan sürdü). Kapı çakışması
 elendi (ayrılmış ve kilitli kapı aralığı). Sekiz işlemci yükleyici süreç
 altında tam test ikilisi altı kez koşuldu, yinelenmedi; kök neden
 **belirlenemedi**. Yönetici stderr'i atıldığı için o koşudan kanıt yok; test
@@ -2621,6 +2704,11 @@ yazar. Yayındaki Linux paketi indirildi, paket özeti `ZEE-PAKETLERI.sha256`
 ile eşleşti; içindeki `dil` on altı üretim sitesinde çalışıyor (kurulum
 betiğiyle değil, doğrudan ikiliyle). Son `v1.0.0` için P27, P29, bağımsız güvenlik incelemesi ve kısmi
 ürün kapıları açık kalır.
+
+**14 Aralık eki.** İmzalı macOS arm64 paketinin CLI ve LSP ikilileri
+kurulum manifestiyle eşleşti. CLI sürüm yanıtı ve LSP başlatma yanıtı
+aynı `df5b2059` kaynağını bildirdi. [Yenilenen işçi sınaması](semantic-regresyon-korpusu.md)
+ile rc.4 arızası tekrar üretilemedi. İlk kesintinin nedeni açık kaldı.
 
 ## K-468 — Aynı paket bir derlemede bir kez çözülür
 
@@ -2830,7 +2918,9 @@ alanları mutlak konumdan okuduğu için durum tutan okuyucu açılmadı. Kanıt
 önekli yazım açılmadı. Kanıt: `baytlar_testi`, `kodlama` kâhini,
 `dogfood/urun-j/korpus/j009-*`.
 
-Açık: Dilim D (bağlantı ve dosyayla `Baytlar` alışverişi; ayrı RFC) ve ürünün
+**Dilim D uygulandı.** Bağlantı ve dosyayla `Baytlar` alışverişi K-473 ve [RFC-0053](../rfcs/0053-sinirli-bayt-gc.md) kapsamında çalışır.
+
+Açık: Ürünün
 gerçek çerçeveleriyle eski/yeni yolun süre, tahsis ve bellek ölçümü (ürün
 deposunda). Ürünün gerçek vektörlerinin birebir koşusu ürün deposunda
 yapılır; açık depoda yalnız yer tutuculu ayna durur.
@@ -3431,6 +3521,11 @@ boş başlar. Kanıt: `scripts/tests/dkim-alici-kaniti-test.py` (6 sentetik
 
 ## K-397 — Giden TCP ve istemci STARTTLS; RFC-0044 B4a (ADR-173) ve B3 DKIM imzası (ADR-174)
 
+**STARTTLS beklemesi kapalı (14 Aralık, GB-220).** Zincir sınırı
+aşıldığında istemci TLS uyarısından sonra TCP bağlantısını kapatır.
+`native_giden_zincir_siniri_esin_zaman_asimini_beklemez` yerel eşin
+bağlantıyı önce kapatıp hatayı gizlemesini önler.
+
 **Durum: Dilim 1 KAPALI (B4a, 25 Kasım 2026); Dilim 2 KAPALI (B3 DKIM imza ilkeli, ADR-174, 25 Kasım 2026).**
 Kaynak: etkin dogfood ürünü `urun-h` (ZeeMail) `zeemail/disteslim` hizmeti;
 ZeeOS'ta 25 kapısına çıkış yalnız bu hizmete açıktır, teslim motoru (SMTP
@@ -3487,16 +3582,32 @@ ve Metin ilkesi eşdeğerliği, baş ofseti, kip/CR/32 MiB reddi, yetkinlik, iz
 ve gerçek süreçte 400 KB ham CRLF ileti) ve `dkim_kripto` kanonikleştirme
 birimleri.
 
-Açık: `x509_spki` ve `dkim_imza_girdisi` fuzz hedeflerinin RC kapısına
-alınması; gerçek internette DANE/MTA-STS
-`dkim_imza_girdisi` fuzz hedefi K-411 ile RC kapısına alındı (26 Kasım 2026; ortak
-özellik denetimi `tests/ortak/dkim_ozellikleri.rs`, korpus replay
-`dkim_imza_testi.rs`).
+K-411 ile `x509_spki` ve `dkim_imza_girdisi` RC kapısına alındı
+(26 Kasım 2026, ortak özellik denetimi `tests/ortak/dkim_ozellikleri.rs`,
+korpus oynatma `dkim_imza_testi.rs`). Açılıştaki DNS `p=` eşlemesi K-413
+ile tamamlandı (ADR-174 §9). Gerçek internette DANE/MTA-STS teslimi ve
+`dkim=pass` kanıtı açık.
 
-`x509_spki` fuzz hedefi de K-411 ile RC kapısına alındı.
+**B4b/B4c açık (ZeeMail 0.4.0, 14 Aralık, GB-219).** Örtük MX için
+K-390'daki yanıt bilgisi gerekir. [Ürün H örneği](../dogfood/urun-h/korpus/zm-r006-bos-mx.dil)
+birbiriyle eşleşmeyen aday ve `enforce` ilkesi kullanır. AD'siz boş MX
+ve doğrulanmış TLSA birlikte geldiğinde STS denetimi sürer, örnek
+`STS ertele` yazar. Doğrulanmış NODATA halinde aynı ad için doğrulanmış
+TLSA da varsa DANE denetimine geçer. NXDOMAIN, Null MX ve başka hedef
+için aday seçmez. Kanıt `dns_surec_testi::dogrulanmis_tlsa_tek_basina_mx_kaniti_olmaz`.
+Gerçek ürünün bu kalıba geçişi ve teslim sınaması açık. Kabul koşulları [RFC-0044 B4](../rfcs/0044-dns-posta-kimlik-dogrulama-ve-teslim-guvenligi.md).
 
-Açık: açılışta DNS `p=` eşleme denetimi; gerçek internette DANE/MTA-STS
-teslim ve `dkim=pass` kanıtı (insan adımı).
+**B4c çapa yolu kapalı (ürün H, 14 Aralık, GB-223).** [ADR-173](../adr/173-giden-tcp-ve-istemci-starttls.md)
+ile STARTTLS artık `dane_ta_sha256` ve `dane_ta_spki_sha256` alanlarında
+yalnız istenen MX adı için doğrulanmış yolları döndürüyor.
+[Ürün H örneği](../dogfood/urun-h/korpus/zm-f041-dane-ta.dil) TLSA
+`2 0 1` ve `2 1 1` eşleşmesini denetler. `giden_baglanti_surec_testi`
+yerel test CA'sı, aracı, ilgisiz ve yetkisiz CA, yanlış ad, süresi dolmuş
+yaprak, kopuk yol ve doğrulanmamış DNS yanıtlarında sonucu ve sokete
+yazılan veriyi sınar. Eşleşme yokken yeni komut gönderilmez.
+[Zincir sınırı](../regression/runtime/giden-tls-zincir-siniri.dil) aşılırsa
+istemci eşin zaman aşımını beklemeden TLS hatası döndürür.
+Gerçek ürünün teslimi ve yeniden deneme ilkesi açık.
 
 ## K-390 — DNS stub çözücü ve gelen posta doğrulaması (RFC-0044 B1, B2)
 
@@ -3528,9 +3639,18 @@ süreci + sahte UDP/TCP çözücü: eşleşmeyen paket, TC→TCP, SERVFAIL/bozuk
 kayıt, zaman aşımı, `zorunlu` açılış sınaması), dogfood
 `zm-r006-mx-sorgusu-yok` (K-390 öncesi S015).
 
-Açık (B1): Zee yüzeyinde NXDOMAIN/NODATA ayrımı ve CNAME kanonik adı (B4);
-`dil dene` statik bölge dosyası; gerçek unbound entegrasyon koşusu; PTR;
-U-label; `dns_yaniti` 30–60 dk RC kampanyası sonraki RC adayında.
+**B1 → B4 MX yanıtı kapalı (K-397, 14 Aralık).** `AD için MX yanıtını almayı dene`
+aynı sorgudan durum, doğrulama bilgisi, kanonik ad ve kayıtları verir.
+NODATA (`kayıt_yok`) örtük MX adayıdır. NXDOMAIN (`alan_yok`) ve Null MX
+(`0 .`) bu adayı üretmez. Liste sorgusunun boyu, C033 hataları ve
+`dns_sorgula` izi korunur. Kanıtlar
+`dns_testi::mx_yaniti_tek_sorguda_durum_dogrulama_kanonik_ad_ve_kayitlari_verir`,
+`dns_surec_testi::bos_mx_durumu_ve_ad_biti_cozumde_kalir_zee_listesi_bostur`
+ve `dns_testi::bos_mx_izi_durum_ve_dogrulamayi_birlikte_korur`.
+
+B1'de `dil dene` statik bölge dosyası, gerçek unbound entegrasyon koşusu,
+PTR, U-label ve sonraki RC için `dns_yaniti` 30–60 dk kampanyası açık.
+
 **B1b + B2b kararı ([ADR-177](../adr/177-kamu-son-ekleri-ve-dkim-dogrulama-ilkeli.md),
 [spec/31 §2–§3](../spec/31-dns-ve-posta-kimlik-dogrulama.md)).** Merkez kararı
 (b) dogfood-minimal. PSL derleyiciye gömülü değil: `kamu_son_ekleri` +
@@ -3910,26 +4030,31 @@ ham CRLF/LF/CR gövde + HEAD, S037 kapalı küme, hermetik adaptör + IO izi
 dogfood `urun-h/takvim-yayini/`. Açık: `attachment` biçimi ve abonelik
 istemcilerinin (Outlook, Google) gerçek davranış ölçümü (insan).
 
-## K-404 — Parola değişiminde öteki oturumları kapatma (dil değişikliği yok)
+## K-404 — Parola değişiminde öteki oturumları kapatma
 
-**Durum: KAPALI (25 Kasım 2026), belge kararı.** Kaynak: ZeeMail (`urun-h`)
-dış güvenlik incelemesi, "Orta" bulgu: parola sıfırlama/değişimi sonrası
-uygulama kullanıcının öteki oturumlarını geçersizleyebilmeli, geçerli oturumu
-korumalı ya da döndürmeli. zee-cekirdek filosunun yönetim panelleri de
-yararlanır.
+**Durum KAPALI, ortak oturum deposu (14 Aralık 2026).** Ürün H'nin
+25 Kasım tarihli ilk ihtiyacı (GB-175) K-188 listeleme ve tekil iptal
+döngüsüyle karşılanmıştı. İlk desenin kanıtı
+`web_testi::parola_degisiminde_oteki_oturumlar_mevcut_yuzeyle_kapatilir`
+korunuyor. [Ürün yolları](../dogfood/urun-h/KOKEN.md) bu desenin henüz
+kaydedilmemiş eski bir girişi göremediğini gösterdi.
 
-Karar: core freeze altında yeni ilke eklenmez, çünkü K-188 yüzeyi
-(`web oturumlarını listelemeyi dene`, `web oturumunu iptal etmeyi dene`,
-`oturumun "kimlik"` özeti) ve `oturuma al` döndürmesi gereksinimi tek istek
-transaction'ında karşılıyor. Desen spec/12 §2'de TANIMLI madde, kullanım ve
-bilinçli sınır `docs/web-production-profili.md`'de. Bilinçli sınır: değişim
-isteğiyle yarışan, eski parolayla tamamlanan eşzamanlı giriş listeye
-girmeyebilir; uygulama PostgreSQL satır kilidi ve koşullu güncellemeyle
-daraltır. İstek başına denetlenen oturum kuşağı ilkesi ancak yeni ürün kanıtıyla
-ayrı K-işi olur. GB-175.
+GB-225 kapsamında `kullanıcı ile web oturumlarını iptal etmeyi dene`
+hedefi açıkça bildirir. Girişin istek başındaki sırası aynı ortak
+kilit altında denetlenir. İptal o anda kayıtlı oturumları siler.
+Ardından `oturuma al` çağrısı geçerli cihazı döndürür. Parola
+sıfırlamasında tümü kapatılabilir.
+[ADR-079](../adr/079-erp-oturum-listeleme-ve-iptal.md),
+[spec/12](../spec/12-web-guvenlik-profili.md) ve
+[geçiş adımları](web-production-profili.md) kapsamı belirler.
 
-Kanıt: `compiler/tests/web_testi.rs`
-`parola_degisiminde_oteki_oturumlar_mevcut_yuzeyle_kapatilir`.
+`web_cok_surec_testi` içindeki iki `k404_` vakası gerçek Argon2 ile iki
+işçide her iki sırayı, 503'te çerez yokluğunu, önce yazılmış oturumun
+iptalini, yeni girişi ve diğer kullanıcıyı doğrular. `web_testi` erişim
+kapılarını, çerez ve CSRF döndürmeyi, geri almayı ve izi sınar.
+`web_guvenligi::tests::parola` boş liste, sınır, sayaç taşması, iç biçim
+geçişi ve koşullu geri almayı kapsar. Açık kalan ürün işi ZeeMail
+rotalarına aktarım, PostgreSQL ile eşgüdüm ve canlı kabul sınamasıdır.
 
 ## K-403 — Yanıt ve yönlendirme rota gövdesini bitirir (ADR-178)
 
@@ -4525,6 +4650,15 @@ tekil kapılar; koşu başına benzersiz birim adı; başta eski birim temizliğ
 soket başlatma hatasında status/günlük/`ss` teşhisi ve en çok üç deneme.
 Ürün kodu değişmedi.
 
+**K-376 UDP eki, ürün J, 14 Aralık.** Adlı UDP devri, paket sınırı,
+gönderen IP ve kapısı ile yalnız o uca tek yanıt kapandı.
+[Ürün J örneği](../dogfood/urun-j/datagram/ana.dil) önce P018/S036
+veriyordu. [RFC-0054](../rfcs/0054-adli-udp-datagramlari.md), ADR-162,
+spec/12 §8.1 ve GB-226 uygulama sınırını kaydeder. `adli_dinleyici_testi`
+ters sırada TCP ve IPv6 UDP'yi, `ag_baglantisi_surec_testi` iki gerçek
+göndericiyi ve kesme/birleştirme reddini, `ag_baglantisi_testi` yanıt
+bütçesi ve iz reddini kanıtlar. DTLS ve ürünün canlı kabulü açık.
+
 ## K-374 — Erken red yanıtı okunmamış istekle RST'ye dönüşmesin
 
 **Durum: KAPALI.** Kaynak: RFC-0041 (K-373) incelemesi; ZeeMail (urun-h)
@@ -4899,6 +5033,17 @@ compiler, grammar, tanı, CLI, spec ve dil yüzeyi değişmedi; uygulama ayrıca
 `dogfood-change` kapısı ve proje sahibi kararı ister (büyük olasılıkla V1
 sonrası). RFC-0039'a bağımlı değildir, büyük gövde tutamak ilkelini onunla
 paylaşır. V1 kapısı değildir.
+
+**ZM-ZEE-04 yöntemleri tamamlandı (14 Aralık 2026, GB-222).**
+[Ürün H rotaları](../dogfood/urun-h/korpus/zm-zee-04-dav-yazma.dil)
+ile MKCALENDAR, PROPPATCH, MKCOL ve DAV zamanlama POST'u derlenir.
+`web_testi::dav_koleksiyon_ve_zamanlama_kimlik_sahip_kapsam_ve_govde`
+her yöntemde tam yetkili sahibi, eksik kimliği, başka sahibi, sorguyla
+sahte yolu ve yetersiz kapsamı sınar. Gerçek işçi medya türünü, ayrı
+kökeni, çapraz site reddini ve form POST'unun CSRF korumasını sınar.
+[ADR-182 eki](../adr/182-dav-istemci-rotasi-ilk-dilim.md) gereğince
+koleksiyonların kalıcı yazımı, zamanlama teslimi ve istemci kabulü
+üründe açıktır. ZM-ZEE-03 JMAP beklemede kalır.
 
 ## K-354 — Ağ sunucusu yetkinliği çatı RFC taslağı
 
@@ -5313,6 +5458,14 @@ Kabul+CLOEXEC ile işçi başlatma aynı kilitle sıraya kondu; yanıt sonrası
 `shutdown(Both)`. Kanıt: `web_isci_grubu::unix::testler::saglik_yaniti_kopya_acikken_de_baglantiyi_bitirir`,
 regression `cli/isci-grubu-saglik-mirasi` (lsof//proc); 40 grupta miras
 8 → 0.
+
+14 Aralık ek kanıtı. Gerçek yönetici testi, yalnız aynı tam HTTP 200
+yanıtında hazır durumu, 32 canlı işçi ve 32 ayrı PID görünce geçer.
+Eksik grup, yinelenen PID ve önceki gövdenin yanlış kullanımı ayrı test
+edilir. Son yoklama türü ve bekleme süresi, eski gövdenin veya boş
+listenin güncel işçi sayısı sanılmasını önler. İlk rc.4 koşusunun stderr
+kaydı yoktur. Tarihsel kesintinin
+nedeni açık kalır. [Korpus](semantic-regresyon-korpusu.md).
 
 ## K-343 — systemd soketiyle kesintisiz yeniden başlatma (zee-cekirdek B6)
 

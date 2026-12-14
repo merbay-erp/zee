@@ -71,7 +71,9 @@ pub(super) fn degerlendir_async<'a>(
                     a2c if super::baglanti::a2c_mi(a2c) => {
                         super::baglanti::a2c_yurut(kimlik, &degerler, io, satir).await
                     }
-                    WEB_OTURUMLARINI_LISTELE | WEB_OTURUMUNU_IPTAL_ET => {
+                    WEB_OTURUMLARINI_LISTELE
+                    | WEB_OTURUMUNU_IPTAL_ET
+                    | WEB_OTURUMLARINI_IPTAL_ET => {
                         web::oturum_yonetimini_degerlendir(kimlik, &degerler, io, satir)
                     }
                     crate::intrinsic::HTTP_JSON
@@ -473,10 +475,7 @@ pub(super) fn degerlendir_async<'a>(
                         basarili: true,
                         icerik: Box::new(Deger::Metin(icerik)),
                     },
-                    Err(hata) => Deger::Sonuc {
-                        basarili: false,
-                        icerik: Box::new(Deger::hata("DOSYA_OKUMA", hata)),
-                    },
+                    Err(hata) => Deger::hatali_sonuc("DOSYA_OKUMA", hata, Vec::new()),
                 })
             }
             Ifade::TabloOku(yol) => {
@@ -798,13 +797,11 @@ pub(super) fn degerlendir_async<'a>(
                         basarili: true,
                         icerik: Box::new(Deger::TamSayi(sayi)),
                     },
-                    Err(_) => Deger::Sonuc {
-                        basarili: false,
-                        icerik: Box::new(Deger::hata(
-                            "SAYI_BICIMI",
-                            format!("\"{}\" sayıya çevrilemedi", kirpilmis),
-                        )),
-                    },
+                    Err(_) => Deger::hatali_sonuc(
+                        "SAYI_BICIMI",
+                        format!("\"{}\" sayıya çevrilemedi", kirpilmis),
+                        Vec::new(),
+                    ),
                 })
             }
             Ifade::OndaligiDene(ic) => {
@@ -820,13 +817,11 @@ pub(super) fn degerlendir_async<'a>(
                         basarili: true,
                         icerik: Box::new(deger),
                     },
-                    None => Deger::Sonuc {
-                        basarili: false,
-                        icerik: Box::new(Deger::hata(
-                            "ONDALIK_BICIMI",
-                            format!("\"{}\" ondalığa çevrilemedi", kirpilmis),
-                        )),
-                    },
+                    None => Deger::hatali_sonuc(
+                        "ONDALIK_BICIMI",
+                        format!("\"{}\" ondalığa çevrilemedi", kirpilmis),
+                        Vec::new(),
+                    ),
                 })
             }
             Ifade::Ondaligi(ic) => {
