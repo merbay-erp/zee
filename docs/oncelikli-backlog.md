@@ -1,6 +1,6 @@
 # zee — V1 öncesi öncelikli mühendislik backlog'u
 
-## K-477–K-486 · 14 Aralık 2026 · Kararlı V1 hazırlığı
+## K-477–K-487 · 14 Aralık 2026 · Kararlı V1 hazırlığı
 
 [Karar ve ölçüm kapsamı](kararli-v1-kanitlari.md) · [Plan kaydı](urunlesme-plan-v1.tsv)
 
@@ -12,11 +12,11 @@
 | K-480 | rc.5 için eş ZIP, bundle ile geri yükleme ve yedi CI durumu | Kararlı etiketin kaynağı |
 | K-481 | [K-174 tarihsel pencere](urunlesme-p28-k481.md), 135 commit | K-333 sonrası yeni gözlem kararı |
 | K-482 | GB-219 ürün geçişi, yerel teslim 14/14, IMAP ve bağlantı 9/9 | İnternet, DNSSEC ve gerçek sağlayıcı |
-| K-483 | [Sıkı hizmet profili](../adr/193-isletim-sistemi-izolasyonu.md), yerel denetim | İki gerçek hizmet için Ubuntu CI sonucu ve diğer platformlar |
+| K-483 | [Sıkı hizmet profili](../adr/193-isletim-sistemi-izolasyonu.md), iki gerçek Ubuntu hizmeti geçti, GB-217 bu kapsamda kapandı | Süreç içi yalıtım, macOS ve Windows |
 | K-484 | [Yayın sırası](surum-runbook.md), rc.5 paket ve tatbikat eşliği, olumsuz veri testleri | Değişen akışın gerçek etiket koşusu |
 | K-485 | [Kararlı kanal](../adr/093-deterministik-build-kimligi.md) ve sürüm eşliği, izole Git sınamaları | Nihai sürüm kabulü |
 | K-486 | [P05 ve P08 kaynak uyumluluğu](urunlesme-p08-kabul-20261019.md), altı pakette rc.4, rc.5 ve rc.4 tekrarında 343/343 | Kalıcı veri ve canlı geri dönüş |
-
+| K-487 | [Ortam testleri](p36-ignored-kampanyasi-20261214.md) 0102f076 üzerinde macOS 27/27, Linux ikinci koşuda 4/4. Windows'ta altı adı ayrı kaydeden CI adımı eklendi. | İlk HTTP hatasının nedeni ve bu kaynağın Windows tekil sonucu |
 
 > `a57290f7a1c1fad07cda3f266b2a221f09aa6404` için [K-298 yerel kabulü](urunlesme-k298-kabul-20261016.md) dört stdio kohortunda gözlemsel p95 200 ms hedefini, macOS teslim/kurulum, ordinary UTF-16 ve dar IDE işlev kabulünü kaydeder. Aynı SHA'da ikinci RSS ve dört ASan/Miri3/tam RC kapısı geçti; K-298 dar kabulü kapalı, P19 kısmi kalır. Belge takip commit’i gerçek dış son kapı makbuzuna bağlıdır. [S4](urunlesme-s4-kabul-20261015.md) ve [S3](urunlesme-s3-kabul-20261015.md) kendi kaynaklarında tarihseldir; ürün, insan, fiziksel platform ve yayın kapıları açıktır.
 
@@ -2809,15 +2809,16 @@ gerçek üründe ölçülmüş ihtiyaç ister.
 
 ## K-465 — İşletim sistemi izolasyonu değerlendirmesi
 
-**Durum: KAPALI (karar); sınanmış dağıtım profili AÇIK.** Kaynak: rekabet
+**Durum KAPALI.** Karar K-465, Linux dağıtım kanıtı K-483. Kaynak: rekabet
 planı uzlaştırması SEC-03 (12 Aralık 2026). Kod yok.
 [ADR-193](../adr/193-isletim-sistemi-izolasyonu.md): çalışma zamanı kendi
 sürecine seccomp/Landlock/macOS/Windows sandbox'ı kurmaz; işletim sistemi
 izolasyonu dağıtımın (systemd) işidir; çalışma zamanı sıkı hizmet profiliyle
 uyumlu kalır. Yeniden açma koşulu ADR'dedir.
 
-K-483 dağıtım şablonunda yalnız .zee dizinine yazma ve etkin süreç kısıtları
-sınanır. Yeni Ubuntu CI kaydı ve macOS/Windows izolasyon yolu açık.
+K-483 ile web ve bağlantı hizmetlerinin proje içinde yalnız `.zee`
+dizinine yazabildiği ve süreç kısıtlarının etkin olduğu Ubuntu CI'da
+doğrulandı. macOS ve Windows izolasyon yolu açık.
 
 ## K-464 — `main.rs` haritası ve satır bütçesi
 

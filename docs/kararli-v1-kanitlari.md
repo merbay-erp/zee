@@ -1,6 +1,6 @@
 # Kararlı V1 için kanıt durumu
 
-14 Aralık 2026 · K-477–K-486 · [39 işin kaydı](urunlesme-plan-v1.tsv) · [Sürüm kapıları](v1-surum-kapilari.md)
+14 Aralık 2026 · K-477–K-487 · [39 işin kaydı](urunlesme-plan-v1.tsv) · [Sürüm kapıları](v1-surum-kapilari.md)
 
 **Karar açık.** İmzalı [v1.0.0-rc.5](https://github.com/merbay-erp/zee/releases/tag/v1.0.0-rc.5)
 ön sürümdür. Kararlı etiketten önce aşağıdaki kanıtlar aynı karar dosyasında
@@ -12,7 +12,7 @@ değerlendirilir. Başka bir kaynağa ait ölçüm yeni etikete taşınmaz.
 | P28 | [14 Ekim–11 Kasım gözlemi](urunlesme-p28-k481.md) 135 commit üzerinde doğrulandı. | Sonraki ekler ayrı. Yeni pencere kararı K-333 kapsamında proje yönetiminde. İnsan verisi sözdizimini değiştirirse K-174 yeniden başlar. |
 | P29 | [Mac deneyi](urunlesme-p29-cihaz-kabul.md) ve üç platformun CI tatbikatı | Fiziksel Windows x86_64, en düşük desteklenen sistemlerde kabul ve son paketlerin doğrulanması |
 | P05, P31, P34 | [Geçişler, PostgreSQL ve hizmet kesintileri](urunlesme-k479-yerel-kabul-20261214.md). [Altı paketle rc.4 ve rc.5](urunlesme-p08-kabul-20261019.md) her turda 343/343 geçti. | Ürün ve kanal geçişi, geri dönüş, gerçek sağlayıcı, sistem çözümleyicisi ve P33 dahil kalan hata senaryoları |
-| P33 ve güvenlik | K-362 ve K-363 ile beş alanın dördü. [Bulgu kaydı](guvenlik-bulgulari-v1.tsv) önem ve durum bilgisini taşır. | GB-109 dosya yetkinliği incelemesi, bağımsız güvenlik değerlendirmesi, GB-131 için yönetilen ref ve önbellek teyidi. GB-217 için [dağıtım profili](../adr/193-isletim-sistemi-izolasyonu.md) ayrıca izlenir. |
+| P33 ve güvenlik | K-362 ve K-363 ile beş alanın dördü. GB-217 için [iki Linux hizmeti](../adr/193-isletim-sistemi-izolasyonu.md) geçti. [Bulgu kaydı](guvenlik-bulgulari-v1.tsv) önem ve durum bilgisini taşır. | GB-109 dosya yetkinliği incelemesi, bağımsız güvenlik değerlendirmesi, GB-131 için yönetilen ref ve önbellek teyidi. Süreç içi yalıtım ve diğer sistemler bu ölçümün dışında. |
 | P08, P24 ve P39 | [Beş anonim ürün](urunlesme-p08-kabul-20261019.md), [sınırlı pilot](urun-destek-politikasi.md), MIT, [sabit yayıncı ve imzalı kanal](../adr/156-yayin-kanali-ve-yayinci-anahtari.md) | Kararlı paketin kanıtı ve duyurusu sürüm gününe aittir. Pilotun kapsamı aynı kalır. |
 | P01, P02, P06 ve P30 | Aşağıdaki rc.5 kaynak, imza ve dağıtım kayıtları | Kararlı kaynak için [sürüm sırası](surum-runbook.md) yeniden işletilir. |
 
@@ -90,5 +90,13 @@ koşusuna aittir. Bu tekrara eklenmedi.
 - P17, P26 ve P38 gerçek ihtiyaç kararını bekler. P35'te liste sıra
   erişimi [K-386 ile uygulandı](../rfcs/0029-liste-sira-erisimi.md).
   İnsan kartı geriye dönük anlaşılabilirlik ölçümüdür.
-- P36'nın [37 ortam testi](p36-ignored-kampanyasi-20261214.md) tek
-  kaynakta geçti. P37 her değişiklikte tekrar işletilir.
+- P36'nın [37 ortam testi](p36-ignored-kampanyasi-20261214.md)
+  `5f60c9b6` üzerinde geçti. K-487 ile `0102f076` üzerinde macOS 27/27,
+  Linux ilk denemede 3/4, ikinci denemede 4/4 geçti. İlk HTTP hatasının
+  nedeni açık. Windows'ta faz raporu geçti, altı testin tekil kaydı bu
+  kaynakta yok. Yeni CI adımı sonuçları ayrı kaydeder.
+- P37 her değişiklikte tekrar işletilir. `0102f076` üzerinde
+  [Ubuntu işinde](https://github.com/merbay-erp/zee/actions/runs/49371233272/job/151944299136)
+  1.872 test geçti, 35 test atlandı. PostgreSQL TLS, göç ve parola
+  geçişi raporları aynı temiz kaynağa bağlıydı. [K-483 ölçümü](../adr/193-isletim-sistemi-izolasyonu.md)
+  iki hizmette de proje köküne yazmanın reddedildiğini doğruladı.

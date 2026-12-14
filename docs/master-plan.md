@@ -5,8 +5,11 @@ kurulum tatbikatında altı ikili yayımlanan dosyalarla eşleşti.
 [Yayın kaydı](fuzz-rc.md) testlerin ilk iki denemesini, tek iş parçacığıyla
 geçen tam koşuyu ve yerel macOS derlemesinin kimlik farkını gösterir.
 K-476 test yalıtımı bu etiketin ardından geldi. [Kararlı V1 kanıtları](kararli-v1-kanitlari.md)
-ön sürümle son kaynak arasındaki ayrımı gösterir. K-477–K-486 kapsamında
+ön sürümle son kaynak arasındaki ayrımı gösterir. K-477–K-487 kapsamında
 oturum, cihaz, göç, sistem hizmeti ve yayın denetimleri güçlendirildi.
+[İki systemd örneği](../adr/193-isletim-sistemi-izolasyonu.md) Ubuntu üzerinde geçti.
+`0102f076` için 27 macOS ve dört Linux testi tek tek doğrulandı.
+İlk Linux HTTP denemesinin nedeni açık. Windows faz sonucu toplu kayıttır.
 Gerçek insan çalışması, bağımsız denetim, fiziksel Windows ve ürün
 geçişleri açık.
 

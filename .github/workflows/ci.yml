@@ -85,6 +85,12 @@ jobs:
         working-directory: compiler
         shell: bash
         run: cargo run --locked --bin faz_test_matrisi -- --denetle --rapor target/faz-test-matrisi.md
+      - name: P36 Windows testlerini tam adlarıyla doğrula (K-487)
+        if: runner.os == 'Windows'
+        shell: bash
+        run: |
+          python3 -I -B scripts/tests/p36-windows-test.py
+          python3 -I -B scripts/p36-windows.py
       - name: Çok işçi systemd soketiyle kesintisiz yeniden başlatma ölçümü (K-343)
         if: matrix.os == 'ubuntu-24.04'
         shell: bash
@@ -139,6 +145,7 @@ jobs:
           name: faz-test-matrisi-${{ matrix.os }}
           path: |
             compiler/target/faz-test-matrisi.md
+            compiler/target/p36-windows.json
             compiler/target/postgresql-tls-ci.json
             compiler/target/postgresql-tls-ci.log
             compiler/target/postgresql-goc-ci.json

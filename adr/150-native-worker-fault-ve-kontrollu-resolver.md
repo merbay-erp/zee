@@ -48,3 +48,12 @@ GB-111: kapalı; toplu commit öncesi son belge kapısı gerekli; yalnız K-299 
 [Kayıt](../docs/kabul-kosuculari-yasam-dongusu-20261016.md) actual makbuzları,
 önceki başarısız kapıları ve PDF dilimini bağlar. S3 native2 tarihsel kalır;
 kontrollü Python testleri native DNS veya tam fault kanıtı olmaz.
+
+## K-479 · DNS yanıtı bekleyen sürecin iptali
+
+[İki yerel deneyde](../docs/urunlesme-k479-yerel-kabul-20261214.md) Zee
+DNS istemcisinin MX sorgusu UDP ve TCP üzerinde gözlendi. Yanıt bekleyen
+`dil` sürecini başlatan yardımcı, iptal sırasında çocuğunu durdurdu ve
+çıkışını topladı. İki vaka da geçti. Bu kanıt, üst sürecin yönettiği
+iptalle sınırlıdır. Çalışma zamanının sistem `getaddrinfo` çağrısını
+kesebilmesi ve P34'ün diğer kesinti senaryoları açık kalır.

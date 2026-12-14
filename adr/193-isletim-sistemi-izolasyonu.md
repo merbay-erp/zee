@@ -94,6 +94,22 @@ K-483 ile Ubuntu 24.04 işinde
 ile [gerçek hizmet deneyi](../scripts/systemd-adli-soket-olcumu.py)
 birlikte zorunludur. Her iki hizmetle de kaynak dizininde yazma reddi,
 `.zee` içine yazma, ana sürecin ayrıcalıksız kimliği, boş capability
-kümeleri, `NoNewPrivs` ve etkin seccomp süzgeci aranır. GB-217 için
-kapanış kanıtı yeni kaynakta bu iki ölçümü de içeren başarılı Linux
-raporudur. Yerel şablon testi tek başına yeterli değildir.
+kümeleri, `NoNewPrivs` ve etkin seccomp süzgeci aranır.
+
+[Ubuntu işi](https://github.com/merbay-erp/zee/actions/runs/49371233272/job/151944299136)
+`0102f0761118e25b9cc770623aa21d6301bc0343` üzerinde
+`systemd 255 (255.4-1ubuntu8.19)` ile geçti. Web ve bağlantı hizmetlerinde
+proje köküne yazma `EROFS` ile reddedildi, `.zee` içine yazma başarılıydı.
+Her ana süreçte dört kullanıcı kimliği aynı ve sıfırdan farklıydı.
+Beş capability kümesi de boştu. İki süreçte de `NoNewPrivs=1`,
+`Seccomp=2` ve `Seccomp_filters=22` görüldü. İki olumsuz dinleyici
+deneyi de geçti. Filtre sayısı bu koşunun gözlemidir.
+
+| Kayıt | SHA-256 |
+|---|---|
+| [Linux arşivi](https://github.com/merbay-erp/zee/actions/runs/49371233272/artifacts/16799398742) | `93761df434805d1a7b237bbc8811ac2a2ef3f92d534e34633918efc13e5af752` |
+| `k376-systemd/systemd-adli-soket-olcumu.json` | `7bea1bbe3de7c043f75892e94e62f73d206c7d8b2df6da92444989237b64a0d1` |
+
+GB-217 bu iki Linux dağıtım örneği kapsamında kapandı. Süreç içi
+yalıtım ertelenmiş durumda. Özel birimler, sertleştirilmemiş dağıtımlar,
+macOS ve Windows aynı güvenceden yararlanmaz.

@@ -341,7 +341,10 @@ buradan çıkarılamaz. Birimdeki iki filtre satırı ayrıca denetlenir.
 bulunur. Eksik alan veya beklenmeyen sonuç kapıyı durdurur.
 
 `python3 -I -B scripts/tests/systemd-siki-profil-test.py` şablonları ve
-rapor denetimini yerel olarak sınar.
+rapor denetimini yerel olarak sınar. [K-483 koşusunda](../adr/193-isletim-sistemi-izolasyonu.md)
+iki hizmet için de yazma deneyi ve süreç denetimi Ubuntu 24.04 üzerinde
+geçti. Kendi biriminizde ek yazma yolları veya farklı sistem çağrısı
+izinleri varsa ölçümü o ayarlarla tekrarlayın.
 `python3 -I -B scripts/systemd-adli-soket-olcumu.py --dil <dil> --cikti <klasör>`
 (Linux 5.9 veya üstü, systemd, `/usr/bin/python3` ve parolasız sudo) dört adlı soketi (iki IPv4, iki
 V6ONLY IPv6) ve hizmeti yukarıdaki şablonlardan kurar ve şunları denetler:
