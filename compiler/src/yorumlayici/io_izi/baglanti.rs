@@ -8,6 +8,15 @@ use crate::yorumlayici::{
     BaglantiIslemi, BaglantiOlayi, BaglantiSonucu, TlsIstemciKaydi, YeniBaglanti,
 };
 
+/// Eski TCP izi tek argümanlı kalır.
+pub(super) fn kayit_argumanlari(ad: &str, datagram: bool) -> Vec<String> {
+    let mut alanlar = vec![ad.to_owned()];
+    if datagram {
+        alanlar.push("udp".into());
+    }
+    alanlar
+}
+
 pub(super) fn bekle_argumanlari(bekleyenler: &[u64], uyanma: Option<i64>) -> Vec<String> {
     vec![
         bekleyenler
@@ -35,6 +44,13 @@ pub(super) fn olaylari_yaz(sonuc: &Result<Vec<BaglantiOlayi>, String>) -> Vec<St
                         y.yerel_kapi.to_string(),
                         bool_yaz(y.tls),
                     ]),
+                    BaglantiOlayi::Datagram(y, yuk) => alanlar.extend([
+                        "datagram".into(),
+                        y.kimlik.to_string(),
+                        y.dinleyici.clone(),
+                        yuk.len().to_string(),
+                        sha256_hex(yuk),
+                    ]),
                     BaglantiOlayi::Hazir(kimlik) => {
                         alanlar.extend(["hazir".into(), kimlik.to_string()])
                     }
@@ -48,6 +64,7 @@ pub(super) fn olaylari_yaz(sonuc: &Result<Vec<BaglantiOlayi>, String>) -> Vec<St
 
 pub(super) fn olaylari_coz(
     alanlar: &[String],
+    oynat: bool,
 ) -> Result<Result<Vec<BaglantiOlayi>, String>, String> {
     match alanlar {
         [etiket, hata] if etiket == "hata" => return Ok(Err(hata.clone())),
@@ -80,6 +97,19 @@ pub(super) fn olaylari_coz(
                     tls: bool_coz(&geri[5])?,
                 }));
                 kalan = &geri[6..];
+            }
+            "datagram" if geri.len() >= 4 => {
+                if sayi(&geri[0])? == 0
+                    || geri[1].is_empty()
+                    || sayi(&geri[2])? > crate::ag_satiri::DATAGRAM_UST as u64
+                    || !ozet_mi(&geri[3])
+                {
+                    return Err("datagram iz alanları geçersiz".into());
+                }
+                if oynat {
+                    return Err("IO izi içerik taşımaz, datagram yeniden oynatılamaz".into());
+                }
+                kalan = &geri[4..];
             }
             "hazir" if !geri.is_empty() => {
                 olaylar.push(BaglantiOlayi::Hazir(sayi(&geri[0])?));
@@ -336,6 +366,9 @@ fn ozet_mi(alan: &str) -> bool {
 
 pub(super) fn semayi_denetle(olay: &IzOlay) -> Result<(), String> {
     match olay.islem.as_str() {
+        "baglanti_kaydet" if matches!(olay.argumanlar.as_slice(), [_, tur] if tur == "udp") => {
+            tamsayi_sonuc_semasi(olay, 2)
+        }
         "baglanti_kaydet" => tamsayi_sonuc_semasi(olay, 1),
         "baglanti_bekle" => {
             let [bekleyenler, uyanma] = olay.argumanlar.as_slice() else {
@@ -346,7 +379,7 @@ pub(super) fn semayi_denetle(olay: &IzOlay) -> Result<(), String> {
             if !bekleyenler_gecerli || !(uyanma == "yok" || kanonik_tamsayi::<i64>(uyanma)) {
                 return Err("`baglanti_bekle` argümanları geçersiz".into());
             }
-            olaylari_coz(&olay.sonuc).map(|_| ())
+            olaylari_coz(&olay.sonuc, false).map(|_| ())
         }
         "baglanti_islemi" => {
             islem_semasi(&olay.argumanlar)?;
@@ -395,8 +428,12 @@ pub(super) fn semayi_denetle(olay: &IzOlay) -> Result<(), String> {
     }
 }
 
-pub(super) fn kaydet_oynat(io: &mut IzYenidenOynatici, ad: &str) -> Result<i64, String> {
-    let sonuc = io.siradaki("baglanti_kaydet", vec![ad.into()]);
+pub(super) fn kaydet_oynat(
+    io: &mut IzYenidenOynatici,
+    ad: &str,
+    datagram: bool,
+) -> Result<i64, String> {
+    let sonuc = io.siradaki("baglanti_kaydet", kayit_argumanlari(ad, datagram));
     io.tamsayi_sonuc("baglanti_kaydet", sonuc)
 }
 
@@ -412,7 +449,7 @@ pub(super) fn bekle_oynat(
             .clone()
             .unwrap_or_else(|| "IO izi uyuşmazlığı".into()));
     };
-    olaylari_coz(&alanlar).unwrap_or_else(|hata| {
+    olaylari_coz(&alanlar, true).unwrap_or_else(|hata| {
         io.bozuk_sonuc("baglanti_bekle", hata);
         Err(io
             .hata

@@ -42,11 +42,11 @@ Kaynak: `docs/guvenlik-bulgulari-v1.tsv`
 | --- | --- | --- | --- | --- |
 | kritik | 1 | 0 | 0 | 1 |
 | yuksek | 20 | 0 | 0 | 20 |
-| orta | 74 | 18 | 2 | 94 |
+| orta | 75 | 18 | 2 | 95 |
 | dusuk | 78 | 30 | 2 | 110 |
 
 Kapı: açık kritik/yüksek bulgu 0 → **GEÇTİ** (ADR-066 sürekli kapı koşulu).
-Toplam bulgu: 225.
+Toplam bulgu: 226.
 
 ## Spec maddeleri
 
@@ -65,7 +65,7 @@ Kaynak: `docs/spec-madde-kaniti-v1.tsv`
 | spec/09-son-tarih-ve-iptal.md | 1 | 0 | 0 | 1 | 100 |
 | spec/10-disari-acik-islem-sozlesmesi.md | 4 | 0 | 0 | 4 | 100 |
 | spec/11-uygulama-eylemleri-ve-web-adaptoru.md | 48 | 0 | 0 | 48 | 100 |
-| spec/12-web-guvenlik-profili.md | 106 | 0 | 10 | 116 | 91 |
+| spec/12-web-guvenlik-profili.md | 110 | 0 | 10 | 120 | 91 |
 | spec/13-surumlu-morfoloji-profili.md | 8 | 0 | 1 | 9 | 88 |
 | spec/14-yapilandirilmis-eszamanlilik.md | 2 | 0 | 0 | 2 | 100 |
 | spec/15-yapilandirilmis-hata-degeri.md | 5 | 1 | 1 | 7 | 71 |
@@ -85,7 +85,7 @@ Kaynak: `docs/spec-madde-kaniti-v1.tsv`
 | spec/29-test-kapsami.md | 5 | 0 | 0 | 5 | 100 |
 | spec/30-editor-analizi-ve-lint.md | 12 | 0 | 1 | 13 | 92 |
 | spec/31-dns-ve-posta-kimlik-dogrulama.md | 42 | 0 | 3 | 45 | 93 |
-| **Toplam** | 544 | 11 | 29 | 584 | 93 |
+| **Toplam** | 548 | 11 | 29 | 588 | 93 |
 
 ## Dogfood ürünleri ve korpusu
 
@@ -114,12 +114,12 @@ Kaynak: `docs/dogfood-projeleri-v1.tsv + dogfood/korpus-v1.tsv`
 | urun-g | 1 | 0 | 0 | 1 | 0 | 1 |
 | urun-h | 41 | 9 | 3 | 40 | 13 | 53 |
 | urun-i | 2 | 0 | 0 | 2 | 0 | 2 |
-| urun-j | 3 | 14 | 0 | 16 | 1 | 17 |
+| urun-j | 4 | 14 | 0 | 17 | 1 | 18 |
 | zeedili-com | 0 | 0 | 1 | 1 | 0 | 1 |
 | zee-cekirdek | 16 | 1 | 5 | 22 | 0 | 22 |
 | zee-erp | 2 | 0 | 0 | 2 | 0 | 2 |
 
-Toplam korpus vakası: 137.
+Toplam korpus vakası: 138.
 
 ## Deprecation kayıtları
 
@@ -153,15 +153,15 @@ Kaynak: `docs/compiler-degisiklik-beyanlari-v1.tsv + docs/core-freeze-beyanlari-
 | Değişiklik sınıfı | Beyan |
 | --- | --- |
 | maintenance | 193 |
-| semantic-bugfix | 57 |
+| semantic-bugfix | 58 |
 | semantic-change | 114 |
 
 | Freeze sınıfı | Beyan |
 | --- | --- |
-| bugfix | 8 |
+| bugfix | 9 |
 | correctness | 53 |
 | dogfood-change | 81 |
 | maintenance | 190 |
 | security | 28 |
 
-Toplam: 364 compiler değişiklik beyanı, 360 core freeze beyanı.
+Toplam: 365 compiler değişiklik beyanı, 361 core freeze beyanı.

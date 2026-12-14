@@ -1,0 +1,14 @@
+# K-376, ürün J. J008'in 32 baytlık üst bilgisi ve tek datagramda yükü.
+# Yanıt yalnız yerel sınama içindir. Gönderen bilgisi kimlik kanıtı değildir.
+"medya_v4" dinleyicisinde datagram geldiğinde
+    adres bağlantının "uzak_adres" değeri olsun
+    kapı bağlantının "uzak_kapı" değeri olsun
+    boy datagramın bayt sayısı olsun
+    uzunluk datagramın 24 baytından u32be okumayı dene olsun
+    uzunluk başarılıysa
+        bildirilen uzunluğun değeri olsun
+        beklenen 32 ile bildirilen toplamı olsun
+        boy beklenene eşitse
+            yazım bağlantıya datagram baytlarını yazmayı dene olsun
+            yazım başarılıysa
+                adres ile " " ile kapı ile " " ile yazımın değeri yaz

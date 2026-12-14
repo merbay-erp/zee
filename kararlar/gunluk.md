@@ -16,6 +16,14 @@ ve [spec/12](../spec/12-web-guvenlik-profili.md) ilk iptaldeki iç
 biçim geçişini ve nesil denetimini kayda alır. GB-225 iki gerçek işçi
 ve iki tamamlama sırasıyla doğrulandı. Ürün aktarımı ayrıca yapılacak.
 
+## K-376 UDP eki — Adlı datagram görevi (14 Aralık 2026)
+
+Ürün J F010 gereksinimiyle `datagram geldiğinde` bloğu ve dinleyici
+öğesindeki açık `udp` belirteci eklendi. Her paket tek bir Baytlar
+değeri, gönderen IP ve kapısı ile eşlenir. Yanıt K-473 ham yazımıyla
+aynı uca tek seferde gider. [RFC-0054](../rfcs/0054-adli-udp-datagramlari.md),
+[ADR-162](../adr/162-adli-dinleyici-devri-ve-hizmet-bildirimi.md) ve GB-226.
+
 ## K-471 — Ayrı yazma ilerleme süresi (14 Aralık 2026)
 
 Ürün H'nin ZM-ZEE-05 isteği için `bağlantı_yazma_süresi` alanı eklendi.

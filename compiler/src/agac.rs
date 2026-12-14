@@ -1024,6 +1024,8 @@ pub enum Cumle {
     /// dinleyiciden kabul edilen her bağlantı için taze ortamda koşar.
     BaglantiGeldiginde {
         dinleyici: Ifade,
+        /// UDP'de her datagram tek görevdir ve yük örtük `datagram` değeridir.
+        datagram: bool,
         govde: Vec<Cumle>,
         satir: usize,
     },

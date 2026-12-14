@@ -176,6 +176,12 @@ T057, diğer yöntem T056'dır. `Vary`, ETag ve önbellek temizleme açık
 sınırdır. Secret dağıtımı, çok-hostlu backend ve idempotency ayrı deployment/RFC
 kapılarıdır.
 
+**K-376 UDP eki (ürün J).** [RFC-0054](../rfcs/0054-adli-udp-datagramlari.md)
+ile adlı UDP dinleyicisinde paket başına görev, tam yük ve gönderen
+bilgisi, o gönderene tek yanıt gerçekleşti. TCP ve UDP ayrı adlarla
+aynı kapıyı kullanabilir. DTLS, giden UDP, hız kotası ve ürünün
+uçtan uca kabulü açıktır.
+
 Genel ağ sunucusu yetkinliği (IPv4/IPv6 dinleyici, bağlantı ve bayt akışı,
 sunucu TLS'i, binlerce uzun oturum için engellemeyen IO, DNS MX/TXT, imza
 intrinsic'leri) **açık iştir**: bugün Zee yalnız devralınmış loopback HTTP

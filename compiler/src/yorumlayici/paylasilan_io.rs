@@ -168,8 +168,10 @@ impl GirdiCikti for PaylasilanIo<'_> {
     fn dosya_yaniti_gonder(&mut self, yol: &str, tur: &str, ad: &str) -> Result<i64, String> {
         self.ic.borrow_mut().dosya_yaniti_gonder(yol, tur, ad)
     }
-    fn baglanti_dinleyicisi_kaydet(&mut self, ad: &str) -> Result<i64, String> {
-        self.ic.borrow_mut().baglanti_dinleyicisi_kaydet(ad)
+    fn baglanti_dinleyicisi_kaydet(&mut self, ad: &str, datagram: bool) -> Result<i64, String> {
+        self.ic
+            .borrow_mut()
+            .baglanti_dinleyicisi_kaydet(ad, datagram)
     }
     fn baglanti_olaylarini_bekle(
         &mut self,

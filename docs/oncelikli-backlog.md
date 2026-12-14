@@ -4609,9 +4609,14 @@ tekil kapılar; koşu başına benzersiz birim adı; başta eski birim temizliğ
 soket başlatma hatasında status/günlük/`ss` teşhisi ve en çok üç deneme.
 Ürün kodu değişmedi.
 
-**Ürün J, 14 Aralık.** UDP gereksinimi açık. ADR-162'deki adlı akış
-soketi devri datagram desteğini kapsamaz. Ürünün datagram sınırlarını ve
-gönderen adresini koruyan ayrı bir örneğine ihtiyaç var.
+**K-376 UDP eki, ürün J, 14 Aralık.** Adlı UDP devri, paket sınırı,
+gönderen IP ve kapısı ile yalnız o uca tek yanıt kapandı.
+[Ürün J örneği](../dogfood/urun-j/datagram/ana.dil) önce P018/S036
+veriyordu. [RFC-0054](../rfcs/0054-adli-udp-datagramlari.md), ADR-162,
+spec/12 §8.1 ve GB-226 uygulama sınırını kaydeder. `adli_dinleyici_testi`
+ters sırada TCP ve IPv6 UDP'yi, `ag_baglantisi_surec_testi` iki gerçek
+göndericiyi ve kesme/birleştirme reddini, `ag_baglantisi_testi` yanıt
+bütçesi ve iz reddini kanıtlar. DTLS ve ürünün canlı kabulü açık.
 
 ## K-374 — Erken red yanıtı okunmamış istekle RST'ye dönüşmesin
 

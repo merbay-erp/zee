@@ -24,6 +24,8 @@
 //! `AZAMI_GIDEN_BAGLANTI` açık giden bağlantı. İstemci STARTTLS'i sunucu
 //! yükseltmesiyle aynı tampon kuralını izler.
 
+mod datagram;
+use super::adli_dinleyici::Dinleyici;
 use super::ag_tls::Kanal;
 use super::web_yukleme::{
     yetim_parcalari_supur_dizinde, AkanYukleme, IstekYuklemesi, BAGLANTI_BLOK_DIZINI,
@@ -36,7 +38,7 @@ use dil::ag_satiri::{
 use dil::yorumlayici::{BaglantiIslemi, BaglantiOlayi, BaglantiSonucu, YeniBaglanti};
 use std::collections::BTreeMap;
 use std::io::{ErrorKind, Read, Write};
-use std::net::{IpAddr, Shutdown, TcpListener, TcpStream};
+use std::net::{IpAddr, Shutdown, TcpStream};
 use std::os::fd::AsRawFd;
 use std::time::{Duration, Instant};
 
@@ -166,7 +168,8 @@ struct Kapanan {
 pub(crate) struct Reaktor {
     ayar: BaglantiAyari,
     baslangic: Instant,
-    dinleyiciler: Vec<(String, TcpListener)>,
+    dinleyiciler: Vec<(String, Dinleyici)>,
+    datagramlar: BTreeMap<u64, datagram::Yanit>,
     baglantilar: BTreeMap<u64, Baglanti>,
     kapananlar: Vec<Kapanan>,
     sonraki: u64,
@@ -272,6 +275,7 @@ impl Reaktor {
             ayar,
             baslangic,
             dinleyiciler: Vec::new(),
+            datagramlar: BTreeMap::new(),
             baglantilar: BTreeMap::new(),
             kapananlar: Vec::new(),
             sonraki: 1,
@@ -313,14 +317,17 @@ impl Reaktor {
     }
 
     /// Bağlantı bloğu kaydı: adlı dinleyiciyi devralınanlardan alır.
-    pub(crate) fn kaydet(&mut self, ad: &str) -> Result<i64, String> {
+    pub(crate) fn kaydet(&mut self, ad: &str, datagram: bool) -> Result<i64, String> {
         if !self.dinleyiciler.iter().any(|(a, _)| a == ad) {
             let dinleyici = super::adli_dinleyici::al(ad).ok_or_else(|| {
                 "systemd'den adla devralınan dinleyiciler arasında yok (proje.dil `dinleyiciler` ve .socket FileDescriptorName= aynı ad olmalı)".to_string()
             })?;
-            dinleyici
-                .set_nonblocking(true)
-                .map_err(|e| format!("dinleyici engellemeyen kipe alınamadı: {e}"))?;
+            if matches!(dinleyici, Dinleyici::Udp(_)) != datagram {
+                return Err(
+                    "UDP için `datagram geldiğinde`, TCP için `bağlantı geldiğinde` bloğu gerekir"
+                        .into(),
+                );
+            }
             self.dinleyiciler.push((ad.to_string(), dinleyici));
         }
         if self.kapanis.is_none() {
@@ -356,7 +363,10 @@ impl Reaktor {
 
     fn kabul_et(&mut self, sira: usize, olaylar: &mut Vec<BaglantiOlayi>) {
         for _ in 0..KABUL_DILIMI {
-            let (ad, dinleyici) = &self.dinleyiciler[sira];
+            let (ad, Dinleyici::Tcp(dinleyici)) = &self.dinleyiciler[sira] else {
+                self.datagram_al(sira, olaylar);
+                return;
+            };
             let ad = ad.clone();
             let (akis, es) = match dinleyici.accept() {
                 Ok(kabul) => kabul,
@@ -367,10 +377,7 @@ impl Reaktor {
                 continue;
             }
             let uzak = es.ip();
-            let acik =
-                self.baglantilar.values().filter(|b| !b.giden_mi).count() + self.kapananlar.len();
-            let ayni_uzak = self.baglantilar.values().filter(|b| b.uzak == uzak).count();
-            if acik >= self.ayar.sinir || ayni_uzak >= self.ayar.uzak_adres_siniri {
+            if self.kabul_siniri_dolu(uzak) {
                 self.reddet(akis);
                 continue;
             }
@@ -1358,6 +1365,9 @@ impl Reaktor {
     }
 
     pub(crate) fn islem(&mut self, kimlik: u64, islem: &BaglantiIslemi) -> BaglantiSonucu {
+        if self.datagramlar.contains_key(&kimlik) {
+            return self.datagram_islemi(kimlik, islem);
+        }
         if !matches!(islem, BaglantiIslemi::Kapat | BaglantiIslemi::Engelle(_)) {
             let yazma = matches!(
                 islem,
@@ -1577,7 +1587,8 @@ mod testler {
             ..BaglantiAyari::default()
         };
         let mut r = Reaktor::yeni(ayar, Instant::now(), std::env::temp_dir());
-        r.dinleyiciler.push(("deneme".into(), dinleyici));
+        r.dinleyiciler
+            .push(("deneme".into(), Dinleyici::Tcp(dinleyici)));
         // connect döndüğünde dinleyicinin accept kuyruğu henüz hazır
         // olmayabilir. Üretimdeki gibi dinleyiciyi poll ile bekle.
         while r.baglantilar.is_empty() {

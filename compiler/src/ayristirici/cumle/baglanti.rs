@@ -15,7 +15,7 @@ impl Ayristirici {
         }
         if t.len() == 4
             && kelime_mi(&t[1], "dinleyicisinde")
-            && kelime_mi(&t[2], "bağlantı")
+            && (kelime_mi(&t[2], "bağlantı") || kelime_mi(&t[2], "datagram"))
             && kelime_mi(&t[3], "geldiğinde")
         {
             return Some((|| {
@@ -23,6 +23,7 @@ impl Ayristirici {
                 let govde = self.alt_blok(satir_no)?;
                 Ok(Cumle::BaglantiGeldiginde {
                     dinleyici,
+                    datagram: kelime_mi(&t[2], "datagram"),
                     govde,
                     satir: satir_no,
                 })

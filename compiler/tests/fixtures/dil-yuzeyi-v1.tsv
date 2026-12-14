@@ -246,6 +246,7 @@ kalip	böl	aktif	0.7.0	compiler/src/lsp.rs	-
 kalip	chacha20	aktif	1.0.0-dev	compiler/src/lsp.rs	-
 kalip	cp1254	aktif	1.0.0-dev	compiler/src/lsp.rs	-
 kalip	dakika	aktif	0.7.0	compiler/src/lsp.rs	-
+kalip	datagram	aktif	1.0.0-dev	compiler/src/lsp.rs	-
 kalip	dav	aktif	1.0.0-dev	compiler/src/lsp.rs	-
 kalip	dene	aktif	0.7.0	compiler/src/lsp.rs	-
 kalip	değilse	aktif	0.7.0	compiler/src/lsp.rs	-

@@ -25,6 +25,15 @@ yükseltin. rc.4 bu biçimi okuyamaz. [Geçiş rehberi](web-production-profili.m
 parola verisinin ayrı kaydedildiği uygulamalar için gereken denetimleri
 açıklar. Listeleme ve tekil iptal kullanılmaya devam eder.
 
+## 14 Aralık 2026 — Adlı UDP dinleyicisi (K-376 eki)
+
+**1.0.0-dev geliştirme hattı.** `dinleyiciler` içinde
+`"medya_v4 udp 127.0.0.1:4400"` yazımı systemd'den UDP soketi alır.
+`"medya_v4" dinleyicisinde datagram geldiğinde` bloğu her pakette tam
+`Baytlar` yükünü, göndericinin IP adresini ve kapısını görür. Yalnız
+gönderene tek ve boyutu sınırlı yanıt verilebilir. TCP bildirimleri
+değişmeden çalışır. DTLS desteği açık. [İşletim örneği](adli-dinleyici-devri.md).
+
 ## 14 Aralık 2026 — TCP yazması için ayrı süre (K-471)
 
 **1.0.0-dev geliştirme hattı.** Uzun süre komut bekleyen bir sunucuda

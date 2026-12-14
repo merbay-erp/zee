@@ -22,15 +22,19 @@ pub(super) fn denetle(
     match cumle {
         Cumle::BaglantiGeldiginde {
             dinleyici,
+            datagram,
             govde,
             satir,
         } => {
             let satir = *satir;
             let tur = ifade_denetle(dinleyici, ortam, baglam, satir)?;
             metin_olmali(tur, "Dinleyici adı", satir)?;
-            // Her bağlantı taze ortamda; tek örtük ad `bağlantı`.
+            // UDP bloğu tam datagramı ayrı bir Baytlar değeri olarak görür.
             let mut baglanti_ortami = SembolTablosu::yeni(baglam.istek_kapsami(dinleyici, satir)?);
             baglanti_ortami.insert("bağlantı".into(), Tur::Sozluk(SozlukDegerTuru::Metin));
+            if *datagram {
+                baglanti_ortami.insert("datagram".into(), Tur::Baytlar);
+            }
             blok_denetle(govde, &mut baglanti_ortami, baglam)
         }
         Cumle::BaglantiyaYaz { deger, satir, .. } => {

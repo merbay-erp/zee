@@ -291,6 +291,10 @@
    "aciklama": "Alan adının RFC 7489 kurumsal alanı (DMARC hizalaması): proje `kamu_son_ekleri` listesi + bir etiket, küçük harfli; ad geçersizse ya da kamu son ekinin kendisiyse boş Metin. `dns` yetkinliği; liste exact SHA-256 ile açılışta yüklenir.\n\n`kök gönderen_alanı alanının kurumsal alanı olsun`"
   },
   {
+   "kelime": "datagram",
+   "aciklama": "Adla devralınan UDP dinleyicisinde her paket için ayrı bir görev başlatır. `datagram` tam Baytlar yüküdür. `bağlantı` sözlüğü gönderen adres ve kapısını taşır. Yalnız gönderene tek bir ham bayt yanıtı yazılabilir.\n\n`\"medya_v4\" dinleyicisinde datagram geldiğinde`"
+  },
+  {
    "kelime": "dinleyicisinde",
    "aciklama": "Adlı dinleyiciden (proje.dil `dinleyiciler`, systemd soket devri) kabul edilen her bağlantı için bloğu taze ortamda koşar; blok `bağlantı` Sözlüğünü (dinleyici, uzak_adres, uzak_kapı, yerel_kapı) görür. `ağ-dinleyici` yetkinliği ister.\n\n`\"smtp_v4\" dinleyicisinde bağlantı geldiğinde`"
   },
@@ -1640,7 +1644,7 @@
   },
   {
    "kod": "P018",
-   "ne_oldu": "`dinleyiciler` bildirimi `<ad> <adres>:<kapı>` değil; ad/adres yinelenmiş, kapı 0, IPv6 kapsamlı ya da IPv4 eşlemeli, 64'ten fazla öğe",
+   "ne_oldu": "`dinleyiciler` öğesinde TCP için `<ad> <adres>:<kapı>`, UDP için `<ad> udp <adres>:<kapı>` biçimi bozuk, ad veya aynı taşıma türünde adres/kapı yinelenmiş, kapı 0, IPv6 kapsamlı ya da IPv4 eşlemeli, 64'ten fazla öğe",
    "cozum": "Her dinleyiciyi `\"smtp_v4 0.0.0.0:25\"` biçiminde, systemd `FileDescriptorName=` ile aynı tekil adla yaz; çift yığında aileye ayrı ad ver"
   },
   {
@@ -1656,7 +1660,7 @@
   {
    "kod": "P021",
    "ne_oldu": "TLS bildirimi bozuk: `tls_sertifika_değişkeni` / `tls_anahtar_değişkeni` eksik, aynı ya da A-Z/0-9/_ dışı ad; `tls_dinleyicileri` kimliksiz, `dinleyiciler`de olmayan ya da yinelenen ad",
-   "cozum": "Zincir ve anahtar için iki ayrı credential/ortam adı yaz (değerin kendisini değil); implicit TLS dinleyicilerini `dinleyiciler`deki adlarla yaz"
+   "cozum": "Zincir ve anahtar için iki ayrı credential/ortam adı yaz (değerin kendisini değil); implicit TLS dinleyicilerini `dinleyiciler`deki TCP adlarıyla yaz"
   },
   {
    "kod": "P022",

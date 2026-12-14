@@ -127,9 +127,9 @@ impl<T: GirdiCikti> GirdiCikti for PolitikaliIo<T> {
         }
     }
 
-    fn baglanti_dinleyicisi_kaydet(&mut self, ad: &str) -> Result<i64, String> {
+    fn baglanti_dinleyicisi_kaydet(&mut self, ad: &str, datagram: bool) -> Result<i64, String> {
         self.gerektir(Yetkinlik::AgDinleyici)?;
-        self.ic.baglanti_dinleyicisi_kaydet(ad)
+        self.ic.baglanti_dinleyicisi_kaydet(ad, datagram)
     }
     fn baglanti_olaylarini_bekle(
         &mut self,

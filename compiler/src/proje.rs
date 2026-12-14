@@ -241,8 +241,7 @@ pub fn bildirimi_oku(kaynak: &str) -> Result<ProjeBildirimi, Tani> {
     let http_gizli_degiskenleri = http_istek::gizli_adlari_al(&mut alanlar, &yetkinlik_yazimlari)?;
     let web_oturumu = web_oturumu::alanlari_al(&mut alanlar, &yetkinlik_yazimlari)?;
     let dinleyiciler = dinleyici::alanlari_al(&mut alanlar)?;
-    let adlar: Vec<&str> = dinleyiciler.iter().map(|d| d.ad.as_str()).collect();
-    let baglanti = baglanti::alanlari_al(&mut alanlar, &adlar)?;
+    let baglanti = baglanti::alanlari_al(&mut alanlar, &dinleyiciler)?;
     let cok_parcali_yukleme = form_yukleme::alani_al(&mut alanlar, &yetkinlik_yazimlari)?;
     let govde_siniri = govde_siniri::alanlari_al(&mut alanlar, veritabani.is_some())?;
     let dns = dns::alanlari_al(&mut alanlar, &yetkinlik_yazimlari, yetkinlik_satiri)?;

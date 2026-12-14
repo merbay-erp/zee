@@ -485,7 +485,7 @@ pub trait GirdiCikti: PostaIo + KriptoIo {
     }
     /// K-381: `"<ad>" dinleyicisinde bağlantı geldiğinde` kaydı. Ad devralınan
     /// dinleyicilerden biri olmalıdır; başarıda bağlantı ömrü (ms) döner.
-    fn baglanti_dinleyicisi_kaydet(&mut self, _ad: &str) -> Result<i64, String> {
+    fn baglanti_dinleyicisi_kaydet(&mut self, _ad: &str, _datagram: bool) -> Result<i64, String> {
         Err("bu çalıştırma adlı dinleyici bağlantısı desteklemiyor (proje.dil `dinleyiciler` + systemd soket devri gerekir)".into())
     }
     /// K-381: yeni bağlantı, bekleyen bağlantıların hazırlığı, SIGTERM ya da

@@ -71,3 +71,28 @@ bölümleri).
 tablosunun dile düşen satırlarından (kalıcı, güvenlik, belirsiz) yazıldı ve
 hataları ağ olmadan üretir. İskelet `hatanın sınıfı` çıkmadan yazıldığından
 `tür` değerlerini tek tek sayar; ürün onu yeni sürüme kadar değiştirmiyor.
+
+## K-376 UDP eki — datagram sınırı (ürün J F010)
+
+14 Aralık 2026'da okunan harici kaynak
+`cd23998e53ca088c38d580a659d6486eee80fd47`. Ayna tabanı değişmedi.
+
+| Ürün dosyası | SHA-256 | Aynadaki karşılığı |
+|---|---|---|
+| Adlı TCP devri kullanan hizmetin giriş kaynağı | `05959162defe67bd153420dd8871a1cbc46f50f59e2a27accb34ca47f2f51eda` | [datagram/ana.dil](datagram/ana.dil) |
+| Paket yardımcıları | `978195949392a010d911acbd154cdf06cd16d3f96b656208839f157a750d9f50` | J008 üst bilgi ve yük uzunluğu |
+| Ürünün çalışma ve eksik yetenekler kaydı | `79a631252c9e771f1c9b6b4b5c267cb2f8434230e26b5419c88b062e2240503f` | UDP taşıma gereksinimi |
+
+Ürün bugün adla devralınan TCP/TLS akışını kullanır. Ürünün ikinci
+taşıma profili için UDP ve DTLS gereksinimi kayıtlıdır. İşletim sistemi
+tarafındaki ADR096 ve ADR103 ayrı UDP devrini ve doğrulanmamış gönderene
+en çok üç kat yanıt bütçesini tanımlar. Küçültme, mevcut girişin adla
+devrini ve J008'in yer tutucu çerçevesini tek UDP paketinde birleştirir.
+Yankı yalnız yerel sınamada kullanılır. Ürün adı, protokol sabitleri ve
+müşteri verileri aktarılmadı. K-164 kataloğundaki sıra erişimi F010 ile
+aynı sorun değildir. Ürün deposunda UDP veya DTLS kabulü bekleniyor.
+
+Kurulu rc.4 aynı projeyi `P018` ile, tek başına `ana.dil` kaynağını
+`S036` ile reddetti. Yeni bildirim ve blok [RFC-0054](../../rfcs/0054-adli-udp-datagramlari.md)
+ile denetlendi. Gerçek yerel soketler iki kaynaktan gelen yüklerin
+sınırlarını ve yalnız gönderene tek yanıtı doğrular.

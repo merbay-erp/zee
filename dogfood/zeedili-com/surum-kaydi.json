@@ -1,7 +1,7 @@
 {
   "schema": "zee-site-release-note-1",
-  "kayit": "14 Aralık 2026 — Parola değişirken yarışan web girişleri (K-404)",
+  "kayit": "14 Aralık 2026 — Adlı UDP dinleyicisi (K-376 eki)",
   "sayfa": "/belge/surumler/",
-  "kaynak_sha256": "51720aef73488b9353d3448e61b83eac1206b08be5b22af2ec6831aedc755a2f",
-  "surum_notlari_sha256": "82cfa6caf915ea2947e354517a73c51b66dee610835da75d7af7e955a90a9993"
+  "kaynak_sha256": "d169a804b2b212274530396af824dc8f1d99243e0971945642893005fa8bbf5b",
+  "surum_notlari_sha256": "86e396f383d0a0def650ef8295be3e204cec2a986a1f272ea3d00b0dd4746258"
 }

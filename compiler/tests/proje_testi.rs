@@ -2101,3 +2101,29 @@ fn dav_bildirimi_p015_ve_cozucu_t067() {
     let sonuc = denetle(Some("kimlik_coz"), &format!("{yazici}{rota}"));
     assert!(sonuc.contains("T067") || sonuc.contains("T054"), "{sonuc}");
 }
+
+#[test]
+fn udp_adli_devir_tasima_ve_tls_sinirini_korur() {
+    let taban = "proje \"medya\" olsun\nsürüm \"0.1.0\" olsun\ngiriş \"ana.dil\" olsun\n";
+    let bildirim = format!("{taban}dinleyiciler \"akis 127.0.0.1:4400\", \"medya udp 127.0.0.1:4400\", \"medya_v6 udp [::1]:4400\" listesi olsun\n");
+    let ayar = bildirimi_oku(&bildirim).unwrap();
+    assert!(!ayar.dinleyiciler[0].udp);
+    assert!(ayar.dinleyiciler[1].udp && ayar.dinleyiciler[2].udp);
+    for liste in [
+        r#""a udp 127.0.0.1:4400", "b udp 127.0.0.1:4400""#,
+        r#""a udp 127.0.0.1:4400", "a 127.0.0.1:4400""#,
+        r#""a udp 127.0.0.1:0""#,
+        r#""a udp [::ffff:127.0.0.1]:4400""#,
+        r#""a udp örnek.test:4400""#,
+        r#""a tcp 127.0.0.1:4400""#,
+    ] {
+        assert_eq!(
+            bildirimi_oku(&format!("{taban}dinleyiciler {liste} listesi olsun\n"))
+                .unwrap_err()
+                .kod,
+            "P018"
+        );
+    }
+    let tls = format!("{bildirim}tls_sertifika_değişkeni \"ZINCIR\" olsun\ntls_anahtar_değişkeni \"ANAHTAR\" olsun\ntls_dinleyicileri \"medya\" listesi olsun\n");
+    assert_eq!(bildirimi_oku(&tls).unwrap_err().kod, "P021");
+}

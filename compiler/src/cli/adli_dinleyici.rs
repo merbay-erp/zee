@@ -5,11 +5,11 @@
 //! soket etkinleştirmesi (`LISTEN_PID`, `LISTEN_FDS`, `LISTEN_FDNAMES`; fd 3'ten
 //! ardışık) doğrulanır. Dinleyiciler yalnız ADLA eşlenir: systemd fd'leri
 //! `Sockets=` sırasıyla vermez, bu yüzden konum hiçbir zaman karşılaştırılmaz.
-//! Her soket bildirimdeki aile/adres/kapıya bağlı, dinleyen TCP olmalı; IPv6
+//! Her soket bildirimdeki aile/adres/kapıya bağlı TCP ya da UDP olmalı; IPv6
 //! soketi `IPV6_V6ONLY` taşımalıdır. Hata çıkış 2'dir; bind'e geri dönüş
 //! yoktur. `LISTEN_*` her durumda hemen silinir. Doğrulanan soketler
 //! `FD_CLOEXEC` + engellemeyen kipe alınır ve süreç ömrü boyunca tutulur;
-//! bağlantı kabul yüzeyi bu aşamada yoktur (RFC-0039 A2).
+//! kayıt sırasında bağlantı ve datagram görevlerine devredilir.
 
 use dil::proje::{gecerli_dinleyici_adi, DinleyiciBildirimi};
 
@@ -88,20 +88,35 @@ pub(crate) fn eslestir(
 }
 
 #[cfg(unix)]
-pub(crate) use unix::al;
+pub(crate) use unix::{al, Dinleyici};
 
 #[cfg(unix)]
 mod unix {
     use super::*;
-    use std::net::{SocketAddr, TcpListener};
+    use std::net::{SocketAddr, TcpListener, UdpSocket};
+    use std::os::fd::{AsRawFd, OwnedFd};
+
+    pub(crate) enum Dinleyici {
+        Tcp(TcpListener),
+        Udp(std::sync::Arc<UdpSocket>),
+    }
+
+    impl AsRawFd for Dinleyici {
+        fn as_raw_fd(&self) -> i32 {
+            match self {
+                Self::Tcp(d) => d.as_raw_fd(),
+                Self::Udp(d) => d.as_raw_fd(),
+            }
+        }
+    }
     use std::sync::Mutex;
 
     /// Süreç ömrü boyunca tutulan adlı dinleyiciler; bağlantı bloğu olan
     /// adlar K-381 reaktörüne `al` ile devredilir.
-    static TUTULAN: Mutex<Vec<(String, TcpListener)>> = Mutex::new(Vec::new());
+    static TUTULAN: Mutex<Vec<(String, Dinleyici)>> = Mutex::new(Vec::new());
 
     /// K-381: doğrulanmış adlı dinleyiciyi bağlantı reaktörüne verir (bir kez).
-    pub(crate) fn al(ad: &str) -> Option<TcpListener> {
+    pub(crate) fn al(ad: &str) -> Option<Dinleyici> {
         let mut tutulan = TUTULAN
             .lock()
             .unwrap_or_else(std::sync::PoisonError::into_inner);
@@ -183,8 +198,19 @@ mod unix {
             std::process::id(),
         )?;
         for (d, &fd) in bildirim.iter().zip(&fdler) {
-            super::super::web_listener::listening_tcp(fd)
-                .map_err(|_| format!("\"{}\" (fd {fd}) dinleyen bir TCP soketi değil", d.ad))?;
+            if d.udp {
+                if int_secenek(fd, libc::SOL_SOCKET, libc::SO_TYPE) != Some(libc::SOCK_DGRAM) {
+                    return Err(format!("{} (fd {fd}) datagram soketi değil", d.ad));
+                }
+                // Linux'ta SOCK_DGRAM tek başına UDP'yi kanıtlamaz.
+                #[cfg(target_os = "linux")]
+                if int_secenek(fd, libc::SOL_SOCKET, libc::SO_PROTOCOL) != Some(libc::IPPROTO_UDP) {
+                    return Err(format!("{} (fd {fd}) UDP soketi değil", d.ad));
+                }
+            } else {
+                super::super::web_listener::listening_tcp(fd)
+                    .map_err(|_| format!("\"{}\" (fd {fd}) dinleyen bir TCP soketi değil", d.ad))?;
+            }
             adresi_dogrula(fd, d.adres)
                 .map_err(|neden| format!("\"{}\" (fd {fd}): {neden}", d.ad))?;
         }
@@ -204,10 +230,24 @@ mod unix {
             use std::os::fd::FromRawFd;
             // SAFETY: validated inherited listener; each fd transfers exactly once
             // because names (and so fds) are unique.
-            let dinleyici = unsafe { TcpListener::from_raw_fd(fd) };
-            dinleyici
-                .set_nonblocking(true)
-                .map_err(|_| format!("\"{}\" (fd {fd}) engellemeyen kipe alınamadı", d.ad))?;
+            let sahip = unsafe { OwnedFd::from_raw_fd(fd) };
+            let hata = |_| format!("\"{}\" (fd {fd}) engellemeyen kipe alınamadı", d.ad);
+            let dinleyici = if d.udp {
+                let soket = UdpSocket::from(sahip);
+                if !matches!(soket.peer_addr(), Err(e) if e.kind() == std::io::ErrorKind::NotConnected)
+                {
+                    return Err(format!(
+                        "{} (fd {fd}) eşe bağlı olmayan UDP soketi olmalı",
+                        d.ad
+                    ));
+                }
+                soket.set_nonblocking(true).map_err(hata)?;
+                Dinleyici::Udp(std::sync::Arc::new(soket))
+            } else {
+                let soket = TcpListener::from(sahip);
+                soket.set_nonblocking(true).map_err(hata)?;
+                Dinleyici::Tcp(soket)
+            };
             tutulan.push((d.ad.clone(), dinleyici));
         }
         eprintln!(

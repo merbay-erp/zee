@@ -111,3 +111,22 @@ zaten aynıyken de `fchown` (`@chown` ⊂ `@privileged`) çağırıyordu.
   bind'i ya da K-343).
 - Ürünün kendi işletim sistemi imajında (AppArmor, dm-verity) uçtan uca
   kabul ürün tarafındadır.
+
+## K-376 UDP eki — 14 Aralık 2026
+
+[Ürün J](../dogfood/urun-j/KOKEN.md) F010, aktarım hizmetinin adla
+devraldığı TCP yüzeyinde korunamayan paket sınırı ve gönderen kapısını
+gerektirir. [RFC-0054](../rfcs/0054-adli-udp-datagramlari.md) ile
+`dinleyiciler` öğesi isteğe bağlı `udp` taşıma belirtecini aldı. Mevcut
+iki parçalı yazım her zaman TCP'dir. Ad tüm listede, adres ve kapı aynı
+taşıma türünde tekildir. UDP'de devralınan soket bir eşe bağlı olamaz.
+Tip ve aile, Linux'ta ayrıca UDP protokolü, yerel uç ve IPv6 V6ONLY
+sınanır. Yanlış türde fd çıkış 2, yanlış blok C030, örtük TLS adı P021'dir.
+
+Görev ve `ağ-dinleyici` sınırı K-381 ile ortaktır. Her paket kendi
+`datagram` değerini ve gönderici bilgisini alır. Akış kuyruğuna girmeyen
+yanıt tek bir engellemesiz soket çağrısıdır. Tek yanıt ve üç kat tavanı,
+sahte kaynak adresine gidebilecek trafiği sınırlar. Kaynak IP kimlik kanıtı
+sağlamaz. Yalnız dinleyici sahibinin tanımladığı uçtan aynı gönderene
+yazılabilir. Adres seçen giden UDP, DTLS ve ağdaki hız kotaları açık.
+GB-226, spec/12 §8.1 ve gerçek Unix süreç testleri bu sınırı kaydeder.

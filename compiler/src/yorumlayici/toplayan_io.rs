@@ -1037,8 +1037,8 @@ impl GirdiCikti for ToplayanIo {
             if yansin { "yandı" } else { "söndü" }
         ));
     }
-    fn baglanti_dinleyicisi_kaydet(&mut self, ad: &str) -> Result<i64, String> {
-        self.baglanti.kaydet(ad)
+    fn baglanti_dinleyicisi_kaydet(&mut self, ad: &str, datagram: bool) -> Result<i64, String> {
+        self.baglanti.kaydet(ad, datagram)
     }
     fn baglanti_olaylarini_bekle(
         &mut self,

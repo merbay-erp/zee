@@ -789,11 +789,11 @@ impl<T: GirdiCikti> GirdiCikti for IzKaydedenIo<T> {
         );
     }
 
-    fn baglanti_dinleyicisi_kaydet(&mut self, ad: &str) -> Result<i64, String> {
-        let sonuc = self.ic.baglanti_dinleyicisi_kaydet(ad);
+    fn baglanti_dinleyicisi_kaydet(&mut self, ad: &str, datagram: bool) -> Result<i64, String> {
+        let sonuc = self.ic.baglanti_dinleyicisi_kaydet(ad, datagram);
         self.kaydet(
             "baglanti_kaydet",
-            vec![ad.into()],
+            baglanti::kayit_argumanlari(ad, datagram),
             tamsayi_sonuc_yaz(&sonuc),
         );
         sonuc

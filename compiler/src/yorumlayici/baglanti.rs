@@ -118,6 +118,32 @@ pub enum BaglantiIslemi {
     TlsIstemci(String),
 }
 
+impl BaglantiIslemi {
+    /// K-376: iki adaptörde de yalnız gönderme girişimi tek yanıtı tüketir.
+    pub fn datagram_yaniti(&self, kalan: &mut Option<usize>) -> Result<&[u8], BaglantiSonucu> {
+        let Self::HamYaz(yuk) = self else {
+            return Err(BaglantiSonucu::hata(
+                "geçersiz",
+                "UDP görevinde yalnız ham bayt yanıtı verilebilir",
+            ));
+        };
+        let Some(sinir) = *kalan else {
+            return Err(BaglantiSonucu::hata(
+                "kapandı",
+                "datagram yanıtı daha önce denendi",
+            ));
+        };
+        if yuk.len() > sinir {
+            return Err(BaglantiSonucu::hata(
+                "boyut_aşımı",
+                "datagram yanıt sınırı aşıldı",
+            ));
+        }
+        *kalan = None;
+        Ok(yuk)
+    }
+}
+
 /// Hostun kabul ettiği yeni bağlantı.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct YeniBaglanti {
@@ -134,6 +160,8 @@ pub struct YeniBaglanti {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum BaglantiOlayi {
     Yeni(YeniBaglanti),
+    /// Yalnız UDP. Ham yük tek olaya aittir.
+    Datagram(YeniBaglanti, Vec<u8>),
     /// Bekleyen görevin işlemi artık ilerleyebilir (ya da zaman aşımıyla
     /// sınıflandırılmış sonuca hazırdır).
     Hazir(u64),
@@ -687,13 +715,16 @@ pub(super) async fn cumle_yurut(
 ) -> Result<(), Tani> {
     match cumle {
         Cumle::BaglantiGeldiginde {
-            dinleyici, satir, ..
+            dinleyici,
+            datagram,
+            satir,
+            ..
         } => {
             let deger =
                 degerlendir_async(dinleyici, ortam, program, cikti, derinlik, *satir).await?;
             let ad = metne_sinirli(&deger, *satir)?;
             son_tarihi_denetle(cikti, *satir)?;
-            kaydet(&ad, ortam, cikti, *satir)
+            kaydet(&ad, *datagram, ortam, cikti, *satir)
         }
         Cumle::BaglantiyaYaz {
             deger,
@@ -720,6 +751,7 @@ pub(super) async fn cumle_yurut(
 /// yürütülmesi. Gövde scheduler'da bağlantı başına koşar.
 fn kaydet(
     ad: &str,
+    datagram: bool,
     ortam: &mut HashMap<String, Deger>,
     io: &mut dyn GirdiCikti,
     satir: usize,
@@ -731,12 +763,14 @@ fn kaydet(
             satir,
         ));
     }
-    let omur = io.baglanti_dinleyicisi_kaydet(ad).map_err(|hata| {
-        baglanti_tanisi(
-            format!("\"{ad}\" dinleyicisi kullanılamıyor: {hata}."),
-            satir,
-        )
-    })?;
+    let omur = io
+        .baglanti_dinleyicisi_kaydet(ad, datagram)
+        .map_err(|hata| {
+            baglanti_tanisi(
+                format!("\"{ad}\" dinleyicisi kullanılamıyor: {hata}."),
+                satir,
+            )
+        })?;
     ortama_yaz(ortam, &anahtar, Deger::TamSayi(omur), satir)?;
     ortama_yaz(ortam, "(bağlantı)", Deger::Mantiksal(true), satir)?;
     Ok(())
@@ -797,8 +831,8 @@ fn baglanti_sozlugu(yeni: &YeniBaglanti) -> Deger {
     ])
 }
 
-/// Kayıtlı dinleyici adı → (gövde, ömür ms).
-type Isleyiciler<'a> = Vec<(String, &'a [Cumle], i64)>;
+/// Kayıtlı dinleyici adı → (gövde, ömür ms, datagram mı).
+type Isleyiciler<'a> = Vec<(String, &'a [Cumle], i64, bool)>;
 
 fn isleyicileri_topla<'a>(
     program: CalistirmaProgrami<'a>,
@@ -809,6 +843,7 @@ fn isleyicileri_topla<'a>(
     for cumle in &program.program().cumleler {
         let Cumle::BaglantiGeldiginde {
             dinleyici,
+            datagram,
             govde,
             satir,
         } = cumle
@@ -825,7 +860,7 @@ fn isleyicileri_topla<'a>(
                 *satir,
             ));
         };
-        isleyiciler.push((ad, govde.as_slice(), *omur));
+        isleyiciler.push((ad, govde.as_slice(), *omur, *datagram));
     }
     Ok(isleyiciler)
 }
@@ -944,11 +979,11 @@ impl<'a> BaglantiSunucusu<'a> {
         Ok(None)
     }
 
-    fn gorev_kur(&mut self, yeni: YeniBaglanti) {
-        let Some((_, govde, omur)) = self
+    fn gorev_kur(&mut self, yeni: YeniBaglanti, yuk: Option<Vec<u8>>) {
+        let Some((_, govde, omur, _)) = self
             .isleyiciler
             .iter()
-            .find(|(ad, _, _)| *ad == yeni.dinleyici)
+            .find(|(ad, _, _, udp)| *ad == yeni.dinleyici && *udp == yuk.is_some())
         else {
             self.kapat(yeni.kimlik);
             return;
@@ -960,6 +995,9 @@ impl<'a> BaglantiSunucusu<'a> {
         };
         let mut gorev_ortami = HashMap::new();
         gorev_ortami.insert("bağlantı".to_string(), baglanti_sozlugu(&yeni));
+        if let Some(yuk) = yuk {
+            gorev_ortami.insert("datagram".to_string(), Deger::Baytlar(yuk));
+        }
         let bitis = self.simdi().saturating_add(*omur);
         let gelecek: GorevGelecegi<'a> = Box::pin(async move {
             let _omur = SonTarihNobetcisi::yeni(bitis);
@@ -994,7 +1032,8 @@ impl<'a> BaglantiSunucusu<'a> {
                 }
             }
             BaglantiOlayi::Kapanis => {}
-            BaglantiOlayi::Yeni(yeni) => self.gorev_kur(yeni),
+            BaglantiOlayi::Yeni(yeni) => self.gorev_kur(yeni, None),
+            BaglantiOlayi::Datagram(yeni, yuk) => self.gorev_kur(yeni, Some(yuk)),
         }
     }
 

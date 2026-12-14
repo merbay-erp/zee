@@ -4886,7 +4886,7 @@ impl dil::yorumlayici::GirdiCikti for GercekIo {
         db.metrik_ozetini_yayinla();
         result
     }
-    fn baglanti_dinleyicisi_kaydet(&mut self, ad: &str) -> Result<i64, String> {
+    fn baglanti_dinleyicisi_kaydet(&mut self, ad: &str, datagram: bool) -> Result<i64, String> {
         self.politika
             .gerektir(dil::yetkinlik::Yetkinlik::AgDinleyici)?;
         #[cfg(unix)]
@@ -4894,11 +4894,11 @@ impl dil::yorumlayici::GirdiCikti for GercekIo {
             self.ag_baglanti
                 .as_mut()
                 .ok_or_else(|| "proje.dil `dinleyiciler` bildirimi yok".to_string())?
-                .kaydet(ad)
+                .kaydet(ad, datagram)
         }
         #[cfg(not(unix))]
         {
-            let _ = ad;
+            let _ = (ad, datagram);
             Err("bağlantı dinleyicisi Unix (systemd) ister".into())
         }
     }

@@ -89,9 +89,9 @@ fn blok_siniri_al(alanlar: &mut HashMap<String, (Ifade, usize)>) -> Result<i64, 
 
 pub(super) fn alanlari_al(
     alanlar: &mut HashMap<String, (Ifade, usize)>,
-    dinleyici_adlari: &[&str],
+    dinleyiciler: &[DinleyiciBildirimi],
 ) -> Result<BaglantiAyari, Tani> {
-    let dinleyici_var = !dinleyici_adlari.is_empty();
+    let dinleyici_var = !dinleyiciler.is_empty();
     let ilk_satir = ALANLAR
         .iter()
         .filter_map(|ad| alanlar.get(*ad).map(|(_, satir)| *satir))
@@ -161,7 +161,13 @@ pub(super) fn alanlari_al(
     )?;
     let dolu_yaniti = dolu_yanitini_al(alanlar)?;
     let blok_siniri = blok_siniri_al(alanlar)?;
-    let tls = super::baglanti_tls::alanlari_al(alanlar, dinleyici_adlari)?;
+    // TLS akış dinleyicilerine özgüdür. UDP üzerinde DTLS açılmaz.
+    let tcp_adlari: Vec<_> = dinleyiciler
+        .iter()
+        .filter(|d| !d.udp)
+        .map(|d| d.ad.as_str())
+        .collect();
+    let tls = super::baglanti_tls::alanlari_al(alanlar, &tcp_adlari)?;
     Ok(BaglantiAyari {
         sinir: sinir as usize,
         uzak_adres_siniri: uzak as usize,

@@ -18,10 +18,9 @@ bitirince `READY=1`, SIGTERM'de `STOPPING=1` gönderir.
 dinleyiciler "smtp_v4 0.0.0.0:25", "smtp_v6 [::]:25", "gonderim_v4 0.0.0.0:587", "gonderim_v6 [::]:587" listesi olsun
 ```
 
-- Her öğe `<ad> <adres>:<kapı>`. Ad `^[a-z][a-z0-9_]{0,31}$` ve systemd
+- TCP için `<ad> <adres>:<kapı>`, UDP için `<ad> udp <adres>:<kapı>` yazılır. Ad `^[a-z][a-z0-9_]{0,31}$` ve systemd
   `FileDescriptorName=` değeriyle aynıdır (`:` ayraç olduğu için yasak).
-- Çift yığın iki ayrı adla bildirilir (`_v4`, `_v6` soneki önerilir). Ad,
-  adres ve kapı tekildir; en çok 64 dinleyici. IPv6 kapsam kimliği ve IPv4
+- Çift yığın iki ayrı adla bildirilir (`_v4`, `_v6` soneki önerilir). Adlar tekildir. Her taşıma türü içinde adres ve kapı çifti tekil olmalıdır. En çok 64 dinleyici. IPv6 kapsam kimliği ve IPv4
   eşlemeli IPv6 adresi kabul edilmez. Hata `P018`.
 - Bildirim yoksa ya da `boş liste` ise hiçbir şey değişmez; `LISTEN_*`
   ortamı bugünkü gibi yok sayılır.
@@ -33,18 +32,31 @@ dinleyiciler "smtp_v4 0.0.0.0:25", "smtp_v6 [::]:25", "gonderim_v4 0.0.0.0:587",
 - Eşleme **yalnız adla** yapılır. systemd fd'leri `Sockets=` sırasıyla
   vermez (systemd 257'de iki ayrı ölçümde bildirim dışı sıra gözlendi); sıra
   hiçbir zaman karşılaştırılmaz.
-- Her fd dinleyen TCP soketi olmalı ve bildirimdeki aile, adres ve kapıya
-  tam bağlı olmalıdır. IPv6 soketinde `IPV6_V6ONLY` açık olmalıdır.
+- Her fd dinleyen TCP veya eşe bağlı olmayan UDP soketi olmalı ve
+  bildirimdeki aile, adres ve kapıya tam bağlı olmalıdır. IPv6 soketinde `IPV6_V6ONLY` açık olmalıdır.
 - Eksik ya da fazla ad, yinelenen ad, sayı/ad uyuşmazlığı, yanlış PID,
   yanlış adres/kapı ve V6ONLY'siz IPv6 soketi çıkış 2'dir; ileti adı ve
   aşağıdaki düzeltme önerisini taşır. Bind'e geri dönüş yoktur.
 - `LISTEN_*` doğrulamadan önce silinir; soketler `FD_CLOEXEC` ve engellemeyen
   kipe alınır, alt süreçlere sızmaz.
-- Bu aşamada Zee kodu adlı dinleyicilere erişmez: süreç onları ömrü boyunca
-  açık tutar, gelen bağlantılar çekirdek kuyruğunda bekler. Bağlantı kabul
-  yüzeyi RFC-0039 A2'nin işidir. Uzun ömürlü süreç bugün web sunucusudur
-  (`sunucu başlat`); HTTP dinleyicisi bugünkü gibi `--web-worker-port`
-  üzerinden açılır.
+- Yalnız ilgili türde bloğu olan adlı dinleyiciden veri alınır. HTTP
+  dinleyicisi `--web-worker-port` üzerinden açılır.
+
+## UDP paketi alma ve yanıtlama
+
+[Örnek projede](../dogfood/urun-j/datagram/proje.dil) dinleyicinin adı
+`medya_v4`, taşıma türü `udp` ve yük tavanı 1200 bayttır. Soket biriminde
+`ListenDatagram=127.0.0.1:4400`, `FileDescriptorName=medya_v4` ve
+`Accept=no` kullanın. Aynı adlı TCP bloğu C030 verir. UDP dinleyicisini
+`tls_dinleyicileri` listesine yazmak P021 verir.
+
+[Örnek giriş](../dogfood/urun-j/datagram/ana.dil) her paketin bildirdiği
+uzunluğu o paketin yüküyle karşılaştırır. Eksik, fazla veya sınırı aşan
+gönderimleri yanıtlamaz. Geçerli pakette yalnız o gönderene tek cevap
+yazar. IP ve kapı kimlik kanıtı sağlamaz. Yerel yankı örneğini internete
+açmayın. Ağ hız sınırları ve kimlik doğrulaması ayrıca gerekir.
+[spec/12 §8.1](../spec/12-web-guvenlik-profili.md) paket ve yanıt
+bütçelerini tanımlar.
 - Çok işçi grubu (`--web-isci-sayisi`), `--güvenli` çocuk modu ve Windows
   adlı devirle birleşmez (çıkış 2).
 

@@ -252,8 +252,8 @@ impl GirdiCikti for IzYenidenOynatici {
         self.bos_sonuc("turlu_durumlu_yanit_gonder", sonuc);
     }
 
-    fn baglanti_dinleyicisi_kaydet(&mut self, ad: &str) -> Result<i64, String> {
-        super::baglanti::kaydet_oynat(self, ad)
+    fn baglanti_dinleyicisi_kaydet(&mut self, ad: &str, datagram: bool) -> Result<i64, String> {
+        super::baglanti::kaydet_oynat(self, ad, datagram)
     }
 
     fn baglanti_olaylarini_bekle(

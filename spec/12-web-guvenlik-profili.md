@@ -442,19 +442,29 @@ AÇIK: Windows'ta paylaşılan dinleyici devri yoktur; `--web-isci-sayisi` Windo
 
 RFC-0039 Aşama A1; karar [ADR-162](../adr/162-adli-dinleyici-devri-ve-hizmet-bildirimi.md), işletim [docs/adli-dinleyici-devri.md](../docs/adli-dinleyici-devri.md).
 
-TANIMLI: `proje.dil` `dinleyiciler` alanı Metin listesidir; her öğe `<ad> <adres>:<kapı>` biçimindedir. Ad `^[a-z][a-z0-9_]{0,31}$` ve systemd `FileDescriptorName=` değeridir; adres IPv4 ya da köşeli parantezli IPv6'dır, kapı 1..65535. Ad ve adres:kapı tekildir, en çok 64 öğe. Çift yığın aile başına ayrı adla bildirilir. Biçim, ad, kapı 0, IPv6 kapsam kimliği, IPv4 eşlemeli IPv6, yinelenen ad/adres ve 64 üstü sayı P018 ile reddedilir. Alan yoksa ya da boş listeyse davranış değişmez.
+TANIMLI: `proje.dil` `dinleyiciler` alanı Metin listesidir; TCP öğesi `<ad> <adres>:<kapı>`, UDP öğesi `<ad> udp <adres>:<kapı>` biçimindedir. Ad `^[a-z][a-z0-9_]{0,31}$` ve systemd `FileDescriptorName=` değeridir; adres IPv4 ya da köşeli parantezli IPv6'dır, kapı 1..65535. Ad tüm listede, adres:kapı her taşıma türü içinde tekildir. En çok 64 öğe olabilir. Çift yığın aile başına ayrı adla bildirilir. Biçim, ad, kapı 0, IPv6 kapsam kimliği, IPv4 eşlemeli IPv6, yinelenen ad/adres ve 64 üstü sayı P018 ile reddedilir. Alan yoksa ya da boş listeyse davranış değişmez.
 
 ZORUNLU: Boş olmayan `dinleyiciler` bildirimli proje `dil çalıştır` ile açıldığında kaynak derlenip yürütülmeden önce systemd soket devri doğrulanır: `LISTEN_PID` sürecin kendi PID'i, `LISTEN_FDS` bildirim sayısı (1..64), `LISTEN_FDNAMES` `LISTEN_FDS` kadar geçerli ve yinelenmeyen ad taşır ve gelen ad kümesi bildirim kümesine eşittir. fd `3+i`'nin adı `LISTEN_FDNAMES`'in i'nci adıdır; eşleme yalnız adla yapılır, gelen sıra bildirim sırasıyla karşılaştırılmaz.
 
-ZORUNLU: Her devralınan fd dinleyen TCP akış soketidir ve yerel adresi adının bildirimindeki aile, adres ve kapıya tam eşittir; IPv6 soketinde `IPV6_V6ONLY` açıktır. Doğrulanan soketler `FD_CLOEXEC` ve engellemeyen kipe alınır ve süreç ömrü boyunca açık tutulur; `LISTEN_PID`, `LISTEN_FDS` ve `LISTEN_FDNAMES` doğrulamadan önce silinir.
+ZORUNLU: Her devralınan fd bildirimine göre dinleyen TCP akışı veya eşe bağlı olmayan UDP datagram soketidir. Yerel adresi adının bildirimindeki aile, adres ve kapıya tam eşittir. IPv6 soketinde `IPV6_V6ONLY` açıktır. Doğrulanan soketler `FD_CLOEXEC` ve engellemeyen kipe alınır ve süreç ömrü boyunca açık tutulur; `LISTEN_PID`, `LISTEN_FDS` ve `LISTEN_FDNAMES` doğrulamadan önce silinir.
 
 YASAK: Devir yoksa ya da herhangi bir koşul tutmazsa (eksik/fazla/yinelenen/geçersiz ad, sayı/ad uyuşmazlığı, başka PID, yanlış tür/aile/adres/kapı, V6ONLY kapalı IPv6) süreç bind'e geri dönemez ve kaynak yürütülemez: çıkış 2'dir, ileti ilgili adı ve `.socket` düzeltme önerisini taşır. Çok işçi grubu işçisi, `--güvenli` çocuk modu ve Unix dışı platform adlı devri çıkış 2 ile reddeder.
 
-AÇIK: Adlı dinleyicilerden bağlantı kabulü yalnız §9'daki bağlantı bloğuyla yapılır; bloğu olmayan adlı dinleyici tutulur ama kabul edilmez. Çok işçi grubuna adla aktarım ve HTTP dinleyicisinin adlı devirden alınması açıktır; HTTP dinleyicisi bugünkü `--web-worker-port`/K-343 yolundan açılır.
+AÇIK: TCP kabulü §9’daki bağlantı bloğu, UDP alımı bu bölümdeki datagram bloğuyla yapılır; bloğu olmayan adlı dinleyici tutulur ama kabul edilmez. Çok işçi grubuna adla aktarım ve HTTP dinleyicisinin adlı devirden alınması açıktır; HTTP dinleyicisi bugünkü `--web-worker-port`/K-343 yolundan açılır.
 
 TANIMLI: `NOTIFY_SOCKET` her `dil` sürecinin başında okunur ve ortamdan silinir; mutlak yol ve Linux soyut ad (`@`) desteklenir. Değişken yoksa hiçbir bildirim gönderilmez. Gönderim hatası günlüklenir, süreci durdurmaz.
 
 ZORUNLU: `NOTIFY_SOCKET` verilmişse tek süreç web çalışma zamanı `sunucu başlat` dinleyiciyi açtıktan sonra, çok işçi yöneticisi birincil işçi açılışı bitip işçiler başlatıldıktan sonra bir kez `READY=1` gönderir; SIGTERM ile yeni kabul durduğunda (yöneticide kapanışın başında) bir kez `STOPPING=1` gönderir. İşçi süreçleri bildirim göndermez (`NotifyAccess=main`).
+
+### 8.1. Adlı UDP datagramı (K-376, RFC-0054)
+
+TANIMLI: `"<ad>" dinleyicisinde datagram geldiğinde` bloğu `ağ-dinleyici` yetkinliğiyle her kabul edilen UDP paketine ayrı görev açar. `datagram` tam yükü taşıyan `Baytlar` değeridir. `bağlantı` Metin sözlüğündeki `uzak_adres` ve `uzak_kapı` çekirdeğin bildirdiği göndereni, `dinleyici` ve `yerel_kapı` devralınan soketi gösterir. Yanlış taşıma türüne blok kaydı C030, UDP adıyla örtük TLS bildirimi P021 verir.
+
+ZORUNLU: Paket yükü en çok `min(bağlantı_satır_sınırı, 65507)` bayttır. Boş yük geçerlidir. Büyük yük kesilmeden atılır, iki paket birleştirilmez. Kaynak kapısı sıfır olan, belirsiz, çoklu yayın, IPv4 genel yayın veya IPv4 eşlemeli IPv6 adresinden gelen paket düşer. TCP ve UDP için ortak süreç ve IP sınırı dolduğunda UDP paketi sessizce düşer. Görev ömrü §9 ile aynıdır.
+
+ZORUNLU: UDP görevinde `bağlantıya DEĞER baytlarını yazmayı dene` yalnız aynı soketten aynı gönderene bir kez gönderim deneyebilir. Üst sınır paket yükü tavanı ve alınan bayt sayısının üç katından küçük olanıdır. Boyut reddi gönderim hakkını tüketmez. Gönderim başarısızsa ikinci datagram çıkmaz. Satır, akış ve TLS işlemleri reddedilir. `bağlantıyı kapat` yalnız bu görevin yanıt hakkını bırakır.
+
+YASAK: `baglanti_bekle` izindeki datagram olayı ham yükü veya göndereni içeremez. Dinleyici adı, görev kimliği, uzunluk ve SHA-256 kaydedilir. İçerik bulunmadığından olay yeniden oynatılamaz.
 
 ## 9. Adlı dinleyici bağlantı yüzeyi (K-381, K-384, K-388, K-396)
 

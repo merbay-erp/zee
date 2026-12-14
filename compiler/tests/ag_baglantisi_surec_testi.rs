@@ -7,7 +7,7 @@
 #![cfg(unix)]
 
 use std::io::{BufRead, BufReader, Read, Write};
-use std::net::{SocketAddr, TcpListener, TcpStream};
+use std::net::{SocketAddr, TcpListener, TcpStream, UdpSocket};
 use std::os::fd::AsRawFd;
 use std::os::unix::net::UnixDatagram;
 use std::path::PathBuf;
@@ -114,16 +114,27 @@ impl Sunucu {
         bildirim: Option<&std::path::Path>,
         ek_ortam: &str,
     ) -> Self {
-        use std::os::unix::process::CommandExt;
         let dinleyici = TcpListener::bind("127.0.0.1:0").expect("dinleyici");
         let adres = dinleyici.local_addr().unwrap();
         let proje = Proje::yeni(adres, ayarlar, kaynak);
+        Self::devral(proje, adres, dinleyici, bildirim, ek_ortam, "smtp_v4")
+    }
+
+    fn devral(
+        proje: Proje,
+        adres: SocketAddr,
+        dinleyici: impl AsRawFd,
+        bildirim: Option<&std::path::Path>,
+        ek_ortam: &str,
+        ad: &str,
+    ) -> Self {
+        use std::os::unix::process::CommandExt;
         let ortam = match bildirim {
             Some(yol) => format!(
-                "NOTIFY_SOCKET={} LISTEN_PID=$$ LISTEN_FDS=1 LISTEN_FDNAMES=smtp_v4",
+                "NOTIFY_SOCKET={} LISTEN_PID=$$ LISTEN_FDS=1 LISTEN_FDNAMES={ad}",
                 yol.display()
             ),
-            None => "LISTEN_PID=$$ LISTEN_FDS=1 LISTEN_FDNAMES=smtp_v4".into(),
+            None => format!("LISTEN_PID=$$ LISTEN_FDS=1 LISTEN_FDNAMES={ad}"),
         };
         let mut komut = Command::new("/bin/sh");
         komut
@@ -1574,5 +1585,138 @@ fn yazma_suresi_ilerleyen_imap_yanitini_ve_kardesini_kesmez() {
     assert!(
         !stderr.contains("C023") && !stderr.contains("C030"),
         "{stderr}"
+    );
+}
+
+const URUN_J_UDP: &str = include_str!("../../dogfood/urun-j/datagram/ana.dil");
+const UDP_PROJE: &str = include_str!("../../dogfood/urun-j/datagram/proje.dil");
+
+fn udp_sunucu(adres: SocketAddr, soket: impl AsRawFd, kaynak: &str, bildirim: &str) -> Sunucu {
+    let proje = Proje::yeni(adres, "", kaynak);
+    std::fs::write(
+        proje.0.join("proje.dil"),
+        bildirim.replace("127.0.0.1:4400", &adres.to_string()),
+    )
+    .unwrap();
+    Sunucu::devral(proje, adres, soket, None, "", "medya_v4")
+}
+
+fn udp_istemci(sunucu: &Sunucu) -> UdpSocket {
+    let soket = UdpSocket::bind((sunucu.adres.ip(), 0)).unwrap();
+    soket.connect(sunucu.adres).unwrap();
+    soket
+        .set_read_timeout(Some(Duration::from_secs(10)))
+        .unwrap();
+    soket
+}
+
+fn udp_yanit(soket: &UdpSocket, beklenen: &[u8]) {
+    let mut yanit = [0; 1500];
+    let n = soket.recv(&mut yanit).unwrap();
+    assert_eq!(&yanit[..n], beklenen);
+}
+
+#[test]
+fn udp_urun_j_iki_gonderen_tek_paket_kesme_ve_birlestirme_yok() {
+    let soket = UdpSocket::bind("127.0.0.1:0").unwrap();
+    let s = udp_sunucu(soket.local_addr().unwrap(), soket, URUN_J_UDP, UDP_PROJE);
+    let (a, b) = (udp_istemci(&s), udp_istemci(&s));
+    let mut tam = vec![0u8; 1200];
+    tam[24..28].copy_from_slice(&1168u32.to_be_bytes());
+    tam[32..36].copy_from_slice(&[0, 0xff, 13, 10]);
+    let mut uzun = tam.clone();
+    uzun[32] = 9;
+    uzun.push(1);
+    // Kesilmiş 1200 baytlık ilk kısmı tek başına geçerli olurdu.
+    a.send(&uzun).unwrap();
+    a.send(&uzun[..100]).unwrap();
+    a.send(&uzun[100..1200]).unwrap();
+    let mut diger = tam.clone();
+    diger[32] = 8;
+    a.send(&tam).unwrap();
+    b.send(&diger).unwrap();
+    udp_yanit(&a, &tam);
+    udp_yanit(&b, &diger);
+    a.send(&diger).unwrap();
+    udp_yanit(&a, &diger);
+    s.sigterm();
+    let (kod, hata) = s.bitir(Duration::from_secs(10));
+    assert_eq!(kod, Some(0), "{hata}");
+}
+
+const DATAGRAM_YANKI: &str = r#"
+"medya_v4" dinleyicisinde datagram geldiğinde
+    ilk bağlantıya datagram baytlarını yazmayı dene olsun
+    ikinci bağlantıya datagram baytlarını yazmayı dene olsun
+"#;
+
+#[test]
+fn udp_bos_datagram_eof_degil_ve_tek_yanit_var() {
+    let soket = UdpSocket::bind("127.0.0.1:0").unwrap();
+    let s = udp_sunucu(
+        soket.local_addr().unwrap(),
+        soket,
+        DATAGRAM_YANKI,
+        UDP_PROJE,
+    );
+    let a = udp_istemci(&s);
+    for yuk in [&[][..], &[0, 13, 10, 0xff], &[0x42]] {
+        a.send(yuk).unwrap();
+        udp_yanit(&a, yuk);
+    }
+    s.sigterm();
+    let (kod, hata) = s.bitir(Duration::from_secs(10));
+    assert_eq!(kod, Some(0), "{hata}");
+}
+
+#[test]
+fn udp_yanlis_tur_bagli_es_ve_yetkisiz_program_reddedilir() {
+    let bitir = |s: Sunucu, beklenen: &str| {
+        let (kod, hata) = s.bitir(Duration::from_secs(10));
+        assert!(
+            matches!(kod, Some(1 | 2)) && hata.contains(beklenen),
+            "{kod:?} {hata}"
+        );
+    };
+    let tcp = TcpListener::bind("127.0.0.1:0").unwrap();
+    bitir(
+        udp_sunucu(tcp.local_addr().unwrap(), tcp, URUN_J_UDP, UDP_PROJE),
+        "datagram soketi değil",
+    );
+    let udp = UdpSocket::bind("127.0.0.1:0").unwrap();
+    let hedef = UdpSocket::bind("127.0.0.1:0").unwrap();
+    udp.connect(hedef.local_addr().unwrap()).unwrap();
+    bitir(
+        udp_sunucu(udp.local_addr().unwrap(), udp, URUN_J_UDP, UDP_PROJE),
+        "eşe bağlı olmayan",
+    );
+    let udp = UdpSocket::bind("127.0.0.1:0").unwrap();
+    let adres = udp.local_addr().unwrap();
+    bitir(
+        udp_sunucu(
+            adres,
+            udp.try_clone().unwrap(),
+            URUN_J_UDP,
+            &UDP_PROJE.replace(" udp ", " "),
+        ),
+        "TCP soketi değil",
+    );
+    bitir(
+        udp_sunucu(
+            adres,
+            udp.try_clone().unwrap(),
+            URUN_J_UDP,
+            &UDP_PROJE.replace("\"ağ-dinleyici\" listesi", "boş liste"),
+        ),
+        "ağ-dinleyici",
+    );
+    bitir(
+        udp_sunucu(
+            adres,
+            udp,
+            "\"medya_v4\" dinleyicisinde bağlantı geldiğinde\n    bağlantıyı kapat\n",
+            UDP_PROJE,
+        ),
+        "C030",
     );
 }

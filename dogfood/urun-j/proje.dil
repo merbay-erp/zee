@@ -1,12 +1,13 @@
 # Ürün J — uzaktan izleme ürününün kanıt aynası (K-448, RFC-0049). Yalnız
 # makine ucu vakası `ağ-sunucusu`, TOTP vakası `kriptografi`, sorgu vakası
-# `veritabanı` ister; JSON ve URL vakaları yetkinliksizdir.
+# `veritabanı`, K-376 UDP vakası `ağ-dinleyici` ister. JSON ve URL
+# vakaları yetkinliksizdir.
 
 proje "urun-j" olsun
 sürüm "0.1.0" olsun
 morfoloji "zee-tr-1" olsun
 giriş "korpus/j002-json-alan.dil" olsun
-yetkinlikler "ağ-sunucusu", "kriptografi", "veritabanı" listesi olsun
+yetkinlikler "ağ-dinleyici", "ağ-sunucusu", "kriptografi", "veritabanı" listesi olsun
 ağ_hedefleri boş liste olsun
 yerel_bağımlılıklar boş liste olsun
 veritabanı_hedefi "postgresql://127.0.0.1:5432/urunj" olsun
