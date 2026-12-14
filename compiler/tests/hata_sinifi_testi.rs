@@ -26,19 +26,7 @@ fn gercek_hatalar_siniflanir() {
 
 #[test]
 fn programin_kendi_hatasi_belirsizdir() {
-    let kaynak = r#"işlem sıraya ekle
-    sayıyı TamSayı olarak al
-    Metin sonucu döndürür
-
-    sayı 0 dan büyükse
-        "tamam" döndür
-    "C029" kodlu "dolu" hatasını döndür
-
-sonuç 0 ile sıraya ekle olsun
-sonuç başarısızsa
-    hata sonucun hatası olsun
-    hatanın sınıfı yaz
-"#;
+    let kaynak = include_str!("../../regression/runtime/program-hatasi-sinifi.dil");
     // PostgreSQL'in özel eşlemesi ve türsüz yerleşik kodlar da programdan gelebilir.
     for kod in [
         "C029",

@@ -253,6 +253,33 @@ fn git_atasidir(ata: &str, torun: &str) -> bool {
         .is_ok_and(|durum| durum.success())
 }
 
+// K-472 öncesindeki 97 vakanın ilk garanti serisi değiştirilemez.
+// Yeni vakalarda bugün çalışan ikilinin değil, düzeltmenin sürümü geçerlidir.
+fn garanti_surumu(fixed_by: &str) -> String {
+    const ESKI_TABAN: &str = "014f84c4de6a72d33314e7c28df98c07e9ac7597";
+    if git_atasidir(fixed_by, ESKI_TABAN) {
+        return "0.8.0-dev".into();
+    }
+    let cikti = std::process::Command::new("git")
+        .args(["show", &format!("{fixed_by}:compiler/Cargo.toml")])
+        .current_dir(depo())
+        .output()
+        .expect("düzeltmenin Cargo.toml dosyası okunmalı");
+    assert!(cikti.status.success(), "{fixed_by}: Cargo.toml bulunamadı");
+    let metin = String::from_utf8(cikti.stdout).expect("Cargo.toml UTF-8 olmalı");
+    metin
+        .lines()
+        .map(str::trim)
+        .skip_while(|satir| *satir != "[package]")
+        .skip(1)
+        .take_while(|satir| !satir.starts_with('['))
+        .find_map(|satir| {
+            let (ad, deger) = satir.split_once('=')?;
+            (ad.trim() == "version").then(|| deger.trim().trim_matches('"').to_owned())
+        })
+        .expect("düzeltmenin paket sürümü bulunmalı")
+}
+
 fn dil_dosyalarini_topla(klasor: &Path, sonuc: &mut BTreeSet<String>) {
     let mut girdiler = std::fs::read_dir(klasor)
         .expect("regression klasörü okunmalı")
@@ -966,8 +993,9 @@ fn semantic_regresyon_manifesti_tam_tekil_ve_minimaldir() {
             );
         }
         assert_eq!(
-            vaka.guaranteed_since, "0.8.0-dev",
-            "{}: garanti sürümü güncel geliştirme serisi olmalı",
+            vaka.guaranteed_since,
+            garanti_surumu(&vaka.fixed_by),
+            "{}: garanti sürümü düzeltmenin serisiyle uyuşmalı",
             vaka.ad
         );
         assert!(

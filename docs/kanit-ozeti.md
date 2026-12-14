@@ -15,7 +15,7 @@ Kaynak: `regression/v2.tsv`
 | lsp | 2 |
 | morphology | 2 |
 | parser | 5 |
-| runtime | 28 |
+| runtime | 29 |
 | security | 34 |
 
 | Tanı | Vaka |
@@ -30,9 +30,9 @@ Kaynak: `regression/v2.tsv`
 | T017 | 1 |
 | T036 | 1 |
 | T054 | 2 |
-| - | 83 |
+| - | 84 |
 
-Toplam 97 vaka; `-` tanısız çalışma/eşzamanlılık vakasıdır. Tam 40 karakterlik `fixed_by` commit'i taşıyan vaka: 97/97.
+Toplam 98 vaka; `-` tanısız çalışma/eşzamanlılık vakasıdır. Tam 40 karakterlik `fixed_by` commit'i taşıyan vaka: 98/98.
 
 ## Güvenlik bulguları
 
@@ -153,15 +153,15 @@ Kaynak: `docs/compiler-degisiklik-beyanlari-v1.tsv + docs/core-freeze-beyanlari-
 | Değişiklik sınıfı | Beyan |
 | --- | --- |
 | maintenance | 192 |
-| semantic-bugfix | 56 |
+| semantic-bugfix | 57 |
 | semantic-change | 114 |
 
 | Freeze sınıfı | Beyan |
 | --- | --- |
-| bugfix | 7 |
+| bugfix | 8 |
 | correctness | 53 |
 | dogfood-change | 81 |
 | maintenance | 189 |
 | security | 28 |
 
-Toplam: 362 compiler değişiklik beyanı, 358 core freeze beyanı.
+Toplam: 363 compiler değişiklik beyanı, 359 core freeze beyanı.

@@ -23,7 +23,9 @@ düzeltmesinin fixture ekleme kuralı yalnız yazılı politikaydı.
    veri sahte kesinlikle doldurulmaz. Garanti serisi `0.8.0-dev`dir.
 3. Manifest testi SHA biçimini, commit varlığını, `fixed_by` revizyonunun HEAD
    atası olmasını ve varsa `introduced_by`→`fixed_by` tarih yönünü denetler.
-   Garanti sürümü kanonik geliştirme serisiyle uyuşmalıdır.
+   K-472 ile garanti sürümü, düzeltme commit'indeki Cargo paket sürümüyle
+   eşlenir. 014f84c4 tabanındaki önceki 97 vakanın 0.8.0-dev kaydı korunur.
+   [Korpus sözleşmesi](../docs/semantic-regresyon-korpusu.md) bu ayrımı açıklar.
 4. Git tabanlı koruk v1→v2 göçünü okuyabilir; v2 yayımlandıktan sonra vaka,
    bug, dosya, fixed commit veya garanti sürümü yeniden yazılamaz.
    `introduced_by` yalnız `-` değerinden, `fixed_by` atası olduğu kanıtlanan

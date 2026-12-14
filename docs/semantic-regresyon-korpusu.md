@@ -37,7 +37,7 @@ sürüm notu aynı committe güncellenir; vaka soy ağacı korunur.
 2. düzeltmenin `kararlar/gunluk.md` içinde var olan `K-NNN` bug kimliği;
 3. düzeltmeyi taşıyan tam 40 haneli `fixed_by` Git SHA;
 4. kanıtlandıysa tam `introduced_by` SHA, bilinmiyorsa `-`;
-5. güvencenin başladığı SemVer serisi (`0.8.0-dev`);
+5. güvencenin başladığı SemVer serisi (K-472 için `1.0.0-dev`);
 6. birincil faz;
 7. çalışma kipi;
 8. beklenen tanı kodu, başarı için `-`;
@@ -108,6 +108,15 @@ değiştirir; harness `proje.dil` (`ağ`, `yerel-ağ`, `dosya-okuma`, tek
 kaydı yanıt beklenirken gönderilmez: `yanıt hatası: zaman_aşımı` ve eksik
 `alınan`. Giden bağlantı reaktörü unix dışında yoktur; libtest vakası orada
 ignored.
+
+## Garanti serisi
+
+`014f84c4de6a72d33314e7c28df98c07e9ac7597` tabanındaki 97 tarihsel
+kaydın `0.8.0-dev` değeri korunur. Daha yeni düzeltmelerin serisi
+`fixed_by` içindeki `compiler/Cargo.toml` dosyasının paket sürümüdür.
+Böylece bir sonraki sürüm artışı eski güvenceyi değiştirmez. İlk örnek
+K-472, `runtime/program-hatasi-sinifi.dil` dosyasında programın verdiği
+`C029` kodu için yalnız `belirsiz` çıktısını bekler.
 
 ## Yeni bug düzeltme protokolü
 
