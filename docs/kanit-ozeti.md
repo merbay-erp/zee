@@ -42,11 +42,11 @@ Kaynak: `docs/guvenlik-bulgulari-v1.tsv`
 | --- | --- | --- | --- | --- |
 | kritik | 1 | 0 | 0 | 1 |
 | yuksek | 20 | 0 | 0 | 20 |
-| orta | 70 | 18 | 1 | 89 |
+| orta | 70 | 18 | 2 | 90 |
 | dusuk | 76 | 30 | 2 | 108 |
 
 Kapı: açık kritik/yüksek bulgu 0 → **GEÇTİ** (ADR-066 sürekli kapı koşulu).
-Toplam bulgu: 218.
+Toplam bulgu: 219.
 
 ## Spec maddeleri
 
@@ -112,14 +112,14 @@ Kaynak: `docs/dogfood-projeleri-v1.tsv + dogfood/korpus-v1.tsv`
 | legacy-panel | 6 | 4 | 0 | 7 | 3 | 10 |
 | urun-e | 1 | 0 | 0 | 1 | 0 | 1 |
 | urun-g | 1 | 0 | 0 | 1 | 0 | 1 |
-| urun-h | 35 | 9 | 3 | 34 | 13 | 47 |
+| urun-h | 36 | 9 | 3 | 35 | 13 | 48 |
 | urun-i | 2 | 0 | 0 | 2 | 0 | 2 |
 | urun-j | 3 | 14 | 0 | 16 | 1 | 17 |
 | zeedili-com | 0 | 0 | 1 | 1 | 0 | 1 |
 | zee-cekirdek | 16 | 1 | 5 | 22 | 0 | 22 |
 | zee-erp | 2 | 0 | 0 | 2 | 0 | 2 |
 
-Toplam korpus vakası: 131.
+Toplam korpus vakası: 132.
 
 ## Deprecation kayıtları
 

@@ -1,0 +1,38 @@
+# K-390/K-397, ürün H. Tek aday ornek.test, STS enforce yalnız
+# posta.ornek.test için geçerli. TLSA sorgusu bağımsız bir kontrol.
+# Bu örnek teslim yapmaz, boş listeden örtük MX kararı çıkarmaz.
+yanıt "ornek.test" için MX kayıtlarını sorgulamayı dene olsun
+yanıt başarısızsa
+    hata yanıtın hatası olsun
+    hatanın kodunu yaz
+    veri hatanın verisi olsun
+    verinin "tür" değeri yaz
+yanıt başarılıysa
+    mxler yanıtın değeri olsun
+    mxlerin adedini yaz
+    aday "ornek.test" olsun
+    mx_kanıtı yanlış olsun
+    mxlerdeki her öğe için
+        hedef öğenin "hedef" değeri olsun
+        durum öğenin "doğrulanmış" değeri olsun
+        hedef adaya eşitse ve durum "doğru" ya eşitse
+            mx_kanıtı doğru olsun
+    cevap "_25._tcp.ornek.test" için TLSA kayıtlarını sorgulamayı dene olsun
+    cevap başarısızsa
+        hata cevabın hatası olsun
+        hatanın kodunu yaz
+        veri hatanın verisi olsun
+        verinin "tür" değeri yaz
+    cevap başarılıysa
+        kayıtlar cevabın değeri olsun
+        tlsa_kanıtı yanlış olsun
+        kayıtlardaki her satır için
+            durum satırın "doğrulanmış" değeri olsun
+            durum yaz
+            durum "doğru" ya eşitse
+                tlsa_kanıtı doğru olsun
+        mx_kanıtı ise ve tlsa_kanıtı ise
+            "DANE denetle" yaz
+        değilse
+            aday "posta.ornek.test" e eşit değilse
+                "STS ertele" yaz

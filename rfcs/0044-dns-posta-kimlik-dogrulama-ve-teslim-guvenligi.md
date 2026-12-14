@@ -575,6 +575,34 @@ Giden SMTP istemcisinin TLS'i `native-tls`'den, A2b sunucu TLS'iyle aynı
 ve `native-tls` bunu desteklemez. Mevcut aktarıcıya gönderim yolunun
 (K-210) taşınıp taşınmayacağı ayrı karardır (açık soru).
 
+### Örtük MX için gereken yanıt bilgisi (K-390/K-397, GB-219, taslak)
+
+ZeeMail 0.4.0'da tek başına boş liste bir teslim kararı vermeye yetmez.
+Mevcut sorgu ve kayıtlar değişmeden kalır. Ayrıntı isteyen çağıran aynı
+çözümün `durum`, `doğrulanmış`, kanonik ad ve kayıtlarını birlikte
+alabilmeli. İkinci bir sorgu farklı bir yanıt verebilir. Başarısızlıkta
+C033 ve `tür` korunur. Bu öneri için dil kalıbı henüz seçilmedi.
+
+| MX sorgusu | Üründe beklenen davranış |
+|---|---|
+| NOERROR, MX kaydı yok (NODATA) | Örtük MX için adres aramayı değerlendir. Yokluğun doğrulanması bu yanıtın kendi bilgisidir. |
+| NXDOMAIN | Alan yoktur. Örtük MX deneme. |
+| Null MX (`0 .`) | Tek kayıt posta kabul edilmediğini bildirir. Örtük MX deneme. |
+| SERVFAIL, REFUSED, süre dolması veya bozuk yanıt | Geçici hata olarak ertele. |
+
+Bu ayrım [RFC 5321 §5.1](https://www.rfc-editor.org/rfc/rfc5321.html#section-5.1)
+ve [RFC 7505 §3](https://www.rfc-editor.org/rfc/rfc7505.html#section-3) ile uyumludur.
+Ürünün olumsuz kabul vakasında MX yanıtında AD yoktur, TLSA yanıtında vardır
+ve aday, geçerli `enforce` ilkesinin izin verdiği adla eşleşmez. STS
+denetimi sürmeli ve teslim ertelenmelidir. `bilgi` kipinde AD kanıtı yoktur.
+DANE doğrulaması başarısızsa STS başarısı teslim izni vermez
+([RFC 8461 §2](https://www.rfc-editor.org/rfc/rfc8461.html#section-2)).
+
+[Yerel örnek](../dogfood/urun-h/korpus/zm-r006-bos-mx.dil) tek aday ve
+sabit bir ilke kullanır. İki sorgunun doğrulama durumlarını ayırır. Bugünkü
+listeyle doğrulanmış NODATA da boş olduğundan örnek ihtiyatlı davranır.
+Gerçek teslim motorunda karar, sertifika ve ilke doğrulaması açık kalır.
+
 ### Teslim TLS politikası (öncelik sırası)
 
 1. **DANE** (`dns_dnssec: "zorunlu"`, MX RRset ve MX konağının TLSA RRset'i

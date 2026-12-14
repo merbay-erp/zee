@@ -59,3 +59,26 @@ kökü kanıt olarak anar.
 birleştirir. Boy satırı, ilk baytı ayırma, dosya özeti karşılaştırması ve
 `A2 NOOP` sınama içindir. Gerçek ileti veya hesap verisi içermez.
 [Çalıştırma ve kapsam](imap-literal-baytlari/README.md).
+
+## K-390 ve K-397 — Boş MX listesinde doğrulama bilgisi
+
+ZeeMail 0.4.0 isteği için incelenen ürün commit'i
+`5aa0a58afe86842eb33095f3195d6d84a3b1e6bc`. SHA-256 değerleri bu
+commit'teki Git nesnelerinin içeriğinden hesaplandı.
+
+| Kaynak | Gözlem | SHA-256 |
+|---|---|---|
+| `disteslim/kaynak/ana.dil:66–94,356–388` | MX satırlarından öncelik ve hedef alınıyor. Planın DNSSEC bilgisi TLSA satırlarından geliyor. | `f3390591a2506e5114aeaa6107b47fd8d19372bb4becc6bf7e7def28a22a6c4b` |
+| `motor/kaynak/smtp_istemci.dil:383–401` | Örtük MX ve Null MX farklı durumlar. | `7b8a3d8fab468fa5ad5257d4df2b5ab5bdbbbaa361b7faed22ae8c986504bd6d` |
+| `motor/kaynak/giden_tls.dil:212–264` | Kullanılabilir TLSA ve DNSSEC bilgisi, DANE ve STS kollarının seçiminde kullanılıyor. | `36086c685505e077c1b1aed8a8212f27bcde520f18b0fe9e8f3714bbec9fb2ea` |
+
+[Küçültme](korpus/zm-r006-bos-mx.dil) tek adayı ve yalnız başka bir ada
+izin veren STS ilkesini sabitler. Boş MX listesinde TLSA doğrulaması
+tek başına STS denetimini kaldırmaz. `DANE denetle` çıktısı yalnızca
+sonraki denetimi seçer. Sertifika eşlemesi, gerçek teslim ve boş MX yanıtına
+ait doğrulama bilgisinin Zee'de okunması açık (GB-219).
+
+```sh
+cd compiler
+cargo test --locked --test dns_surec_testi --test dns_testi
+```

@@ -126,6 +126,18 @@ değerlendirmesi (cargo-deny, RustSec, ağaç):
 - Kendi ayrıştırıcımızın bakım yükü kâhin + fuzz + RC kapısıyla karşılanır;
   yeni kayıt türü ihtiyacı (PTR, SRV, SVCB) bu ADR'ye ek ister.
 
+## Boş MX yanıtı ve B4 (14 Aralık 2026, GB-219)
+
+K-390 ve K-397 için [ürün H kanıtı](../dogfood/urun-h/KOKEN.md) §7'deki
+sınırı gösterir. `Cozum.durum`, `dogrulanmis` ve `kanonik_ad` birlikte
+kaydedilir ve oynatılır. Kayıt yoksa Zee listesinden bu üçü okunamaz.
+Kök SOA sınaması sonraki MX cevabına güven kazandırmaz. Ayrı TLSA
+cevabının AD biti de MX sorgusu hakkında bilgi vermez.
+
+[RFC-0044 B4](../rfcs/0044-dns-posta-kimlik-dogrulama-ve-teslim-guvenligi.md)
+önerisi eski listeye yapay satır eklemeden, sorguyu yinelemeden aynı
+yanıtın bilgilerini istemeye yöneliktir. Yeni dil yüzeyi hâlâ açık.
+
 ## Açık
 
 - PSL veri dosyası ve kurumsal alan (B1b, ZM-F025) B2 dilimiyle gelir.

@@ -258,7 +258,10 @@ gecikmeli MX'e büyük DATA gövdesi artık kilitlenmez. Giden DKIM imzası da
 **gerçekleşti** (K-397 Dilim 2, [ADR-174](../adr/174-dkim-imza-ilkeli.md)):
 `dkim_anahtarları` credential anahtarı ve imza kâhini önlemiyle
 `imzalamayı dene`. **Açık:** gerçek internette DANE/MTA-STS teslim ve
-`dkim=pass` kanıtı. Açılışta yayımlanmış DKIM anahtarı denetimi K-413 ile
+`dkim=pass` kanıtı. K-390/K-397'de boş MX yanıtının nedeni ve doğrulaması
+çözücüde ve G/Ç izinde korunur. Zee listesinden okunamaz. GB-219'daki
+STS kararı yalnız [yerel ürün örneğinde](../dogfood/urun-h/korpus/zm-r006-bos-mx.dil)
+sınandı. Açılışta yayımlanmış DKIM anahtarı denetimi K-413 ile
 gerçekleşti; K-424 (ZM-F050) ile çok alanlı kurulum 128 anahtara kadar
 bildirilir, TXT denetimi 16'lık eşzamanlı gruplarla yapılır. V1 sözü değildir.
 

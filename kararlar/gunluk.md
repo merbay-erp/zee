@@ -1,5 +1,14 @@
 # Syntax karar günlüğü
 
+## K-390 ve K-397 — Örtük MX (14 Aralık 2026)
+
+ZeeMail 0.4.0 isteğini ZM-R006 ve RFC-0044 B4 kapsamında izliyoruz.
+Bugün iki farklı olumsuz yanıt Zee'ye aynı boş liste olarak geliyor.
+Kayıtların sayısını değiştirecek yapay bir satır eklemedik. Doğrulanmış
+TLSA ile AD'siz boş MX'i birlikte veren yerel sınamada ürün örneği
+STS ilkesine uymayan adayı erteliyor. Ayrıntılı sonuç taslağı ve
+üründeki teslim sınaması GB-219'da açık. Yeni dil kalıbı eklenmedi.
+
 ## K-473 — İki parçalı literal (14 Aralık 2026)
 
 K-459 Dilim D'yi [RFC-0053](../rfcs/0053-sinirli-bayt-gc.md) taslağıyla

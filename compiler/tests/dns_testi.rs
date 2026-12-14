@@ -78,9 +78,28 @@ fn mx_kayitlari_satir_satir_ve_kanonik_adla_sorgulanir() {
 }
 
 #[test]
-fn kayit_yok_ve_alan_yok_bos_listedir_gecici_hata_c031() {
+fn kayit_yok_ve_alan_yok_bos_listedir_gecici_hata_c033() {
     let mut io = ToplayanIo::yeni(Vec::new());
     assert_eq!(calistir(RAPOR, &mut io), ["0"], "kayıtsız ad alan_yok");
+    for durum in [Durum::KayitYok, Durum::AlanYok] {
+        for dogrulanmis in [false, true] {
+            let mut io = ToplayanIo::yeni(Vec::new());
+            io.dns_bolgesi.insert(
+                ("ornek.test".into(), KayitTuru::Mx),
+                Ok(Cozum {
+                    durum,
+                    kayitlar: vec![],
+                    dogrulanmis,
+                    kanonik_ad: "ornek.test".into(),
+                }),
+            );
+            assert_eq!(
+                calistir(RAPOR, &mut io),
+                ["0"],
+                "{durum:?}, AD={dogrulanmis}"
+            );
+        }
+    }
     for (tur, yazim) in [
         (DnsHataTuru::SunucuHatasi, "sunucu_hatası"),
         (DnsHataTuru::ZamanAsimi, "zaman_aşımı"),
@@ -279,6 +298,38 @@ fn proje_dns_bildirimi_loopback_ve_kip_ister() {
         let tani = bildirim(ek).expect_err(ek);
         assert_eq!(tani.kod, "P015", "{ek}");
         assert!(tani.mesaj.contains(parca), "{ek}: {}", tani.mesaj);
+    }
+}
+
+#[test]
+fn bos_mx_izi_durum_ve_dogrulamayi_birlikte_korur() {
+    use dil::yorumlayici::{GirdiCikti, IzKaydedenIo, IzYenidenOynatici};
+
+    let ad = "ornek.test";
+    for durum in [Durum::KayitYok, Durum::AlanYok] {
+        for dogrulanmis in [false, true] {
+            let beklenen = Cozum {
+                durum,
+                kayitlar: vec![],
+                dogrulanmis,
+                kanonik_ad: "hedef.ornek.test".into(),
+            };
+            let mut taban = ToplayanIo::yeni(Vec::new());
+            taban
+                .dns_bolgesi
+                .insert((ad.into(), KayitTuru::Mx), Ok(beklenen.clone()));
+            let mut kayit = IzKaydedenIo::yeni(taban);
+            assert_eq!(
+                kayit.dns_sorgula(ad, KayitTuru::Mx, 5000).unwrap(),
+                beklenen
+            );
+            let mut tekrar = IzYenidenOynatici::yeni(&kayit.iz_metni().unwrap()).unwrap();
+            assert_eq!(
+                tekrar.dns_sorgula(ad, KayitTuru::Mx, 5000).unwrap(),
+                beklenen
+            );
+            tekrar.bitir().unwrap();
+        }
     }
 }
 

@@ -3520,16 +3520,21 @@ ve Metin ilkesi eşdeğerliği, baş ofseti, kip/CR/32 MiB reddi, yetkinlik, iz
 ve gerçek süreçte 400 KB ham CRLF ileti) ve `dkim_kripto` kanonikleştirme
 birimleri.
 
-Açık: `x509_spki` ve `dkim_imza_girdisi` fuzz hedeflerinin RC kapısına
-alınması; gerçek internette DANE/MTA-STS
-`dkim_imza_girdisi` fuzz hedefi K-411 ile RC kapısına alındı (26 Kasım 2026; ortak
-özellik denetimi `tests/ortak/dkim_ozellikleri.rs`, korpus replay
-`dkim_imza_testi.rs`).
+K-411 ile `x509_spki` ve `dkim_imza_girdisi` RC kapısına alındı
+(26 Kasım 2026, ortak özellik denetimi `tests/ortak/dkim_ozellikleri.rs`,
+korpus oynatma `dkim_imza_testi.rs`). Açılıştaki DNS `p=` eşlemesi K-413
+ile tamamlandı (ADR-174 §9). Gerçek internette DANE/MTA-STS teslimi ve
+`dkim=pass` kanıtı açık.
 
-`x509_spki` fuzz hedefi de K-411 ile RC kapısına alındı.
-
-Açık: açılışta DNS `p=` eşleme denetimi; gerçek internette DANE/MTA-STS
-teslim ve `dkim=pass` kanıtı (insan adımı).
+**B4b/B4c açık (ZeeMail 0.4.0, 14 Aralık, GB-219).** Örtük MX için
+K-390'daki yanıt bilgisi gerekir. [Ürün H örneği](../dogfood/urun-h/korpus/zm-r006-bos-mx.dil)
+birbiriyle eşleşmeyen aday ve `enforce` ilkesi kullanır. AD'siz boş MX
+ve doğrulanmış TLSA birlikte geldiğinde STS denetimi sürer, örnek
+`STS ertele` yazar. Aynı sonuç, bugünkü listede doğrulanmış boş yanıtta
+da görülür. İki yanıtın kanıtını ayrı değerlendiren olumlu ve olumsuz
+sınama `dns_surec_testi::dogrulanmis_tlsa_tek_basina_mx_kaniti_olmaz`.
+Gerçek ürünün teslim kararı, sertifika denetimi ve aynı sorgudan ayrıntılı
+DNS sonucu açık. Kabul koşulları [RFC-0044 B4](../rfcs/0044-dns-posta-kimlik-dogrulama-ve-teslim-guvenligi.md).
 
 **B4c açık (ürün H, 14 Aralık).** RFC-0044 B4a'da `istemci_kaydi`
 PKIX sonucunu ve sunulan zincirin özetlerini verir. Bir özetin bu listede
@@ -3571,9 +3576,18 @@ süreci + sahte UDP/TCP çözücü: eşleşmeyen paket, TC→TCP, SERVFAIL/bozuk
 kayıt, zaman aşımı, `zorunlu` açılış sınaması), dogfood
 `zm-r006-mx-sorgusu-yok` (K-390 öncesi S015).
 
-Açık (B1): Zee yüzeyinde NXDOMAIN/NODATA ayrımı ve CNAME kanonik adı (B4);
-`dil dene` statik bölge dosyası; gerçek unbound entegrasyon koşusu; PTR;
-U-label; `dns_yaniti` 30–60 dk RC kampanyası sonraki RC adayında.
+**B1 → B4 açık (K-397, 14 Aralık).** `Cozum` ve G/Ç izi, boş yanıtta
+`kayıt_yok` (NOERROR/NODATA), `alan_yok` (NXDOMAIN), doğrulama bilgisi ve
+kanonik adı korur. Zee listesi ikisinde de boştur. Yeni sonuç isteyen
+çağıran bu bilgileri kayıtlarla aynı sorgudan alabilmeli. Mevcut listenin
+boyu ve C033 hataları korunmalı. Örtük MX için yalnız NODATA adaydır.
+Null MX (`0 .`) tek kayıttır. Kanıtlar
+`dns_surec_testi::bos_mx_durumu_ve_ad_biti_cozumde_kalir_zee_listesi_bostur`
+ve `dns_testi::bos_mx_izi_durum_ve_dogrulamayi_birlikte_korur`.
+
+B1'de `dil dene` statik bölge dosyası, gerçek unbound entegrasyon koşusu,
+PTR, U-label ve sonraki RC için `dns_yaniti` 30–60 dk kampanyası açık.
+
 **B1b + B2b kararı ([ADR-177](../adr/177-kamu-son-ekleri-ve-dkim-dogrulama-ilkeli.md),
 [spec/31 §2–§3](../spec/31-dns-ve-posta-kimlik-dogrulama.md)).** Merkez kararı
 (b) dogfood-minimal. PSL derleyiciye gömülü değil: `kamu_son_ekleri` +
