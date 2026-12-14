@@ -5,6 +5,28 @@
 Her sürüm: ne eklendi, ne değişti, neyin sözü verildi. Kırıcı değişiklik
 sessizce yapılamaz (master plan bölüm 23) — burada duyurulur.
 
+## 14 Aralık 2026 — Kararlı sürüm hazırlığı (geliştirme)
+
+**Resmî site kaynağı.** Oturum aracı onamdan önce yanıt saklamaz.
+Katılımcı önce kendi cevabını verir, sonra numaralı kartları görür.
+Öğretim ve sonraki aşamalar sırayla açılır. Uygulayıcı, anonimlik
+denetiminden sonra formu indirebilir. Önceki oturumların verileri
+kendiliğinden aktarılmaz. [Uygulama rehberi](usability-kiti.md)
+güncellendi. Canlı siteye dağıtım yapılmadı.
+
+**Hizmet yöneticileri.** [Sıkı systemd örneklerine](adli-dinleyici-devri.md)
+geçmeden önce projenin `.zee` dizinini hizmet hesabına ait gerçek bir
+dizin olarak 0700 izinleriyle hazırlayın. Mevcut verileri koruyun.
+Hizmet proje kaynaklarına yazamaz. Ayrı veri yolları kullanan ürünler
+kendi yazma izinlerini ayrıca sınamalıdır.
+
+**Sürüm üretimi.** Yeni etiketin yayın işi kurulum ve bellek denetimlerini
+bekler. Üç platformun tatbikat ikilileriyle paketler karşılaştırılır.
+Elle çalıştırma paket üretir, yayın yapmaz. Kararlı kanal için temiz
+kaynak, sürüm ve etiket eşleşmesi gerekir. [Sürüm adımları](surum-runbook.md)
+ve [kanıt durumu](kararli-v1-kanitlari.md) güncellendi. Son yayımlanan
+aday rc.5 olarak kalır.
+
 ## v1.0.0-rc.5 — 14 Aralık 2026 (sürüm adayı)
 
 **[Beşinci sürüm adayı](https://github.com/merbay-erp/zee/releases/tag/v1.0.0-rc.5)**

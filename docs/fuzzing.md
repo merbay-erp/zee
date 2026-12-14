@@ -272,9 +272,9 @@ native ve gerçek wasm32 Node regresyonu her ana kapıda exact uygular.
 Kaynak+soru kipli ilk K-143 kampanyası 1.709.869 çağrıyı 61 saniyede ihlalsiz
 tamamlamıştır.
 
-K-156 kalıcılık kapısı kampanya süresini büyütmez. Dört hedefte 30–60 dakikalık
-Uzun release-candidate koşusu K-157/ADR-056 ile ayrı bir kapıdır; 27 Kasım
-2026'dan beri gecelik matrisin on hedefinin hepsini aynı `max_len` ile ister.
+K-156 kalıcılık kapısı kampanya süresini büyütmez. K-157/ADR-056 ile
+30–60 dakikalık sürüm adayı koşusu ayrı bir kapıdır. 10 Aralık 2026'dan
+beri gecelik matristeki 13 hedefin tümü aynı `max_len` ile koşar (K-435).
 İlk doğrulanmış
 tabanda dört hedef 30'ar dakika AddressSanitizer altında toplam 136.789.564
 girdiyi crash/timeout/bulgu olmadan yürüttü; seçili Miri testleri 3/3 geçti.

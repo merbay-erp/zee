@@ -18,6 +18,17 @@ bash scripts/surum-artefakti.sh                      # temiz ağaç ister
 bash scripts/surum-artefakti.sh --anahtar surum.zee-anahtar --cikti /tmp/surum
 ```
 
+Kararlı sürümün [yayın sırasındaki](surum-runbook.md) etiket adımından
+sonra o etiketin temiz kaynağında `ZEE_RELEASE_TAG=vX.Y.Z` verin.
+Örneğin `ZEE_RELEASE_TAG="$etiket" bash scripts/surum-artefakti.sh --cikti "$cikti"`
+komutunda `etiket` tam etiket adı, `cikti` depo dışında yeni bir dizindir.
+K-485 ile üretici etiketi HEAD ile karşılaştırır ve iki klonda da
+`dil sürüm --json` yanıtında `X.Y.Z` ile `stable` arar. Kararlı kanalda
+`--kirli-kabul` kullanılamaz. Tek başına `GITHUB_REF` kanalı belirlemez.
+Ön sürüm etiketi `vX.Y.Z-rc.N` ile `X.Y.Z-dev` serisi geliştirme kanalında
+kalır. Etiket ve kanal denetimi yayıncı imzasından ayrıdır
+([ADR-093](../adr/093-deterministik-build-kimligi.md), [ADR-102](../adr/102-surum-klonu-ve-build-kimligi.md)).
+
 Betik iki bağımsız `git clone` ağacında aynı commit'i sabit toolchain,
 `--remap-path-prefix` ve commit zamanı `SOURCE_DATE_EPOCH` ile derler; `dil` ve
 `dillsp` SHA-256'ları eşit değilse hiçbir artefakt yazmaz. Çıktı:

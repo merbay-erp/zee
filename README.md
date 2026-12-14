@@ -27,7 +27,8 @@ toplam yaz
 zee aktif olarak geliştiriliyor. Kaynak ağacının sürümü **1.0.0-dev**; son
 yayımlanmış sürüm adayı
 **[v1.0.0-rc.5](https://github.com/merbay-erp/zee/releases/tag/v1.0.0-rc.5)**.
-Bu bir V1 yayını değildir; kalan koşullar [V1 sürüm kapılarındadır](docs/v1-surum-kapilari.md).
+Kararlı V1 için [kanıt durumu](docs/kararli-v1-kanitlari.md) ve
+[sürüm kapıları](docs/v1-surum-kapilari.md) ayrı izlenir.
 
 | Alan | Bugünkü durum |
 |---|---|
@@ -35,7 +36,7 @@ Bu bir V1 yayını değildir; kalan koşullar [V1 sürüm kapılarındadır](doc
 | Derleme | Bootstrap derleyici Rust ile yazılıyor; araç zinciri Rust **1.93.1** sürümüne sabit. |
 | Çalıştırma | Derlenmiş `dil` ve `dillsp` için Rust kurulumu gerekmiyor; sistem kitaplığı gereksinimleri platforma bağlı. |
 | Platformlar | v1.0.0-rc.5 için Linux x86_64, macOS arm64 ve Windows x86_64 imzalı paketleri var; kurulum tatbikatı üç platformda geçti. |
-| Açık işler | Gerçek kullanıcı testleri, fiziksel Windows kabulü, bağımsız güvenlik denetimi. |
+| Açık işler | Gerçek kullanıcı testleri, fiziksel Windows kabulü, bağımsız güvenlik incelemesi ve ürün geçişleri. |
 
 **Zee kaynaklarını doğrudan native/WASM koduna derleyen backend ve
 self-hosting henüz tamamlanmadı.** Mevcut playground, Rust derleyicisinin

@@ -73,6 +73,10 @@ jobs:
           python3 scripts/tests/kaynak-ci-esleme-test.py
           python3 scripts/tests/build-kimligi-test.py
           python3 -I scripts/tests/dkim-alici-kaniti-test.py
+          python3 -I -B scripts/tests/yayin-kumesi-test.py
+          python3 -I -B scripts/tests/p28-pencere-test.py
+          python3 -I -B scripts/tests/p29-cihaz-test.py
+          node dogfood/zeedili-com/scripts/oturum-test.mjs
       - name: zeedili.com dağıtım betikleri (hermetik; sunucuya bağlanmaz)
         if: matrix.os == 'ubuntu-24.04'
         shell: bash
@@ -95,14 +99,15 @@ jobs:
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
           exit "$kod"
-      - name: Adlı dinleyici devri ve sd_notify gerçek systemd ölçümü (K-376)
+      - name: Adlı dinleyici, sd_notify ve sıkı systemd profili (K-376, K-483)
         if: matrix.os == 'ubuntu-24.04'
         shell: bash
         run: |
+          python3 -I -B scripts/tests/systemd-siki-profil-test.py
           kod=0
-          python3 scripts/systemd-adli-soket-olcumu.py --dil compiler/target/debug/dil --cikti compiler/target/k376-systemd || kod=$?
+          python3 -I -B scripts/systemd-adli-soket-olcumu.py --dil compiler/target/debug/dil --cikti compiler/target/k376-systemd || kod=$?
           {
-            echo "### K-376 adlı dinleyici devri ölçümü"
+            echo "### K-376 ve K-483 sıkı systemd profili"
             echo '```json'
             python3 -c 'import json,sys; r=json.load(open(sys.argv[1])); print(json.dumps({k:(v.get("gecti") if isinstance(v,dict) else v) for k,v in r.items()}, ensure_ascii=False, indent=2))' compiler/target/k376-systemd/systemd-adli-soket-olcumu.json || true
             echo '```'

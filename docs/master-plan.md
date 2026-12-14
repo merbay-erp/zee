@@ -4,8 +4,11 @@ TÜRKÇE PROGRAMLAMA DİLİ
 kurulum tatbikatında altı ikili yayımlanan dosyalarla eşleşti.
 [Yayın kaydı](fuzz-rc.md) testlerin ilk iki denemesini, tek iş parçacığıyla
 geçen tam koşuyu ve yerel macOS derlemesinin kimlik farkını gösterir.
-K-476 test yalıtımı bu etiketin ardından geldi. Kararlı V1 ve canlı
-ürün geçişleri ayrı izleniyor.
+K-476 test yalıtımı bu etiketin ardından geldi. [Kararlı V1 kanıtları](kararli-v1-kanitlari.md)
+ön sürümle son kaynak arasındaki ayrımı gösterir. K-477–K-486 kapsamında
+oturum, cihaz, göç, sistem hizmeti ve yayın denetimleri güçlendirildi.
+Gerçek insan çalışması, bağımsız denetim, fiziksel Windows ve ürün
+geçişleri açık.
 
 14 Aralık 2026'da `5f60c9b6` üzerinde
 [37 ortam testinin tamamı](p36-ignored-kampanyasi-20261214.md)
@@ -299,8 +302,9 @@ gecikmeli MX'e büyük DATA gövdesi artık kilitlenmez. Giden DKIM imzası da
 `imzalamayı dene`. **Açık:** gerçek internette DANE/MTA-STS teslim ve
 `dkim=pass` kanıtı. K-390/K-397'de `MX yanıtını almayı dene` boş
 yanıtta da durum, doğrulama ve kanonik adı aynı sorgudan verir. Eski
-liste sorguları değişmedi. GB-219'daki STS kararı yalnız [yerel ürün örneğinde](../dogfood/urun-h/korpus/zm-r006-bos-mx.dil)
-sınandı. Açılışta yayımlanmış DKIM anahtarı denetimi K-413 ile
+liste sorguları değişmedi. GB-219'daki STS kararı [yerel örnekte](../dogfood/urun-h/korpus/zm-r006-bos-mx.dil)
+ve [Ürün H'nin gerçek teslim motorunda](kararli-v1-kanitlari.md) yerel
+uçlarla sınandı (K-482). Açılışta yayımlanmış DKIM anahtarı denetimi K-413 ile
 gerçekleşti; K-424 (ZM-F050) ile çok alanlı kurulum 128 anahtara kadar
 bildirilir, TXT denetimi 16'lık eşzamanlı gruplarla yapılır. V1 sözü değildir.
 

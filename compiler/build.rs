@@ -103,11 +103,29 @@ fn main() {
         channel != "stable" || !version.ends_with("-dev"),
         "development series cannot claim stable channel"
     );
-    let dirty = git(
+    let status = git(
         kok,
         &["status", "--porcelain", "--untracked-files=all", "--", "."],
-    )
-    .is_some_and(|s| !s.is_empty());
+    );
+    if channel == "stable" {
+        // Cargo accepts prereleases and build metadata. The release channel only
+        // identifies a clean checkout of the matching canonical release tag.
+        assert!(
+            version.split('.').count() == 3
+                && version
+                    .split('.')
+                    .all(|part| !part.is_empty() && part.bytes().all(|b| b.is_ascii_digit())),
+            "stable channel requires an X.Y.Z version"
+        );
+        let tag = format!("refs/tags/v{version}^{{commit}}");
+        assert!(
+            head.is_some()
+                && git(kok, &["rev-parse", "--verify", &tag]) == head
+                && status.as_deref() == Some(""),
+            "stable channel requires a clean checkout at the matching release tag"
+        );
+    }
+    let dirty = status.is_some_and(|s| !s.is_empty());
     println!(
         "cargo:rustc-env=ZEE_BUILD_SHA={}",
         sha.unwrap_or_else(|| "unknown".into())

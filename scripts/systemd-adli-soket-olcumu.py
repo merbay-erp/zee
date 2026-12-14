@@ -9,6 +9,8 @@ SIGTERM boşaltmasını ölçer. Dört adlı soket (iki IPv4, iki
 V6ONLY IPv6) kurulur; hizmet Type=notify, ayrıcalıksız kullanıcı, boş
 capability kümesi ve MemoryDenyWriteExecute altında başlar. Ardından iki
 olumsuz koşu: bildirimde fazladan ad ve V6ONLY kapalı IPv6 soketi.
+K-483: web ve bağlantı hizmetlerinde sıkı profilin gerçek süreç değerlerini,
+kaynağın salt okunur olduğunu ve .zee yazma iznini denetler.
 Linux + systemd + parolasız sudo ister (CI ubuntu-24.04). Başarısızlıkta çıkış 1.
 """
 import argparse
@@ -53,6 +55,58 @@ def sablonlar():
     if len(bloklar) != 3:
         raise SystemExit("belgede tam üç ini bloğu (socket, web service, bağlantı service) bekleniyor")
     return bloklar
+
+
+# Yalnız ölçüm birimine eklenir. Geçici kökü de hizmet hesabı oluşturduğundan
+# yazma reddini dosya moduna veya yanlış sahipliğe bağlayamayız.
+YAZMA_DENEYI = """import errno
+from pathlib import Path
+
+try:
+    with Path("k483-yasak").open("xb"):
+        pass
+except OSError as hata:
+    if hata.errno != errno.EROFS:
+        raise
+else:
+    raise SystemExit("K-483: proje kökü yazılabilir")
+Path(".zee/k483-sonuc").write_bytes(b"EROFS")
+"""
+
+
+def profil_durumu(status, proje):
+    """Ana sürecin /proc durumundan yalnız profile ilişkin alanları kaydet."""
+    anahtarlar = ("Uid", "CapInh", "CapPrm", "CapEff", "CapBnd", "CapAmb",
+                  "NoNewPrivs", "Seccomp", "Seccomp_filters")
+    alanlar = {}
+    for satir in status.splitlines():
+        ad, _, deger = satir.partition(":")
+        if ad in anahtarlar:
+            alanlar[ad] = deger.split()
+    sonuc = proje / ".zee/k483-sonuc"
+    kullanici = alanlar.get("Uid", [])
+    sayi = alanlar.get("Seccomp_filters", [])
+    yazma = (sonuc.is_file() and sonuc.read_bytes() == b"EROFS"
+             and not (proje / "k483-yasak").exists())
+    gecti = (
+        len(kullanici) == 4 and len(set(kullanici)) == 1
+        and kullanici[0].isdecimal() and int(kullanici[0]) > 0
+        and all(alanlar.get(ad) == ["0000000000000000"]
+                for ad in ("CapInh", "CapPrm", "CapEff", "CapBnd", "CapAmb"))
+        and alanlar.get("NoNewPrivs") == ["1"]
+        and alanlar.get("Seccomp") == ["2"]
+        and len(sayi) == 1 and sayi[0].isdecimal() and int(sayi[0]) > 0
+        and yazma
+    )
+    return {"gecti": gecti, "surec": alanlar, "yazma_deneyi": yazma}
+
+
+def sureci_olc(pid, proje, sonuc):
+    status = sudo("cat", f"/proc/{pid}/status", kontrol=False).stdout
+    profil = profil_durumu(status, proje)
+    sonuc["siki_profil"] = profil
+    for ad, anahtar in (("Uid", "uid"), ("CapEff", "cap_eff"), ("CapBnd", "cap_bnd")):
+        sonuc[anahtar] = (profil["surec"].get(ad) or ["?"])[0]
 
 
 def gecici_aralik():
@@ -190,7 +244,11 @@ class Kurulum:
             if ipv6_kipi != "ipv6-only":
                 icerik = icerik.replace("BindIPv6Only=ipv6-only", f"BindIPv6Only={ipv6_kipi}")
             self.birimler[BIRIM_KOKU / f"{onek}-{ad}.socket"] = icerik
-        self.birimler[BIRIM_KOKU / f"{onek}.service"] = doldur(hizmet_sablonu, {})
+        (proje / ".zee").mkdir(mode=0o700)
+        (proje / "k483.py").write_text(YAZMA_DENEYI, encoding="utf-8")
+        hizmet = doldur(hizmet_sablonu, {})
+        self.birimler[BIRIM_KOKU / f"{onek}.service"] = hizmet.replace(
+            "[Service]\n", "[Service]\nExecStartPre=/usr/bin/python3 -I -B ./k483.py\n", 1)
 
     def birim_adlari(self):
         return [f"{self.onek}.service"] + [f"{self.onek}-{ad}.socket" for ad, _ in self.soketler]
@@ -254,11 +312,7 @@ def olumlu(dil, kok, rapor):
         durum = k.goster("ActiveState", "SubState", "MainPID", "Type", "NotifyAccess")
         sonuc["durum"] = durum
         pid = durum.get("MainPID", "0")
-        status = sudo("cat", f"/proc/{pid}/status", kontrol=False).stdout
-        alan = {s.split(":", 1)[0]: s.split(":", 1)[1].split() for s in status.splitlines() if ":" in s}
-        sonuc["uid"] = alan.get("Uid", ["?"])[0]
-        sonuc["cap_eff"] = (alan.get("CapEff") or ["?"])[0]
-        sonuc["cap_bnd"] = (alan.get("CapBnd") or ["?"])[0]
+        sureci_olc(pid, proje, sonuc)
         sonuc["baglanti"] = {
             ad: baglanir(socket.AF_INET6 if adres.startswith("[") else socket.AF_INET,
                          "::1" if adres.startswith("[") else "127.0.0.1",
@@ -278,8 +332,7 @@ def olumlu(dil, kok, rapor):
         sonuc["start_rc"] == 0
         and sonuc["durum"].get("ActiveState") == "active"
         and sonuc["durum"].get("Type") == "notify"
-        and sonuc["uid"] not in ("0", "?")
-        and sonuc["cap_eff"] == "0000000000000000"
+        and sonuc["siki_profil"]["gecti"]
         and all(sonuc["baglanti"].values())
         and sonuc["http_200"]
         and sonuc["esleme_satiri"] is not None
@@ -468,10 +521,7 @@ def baglanti_kosusu(dil, kok, rapor):
         durum = k.goster("ActiveState", "MainPID", "Type")
         sonuc["durum"] = durum
         pid = durum.get("MainPID", "0")
-        status = sudo("cat", f"/proc/{pid}/status", kontrol=False).stdout
-        alan = {x.split(":", 1)[0]: x.split(":", 1)[1].split() for x in status.splitlines() if ":" in x}
-        sonuc["uid"] = alan.get("Uid", ["?"])[0]
-        sonuc["cap_eff"] = (alan.get("CapEff") or ["?"])[0]
+        sureci_olc(pid, proje, sonuc)
         try:
             sonuc["v4"] = smtp_oturumu(socket.AF_INET, "127.0.0.1", smtp)
             sonuc["v6"] = smtp_oturumu(socket.AF_INET6, "::1", smtp)
@@ -501,8 +551,7 @@ def baglanti_kosusu(dil, kok, rapor):
         sonuc["start_rc"] == 0
         and sonuc["durum"].get("ActiveState") == "active"
         and sonuc["durum"].get("Type") == "notify"
-        and sonuc["uid"] not in ("0", "?")
-        and sonuc["cap_eff"] == "0000000000000000"
+        and sonuc["siki_profil"]["gecti"]
         and sonuc.get("v4") == beklenen
         and sonuc.get("v6") == beklenen
         and sonuc.get("bosaltma_satiri") == "421 4.3.2 hizmet kapanıyor"

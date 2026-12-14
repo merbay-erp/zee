@@ -161,9 +161,46 @@ class BuildIdentityTests(unittest.TestCase):
                                    "SOURCE_DATE_EPOCH must equal exact source commit time")
 
     def test_development_version_cannot_claim_stable(self):
-        self.assertTrue(self.version.endswith("-dev"))
-        self.assert_build_rejected({"ZEE_RELEASE_CHANNEL": "stable"},
-                                   "development series cannot claim stable channel")
+        stable = {"ZEE_RELEASE_CHANNEL": "stable"}
+        tag_error = "stable channel requires a clean checkout at the matching release tag"
+
+        def version_fixture(version):
+            compiler = self.repo / "compiler"
+            manifest = compiler / "Cargo.toml"
+            current = tomllib.loads(manifest.read_text())["package"]["version"]
+            manifest.write_text(manifest.read_text().replace(f'version = "{current}"',
+                                                              f'version = "{version}"'))
+            self.command([self.cargo, "generate-lockfile", "--offline"], cwd=compiler)
+            self.git(self.repo, "add", "compiler/Cargo.toml", "compiler/Cargo.lock")
+            self.commit(self.repo, version, COMMIT_DATE)
+
+        # Test both identities even on the release commit itself. Tags exist
+        # only in this test's temporary, dependency-free fixture.
+        version_fixture("2.3.4-rc.1")
+        self.assert_build_rejected(stable, "stable channel requires an X.Y.Z version")
+        version_fixture("2.3.4-dev")
+        self.assertEqual(self.build()[0]["channel"], "development")
+        self.assert_build_rejected(stable, "development series cannot claim stable channel")
+        version_fixture("2.3.4")
+        self.assertEqual(self.build()[0]["channel"], "beta")
+        self.assert_build_rejected(stable, tag_error)
+        self.git(self.repo, "-c", "user.name=Zee test", "-c", "user.email=zee-test@example.invalid",
+                 "tag", "-a", "v2.3.4", "-m", "test release")
+        record, _, _ = self.build(values=stable)
+        self.assertEqual(record["channel"], "stable")
+        self.assertFalse(record["dirty"])
+        self.assertEqual(record["source_sha"], self.git(self.repo, "rev-parse", "HEAD").stdout.strip())
+        source = self.repo / "compiler/src/main.rs"
+        source.write_text(source.read_text() + "// uncommitted fixture change\n")
+        self.assert_build_rejected(stable, tag_error)
+        self.git(self.repo, "add", "compiler/src/main.rs")
+        self.commit(self.repo, "after release", COMMIT_DATE)
+        self.assert_build_rejected(stable, tag_error)
+        archive = self.archive()
+        result = self.build(archive, {**stable, "ZEE_SOURCE_SHA": record["source_sha"],
+                                     "SOURCE_DATE_EPOCH": str(COMMIT_EPOCH)}, check=False)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn(tag_error, result.stdout + result.stderr)
 
     def test_unknown_release_channel_rejected(self):
         self.assert_build_rejected({"ZEE_RELEASE_CHANNEL": "unreviewed-channel"},

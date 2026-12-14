@@ -27,8 +27,24 @@ imzayı doğrulayabileceği bir yol yoktu.
   OpenSSL 3+ ile alan ayrımlı (`zee-surum-v1\0`) Ed25519 imzasını ve ardından
   her dosyanın özetini denetler.
 
+## K-484 ve K-485 · 14 Aralık 2026
+
+Yeni bir `v*` etiketinin push olayı kurulum tatbikatını ve bellek
+ölçümünü aynı kaynaktan çağırır. Üç platformun üretimi, kurulumları ve
+bellek sınaması başarılı olmadan yayın işi çalışmaz. Elle başlatılan
+derleme etikette de yayın yapmaz. Sürüm etiketi, kaynak ve kanal eşliği
+[ADR-093](093-deterministik-build-kimligi.md) ile tanımlıdır.
+
+[Yayın kümesi denetimi](../scripts/yayin-kumesi.py) her hedef için iki
+ikilinin özetini tatbikat raporu ve iki temiz klonun kaydıyla eşleştirir.
+Eksik veya fazladan dosya, yanlış kaynak, sürüm, hedef, SBOM ya da
+provenance eşleşmesi yayını durdurur. Ed25519 imzası `SHA256SUMS`
+dosyasını kapsar. Diğer dosyaların tutarlılık kontrolü ayrı bir adımdır.
+Paketler yüklenmeden önce etiketin hâlâ aynı commit'e çözüldüğü denetlenir.
+
 ## Sonuçlar
 
-P24'ün "güvenilir imza/yayın" kısmı kanal düzeyinde karşılanır; ilk gerçek
-yayın P30 (RC) ile yapılır. Fiziksel platform kabulü (P29) bu kararla kapanmaz.
+P24'ün güvenilir imza ve kanal koşulu ön sürümlerde doğrulandı.
+[rc.5 kaydı](../docs/kararli-v1-kanitlari.md) üç platformu kapsar.
+Fiziksel Windows ve kararlı P30 açıktır.
 Kanıt: `compiler/tests/yayin_imzasi_testi.rs`.

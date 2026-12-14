@@ -15,21 +15,34 @@ atlanmaz.
    seçimi aşağıdaki K-265 akışındadır). Ayrıca `tani_kalitesi`, `spec_drift`,
    `islev_egilimi` ve faz matrisi yeşil. Başarılı gate ile etiket arasında S
    değişmez; yeni commit yeni kaynak/gate kabulü ister.
-3. **Etiket.** `git tag vX.Y.Z` → `surum-adayi`, `kurulum-tatbikati` ve
-   `soak` workflow'ları tetiklenir. Etiket sonrası Cargo sürümü
-   `X.(Y+1).0-dev` serisine çekilir (`uyumluluk_testi` bunu ister).
-4. **Artefakt.** `surum-adayi` artefaktı (`dil`, `dillsp`, `SHA256SUMS`,
-   `sbom.spdx.json`, `provenance.intoto.json`, varsa `SHA256SUMS.zee-imza`)
-   indirilir; yerel iki-klon özetiyle karşılaştırılır.
-5. **Tatbikat.** Üç platformda `kurulum-tatbikati` yeşil; exact commit+OS
-   `zee-calisma-ortami-1` raporları kurulu ikili hash'ini, sistem kitaplıklarını
-   ve Rust araçları PATH dışında program/LSP provasını taşır. Yerelde
-   `bash scripts/kur.sh --artefakt <klasör>` → `dil sürüm` →
-   `bash scripts/kaldir.sh`.
-6. **Duyuru.** `yayinla` işi her platform imzasını sabit
-   [yayıncı anahtarına](yayinci-anahtari-v1.txt) karşı doğrulayıp paketleri GitHub
-   Releases'e koyar (ADR-156); imzasız artefakt yayımlanmaz. Sürüm notu, yayıncı
-   anahtar kimliği ve `SHA256SUMS` içeriği yayımlanır; README canlı sayıları `depo_sayilari --yaz` ile yenilenir.
+3. **Etiket öncesi kabul.** [Kararlı V1 listesinde](kararli-v1-kanitlari.md)
+   insan, fiziksel cihaz, ürün ve güvenlik kararı açıkken `v1.0.0` etiketi
+   atılmaz. Kararlı sürümün Cargo numarası `X.Y.Z` olmalıdır. Etiketsiz
+   hazırlık derlemesinin kanalı `beta` kalır. `vX.Y.Z-rc.N` için
+   `X.Y.Z-dev` geliştirme serisi kullanılabilir.
+4. **Etiket ve derleme.** Temiz S'ye yerel `vX.Y.Z` etiketi koyulduğunda
+   `ZEE_RELEASE_TAG=vX.Y.Z bash scripts/surum-artefakti.sh --cikti <dış-dizin>`
+   ile iki temiz klonun ve kararlı kanalın eşliğini doğrula. Hazır etiketin
+   push olayı `surum-adayi` iş akışında üç platformun paket üretimini,
+   `kurulum-tatbikati` ve `soak` işlerini aynı kaynaktan başlatır.
+   Elle tetikleme etikette bile yayın yapmaz.
+5. **Tatbikat ve bellek.** Her platformda kurulum, program, LSP ve kaldırma
+   sınanır. `zee-calisma-ortami-1` raporları sistem kitaplıklarını,
+   Rust araçları PATH dışında yapılan provayı ve iki ikilinin özetini
+   taşır. Linux bellek deneyi 1.800 saniyedir. Başarısız işte neden
+   giderilmeden yayın yoktur. Kaynak değişirse ikinci adıma dön.
+6. **Yayın.** `yayinla` üç başarılı işin ardından [yayın kümesini](../scripts/yayin-kumesi.py)
+   denetler. Platform başına `dil`, `dillsp`, `GIT_SHA`, `SHA256SUMS`,
+   `SHA256SUMS.zee-imza`, `sbom.spdx.json` ve `provenance.intoto.json`
+   gereklidir. Windows ikililerinin son eki `.exe` olur. Tatbikat ve
+   paket ikililerinin özetleri aynı olmalıdır. Her imza sabit
+   [yayıncı anahtarıyla](yayinci-anahtari-v1.txt) doğrulanır. Etiket
+   yeniden denetlendikten sonra üç arşiv ve `ZEE-PAKETLERI.sha256`
+   GitHub Releases'e yüklenir ([ADR-156](../adr/156-yayin-kanali-ve-yayinci-anahtari.md)).
+7. **Kayıt.** Yayın ve tatbikat kimliklerini, imza ve paket kanıtını S'ye
+   bağla. Kararlı etiketin ardından geliştirme hattını `X.(Y+1).0-dev`
+   serisine geçir. README sayılarını `depo_sayilari --yaz` ile yenile.
+   Bu takip commit'i etiketin kaynağı olarak kaydedilmez.
 
 ## Kullanıcı kurulumu
 
@@ -174,9 +187,12 @@ K-202: ana GitHub/CI deposu `merbay-erp/zee`; `itwise-bilisim/zee` yalnız
 ayna ve repository Actions kapalıdır. SBOM/provenance yeni ana kaynak
 URI kullanır; eski CI/fixture kanıtları tarihsel bağlantılarıyla korunur.
 
-### K-216 — Git2 / Gitsrv ana CI koşusu
+### K-216 — Git2 / Gitsrv tarihsel CI koşusu
 
-Kullanıcı isteğiyle GitHub Actions kapalıdır; ana kaynak GitHub'da,
+14 Aralık 2026'da resmî kanal GitHub Actions kullanıyor. Aşağıdaki
+özel ayna akışı tarihsel bağlamı gösterir.
+
+K-216 döneminde GitHub Actions kapalıydı, ana kaynak GitHub'da,
 Enterprise yalnız aynadır. Özel Git2'de `ci/zee-gitsrv` dalına exact
 kaynak gönderimi veya `zee-ci.yml` manuel başlatması Linux kapılarını
 çalıştırır. Git2 erişim adresi/kimliği özel ortamda kalır. Örnek:

@@ -1,6 +1,8 @@
 # 14 Ekim 2026 onaylı ürünleşme uygulama kaydı
 
-[Güncel K-298 kabul kaydı](urunlesme-k298-kabul-20261016.md) a57290f kaynağındaki dar stdio/IDE,
+[14 Aralık kanıtları](kararli-v1-kanitlari.md) güncel sınırları gösterir.
+
+[K-298 kabul kaydı](urunlesme-k298-kabul-20261016.md) a57290f kaynağındaki dar stdio/IDE,
 macOS teslim/kurulum, UTF-16, ikinci RSS ve geçen RC sonuçlarını izler.
 K-298 ile ayrı C2 kaynağındaki K-299 dar kabulü kapalıdır; son belge kapısı
 takip commit’inin koşuludur. Kaynak kimlikleri raporda ayrıdır;
@@ -30,11 +32,10 @@ ayrılır. Açık/ertelenmiş/harici kanıt satırı tamamlanmış özellik değ
   kaynak depo herkese açık. Marka politikası ayrıdır.
 - [Sınırlı pilot destek](urun-destek-politikasi.md) seçildi; güvenlik ve
   uyumluluk kapılarıyla sürüm. LTS veya sabit takvim sözü verilmedi.
-- Kullanıcı gerçek K-161/K-162 oturumu, temiz fiziksel Windows/minimum OS
-  cihazı ve GB-046 destek yanıtı bulunmadığını bildirdi. Geliştirici Mac'i
-  fiziksel fakat temiz değildir; temiz makine kabulü yerine kullanılamaz.
-- [GitHub destek taslağını](incelemeler/k215/github-destek-talebi.md) kullanıcı
-  gönderecek. Bu çalışma destek mesajı gönderimi veya public açma değildir.
+- Gerçek K-161/K-162 oturumları, temiz fiziksel Windows ve en düşük sistem
+  sürümü kanıtı açık. [Mac deneyi](urunlesme-p29-cihaz-kabul.md) rc.5 ile tekrarlandı.
+- GB-046 yeni depoya geçişle kapandı. GB-131 sonraki geçmiş temizliğiyle ilgili
+  yönetilen referans ve önbellek teyidini bekler.
 - Mevcut resmî marka/site hattı sürer. Kaynak metni düzeltmesi canlı deploy
   edilmiş sayılmaz; dağıtım ve görünürlük ayrı işlem yetkisi ister.
 
@@ -50,10 +51,10 @@ ayrılır. Açık/ertelenmiş/harici kanıt satırı tamamlanmış özellik değ
 5. P09 kalıcı iş/P10 MIME; P11 PDF; P18–P23 ürün kompozisyon ve tooling.
 6. P30 yalnız insan/freeze/platform/ürün/güvenlik birleşik kapıları sonrası.
 
-B-001/B-002 insan hattı, K-174 14 Ekim–11 Kasım penceresi, K-192 cihaz
-hattı ve GB-046 destek teyidi teknik testle ikame edilmez. P17 S3, P26
-sanitizer, P35 yeni ergonomi grameri ve P38 backend varsayılan olarak
-ertelenmiştir. Tek koşuda çalışma isteği kayıtsız veya sahte kapanış değildir.
+B-001/B-002 insan verisi ve K-192 cihaz ölçümü gerektirir. K-174'ün
+[14 Ekim–11 Kasım gözlemi](urunlesme-p28-k481.md) tamamlandı. P35'in
+[liste sıra erişimi](../rfcs/0029-liste-sira-erisimi.md) K-386 ile uygulandı.
+P17, P26 ve P38 ertelenmiş durumda.
 
 K-218/K-219/K-220 dil makine kabulü korunur. K-206 bounded toplama ve
 GB-041 tek-frame sınırı kapalıdır; global RSS garantisi değildir. K-213

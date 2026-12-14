@@ -37,8 +37,8 @@ yayın takvimi henüz verilmiş söz değildir.
 
 `bash scripts/guvenlik-kapisi.sh --surekli` her push'ta cargo-deny, fuzz
 derlemesi, kayıt şeması ve "açık kritik/yüksek bulgu sıfır" kuralını çalıştırır.
-`--surum-adayi` ayrıca temiz çalışma ağacı, exact HEAD için dört hedefli RC
-fuzz kanıtı, clippy ve tam test paketini ister. Kritik ya da yüksek önemli
+`--surum-adayi` ayrıca temiz çalışma ağacı, exact HEAD için [13 hedefli RC
+fuzz ve Miri kanıtı](docs/fuzz-rc.md), clippy ve tam test paketini ister. Kritik ya da yüksek önemli
 açık bulgu varken sürüm etiketi kesilemez.
 
 Kabul edilen sınırlar (`kabul` durumu) güvenlik açığı değil, belgelenmiş ve

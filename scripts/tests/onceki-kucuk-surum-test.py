@@ -80,7 +80,7 @@ def main():
     pin = owner.digest(binary)
     out = a.output.resolve()
     out.mkdir(mode=0o700)  # Fresh directory only; never overwrite an earlier receipt.
-    # Linux retained-leader cleanup costs about 3s per successful command (52 commands).
+    # K-387 adds two explicit permission retries (54 commands, 49 cases).
     # This is only the test campaign budget; native 8s and owned cleanup stay unchanged.
     deadline = time.monotonic() + 240
     proof = {'schema': 'zee-previous-minor-tests-1', 'status': 'running', 'cases': [],
@@ -106,14 +106,16 @@ def main():
             require(code == row['new_exit'])
             if row['file'] == m['migration']['file']:
                 require(m['migration']['expected_diagnostic'].encode() in raw)
-            # K-387: bilinçli güvenlik kırılması yalnız kayıtlı tanı ve açık göç bayrağıyla geçer.
+            # Preserve the unmodified exit even when the explicit K-387 retry succeeds.
+            case = {'kind': 'check', 'file': row['file'], 'exit': code, 'passed': True}
             kirilma = row.get('security_break')
             if kirilma is not None:
                 require(code == 1 and kirilma['expected_diagnostic'].encode() in raw)
-                code, raw = command('check-izinli-' + str(index), [binary, 'denetle', kirilma['migration_flag'],
-                                                                   kirilma['migration_value'], FIXTURES / row['file']])
-                require(code == 0)
-            proof['cases'].append({'kind': 'check', 'file': row['file'], 'exit': code, 'passed': True})
+                retry, _ = command('check-izinli-' + str(index), [binary, 'denetle', kirilma['migration_flag'],
+                                                                kirilma['migration_value'], FIXTURES / row['file']])
+                require(retry == 0)
+                case['migration_exit'] = retry
+            proof['cases'].append(case)
         for index, row in enumerate(m['pure_runtime']):
             code, raw = command('run-' + str(index), [binary, 'çalıştır', FIXTURES / row['file']])
             require(code == 0 and digest(raw) == row['combined_output_sha256'])

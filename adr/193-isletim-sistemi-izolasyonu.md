@@ -2,7 +2,7 @@
 
 - **Durum:** kabul (12 Aralık 2026)
 - **Tarih:** 12 Aralık 2026
-- **İlgili kayıt:** K-465, GB-217; [ADR-031](031-merkezi-yetkinlik-ve-outbound-istemci.md)
+- **İlgili kayıt:** K-465, K-483, GB-217, [ADR-031](031-merkezi-yetkinlik-ve-outbound-istemci.md)
   (yetkinlik), [ADR-162](162-adli-dinleyici-devri-ve-hizmet-bildirimi.md)
   (hizmet profili ölçümü), K-376, K-440, ADR-059
 
@@ -36,8 +36,9 @@ Soru: çalışma zamanı kendi sandbox'ını kurmalı mı?
 2. **İşletim sistemi izolasyonu dağıtımın sorumluluğudur.** Belgelenen yol
    systemd hizmet sertleştirmesidir.
 3. **Çalışma zamanı sıkı hizmet profiliyle uyumlu kalır.** Ayrıcalıklı
-   sistem çağrılarını yasaklayan profilde (`SystemCallFilter=@system-service
-   ~@privileged @resources`) olağan yol öldürülmez. Bu uyumu bozan
+   sistem çağrılarını yasaklayan profilde (`SystemCallFilter=@system-service`
+   ardından `SystemCallFilter=~@privileged @resources`) olağan yol öldürülmez.
+   Bu uyumu bozan
    değişiklik hatadır ve regresyon vakasıyla düzeltilir.
 4. **Yeniden açma koşulu.** Süreç içi sandbox ancak şu üçü birlikte varsa
    RFC ile gündeme gelir: gerçek bir üründe systemd'nin karşılayamadığı
@@ -64,12 +65,14 @@ ihtiyacı kayıtlı değildir; ürünler ihtiyacı systemd ile karşılıyor.
   sahiptir. Sertleştirilmemiş dağıtım bu riski taşır.
 - macOS ve Windows'ta belgelenmiş bir işletim sistemi izolasyon yolu
   yoktur; bu platformlar geliştirme ve küçük kurulum içindir.
-- Dağıtım rehberinde tek, sınanmış bir systemd sertleştirme profili
-  yayımlamak ayrı iştir (açık).
+- [Dağıtım rehberi](../docs/adli-dinleyici-devri.md) web ve bağlantı
+  hizmetleri için aynı sıkı profili tanımlar. K-483 ile proje dizininde
+  yalnız `.zee` yazılabilir. Ürünlerin ek veri dizinleri ile özel birim
+  ayarları bu profilin kapsamı dışında kalır.
 
 ## Kanıt
 
-Kısmi. Kanıtlanan üç dar noktadır:
+Çalışma zamanı tarafındaki üç denetim korunur.
 
 - `mimari_sinir_testi::unsafe_envanteri_kaynakla_birebirdir`: sandbox
   çağrısı (birinci karar) envantere girmeden eklenemez;
@@ -77,6 +80,20 @@ Kısmi. Kanıtlanan üç dar noktadır:
   yapılmaz (K-376);
 - `dosya_yaniti_testi` içindeki K-440 çekirdek dökümü sınırı.
 
-Sıkı profil altında uçtan uca CI koşusu yoktur; ölçüm ADR-162'de bir kez
-gerçek systemd üzerinde yapılmıştır. Güvenlik sınırı GB-217 olarak
-kayıtlıdır.
+### K-483 dağıtım deneyi (14 Aralık 2026)
+
+[Önceki Ubuntu koşusu](https://github.com/merbay-erp/zee/actions/runs/49354235199)
+`7e5da7ba19200bb231de23cb75dca522db0c7485` üzerinde gerçek systemd
+255.4 ile çalıştı. HTTP 200, bağlantı hizmeti, iki olumsuz dinleyici
+deneyi ve temiz kapanış geçti. [Linux artefaktının](https://github.com/merbay-erp/zee/actions/runs/49354235199/artifacts/16795010148)
+SHA-256 özeti `0d44295f3502587137041e643e241e40e5df45b2b44f416cc6b99703f727e532`.
+Bu sürümde proje kökü de yazılabiliyordu.
+
+K-483 ile Ubuntu 24.04 işinde
+[şablon ve rapor testleri](../scripts/tests/systemd-siki-profil-test.py)
+ile [gerçek hizmet deneyi](../scripts/systemd-adli-soket-olcumu.py)
+birlikte zorunludur. Her iki hizmetle de kaynak dizininde yazma reddi,
+`.zee` içine yazma, ana sürecin ayrıcalıksız kimliği, boş capability
+kümeleri, `NoNewPrivs` ve etkin seccomp süzgeci aranır. GB-217 için
+kapanış kanıtı yeni kaynakta bu iki ölçümü de içeren başarılı Linux
+raporudur. Yerel şablon testi tek başına yeterli değildir.

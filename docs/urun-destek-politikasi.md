@@ -10,7 +10,7 @@ beri MIT lisanslıdır ([ADR-154](../adr/154-mit-lisansi.md)); LTS süresi, alt�
 
 | Hat | Pilot kapsamı | Sınır |
 |---|---|---|
-| `0.8.0-dev` | Kabul edilen exact commit ve kayıtlı ürün/proje fixture'ı | Aynı sürüm yazısını taşıyan başka commit aynı ikili/kabul değildir. |
+| `1.0.0-dev` (son aday [v1.0.0-rc.5](surumler.md)) | Kabul edilen exact commit ve kayıtlı ürün/proje fixture'ı | Aynı sürüm yazısını taşıyan başka commit aynı ikili/kabul değildir. |
 | Önceki `v0.x` etiketleri | Tarihsel kaynak ve göç karşılaştırması | Sürekli yama veya LTS desteği ilan edilmedi. |
 | Gelecek kararlı sürüm | Sürüm kapıları tamamlanınca ayrıca seçilecek | Takvim tarihi ve destek süresi henüz yok. |
 
@@ -51,12 +51,11 @@ sonraki tarihçe yeniden yazımına ait ref/önbellek teyidi
 [SECURITY.md](../SECURITY.md) içindeki özel formla yapılır.
 
 Bağımlılık/font lisansları Zee kaynakları için ayrıca lisans tahsisi sayılmaz;
-marka politikası açıktır.
+[marka politikası](marka-politikasi.md) ADR-155 ile yürürlüktedir.
 
-Gerçek insan formları, temiz fiziksel Windows/macOS ve minimum işletim sistemi
-kanıtları mevcut olmadığından ilgili V1 kapıları açıktır. Freeze penceresi ve
-diğer kapı durumu [V1 kapılarında](v1-surum-kapilari.md) izlenir; bu destek
-kararı eksik kanıtları kapatmaz.
+[Mac deneyi](urunlesme-p29-cihaz-kabul.md) geçici bir kullanıcı dizininde
+yapıldı. Gerçek insan formları, fiziksel Windows ve en düşük sistem sürümü
+kanıtları [V1 kabulünde](kararli-v1-kanitlari.md) ayrıca izlenir.
 
 ## Değişiklik ve bakım
 

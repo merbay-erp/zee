@@ -166,7 +166,31 @@ fn sabit_yayinci_anahtari_ve_yayin_akisi_tutarli() {
         akis.contains("imzasız; resmî yayın yapılmaz"),
         "imzasız yayın reddedilmeli"
     );
-    assert!(akis.contains("startsWith(github.ref, 'refs/tags/v')"));
+    let yayin = akis.split_once("\n  yayinla:\n").unwrap().1;
+    assert!(yayin.starts_with("    if: github.event_name == 'push' && github.event.created && startsWith(github.ref, 'refs/tags/v')\n    needs: [tekrar-uretilebilir-surum, kurulum, bellek]\n"));
+    for ad in ["kurulum-tatbikati", "soak"] {
+        let yol = format!(".github/workflows/{ad}.yml");
+        assert!(akis.contains(&format!("uses: ./{yol}")));
+        let alt = std::fs::read_to_string(depo().join(yol)).unwrap();
+        assert!(alt.contains("\n  workflow_call:"));
+    }
+    assert!(akis.contains("actions: read\n    uses: ./.github/workflows/kurulum-tatbikati.yml"));
+    let mut kalan = yayin;
+    for adim in [
+        "pattern: calisma-ortami-",
+        "scripts/yayin-kumesi.py",
+        "for ad in linux-x86_64 macos-arm64 windows-x86_64",
+        "bash scripts/imza-dogrula.sh",
+        "tar -C",
+        "gh api",
+        "gh release create",
+        "--verify-tag",
+    ] {
+        kalan = kalan
+            .split_once(adim)
+            .unwrap_or_else(|| panic!("yayın adımı eksik ya da sıra yanlış: {adim}"))
+            .1;
+    }
     let betik = std::fs::read_to_string(depo().join("scripts/imza-dogrula.sh")).unwrap();
     assert!(
         betik.contains("LibreSSL Ed25519 doğrulamaz") && betik.contains("openssl@3"),

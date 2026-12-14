@@ -6,6 +6,23 @@ bir araya getiren resmî dil platformudur. HTML ve rotalar Zee ile üretilir;
 gerçek derleyici WebAssembly olarak tarayıcıda çalışır. Nginx yalnız TLS,
 statik dosya, güvenlik başlığı ve reverse-proxy sınırının sahibidir.
 
+## Kullanılabilirlik oturumu (K-477)
+
+`static/oturum/`, [uygulayıcı kitindeki](../../docs/usability-kiti.md)
+K016-1 akışını yürütür. Onam ve anonim grup seçimiyle başlayan kayıt
+tamamlanan her sayfada yerel tarayıcıya yazılır. Yalnız uygulayıcıya ait
+cihaz ve tek sekme kullanılır. Onam belgeleri ve oturum verileri siteye
+yüklenmez. Eski K-320 taslakları otomatik içe aktarılmaz. Silme aynı
+anonim koda ait iki sürümü de temizler.
+
+`node scripts/oturum-test.mjs` gerçek sayfa betiklerini bellek içi olaylarla
+çalıştırır. `scripts/dogrula.sh` bu sınamayı ve okuma programlarının
+`golden/` kaynaklarına uygunluğunu birlikte denetler. On beş sentetik akış
+kart sırasını, öğretimin zamanını, çocuk ve profesyonel yollarını, kaydın
+devamını ve anonim formu sınar. Bozuk, eksik ve erken girişler de sınanır.
+Sınamalar karar örneklemine katılmaz. Site değişikliği için aşağıdaki sürüm
+notu ve dağıtım sırası uygulanır.
+
 ## 17 Ekim 2026 içerik tazeliği
 
 Ürün sunucusundaki sayfa, görünüm, JS ve CSS dosyalarının dört SHA-256 özeti

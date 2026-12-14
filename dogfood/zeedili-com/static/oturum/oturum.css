@@ -32,3 +32,7 @@ button.tehlike{background:var(--kirmizi)}
 @media print{header,.adimlar,button,.yazdirma-yok{display:none!important}body{background:#fff}.kart{break-inside:avoid;border-color:#999}}
 .ust.yay{justify-content:space-between}
 .noscript{padding:16px}
+button:disabled{cursor:default}
+button:disabled:not(.adimlar button){opacity:.55}
+#uyari{font-weight:600;color:var(--kirmizi)}
+details pre{white-space:pre-wrap;overflow-wrap:anywhere}

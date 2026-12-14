@@ -2,9 +2,7 @@
 name: kurulum-tatbikati
 
 on:
-  push:
-    tags:
-      - "v*"
+  workflow_call:
   workflow_dispatch:
     inputs:
       mode:
@@ -58,6 +56,7 @@ jobs:
       - name: "Sürüm artefaktı (üç platform: iki temiz klon)"
         shell: bash
         env:
+          ZEE_RELEASE_TAG: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
           ZEE_SURUM_TANI_DIZINI: ${{ runner.temp }}/surum-farki
         run: bash scripts/surum-artefakti.sh --cikti "$RUNNER_TEMP/surum"
       - name: Kur → sürüm → kaldır (Unix)
@@ -68,7 +67,10 @@ jobs:
           "$RUNNER_TEMP/bin/dil" sürüm
           python3 scripts/calisma-ortami-denetle.py --artefakt "$RUNNER_TEMP/surum" --kurulu "$RUNNER_TEMP/bin" --rapor "$RUNNER_TEMP/calisma-ortami.json" --beklenen-sha "$GITHUB_SHA"
           bash scripts/kaldir.sh --veri "$RUNNER_TEMP/veri"
-          test ! -e "$RUNNER_TEMP/bin/dil" && test ! -e "$RUNNER_TEMP/veri/kurulum-v1.tsv"
+          for dosya in bin/dil bin/dillsp veri/kurulum-v1.tsv; do
+            test ! -e "$RUNNER_TEMP/$dosya"
+            test ! -L "$RUNNER_TEMP/$dosya"
+          done
       - name: Kur → sürüm → kaldır (Windows)
         if: runner.os == 'Windows'
         shell: pwsh
@@ -76,6 +78,7 @@ jobs:
           powershell -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File scripts/tests/kurulum-literal-yol-test.ps1
           if ($LASTEXITCODE -ne 0) { throw "literal yol kampanyası başarısız" }
           powershell -File scripts/kur.ps1 -Artefakt "$env:RUNNER_TEMP\surum" -Hedef "$env:RUNNER_TEMP\bin" -Veri "$env:RUNNER_TEMP\veri"
+          if ($LASTEXITCODE -ne 0) { throw "kurulum başarısız" }
           & "$env:RUNNER_TEMP\bin\dil.exe" sürüm
           if ($LASTEXITCODE -ne 0) { throw "dil sürüm başarısız" }
           python scripts/calisma-ortami-denetle.py --artefakt "$env:RUNNER_TEMP\surum" --kurulu "$env:RUNNER_TEMP\bin" --rapor "$env:RUNNER_TEMP\calisma-ortami.json" --beklenen-sha "$env:GITHUB_SHA"
@@ -83,7 +86,10 @@ jobs:
           $rapor = Get-Content -Raw -Encoding UTF8 "$env:RUNNER_TEMP\calisma-ortami.json" | ConvertFrom-Json
           if ($rapor.crt_sozlesmesi -ne "statik-crt-import-yok") { throw "statik CRT kanıtı yok" }
           powershell -File scripts/kaldir.ps1 -Veri "$env:RUNNER_TEMP\veri"
-          if (Test-Path "$env:RUNNER_TEMP\bin\dil.exe") { throw "kaldırma başarısız" }
+          if ($LASTEXITCODE -ne 0) { throw "kaldırma başarısız" }
+          foreach ($dosya in "bin\dil.exe", "bin\dillsp.exe", "veri\kurulum-v1.tsv") {
+            if (Test-Path -LiteralPath "$env:RUNNER_TEMP\$dosya") { throw "kaldırma sonrası kaldı $dosya" }
+          }
       - name: "Örnek uygulama: paketle → kur → çalıştır → kaldır"
         shell: bash
         run: |

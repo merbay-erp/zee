@@ -18,7 +18,23 @@ fn cli_json_lsp_ve_sbom_ayni_kaynak_kimligini_tasir() {
     assert_eq!(cli["version"], lsp["result"]["serverInfo"]["version"]);
     assert_eq!(cli["source_sha"], dil::surum::KAYNAK_SHA);
     assert_eq!(cli["dirty"], dil::surum::KIRLI == "true");
-    assert_ne!(cli["channel"], "stable", "dev release cannot claim stable");
+    assert_eq!(cli["version"], env!("CARGO_PKG_VERSION"));
+    assert_eq!(cli["channel"], dil::surum::KANAL);
+    if cli["channel"] == "stable" {
+        assert_eq!(cli["dirty"], false);
+        assert!(!env!("CARGO_PKG_VERSION").contains(['-', '+']));
+        let etiket = format!("refs/tags/v{}^{{commit}}", env!("CARGO_PKG_VERSION"));
+        let kaynak = Command::new("git")
+            .args(["rev-parse", "--verify", &etiket])
+            .current_dir(env!("CARGO_MANIFEST_DIR"))
+            .output()
+            .unwrap();
+        assert!(kaynak.status.success());
+        assert_eq!(
+            cli["source_sha"],
+            String::from_utf8(kaynak.stdout).unwrap().trim()
+        );
+    }
 
     let repo = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
         .parent()
