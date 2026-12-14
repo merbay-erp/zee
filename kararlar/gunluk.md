@@ -8,6 +8,12 @@ için neden dosya oluşturduğunu gerçek TCP sınamasıyla gösterdik. İlk bay
 ayrı okuma tekniği örneğe aittir. Mevcut metin okuma ve parça yazma
 kuralları korundu. Doğrudan G/Ç için dil kararı açık.
 
+İkinci dosya adı çakıştığında örnek ilk ham baytın arkasına `A2 NO`
+ekliyordu. İstemci bu satırı gövde olarak okuyabilirdi. Gönderim denenmeden
+önce doğrulama hatası hâlâ `A2 NO dosya` döndürür. Gönderim sırasında hata
+olursa yanıtı uzatmadan bağlantıyı kapatırız. TCP sınaması iki çakışmayı
+ayrı ayrı oluşturur, eski dosyaları ve bir sonraki tam yanıtı doğrular.
+
 ## K-472 — Programın ürettiği hata (14 Aralık 2026)
 
 K-462'de programın verdiği kod ve veri, çalışma zamanının verdiğiyle aynı

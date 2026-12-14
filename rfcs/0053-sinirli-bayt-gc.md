@@ -55,7 +55,9 @@ okuma ve dosya G/Ç'dir. Aşağıdaki sonuçlar tasarım önerisidir.
 
 Bugünkü TCP sınaması `00 80 ff 0d 0a`, sonraki komut, bölünmüş giriş,
 iki eşik, EOF, eksik okuma, zaman aşımı ve eski hedefin korunmasını
-dosyalı yolda doğrular. İstemci özeti ayrıca hesaplar.
+dosyalı yolda doğrular. İstemci özeti ayrıca hesaplar. İlk bayttan sonra
+ikinci dosya oluşturulamazsa istemci doğrudan EOF görür. Bu sınama iki
+aktarım arasındaki kesintiyi kapsar. Tek çağrıda kısa yazma kanıtı açıktır.
 
 Doğrudan yol için aynı sınamalar geçici aktarım dosyası olmadan geçmeli.
 Yazıcıyı kısa yazmaya zorlayan bir adaptör, yavaş okuyan ve hızlı iki ayrı

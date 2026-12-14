@@ -1368,11 +1368,32 @@ fn imap_literal_sinir_eof_yarim_blok_ve_sureyi_ayirir_hedefi_ezmez() {
     let mut a = sunucu.baglan();
     a.gonder(IMAP_ISTEK);
     imap_literal_yaniti(&sunucu, a, &imap_beklenen(b"\x00\x80\xff\r\n"));
+
+    // İlk bayt gittiğinde ikinci dosya oluşturulamazsa, hata satırı da
+    // istemcinin gözünde literal'in parçasıdır. Yalnız ilk bayt ve EOF gelmeli.
+    let devam = sunucu.kok().join("devam.bin");
+    assert!(!devam.try_exists().unwrap());
+    std::fs::write(&devam, b"koru").unwrap();
+    let mut a = sunucu.baglan();
+    a.gonder(IMAP_ISTEK);
+    imap_literal_yaniti(&sunucu, a, b"\x00");
+    assert_eq!(std::fs::read(&devam).unwrap(), b"koru");
+    assert!(!hedef.try_exists().unwrap());
+    std::fs::remove_file(&devam).unwrap();
+
     std::fs::write(&hedef, b"ilk").unwrap();
     let mut a = sunucu.baglan();
     a.gonder(IMAP_ISTEK);
     imap_literal_yaniti(&sunucu, a, b"A2 NO dosya\r\n");
-    assert_eq!(std::fs::read(hedef).unwrap(), b"ilk");
+    assert_eq!(std::fs::read(&hedef).unwrap(), b"ilk");
+    std::fs::remove_file(&hedef).unwrap();
+
+    // Her iki çakışmadan sonra yeni bağlantı tam yanıt alabilmeli.
+    let mut a = sunucu.baglan();
+    a.gonder(IMAP_ISTEK);
+    imap_literal_yaniti(&sunucu, a, &imap_beklenen(b"\x00\x80\xff\r\n"));
+    assert!(!hedef.try_exists().unwrap());
+    assert!(!devam.try_exists().unwrap());
     sunucu.sigterm();
     let (kod, stderr) = sunucu.bitir(Duration::from_secs(30));
     assert_eq!(kod, Some(0), "{stderr}");

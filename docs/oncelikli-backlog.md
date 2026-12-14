@@ -2577,7 +2577,9 @@ mevcut dilde 2–8192 baytı iki blokta alır. Birleşik dosyanın SHA-256
 özetini denetler, parçaları sırayla döndürür ve izleyen komutu korur.
 `ag_baglantisi_surec_testi` içindeki iki `imap_literal_` sınaması TCP,
 sınır aşımı, erken kapanma, yarım okuma, süre dolması ve hedefin korunmasını
-kapsar. Beş dosya oluşturma maliyeti sürer. [RFC-0053](../rfcs/0053-sinirli-bayt-gc.md)
+kapsar. İlk bayttan sonra ikinci dosya oluşturulamazsa bağlantı hata satırı
+eklemeden kapanır. Çakışma giderilince yeni bağlantı tam yanıt alır.
+Beş dosya oluşturma maliyeti sürer. [RFC-0053](../rfcs/0053-sinirli-bayt-gc.md)
 taslaktır. Doğrudan `Baytlar` yazımı, tam okuma, dosya pencereleri, kısa
 yazma ve TLS kanıtı açık. Yeni kalıp veya üretim yetkinliği eklenmedi.
 

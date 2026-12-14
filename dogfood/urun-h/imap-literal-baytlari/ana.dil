@@ -21,13 +21,13 @@ işlem parçayı al
                 çözümün değeri döndür
     "dosya" hatasını döndür
 
-# Tek oturumluk örnekte aynı geçici adı her aktarımın sonunda boşalt.
+# Tek oturumluk örnekte yalnız oluşturabildiğimiz dosyayı sil.
 işlem dosyadan geçir
     paketi Baytlar olarak al
     gönderi Mantıksal olarak al
+    yolu Metin olarak al
     Mantıksal döndürür
 
-    yol "literal.bin" olsun
     kodlu paketin base64 karşılığı olsun
     yazım kodlu base64 çözerek yol dosyasına yazmayı dene olsun
     yazım başarısızsa
@@ -84,15 +84,15 @@ işlem yanıtı ilet
                 satır komutun değeri olsun
                 satır "A2 NOOP" a eşitse
                     paket sol ile sağ olsun
-                    doğrulandı paket ve yanlış ile dosyadan geçir olsun
+                    doğrulandı paket ve yanlış ve "literal.bin" ile dosyadan geçir olsun
                     doğrulandı değilse
                         "dosya" hatasını döndür
-                    gönderildi sol ve doğru ile dosyadan geçir olsun
+                    gönderildi sol ve doğru ve "literal.bin" ile dosyadan geçir olsun
                     gönderildi değilse
-                        "yazılamadı" hatasını döndür
-                    gönderildi sağ ve doğru ile dosyadan geçir olsun
+                        "AKTARIM" kodlu "yazılamadı" hatasını döndür
+                    gönderildi sağ ve doğru ve "devam.bin" ile dosyadan geçir olsun
                     gönderildi değilse
-                        "yazılamadı" hatasını döndür
+                        "AKTARIM" kodlu "yazılamadı" hatasını döndür
                     özet paketin sha256 baytları olsun
                     özetin onaltılık karşılığı döndür
     "komut" hatasını döndür
@@ -109,7 +109,10 @@ işlem yanıtı ilet
                 bağlantıya "A2 OK " ile yanıtın değeri satırını yaz
             değilse
                 hata yanıtın hatası olsun
-                bağlantıya "A2 NO " ile hatanın mesajı satırını yaz
+                # Aktarım denenmişse hata satırı eksik gövdeye karışabilir.
+                kod hatanın kodu olsun
+                kod "AKTARIM" a eşit değilse
+                    bağlantıya "A2 NO " ile hatanın mesajı satırını yaz
         değilse
             bağlantıya "A2 NO geçersiz" satırını yaz
     bağlantıyı kapat

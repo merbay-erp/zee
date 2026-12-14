@@ -22,12 +22,18 @@ haneli SHA-256 özeti ve CRLF içerir. Ardından bağlantı kapanır.
 | İlk bayttan önce EOF | `kapandı` |
 | İlk bayttan sonra eksik gövde ve EOF | `yarım` |
 | Son bayt gelmez, yazma ucu açık kalır | `zaman_aşımı` |
-| Hedef dosya önceden var | `dosya`, eski içerik korunur |
+| Doğrulama öncesinde `literal.bin` var | `A2 NO dosya` ve EOF, eski içerik korunur |
+| Beş baytlık örnekte `devam.bin` var | Yalnız `00` ve EOF, eski içerik korunur |
+| Çakışmalar giderildikten sonra yeni bağlantı | Tam gövde ve doğru özet, iki hedef de temizlenir |
+
+İlk gönderim denemesinden itibaren iki parçadan biri gönderilemezse örnek
+`AKTARIM` hatasıyla bağlantıyı sessizce kapatır. İstemci bu noktada hâlâ
+ham bayt bekleyebilir. Bir `A2 NO` satırı eksik gövdenin parçası sayılır.
 
 Örnek ilk baytı ayrı alarak eksik gövdeyi ayırt eder. Her blok geçici
 dosyadan base64 ile belleğe geçer. Birleşimin dosya özetini doğrulamak
 için bir, iki parçayı geri göndermek için iki dosya daha oluşturulur.
-Toplam beş dosya bu örneğin maliyetidir. Sabit hedef yalnız tek bağlantılı
+Toplam beş dosya bu örneğin maliyetidir. Sabit hedef adları yalnız tek bağlantılı
 sınama projesine aittir. İki aktarım çağrısı işletim sistemini kısa yazmaya
 zorlamaz. Doğrudan bayt işlemleri [RFC-0053](../../../rfcs/0053-sinirli-bayt-gc.md)
 taslağındadır.
