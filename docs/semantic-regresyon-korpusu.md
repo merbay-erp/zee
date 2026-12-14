@@ -638,6 +638,16 @@ koşusundaki eksik grubun nedeni hâlâ açık.
 14 Aralık 2026'da macOS üzerinde, `59125849` tabanında bu sınama
 değişikliğiyle yapılan yerel tekrarların 14'ü de geçti. Her tekrarda üç
 grup kuruldu. 42 grupta miras kalmış soket ve asılı istek sayıları sıfırdı.
+
+Ayrı bir deneyde, imzası doğrulanmış macOS arm64 rc.4 ikilisi
+(`df5b20594d8a23ed993bacff8951586b09437b4c`) çalıştırıldı.
+`9c3aa71f` sınamasıyla altı ve [ortam testlerinin kaynağındaki](p36-ignored-kampanyasi-20261214.md)
+`5f60c9b6` sınamasıyla altı tekrar geçti. Her tekrarda üç grup, her seride
+toplam 18 grup hazır oldu. Her birinde 32 farklı canlı PID görüldü. Miras
+soket ve asılı istek sayıları iki seride de sıfırdı. Yönetici yerine
+17 koduyla çıkan kontrollü süreç kullanıldığında üç grup da reddedildi.
+Günlükte son yoklama hatası ve süreç çıktısı görüldü. Bu olumsuz kontrol
+ilk rc.4 kesintisinin nedenini belirlemez.
 `web_cok_surec_testi` içindeki `isci_grubu_` seçicisiyle 10 sınama da geçti.
 Her iki sonuç da gözlemseldir. İlk kesintinin nedeni belirlenemedi.
 

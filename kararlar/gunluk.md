@@ -1,5 +1,14 @@
 # Syntax karar günlüğü
 
+## K-474, K-345 ve P36 — Ortam kanıtı (14 Aralık 2026)
+
+[Üç platformda 37 vaka](../docs/p36-ignored-kampanyasi-20261214.md)
+aynı `5f60c9b6` kaynağıyla doğrulandı. 22 faz ve ayrı ortam
+kontrolleri birbirinden ayrıldı. [İmzalı rc.4 işçi deneyinde](../docs/semantic-regresyon-korpusu.md)
+ilk kesinti tekrarlanmadı. Geçmiş kesintinin eksik kaydından neden
+çıkarılmadı. [Bellek ölçümü](../docs/soak.md) 1.800 saniye boyunca
+`9c3aa71f` üzerinde çalıştı. Üretim derleyicisi iki kaynakta aynıydı.
+
 ## K-390 ve K-376 — Tanı ve beyan kayıtları (14 Aralık 2026)
 
 İlk tam matris, Ürün H ve J beyanlarının özetinde iki eksik kayıt ve

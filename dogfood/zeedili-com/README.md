@@ -109,7 +109,7 @@ Betik belgeleri `uretilen/` ara alanına kopyalar, her belge için
 bütçesi belge başınadır), `/belge/` dizin sayfasını üretir ve bütün iç
 bağlantı ile çapaları denetler. Çıktı git dışıdır; `dagit.sh` her dağıtımda
 yeniden üretir, Nginx `/belge/<ad>/` adreslerini statik olarak sunar.
-205 belge ve dizin üretilir; iç bağlantılar üretim sırasında denetlenir.
+Betik, ürettiği belge ve dizin sayfalarının toplamını son satırda bildirir.
 
 ## İçerik haritası
 

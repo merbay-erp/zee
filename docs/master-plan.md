@@ -1,5 +1,11 @@
 TÜRKÇE PROGRAMLAMA DİLİ
 
+14 Aralık 2026'da `5f60c9b6` üzerinde
+[37 ortam testinin tamamı](p36-ignored-kampanyasi-20261214.md)
+geçti. Üç milyon satırlık IMAP örneği diğer istemciye de hizmet verdi.
+[K-404 sonrası bellek ölçümü](soak.md) `9c3aa71f` kaynağında geçti.
+Canlı ürünlerin yeni ikiliye geçişi ve sahadaki ölçümleri açık.
+
 K-474 ile [faz matrisi](faz-test-matrisi.md) derleme dizinini koşu boyunca
 ayırır. [K-345](semantic-regresyon-korpusu.md) işçi grubu testinde tek bir
 sağlık yanıtının bütünlüğü ve her PID'nin benzersizliği sınanır. İlk rc.4

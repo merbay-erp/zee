@@ -2590,6 +2590,14 @@ değişimi sonucu geçersiz kılar. `faz_test_matrisi` birim testleri ayrı hede
 kilidin yaşam süresini ve kaynak uyuşmazlığı reddini denetler. Test kanıtı
 [koşu sözleşmesinde](faz-test-matrisi.md) tarif edilir.
 
+**14 Aralık 2026, yerel doğrulama.** `5f60c9b6` kaynağında 22 fazın
+tamamı geçti. macOS'ta 1.871 başarı ve sıfır hata kaydedildi.
+[37 ortam testi](p36-ignored-kampanyasi-20261214.md) aynı kaynakta
+macOS, Linux ve Windows üzerinde sınandı. P36'nın bu kaynak için
+yerel çalıştırma eksiği kapandı. Matris sürerken başka bir hedefte
+Cargo envanteri çıkarıldı ve Clippy çalıştı. Matris kaynak kimliğini
+korudu.
+
 ## K-473 — İkili literal ve sonraki komut (K-459 Dilim D, ZM-ZEE-02)
 
 **Durum: KAPALI.** [Ürün H örneği](../dogfood/urun-h/imap-ham-baytlar/ana.dil)
@@ -2643,6 +2651,9 @@ durumları aynı okuyucuyla sınar. GB-218 depo içi kanıtla kapandı.
 Yazmayı sürdüremeyen eşin yuvası boşalır. Kardeş bağlantı hizmet alır.
 [Ürün H küçültmesi](../dogfood/urun-h/KOKEN.md) ile gerçek TCP üzerinde
 release profilinde üç milyon satır, tek bitiş satırı ve EOF doğrulandı.
+`5f60c9b6` koşusunda 117.777.805 baytlık yanıtın SHA-256 özeti
+`17ac44242d7b9d39d41df31c29eb61a505e04da48c1ef560703a161874a10906`
+bağımsız hesapla eşleşti. Diğer bağlantı NOOP yanıtını aldı.
 `ag_baglantisi_surec_testi`, `ag_baglantisi_tls_testi` ve
 `ag_baglantisi::testler` içindeki `yazma_suresi_` testleri, P020, spec/12
 §9, ADR-165 ve GB-224 bu genişletmeyi kapsıyor. Ürün ekibinin kendi
@@ -2680,6 +2691,11 @@ yazar. Yayındaki Linux paketi indirildi, paket özeti `ZEE-PAKETLERI.sha256`
 ile eşleşti; içindeki `dil` on altı üretim sitesinde çalışıyor (kurulum
 betiğiyle değil, doğrudan ikiliyle). Son `v1.0.0` için P27, P29, bağımsız güvenlik incelemesi ve kısmi
 ürün kapıları açık kalır.
+
+**14 Aralık eki.** İmzalı macOS arm64 paketinin CLI ve LSP ikilileri
+kurulum manifestiyle eşleşti. CLI sürüm yanıtı ve LSP başlatma yanıtı
+aynı `df5b2059` kaynağını bildirdi. [Yenilenen işçi sınaması](semantic-regresyon-korpusu.md)
+ile rc.4 arızası tekrar üretilemedi. İlk kesintinin nedeni açık kaldı.
 
 ## K-468 — Aynı paket bir derlemede bir kez çözülür
 

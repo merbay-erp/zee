@@ -25,6 +25,18 @@ medyanı karşılaştırılır; bir süreç hem %10 hem 32 MiB'ı aşarsa **KALD
 Rapor bütün örnekleri tablo olarak taşır; tarihçe satırı exact Git SHA,
 platform, rustc, süre, pencere, dönem sayıları, medyanlar ve sonucu taşır.
 
+## K-404 sonrası ölçüm
+
+**14 Aralık 2026.** Ortak oturum deposu değişikliğinin ardından
+temiz `9c3aa71f4211c83fda947270edeafbecc7b22813` kopyasında macOS
+arm64 ve Rust 1.93.1 ile 1.800 saniye ölçüm yapıldı. 60 saniyelik
+pencerelerle 16.538 derleme ve 16.538 LSP döngüsü tamamlandı.
+Isınma sonrasındaki ilk ve son RSS medyanları derleyicide
+20.752 → 20.928 KiB, dil sunucusunda 22.080 → 22.544 KiB
+oldu. İki süreç de kapıyı geçti. [Tarihçe](soak-gecmisi-v1.tsv)
+ölçülen kaynağı gösterir. Oturum yarışları iki süreçli web testlerinde
+sınanır. Bu ölçüm derleyici ve dil sunucusunu kapsar.
+
 ## Sınır
 
 Kapı sızıntı eğilimini ölçer, mutlak bellek bütçesini değil (spec/24).
