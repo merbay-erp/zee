@@ -6,8 +6,9 @@
 //! klasöründe geçici kopyadır. ToplayanIo süreç yönetimini taklit edemediği
 //! için toplu replay bu kipi atlar; Unix dışında sahte başarı yoktur.
 //!
-//! Bir grup 60 sn içinde 32 canlı işçiye ulaşmazsa son sağlık gövdesi,
-//! yöneticinin durumu ve stderr günlüğü test çıktısına yazılır: v1.0.0-rc.4
+//! Bir grup 60 sn içinde 32 canlı işçiye ulaşmazsa grubun başarılı sağlık
+//! okuma sayısı, son gövdesi, son yoklama hatası ve yöneticinin durumu ile
+//! stderr günlüğü test çıktısına yazılır. v1.0.0-rc.4
 //! sürüm kapısının ilk koşusunda bu vaka bir kez böyle düştü ve stderr
 //! atıldığı için neden belirlenemedi (yük altında altı koşuda yinelenmedi).
 #![allow(dead_code)]
@@ -15,16 +16,58 @@
 use std::path::Path;
 
 #[cfg(unix)]
-fn saglik_govdesi(kapi: u16) -> Option<String> {
+fn saglik_govdesi(kapi: u16) -> Result<String, String> {
     use std::io::{Read, Write};
-    let mut akis = std::net::TcpStream::connect(("127.0.0.1", kapi)).ok()?;
+    let mut akis =
+        std::net::TcpStream::connect(("127.0.0.1", kapi)).map_err(|e| format!("bağlanma: {e}"))?;
     akis.set_read_timeout(Some(std::time::Duration::from_secs(5)))
-        .ok()?;
+        .map_err(|e| format!("okuma süresi ayarı: {e}"))?;
     akis.write_all(b"GET /saglik HTTP/1.1\r\nHost: 127.0.0.1\r\n\r\n")
-        .ok()?;
+        .map_err(|e| format!("isteği yazma: {e}"))?;
     let mut yanit = String::new();
-    akis.read_to_string(&mut yanit).ok()?;
-    Some(yanit.split("\r\n\r\n").nth(1)?.to_string())
+    akis.read_to_string(&mut yanit)
+        .map_err(|e| format!("yanıtı okuma: {e}"))?;
+    yanit
+        .split("\r\n\r\n")
+        .nth(1)
+        .filter(|govde| !govde.is_empty())
+        .map(str::to_owned)
+        .ok_or_else(|| "HTTP ayrıştırma: sağlık gövdesi yok".to_owned())
+}
+
+#[derive(Default)]
+struct SaglikTanisi {
+    basarili: usize,
+    son_govde: Option<String>,
+    son_hata: Option<String>,
+}
+
+impl SaglikTanisi {
+    // Önceki gövde yalnızca tanıda kullanılır. PID'ler son denemeden gelmeli.
+    fn kaydet(&mut self, sonuc: Result<String, String>) -> &str {
+        match sonuc {
+            Ok(govde) => {
+                self.basarili += 1;
+                self.son_govde.insert(govde)
+            }
+            Err(hata) => {
+                self.son_hata = Some(hata);
+                ""
+            }
+        }
+    }
+}
+
+#[test]
+fn saglik_hatasi_onceki_govdeyi_yalniz_tani_icin_saklar() {
+    let mut tani = SaglikTanisi::default();
+    let govde = r#"{"canli":32}"#;
+    assert_eq!(tani.kaydet(Ok(govde.into())), govde);
+    assert_eq!(tani.kaydet(Err("yanıtı okuma".into())), "");
+    assert_eq!(tani.son_govde.as_deref(), Some(govde));
+    tani.kaydet(Ok(r#"{"canli":31}"#.into()));
+    assert_eq!(tani.son_hata.as_deref(), Some("yanıtı okuma"));
+    assert_eq!(tani.basarili, 2);
 }
 
 /// Linux: `/proc/<pid>/fd` soket inode'ları `/proc/net/tcp` içinde yerel ya
@@ -116,7 +159,7 @@ pub fn calistir(kaynak_yolu: &Path) -> (i64, Vec<String>) {
         let ana = proje.join("ana.dil");
         std::fs::copy(kaynak_yolu, &ana).expect("kaynak kopyası");
         let (mut miras_toplam, mut asili_toplam, mut eksik_grup) = (0, 0, 0);
-        for _ in 0..GRUP {
+        for sira in 1..=GRUP {
             let kapi = super::native_web_kopma_fixture::bos_kapi();
             let saglik = super::native_web_kopma_fixture::bos_kapi();
             let mut yonetici = Command::new(env!("CARGO_BIN_EXE_dil"))
@@ -176,11 +219,10 @@ pub fn calistir(kaynak_yolu: &Path) -> (i64, Vec<String>) {
                 let _ = y.join();
             }
             let son = Instant::now() + Duration::from_secs(60);
-            let mut son_govde = String::new();
+            let mut tani = SaglikTanisi::default();
             let pidler: Vec<u32> = loop {
-                let govde = saglik_govdesi(saglik).unwrap_or_default();
+                let govde = tani.kaydet(saglik_govdesi(saglik));
                 if govde.contains("\"canli\":32") || Instant::now() >= son {
-                    son_govde.clone_from(&govde);
                     break govde
                         .split("\"surecler\":[")
                         .nth(1)
@@ -205,9 +247,15 @@ pub fn calistir(kaynak_yolu: &Path) -> (i64, Vec<String>) {
                     .collect::<Vec<_>>()
                     .join("\n");
                 eprintln!(
-                    "K-345 tanı: {} işçi PID'i (32 beklenir); yönetici {:?}; sağlık gövdesi: {son_govde}\n--- yönetici stderr (son 40 satır) ---\n{kuyruk}",
+                    "K-345 tanı: grup {sira}/{GRUP}, {} işçi PID'i (32 beklenir), yönetici {:?}\n\
+                     Sağlık portu {saglik}, işçiler beklenirken okunan yanıt sayısı {}\n\
+                     Son sağlık gövdesi: {}\nSon yoklama hatası: {}\n\
+                     --- yönetici stderr (son 40 satır) ---\n{kuyruk}",
                     pidler.len(),
-                    yonetici.try_wait()
+                    yonetici.try_wait(),
+                    tani.basarili,
+                    tani.son_govde.as_deref().unwrap_or("yok"),
+                    tani.son_hata.as_deref().unwrap_or("yok"),
                 );
             }
             let miras = tutulan_soketler(saglik, &pidler);

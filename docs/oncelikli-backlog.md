@@ -2583,12 +2583,17 @@ onayladı; freeze sınıfı `dogfood-change` (ürün H). Kanıt:
 olumsuz vaka), `kaynak_sinirlari::testler`, spec/12 ve spec/24 ZORUNLU
 maddeler, ADR-165 eki, GB-218. Gerçek soket vakası 13 Aralık'ta eklendi:
 `ag_baglantisi_surec_testi::buyuk_yanit_gercek_sokette_geri_basincla_kesilmeden_yazilir`
-gerçek süreç ve gerçek TCP ile 600.000 satırlık yanıtı, istemci üç saniye
-okumazken (geri basınç) kayıpsız ve sırayla alır; pay sıfırlanınca aynı test
-416.666. satırda `C023` ile düşer. Ürün H'nin kendi ortamındaki ölçümü
-gelmedi; bu depo içi kanıttır. "Yazma ilerlemiyorsa N saniyede kapat" isteği
-ayrı iştir ve açılmadı.
-v1.0.0-rc.4 kaynağında yoktur.
+gerçek süreçte istemcinin okumayı üç saniye geciktirdiği TCP yanıtını
+sınar. 13 Aralık'ta pay sıfırlandığında 416.666. satırda `C023` görüldü.
+14 Aralık'ta denetim sıkılaştırıldı. Artık 600.000 satırın tümü CRLF dahil
+sırayla eşleşmeli, tek bitiş satırının hemen ardından EOF gelmelidir.
+`buyuk_yanit_denetimi_bozuk_eksik_ve_fazla_satirlari_reddeder` bozuk önek,
+yanlış UID, hatalı satır sonu, eksik satır ve bitişten sonraki ek veri gibi
+durumları aynı okuyucuyla sınar. GB-218 depo içi kanıtla kapandı.
+Çekirdek tamponunun dolma anı ölçülmedi. Ürün H'nin kendi ortamındaki
+ölçümü henüz gelmedi. "Yazma ilerlemiyorsa N saniyede kapat" isteği ayrı
+iştir ve açılmadı. K-471, v1.0.0-rc.4 kaynağında yoktur.
+
 ## K-470 — Çözülemeyen birim için kök neden notu
 
 **Durum: KAPALI.** Freeze sınıfı `bugfix`; K-467'nin açık bıraktığı parça

@@ -1183,38 +1183,84 @@ const BUYUK_YANIT_SUNUCUSU: &str = r#"# K-471 test: gerçek sokette büyük yan�
     bağlantıyı kapat
 "#;
 
-/// K-471: gerçek süreç ve gerçek TCP. İstemci komutu gönderip üç saniye hiç
-/// okumaz; çekirdek tamponları dolar ve sunucunun yazması geri basınçla
-/// bekler. Sonra tüm yanıt okunur: satır kaybı, sıra bozulması ve `C023`
-/// olmamalıdır (yazılan bayt payı adım bütçesini yanıt boyunca doldurur).
+fn yanit_satirini_denetle(
+    okuyucu: &mut impl BufRead,
+    sira: usize,
+    beklenen: &str,
+) -> Result<(), String> {
+    let mut gelen = String::new();
+    let adet = okuyucu
+        .read_line(&mut gelen)
+        .map_err(|hata| format!("{sira}. satır okunamadı: {hata}"))?;
+    if adet == 0 {
+        return Err(format!("{sira}. satır beklenirken erken EOF"));
+    }
+    if gelen != beklenen {
+        return Err(format!(
+            "{sira}. satırda {beklenen:?} beklendi, {gelen:?} geldi"
+        ));
+    }
+    Ok(())
+}
+
+fn buyuk_yaniti_denetle(okuyucu: &mut impl BufRead, adet: usize) -> Result<(), String> {
+    for sira in 1..=adet {
+        let satir = format!("* {sira} FETCH (UID {sira} FLAGS ())\r\n");
+        yanit_satirini_denetle(okuyucu, sira, &satir)?;
+    }
+    yanit_satirini_denetle(okuyucu, adet + 1, "A1 OK bitti\r\n")?;
+    // Boş bir CRLF satırı bile fazladır. Önce BufReader'da kalan baytları gör.
+    let kalan = okuyucu
+        .fill_buf()
+        .map_err(|hata| format!("{}. satırdan sonra EOF okunamadı: {hata}", adet + 1))?;
+    if !kalan.is_empty() {
+        return Err(format!("{}. satırda EOF yerine ek veri geldi", adet + 2));
+    }
+    Ok(())
+}
+
+#[test]
+fn buyuk_yanit_denetimi_bozuk_eksik_ve_fazla_satirlari_reddeder() {
+    let tam = "* 1 FETCH (UID 1 FLAGS ())\r\n* 2 FETCH (UID 2 FLAGS ())\r\nA1 OK bitti\r\n";
+    buyuk_yaniti_denetle(&mut tam.as_bytes(), 2).unwrap();
+    for (bozuk, sira) in [
+        (tam.replace("* 2", "? 2"), 2),
+        (tam.replace("UID 2", "UID 1"), 2),
+        (tam.replacen("\r\n", "\n", 1), 1),
+        (tam.replace("* 2 FETCH (UID 2 FLAGS ())\r\n", ""), 2),
+        (tam.replace("A1 OK bitti\r\n", ""), 3),
+        (tam.replace("A1 OK", "A1 NO"), 3),
+        (format!("{tam}\r\n"), 4),
+        (format!("{tam}fazla\r\n"), 4),
+        (format!("{tam}x"), 4),
+    ] {
+        let hata = buyuk_yaniti_denetle(&mut bozuk.as_bytes(), 2).unwrap_err();
+        assert!(hata.starts_with(&format!("{sira}. satır")), "{hata}");
+    }
+}
+
+fn buyuk_yaniti_iste(mut a: Istemci) -> Result<(), String> {
+    yanit_satirini_denetle(&mut a.okuyucu, 0, "+ hazır\r\n")?;
+    a.akis
+        .write_all(b"A1 FETCH\r\n")
+        .map_err(|hata| format!("FETCH gönderilemedi: {hata}"))?;
+    std::thread::sleep(Duration::from_secs(3));
+    buyuk_yaniti_denetle(&mut a.okuyucu, 600_000)
+}
+
+/// K-471: gerçek süreç ve gerçek TCP. İstemci komutu gönderip üç saniye
+/// okumaz. Gecikmeli okumada tüm yanıt sırayla ve C023 olmadan gelmelidir.
+/// Çekirdek tamponunun ne zaman dolduğu ayrıca ölçülmez.
 #[test]
 fn buyuk_yanit_gercek_sokette_geri_basincla_kesilmeden_yazilir() {
     let ayarlar = "bağlantı_boşta_süresi 120 olsun\n";
     let mut sunucu = Sunucu::baslat(ayarlar, BUYUK_YANIT_SUNUCUSU, None);
-    let mut a = yavas_istemci(&mut sunucu);
-    assert_eq!(a.satir(), "+ hazır");
-    a.gonder(b"A1 FETCH\r\n");
-    std::thread::sleep(Duration::from_secs(3));
-    let (mut adet, mut son) = (0usize, String::new());
-    loop {
-        let satir = a.satir();
-        if satir.is_empty() {
-            break;
-        }
-        adet += 1;
-        if satir.starts_with("* ") {
-            assert_eq!(
-                satir,
-                format!("* {adet} FETCH (UID {adet} FLAGS ())"),
-                "satır sırası"
-            );
-        }
-        son = satir;
-    }
+    let sonuc = buyuk_yaniti_iste(yavas_istemci(&mut sunucu));
     sunucu.sigterm();
     let (kod, stderr) = sunucu.bitir(Duration::from_secs(60));
-    assert_eq!(adet, 600_001, "son satır {son:?}; {stderr}");
-    assert_eq!(son, "A1 OK bitti", "{stderr}");
+    if let Err(hata) = sonuc {
+        panic!("{hata}; sunucu çıkışı {kod:?}, stderr: {stderr}");
+    }
     assert_eq!(kod, Some(0), "{stderr}");
     assert!(!stderr.contains("C023"), "{stderr}");
 }

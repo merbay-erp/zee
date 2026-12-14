@@ -603,6 +603,12 @@ deterministik kanıt `saglik_yaniti_kopya_acikken_de_baglantiyi_bitirir`
 birim testidir. Linux'ta accept4 atomik olduğundan kip değişmez sonucu
 doğrular. Toplu replay bu kipi atlar; Unix dışında görünür ignored.
 
+Eksik grupta test, 60 saniyelik bekleme sırasında kaç yanıt okuyabildiğini,
+son dolu sağlık gövdesini ve son başarısız yoklamanın hangi aşamada kaldığını
+ayrı gösterir. Grup sırası, port, yöneticinin durumu ve son 40 stderr satırı
+aynı kayıtta yer alır. Önceki gövde yalnız tanı içindir. İşçi sayısı için
+son deneme kullanılır. rc.4 ilk koşusundaki eksik grubun nedeni hâlâ açık.
+
 ## Native ayrı port birincillik kipi (K-341)
 
 `cli` fazındaki `native-ayri-port-birincil` kipi kaynağı Cargo hedef

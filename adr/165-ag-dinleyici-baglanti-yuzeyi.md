@@ -355,6 +355,14 @@ sorunu yalnız tek biçim için çözer). Elenen: yazmayı birim sınırı yapma
 Kanıt: `compiler/tests/baglanti_butce_yenileme_testi.rs` (600.000 satırlık
 yanıt pay olmadan `C023`, payla tamam; `yazmayı dene` biçimi; az yazıp çok
 hesaplayan döngü ve boş parça döngüsü `C023`), `kaynak_sinirlari::testler`.
-Açık: kanıt sahte bağlantıyladır; gerçek soket üzerinde geri basınçla uçtan
-uca vaka yok.
+
+13–14 Aralık 2026'da gerçek süreç ve TCP kanıtı eklendi.
+`ag_baglantisi_surec_testi::buyuk_yanit_gercek_sokette_geri_basincla_kesilmeden_yazilir`
+istemcinin okumayı üç saniye geciktirdiği durumda 600.000 yanıt satırının
+her birini sıra numarası, UID ve CRLF dahil karşılaştırır. Ardından tek
+`A1 OK bitti` satırı ve hemen EOF bekler. Sunucu başarıyla çıkmalı ve
+`C023` üretmemelidir. Aynı okuyucunun bozuk ve eksik satırlarla bitişten
+sonraki ek veriyi reddettiği bellekte de sınanır. GB-218'in depo içi kanıtı
+tamamlandı. Çekirdek tamponunun dolma anı ölçülmedi. Ürün H ortamındaki
+doğrulama ayrıca bekleniyor.
 

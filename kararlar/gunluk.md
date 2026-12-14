@@ -1,5 +1,14 @@
 # Syntax karar günlüğü
 
+## K-471 ve K-345 süreç sınamaları (14 Aralık 2026)
+
+- K-471 için her yanıt satırı, son yanıt ve EOF ayrı doğrulanır. Bozuk bir
+  önek eskiden satır sayısına katılıyor, içerik denetimini atlıyordu.
+  GB-218'in depo içi gerçek TCP kanıtı tamamlandı. Ürün ölçümü ayrıdır.
+- K-345'te bir yoklama hatası önceki sağlık gövdesini tanıdan siliyordu.
+  Artık ikisi de saklanır. 32 işçi şartı ve süreler aynı kaldı. İlk rc.4
+  koşusundaki hatanın nedeni bilinmiyor.
+
 ## K-471 gerçek soket vakası (13 Aralık 2026)
 
 - Açık kalan uçtan uca vaka eklendi: gerçek süreç, gerçek TCP, istemci üç
