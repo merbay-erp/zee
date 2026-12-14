@@ -80,6 +80,7 @@ fn saglik_tam_ve_benzersiz_hazir_grup_ister() {
 #[derive(Default)]
 struct SaglikTanisi {
     basarili: usize,
+    son_yoklama: Option<&'static str>,
     son_govde: Option<String>,
     son_hata: Option<String>,
     son_gecis: Option<String>,
@@ -90,13 +91,16 @@ impl SaglikTanisi {
     fn kaydet(&mut self, sonuc: Result<String, String>) -> &str {
         match sonuc {
             Ok(govde) => {
+                self.son_yoklama = Some("HTTP 200");
                 self.basarili += 1;
                 self.son_govde.insert(govde)
             }
             Err(hata) => {
                 if hata.starts_with("HTTP 503: ") {
+                    self.son_yoklama = Some("HTTP 503");
                     self.son_gecis = Some(hata);
                 } else {
+                    self.son_yoklama = Some("yoklama hatası");
                     self.son_hata = Some(hata);
                 }
                 ""
@@ -115,8 +119,11 @@ fn saglik_hatasi_onceki_govdeyi_yalniz_tani_icin_saklar() {
     tani.kaydet(Ok(r#"{"canli":31}"#.into()));
     assert_eq!(tani.son_hata.as_deref(), Some("yanıtı okuma"));
     assert_eq!(tani.basarili, 2);
+    assert_eq!(tani.son_yoklama, Some("HTTP 200"));
     assert_eq!(tani.kaydet(Err("HTTP 503: eksik".into())), "");
+    assert_eq!(tani.son_yoklama, Some("HTTP 503"));
     tani.kaydet(Err("EOF".into()));
+    assert_eq!(tani.son_yoklama, Some("yoklama hatası"));
     assert_eq!(tani.son_gecis.as_deref(), Some("HTTP 503: eksik"));
 }
 
@@ -268,7 +275,8 @@ pub fn calistir(kaynak_yolu: &Path) -> (i64, Vec<String>) {
             for y in yoklayicilar {
                 let _ = y.join();
             }
-            let son = Instant::now() + Duration::from_secs(60);
+            let baslangic = Instant::now();
+            let son = baslangic + Duration::from_secs(60);
             let mut tani = SaglikTanisi::default();
             let pidler: Vec<u32> = loop {
                 let govde = tani.kaydet(saglik_govdesi(saglik));
@@ -293,13 +301,15 @@ pub fn calistir(kaynak_yolu: &Path) -> (i64, Vec<String>) {
                     .collect::<Vec<_>>()
                     .join("\n");
                 eprintln!(
-                    "K-345 tanı: grup {sira}/{GRUP}, {} işçi PID'i (32 beklenir), yönetici {:?}\n\
+                    "K-345 tanı: grup {sira}/{GRUP}, 32 ayrı canlı işçi doğrulanamadı, yönetici {:?}\n\
                      Sağlık portu {saglik}, işçiler beklenirken okunan yanıt sayısı {}\n\
-                     Son sağlık gövdesi: {}\nSon geçiş: {}\nSon yoklama hatası: {}\n\
+                     Bekleme: {:?}, son deneme: {}\n\
+                     Son HTTP 200 gövdesi: {}\nSon geçiş: {}\nSon yoklama hatası: {}\n\
                      --- yönetici stderr (son 40 satır) ---\n{kuyruk}",
-                    pidler.len(),
                     yonetici.try_wait(),
                     tani.basarili,
+                    baslangic.elapsed(),
+                    tani.son_yoklama.unwrap_or("yok"),
                     tani.son_govde.as_deref().unwrap_or("yok"),
                     tani.son_gecis.as_deref().unwrap_or("yok"),
                     tani.son_hata.as_deref().unwrap_or("yok"),

@@ -1,5 +1,30 @@
 # Syntax karar günlüğü
 
+## K-390 ve K-376 — Tanı ve beyan kayıtları (14 Aralık 2026)
+
+İlk tam matris, Ürün H ve J beyanlarının özetinde iki eksik kayıt ve
+[kimlik tablosu](../compiler/tests/fixtures/tani-kimlikleri-v1.tsv) ile
+[katalog](../docs/hata-katalogu.md) arasında fark buldu. T028 yapı alanı
+hatasını, P018 geçersiz dinleyici bildirimini göstermeye devam eder.
+Açıklamalar, salt okunur MX alanı ile TCP ve UDP biçimlerini de kapsar.
+[Üretilen özet](../docs/kanit-ozeti.md) iki beyanı da içerir.
+
+## K-345 — Eksik işçi grubunda son yoklama (14 Aralık 2026)
+
+Başarısız beklemenin boş dönüşü, tanıda hep sıfır PID gösteriyordu.
+[Koşucu](../compiler/tests/semantic_regresyon/native_isci_saglik_mirasi.rs)
+artık 32 ayrı canlı işçinin doğrulanamadığını, geçen süreyi ve en son
+hangi yanıtı aldığını bildirir. Son tam gövde ve hata ayrı saklanır.
+Başarı koşulu ve 60 saniyelik bütçe değişmedi.
+
+## K-283 — Linux hizmetinin yeniden başlamasını doğrulama (14 Aralık 2026)
+
+`9c3aa71f` üzerinde systemd 255.4, çok iş parçacıklı yardımcı süreçlere
+SIGKILL gönderirken EINVAL döndürdü. İlk koşu ve dört tekrar aynı adımda
+kaldı. [Test](../scripts/tests/http-service-native.py) bu sürümde ana
+sürecin kaybını tetikler. Eski süreçler kaldığında veya yeni çalıştırma
+kimliği ve sayaç uyuşmadığında kabul verilmez. Üretim birimi değişmedi.
+
 ## K-281 — İmzalı PDF örneği (14 Aralık 2026)
 
 Ortam sınamasında HTTP kalıbı T054 verdi. [Örnek](../golden/pdf-plugin/ana.dil)

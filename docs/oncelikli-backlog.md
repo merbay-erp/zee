@@ -1838,6 +1838,12 @@ Yeni kaynak dalgası bu S kanıtını kendi derleyici kabulü sayamaz.
 
 ## K-281–K-294 — 15 Ekim ikinci teknik dalga
 
+**K-283 · 14 Aralık 2026.** Linux üzerinde HTTP hizmetini yeniden
+başlatma sınaması, systemd 255'te ana süreç kaybını tetikler. Önceki
+cgroup'un boşalması, yeni çalıştırma kimliği, sayaçta tek artış ve
+iki işçiden yeniden alınan sağlıklı yanıtlar birlikte aranır.
+[Karar](../adr/140-surekli-http-user-service.md).
+
 **K-281, 14 Aralık 2026.** PDF örneğinin makbuz okuması K-448'in
 yerel JSON kalıbına taşındı. Ağ izni istemeden başarı, belirsiz durum,
 eksik, yanlış türde, yinelenen ve bozuk alanlar standart
@@ -5427,7 +5433,9 @@ regression `cli/isci-grubu-saglik-mirasi` (lsof//proc); 40 grupta miras
 14 Aralık ek kanıtı. Gerçek yönetici testi, yalnız aynı tam HTTP 200
 yanıtında hazır durumu, 32 canlı işçi ve 32 ayrı PID görünce geçer.
 Eksik grup, yinelenen PID ve önceki gövdenin yanlış kullanımı ayrı test
-edilir. İlk rc.4 koşusunun stderr kaydı yoktur. Tarihsel kesintinin
+edilir. Son yoklama türü ve bekleme süresi, eski gövdenin veya boş
+listenin güncel işçi sayısı sanılmasını önler. İlk rc.4 koşusunun stderr
+kaydı yoktur. Tarihsel kesintinin
 nedeni açık kalır. [Korpus](semantic-regresyon-korpusu.md).
 
 ## K-343 — systemd soketiyle kesintisiz yeniden başlatma (zee-cekirdek B6)

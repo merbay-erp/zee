@@ -630,7 +630,10 @@ Eksik grupta test, 60 saniyelik bekleme sırasında kaç yanıt okuyabildiğini,
 son dolu sağlık gövdesini ve son başarısız yoklamanın hangi aşamada kaldığını
 ayrı gösterir. Grup sırası, port, yöneticinin durumu ve son 40 stderr satırı
 aynı kayıtta yer alır. Önceki gövde yalnız tanı içindir. İşçi sayısı için
-son deneme kullanılır. rc.4 ilk koşusundaki eksik grubun nedeni hâlâ açık.
+son deneme kullanılır. Bekleme süresi ve son denemenin HTTP 200, HTTP 503
+ya da yoklama hatası olduğu ayrıca yazılır. Hazır grup doğrulanamadığında
+boş dönen PID listesi, sıfır canlı işçi gözlemi olarak sunulmaz. rc.4 ilk
+koşusundaki eksik grubun nedeni hâlâ açık.
 
 14 Aralık 2026'da macOS üzerinde, `59125849` tabanında bu sınama
 değişikliğiyle yapılan yerel tekrarların 14'ü de geçti. Her tekrarda üç

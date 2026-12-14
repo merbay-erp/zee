@@ -24,6 +24,53 @@ def request(port,path):
 def port():
     with socket.socket()as s:s.bind(('127.0.0.1',0));return s.getsockname()[1]
 
+HTTP_UNIT='zee-http.service'
+
+def invocation(c,label):
+    raw=c.system(label,'show',HTTP_UNIT,'--property=InvocationID,NRestarts,ControlGroup,ActiveState,KillMode,SendSIGKILL')
+    props=dict(row.split('=',1) for row in raw.decode().splitlines())
+    ident=props['InvocationID']
+    c.need(len(ident)==32 and all(k in '0123456789abcdef' for k in ident) and ident!='0'*32)
+    c.need(props['ActiveState']=='active' and props['KillMode']=='mixed' and props['SendSIGKILL']=='yes')
+    group=props['ControlGroup']
+    c.need(group.startswith('/user.slice/') and '..' not in Path(group).parts and Path(group).name==HTTP_UNIT)
+    c.need(props['NRestarts'].isascii() and props['NRestarts'].isdigit())
+    return ident,int(props['NRestarts']),group
+
+def drained(c,group):
+    # cgroup v2 reports the whole subtree. A removed cgroup has no remaining members.
+    events=Path('/sys/fs/cgroup')/group.lstrip('/')/'cgroup.events'
+    try:
+        with events.open('rb') as stream:data=stream.read(4097)
+    except FileNotFoundError:return not events.parent.exists()
+    c.need(len(data)<=4096)
+    states=[line for line in data.splitlines() if line.startswith(b'populated ')]
+    c.need(states in ([b'populated 0'],[b'populated 1']))
+    return states==[b'populated 0']
+
+def fail_owned_http(c):
+    c.need(HTTP_UNIT in c.units)
+    manager=c.system('manager-version','show','--property=Version','--value').strip()
+    c.need(manager)
+    # systemd 255 can report EINVAL when signalling multithreaded auxiliaries.
+    # Fail only the owned main process there. Require mixed-mode cleanup before RestartSec=5.
+    previous=None
+    if manager.split(b'.',1)[0]==b'255':
+        previous=invocation(c,'before-restart')
+        c.need(not drained(c,previous[2]))
+    restart_ns=time.time_ns()
+    target='--kill-whom=main' if previous else '--kill-who=all'
+    c.system('kill-owned-http','kill',target,'--signal=SIGKILL',HTTP_UNIT)
+    if previous:c.wait(lambda:drained(c,previous[2]) and c.empty(HTTP_UNIT),4)
+    return restart_ns,previous
+
+def restart_evidence(c,previous):
+    if previous is None:return {}
+    old_id,old_count,old_group=previous
+    new_id,new_count,new_group=invocation(c,'after-restart')
+    c.need(new_id!=old_id and new_count==old_count+1 and new_group==old_group)
+    return dict(invocation_changed=True,restarts_before=old_count,restarts_after=new_count,previous_cgroup_drained=True)
+
 def main():
     p=argparse.ArgumentParser()
     for n in ('repo','dil','postgres-bin-dir','out'):p.add_argument('--'+n,type=Path,required=True)
@@ -82,8 +129,11 @@ def main():
             c.need([request(p0,'/limit')[0]for _ in range(101)]==[200]*100+[429])
         c.wait(lambda:ready(True),60)
         c.record('actual-HUP-config100-to101-native-quota',zero_downtime_claim=False)
-        restart_ns=time.time_ns();c.system('kill-owned-http','kill','--kill-who=all','--signal=SIGKILL','zee-http.service');c.wait(lambda:ready(True) and gate.stat().st_mtime_ns>restart_ns,90)
-        c.wait(lambda:all(successful(p0,'/hazir')for p0 in ports),90);c.record('actual-owned-unit-failure-systemd-restart',pid_adoption=False)
+        restart_ns,previous=fail_owned_http(c)
+        c.wait(lambda:ready(True) and gate.stat().st_mtime_ns>restart_ns,90)
+        c.wait(lambda:all(successful(p0,'/hazir')for p0 in ports),90)
+        if previous:c.proof['restart']=restart_evidence(c,previous)
+        c.record('actual-owned-unit-failure-systemd-restart',pid_adoption=False)
         result=[]
         def slow():
             try:result.append(request(ports[0],'/yavas'))

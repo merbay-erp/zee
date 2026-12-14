@@ -62,6 +62,16 @@ sadece main süreç başladı demektir; sd_notify/application-ready veya SLA de�
 
 ## HUP, stop ve restart
 
+**K-283 yeniden başlatma testi.** Systemd 255 kullanan izole Linux
+oturumunda test, kendisinin kurduğu `zee-http.service` biriminin ana
+sürecine SIGKILL gönderir. Önce `KillMode=mixed` ve `SendSIGKILL=yes`
+denetlenir. Sinyal komutunun ardından test, eski cgroup'un boşalmasını
+veya kaybolmasını dört saniyelik bütçeyle denetler. Aynı birimin
+`InvocationID` değeri değişmeli, `NRestarts` bir artmalı ve iki işçi de
+yeni hazırlık kaydından sonra HTTP 200 dönmelidir. Diğer systemd
+sürümlerinde test bütün birime sinyal gönderir. Bu ayrım sadece
+[Linux kabul koşucusuna](../scripts/tests/http-service-native.py) aittir.
+
 Rendered unit ExecReload=/bin/kill -HUP $MAINPID ile mevcut sıralı worker restart'ını
 kullanır. Native config validation ve yeni generation freshness korunur; sıfır
 kesinti, in-place reload veya rollback sözü yoktur. Unit Restart=on-failure;

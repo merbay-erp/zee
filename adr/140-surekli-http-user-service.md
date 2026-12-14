@@ -40,3 +40,19 @@ development-channel precondition eksikliği ve eski hashleri dış kanıtta koru
 K-306 / GB-115 dar kapsamda kapalı. Canonical Rust kökü, ilk çocuk öncesi handler, yapışkan iptal/başarısızlık ve kısmi cleanup; yalnız iki kabul tüketicisi için foreground PostgreSQL özgün Popen sahipliği düzeltildi. Üretim servis davranışı ve mevcut dispatcher4/HTTP7 oracle değişmedi.
 
 Kaynak doğrulaması, ikinci denemenin geçen 12 komutu ile yalnız EOF boşluk düzeltmesinden sonra yeniden geçen beş komuta dayanır; 15 kapının bütünü yeniden çalışmış gösterilmez. Temiz `7d5e4b0` kaynak commit’i ve exact ağaç kayıtlıdır. Fresh yeni kaynakta iki mevcut Cargo sahibi üzerinden dispatcher4 ve HTTP7 geçti; 102 komutluk bootstrap48/build18/dispatcher18/HTTP18 zinciri ve özgün owner kapanışı doğrulandı. Foreground PostgreSQL normal SIGINT/exit0/reaped; iki kabul rolünün sahipli unit/path temizliği, manager running son durumu, guest/host bütün özgün sahiplerin reap sonucu ve VM normal exit0 kapanışı doğrulandı; fallback kullanılmadı, host runtime kaldırıldı. Yeni kaynak tam15 kapısı geçti (1136,782 sn); gerçek tam faz 998/1023 geçti, 0 başarısız, 25 ignored. C12 12 tarihsel + 5 yeniden komut birleşimi bu yeni tam15 sonuçtan ayrıdır. Temiz kaynak commit’i 42ca6817c010e97cb6dd5ff73cb7f7cd970984aa, tree 5585785367353af22dd35b539b50ce4233dbbac2; kaynakgate4 tested overlay ve sourcecommit3/özgün owner makbuzları eşleşti, kaynak341 pini ve production175 sınırı korundu. K-306/GB-115 dar kapanışı yalnız bu exact belge kümesinin son11 kapısı ve tested-overlay temiz kayıt commit’i makbuzlarıyla geçerlidir: E/k306-final-gates-1/PROOF.json, E/k306-final-gates-controller-1.json, E/k306-final-commit-1.json ve E/k306-final-commit-controller-1.json. Bu metin kendi başına kapı veya commit kanıtı değildir. Tarihsel S3 sonuçları korunur; ürün/provider/platform kapsamı genişlemez. [Güncel exact kaynak ve kanıt](../docs/urunlesme-k298-kabul-20261016.md).
+
+## K-283 · systemd 255 üzerinde ana süreç kaybı (14 Aralık 2026)
+
+Linux 6.8 ve systemd 255.4 kullanıcı yöneticisinde, tüm birime SIGKILL
+gönderme denemesi çok iş parçacıklı yardımcılar varken EINVAL ile
+sonuçlanabiliyor. Aynı hata geçici bağımsız birimlerde de gözlendi.
+Hata durumunu başarı saymak gerçek bir temizlik sorununu gizleyebilir.
+
+Bu sürümde [kabul koşucusu](../scripts/tests/http-service-native.py)
+yalnız sahipli birimin ana sürecini sonlandırır. Alt süreçlerin kapanmasını
+birimin mevcut karma sonlandırma ilkesi sağlar. Test eski cgroup'un
+boşaldığını, `InvocationID` değerinin değiştiğini, `NRestarts` sayacının
+bir arttığını ve yeni hazırlık kaydının her iki işçide de karşılık
+bulduğunu denetler. Başarısız bir çağrının sonucu göz ardı edilmez.
+[Hizmet sözleşmesi](../docs/http-service.md) ve diğer sürümlerdeki
+tüm birim sınaması korunur.
