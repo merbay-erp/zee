@@ -90,6 +90,38 @@ fn baska_postla_cakisiyor(program: &Program, dav: &str, dav_onekli: bool) -> boo
     })
 }
 
+fn dav_politikasi_olmayan_rota(
+    yontem: HttpYontemi,
+    satir: usize,
+    dogrudan: &OnbellekIzi,
+) -> Result<(), Tani> {
+    if matches!(
+        yontem,
+        HttpYontemi::Propfind
+            | HttpYontemi::Report
+            | HttpYontemi::Mkcalendar
+            | HttpYontemi::Proppatch
+            | HttpYontemi::Mkcol
+    ) {
+        let mesaj = format!(
+            "{} rotası yalnız `dav istemcisi gerekli` politikasıyla yazılır.",
+            yontem.yazimi()
+        );
+        let oneri = "Rotanın ilk satırına `dav istemcisi gerekli` yaz. Bu yöntem yalnız kimlikli DAV istemci rotalarında kullanılabilir.";
+        return Err(Tani::yeni("T064", mesaj, satir, 1, 1).onerili(oneri.into()));
+    }
+    if let Some(satir) = dogrudan.baslik {
+        return Err(baslik_tanisi(satir));
+    }
+    if let Some(satir) = dogrudan.etag {
+        return Err(etag_tanisi(
+            satir,
+            "ETag yalnız `dav istemcisi gerekli` rotasında yazılır.",
+        ));
+    }
+    Ok(())
+}
+
 /// Rota başına DAV sınıfı kuralları; `rota` bir `IstekGeldiginde` cümlesidir.
 pub(super) fn rotayi_denetle(
     program: &Program,
@@ -109,39 +141,7 @@ pub(super) fn rotayi_denetle(
         return Ok(());
     };
     let Some(politika) = dav_mi(govde) else {
-        if matches!(
-            yontem,
-            HttpYontemi::Propfind
-                | HttpYontemi::Report
-                | HttpYontemi::Mkcalendar
-                | HttpYontemi::Proppatch
-                | HttpYontemi::Mkcol
-        ) {
-            return Err(Tani::yeni(
-                "T064",
-                format!(
-                    "{} rotası yalnız `dav istemcisi gerekli` politikasıyla yazılır.",
-                    yontem.yazimi()
-                ),
-                *satir,
-                1,
-                1,
-            )
-            .onerili(
-                "Rotanın ilk satırına `dav istemcisi gerekli` yaz. Bu yöntem yalnız kimlikli DAV istemci rotalarında kullanılabilir."
-                    .into(),
-            ));
-        }
-        if let Some(satir) = dogrudan.baslik {
-            return Err(baslik_tanisi(satir));
-        }
-        if let Some(satir) = dogrudan.etag {
-            return Err(etag_tanisi(
-                satir,
-                "ETag yalnız `dav istemcisi gerekli` rotasında yazılır.",
-            ));
-        }
-        return Ok(());
+        return dav_politikasi_olmayan_rota(yontem, *satir, dogrudan);
     };
     if let Some(satir) = dogrudan.etag_ikinci {
         return Err(etag_tanisi(satir, "DAV rotasında ETag bir kez yazılır."));

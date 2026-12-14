@@ -223,9 +223,11 @@ geçti.
 gerçek süreç testi; beklenen çıkış 0, gelen 1). Aynı test hemen ardından tek
 başına beş kez geçti; düşüş sırasında makinede başka bir sistem servisi yüksek
 işlemci kullanıyordu. Olası neden yük altında zamanlamadır; kök neden
-incelenmedi. 13 Aralık incelemesi: düşen koşuda bir grup 60 sn içinde 32 canlı
-işçiye ulaşmadı; sekiz yükleyici süreç altında altı tam koşuda yinelenmedi ve
-neden belirlenemedi. Test o günden beri eksik grupta yönetici günlüğünü yazar. İkinci koşu aynı kaynakta, yalnız ilk koşunun ürettiği hedef
+incelenmedi. 13 Aralık incelemesinde testin bir grupta 60 sn içinde 32
+canlı işçiyi doğrulayamadığı görüldü. Sekiz yükleyici süreç altında altı tam
+koşuda hata yinelenmedi. [14 Aralık deneylerinde](semantic-regresyon-korpusu.md)
+başlatma arızası ve sağlık portunun gözlenememesi aynı sonucu verdi.
+Özgün hata günlüğü bu iki durumu ayırmaya yetmiyor. Test o günden beri eksik grupta yönetici günlüğünü yazar. İkinci koşu aynı kaynakta, yalnız ilk koşunun ürettiği hedef
 klasörüyle geçti (1812 geçti, 0 kaldı, 37 yok sayıldı); ikilinin `source_sha`
 değeri adayla aynıdır. Hedef klasörü başka worktree ile paylaşılmadı.
 

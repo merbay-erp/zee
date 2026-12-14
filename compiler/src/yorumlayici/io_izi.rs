@@ -215,6 +215,37 @@ fn turlu_durumlu_yanit_semasi(olay: &IzOlay) -> Result<(), String> {
     }
 }
 
+fn http_getir_semasi(olay: &IzOlay) -> Result<(), String> {
+    let arguman_gecerli = match olay.argumanlar.as_slice() {
+        [_, etiket] if etiket == "yok" => true,
+        [_, etiket, sure] if etiket == "var" && kanonik_tamsayi::<i64>(sure) => true,
+        _ => false,
+    };
+    let sonuc_gecerli = match olay.sonuc.as_slice() {
+        [etiket, durum, _] if etiket == "ok" && kanonik_tamsayi::<i64>(durum) => true,
+        [etiket, _] if etiket == "hata" => true,
+        _ => false,
+    };
+    if arguman_gecerli && sonuc_gecerli {
+        Ok(())
+    } else {
+        Err("HTTP argüman/sonuç şeması geçersiz".into())
+    }
+}
+
+fn zaman_semasi(olay: &IzOlay) -> Result<(), String> {
+    alan_sayisi(olay, 0, 5)?;
+    let gecerli = kanonik_tamsayi::<i64>(&olay.sonuc[0])
+        && olay.sonuc[1..]
+            .iter()
+            .all(|alan| kanonik_tamsayi::<u32>(alan));
+    if gecerli {
+        Ok(())
+    } else {
+        Err("zaman alanları kanonik sayı olmalı".into())
+    }
+}
+
 fn olay_semasini_denetle(olay: &IzOlay) -> Result<(), String> {
     match olay.islem.as_str() {
         "yazdir" | "yanit_gonder" => alan_sayisi(olay, 1, 0),
@@ -274,18 +305,7 @@ fn olay_semasini_denetle(olay: &IzOlay) -> Result<(), String> {
                 veritabani_degistirme_coz(&olay.sonuc).map(|_| ())
             }
         }
-        "simdi" => {
-            alan_sayisi(olay, 0, 5)?;
-            let gecerli = kanonik_tamsayi::<i64>(&olay.sonuc[0])
-                && olay.sonuc[1..]
-                    .iter()
-                    .all(|alan| kanonik_tamsayi::<u32>(alan));
-            if gecerli {
-                Ok(())
-            } else {
-                Err("zaman alanları kanonik sayı olmalı".into())
-            }
-        }
+        "simdi" => zaman_semasi(olay),
         "argumanlar" => {
             if olay.argumanlar.is_empty() {
                 Ok(())
@@ -293,23 +313,7 @@ fn olay_semasini_denetle(olay: &IzOlay) -> Result<(), String> {
                 Err("`argumanlar` çağrısı argüman taşıyamaz".into())
             }
         }
-        "http_getir" => {
-            let arguman_gecerli = match olay.argumanlar.as_slice() {
-                [_, etiket] if etiket == "yok" => true,
-                [_, etiket, sure] if etiket == "var" && kanonik_tamsayi::<i64>(sure) => true,
-                _ => false,
-            };
-            let sonuc_gecerli = match olay.sonuc.as_slice() {
-                [etiket, durum, _] if etiket == "ok" && kanonik_tamsayi::<i64>(durum) => true,
-                [etiket, _] if etiket == "hata" => true,
-                _ => false,
-            };
-            if arguman_gecerli && sonuc_gecerli {
-                Ok(())
-            } else {
-                Err("HTTP argüman/sonuç şeması geçersiz".into())
-            }
-        }
+        "http_getir" => http_getir_semasi(olay),
         "sunucu_kur" => {
             birim_semasi(olay, 1)?;
             if kanonik_tamsayi::<i64>(&olay.argumanlar[0]) {

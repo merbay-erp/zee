@@ -2582,6 +2582,19 @@ HEAD rotası olmayan yolda HEAD artık GET rotasıyla eşleşir, gövde yazılma
 `compiler/tests/dosya_yaniti_testi.rs::head_get_rotasinda_gercek_surecte_200_govdesiz`,
 `regression/security/head-get-ortuk.dil`. GB-185 eki.
 
+## K-475 — V1 beşinci sürüm adayı (v1.0.0-rc.5)
+
+**Hazırlanıyor, 14 Aralık 2026.** K-144 incelemesinde dokuz işlevin
+sorumlulukları ayrıldı. [İşlev raporu](islev-egilimi.md) mevcut taban ve
+eşiklerle güncellendi. K-345 için [iki denetimli hata](semantic-regresyon-korpusu.md)
+aynı tarihsel belirtinin farklı nedenlerle oluşabildiğini gösterdi.
+
+[Sürüm notları](surumler.md) ve
+çevrimdışı oyun alanı aday için yenilendi. [Sürüm sırasına](surum-runbook.md)
+göre birleştirilen kaynak sabitlenecek. On üç ASan hedefi, iki Miri
+grubu, tam kapı ve temiz kaynak kanıtı olmadan etiket atılmaz.
+Üç platformun paketleri ve kurulum tatbikatı ayrı denetlenir.
+
 ## K-474 — Faz matrisi boyunca aynı derlemeyi kullan
 
 **Kapalı.** [ADR-043](../adr/043-faza-ozgu-test-matrisi.md) uyarınca matris
@@ -2681,8 +2694,8 @@ Miri grubu yerelde ve GitHub `fuzz-rc` koşusunda (49006143998) temiz;
 `kurulum-tatbikati` (49084991968) üç platformda yeşil, ikili özetleri birebir
 aynı. Açık: ilk kapı koşusunda düşen süreç testi yük altında zaman duyarlı
 görünüyor, kök neden incelenmedi; yayından indirilen paketle yerel kurulum
-yapılmadı. **13.12 eki:** düşüş, bir grubun 60 sn içinde 32 canlı işçiye
-ulaşmamasıdır (test 60 sn'yi aştı; iki grup olağan sürdü). Kapı çakışması
+yapılmadı. **13.12 eki:** test bir grupta 60 sn içinde 32 canlı işçiyi
+doğrulayamadı (test 60 sn'yi aştı; iki grup olağan sürdü). Kapı çakışması
 elendi (ayrılmış ve kilitli kapı aralığı). Sekiz işlemci yükleyici süreç
 altında tam test ikilisi altı kez koşuldu, yinelenmedi; kök neden
 **belirlenemedi**. Yönetici stderr'i atıldığı için o koşudan kanıt yok; test

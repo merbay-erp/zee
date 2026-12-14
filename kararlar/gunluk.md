@@ -1,5 +1,22 @@
 # Syntax karar günlüğü
 
+## K-144 ve K-345 — Aday öncesi kod incelemesi (14 Aralık 2026)
+
+[Kritik işlev denetiminin](../docs/islev-egilimi.md) işaretlediği dokuz işlevde
+sertifika uzantıları, dosya aralığı, DAV politikası, bağlantı kotaları,
+ham G/Ç, iz şeması ve istek alanlarının hazırlanması ayrı işlevlere
+taşındı. Eşikler ve inceleme tabanı korunuyor. İşlem ve denetim sırası
+değişmedi. [İşçi sınaması](../docs/semantic-regresyon-korpusu.md) ilk
+dört saniyedeki yanıtları tanı amacıyla ayrıca sayıyor. İlk kayıtlar ve
+son 40 satır birlikte tutulur. Eski olayın nedeni belirlenemedi.
+
+## K-475 — Beşinci adayın kaynak hazırlığı (14 Aralık 2026)
+
+[rc.5 kapsamı](../docs/surumler.md) ve çevrimdışı oyun alanı birlikte
+güncellendi. K-404 depo geçişi için önce tüm işçilerin yükseltilmesi
+gerekiyor. Önceki P36 ve bellek kayıtları özgün kimlikleriyle korunur.
+Sürüm adayı kanıtı yeni, temiz kaynağa bağlanacak.
+
 ## K-474, K-345 ve P36 — Ortam kanıtı (14 Aralık 2026)
 
 [Üç platformda 37 vaka](../docs/p36-ignored-kampanyasi-20261214.md)

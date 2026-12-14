@@ -87,6 +87,39 @@ fn blok_siniri_al(alanlar: &mut HashMap<String, (Ifade, usize)>) -> Result<i64, 
     Ok(deger)
 }
 
+fn baglanti_sinirlarini_al(
+    alanlar: &mut HashMap<String, (Ifade, usize)>,
+    varsayilan: &BaglantiAyari,
+) -> Result<(usize, usize), Tani> {
+    let (sinir, _) = sayi_al(
+        alanlar,
+        "bağlantı_sınırı",
+        1,
+        BAGLANTI_SINIRI_UST,
+        varsayilan.sinir as i64,
+    )?;
+    let uzak_satiri = alanlar.get("uzak_adres_bağlantı_sınırı").map(|(_, s)| *s);
+    let (uzak, uzak_yazildi) = sayi_al(
+        alanlar,
+        "uzak_adres_bağlantı_sınırı",
+        1,
+        BAGLANTI_SINIRI_UST,
+        varsayilan.uzak_adres_siniri as i64,
+    )?;
+    if uzak > sinir && uzak_yazildi {
+        let mesaj = format!(
+            "\"uzak_adres_bağlantı_sınırı\" {uzak}; \"bağlantı_sınırı\" ({sinir}) değerini aşamaz."
+        );
+        return Err(proje_hatasi(
+            "P020",
+            &mesaj,
+            uzak_satiri.unwrap_or(1),
+            ORNEK,
+        ));
+    }
+    Ok((sinir as usize, uzak.min(sinir) as usize))
+}
+
 pub(super) fn alanlari_al(
     alanlar: &mut HashMap<String, (Ifade, usize)>,
     dinleyiciler: &[DinleyiciBildirimi],
@@ -105,32 +138,7 @@ pub(super) fn alanlari_al(
         ));
     }
     let varsayilan = BaglantiAyari::default();
-    let (sinir, _) = sayi_al(
-        alanlar,
-        "bağlantı_sınırı",
-        1,
-        BAGLANTI_SINIRI_UST,
-        varsayilan.sinir as i64,
-    )?;
-    let uzak_satiri = alanlar.get("uzak_adres_bağlantı_sınırı").map(|(_, s)| *s);
-    let (uzak, uzak_yazildi) = sayi_al(
-        alanlar,
-        "uzak_adres_bağlantı_sınırı",
-        1,
-        BAGLANTI_SINIRI_UST,
-        varsayilan.uzak_adres_siniri as i64,
-    )?;
-    if uzak > sinir && uzak_yazildi {
-        return Err(proje_hatasi(
-                "P020",
-                &format!(
-                    "\"uzak_adres_bağlantı_sınırı\" {uzak}; \"bağlantı_sınırı\" ({sinir}) değerini aşamaz."
-                ),
-                uzak_satiri.unwrap_or(1),
-                ORNEK,
-            ));
-    }
-    let uzak = uzak.min(sinir);
+    let (sinir, uzak_adres_siniri) = baglanti_sinirlarini_al(alanlar, &varsayilan)?;
     let (satir_siniri, _) = sayi_al(
         alanlar,
         "bağlantı_satır_sınırı",
@@ -169,8 +177,8 @@ pub(super) fn alanlari_al(
         .collect();
     let tls = super::baglanti_tls::alanlari_al(alanlar, &tcp_adlari)?;
     Ok(BaglantiAyari {
-        sinir: sinir as usize,
-        uzak_adres_siniri: uzak as usize,
+        sinir,
+        uzak_adres_siniri,
         satir_siniri: satir_siniri as usize,
         bosta_suresi_ms: bosta * 1000,
         yazma_suresi_ms: yazma_bildirildi.then_some(yazma * 1000),

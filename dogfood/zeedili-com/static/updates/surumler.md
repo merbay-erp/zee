@@ -5,6 +5,30 @@
 Her sürüm: ne eklendi, ne değişti, neyin sözü verildi. Kırıcı değişiklik
 sessizce yapılamaz (master plan bölüm 23) — burada duyurulur.
 
+## 14 Aralık 2026 — v1.0.0-rc.5 hazırlığı
+
+**Beşinci sürüm adayının kaynakları hazırlanıyor.** Paket ve etiket için
+aynı kaynakta sürüm kapısının geçmesi gerekiyor. Derleyicinin bildirdiği
+Cargo sürümü `1.0.0-dev` olarak kalıyor.
+
+rc.4 sonrasındaki 12–14 Aralık kayıtları bu adayın kapsamını açıklar.
+Bağlantıda ve dosyada ham baytlar, TCP ve TLS için ayrı yazma süresi,
+adıyla devralınan UDP soketi, MX yanıtının durumu ve DANE-TA doğrulaması
+eklendi. DAV koleksiyonları ve zamanlama istekleri için yeni rotalar var.
+Büyük yanıtlardaki adım bütçesi ve hata sınıfları düzeltildi. Çevrimdışı
+[oyun alanı](../playground/zee-playground.html) yeni kaynakla üretildi.
+
+**Ortak oturum deposu kullananlar** ilk toplu iptalden önce bütün
+işçileri yükseltmeli. İlk toplu iptal depoyu biçim 2'ye taşır. rc.4
+bu biçimi okuyamaz. Geri dönüş planını [geçiş rehberine](web-production-profili.md)
+göre hazırlayın. Parola veritabanıyla eşgüdüm uygulamanın sorumluluğunda.
+
+**Bilinen sınırlar.** İşçi grubunun rc.4 kapısındaki ilk zaman aşımı
+tekrar üretilemedi. [Yenilenen sınama](semantic-regresyon-korpusu.md)
+işçilerin son sağlık yanıtını ve yöneticinin hata günlüğünü ayrı saklar.
+[Üç platformun yerel sonuçları](p36-ignored-kampanyasi-20261214.md)
+kendi kaynaklarına aittir. Yeni adayın yayın kanıtı ayrıca kaydedilecek.
+
 ## 14 Aralık 2026 — PDF örneğinde yerel makbuz okuma (K-281)
 
 **1.0.0-dev geliştirme hattı.** [PDF örneği](../golden/pdf-plugin/README.md)

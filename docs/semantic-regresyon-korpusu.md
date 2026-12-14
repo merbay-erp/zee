@@ -628,8 +628,13 @@ erer. HTTP 503 geçişi, bağlantı hatası ve son tam 200 gövdesi ayrı tutulu
 
 Eksik grupta test, 60 saniyelik bekleme sırasında kaç yanıt okuyabildiğini,
 son dolu sağlık gövdesini ve son başarısız yoklamanın hangi aşamada kaldığını
-ayrı gösterir. Grup sırası, port, yöneticinin durumu ve son 40 stderr satırı
-aynı kayıtta yer alır. Önceki gövde yalnız tanı içindir. İşçi sayısı için
+ayrı gösterir. Grup sırası, işçi ve sağlık portları, yönetici PID'si ve
+durumu aynı kayıtta yer alır. İlk dört saniyenin altı yoklayıcısı,
+okuyabildikleri HTTP 200 ve 503 öneklerini, diğer yanıtları ve bağlanma,
+yazma, okuma hatalarını ayrı sayar. Bu sayaçlar bekleme döngüsünün
+başarı sayısına katılmaz. Yönetici günlüğünün ilk dört satırında
+başlangıç ve dinleme bilgileri, son 40 satırında son olaylar korunur.
+Kısa günlük tek kez yazılır. Önceki gövde yalnız tanı içindir. İşçi sayısı için
 son deneme kullanılır. Bekleme süresi ve son denemenin HTTP 200, HTTP 503
 ya da yoklama hatası olduğu ayrıca yazılır. Hazır grup doğrulanamadığında
 boş dönen PID listesi, sıfır canlı işçi gözlemi olarak sunulmaz. rc.4 ilk
@@ -650,6 +655,40 @@ Günlükte son yoklama hatası ve süreç çıktısı görüldü. Bu olumsuz kon
 ilk rc.4 kesintisinin nedenini belirlemez.
 `web_cok_surec_testi` içindeki `isci_grubu_` seçicisiyle 10 sınama da geçti.
 Her iki sonuç da gözlemseldir. İlk kesintinin nedeni belirlenemedi.
+
+### 14 Aralık 2026 · İlk rc.4 koşusunda ne biliniyor?
+
+İlk kapı günlüğünde `semantic_regresyon_korpusu_testi` 72,53 saniyede
+53 başarı, 1 hata ve 5 atlama bildirdi. Yalnız K-345 kaldı. İkinci
+koşuda aynı adlı test ikilisi 47,77 saniyede 54 başarı ve 5 atlama
+bildirdi. Bu süreler bütün test ikilisini kapsar. İlk koşunun sakladığı
+`1` değeri testin üç gruptan en az birinde son yanıttan 32 PID
+çıkaramadığını gösterir. Bu, yöneticinin çıkış kodunu veya o anda
+kaç işçinin çalıştığını göstermez. Etiketteki test, yöneticinin stderr
+çıktısını atıyor ve yoklama hatasını boş gövdeye çeviriyordu.
+
+Ayrı bir macOS deneyinde `df5b2059` etiketindeki test düzeneği ve
+arşivde kalan debug ikilisinin kopyası kullanıldı. Yönetici başlatılırken
+yalnız ikinci gruba aşağıdaki koşullar uygulandı. Süreler üç grubu kapsar.
+
+| Koşul | Etiketteki test | Yeni tanıyla test |
+|---|---|---|
+| Olağan başlatma | 0, 12,51 sn | 0, 12,52 sn |
+| Birincil işçiye var olmayan kaynak yolu verildi | 1, 72,44 sn | 1, 12,47 sn, yönetici erken çıktı |
+| Yönetici ayrı bir sağlık portunda dinledi | 1, 72,61 sn | 1, 72,50 sn, yönetici çalışıyor ve iki port görünür |
+
+Ayrı port deneyinde etiketteki testi çalıştırırken yöneticinin gerçek
+portundan 5, 20, 40, 60 ve 63. saniyelerde bağımsız yanıt alındı. Her
+seferinde aynı 32 PID ve hazır durumu görüldü. PID'ler yöneticinin
+süreç grubundaydı. İki farklı arıza aynı tarihsel belirtiyi üretebilir.
+İlk olayda hangisinin gerçekleştiği veya başka bir neden olduğu
+belirlenemedi. Bu deneyler olayın yeniden üretildiği iddiası taşımaz.
+
+| Yerel kayıt | SHA-256 |
+|---|---|
+| İlk kapı günlüğü | `ffc276d66a7b1ce342868890990302491a7976fcb422143794a2e00db0ed5d14` |
+| İkinci kapı günlüğü | `b098c2f219e79d139c6a3da894f8e4b5d0295a9dea7b015198b7182e64f79256` |
+| Deneydeki debug `dil` ikilisi | `007b874b1fca04d502fe9cc2ec49a491c6fb4c699c88465d70364b1bc44e41a6` |
 
 ## Native ayrı port birincillik kipi (K-341)
 

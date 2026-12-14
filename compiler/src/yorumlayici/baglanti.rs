@@ -463,6 +463,84 @@ pub(super) fn a2c_mi(kimlik: &str) -> bool {
     .contains(&kimlik)
 }
 
+async fn ham_oku(io: &mut dyn GirdiCikti, adet: i64, satir: usize) -> Result<Deger, Tani> {
+    if adet < 0 {
+        return Ok(gecersiz_sonuc("bayt sayısı negatif olamaz"));
+    }
+    Ok(
+        match islemi_yurut(io, BaglantiIslemi::HamOku(adet), satir).await? {
+            BaglantiSonucu::Baytlar(bayt) if bayt.len() as i64 == adet => {
+                // Sıfır baytla dönen bir döngü bütçeyi yenileyemez.
+                if adet > 0 {
+                    calistirma_butcesini_yenile();
+                }
+                basari(Deger::Baytlar(bayt))
+            }
+            BaglantiSonucu::Hata(tur, mesaj) => okuma_hatasi(false, tur, mesaj),
+            _ => return Err(ic_hata(satir)),
+        },
+    )
+}
+
+async fn ham_yaz(io: &mut dyn GirdiCikti, bayt: &[u8], satir: usize) -> Result<Deger, Tani> {
+    // Bağlantının kendi sınırı daha düşük olabilir. Büyük bir Baytlar
+    // değerini sıraya kopyalamadan önce mutlak üst sınırı uygula.
+    if bayt.len() > crate::ag_satiri::SATIR_SINIRI_UST {
+        return Ok(hata_sonucu(
+            "boyut_aşımı".into(),
+            "ham yazma satır sınırını aşıyor".into(),
+        ));
+    }
+    Ok(
+        match islemi_yurut(io, BaglantiIslemi::HamYaz(bayt.to_vec()), satir).await? {
+            BaglantiSonucu::Tamam(n) if n == bayt.len() as i64 => {
+                if n > 0 {
+                    super::calistirma_adimina_yazma_payi_ekle(n);
+                }
+                basari(Deger::TamSayi(n))
+            }
+            BaglantiSonucu::Hata(tur, mesaj) => hata_sonucu(tur, mesaj),
+            _ => return Err(ic_hata(satir)),
+        },
+    )
+}
+
+async fn cikis_islemini_yurut(
+    kimlik: &str,
+    degerler: &[Deger],
+    io: &mut dyn GirdiCikti,
+    satir: usize,
+) -> Result<Deger, Tani> {
+    use crate::intrinsic as i;
+    match (kimlik, degerler) {
+        (i::BAGLANTI_HAM_YAZ, [Deger::Baytlar(bayt)]) => ham_yaz(io, bayt, satir).await,
+        (i::BAGLANTI_PARCA_YAZ, [metin]) => {
+            let metin = metne_sinirli(metin, satir)?;
+            let sonuc = bayt_yaz(io, BaglantiIslemi::ParcaYaz(metin), satir).await?;
+            yazma_payini_isle(&sonuc);
+            Ok(sonuc)
+        }
+        (i::BAGLANTI_DOSYA_AKTAR, [yol]) => {
+            let yol = metne_sinirli(yol, satir)?;
+            bayt_yaz(io, BaglantiIslemi::DosyaAktar(yol), satir).await
+        }
+        (i::BAGLANTI_BASE64_AKTAR, [yol]) => {
+            let yol = metne_sinirli(yol, satir)?;
+            let islem = BaglantiIslemi::Base64Aktar { yol, aralik: None };
+            bayt_yaz(io, islem, satir).await
+        }
+        (i::BAGLANTI_BASE64_ARALIK_AKTAR, [yol, Deger::TamSayi(konum), Deger::TamSayi(adet)]) => {
+            let (Ok(konum), Ok(adet)) = (u64::try_from(*konum), u64::try_from(*adet)) else {
+                return Ok(gecersiz_sonuc("konum ve bayt sayısı negatif olamaz"));
+            };
+            let yol = metne_sinirli(yol, satir)?;
+            let aralik = Some((konum, adet));
+            bayt_yaz(io, BaglantiIslemi::Base64Aktar { yol, aralik }, satir).await
+        }
+        _ => Err(ic_hata(satir)),
+    }
+}
+
 /// K-384 (A2c), K-396 ve K-397 intrinsic'lerinin dağıtımı (tür denetimi derleme zamanında).
 pub(super) async fn a2c_yurut(
     kimlik: &str,
@@ -480,73 +558,11 @@ pub(super) async fn a2c_yurut(
         (i::BAGLANTI_SATIR_OKU_SURELI, [Deger::TamSayi(saniye)]) => {
             satir_oku_sureli(io, *saniye, satir).await
         }
-        (i::BAGLANTI_HAM_OKU, [Deger::TamSayi(adet)]) => {
-            if *adet < 0 {
-                return Ok(gecersiz_sonuc("bayt sayısı negatif olamaz"));
-            }
-            Ok(
-                match islemi_yurut(io, BaglantiIslemi::HamOku(*adet), satir).await? {
-                    BaglantiSonucu::Baytlar(bayt) if bayt.len() as i64 == *adet => {
-                        // Sıfır baytla dönen bir döngü bütçeyi yenileyemez.
-                        if *adet > 0 {
-                            calistirma_butcesini_yenile();
-                        }
-                        basari(Deger::Baytlar(bayt))
-                    }
-                    BaglantiSonucu::Hata(tur, mesaj) => okuma_hatasi(false, tur, mesaj),
-                    _ => return Err(ic_hata(satir)),
-                },
-            )
-        }
-        (i::BAGLANTI_HAM_YAZ, [Deger::Baytlar(bayt)]) => {
-            // Bağlantının kendi sınırı daha düşük olabilir. Büyük bir Baytlar
-            // değerini sıraya kopyalamadan önce mutlak üst sınırı uygula.
-            if bayt.len() > crate::ag_satiri::SATIR_SINIRI_UST {
-                return Ok(hata_sonucu(
-                    "boyut_aşımı".into(),
-                    "ham yazma satır sınırını aşıyor".into(),
-                ));
-            }
-            Ok(
-                match islemi_yurut(io, BaglantiIslemi::HamYaz(bayt.clone()), satir).await? {
-                    BaglantiSonucu::Tamam(n) if n == bayt.len() as i64 => {
-                        if n > 0 {
-                            super::calistirma_adimina_yazma_payi_ekle(n);
-                        }
-                        basari(Deger::TamSayi(n))
-                    }
-                    BaglantiSonucu::Hata(tur, mesaj) => hata_sonucu(tur, mesaj),
-                    _ => return Err(ic_hata(satir)),
-                },
-            )
-        }
-        (i::BAGLANTI_PARCA_YAZ, [metin]) => {
-            let metin = metne_sinirli(metin, satir)?;
-            let sonuc = bayt_yaz(io, BaglantiIslemi::ParcaYaz(metin), satir).await?;
-            yazma_payini_isle(&sonuc);
-            Ok(sonuc)
-        }
-        (i::BAGLANTI_DOSYA_AKTAR, [yol]) => {
-            let yol = metne_sinirli(yol, satir)?;
-            bayt_yaz(io, BaglantiIslemi::DosyaAktar(yol), satir).await
-        }
+        (i::BAGLANTI_HAM_OKU, [Deger::TamSayi(adet)]) => ham_oku(io, *adet, satir).await,
         // K-397: giden bağlanma ve istemci STARTTLS.
         (i::GIDEN_BAGLAN, [adres]) => giden_baglan(io, metne_sinirli(adres, satir)?, satir).await,
         (i::BAGLANTI_TLS_ISTEMCI, [ad]) => tls_istemci(io, metne_sinirli(ad, satir)?, satir).await,
-        (i::BAGLANTI_BASE64_AKTAR, [yol]) => {
-            let yol = metne_sinirli(yol, satir)?;
-            let islem = BaglantiIslemi::Base64Aktar { yol, aralik: None };
-            bayt_yaz(io, islem, satir).await
-        }
-        (i::BAGLANTI_BASE64_ARALIK_AKTAR, [yol, Deger::TamSayi(konum), Deger::TamSayi(adet)]) => {
-            let (Ok(konum), Ok(adet)) = (u64::try_from(*konum), u64::try_from(*adet)) else {
-                return Ok(gecersiz_sonuc("konum ve bayt sayısı negatif olamaz"));
-            };
-            let yol = metne_sinirli(yol, satir)?;
-            let aralik = Some((konum, adet));
-            bayt_yaz(io, BaglantiIslemi::Base64Aktar { yol, aralik }, satir).await
-        }
-        _ => Err(ic_hata(satir)),
+        _ => cikis_islemini_yurut(kimlik, degerler, io, satir).await,
     }
 }
 

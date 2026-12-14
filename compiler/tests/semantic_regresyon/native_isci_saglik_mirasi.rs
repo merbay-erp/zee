@@ -77,6 +77,54 @@ fn saglik_tam_ve_benzersiz_hazir_grup_ister() {
     assert!(hazir_pidler("eksik").is_none());
 }
 
+// Her yoklayıcının kendi sayacı var. İlk dört saniyedeki trafik, hazır
+// grubun aranacağı sonraki döngüye yanıt ya da PID taşımaz.
+#[derive(Default)]
+struct IlkYoklama {
+    http_200: usize,
+    http_503: usize,
+    diger: usize,
+    baglanamadi: usize,
+    yazamadi: usize,
+    okuyamadi: usize,
+}
+
+impl IlkYoklama {
+    fn kaydet(&mut self, yanit: &[u8]) {
+        if yanit.starts_with(b"HTTP/1.1 200 ") {
+            self.http_200 += 1;
+        } else if yanit.starts_with(b"HTTP/1.1 503 ") {
+            self.http_503 += 1;
+        } else {
+            self.diger += 1;
+        }
+    }
+
+    fn ekle(&mut self, diger: Self) {
+        self.http_200 += diger.http_200;
+        self.http_503 += diger.http_503;
+        self.diger += diger.diger;
+        self.baglanamadi += diger.baglanamadi;
+        self.yazamadi += diger.yazamadi;
+        self.okuyamadi += diger.okuyamadi;
+    }
+}
+
+fn yonetici_ozeti(gunluk: &str) -> String {
+    // İşçi ve sağlık portları başta, çıkış nedeni genellikle sondadır.
+    let adet = gunluk.lines().count();
+    if adet <= 44 {
+        return gunluk.to_owned();
+    }
+    let bas = gunluk.lines().take(4).collect::<Vec<_>>().join("\n");
+    let son = gunluk
+        .lines()
+        .skip(adet - 40)
+        .collect::<Vec<_>>()
+        .join("\n");
+    format!("{bas}\n... {} satır atlandı ...\n{son}", adet - 44)
+}
+
 #[derive(Default)]
 struct SaglikTanisi {
     basarili: usize,
@@ -111,7 +159,29 @@ impl SaglikTanisi {
 
 #[test]
 fn saglik_hatasi_onceki_govdeyi_yalniz_tani_icin_saklar() {
+    let mut ilk = IlkYoklama::default();
+    ilk.kaydet(b"HTTP/1.1 503 Service Unavailable\r\n");
+    ilk.kaydet(b"HTTP/1.1 2000 yanlis\r\n");
+    let mut ikinci = IlkYoklama::default();
+    ikinci.kaydet(b"HTTP/1.1 200 OK\r\n");
+    ikinci.baglanamadi = 2;
+    ilk.ekle(ikinci);
+    assert_eq!(
+        (ilk.http_200, ilk.http_503, ilk.diger, ilk.baglanamadi),
+        (1, 1, 1, 2)
+    );
+    let uzun = (1..=97)
+        .map(|i| i.to_string())
+        .collect::<Vec<_>>()
+        .join("\n");
+    let ozet = yonetici_ozeti(&uzun);
+    assert!(ozet.starts_with("1\n2\n3\n4\n... 53 satır atlandı ...\n58\n"));
+    assert!(ozet.ends_with("\n96\n97"));
+    assert_eq!(ozet.lines().count(), 45);
+    assert_eq!(yonetici_ozeti("başladı\nçıktı"), "başladı\nçıktı");
+
     let mut tani = SaglikTanisi::default();
+    assert_eq!(tani.basarili, 0);
     let govde = r#"{"canli":32}"#;
     assert_eq!(tani.kaydet(Ok(govde.into())), govde);
     assert_eq!(tani.kaydet(Err("yanıtı okuma".into())), "");
@@ -246,9 +316,11 @@ pub fn calistir(kaynak_yolu: &Path) -> (i64, Vec<String>) {
                 .map(|_| {
                     let asili = Arc::clone(&asili);
                     std::thread::spawn(move || {
+                        let mut ilk = IlkYoklama::default();
                         while Instant::now() < bitis {
                             let Ok(mut akis) = std::net::TcpStream::connect(("127.0.0.1", saglik))
                             else {
+                                ilk.baglanamadi += 1;
                                 std::thread::sleep(Duration::from_millis(2));
                                 continue;
                             };
@@ -257,23 +329,33 @@ pub fn calistir(kaynak_yolu: &Path) -> (i64, Vec<String>) {
                                 .write_all(b"GET /saglik HTTP/1.1\r\nHost: 127.0.0.1\r\n\r\n")
                                 .is_err()
                             {
+                                ilk.yazamadi += 1;
                                 continue;
                             }
                             let mut yanit = Vec::new();
                             if let Err(hata) = akis.read_to_end(&mut yanit) {
+                                ilk.okuyamadi += 1;
                                 if matches!(
                                     hata.kind(),
                                     std::io::ErrorKind::WouldBlock | std::io::ErrorKind::TimedOut
                                 ) {
                                     asili.fetch_add(1, Ordering::Relaxed);
                                 }
+                            } else {
+                                ilk.kaydet(&yanit);
                             }
                         }
+                        ilk
                     })
                 })
                 .collect();
+            let mut ilk = IlkYoklama::default();
+            let mut tamamlanan = 0;
             for y in yoklayicilar {
-                let _ = y.join();
+                if let Ok(sayac) = y.join() {
+                    ilk.ekle(sayac);
+                    tamamlanan += 1;
+                }
             }
             let baslangic = Instant::now();
             let son = baslangic + Duration::from_secs(60);
@@ -291,22 +373,21 @@ pub fn calistir(kaynak_yolu: &Path) -> (i64, Vec<String>) {
             if pidler.len() != 32 {
                 let gunluk =
                     std::fs::read_to_string(proje.join("yonetici.stderr")).unwrap_or_default();
-                let kuyruk: String = gunluk
-                    .lines()
-                    .rev()
-                    .take(40)
-                    .collect::<Vec<_>>()
-                    .into_iter()
-                    .rev()
-                    .collect::<Vec<_>>()
-                    .join("\n");
+                let ozet = yonetici_ozeti(&gunluk);
                 eprintln!(
-                    "K-345 tanı: grup {sira}/{GRUP}, 32 ayrı canlı işçi doğrulanamadı, yönetici {:?}\n\
-                     Sağlık portu {saglik}, işçiler beklenirken okunan yanıt sayısı {}\n\
+                    "K-345 tanı: grup {sira}/{GRUP}, 32 ayrı canlı işçi doğrulanamadı, yönetici PID {grup} {:?}\n\
+                     İlk 4 sn: {tamamlanan}/6 yoklayıcı, HTTP 200 {}, HTTP 503 {}, diğer {}, bağlantı hatası {}, yazma hatası {}, okuma hatası {}\n\
+                     İşçi portu {kapi}, sağlık portu {saglik}, işçiler beklenirken okunan yanıt sayısı {}\n\
                      Bekleme: {:?}, son deneme: {}\n\
                      Son HTTP 200 gövdesi: {}\nSon geçiş: {}\nSon yoklama hatası: {}\n\
-                     --- yönetici stderr (son 40 satır) ---\n{kuyruk}",
+                     --- yönetici stderr ---\n{ozet}",
                     yonetici.try_wait(),
+                    ilk.http_200,
+                    ilk.http_503,
+                    ilk.diger,
+                    ilk.baglanamadi,
+                    ilk.yazamadi,
+                    ilk.okuyamadi,
                     tani.basarili,
                     baslangic.elapsed(),
                     tani.son_yoklama.unwrap_or("yok"),

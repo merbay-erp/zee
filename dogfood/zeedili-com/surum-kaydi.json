@@ -1,7 +1,7 @@
 {
   "schema": "zee-site-release-note-1",
-  "kayit": "14 Aralık 2026 — PDF örneğinde yerel makbuz okuma (K-281)",
+  "kayit": "14 Aralık 2026 — v1.0.0-rc.5 hazırlığı",
   "sayfa": "/belge/surumler/",
-  "kaynak_sha256": "e03c4f1545332616b4c4b08751a666fa73c8ff9e0d2d42732465270fb77a8634",
-  "surum_notlari_sha256": "8f10abc28b48fc98588ca499b298bb2413b0f6a0522ea47b3efcf1d0a3530f9b"
+  "kaynak_sha256": "c8cea6acb583ff8896e34cc445627645b799e166a731eec4d19eb0ed07e43d36",
+  "surum_notlari_sha256": "f738c778826b717d07f1ef4ce8ee0206e056b04d82d0d9aa60e9cd8330fb0421"
 }

@@ -162,6 +162,25 @@ pub(super) fn islem_argumanlari(kimlik: u64, islem: &BaglantiIslemi) -> Vec<Stri
     alanlar
 }
 
+fn aralik_gecerli(aralik: &str) -> bool {
+    aralik == "tum"
+        || aralik
+            .split_once('+')
+            .is_some_and(|(k, n)| kanonik_tamsayi::<u64>(k) && kanonik_tamsayi::<u64>(n))
+}
+
+fn ham_islem_gecerli(argumanlar: &[String]) -> bool {
+    match argumanlar {
+        [kimlik, islem, adet] if islem == "ham_oku" => {
+            kanonik_tamsayi::<u64>(kimlik) && kanonik_tamsayi::<u64>(adet)
+        }
+        [kimlik, islem, adet, ozet] if islem == "ham_yaz" => {
+            kanonik_tamsayi::<u64>(kimlik) && kanonik_tamsayi::<u64>(adet) && ozet_mi(ozet)
+        }
+        _ => false,
+    }
+}
+
 pub(super) fn islem_semasi(argumanlar: &[String]) -> Result<(), String> {
     let gecerli = match argumanlar {
         [kimlik, islem] => {
@@ -182,20 +201,10 @@ pub(super) fn islem_semasi(argumanlar: &[String]) -> Result<(), String> {
         [kimlik, islem, sayi] if matches!(islem.as_str(), "blok" | "bayt" | "oku_sure") => {
             kanonik_tamsayi::<u64>(kimlik) && kanonik_tamsayi::<i64>(sayi)
         }
-        [kimlik, islem, adet] if islem == "ham_oku" => {
-            kanonik_tamsayi::<u64>(kimlik) && kanonik_tamsayi::<u64>(adet)
-        }
-        [kimlik, islem, adet, ozet] if islem == "ham_yaz" => {
-            kanonik_tamsayi::<u64>(kimlik) && kanonik_tamsayi::<u64>(adet) && ozet_mi(ozet)
-        }
         [kimlik, islem, _, aralik] if islem == "aktar_b64" => {
-            kanonik_tamsayi::<u64>(kimlik)
-                && (aralik == "tum"
-                    || aralik.split_once('+').is_some_and(|(k, n)| {
-                        kanonik_tamsayi::<u64>(k) && kanonik_tamsayi::<u64>(n)
-                    }))
+            kanonik_tamsayi::<u64>(kimlik) && aralik_gecerli(aralik)
         }
-        _ => false,
+        _ => ham_islem_gecerli(argumanlar),
     };
     if gecerli {
         Ok(())
@@ -364,6 +373,39 @@ fn ozet_mi(alan: &str) -> bool {
     alan.len() == 64 && alan.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'))
 }
 
+fn islem_sonucu_semasi(olay: &IzOlay) -> Result<(), String> {
+    islem_semasi(&olay.argumanlar)?;
+    match (olay.argumanlar.as_slice(), olay.sonuc.as_slice()) {
+        ([_, islem, adet], [etiket, n, ozet])
+            if islem == "ham_oku" && etiket == "ham" && n == adet && ozet_mi(ozet) =>
+        {
+            Ok(())
+        }
+        ([_, islem, adet, _], [etiket, n])
+            if islem == "ham_yaz" && etiket == "tamam" && n == adet =>
+        {
+            Ok(())
+        }
+        ([_, islem, ..], _) if matches!(islem.as_str(), "ham_oku" | "ham_yaz") => {
+            match sonuc_coz(&olay.sonuc)? {
+                BaglantiSonucu::Bekle | BaglantiSonucu::Hata(..) => Ok(()),
+                _ => Err("ham bayt işleminin sonucu geçersiz".into()),
+            }
+        }
+        ([_, islem, ad], [etiket, ..]) if islem == "tls_istemci" && etiket == "tls_istemci" => {
+            match sonuc_coz(&olay.sonuc)? {
+                BaglantiSonucu::TlsIstemci(k)
+                    if !k.dane_ta_sha256.is_empty() && !ad.eq_ignore_ascii_case(&k.sunucu_adi) =>
+                {
+                    Err("DANE-TA izinde sunucu adı sorguyla uyuşmuyor".into())
+                }
+                _ => Ok(()),
+            }
+        }
+        _ => sonuc_coz(&olay.sonuc).map(|_| ()),
+    }
+}
+
 pub(super) fn semayi_denetle(olay: &IzOlay) -> Result<(), String> {
     match olay.islem.as_str() {
         "baglanti_kaydet" if matches!(olay.argumanlar.as_slice(), [_, tur] if tur == "udp") => {
@@ -381,41 +423,7 @@ pub(super) fn semayi_denetle(olay: &IzOlay) -> Result<(), String> {
             }
             olaylari_coz(&olay.sonuc, false).map(|_| ())
         }
-        "baglanti_islemi" => {
-            islem_semasi(&olay.argumanlar)?;
-            match (olay.argumanlar.as_slice(), olay.sonuc.as_slice()) {
-                ([_, islem, adet], [etiket, n, ozet])
-                    if islem == "ham_oku" && etiket == "ham" && n == adet && ozet_mi(ozet) =>
-                {
-                    Ok(())
-                }
-                ([_, islem, adet, _], [etiket, n])
-                    if islem == "ham_yaz" && etiket == "tamam" && n == adet =>
-                {
-                    Ok(())
-                }
-                ([_, islem, ..], _) if matches!(islem.as_str(), "ham_oku" | "ham_yaz") => {
-                    match sonuc_coz(&olay.sonuc)? {
-                        BaglantiSonucu::Bekle | BaglantiSonucu::Hata(..) => Ok(()),
-                        _ => Err("ham bayt işleminin sonucu geçersiz".into()),
-                    }
-                }
-                ([_, islem, ad], [etiket, ..])
-                    if islem == "tls_istemci" && etiket == "tls_istemci" =>
-                {
-                    match sonuc_coz(&olay.sonuc)? {
-                        BaglantiSonucu::TlsIstemci(k)
-                            if !k.dane_ta_sha256.is_empty()
-                                && !ad.eq_ignore_ascii_case(&k.sunucu_adi) =>
-                        {
-                            Err("DANE-TA izinde sunucu adı sorguyla uyuşmuyor".into())
-                        }
-                        _ => Ok(()),
-                    }
-                }
-                _ => sonuc_coz(&olay.sonuc).map(|_| ()),
-            }
-        }
+        "baglanti_islemi" => islem_sonucu_semasi(olay),
         "baglanti_gunluk" => {
             alan_sayisi(olay, 2, 0)?;
             if kanonik_tamsayi::<u64>(&olay.argumanlar[0]) {

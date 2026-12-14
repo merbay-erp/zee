@@ -104,6 +104,31 @@ pub fn ca_adayi(sertifika: &[u8]) -> bool {
     ca_uzantilari(sertifika) == Some(true)
 }
 
+fn ca_sinirini_denetle(deger: &[u8]) -> Option<()> {
+    let mut sinir = tek(deger, SEQUENCE)?;
+    if al(&mut sinir, 0x01)? != [0xff] {
+        return None;
+    }
+    if !sinir.is_empty() {
+        let uzunluk = tek(sinir, 0x02)?;
+        if *uzunluk.first()? > 127 || matches!(uzunluk, [0, 0..=127, ..]) {
+            return None;
+        }
+    }
+    Some(())
+}
+
+fn anahtar_imzalamaya_uygun(deger: &[u8]) -> Option<bool> {
+    // KeyUsage en çok dokuz anlamlı bit taşır. DER'de son
+    // bir bitin ardından yalnız bildirilen dolgu bitleri gelir.
+    let ilk = match tek(deger, 0x03)? {
+        [bos, ilk] if ilk.trailing_zeros() == u32::from(*bos) => ilk,
+        [7, ilk, 0x80] => ilk,
+        _ => return None,
+    };
+    Some(ilk & 0x04 != 0)
+}
+
 fn ca_uzantilari(sertifika: &[u8]) -> Option<bool> {
     let (_, kalan) = spki_ve_kalan(sertifika)?;
     let mut uzantilar = tek(tek(kalan, 0xa3)?, SEQUENCE)?;
@@ -118,27 +143,14 @@ fn ca_uzantilari(sertifika: &[u8]) -> Option<bool> {
         let deger = tek(uzanti, 0x04)?;
         match oid {
             [0x55, 0x1d, 0x13] => {
-                let mut sinir = tek(deger, SEQUENCE)?;
-                if ca || al(&mut sinir, 0x01)? != [0xff] {
+                if ca {
                     return None;
                 }
-                if !sinir.is_empty() {
-                    let uzunluk = tek(sinir, 0x02)?;
-                    if *uzunluk.first()? > 127 || matches!(uzunluk, [0, 0..=127, ..]) {
-                        return None;
-                    }
-                }
+                ca_sinirini_denetle(deger)?;
                 ca = true;
             }
             [0x55, 0x1d, 0x0f] => {
-                // KeyUsage en çok dokuz anlamlı bit taşır. DER'de son
-                // bir bitin ardından yalnız bildirilen dolgu bitleri gelir.
-                let ilk = match tek(deger, 0x03)? {
-                    [bos, ilk] if ilk.trailing_zeros() == u32::from(*bos) => ilk,
-                    [7, ilk, 0x80] => ilk,
-                    _ => return None,
-                };
-                if kullanim || ilk & 0x04 == 0 {
+                if kullanim || !anahtar_imzalamaya_uygun(deger)? {
                     return None;
                 }
                 kullanim = true;
