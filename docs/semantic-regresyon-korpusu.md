@@ -623,6 +623,12 @@ ayrı gösterir. Grup sırası, port, yöneticinin durumu ve son 40 stderr satı
 aynı kayıtta yer alır. Önceki gövde yalnız tanı içindir. İşçi sayısı için
 son deneme kullanılır. rc.4 ilk koşusundaki eksik grubun nedeni hâlâ açık.
 
+14 Aralık 2026'da macOS üzerinde, `59125849` tabanında bu sınama
+değişikliğiyle yapılan yerel tekrarların 14'ü de geçti. Her tekrarda üç
+grup kuruldu. 42 grupta miras kalmış soket ve asılı istek sayıları sıfırdı.
+`web_cok_surec_testi` içindeki `isci_grubu_` seçicisiyle 10 sınama da geçti.
+Her iki sonuç da gözlemseldir. İlk kesintinin nedeni belirlenemedi.
+
 ## Native ayrı port birincillik kipi (K-341)
 
 `cli` fazındaki `native-ayri-port-birincil` kipi kaynağı Cargo hedef
