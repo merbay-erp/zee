@@ -142,17 +142,12 @@ enum VeritabaniSonucu {
 }
 
 fn hata_sonucu(hata: VeritabaniHatasi) -> Deger {
-    Deger::Sonuc {
-        basarili: false,
-        icerik: Box::new(Deger::Hata(Box::new(HataDegeri {
-            kod: "C025".into(),
-            mesaj: hata.mesaj,
-            neden: None,
-            veri: hata
-                .veri
-                .into_iter()
-                .map(|(ad, deger)| (ad, Deger::Metin(deger)))
-                .collect(),
-        }))),
-    }
+    Deger::hatali_sonuc(
+        "C025",
+        hata.mesaj,
+        hata.veri
+            .into_iter()
+            .map(|(ad, deger)| (ad, Deger::Metin(deger)))
+            .collect(),
+    )
 }

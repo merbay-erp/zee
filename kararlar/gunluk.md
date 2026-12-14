@@ -1,5 +1,12 @@
 # Syntax karar günlüğü
 
+## K-472 — Programın ürettiği hata (14 Aralık 2026)
+
+K-462'de programın verdiği kod ve veri, çalışma zamanının verdiğiyle aynı
+olabiliyordu. Yeni program hataları için tabloya bakmadan `belirsiz` döneriz.
+Aynen yeniden yaymada hata yeniden kurulmaz. Sözdizimi, açık alanlar,
+eşitlik ve JSON korunur. Ayrıntılar ADR-194 ve spec/15 §3a'da.
+
 ## K-471 ve K-345 süreç sınamaları (14 Aralık 2026)
 
 - K-471 için her yanıt satırı, son yanıt ve EOF ayrı doğrulanır. Bozuk bir

@@ -75,6 +75,12 @@ ZORUNLU (K-462): çalışma zamanının ürettiği `kod`/`tür` çiftlerinin sı
 aşağıdaki tablodadır. Tabloda olmayan çift ve programın `hatasını döndür`
 ile ürettiği hata `belirsiz`dir; hiçbir hata sessizce `geçici` sayılmaz.
 
+Örneğin `"C029" kodlu "dolu" hatasını döndür` yeni bir program hatası üretir.
+Sınıfı `belirsiz`dir. Aynı kural, program `verisi` içinde bir çalışma zamanı
+`tür`ü verdiğinde de geçerlidir. Var olan bir Hata'nın §2'deki gibi aynen
+yeniden yayılması kökenini korur. Yeni bir hata eski hatayı sararsa her
+birinin sınıfı ayrı okunur (K-472).
+
 | Kod | `geçici` | `kalıcı` | `sınır` | `güvenlik` | `kapanış` |
 |---|---|---|---|---|---|
 | C030 | `zaman_aşımı`, `yazılamadı`, `çözülemedi`, `bağlanamadı` | `satır_sonu`, `kodlama`, `dosya`, `geçersiz`, `zaten_bağlı` | `boyut_aşımı`, `satır_uzun`, `sınır` | `tls`, `hedef_yasak` | `kapandı`, `kapanıyor` |

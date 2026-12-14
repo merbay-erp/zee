@@ -699,12 +699,24 @@ struct PaylasilanIo<'a> {
     ic: Rc<RefCell<&'a mut dyn GirdiCikti>>,
 }
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone)]
 pub struct HataDegeri {
+    // Yalnız sınıf erişimi için. Kullanıcı aynı kodu ve veriyi üretebilir.
+    program_uretti: bool,
     pub kod: String,
     pub mesaj: String,
     pub neden: Option<Box<HataDegeri>>,
     pub veri: Vec<(String, Deger)>,
+}
+
+// K-472: Eşitlik spec/15'teki dört alana bağlı kalır.
+impl PartialEq for HataDegeri {
+    fn eq(&self, diger: &Self) -> bool {
+        self.kod == diger.kod
+            && self.mesaj == diger.mesaj
+            && self.neden == diger.neden
+            && self.veri == diger.veri
+    }
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -759,13 +771,19 @@ const AY_ADLARI: [&str; 12] = [
 ];
 
 impl Deger {
-    fn hata(kod: impl Into<String>, mesaj: impl Into<String>) -> Self {
-        Self::Hata(Box::new(HataDegeri {
+    /// Çalışma zamanının ürettiği hata. Programdaki yeni hatayı HataDondur kurar.
+    fn hatali_sonuc(kod: &str, mesaj: impl Into<String>, veri: Vec<(String, Deger)>) -> Self {
+        let hata = HataDegeri {
+            program_uretti: false,
             kod: kod.into(),
             mesaj: mesaj.into(),
             neden: None,
-            veri: Vec::new(),
-        }))
+            veri,
+        };
+        Self::Sonuc {
+            basarili: false,
+            icerik: Box::new(Self::Hata(Box::new(hata))),
+        }
     }
 }
 

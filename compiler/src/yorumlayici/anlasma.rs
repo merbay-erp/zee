@@ -17,15 +17,11 @@ pub(super) const INTRINSICLER: &[&str] = &[
 ];
 
 fn basarisiz(tur: &str, mesaj: &str) -> Deger {
-    Deger::Sonuc {
-        basarili: false,
-        icerik: Box::new(Deger::Hata(Box::new(HataDegeri {
-            kod: "C035".into(),
-            mesaj: mesaj.into(),
-            neden: None,
-            veri: vec![("tür".into(), Deger::Metin(tur.into()))],
-        }))),
-    }
+    Deger::hatali_sonuc(
+        "C035",
+        mesaj,
+        vec![("tür".into(), Deger::Metin(tur.into()))],
+    )
 }
 
 fn basarili(sir: Vec<u8>) -> Deger {

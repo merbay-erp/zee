@@ -50,13 +50,11 @@ pub(super) async fn oge(
             basarili: true,
             icerik: Box::new(oge),
         }),
-        (Err(adet), true) => Ok(Deger::Sonuc {
-            basarili: false,
-            icerik: Box::new(Deger::hata(
-                "SIRA_DISI",
-                format!("listenin {}. öğesi yok ({} öğe)", sira, adet),
-            )),
-        }),
+        (Err(adet), true) => Ok(Deger::hatali_sonuc(
+            "SIRA_DISI",
+            format!("listenin {}. öğesi yok ({} öğe)", sira, adet),
+            Vec::new(),
+        )),
         (Err(adet), false) => {
             let (s_satir, s_sutun, s_uzunluk) = sira_konumu.unwrap_or((satir, 1, 1));
             Err(Tani::yeni(

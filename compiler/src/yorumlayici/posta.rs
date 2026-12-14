@@ -127,13 +127,5 @@ fn dosya_govde_ozeti(io: &mut dyn GirdiCikti, yol: &str, bas: i64, kip: &str) ->
 }
 
 fn ret(tur: &str, mesaj: &str) -> Deger {
-    Deger::Sonuc {
-        basarili: false,
-        icerik: Box::new(Deger::Hata(Box::new(HataDegeri {
-            kod: "C034".into(),
-            mesaj: mesaj.into(),
-            neden: None,
-            veri: vec![("tür".into(), metin(tur))],
-        }))),
-    }
+    Deger::hatali_sonuc("C034", mesaj, vec![("tür".into(), metin(tur))])
 }

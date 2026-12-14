@@ -31,24 +31,17 @@ fn parola_ozeti_hatasi(hata: &str, satir: usize) -> Tani {
 
 /// K-451: yanlış kod ve kapalı yetkinlik C028 Sonucu, oran reddi kesmedir.
 fn totp_adimi_sonucu(sonuc: Result<i64, String>, satir: usize) -> Result<Deger, Tani> {
-    let (basarili, icerik) = match sonuc {
-        Ok(adim) => (true, Deger::TamSayi(adim)),
+    Ok(match sonuc {
+        Ok(adim) => Deger::Sonuc {
+            basarili: true,
+            icerik: Box::new(Deger::TamSayi(adim)),
+        },
         Err(hata) => {
             if let Some(ret) = giris_orani_reddi(&hata, satir) {
                 return Err(ret);
             }
-            let hata = HataDegeri {
-                kod: "C028".into(),
-                mesaj: hata,
-                neden: None,
-                veri: Vec::new(),
-            };
-            (false, Deger::Hata(Box::new(hata)))
+            Deger::hatali_sonuc("C028", hata, Vec::new())
         }
-    };
-    Ok(Deger::Sonuc {
-        basarili,
-        icerik: Box::new(icerik),
     })
 }
 
@@ -160,15 +153,7 @@ pub(super) fn intrinsic_degerlendir(
                 basarili: true,
                 icerik: Box::new(Deger::Metin(duz)),
             },
-            Err(mesaj) => Deger::Sonuc {
-                basarili: false,
-                icerik: Box::new(Deger::Hata(Box::new(HataDegeri {
-                    kod: "C028".into(),
-                    mesaj,
-                    neden: None,
-                    veri: Vec::new(),
-                }))),
-            },
+            Err(mesaj) => Deger::hatali_sonuc("C028", mesaj, Vec::new()),
         }),
         (GORSEL_KUCULT, [kaynak, hedef, Deger::TamSayi(azami)]) => {
             let sonuc = io.gorsel_kucult(
@@ -178,15 +163,7 @@ pub(super) fn intrinsic_degerlendir(
             );
             Ok(match sonuc {
                 Ok(deger) => basarili(deger),
-                Err(mesaj) => Deger::Sonuc {
-                    basarili: false,
-                    icerik: Box::new(Deger::Hata(Box::new(HataDegeri {
-                        kod: "C013".into(),
-                        mesaj,
-                        neden: None,
-                        veri: Vec::new(),
-                    }))),
-                },
+                Err(mesaj) => Deger::hatali_sonuc("C013", mesaj, Vec::new()),
             })
         }
         _ => Err(ic_hata(satir)),
@@ -206,15 +183,7 @@ fn eposta_butcesi(io: &mut dyn GirdiCikti, satir: usize) -> Result<i64, Tani> {
 fn eposta_sonucu(sonuc: Result<i64, String>) -> Deger {
     match sonuc {
         Ok(deger) => basarili(deger),
-        Err(mesaj) => Deger::Sonuc {
-            basarili: false,
-            icerik: Box::new(Deger::Hata(Box::new(HataDegeri {
-                kod: "C029".into(),
-                mesaj,
-                neden: None,
-                veri: Vec::new(),
-            }))),
-        },
+        Err(mesaj) => Deger::hatali_sonuc("C029", mesaj, Vec::new()),
     }
 }
 

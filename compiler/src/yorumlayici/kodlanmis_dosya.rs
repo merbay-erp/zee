@@ -93,15 +93,7 @@ fn basarili(deger: Deger) -> Deger {
 }
 
 fn dosya_hatasi(mesaj: String) -> Deger {
-    Deger::Sonuc {
-        basarili: false,
-        icerik: Box::new(Deger::Hata(Box::new(HataDegeri {
-            kod: "C013".into(),
-            mesaj,
-            neden: None,
-            veri: Vec::new(),
-        }))),
-    }
+    Deger::hatali_sonuc("C013", mesaj, Vec::new())
 }
 
 pub(super) fn kodlama_hatasi(hata: KodlamaHatasi) -> Deger {
@@ -113,13 +105,5 @@ pub(super) fn kodlama_hatasi_kodlu(kod: &str, hata: KodlamaHatasi) -> Deger {
     if let Some(konum) = hata.konum {
         veri.push(("konum".into(), Deger::Metin(konum.to_string())));
     }
-    Deger::Sonuc {
-        basarili: false,
-        icerik: Box::new(Deger::Hata(Box::new(HataDegeri {
-            kod: kod.into(),
-            mesaj: hata.mesaj,
-            neden: None,
-            veri,
-        }))),
-    }
+    Deger::hatali_sonuc(kod, hata.mesaj, veri)
 }

@@ -2570,6 +2570,16 @@ HEAD rotası olmayan yolda HEAD artık GET rotasıyla eşleşir, gövde yazılma
 `compiler/tests/dosya_yaniti_testi.rs::head_get_rotasinda_gercek_surecte_200_govdesiz`,
 `regression/security/head-get-ortuk.dil`. GB-185 eki.
 
+## K-472 — Program hatasının çalışma zamanı koduyla çakışması
+
+**Durum: KAPALI.** K-462'nin uygulaması, programın ürettiği `C029` ve
+`C025` hatalarına `geçici`, `C030` ve `tür=kapandı` çiftine `kapanış`
+veriyordu. Yorumlayıcı artık hatanın kökenini sınıf tablosundan önce kontrol
+eder. Yeni program hatası `belirsiz` kalır. Aynen yayılan hata ve sarılan
+neden kendi sınıfını korur. Freeze sınıfı `bugfix`. Kanıtlar spec/15 §3a,
+ADR-194, `hata_sinifi_testi` ve `yorumlayici::hata_sinifi::testler`.
+Geliştirme serisi 1.0.0-dev, rc.4'te bu erişim yoktur.
+
 ## K-471 — Yazılan bayt adım bütçesine pay verir (ZM-AUD-16)
 
 **Durum: KAPALI.** Ürün H: bir milyon

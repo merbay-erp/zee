@@ -134,13 +134,9 @@ fn satirlari(cozum: &Cozum) -> Vec<Deger> {
 }
 
 fn hata_sonucu(hata: DnsHatasi) -> Deger {
-    Deger::Sonuc {
-        basarili: false,
-        icerik: Box::new(Deger::Hata(Box::new(HataDegeri {
-            kod: "C033".into(),
-            mesaj: format!("DNS sorgusu geçici olarak başarısız: {}", hata.mesaj),
-            neden: None,
-            veri: vec![("tür".into(), metin(hata.tur.yazimi()))],
-        }))),
-    }
+    Deger::hatali_sonuc(
+        "C033",
+        format!("DNS sorgusu geçici olarak başarısız: {}", hata.mesaj),
+        vec![("tür".into(), metin(hata.tur.yazimi()))],
+    )
 }

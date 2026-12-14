@@ -34,15 +34,7 @@ pub(super) fn oturum_yonetimini_degerlendir(
             basarili: true,
             icerik: Box::new(deger),
         },
-        Err(mesaj) => Deger::Sonuc {
-            basarili: false,
-            icerik: Box::new(Deger::Hata(Box::new(HataDegeri {
-                kod: "C022".into(),
-                mesaj,
-                neden: None,
-                veri: Vec::new(),
-            }))),
-        },
+        Err(mesaj) => Deger::hatali_sonuc("C022", mesaj, Vec::new()),
     })
 }
 

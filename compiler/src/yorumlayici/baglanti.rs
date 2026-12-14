@@ -268,15 +268,7 @@ async fn islemi_yurut(
 }
 
 fn hata_sonucu(tur: String, mesaj: String) -> Deger {
-    Deger::Sonuc {
-        basarili: false,
-        icerik: Box::new(Deger::Hata(Box::new(HataDegeri {
-            kod: "C030".into(),
-            mesaj,
-            neden: None,
-            veri: vec![("tür".into(), Deger::Metin(tur))],
-        }))),
-    }
+    Deger::hatali_sonuc("C030", mesaj, vec![("tür".into(), Deger::Metin(tur))])
 }
 
 fn basari(icerik: Deger) -> Deger {

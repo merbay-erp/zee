@@ -5,6 +5,17 @@
 Her sürüm: ne eklendi, ne değişti, neyin sözü verildi. Kırıcı değişiklik
 sessizce yapılamaz (master plan bölüm 23) — burada duyurulur.
 
+## 14 Aralık 2026 — Program hatalarının sınıfı (K-472)
+
+**1.0.0-dev geliştirme hattı.** Programın `hatasını döndür` ile oluşturduğu
+yeni bir hatanın sınıfı her zaman `belirsiz` olur. Örneğin programın verdiği
+`C029` kodu eskiden `geçici` sayılıyor ve gereksiz yeniden denemeye yol
+açabiliyordu. Aynı düzeltme `C025` ve `tür` alanı verilmiş hataları da kapsar.
+
+Çalışma zamanından gelen hatayı aynen yeniden yayarsanız sınıfı korunur.
+Kodu, mesajı, nedeni ve verisi değişmez. Kendi hatalarınızda yeniden deneme
+kararını koda göre verin. Bu özellik v1.0.0-rc.4'te yoktur.
+
 ## 12 Aralık 2026 — rc.4 sonrası geliştirme güncellemeleri
 
 **Durum:** 1.0.0-dev geliştirme hattı. Bu kayıttaki değişiklik v1.0.0-rc.4
