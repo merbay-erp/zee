@@ -1,0 +1,85 @@
+{
+  "sema": "zee-temiz-windows-kurulum-1",
+  "sonuc": "gecti",
+  "git_sha": "3fe51d56b6f2f1deda571fe2d45a457c6a1ca090",
+  "prova_git_sha": "3fe51d56b6f2f1deda571fe2d45a457c6a1ca090",
+  "tarih_utc": "2026-12-14T20:13:57.541667+00:00",
+  "prova_araci_sha256": "4b743cf4208a5d8c4ccb55c4a9a8cd78cce6c4096b3a77e781c133a4a95e6b66",
+  "helper_sha256": "79e6b3fedb510a9ba5a105264e4b3a8a323232bf81900e605ed049070d716d8d",
+  "kurulum_betikleri": {
+    "kur.ps1": "0f9d0dea6a0847f76b076b3f1c1fe58bfa65a7c1e81459215f20912f4319a306",
+    "kaldir.ps1": "e733822766ff14b78784bd33841d6fd20be539206528622fbaa667bceedde0c4"
+  },
+  "base": "mcr.microsoft.com/windows/servercore@sha256:22505496dd4229dba63453ba0c6dc31c06fd3e11810e5b8e429aa6b16dab2457",
+  "image_id": "sha256:6945e72b2e92addfa509b4e3c0cd0ec688b4a4e5424256c495c08b25cc2b31ed",
+  "image_os_version": "10.0.26100.33438",
+  "repo_digests": [
+    "mcr.microsoft.com/windows/servercore@sha256:22505496dd4229dba63453ba0c6dc31c06fd3e11810e5b8e429aa6b16dab2457"
+  ],
+  "docker_server_version": "29.7.2",
+  "container_arguments": [
+    "run",
+    "--detach",
+    "--name",
+    "zee-k198-8b8460d3fe8841aaadf597c5427efc5f",
+    "--isolation",
+    "process",
+    "--network",
+    "none",
+    "--user",
+    "ContainerUser",
+    "--env",
+    "PATH=C:\\Windows\\System32;C:\\Windows",
+    "--mount",
+    "type=bind,src=C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\zee-clean-install-6i0v368m,dst=C:\\zee,readonly"
+  ],
+  "inventory": "\r\nMicrosoft Windows [Version 10.0.26100.33438]\r\n",
+  "rust_araclari": "yok",
+  "kurulum": "gecti",
+  "kurulum_log": "Kuruldu (2 ikili) -> C:\\Users\\ContainerUser\\Zee Türkçe\\bin; manifest: C:\\Users\\ContainerUser\\Zee Türkçe\\veri\\kurulum-v1.tsv\r\n",
+  "manifest": "# zee-kurulum-1\n# dosya\tsha256\tkaynak_git_sha\nC:\\Users\\ContainerUser\\Zee Türkçe\\bin\\dil.exe\t5739740257109e03c9a7ff6f33da77467c22f5f0e89975689355b11c734a1f39\t3fe51d56b6f2f1deda571fe2d45a457c6a1ca090\nC:\\Users\\ContainerUser\\Zee Türkçe\\bin\\dillsp.exe\t6f905436e29dea85055931116dc3852b0b8516f0091642f97e870787bc0d497d\t3fe51d56b6f2f1deda571fe2d45a457c6a1ca090\n\r\n",
+  "kaldirma": "gecti",
+  "kaldirma_log": "Kaldırıldı (2 dosya); manifest silindi.\r\n",
+  "container_temizligi": "gecti",
+  "program_exit": 0,
+  "program_ciktisi": "Dünyaya merhaba\n",
+  "ikililer": {
+    "dil.exe": "5739740257109e03c9a7ff6f33da77467c22f5f0e89975689355b11c734a1f39",
+    "dillsp.exe": "6f905436e29dea85055931116dc3852b0b8516f0091642f97e870787bc0d497d"
+  },
+  "lsp_initialize_shutdown_exit": "gecti",
+  "lsp_cevaplari": [
+    {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "result": {
+        "capabilities": {
+          "textDocumentSync": 2,
+          "completionProvider": {},
+          "hoverProvider": true,
+          "documentFormattingProvider": true,
+          "definitionProvider": true,
+          "renameProvider": true
+        },
+        "serverInfo": {
+          "name": "dillsp",
+          "version": "1.0.0-dev",
+          "zeeBuild": {
+            "schema": "zee-build-v1",
+            "version": "1.0.0-dev",
+            "source_sha": "3fe51d56b6f2f1deda571fe2d45a457c6a1ca090",
+            "source_date": "2026-12-14",
+            "channel": "development",
+            "dirty": false
+          }
+        }
+      }
+    },
+    {
+      "jsonrpc": "2.0",
+      "id": 2,
+      "result": null
+    }
+  ],
+  "sinir": "Stock Server Core, ContainerUser, ağsız read-only bind; geçici root ve host kernel paylaşımı. Seçili kur/program/LSP/kaldır; masaüstü/minimum OS veya bütün IO kanıtı değildir."
+}

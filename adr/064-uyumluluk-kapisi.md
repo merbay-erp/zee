@@ -34,8 +34,12 @@ olarak açıktı.
    fixture'da mezar taşı olarak kalır; ayrılmış her tanı kodu kayıt taşır;
    kaldırılan iç modül `lib.rs`te bulunamaz.
 3. **Sürüm kimliği.** Etiket kesildikten sonra Cargo sürümü bir sonraki
-   `X.Y.Z-dev` serisine çekilir; kapı çalışma ağacının en yüksek `v*` etiketinden
-   büyük olmasını ister. `dil sürüm`, LSP ve SBOM aynı kaynağı okur.
+   `X.Y.Z-dev` serisine çekilir. Kapı sonraki çalışma ağacının sürümünü
+   en yüksek kararlı etiketle karşılaştırır. K-485 (14 Aralık 2026) ile
+   eşitlik yalnız o `vX.Y.Z` etiketinin işaret ettiği temiz kaynakta
+   geçerlidir. Böylece etiketin kendi CI koşusu da uyumluluk kapısından
+   geçer. Tek dosya değişikliği veya yeni commit bu eşitliği geçersiz kılar.
+   `dil sürüm`, LSP ve SBOM aynı kaynağı okur.
 4. **B-072 kapanışı.** `dil::tedarik` cephesi kaldırıldı (DEP-004). Kurulum
    katmanı fiziksel sahibi `artefakt_dogrulama/kurulum.rs` altına taşındı;
    production sahip sayısı 37'dir ve `tedarik` adı katman graph'ında yeniden

@@ -73,6 +73,30 @@ bütçelerini tanımlar.
 - `NOTIFY_SOCKET` yoksa hiçbir şey gönderilmez; `Type=simple`/`Type=exec`
   birimleri (zeedili.com dahil) değişmez.
 
+## Sıkı systemd profili (K-483)
+
+Aşağıdaki web ve bağlantı hizmetleri [ADR-193](../adr/193-isletim-sistemi-izolasyonu.md)
+kapsamında aynı sıkı profili kullanır. Her örnek kendi başına tam birimdir.
+`NoNewPrivileges` ile `UMask` arasındaki ortak satırları iki birimde de
+koruyun. `SystemCallFilter` satırlarının sırası önemlidir. İlk satır
+`@system-service` grubunu açar, ikincisi ayrıcalıklı ve kaynak yönetimi
+çağrılarını çıkarır. Birim sistem yöneticisinin hizmeti olarak çalışır.
+Kullanıcı oturumundaki systemd ile aynı yalıtım varsayılamaz.
+[Birim ayarları ve çekirdek gereksinimleri](https://www.freedesktop.org/software/systemd/man/latest/systemd.exec.html).
+
+1. Hizmet için ayrı, ayrıcalıksız hesap kullanın. İkiliyi, kaynak dosyalarını,
+   proje kökünü ve birimleri bu hesabın değiştiremeyeceği şekilde kurun.
+2. Başlatmadan önce proje kökündeki `.zee` dizinini hizmet hesabına ait,
+   `0700` izinli gerçek dizin olarak hazırlayın. Sembolik bağ kullanmayın.
+   Önceki şablonda proje kökü yazılabiliyordu. Geçişte mevcut durumu koruyun,
+   dizinin sahipliğini doğrulayın, her iki örnekte de yazma iznini `.zee`
+   ile sınırlayın. Dizin eksikse hizmet başlamaz.
+3. Web durumu ve geçici bağlantı blokları bu dizine yazılır. Ek veri,
+   yükleme veya posta kutusu dizinleri gerektiren ürünler yeni yazma
+   yollarını tek tek değerlendirmeli ve kendi profilini ayrıca sınamalıdır.
+   Profil ağdaki hedefleri sınırlamaz. Dilin ağ hedefleriyle ürünün ağ
+   politikası ayrıca uygulanır.
+
 ## Birim şablonları
 
 Aşağıdaki iki blok ve bağlantı bölümündeki hizmet bloğu depo CI'ında gerçek
@@ -133,7 +157,7 @@ ProtectSystem=strict
 ProtectKernelTunables=yes
 ProtectKernelModules=yes
 ProtectControlGroups=yes
-ReadWritePaths=@PROJE_KOKU@
+ReadWritePaths=@PROJE_KOKU@/.zee
 UMask=0077
 TimeoutStopSec=60
 
@@ -152,8 +176,7 @@ WantedBy=multi-user.target
 - `CapabilityBoundingSet=` ve `AmbientCapabilities=` boş: kapı <1024 yalnız
   devirle açılır. `MemoryDenyWriteExecute=yes`: çalışma zamanı yazılabilir +
   çalıştırılabilir bellek istemez (JIT yok).
-- `ReadWritePaths=` proje kökü: web çalışma zamanı `.zee/` durumunu orada
-  tutar.
+- `ReadWritePaths=` yalnız önceden hazırlanmış `.zee/` dizinini açar.
 
 Etkinleştirme: her soket için `systemctl enable --now zee-uygulama-<ad>.socket`,
 ardından `systemctl start zee-uygulama.service`.
@@ -228,7 +251,7 @@ ProtectSystem=strict
 ProtectKernelTunables=yes
 ProtectKernelModules=yes
 ProtectControlGroups=yes
-ReadWritePaths=@PROJE_KOKU@
+ReadWritePaths=@PROJE_KOKU@/.zee
 UMask=0077
 TimeoutStopSec=30
 
@@ -301,8 +324,29 @@ satır bağlantıdan satır okumayı 30 saniye içinde dene olsun
 
 ## Ölçüm
 
-`python3 scripts/systemd-adli-soket-olcumu.py --dil <dil> --cikti <klasör>`
-(Linux + systemd + parolasız sudo) dört adlı soketi (iki IPv4, iki
+Ubuntu 24.04 CI adımında aynı şablonların her ikisi de çalışır. K-483
+deneyinde yalnız geçici proje içinde hizmet hesabı proje kökünün de
+sahibidir. Böylece normal dosya izinleri yazmayı engellemez. Deneyin
+`ExecStartPre` komutu bu hesapla proje kökünde yeni bir dosya açmaya
+çalışır. Yalnız salt okunur dosya sistemi hatası (`EROFS`) kabul edilir.
+Aynı komut `.zee` içine sonuç kaydını yazabilmelidir. Komut yalnız test
+biriminde bulunur. Dağıtımda Python gerekmez.
+
+Gerçek Zee ana sürecinde [Linux durum alanları](https://man7.org/linux/man-pages/man5/proc_pid_status.5.html)
+okunur. Dört kullanıcı kimliği aynı ve sıfırdan farklı, beş capability
+kümesi boş, `NoNewPrivs=1`, `Seccomp=2` ve en az bir süzgeç gerekir.
+Bu değerler süzgecin etkinliğini gösterir. Tek tek çağrıların davranışı
+buradan çıkarılamaz. Birimdeki iki filtre satırı ayrıca denetlenir.
+`olumlu.siki_profil` ve `baglanti.siki_profil` sonuçları ölçüm JSON'unda
+bulunur. Eksik alan veya beklenmeyen sonuç kapıyı durdurur.
+
+`python3 -I -B scripts/tests/systemd-siki-profil-test.py` şablonları ve
+rapor denetimini yerel olarak sınar. [K-483 koşusunda](../adr/193-isletim-sistemi-izolasyonu.md)
+iki hizmet için de yazma deneyi ve süreç denetimi Ubuntu 24.04 üzerinde
+geçti. Kendi biriminizde ek yazma yolları veya farklı sistem çağrısı
+izinleri varsa ölçümü o ayarlarla tekrarlayın.
+`python3 -I -B scripts/systemd-adli-soket-olcumu.py --dil <dil> --cikti <klasör>`
+(Linux 5.9 veya üstü, systemd, `/usr/bin/python3` ve parolasız sudo) dört adlı soketi (iki IPv4, iki
 V6ONLY IPv6) ve hizmeti yukarıdaki şablonlardan kurar ve şunları denetler:
 `systemctl start` `READY=1` ile döner; günlük dört adın tamamını doğru
 adresle eşlediğini yazar; dört soket ve HTTP kapısı bağlantı kabul eder;

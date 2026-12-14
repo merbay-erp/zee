@@ -1,5 +1,25 @@
 # zee — V1 öncesi öncelikli mühendislik backlog'u
 
+## K-477–K-489 · 14 Aralık 2026 · Kararlı V1 hazırlığı
+
+[Karar ve ölçüm kapsamı](kararli-v1-kanitlari.md) · [Plan kaydı](urunlesme-plan-v1.tsv)
+
+| İş | Tamamlanan doğrulama | Açık sınır |
+|---|---|---|
+| K-477 | [Onam ve kör oturum](usability-kiti.md), 15 sentetik akış | B-001/B-002 için gerçek 10+5, karar ve inceleme |
+| K-478 | [rc.5 cihaz deneyi](urunlesme-p29-cihaz-kabul.md) ve yedi araç testi | Windows fiziksel kabulü, en düşük OS |
+| K-479 | [Ham çıkış, geçiş, PostgreSQL ve kesinti sınaması](urunlesme-k479-yerel-kabul-20261214.md) | Ürün geri dönüşü ve tüm sağlayıcı arızaları |
+| K-480 | rc.5 için eş ZIP, bundle ile geri yükleme ve yedi CI durumu | Kararlı etiketin kaynağı |
+| K-481 | [K-174 tarihsel pencere](urunlesme-p28-k481.md), 135 commit | K-333 sonrası yeni gözlem kararı |
+| K-482 | GB-219 ürün geçişi, yerel teslim 14/14, IMAP ve bağlantı 9/9 | İnternet, DNSSEC ve gerçek sağlayıcı |
+| K-483 | [Sıkı hizmet profili](../adr/193-isletim-sistemi-izolasyonu.md), iki gerçek Ubuntu hizmeti geçti, GB-217 bu kapsamda kapandı | Süreç içi yalıtım, macOS ve Windows |
+| K-484 | [Yayın sırası](surum-runbook.md), rc.5 paket ve tatbikat eşliği, olumsuz veri testleri | Değişen akışın gerçek etiket koşusu |
+| K-485 | [Kararlı kanal](../adr/093-deterministik-build-kimligi.md) ve sürüm eşliği, izole Git sınamaları | Nihai sürüm kabulü |
+| K-486 | [P05 ve P08 kaynak uyumluluğu](urunlesme-p08-kabul-20261019.md), altı pakette rc.4, rc.5 ve rc.4 tekrarında 343/343 | Kalıcı veri ve canlı geri dönüş |
+| K-487 | [Ortam testleri](p36-ignored-kampanyasi-20261214.md) 51266b8a üzerinde macOS 27/27, Linux 4/4 ve Windows 6/6 | Önceki 0102f076 kaynağında ilk HTTP hatasının nedeni |
+| K-488 | [Gizlilik taraması](../adr/087-acik-depo-urun-gizliligi.md) aynı satırın eşleşmelerini yalnız tarama içinde yeniden kullanır. Uzun satır ve konum testleri geçti. | GB-131 için GitHub teyidi |
+| K-489 | [rc.5 Windows](urunlesme-p29-cihaz-kabul.md) Nano Server ve Server Core provaları, altı ikili için [ayrı geliştirme tatbikatı](kararli-v1-kanitlari.md) | Fiziksel Windows ve en düşük desteklenen sistemler |
+
 > `a57290f7a1c1fad07cda3f266b2a221f09aa6404` için [K-298 yerel kabulü](urunlesme-k298-kabul-20261016.md) dört stdio kohortunda gözlemsel p95 200 ms hedefini, macOS teslim/kurulum, ordinary UTF-16 ve dar IDE işlev kabulünü kaydeder. Aynı SHA'da ikinci RSS ve dört ASan/Miri3/tam RC kapısı geçti; K-298 dar kabulü kapalı, P19 kısmi kalır. Belge takip commit’i gerçek dış son kapı makbuzuna bağlıdır. [S4](urunlesme-s4-kabul-20261015.md) ve [S3](urunlesme-s3-kabul-20261015.md) kendi kaynaklarında tarihseldir; ürün, insan, fiziksel platform ve yayın kapıları açıktır.
 
 Bu belge 1 Eylül 2026 ayrıntılı incelemesi ile 2 Eylül'deki ikinci ve üçüncü
@@ -869,7 +889,7 @@ tamamlanmış sayılmaz; burada istenen ek kanıt ayrıca üretilir.
 | K-171 | **KAPALI** | ADR-065 `spec_drift`: 169 normatif spec maddesi parmak-izi kimliği + exact test işlevi; 151 kanıtlı/16 kısmi/2 açık deterministik raporla CI'da; RFC/ADR belge düzeyinde kalır |
 | K-172 | **KAPALI** | ADR-067 `dogfood/korpus-v1.tsv`: 10 vaka (4 gereksinim aynası + F007/F012/F030/F032 ret/çözüm çiftleri) ürün politikasıyla CI'da; manifest dışı dogfood kaynağı reddedilir; GB-020/021 kapandı |
 | K-173 | **KAPALI** | ADR-069 `soak`: derleyici döngüsü + gerçek `dillsp`, 5 sn RSS örneği, ısınma sonrası %10+32 MiB çift eşik, exact SHA tarihçesi ve haftalık workflow |
-| K-174 | **BAŞLADI (14 Ekim → 11 Kasım 2026, K-220)** | `docs/v1-syntax-freeze-v1.tsv` kalıp/koşul/komut yüzeyinin özetini dondurur; `uyumluluk_testi` pencere boyunca özeti birebir ister. Pencere sıfır syntax değişikliğiyle dolunca kapanır; K-161/K-162 insan verisi bir değişiklik isterse pencere bilinçli olarak yeniden başlar |
+| K-174 | **Tarihsel pencere KAPALI (K-481)** | [14 Ekim–11 Kasım](urunlesme-p28-k481.md) arasında 135 commit aynı kalıp, koşul ve komutları taşıdı. K-333 sonrası yüzey değişti. Yeni pencere kararı proje yönetiminde. K-161/K-162 verisi değişiklik isterse gözlem yeniden başlar. |
 | K-175 | **AÇIK** | İnsan+iki proje+üç platform+signed reproducible V1 RC |
 | K-178 | **KAPALI** | Ölçüm: yorumlayıcı çerçevesi debug ~194 KiB/düzey, release ~11 KiB/düzey (macOS arm64 = Linux aarch64). Eski 32 MiB yığın debug CLI'yı 167. düzeyde doğal taşmayla düşürüyordu; resmî yığın 256 MiB rezervasyon oldu, regresyon koşucusu ve derinlik testleri resmî yığında; `derinlik-499-resmi-yiginda` vakası ve bütçe testi kapıda |
 | K-179 | **KAPALI** | ADR-074 `dogfood/kelime-avi`: üçüncü ürün (etkileşimli CLI oyunu, 3 birim/7 test, `kelime_avi_testi` hermetik); sürtünme tekrarı ölçüldü — 2 yeni (F001 iyelikli döngü adı A003, F003 `metnin satırları` T028), 4 tekrar (F010 ×3 yer, F009, F013, F011), 5 kılavuzla önlenen; compiler değişikliği yok
@@ -2791,15 +2811,16 @@ gerçek üründe ölçülmüş ihtiyaç ister.
 
 ## K-465 — İşletim sistemi izolasyonu değerlendirmesi
 
-**Durum: KAPALI (karar); sınanmış dağıtım profili AÇIK.** Kaynak: rekabet
+**Durum KAPALI.** Karar K-465, Linux dağıtım kanıtı K-483. Kaynak: rekabet
 planı uzlaştırması SEC-03 (12 Aralık 2026). Kod yok.
 [ADR-193](../adr/193-isletim-sistemi-izolasyonu.md): çalışma zamanı kendi
 sürecine seccomp/Landlock/macOS/Windows sandbox'ı kurmaz; işletim sistemi
 izolasyonu dağıtımın (systemd) işidir; çalışma zamanı sıkı hizmet profiliyle
 uyumlu kalır. Yeniden açma koşulu ADR'dedir.
 
-Açık: dağıtım rehberinde tek, sınanmış systemd sertleştirme profili ve sıkı
-profil altında CI koşusu; macOS/Windows için izolasyon yolu.
+K-483 ile web ve bağlantı hizmetlerinin proje içinde yalnız `.zee`
+dizinine yazabildiği ve süreç kısıtlarının etkin olduğu Ubuntu CI'da
+doğrulandı. macOS ve Windows izolasyon yolu açık.
 
 ## K-464 — `main.rs` haritası ve satır bütçesi
 
@@ -3607,14 +3628,14 @@ korpus oynatma `dkim_imza_testi.rs`). Açılıştaki DNS `p=` eşlemesi K-413
 ile tamamlandı (ADR-174 §9). Gerçek internette DANE/MTA-STS teslimi ve
 `dkim=pass` kanıtı açık.
 
-**B4b/B4c açık (ZeeMail 0.4.0, 14 Aralık, GB-219).** Örtük MX için
+**B4b/B4c ürün göçü ve yerel kabul kapalı (Ürün H, 14 Aralık, GB-219).** Örtük MX için
 K-390'daki yanıt bilgisi gerekir. [Ürün H örneği](../dogfood/urun-h/korpus/zm-r006-bos-mx.dil)
 birbiriyle eşleşmeyen aday ve `enforce` ilkesi kullanır. AD'siz boş MX
 ve doğrulanmış TLSA birlikte geldiğinde STS denetimi sürer, örnek
 `STS ertele` yazar. Doğrulanmış NODATA halinde aynı ad için doğrulanmış
 TLSA da varsa DANE denetimine geçer. NXDOMAIN, Null MX ve başka hedef
 için aday seçmez. Kanıt `dns_surec_testi::dogrulanmis_tlsa_tek_basina_mx_kaniti_olmaz`.
-Gerçek ürünün bu kalıba geçişi ve teslim sınaması açık. Kabul koşulları [RFC-0044 B4](../rfcs/0044-dns-posta-kimlik-dogrulama-ve-teslim-guvenligi.md).
+[K-482](kararli-v1-kanitlari.md) ürün göçü ve 14 yerel teslim vakasını doğruladı. İnternet üzerinden teslim ve dış DNSSEC kanıtı açık. Kabul koşulları [RFC-0044 B4](../rfcs/0044-dns-posta-kimlik-dogrulama-ve-teslim-guvenligi.md).
 
 **B4c çapa yolu kapalı (ürün H, 14 Aralık, GB-223).** [ADR-173](../adr/173-giden-tcp-ve-istemci-starttls.md)
 ile STARTTLS artık `dane_ta_sha256` ve `dane_ta_spki_sha256` alanlarında

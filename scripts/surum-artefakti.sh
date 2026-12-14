@@ -22,11 +22,31 @@ while [[ $# -gt 0 ]]; do
     esac
 done
 
-if [[ -n "$(git status --porcelain)" && "$kirli_kabul" -ne 1 ]]; then
+durum="$(git status --porcelain --untracked-files=all)"
+if [[ -n "$durum" && "$kirli_kabul" -ne 1 ]]; then
     echo "Sürüm artefaktı temiz çalışma ağacı ister (yerel deneme için --kirli-kabul)." >&2
     exit 1
 fi
 sha="$(git rev-parse HEAD)"
+# K-485: yalnız üretim adımının açık etiketi kararlı kanalı seçer.
+# GITHUB_REF aynı makinede çalışan bağımsız testlere de aktarılabilir.
+etiket="${ZEE_RELEASE_TAG:-}"
+kararli=0
+if [[ -n "$etiket" ]]; then
+    if [[ ! "$etiket" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]] ||
+       [[ "$(git rev-parse --verify "refs/tags/$etiket^{commit}")" != "$sha" ]]; then
+        echo "Sürüm etiketi HEAD kaynağına ait olmalı." >&2; exit 1
+    fi
+    if [[ "$etiket" != *-* ]]; then
+        kararli=1
+        if [[ "$kirli_kabul" == 1 || "${ZEE_RELEASE_CHANNEL:-stable}" != stable ]]; then
+            echo "Kararlı sürüm temiz kaynak ve stable kanalı ister." >&2; exit 1
+        fi
+    fi
+fi
+if [[ "$kararli" == 0 && "${ZEE_RELEASE_CHANNEL:-}" == stable ]]; then
+    echo "Kararlı kanal için ZEE_RELEASE_TAG=vX.Y.Z gerekli." >&2; exit 1
+fi
 epoch="$(git log -1 --format=%ct "$sha")"
 export SOURCE_DATE_EPOCH="$epoch"
 cikti="${cikti:-$depo_koku/hedef/surum/$sha}"
@@ -95,7 +115,7 @@ klon_temizligini_denetle() {
 }
 
 ikili_kimligini_denetle() {
-    "$python_komutu" -I - "$1" "$sha" <<'PY'
+    "$python_komutu" -I - "$1" "$sha" "$etiket" <<'PY'
 import json
 import subprocess
 import sys
@@ -108,6 +128,16 @@ try:
     if (not isinstance(identity, dict) or identity.get("schema") != "zee-build-v1"
             or identity.get("source_sha") != sys.argv[2] or identity.get("dirty") is not False):
         raise ValueError
+    tag = sys.argv[3]
+    if tag and "-" not in tag:
+        if identity.get("version") != tag[1:] or identity.get("channel") != "stable":
+            raise ValueError
+    elif identity.get("channel") == "stable":
+        raise ValueError
+    elif tag:
+        dev = tag[1:].split("-", 1)[0] + "-dev"
+        if identity.get("version") not in (tag[1:], dev):
+            raise ValueError
 except (OSError, ValueError, RecursionError, subprocess.SubprocessError):
     print("Sürüm ikilisinin exact kaynak/temiz build kimliği doğrulanamadı.", file=sys.stderr)
     sys.exit(1)
@@ -119,6 +149,14 @@ for klon in a b; do
     # K-317: Windows 260 karakter yol sınırı (kanıt arşivinde 229+ karakterlik yollar) — uzun yol açık.
     git clone -q --local --no-hardlinks -c core.longpaths=true "$depo_koku" "$gecici/$klon"
     git -C "$gecici/$klon" checkout -q "$sha"
+    if [[ "$kararli" == 1 ]]; then
+        # Kopuk HEAD ile alınan CI kaynağında klon etiketi taşımamış olabilir.
+        ref="refs/tags/$etiket"
+        if ! git -C "$gecici/$klon" show-ref --verify --quiet "$ref"; then
+            git -C "$gecici/$klon" fetch -q --no-tags "$depo_koku" "$ref:$ref"
+        fi
+        [[ "$(git -C "$gecici/$klon" rev-parse --verify "$ref^{commit}")" == "$sha" ]] || exit 1
+    fi
     klon_temizligini_denetle "$gecici/$klon"
     mkdir -p "$gecici/evidence/$klon"
     klon_yolu="$gecici/$klon"
@@ -129,6 +167,7 @@ for klon in a b; do
     fi
     (
         cd "$gecici/$klon/compiler"
+        if [[ "$kararli" == 1 ]]; then export ZEE_RELEASE_CHANNEL=stable; fi
         rust_bayraklari=("--remap-path-prefix=$klon_yolu=/zee" "--remap-path-prefix=$cargo_home=/cargo" "--remap-path-prefix=$sysroot=/rust")
         if [[ "$platform" == *-pc-windows-msvc ]]; then
             rust_bayraklari+=(-C target-feature=+crt-static -C link-arg=/Brepro -C link-arg=/VERBOSE:LIB)

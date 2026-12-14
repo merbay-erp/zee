@@ -41,14 +41,16 @@ jobs:
           bash scripts/guvenlik-kapisi.sh --surekli
       - name: İki temiz klonda tekrar üretilebilir derleme, SBOM ve provenance
         env:
+          ZEE_RELEASE_TAG: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
           ZEE_SURUM_ANAHTARI: ${{ secrets.ZEE_SURUM_ANAHTARI }}
         shell: bash
         run: |
           if [[ -n "${ZEE_SURUM_ANAHTARI:-}" ]]; then
             umask 077
+            trap 'rm -f "$RUNNER_TEMP/surum.zee-anahtar"' EXIT
             printf '%s\n' "$ZEE_SURUM_ANAHTARI" > "$RUNNER_TEMP/surum.zee-anahtar"
+            unset ZEE_SURUM_ANAHTARI
             bash scripts/surum-artefakti.sh --cikti "$RUNNER_TEMP/surum" --anahtar "$RUNNER_TEMP/surum.zee-anahtar"
-            rm -f "$RUNNER_TEMP/surum.zee-anahtar"
           else
             bash scripts/surum-artefakti.sh --cikti "$RUNNER_TEMP/surum"
           fi
@@ -60,10 +62,21 @@ jobs:
           path: ${{ runner.temp }}/surum
           retention-days: 90
 
-  # K-317/ADR-156: yalnız v* etiketinde; imza sabit yayıncı anahtarıyla doğrulanmadan yayın yok.
+  # K-484: aynı olay ve kaynağın üç işi geçmeden yayın izni verilmez.
+  kurulum:
+    if: github.event_name == 'push' && github.event.created && startsWith(github.ref, 'refs/tags/v')
+    permissions:
+      contents: read
+      actions: read
+    uses: ./.github/workflows/kurulum-tatbikati.yml
+
+  bellek:
+    if: github.event_name == 'push' && github.event.created && startsWith(github.ref, 'refs/tags/v')
+    uses: ./.github/workflows/soak.yml
+
   yayinla:
-    if: startsWith(github.ref, 'refs/tags/v')
-    needs: tekrar-uretilebilir-surum
+    if: github.event_name == 'push' && github.event.created && startsWith(github.ref, 'refs/tags/v')
+    needs: [tekrar-uretilebilir-surum, kurulum, bellek]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -76,16 +89,23 @@ jobs:
         with:
           pattern: surum-${{ github.sha }}-*
           path: ${{ runner.temp }}/indirilen
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: calisma-ortami-${{ github.sha }}-*
+          path: ${{ runner.temp }}/tatbikat
       - name: İmzaları doğrula ve paketle
         shell: bash
         run: |
           set -euo pipefail
           etiket="${GITHUB_REF_NAME}"
           mkdir -p "$RUNNER_TEMP/yayin"
-          for klasor in "$RUNNER_TEMP"/indirilen/surum-${GITHUB_SHA}-*; do
-            ad="${klasor##*/surum-${GITHUB_SHA}-}"
+          python3 -I -B scripts/yayin-kumesi.py "$RUNNER_TEMP/indirilen" "$RUNNER_TEMP/tatbikat" "$GITHUB_SHA" "$etiket"
+          for ad in linux-x86_64 macos-arm64 windows-x86_64; do
+            klasor="$RUNNER_TEMP/indirilen/surum-${GITHUB_SHA}-$ad"
             test -f "$klasor/SHA256SUMS.zee-imza" || { echo "$ad imzasız; resmî yayın yapılmaz" >&2; exit 1; }
             bash scripts/imza-dogrula.sh "$klasor"
+            # Actions taşıması Unix çalıştırma iznini saklamaz.
+            if [[ "$ad" != windows-x86_64 ]]; then chmod 755 "$klasor/dil" "$klasor/dillsp"; fi
             tar -C "$klasor" -czf "$RUNNER_TEMP/yayin/zee-${etiket}-${ad}.tar.gz" .
           done
           (cd "$RUNNER_TEMP/yayin" && sha256sum zee-*.tar.gz > ZEE-PAKETLERI.sha256)
@@ -97,6 +117,7 @@ jobs:
           # vX.Y.Z-rc.N gibi tireli etiketler GitHub'da ön-sürüm olarak işaretlenir.
           on_surum=()
           [[ "$GITHUB_REF_NAME" == *-* ]] && on_surum=(--prerelease)
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_REF_NAME" --jq .sha)" = "$GITHUB_SHA"
           gh release create "$GITHUB_REF_NAME" "$RUNNER_TEMP"/yayin/* --repo "$GITHUB_REPOSITORY" \
             --title "zee $GITHUB_REF_NAME" --verify-tag "${on_surum[@]}" \
             --notes "İmzalı resmî sürüm. Yayıncı anahtarı: docs/yayinci-anahtari-v1.txt · doğrulama: bash scripts/imza-dogrula.sh <açılan-klasör> · notlar: docs/surumler.md"

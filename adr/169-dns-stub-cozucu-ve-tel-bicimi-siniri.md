@@ -146,7 +146,10 @@ Null MX kararını değiştirirdi. Bu yüzden yalnız MX için ayrı bir ifade
 ve mevcut yapı alanı okuması kullanıldı. Yanıt yalnız başarılı Sonuç
 üzerinden alınır. Kullanıcı yapılarında değişiklik, yeni yetkinlik,
 önbellek veya iz biçimi yoktur. Tek `dns_sorgula` olayı korunur.
-Ürünün bu kalıba geçişi ve gerçek teslim sınaması GB-219'da açık.
+Ürün H bu kalıba geçti. [K-482](../docs/kararli-v1-kanitlari.md) gerçek
+teslim motorunu yerel DNS ve SMTP uçlarında sınadı. MX doğrulanmamışsa
+TLSA sorgulanmaz, MTA-STS geçerliliğini korur. GB-219 bu kapsamda kapalı.
+Canlı sağlayıcı ve dış DNSSEC zinciri açık.
 
 ## Açık
 

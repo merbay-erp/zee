@@ -38,10 +38,14 @@ ister.
 
 ## Sürüm kesimi
 
-Etiket atıldıktan hemen sonra `compiler/Cargo.toml`, `fuzz/Cargo.toml`
-bağımlılığı ve iki `Cargo.lock` bir sonraki `X.Y.0-dev` serisine çekilir;
-`uyumluluk_testi` çalışma ağacının en yüksek `v*` etiketinden büyük olmasını
-ister.
+Kararlı `vX.Y.Z` etiketi atıldıktan hemen sonra `compiler/Cargo.toml`,
+`compiler/fuzz/Cargo.toml` bağımlılığı ve iki `Cargo.lock` bir sonraki
+`X.(Y+1).0-dev` serisine çekilir. `uyumluluk_testi` sürümün en yüksek
+kararlı etiketten büyük olmasını ister. K-485 ile yalnız etiketin
+işaret ettiği temiz kaynak kendi sürüm numarasıyla tekrar sınanabilir.
+Etiketin ardından yapılan değişiklik veya yeni commit bu izni kaldırır.
+[Kararlı paket üretimi](tekrar-uretilebilir-surum.md) etiketi ve kanalı
+iki ayrı klonda doğrular.
 
 ## Kapı
 

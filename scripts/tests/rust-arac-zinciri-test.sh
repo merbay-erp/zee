@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # K-191: gerçek giriş betikleri, farklı varsayılan ve negatif pin vakaları.
 set -euo pipefail
+unset ZEE_RELEASE_TAG ZEE_RELEASE_CHANNEL
 depo_koku="$(cd "$(dirname "$0")/../.." && pwd)"
 gecici="$(mktemp -d "${TMPDIR:-/tmp}/zee toolchain-test.XXXXXX")"
 trap 'rm -rf "$gecici"' EXIT
@@ -58,6 +59,11 @@ case "$1" in
         fi
         for ad in dil dillsp; do
             ikili_sha="$(git rev-parse HEAD)"
+            ikili_surumu="${ZEE_TEST_IKILI_SURUMU:-0.8.0-dev}"
+            kanal="${ZEE_TEST_IKILI_KANALI:-${ZEE_RELEASE_CHANNEL:-development}}"
+            if [[ "${ZEE_RELEASE_CHANNEL:-}" == stable ]]; then
+                [[ "$(git rev-parse --verify "refs/tags/$ZEE_RELEASE_TAG^{commit}")" == "$ikili_sha" ]] || exit 1
+            fi
             kirli=false
             [[ "${ZEE_TEST_IKILI_KIMLIGI:-temiz}" == kirli ]] && kirli=true
             if [[ "${ZEE_TEST_IKILI_KIMLIGI:-temiz}" == yanlis-sha ]]; then
@@ -67,7 +73,7 @@ case "$1" in
 #!/usr/bin/env bash
 set -euo pipefail
 [[ "\$*" == 'sürüm --json' ]] || exit 2
-printf '%s\n' '{"schema":"zee-build-v1","version":"0.8.0-dev","source_sha":"$ikili_sha","source_date":"2026-10-14","channel":"development","dirty":$kirli}'
+printf '%s\n' '{"schema":"zee-build-v1","version":"$ikili_surumu","source_sha":"$ikili_sha","source_date":"2026-10-14","channel":"$kanal","dirty":$kirli}'
 IKILI
             if [[ "${ZEE_TEST_IKILI_KIMLIGI:-temiz}" == bozuk-json ]]; then
                 printf "printf '%%s\\n' '{'\\n" >> "$dizin/$ad$uzanti"
@@ -233,4 +239,37 @@ sabit_ara "Sürüm klonu exact kaynak SHA'sında kalmalı" "$gecici/ret-head.log
 )
 [[ "$(wc -l < "$ZEE_TEST_KOMUTLAR" | tr -d ' ')" == 4 ]]
 awk -F '\t' '$1 != "1.97.1" { exit 1 }' "$ZEE_TEST_KOMUTLAR"
+# K-485: etiketler yalnız geçici maket depoda bulunur.
+(
+    git clone -q --local "$gecici/depo" "$gecici/etiket"
+    cd "$gecici/etiket"
+    git checkout -q --detach HEAD
+    git -c tag.gpgSign=false tag v0.8.0-rc.1
+    git -c user.name=Zee -c user.email=zee@example.invalid -c tag.gpgSign=false tag -a v0.8.0 -m 'test release'
+    export TMPDIR="$gecici" GITHUB_REF=refs/tags/v0.8.0 GITHUB_REF_TYPE=tag
+    uretim() {
+        bash scripts/surum-artefakti.sh --cikti "$gecici/$1" > "$gecici/$1.log" 2>&1
+    }
+    uretim_reddi() {
+        if uretim "$1" || [[ -e "$gecici/$1" ]]; then
+            echo "Geçersiz kanal/etiket kabul edildi: $1" >&2; exit 1
+        fi
+        sabit_ara "$2" "$gecici/$1.log"
+    }
+    uretim etiketsiz
+    sabit_ara '"channel":"development"' "$gecici/etiketsiz/dil"
+    ZEE_RELEASE_CHANNEL=stable uretim_reddi kanal-tek 'ZEE_RELEASE_TAG=vX.Y.Z gerekli'
+    export ZEE_RELEASE_TAG=v0.8.0-rc.1
+    uretim on-surum
+    sabit_ara '"channel":"development"' "$gecici/on-surum/dil"
+    ZEE_RELEASE_CHANNEL=stable uretim_reddi rc-kararli 'ZEE_RELEASE_TAG=vX.Y.Z gerekli'
+    export ZEE_RELEASE_TAG=v0.8.0
+    uretim_reddi gelistirme-etiketi 'exact kaynak/temiz build kimliği doğrulanamadı'
+    export ZEE_TEST_IKILI_SURUMU=0.8.0
+    ZEE_TEST_IKILI_KANALI=beta uretim_reddi yanlis-kanal 'exact kaynak/temiz build kimliği doğrulanamadı'
+    uretim kararli
+    sabit_ara '"channel":"stable"' "$gecici/kararli/dil"
+    git -c user.name=Zee -c user.email=zee@example.invalid -c commit.gpgsign=false commit -q --allow-empty -m 'after release'
+    uretim_reddi sonraki-kaynak 'Sürüm etiketi HEAD kaynağına ait olmalı'
+)
 echo 'Rust araç zinciri: exact pin, negatif vakalar, HEAD provenance ve offline girişleri geçti.'

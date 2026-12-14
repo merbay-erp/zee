@@ -603,7 +603,11 @@ DANE doğrulaması başarısızsa STS başarısı teslim izni vermez
 sabit bir ilke kullanır. İki sorgunun doğrulama durumlarını ayırır.
 Doğrulanmış NODATA ve doğrulanmış TLSA birlikteyse aday için DANE
 denetimine geçer. NXDOMAIN, Null MX ve farklı hedefte TLSA sorgulamaz.
-Gerçek teslim motorunda karar, sertifika ve ilke doğrulaması açık kalır.
+[K-482](../docs/kararli-v1-kanitlari.md) ürünün teslim motorunda bu
+ayrımı sınadı. Örtük MX doğrulanmadığında ilke dışı ad, açık MX
+doğrulanmadığında güvenilmeyen sertifika teslimi durdurdu. İkisinde de
+TLSA sorgulanmadı ve SMTP zarfı gönderilmedi. Dış DNSSEC zinciri ve
+internet üzerinden teslim kanıtı açık kalır.
 
 ### Teslim TLS politikası (öncelik sırası)
 

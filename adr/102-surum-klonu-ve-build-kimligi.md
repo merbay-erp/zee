@@ -24,6 +24,14 @@ derlediği `dil sürüm --json`, exact kaynak SHA'sı ve `dirty: false` için
 denetlenir. Yanlış SHA, kirli kimlik, bozuk JSON veya sonradan değişmiş
 checkout, eş hash olsa bile çıktı kümesi oluşturulmadan reddedilir.
 
+K-485 (14 Aralık 2026) ile kararlı sürümde ayrıca her iki klonun etiketi,
+ikili sürümü ve kanalı denetlenir. `ZEE_RELEASE_TAG=vX.Y.Z` için iki
+klonda da aynı kaynak, `X.Y.Z` ve `stable` gerekir. Bu kipte
+`--kirli-kabul` kapalıdır. [ADR-093](093-deterministik-build-kimligi.md)
+derleme sırasındaki koşulları açıklar. Geçici etiketlerle yapılan
+`scripts/tests/rust-arac-zinciri-test.sh` provası, etiket değişmesini,
+yanlış sürümü ve yanlış kanalı çıktı yazılmadan reddeder.
+
 Build.rs'nin tüm checkout'u inceleyen kirli-ağaç davranışı daraltılmaz;
 ortamdan temiz kimlik dayatılmaz ve log dosyasına geniş ignore istisnası
 eklenmez. Toolchain, remap, minimum native hedef, SBOM/provenance, imza ve

@@ -57,3 +57,13 @@ benchmark eşiği gevşetilmez. Bu ölçüm tam Linux korpus kabulü değildir.
 ## 15 Ekim 2026 — temiz S yerel kanıt güncellemesi
 
 S common macOS ve gerçek Debian12 ARM64 Linux replay’i modern49+bootstrap5 altkontrolü geçti. [Son rapor](urunlesme-final-kabul-20261015.md) eski33 kaynak/15 saf çıktı ve K-086 annotation göçünü korur. Eski capability non-JSON olduğu için selector legacy rollback açmaz; tam ürün/kanal kabulü değildir.
+
+## K-479 · 14 Aralık 2026 makbuz düzeltmesi
+
+[İki gerçek ikiliyle tekrarda](urunlesme-k479-yerel-kabul-20261214.md)
+ilk denetim sonucu `exit` alanında kalır. İki T054 vakasının `--izin ağ`
+ile tekrar sonucu ayrı `migration_exit` alanına yazılır. Eski makbuzda
+izinli tekrar ilk sonucu örttüğünden güncel uyumluluk sayısı o alandan
+türetilmemelidir. Doğrudan kabul 30/33, açık geçişle kabul 3/3'tür.
+[Altı anonim paketin rc.4 ve rc.5 ölçümü](urunlesme-p08-kabul-20261019.md)
+ayrı bir ürün deneyidir.

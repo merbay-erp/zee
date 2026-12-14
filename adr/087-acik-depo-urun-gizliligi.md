@@ -162,3 +162,27 @@ dallarımızda aynı tarama `push` ile sürdü. GitHub kısıtı gevşetilmedi.
 Denetleyici yine master'dan alınır, anahtar fork'a yine verilmez. Bedel:
 iş akışı dosyası artık PR'dan okunur, fork onu değiştirebilir; bu yüzden fork
 PR'ında yeşil kapı kanıt değildir, bakımcının yerel anahtarlı koşusu gerekir.
+
+## K-488 · Aynı satırın geçmişteki tekrarları (14 Aralık 2026)
+
+`51266b8a` üzerinde hem [dal](https://github.com/merbay-erp/zee/actions/runs/49377413930/attempts/1)
+hem [PR](https://github.com/merbay-erp/zee/actions/runs/49377423942/attempts/1)
+için tedarik işinin ilk denemesi HMAC taraması sırasında 20 dakika sınırına
+ulaştı. Gizlilik kapısı tamamlanmadan iş başarılı sayılmaz.
+
+Bir Git taraması boyunca tek politika ve tek anahtarla hesaplanan kural
+eşleşmeleri, aynı metin tekrar görüldüğünde kullanılabilir. Anahtar olarak
+normalleştirme öncesi tam satır alınır. Unicode, ayraç ve yol kurallarının
+farklı metinler için yeniden çalışması gerekir. En son kullanılan 65.536
+satır ve değişmez eşleşme kümeleri bellekte tutulur. 512 karakteri aşan
+satırlar önbelleğe girmeden bütünüyle taranır. Dosya yolu, satır numarası,
+istisna sayacı ve her bulgunun konumu her geçişte ayrı hesaplanır.
+Silinen dosyalar ve commit mesajları kapsamda kalır.
+
+Ham satırlar tarayıcının süreç belleğinde geçici olarak bulunur. Bu önbellek
+Git okuması bittiğinde hata halinde de temizlenir. Diske, günlüğe veya
+işler arası paylaşılan önbelleğe yazılmaz. Çalışma ağacı ayrıca taranır.
+[Sentetik testler](../scripts/tests/acik-depo-test.py) yinelenen konumları,
+uzun satırın sonundaki eşleşmeyi, değişen politikayı ve istisna sayısını
+sınar. K-458 güven sınırı, anahtar politikası ve 20 dakika bütçesi korunur.
+GB-228 bu önbelleği kapsar. GB-131 için dış teyit hâlâ gereklidir.

@@ -42,6 +42,31 @@ fn onceki_kucuk_surum_korpusu_ve_bilinen_goc_gercek_cli_ile_korunur() {
         let cases = proof["cases"].as_array().unwrap();
         assert_eq!(cases.len(), 49);
         assert!(cases.iter().all(|case| case["passed"] == true));
+        let checks: Vec<_> = cases
+            .iter()
+            .filter(|case| case["kind"] == "check")
+            .collect();
+        assert_eq!(checks.len(), 33);
+        let changed: Vec<_> = checks
+            .iter()
+            .filter(|case| case["exit"] != 0 || case.get("migration_exit").is_some())
+            .map(|case| {
+                (
+                    case["file"].as_str().unwrap(),
+                    case["exit"].as_i64().unwrap(),
+                    case.get("migration_exit")
+                        .map(|exit| exit.as_i64().unwrap()),
+                )
+            })
+            .collect();
+        assert_eq!(
+            changed,
+            [
+                ("24-http-istemcisi.dil", 1, Some(0)),
+                ("27-zaman-asimi.dil", 1, Some(0)),
+                ("31-birimler.dil", 1, None),
+            ]
+        );
         assert_eq!(proof["build"]["source_sha"], env!("ZEE_BUILD_SHA"));
         assert_eq!(proof["source_pins_unchanged"], true);
         assert_eq!(proof["owned_commands_closed"], true);

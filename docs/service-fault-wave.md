@@ -40,9 +40,15 @@ ayrı kontrol edilir. Unknown CLI fixed masked exit2'dir.
 
 Bu fixture native libc DNS veya gerçek UDP/TCP DNS yanıtı değildir. Özellikle
 `compiler/src/eposta/mime.rs` sistem DNS'inin iptal edilemediğini açıkça belirtir;
-Python stub kanıtıyla bu kapasite kapatılmaz. Native resolver/outer-process DNS
-fault kabulü ayrı açık kalır. Bu dilim yeni compiler özelliği veya keyfi resolver
-hook'u açmaz; full fault/RSS/provider/retry güveni iddiası yoktur.
+Python deneyi bu sınırı değiştirmez.
+
+[K-479 dış süreç deneyinde](urunlesme-k479-yerel-kabul-20261214.md)
+gerçek `dil` süreci yerel MX sorgusunun UDP yanıtını beklerken ve kesik
+UDP yanıtından sonra TCP yanıtını beklerken ayrı ayrı iptal edildi.
+İki durumda da yardımcı kendi çocuğunu topladı ve iki çıktı borusunu
+kapattı. [İki sınama](../scripts/tests/service-fault-dns-test.py) Unix'te
+`service_fault_hazirlik` içinde yürütülür. Sistem `getaddrinfo` çağrısının
+süreç içinde iptali, canlı sağlayıcılar ve genel hata matrisi açık kalır.
 
 S3 native2 tarihsel kabulü aşağıda kayıtlıdır; K-299 kaynağı `8178920e03fed782a817d1864b8280fcb80812a3`
 üzerindeki ayrı sonuç: kanonik test-wrapper köküyle temiz C2 üzerinde 2/2 iç vaka geçti. Hazırlık10 başarıları native vaka sayısı değildir. Component log/probe

@@ -92,7 +92,7 @@ Güvenlik/mimari sınır değişikliği ADR ister (master plan bölüm 25).
 | ADR-084 | [Rota birimleri: `<ad> rotalarını kullan` (K-211)](084-rota-birimleri.md) | **kabul** |
 | ADR-085 | [Görünüm bloğu: tipli HTML ağacı (K-212)](085-gorunum-blogu.md) | **kabul** |
 | ADR-086 | [Site derleyici hatlarının birleştirilmesi](086-site-hatlarinin-birlestirilmesi.md) | **kabul** (K-213) |
-| ADR-087 | [Açık depoda anonim ürün kanıtı](087-acik-depo-urun-gizliligi.md) | **kabul** (K-214) |
+| ADR-087 | [Açık depoda anonim ürün kanıtı](087-acik-depo-urun-gizliligi.md) | **kabul** (K-214, K-334, K-458 ve K-488) |
 | ADR-088 | [Git2 üzerinde Gitsrv CI](088-git2-gitsrv-kosulari.md) | **kabul** (K-216) |
 | ADR-089 | [Süreç başına bellek oran deposu](089-bellek-oran-deposu.md) | **kabul** (K-218) |
 | ADR-090 | [Bellek oran ayarı ve korunmuş tahliye](090-web-oran-ayarlari.md) | **kabul** (K-219) |
@@ -153,7 +153,7 @@ Güvenlik/mimari sınır değişikliği ADR ister (master plan bölüm 25).
 | ADR-147 | [Uygulamaya ait kapalı bileşen ve TR/EN katalog bileşimi](147-composed-tr-en.md) | **S3 dar yerel kabul; gerçek ürün benimsenmesi açık** (K-289) |
 | ADR-148 | [İçerik, yönetim ve medya başlangıcı](148-icerik-yonetim-medya-baslangici.md) | **S3 dar yerel kabul; insan/üretim/platform/ürün kapsamı açık** (K-290); K308/GB117 exact kaynak 05e12f748503339ac18e92dabbe498c49437131e dar kapsamda kapalı; tam15/temiz source+tekCargo/native14/frozen9 kabulü ve exact final11/temiz kapanış commit makbuzları zorunlu; P23 kısmi |
 | ADR-149 | [K-291 mixed-code revision için ayrı gerçek kanıt](149-mixed-revision-owned-wave.md) | **S3 tarihsel; K-300 dar kaynak/native kabulü ve GB-112 kapalı; hazırlık13, kaynak kapısı13 ve temiz C3 native9 geçti; son belge kapısı takip commit koşulu, P14 kısmi** (K-291/K-300) |
-| ADR-150 | [K-292 native worker fault ve kontrollü resolver-call hazırlığı](150-native-worker-fault-ve-kontrollu-resolver.md) | **S3 tarihsel; K-299 dar kaynak/native/arşiv kapsamı kapalı; toplu commit öncesi son belge kapısı gerekli, stdlib10 ve C2 native2 ayrı; native DNS/tam fault açık** (K-292/K-299/GB-111) |
+| ADR-150 | [K-292 native worker fault ve kontrollü resolver-call hazırlığı](150-native-worker-fault-ve-kontrollu-resolver.md) | **S3 tarihsel; K-299 dar kaynak/native/arşiv kapsamı kapalı; toplu commit öncesi son belge kapısı gerekli, stdlib10 ve C2 native2 ayrı; K-479 dış süreçte DNS iptali 2/2, sistem çözümleyicisi ve genel hata matrisi açık** (K-292/K-299/GB-111) |
 | ADR-152 | [Metric-only stdio alias için erken sessiz ret](152-native-metrik-stdio-sessiz-ret.md) | **S3 dar yerel kabul; K-294/GB-110 dar kapsamda kapalı** (K-294) |
 | [080 — Özel Gitsrv CI ve Tier-1 kanıt sınırı](080-tier1-kanit-kaynaklari.md) | kabul | K-217 özel CI ve çapraz/gerçek runtime ayrımı |
 
@@ -196,5 +196,5 @@ Güvenlik/mimari sınır değişikliği ADR ister (master plan bölüm 25).
 | ADR-190 | [Sır değeri](190-sir-degeri.md) | **kabul** (K-460/GB-214; RFC-0051 Dilim A) |
 | ADR-191 | [X25519 anahtar anlaşması, HKDF-SHA256 türetmesi ve sağlayıcı](191-anahtar-anlasmasi-ve-turetme.md) | **kabul** (K-460/GB-215; RFC-0051 Dilim B) |
 | ADR-192 | [ChaCha20-Poly1305 ile kimlik doğrulamalı şifreleme](192-kimlik-dogrulamali-sifreleme.md) | **kabul** (K-460/GB-216; RFC-0051 Dilim C) |
-| ADR-193 | [İşletim sistemi izolasyonu: süreç içi sandbox ertelendi](193-isletim-sistemi-izolasyonu.md) | **kabul** (K-465; değerlendirme, kod yok) |
+| ADR-193 | [İşletim sistemi izolasyonu: süreç içi sandbox ertelendi](193-isletim-sistemi-izolasyonu.md) | **kabul** (K-465 kararı, K-483 sıkı systemd profili) |
 | ADR-194 | [Hata sınıfı: `kod` ve `tür`den türetilen kapalı karar alanı](194-hata-sinifi.md) | **kabul** (K-462, RFC-0052) |

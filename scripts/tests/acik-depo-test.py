@@ -129,6 +129,60 @@ class PublicPrivacyTests(unittest.TestCase):
         self.assertTrue(INSPECT("old.md", (text + " changed").encode(), rules(), baseline))
         self.assertTrue(INSPECT("old.md", (text + "\n" + text).encode(), rules(), baseline))
 
+    def test_yinelenen_satirin_butun_konumlari_ve_politika_ayrimi(self):
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+
+            def git(*args):
+                return subprocess.check_output(["git", "-C", directory, *args],
+                                               stderr=subprocess.PIPE).decode().strip()
+
+            git("init", "-q")
+            git("config", "user.name", "Zee Test")
+            git("config", "user.email", "zee@example.invalid")
+            hit = "Example Client"
+            long_line = "z" * 513 + " " + hit
+            old = root / "old.txt"
+            old.write_text(f"{hit}\n{hit}\n{long_line}\n")
+            git("add", ".")
+            git("commit", "-qm", hit)
+            policy = {"history_base": git("rev-parse", "HEAD"), "legacy_fingerprints": {}}
+            old.rename(root / "example-client.txt")
+            (root / "new.txt").write_text(f"safe\n{hit}\n{long_line}\n")
+            git("add", "-A")
+            git("commit", "-qm", "rename")
+            (root / "local.txt").write_text(f"safe\nsafe\n{hit}\n")
+
+            # Eşleşme ortak olsa da konumlar ve satır 0'daki dosya adı ayrıdır.
+            locations = {"git-message": [1], "old.txt": [1, 2, 3],
+                         "example-client.txt": [0, 1, 2, 3], "new.txt": [2, 3]}
+            expected = [(API["digest"](p), n) for p, nums in locations.items() for n in nums]
+            counts = {}
+
+            def counted(text, policy_rules):
+                counts[text] = counts.get(text, 0) + 1
+                return API["matches"](text, policy_rules)
+
+            with patch.dict(SCAN.__globals__, matches=counted):
+                self.assertEqual(SCAN(root, policy, rules(), worktree=False), sorted(expected))
+            self.assertEqual(counts[hit], 1)
+            self.assertEqual(counts[long_line], 2)
+            other = dict(rules(), terms={DIGEST("unrelatedterm")})
+            self.assertEqual(SCAN(root, policy, other), [])
+            expected.append((API["digest"]("local.txt"), 3))
+            self.assertEqual(SCAN(root, policy, rules()), sorted(expected))
+
+    def test_satir_eslesmesi_istisna_sayacini_ve_yolu_paylasmaz(self):
+        text = "Example Client"
+        data = f"{text}\n{text}\n".encode()
+        rule = DIGEST(NORMALIZE(text))
+        allowances = {API["fingerprint"]("old.txt", text, rule): 1}
+        for name, numbers in (("old.txt", [2]), ("other.txt", [1, 2]), ("old.txt", [2])):
+            found = INSPECT(name, data, rules(), allowances,
+                            short_line=lambda line: frozenset({rule}) if line == text else frozenset())
+            self.assertEqual(found, [(API["digest"](name), n) for n in numbers])
+
     def test_politika_bos_yinelenen_ve_gecersiz_hash_reddeder(self):
         with tempfile.TemporaryDirectory() as directory:
             path = policy_file(directory)

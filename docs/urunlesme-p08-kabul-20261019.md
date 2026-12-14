@@ -66,3 +66,37 @@ Linux üretim sunucusu (Ubuntu, çekirdek 6.8). Süreler gözlemseldir, SLA değ
 
 Bu tablo kullanım kanıtıdır; ilgili maddelerin sağlayıcı, platform, insan ve
 SLA sınırlarını kapatmaz.
+
+## K-486 · İki imzalı adayla kaynak uyumluluğu, 14 Aralık 2026
+
+Yukarıdaki anonim arşivin ve altı manifestin SHA-256 değerleri doğrulandı.
+Her turda arşiv yeni bir geçici dizine açıldı. Yalnız dosya ve dizin
+girdileri kabul edildi. Manifestlerdeki 1.339 dosyanın tam kümesi ve
+içerik özetleri çalışmadan önce ve sonra eşleşti. macOS arm64 üzerinde
+boş bir kullanıcı dizini ve kapalı ağ ile yalnız `dil denetle` ve
+`dil dene` çalıştırıldı. Paketlerdeki dağıtım betikleri çalıştırılmadı.
+
+İki ikili için yayıncı imzası, paket özetleri, etiketin hedefi ve
+`dil sürüm --json` içindeki kaynak ile `dirty=false` doğrulandı.
+
+| Aday | Kaynak | macOS arm64 dil SHA-256 |
+|---|---|---|
+| rc.4 | `df5b20594d8a23ed993bacff8951586b09437b4c` | `6f41cc2711023a2cbfc7c316f1c6b4f521f5384158b2769bf1523eba70cb43e0` |
+| rc.5 | `3fe51d56b6f2f1deda571fe2d45a457c6a1ca090` | `36122947307b9aa39c5176ff8bd4924b51ba8c2d970ab40dd1c85af27086e2cd` |
+
+| Sıra | Denetleme | site-a | site-b | site-c | site-d | site-e | Çekirdek | Toplam |
+|---|---|---|---|---|---|---|---|---|
+| 1 · rc.4 | 6/6 | 50 | 65 | 64 | 71 | 53 | 40 | 343/343 |
+| 2 · rc.5 | 6/6 | 50 | 65 | 64 | 71 | 53 | 40 | 343/343 |
+| 3 · rc.4 tekrarı | 6/6 | 50 | 65 | 64 | 71 | 53 | 40 | 343/343 |
+
+Her turda 12 komutun tamamı 0 döndü. Projeler tablo sırasıyla ele alındı.
+Her projede önce `denetle`, sonra `dene` için stdout ve ardından stderr
+baytlarının SHA-256 değeri hesaplandı. Bu 12 küçük harfli özetin her birini
+LF ile bitirip birleştirince üç turda aynı SHA-256 elde edildi.
+`e1824c49a09713ae9e538011ccf9bc1e9da2ebba3f6042264ec5a3f529ca0d94`.
+
+P05 için bu deney aynı kaynak paketlerinin iki imzalı adayla çalıştığını
+gösterir. Üçüncü tur rc.5'in yazdığı oturum deposunu veya bir veritabanını
+devralmadı. Özellikle toplu iptal sonrası biçim 2 için [geri dönüş
+sınırı](web-production-profili.md) sürer. Sağlayıcı ve canlı geçiş kabulü açıktır.

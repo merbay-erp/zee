@@ -433,6 +433,23 @@ fn deprecation_kayitlari_gecerli_ve_kaynakla_tutarli() {
     }
 }
 
+fn git_ciktisi(argumanlar: &[&str]) -> String {
+    let sonuc = std::process::Command::new("git")
+        .args(argumanlar)
+        .current_dir(depo_koku())
+        .output()
+        .expect("Git çalışmalı");
+    assert!(
+        sonuc.status.success(),
+        "Git sorgusu başarısız: {argumanlar:?}"
+    );
+    String::from_utf8(sonuc.stdout).expect("Git çıktısı UTF-8 olmalı")
+}
+
+fn surum_uygun(surum: Surum, etiket: Surum, temiz_etiket_kaynagi: bool) -> bool {
+    surum > etiket || (surum == etiket && surum.yayimlanmis && temiz_etiket_kaynagi)
+}
+
 #[test]
 fn surum_kimligi_gelistirme_serisini_yayimlanmis_sanmaz() {
     let cargo = kaynak("compiler/Cargo.toml");
@@ -440,33 +457,36 @@ fn surum_kimligi_gelistirme_serisini_yayimlanmis_sanmaz() {
         .lines()
         .find(|satir| satir.starts_with("version = "))
         .expect("Cargo sürümü");
-    let surum = surum_coz(satir.trim_start_matches("version = ").trim_matches('"'))
-        .expect("Cargo sürümü kanonik olmalı");
-    let son_etiket = std::process::Command::new("git")
-        .args([
-            "-C",
-            depo_koku().to_str().expect("UTF-8 yol"),
-            "tag",
-            "--list",
-            "v*",
-        ])
-        .output()
-        .expect("git tag");
-    let en_yuksek = String::from_utf8_lossy(&son_etiket.stdout)
+    let kimlik = satir.trim_start_matches("version = ").trim_matches('"');
+    let surum = surum_coz(kimlik).expect("Cargo sürümü kanonik olmalı");
+    let en_yuksek = git_ciktisi(&["tag", "--list", "v*"])
         .lines()
-        .filter_map(|etiket| surum_coz(etiket.trim_start_matches('v')).ok())
+        .filter_map(|etiket| surum_coz(etiket.strip_prefix('v')?).ok())
         .max();
     if let Some(etiket) = en_yuksek {
+        let temiz_etiket_kaynagi = surum == etiket
+            && git_ciktisi(&["rev-parse", "--verify", "HEAD"])
+                == git_ciktisi(&[
+                    "rev-parse",
+                    "--verify",
+                    &format!("refs/tags/v{kimlik}^{{commit}}"),
+                ])
+            && git_ciktisi(&["status", "--porcelain", "--untracked-files=all"]).is_empty();
         assert!(
-            surum > etiket,
+            surum_uygun(surum, etiket, temiz_etiket_kaynagi),
             "etiketlenmiş {etiket:?} sonrası çalışma ağacı yayımlanmış kimlik taşıyamaz; \
              Cargo sürümü bir sonraki -dev serisine çekilmeli (ADR-064)"
         );
     }
-    assert!(
-        surum_coz("0.8.0-dev").expect("dev") < surum_coz("0.8.0").expect("release"),
-        "geliştirme serisi aynı sayılı yayından önce sıralanmalı"
-    );
+    let dev = surum_coz("0.8.0-dev").unwrap();
+    let yayin = surum_coz("0.8.0").unwrap();
+    let sonraki = surum_coz("0.9.0-dev").unwrap();
+    assert!(dev < yayin);
+    assert!(surum_uygun(yayin, yayin, true));
+    assert!(!surum_uygun(yayin, yayin, false));
+    assert!(!surum_uygun(dev, yayin, true));
+    assert!(!surum_uygun(dev, dev, true));
+    assert!(surum_uygun(sonraki, yayin, false));
 }
 
 #[test]

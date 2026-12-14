@@ -7,22 +7,20 @@
 ürün, yayın veya destek kararı vermez; eksik kanıtı tamamlanmış göstermez.
 
 Beş tam anonim proje 19 Ekim 2026'da hazırlandı ve ölçüldü (P08 kanıtlı).
-P29'un macOS kısmı 19 Ekim 2026'da proje sahibinin fiziksel Mac'inde kabul edildi ([kayıt](urunlesme-p29-macos-fiziksel-20261019.md)); **fiziksel Windows cihazı** bulunmadığı için Windows kısmı açıktır. Sınırlı pilot desteği seçilmiştir; lisans 19 Ekim 2026'da MIT olarak belirlendi.
-Bu iki mevcut karar teknik çalışmaya devam etmek için yeniden sorulmaz.
+P29'un [19 Ekim Mac deneyi](urunlesme-p29-macos-fiziksel-20261019.md) [rc.5 ile tekrarlandı](urunlesme-p29-cihaz-kabul.md). Fiziksel Windows kabulü açık. Sınırlı pilot, MIT ve yayıncı kararı yürürlükte.
+[Güncel kanıt durumu](kararli-v1-kanitlari.md) ile ön sürüm ve kararlı kabulü ayrı izlenir.
 
 ## Öncelik ve teslim özeti
 
 | Öncelik | Kapı | Kullanıcıdan gereken | Hazır olduğunda yapılacak |
 |---|---|---|---|
-| 1 | P08 gerçek ürün korpusu | Beş anonim tam site ve çekirdek kökünün erişilebilir yerel paket yolları; exact ürün kökeni ve compiler pini; çalıştırma/beklenti bilgisi | Paket içeriği ve kökeni incelenir; her ürün için `denetle`/`dene` N/N, süre ve RSS kanıtı ayrı kaydedilir. |
+| Teslim edildi | P08 gerçek ürün korpusu | Mevcut beş paket için yeni girdi gerekmiyor. | Yalnız değişen ürün veya pin için denetim tekrarlanır. |
 | Paralel | P27 gerçek insan çalışması | 10 öğrenci/çocuk ve 5 profesyonelin protokole uygun anonim formları | Önceden ilan edilen eşiklerle toplam ve alt grup sayımları yapılır; ilgili RFC ve V1 kapısı gerçek sonuçla güncellenir. |
-| Paralel | P29 fiziksel platform | Temiz fiziksel Windows ve temiz/minimum OS macOS cihazı erişimi veya bu cihazlarda yürütülmüş kabul kayıtları | Exact ikili/kaynak ve ortam bilgisiyle kurulum, program, LSP ve kaldırma doğrulanır. |
+| Paralel | P29 fiziksel platform | Fiziksel Windows ve minimum işletim sistemi kayıtları | Kaynak, ikili ve ortam bilgileriyle [deneme adımları](urunlesme-p29-cihaz-kabul.md) doğrulanır. |
 | Ürün seçilince | P09–P16, P20–P25 ürün kabulü | Seçilen pilot ürünün anonim kaynağı; ilgili sağlayıcı/staging kapsamı ve beklenen davranış | İlgili mevcut teknik dilimin gerçek üründeki olumlu/olumsuz kabulü ve geri dönüş sınırı doğrulanır. |
-| Yayın aşamasında | P06/P24/P30/P39 | Yayıncı/imza ve dağıtım kanalı kararı (lisans: MIT); ilgili yayın işlemi yetkisi | [Sürüm runbook'u](surum-runbook.md) sırasıyla bütün kapılar tamamlandıktan sonra yayın hazırlanır. |
+| Yayın aşamasında | P06/P24/P30/P39 | Sabit yayıncı ve GitHub Releases kanalı seçildi. Kararlı paket kabulü açık. | [Sürüm sırası](surum-runbook.md) ve aynı kaynağın kapıları izlenir. |
 
-P08 en çok işi açan veri teslimidir: ürün uyumluluğu, kuyruk/SMTP/PDF,
-login/form, gerçek proje LSP ölçümü, test kapsamı ve starter kabulünün ürün
-kanıtı bu hatta bağlıdır. Diğer paralel hatlar P08'i beklemek zorunda değildir.
+P08 paketleri ürün uyumluluğu ve ölçüm çalışmaları için kullanılabilir.
 P30 bütün gerekli ürün, insan, platform, güvenlik ve takvim kapılarını bekler.
 
 ## P08: beş site ve çekirdek teslim kartı
@@ -78,8 +76,11 @@ başarı lehine varsayılmaz. Gerçek katılımcı olmadan bu kapı kapanmaz.
 
 ## P29: fiziksel cihaz kaydı
 
-macOS kabul edildi; Windows cihazı şu anda yoktur. Cihaz
-hazır olunca aşağıdaki bilgiler yeterli başlangıç girdisidir:
+[Fiziksel macOS kabulünün](urunlesme-p29-macos-fiziksel-20261019.md)
+ardından imzalı rc.5 ile 26.6.2 (25G83) denemesi de geçti.
+**Fiziksel Windows x86_64 açık.** [Tek komutla cihaz denemesi](urunlesme-p29-cihaz-kabul.md)
+kurulum, program, LSP ve kaldırma için anonim JSON üretir. Cihaz sahibi
+aşağıdaki kapsamı ayrıca doğrular.
 
 | Alan | Doldurulacak değer |
 |---|---|
@@ -98,10 +99,10 @@ kabulünün yerine yazılmaz.
 
 ## P32 ve ürün staging girdileri
 
-P32 için [hazır özel depo GitHub destek taslağı](incelemeler/k215/github-destek-talebi.md)
-kullanıcı tarafından gönderilir. Gerekli dönüş `talep kimliği + tarih +
-GitHub'ın yanıtı + temizlenen/kalan kopyaların kapsamı`dır. Gönderildi bilgisi
-tek başına temizlik teyidi değildir; depoyu public açma yetkisi de değildir.
+P32 ve GB-046 temiz yeni depoya geçişle kapandı. Eski özel depo için
+destek taslağı tarihsel kayıttır. Daha sonraki GB-131 için GitHub tarafından
+yönetilen referans ve önbelleklerin durumu [K-334](oncelikli-backlog.md)
+kapsamında ayrı teyit gerektirir.
 
 Gerçek ürün kabulü için bir ürün seçildiğinde şu kısa kart doldurulur:
 
@@ -122,9 +123,9 @@ yükseltme/veri göçü/geri dönüş kabulünün sahibidir. Staging erişimi ge
 
 ## Kullanıcı girdisiyle kapanmayan açık sınırlar
 
-- **P28 takvim:** [syntax freeze kaydı](v1-syntax-freeze-v1.tsv)
-  14 Ekim–11 Kasım 2026 penceresini taşır. Günün gelmesi ve gözlem koşulunun
-  gerçekleşmesi gerekir; erken tamamlandı yazılamaz.
+- **P28 gözlemi** [K-481 ile doğrulandı](urunlesme-p28-k481.md).
+  14 Ekim–11 Kasım 2026 tarihleri arasındaki sonuç sonradan eklenen
+  kalıpları kapsamaz. Yeni pencere kararı K-333 kapsamında izlenir.
 - **C1/K-288 ve P33/K-293:** araç güvenlik incelemesi retleri nedeniyle
   [açık incelemelerde](urunlesme-acik-incelemeler.md) kalır. Kullanıcıdan ek
   dosya veya tekrar izin istemekle çözülmüş sayılmaz; farklı araç/ajana
@@ -141,10 +142,10 @@ yükseltme/veri göçü/geri dönüş kabulünün sahibidir. Staging erişimi ge
   üretim SLA'sı ve zero downtime mevcut yerel kabulün kapsamına girmez.
   Bunlar teslim kartı doldurularak veya test sonucu yeniden adlandırılarak
   vaat edilmez.
-- **Ertelenen maddeler:** P17 depolama/IAM, P26 HTML içe alma temizleyicisi,
-  P35 yeni ergonomi grameri ve P38 backend, [onaylı planın](urunlesme-plani.md)
-  erteleme ve gerçek ihtiyaç koşullarını korur.
+- P17 depolama/IAM, P26 HTML temizleyicisi ve P38 backend ertelendi.
+  P35'te [liste sıra erişimi uygulandı](../rfcs/0029-liste-sira-erisimi.md).
+  İnsan kartı geriye dönük ölçüm için korundu.
 
-Lisans, yayıncı ve public dağıtım kararları yayın aşamasına aittir. Hazır
+Lisans, yayıncı ve dağıtım kanalı kararı yürürlükte. Hazır
 teknik çalışmaları sürdürmek için kullanıcıdan şimdi yeni bir LTS süresi,
 sabit yayın takvimi veya genel SLA seçmesi istenmez.

@@ -10,7 +10,7 @@ K-016'nın teknik bağlamları, kör adayları ve önceden taahhütlü karar eş
 [K-016 karar paketinde](k016-cagri-karar-paketi.md) bağlayıcıdır. Bu kit yalnız
 oturum uygulamasıdır; sonuç geldikten sonra eşik değiştirilmez.
 
-## Oturum yürütücüsü (K-320)
+## Oturum yürütücüsü (K-320, K-477)
 
 Oturumu kâğıt yerine <https://zeedili.com/assets/oturum/index.html> ile
 yürütebilirsin (tablet veya dizüstü; internet yalnız sayfayı açarken gerekir).
@@ -26,6 +26,43 @@ A→B→C: C01, C04, C07, C10, P03 · B→C→A: C02, C05, C08, P01, P04 ·
 C→A→B: C03, C06, C09, P02, P05. Sesli okuma programları `golden/`
 dosyalarından üretilir; dosya başındaki `#` yorum satırları (sınanan özelliği
 açıklar) katılımcıya gösterilmez.
+
+### Uygulayıcı için kayıt sırası
+
+K-477 sürümü yerel denetimden geçtikten sonra site yayınıyla kullanılabilir.
+Uygulayıcı her oturum öncesinde aşağıdaki akışı doğrular. Çevrimdışı veya
+kâğıt uygulamada aynı sırayı korur.
+
+1. Katılımcıya çalışmayı ve istediği anda ayrılabileceğini anlat. Çocuk için
+   veli veya vasi onamını ve çocuğun sözlü onayını, profesyonel için kendi
+   onayını al. Kurumun izin kurallarını uygula. Yalnız uygun anonim kodu,
+   tarihi ve yaş grubunu veya rolü seç. Onam olmadan ilerleme ve kayıt yok.
+2. Her yanıtı onaylamadan önce gözden geçir. Onaylanan sayfalar cihazdaki
+   tarayıcıda saklanır ve kilitlenir. Aynı oturuma tek sekmede, onamı
+   yeniden doğrulayarak son onaylı sayfadan sonra devam edebilirsin.
+   Onaylanmamış girişler yenilemede kaybolur. Önceki K-320 kayıtları
+   otomatik dönüştürülmez. Eksik veya uyumsuz kaydı sayımda kullanma.
+3. İki serbest üretimden sonra yalnız sıradaki numaralı kartı göster.
+   Her kartın ilk açıklaması, iç içe kullanım denemesi ve sabit öğretimi
+   ayrı sayfalardadır. Yazamıyorsa söylediğini birebir kaydet. Son seçimleri
+   kart numarasıyla al. A/B/C karşılıklarını yalnız uygulayıcının sonuç
+   formunda incele. Programları, K-180 seçeneklerini ve K-093 kuralını
+   erken gösterme. İki ilk tahmini gerekçeleriyle aldıktan sonra öğret.
+   Çocuk G3 isterse sor, profesyonele her zaman sor.
+4. Katılımcı ayrıldıktan sonra form önizlemesinde tüm alanları denetle.
+   Araç bazı e-posta ve telefon biçimlerini engeller. Ad, okul veya dolaylı
+   kimlik bilgilerini uygulayıcı ayıklar. Kişisel bilgi içeren kaydı
+   dışa aktarma. Eksik cevapları tamamlama amacıyla tahmin yürütme.
+   Anonimliği doğruladıktan sonra dosyayı indir, ayrıca denetle ve
+   cihazdaki kaydı sil. İmzalı onamı paylaşma.
+5. Katılımcı ayrılmayı seçerse o kodun kaydını sil. Silme aynı tarayıcıdaki
+   eski K-320 kaydını da kapsar. İndirilen dosyalar ayrıca silinir.
+   Tarayıcı kaydı saklayamıyorsa kâğıt kullan. Bozuk veya yarım kalan
+   kaydı gerçek oturum sonucu sayma.
+
+Bu akışın otomatik sınamaları sentetiktir. Araç onamın gerçekten alındığını
+ve yanıtların doğruluğunu kanıtlamaz. Eşikler ile karar incelemesi aynen
+geçerlidir.
 
 ## Oturum düzeni (kişi başı ~33–38 dakika)
 
@@ -176,6 +213,20 @@ kelimelerin sıra. öğesi yaz
 3. **Taban sorusu:** "`elma, armut, kiraz` listesinde `2. öğesi` sence
    hangisi?" — armut (1 tabanlı) mı kiraz (0 tabanlı) mı, birebir yaz.
 
+K-477 ile yukarıdaki satırları 1, 2, 3 diye numaralandırıp aşağıdaki sırayla
+göster. Numaraları katılımcıya gösterme. Kâğıtta da aynı dağılımı uygula.
+Böylece her seçenek her konumda beş kez görünür. Aynı K-016 sırasındaki
+beş kişiye beş farklı K-180 sırası düşer.
+
+| Gösterim sırası | Anonim kodlar |
+|---|---|
+| 1 → 2 → 3 | C08, P02 |
+| 1 → 3 → 2 | C03, C07, P01 |
+| 2 → 1 → 3 | C04, C09, P04 |
+| 2 → 3 → 1 | C01, P05 |
+| 3 → 1 → 2 | C05, C10 |
+| 3 → 2 → 1 | C02, C06, P03 |
+
 Önceden taahhüt edilen karar eşiği:
 
 - 15 kişinin **en az 10'u** serbest üretimde ya da kör tercihte aynı yüzeyi
@@ -210,12 +261,13 @@ K-016 A ilk/öğretim sonrası + iç içe kullanım + 3 puan: ____
 K-016 B ilk/öğretim sonrası + iç içe kullanım + 3 puan: ____
 K-016 C ilk/öğretim sonrası + iç içe kullanım + 3 puan: ____
 K-016 son doğal/anlaşılır/yazma tercihi + birebir nedeni: ____
+K-180 serbest üretim + gösterim sırası + kör tercih ve nedeni + taban: ____
 K-093 G1 ilk/öğretim sonrası: ____ / ____ — nedeni: ____
 K-093 G2 ilk/öğretim sonrası: ____ / ____ — nedeni: ____
 K-093 G3 (gösterildiyse): ____ — nedeni: ____
 Yazma görevinde icat ettiği sözdizimi (ALTIN DEĞERİNDE — birebir): ____
 "En garip satır": ____
-Dört soru puanı (1-5): doğal __ / anlaşılır __ / tekrar ister mi __
+Kapanış puanları (1-5): doğal __ / anlaşılır __ / tekrar ister mi __
 ```
 
 ## Sonuçların işlenmesi

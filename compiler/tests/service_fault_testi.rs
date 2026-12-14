@@ -15,6 +15,20 @@ fn service_fault_hazirlik() {
         .status()
         .expect("Python preparation");
     assert!(status.success());
+
+    let dns = Command::new("python3")
+        .args(["-I", "-B"])
+        .arg(root().join("scripts/tests/service-fault-dns-test.py"))
+        .arg(env!("CARGO_BIN_EXE_dil"))
+        .output()
+        .expect("gerçek dil sürecinde DNS bekleme ve iptal");
+    let report = String::from_utf8_lossy(&dns.stderr);
+    assert!(dns.status.success(), "{report}");
+    assert!(
+        report.contains("\nRan 2 tests in ") && report.trim_end().ends_with("\nOK"),
+        "UDP ve TCP iptal vakaları atlanamaz: {report}"
+    );
+    assert!(dns.stdout.is_empty());
 }
 #[test]
 #[ignore = "dedicated exact-clean two-native-worker fault campaign"]

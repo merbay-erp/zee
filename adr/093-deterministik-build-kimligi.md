@@ -21,6 +21,23 @@ Kirli kaynak checkout'u ayrı conservative boolean'dır; ignored build
 çıktıları bu alana girmez. Compiler source/manifest/lock/build betiği,
 vendored source, gömülü kitaplık ve hata kataloğu build girdileri izlenir.
 
+### Kararlı kanalın kaynağı (K-485, 14 Aralık 2026)
+
+`ZEE_RELEASE_CHANNEL=stable` ile derleme yalnız Cargo sürümü `X.Y.Z`
+olduğunda ve `refs/tags/vX.Y.Z` temiz çalışma ağacının HEAD commit'ine
+çözüldüğünde geçer. Açıklamalı etiketin işaret ettiği commit denetlenir.
+Git bilgisi bulunmayan arşiv, ön sürüm, kirli ağaç, eksik etiket veya
+etiketten sonraki commit kararlı kimlik alamaz. Etiketin varlığı tek
+başına kanalı değiştirmez. Yayıncı imzası ve sürüm koşulları ayrıca
+doğrulanır.
+
+[Üretim betiği](../scripts/surum-artefakti.sh) açıkça verilen
+`ZEE_RELEASE_TAG` üzerinden kanalı belirler. K-485 sınamaları
+`scripts/tests/build-kimligi-test.py` içinde bağımsız geçici Git
+depolarını, `build_kimligi_testi` içinde CLI, LSP ve SBOM eşliğini
+kullanır. [Uyumluluk kapısı](064-uyumluluk-kapisi.md) sonraki
+geliştirme commit'inde sürüm kimliğinin yeniden kullanımını reddeder.
+
 LSP serverInfo.version SemVer kalır; serverInfo.zeeBuild aynı JSON kaydıdır.
 Worker startup aynı kaydı yazar. Uygulamanın sağlık rotası dahil tamamlanmış
 worker yanıtlarının `X-Zee-Build` başlığı aynı kaydı taşır; yeni rota eklenmez

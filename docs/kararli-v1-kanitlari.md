@@ -1,0 +1,121 @@
+# Kararlı V1 için kanıt durumu
+
+14 Aralık 2026 · K-477–K-489 · [39 işin kaydı](urunlesme-plan-v1.tsv) · [Sürüm kapıları](v1-surum-kapilari.md)
+
+**Karar açık.** İmzalı [v1.0.0-rc.5](https://github.com/merbay-erp/zee/releases/tag/v1.0.0-rc.5)
+ön sürümdür. Kararlı etiketten önce aşağıdaki kanıtlar aynı karar dosyasında
+değerlendirilir. Başka bir kaynağa ait ölçüm yeni etikete taşınmaz.
+
+| Kapı | Doğrulanan kapsam | Kalan iş |
+|---|---|---|
+| P27, V1-P0-07 ve V1-P1-05 | [Onamlı oturum aracı](usability-kiti.md) ve 15 sentetik akış | 0/10 öğrenci ve 0/5 profesyonel. Gerçek formlar, alt grup eşikleri ve K-096 ile K-093 kararları bekleniyor. |
+| P28 | [14 Ekim–11 Kasım gözlemi](urunlesme-p28-k481.md) 135 commit üzerinde doğrulandı. | Sonraki ekler ayrı. Yeni pencere kararı K-333 kapsamında proje yönetiminde. İnsan verisi sözdizimini değiştirirse K-174 yeniden başlar. |
+| P29 | [Mac deneyi ve iki Windows konteyneri](urunlesme-p29-cihaz-kabul.md), üç platformda CI tatbikatı | Fiziksel Windows x86_64, en düşük desteklenen sistemlerde kabul ve son paketlerin doğrulanması |
+| P05, P31, P34 | [Geçişler, PostgreSQL ve hizmet kesintileri](urunlesme-k479-yerel-kabul-20261214.md). [Altı paketle rc.4 ve rc.5](urunlesme-p08-kabul-20261019.md) her turda 343/343 geçti. | Ürün ve kanal geçişi, geri dönüş, gerçek sağlayıcı, sistem çözümleyicisi ve P33 dahil kalan hata senaryoları |
+| P33 ve güvenlik | K-362 ve K-363 ile beş alanın dördü. GB-217 için [iki Linux hizmeti](../adr/193-isletim-sistemi-izolasyonu.md) geçti. [Bulgu kaydı](guvenlik-bulgulari-v1.tsv) önem ve durum bilgisini taşır. | GB-109 dosya yetkinliği incelemesi, bağımsız güvenlik değerlendirmesi, GB-131 için yönetilen ref ve önbellek teyidi. Süreç içi yalıtım ve diğer sistemler bu ölçümün dışında. |
+| P08, P24 ve P39 | [Beş anonim ürün](urunlesme-p08-kabul-20261019.md), [sınırlı pilot](urun-destek-politikasi.md), MIT, [sabit yayıncı ve imzalı kanal](../adr/156-yayin-kanali-ve-yayinci-anahtari.md) | Kararlı paketin kanıtı ve duyurusu sürüm gününe aittir. Pilotun kapsamı aynı kalır. |
+| P01, P02, P06 ve P30 | Aşağıdaki rc.5 kaynak, imza ve dağıtım kayıtları | Kararlı kaynak için [sürüm sırası](surum-runbook.md) yeniden işletilir. |
+
+P06 ile P30'un birbirine bağlı iki aşaması vardır. **Etiket öncesi** P06 için
+dağıtım provası, cihaz kabulü, güvenilir anahtar ve geri dönüş kanıtı
+incelenir. P30 kararı için ayrıca insan, ürün, güvenlik ve nihai kaynak
+kapıları geçmelidir. **Etiket sonrasında** aynı SHA için iki temiz klon,
+kurulum, bellek sınaması, üç paket ve imza doğrulaması geçince yayın yapılır.
+P06'nın kararlı dağıtım kaydı ve P30'un yayın sonucu bunun ardından yazılır.
+Ön sürüm yayını bu iki sonucu sağlamaz.
+
+## K-480 · rc.5 kaynağı ve arşiv deneyi
+
+Kaynak ve etiketin hedefi `3fe51d56b6f2f1deda571fe2d45a457c6a1ca090`.
+Temiz klonda iki kez [kaynak arşivi](../scripts/temiz-kaynak-arsivi.sh)
+üretildi. Bayt karşılaştırması geçti. [Eşleme aracı](../scripts/kaynak-ci-esleme.py)
+2.892 kaydın yol ve içeriklerini karşılaştırdı. Etiketin Git bundle dosyası
+doğrulandı, ondan yeni bir klon açıldı. Tam SHA, temiz çalışma ağacı ve
+`git fsck --full --strict` denetlendi. Geri yüklenen klon aynı eşleme
+raporunu üretti.
+
+| Ölçüm | SHA-256 |
+|---|---|
+| Her iki ZIP | `49c13faa9a0c177042ef4a7ca1e975157eac1021c067363c0d4124f5581dbff8` |
+| Git ve ZIP içerik listesi | `5d70868b53639866e033a8184ab9b48c3e8564e38e1d9f689773dbdcd94ca3c3` |
+| Git bundle | `6c1138f48de33d460ce76ba1fc887614e23eea13eff16b82b11d1cf66026cf9a` |
+| Yedi koşunun durum kaydı | `f29e84869c5f2a7c2996f96dd359f0285656474d921c3f7370e87954b8d61107` |
+
+GitHub'dan aynı SHA için tamamlanmış ve başarılı yedi koşu okundu.
+[Derleyici](https://github.com/merbay-erp/zee/actions/runs/49276734272),
+[açık depo](https://github.com/merbay-erp/zee/actions/runs/49276734379),
+[tedarik](https://github.com/merbay-erp/zee/actions/runs/49276734307),
+[ASan ve Miri](https://github.com/merbay-erp/zee/actions/runs/49276775541),
+[bellek](https://github.com/merbay-erp/zee/actions/runs/49326618495),
+[paketler](https://github.com/merbay-erp/zee/actions/runs/49326620061)
+ve [kurulum tatbikatı](https://github.com/merbay-erp/zee/actions/runs/49336862696)
+kimlikleri artan sırayla `zee-ci-kaydi-1` biçiminde kaydedildi. Eşleme
+aracı verilen kayıtları denetler. İş günlüklerini okumaz. Yedi başarılı
+koşu seçilmesi, diğer denemelerin de geçtiğini göstermez.
+
+[K-475 kaydında](fuzz-rc.md) tam sürüm denetimi, ilk başarısız denemeler
+ve macOS makineleri arasındaki fark açıklanır. Her platformda aynı koşucudaki
+iki temiz klon eş ikili üretti. İki farklı Mac'in dosya özetleri farklıydı.
+K-484 denetimi ayrıca üç yayımlanmış paketin altı ikilisini, SHA-256
+kayıtlarını, yayıncı imzalarını, SBOM ve provenance eşliğini doğruladı.
+Ed25519 imzasının doğrudan kapsamı `SHA256SUMS` dosyasıdır.
+
+## K-482 · Ürün H teslim kararı
+
+Birleştirilen ürün ağacı ile test kopyası arasında Git farkı yoktu. Ürünün
+derleyici pini rc.5 kaynağıyla eşleşti. [Mac paketindeki](urunlesme-p29-macos-20261214.json)
+imzalı `dil` kullanıldı. Geçici dizin, yerel DNS ve SMTP uçları, geçici
+sertifikalar ve sentetik iletiyle, dış ağ erişimi kapalıyken 23/23 vaka
+geçti. Bunların 14'ü teslim kararı, dokuzu IMAP ve bağlantı davranışıydı.
+
+| Teslim vakaları | Sonuç |
+|---|---|
+| Örtük MX, CNAME sonrası örtük MX, DANE-EE ve açık MX ile SPKI | Dört durumda beklenen hedefe tek sentetik gövde teslim edildi. |
+| Eksik özet, yanlış ad, eşleşmeyen çapa | Üç ret. SMTP zarfı ve gövdesi gönderilmedi. |
+| Örtük ve açık MX'te AD yok, yalnız TLSA yanıtında AD yok | Üç durumda da MTA-STS uygulandı ve teslim ertelendi. MX doğrulanmamışsa TLSA sorgusu yapılmadı. |
+| Geçici TLSA ve MX hatası, NXDOMAIN, Null MX | İki geçici hata ve iki kalıcı ret. Adres sorgusu ve teslim yok. |
+
+[GB-219](../adr/169-dns-stub-cozucu-ve-tel-bicimi-siniri.md) ürün göçü
+ve yerel teslim sınaması kapsamında kapandı. [RFC-0044 B4](../rfcs/0044-dns-posta-kimlik-dogrulama-ve-teslim-guvenligi.md)
+için internet üzerinden gerçek sağlayıcıya teslim, bağımsız DNSSEC zinciri
+ve alıcı doğrulaması açıktır. Önceki 182 test takımı ayrı bir hazırlık
+koşusuna aittir. Bu tekrara eklenmedi.
+
+## K-489 · Windows ve üç platformlu tatbikat
+
+[İki Windows denemesi](urunlesme-p29-cihaz-kabul.md) rc.5 tatbikatının
+`3fe51d56` kaynaklı ikililerini kullandı. Nano Server program ve LSP'yi,
+Server Core ayrıca kurulumu, manifesti ve kaldırmayı doğruladı. İlk
+denemeler Docker hizmetine erişirken durdu. Başarı sonuçları ikinci
+denemelerden gelir.
+
+[Yayınsız geliştirme tatbikatı](https://github.com/merbay-erp/zee/actions/runs/49371423059)
+`0102f0761118e25b9cc770623aa21d6301bc0343` üzerinde çalıştı. Windows ve Linux
+ilk seferde tamamlandı. macOS için iki kez makine atanamadı, üçüncü deneme
+geçti. Üç arşivin GitHub SHA-256 değerleri, içlerindeki kaynak kimliği ve
+altı ikilinin `SHA256SUMS` kayıtları eşleşti. Üç çalışma ortamı raporu da
+programı ve LSP oturumunu doğruladı. Bu işlem etiket ya da yayın üretmedi.
+
+## Diğer plan maddeleri
+
+- P03 davranışı ve P32'nin temiz depoya geçişi kayıtlı. P04, P07, P09–P16
+  ve P18–P23 için ürün, sağlayıcı ve kullanıcı sınırları [planda](urunlesme-plan-v1.tsv)
+  ayrı tutulur. P25'in hizmet kimliği ve sır yönetimi kanıtı üretimde
+  bütün ürünlerin geçişini göstermez.
+- P17, P26 ve P38 gerçek ihtiyaç kararını bekler. P35'te liste sıra
+  erişimi [K-386 ile uygulandı](../rfcs/0029-liste-sira-erisimi.md).
+  İnsan kartı geriye dönük anlaşılabilirlik ölçümüdür.
+- P36'nın [37 ortam testi](p36-ignored-kampanyasi-20261214.md)
+  `5f60c9b6` üzerinde geçti. K-487 ile `0102f076` üzerinde macOS 27/27,
+  Linux ilk denemede 3/4, ikinci denemede 4/4 geçti. İlk HTTP hatasının
+  nedeni açık. Windows'ta faz raporu geçti, altı testin tekil kaydı bu
+  kaynakta yok. `51266b8a` üzerinde yeni Windows raporuyla birlikte
+  macOS 27/27, Linux 4/4 ve Windows 6/6 tek tek doğrulandı.
+- P37 her değişiklikte tekrar işletilir. `0102f076` üzerinde
+  [Ubuntu işinde](https://github.com/merbay-erp/zee/actions/runs/49371233272/job/151944299136)
+  1.872 test geçti, 35 test atlandı. PostgreSQL TLS, göç ve parola
+  geçişi raporları aynı temiz kaynağa bağlıydı. [K-483 ölçümü](../adr/193-isletim-sistemi-izolasyonu.md)
+  iki hizmette de proje köküne yazmanın reddedildiğini doğruladı.
+  [K-488](../adr/087-acik-depo-urun-gizliligi.md) geçmişteki tekrarlı
+  satırların HMAC eşleşmesini tek taramayla sınırlar. Süre aşımı
+  hâlâ başarısız sonuçtur.

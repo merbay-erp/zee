@@ -268,7 +268,7 @@ def _gomulu_wasm_kalibi(match):
     return match.group(1) + match.group(3)
 
 
-def inspect(path, contents, rules, allowances):
+def inspect(path, contents, rules, allowances, *, short_line=None):
     text = contents.decode("utf-8-sig", "replace")
     if contents.startswith((b"\xff\xfe", b"\xfe\xff")):
         text = contents.decode("utf-16", "replace")
@@ -281,7 +281,8 @@ def inspect(path, contents, rules, allowances):
     used = Counter()
     findings = []
     for number, line in [(0, path)] + list(enumerate(text.splitlines(), 1)):
-        for rule in matches(line, rules):
+        hits = short_line(line) if short_line is not None and len(line) <= 512 else matches(line, rules)
+        for rule in hits:
             key = fingerprint(path, line, rule)
             used[key] += 1
             if used[key] > allowances.get(key, 0):
@@ -339,6 +340,13 @@ def scan(root, policy, rules, revision="HEAD", history=True, worktree=True):
     seen = set()
     lines = {}
     findings = set()
+    # K-488: Aynı satır farklı Git nesnelerinde sıkça yinelenir. Yalnız ham
+    # metnin tek politikadaki eşleşmelerini paylaş. Yol, konum ve istisna
+    # sayacı her geçişte inspect içinde yeniden değerlendirilir.
+    @lru_cache(maxsize=65536)
+    def short_line(text):
+        return frozenset(matches(text, rules))
+
     reader = BlobReader(root)
     try:
         for rev in dict.fromkeys(revisions):
@@ -347,20 +355,22 @@ def scan(root, policy, rules, revision="HEAD", history=True, worktree=True):
                     continue
                 seen.add((path, oid))
                 if allowances:
-                    findings.update(inspect(path, reader.read(oid), rules, allowances))
+                    findings.update(inspect(path, reader.read(oid), rules, allowances, short_line=short_line))
                     continue
                 # İstisna yokken içerik bulgusu yoldan bağımsızdır: taşınan/kopyalanan
                 # aynı blob bir kez okunur, yol (satır 0) her seferinde ayrıca taranır.
                 if oid not in lines:
-                    lines[oid] = {n for _, n in inspect("", reader.read(oid), rules, {}) if n}
+                    hits = inspect("", reader.read(oid), rules, {}, short_line=short_line)
+                    lines[oid] = {n for _, n in hits if n}
                 path_hash = digest(path)
                 findings.update((path_hash, n) for n in lines[oid])
                 if matches(path, rules):
                     findings.add((path_hash, 0))
             if history:
                 message = git(root, "show", "-s", "--format=%B", rev)
-                findings.update(inspect("git-message", message, rules, {}))
+                findings.update(inspect("git-message", message, rules, {}, short_line=short_line))
     finally:
+        short_line.cache_clear()
         reader.close()
     if worktree:
         paths = git(root, "ls-files", "-z", "--cached", "--others", "--exclude-standard")

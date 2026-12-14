@@ -5,7 +5,7 @@
 - Yaş grubu/rol (kişisel ayrıntı yok):
 - Kart sırası: `A-B-C / B-C-A / C-A-B`
 - Protokol sürümü: `K016-1`
-- Onam/izin süreci uygulandı: `evet/hayır/uygulanamaz`
+- Onam/izin süreci uygulandı: ____ (onam yoksa kayıt yapılmaz)
 
 ## K-016 — gösterim öncesi serbest üretim
 
@@ -21,26 +21,36 @@ birebir gerekçe.
 
 ### Kart A
 
+- İlk açıklama (birebir):
 - İlk / öğretim sonrası:
+- Öğretim sonrası yazdığı (birebir):
 - İç içe kullanım:
 - Doğal / anlaşılır / yazarken seçerim:
 - Birebir gerekçe:
+- Kendi yazımı varsa:
 
 ### Kart B
 
+- İlk açıklama (birebir):
 - İlk / öğretim sonrası:
+- Öğretim sonrası yazdığı (birebir):
 - İç içe kullanım:
 - Doğal / anlaşılır / yazarken seçerim:
 - Birebir gerekçe:
+- Kendi yazımı varsa:
 
 ### Kart C
 
+- İlk açıklama (birebir):
 - İlk / öğretim sonrası:
+- Öğretim sonrası yazdığı (birebir):
 - İç içe kullanım:
 - Doğal / anlaşılır / yazarken seçerim:
 - Birebir gerekçe:
+- Kendi yazımı varsa:
 
 - Son tercihler — doğal / anlaşılır / yazarken:
+- Son tercihlerin birebir nedeni:
 - “Hiçbiri” ise kendi yazımı:
 
 ## K-093 — gezme kartları
@@ -68,5 +78,5 @@ birebir gerekçe.
 
 - Sesli okumada takıldığı satırlar:
 - En garip satır ve birebir nedeni:
-- Dört soru puanı — doğal / anlaşılır / tekrar ister mi (1–5):
+- Kapanış puanları — doğal / anlaşılır / tekrar ister mi (1–5):
 - Serbest ek not (kişisel bilgi temizlenmiş):

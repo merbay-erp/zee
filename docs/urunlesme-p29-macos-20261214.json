@@ -1,0 +1,34 @@
+{
+  "sema": "zee-p29-cihaz-v1",
+  "durum": "sahip-incelemesi-gerekli",
+  "utc": "2026-12-14T19:05:18+00:00",
+  "platform": "aarch64-apple-darwin",
+  "os": "26.6.2 (25G83)",
+  "sanal_belirtisi": false,
+  "path": "/usr/bin:/bin:/usr/sbin:/sbin",
+  "baslangic_ev_ve_gecici_dizin_bos": true,
+  "rust_ve_brew_path": false,
+  "paket": {
+    "git_sha": "3fe51d56b6f2f1deda571fe2d45a457c6a1ca090",
+    "sha256": {
+      "dil": "36122947307b9aa39c5176ff8bd4924b51ba8c2d970ab40dd1c85af27086e2cd",
+      "dillsp": "41b6a518d4904fc72bba9f2da7fef21137aa9bc6454755d17d7455be53f30643"
+    },
+    "yayinci": "sha256:50149cf7aa2d3cfff2e326413d704349ad1cd11c84cf4e31a1e428cec7268456",
+    "sha256sums": "25db2fc86f4b9e4e0daf0a24defff98413321da8b4de6d23c30b05de0c17c45a",
+    "provenance_sha256": "e378258c084d3eb61c7c28b994bc3b356ab463efd7b21d94f3fce9ac7795290c",
+    "surum": "1.0.0-dev"
+  },
+  "program": "Dünyaya merhaba\n",
+  "didOpen": "A001",
+  "lsp_cli_ayni_derleme": true,
+  "kaldirma_sonrasi_ikili_ve_manifest_yok": true,
+  "cikis": {
+    "imza": 0,
+    "kur": 0,
+    "surum": 0,
+    "program": 0,
+    "dillsp": 0,
+    "kaldir": 0
+  }
+}
