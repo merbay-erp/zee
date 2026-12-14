@@ -79,6 +79,7 @@ hatası kaynak tanısı üretmediği için tanı/span alanı `-` kalır.
 | `lsp-uri` | LSP fazında gerçek stdio ikilisi, yüzde UTF-8 dosya URI'si ve hermetik disk birimi |
 | `native-veri-koku-sert-bag` | Security fazında gerçek `dil` ikilisi, geçici paylaşılan veri kökü ve kök dışı dosyaya sert bağlı yaprak (K-422) |
 | `native-giden-geri-basinc` | Runtime fazında gerçek `dil` ikilisi, giden bağlantı + istemci STARTTLS ve küçük alma tamponlu, önce susan sonra yavaş okuyan rustls alıcısı (K-428) |
+| `native-giden-zincir-siniri` | Runtime fazında gerçek istemci STARTTLS ve 11 sertifika sunup istemcinin reddini bekleyen yerel rustls sunucusu (K-397) |
 
 K-248 `lsp-uri`, iki satırlık kaynağı ve aynı dizindeki `yardimci.birim`
 girdisini geçici Türkçe/emoji klasörüne kopyalar. Initialize, didOpen,
@@ -108,6 +109,14 @@ değiştirir; harness `proje.dil` (`ağ`, `yerel-ağ`, `dosya-okuma`, tek
 kaydı yanıt beklenirken gönderilmez: `yanıt hatası: zaman_aşımı` ve eksik
 `alınan`. Giden bağlantı reaktörü unix dışında yoktur; libtest vakası orada
 ignored.
+
+K-397 `native-giden-zincir-siniri` aynı yerel sunucuyla el sıkışma
+sınırını sınar. On bir sertifika sunan sunucu uygulama verisi almaz.
+İstemci TLS hatasını bildirir ve sunucunun beş saniyelik okuma süresini
+beklemeden kapatır. Sunucunun zaman aşımına uğraması testi kırar. Çıktı
+`tls` ve `alınan 0` satırlarıdır. Kaynak
+[`giden-tls-zincir-siniri.dil`](../regression/runtime/giden-tls-zincir-siniri.dil).
+Bu kip de Unix gerektirir.
 
 ## Garanti serisi
 

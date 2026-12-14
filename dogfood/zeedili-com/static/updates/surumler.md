@@ -5,6 +5,12 @@
 Her sürüm: ne eklendi, ne değişti, neyin sözü verildi. Kırıcı değişiklik
 sessizce yapılamaz (master plan bölüm 23) — burada duyurulur.
 
+## 14 Aralık 2026 — STARTTLS bağlantısının kapanışı (K-397)
+
+**1.0.0-dev geliştirme hattı.** Sunucu ondan fazla sertifika gönderirse
+istemci TLS hatası verir ve sunucunun bağlantıyı kapatmasını beklemez.
+Proje ayarlarını değiştirmeniz gerekmez. Bu düzeltme rc.4 sürümünde yoktur.
+
 ## 14 Aralık 2026 — Program hatalarının sınıfı (K-472)
 
 **1.0.0-dev geliştirme hattı.** Programın `hatasını döndür` ile oluşturduğu

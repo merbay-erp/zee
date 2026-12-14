@@ -110,6 +110,15 @@ giden TCP yüksek riskli bir yüzeydir: SSRF ve DNS yeniden bağlama bu kararın
    (PEM yolu) yalnız `debug_assertions` ile okunur; sürüm ikilisi bu
    değişkeni hiç okumaz.
 
+## El sıkışma sırasında okuma sahipliği (K-397, GB-220)
+
+14 Aralık 2026. Yükseltme sürerken okunabilirlik bildirimi yalnız TLS
+el sıkışmasını ilerletir. Uygulama okuyucusu el sıkışma hatasını tüketirse
+eş TLS uyarısını aldığı halde iki taraf TCP kapanışını bekleyebilir.
+On sertifika sınırı aşılınca istemci hata döndürür ve bağlantıyı kapatır.
+[Regresyon](../docs/semantic-regresyon-korpusu.md) uyarı sonrasında
+sunucunun soketi açık tutmasını ve istemcinin kapatmasını sınar.
+
 ## Reddedilen seçenekler
 
 - **Yeni `smtp-teslim` yetkinliği.** İkinci bir outbound politika noktası

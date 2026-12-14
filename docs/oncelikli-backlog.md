@@ -3472,6 +3472,11 @@ boş başlar. Kanıt: `scripts/tests/dkim-alici-kaniti-test.py` (6 sentetik
 
 ## K-397 — Giden TCP ve istemci STARTTLS; RFC-0044 B4a (ADR-173) ve B3 DKIM imzası (ADR-174)
 
+**STARTTLS beklemesi kapalı (14 Aralık, GB-220).** Zincir sınırı
+aşıldığında istemci TLS uyarısından sonra TCP bağlantısını kapatır.
+`native_giden_zincir_siniri_esin_zaman_asimini_beklemez` yerel eşin
+bağlantıyı önce kapatıp hatayı gizlemesini önler.
+
 **Durum: Dilim 1 KAPALI (B4a, 25 Kasım 2026); Dilim 2 KAPALI (B3 DKIM imza ilkeli, ADR-174, 25 Kasım 2026).**
 Kaynak: etkin dogfood ürünü `urun-h` (ZeeMail) `zeemail/disteslim` hizmeti;
 ZeeOS'ta 25 kapısına çıkış yalnız bu hizmete açıktır, teslim motoru (SMTP

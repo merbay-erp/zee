@@ -15,7 +15,7 @@ Kaynak: `regression/v2.tsv`
 | lsp | 2 |
 | morphology | 2 |
 | parser | 5 |
-| runtime | 29 |
+| runtime | 30 |
 | security | 34 |
 
 | Tanı | Vaka |
@@ -30,9 +30,9 @@ Kaynak: `regression/v2.tsv`
 | T017 | 1 |
 | T036 | 1 |
 | T054 | 2 |
-| - | 84 |
+| - | 85 |
 
-Toplam 98 vaka; `-` tanısız çalışma/eşzamanlılık vakasıdır. Tam 40 karakterlik `fixed_by` commit'i taşıyan vaka: 98/98.
+Toplam 99 vaka; `-` tanısız çalışma/eşzamanlılık vakasıdır. Tam 40 karakterlik `fixed_by` commit'i taşıyan vaka: 99/99.
 
 ## Güvenlik bulguları
 
@@ -42,11 +42,11 @@ Kaynak: `docs/guvenlik-bulgulari-v1.tsv`
 | --- | --- | --- | --- | --- |
 | kritik | 1 | 0 | 0 | 1 |
 | yuksek | 20 | 0 | 0 | 20 |
-| orta | 70 | 18 | 2 | 90 |
+| orta | 71 | 18 | 2 | 91 |
 | dusuk | 76 | 30 | 2 | 108 |
 
 Kapı: açık kritik/yüksek bulgu 0 → **GEÇTİ** (ADR-066 sürekli kapı koşulu).
-Toplam bulgu: 219.
+Toplam bulgu: 220.
 
 ## Spec maddeleri
 
@@ -152,7 +152,7 @@ Kaynak: `docs/compiler-degisiklik-beyanlari-v1.tsv + docs/core-freeze-beyanlari-
 
 | Değişiklik sınıfı | Beyan |
 | --- | --- |
-| maintenance | 192 |
+| maintenance | 193 |
 | semantic-bugfix | 57 |
 | semantic-change | 114 |
 
@@ -161,7 +161,7 @@ Kaynak: `docs/compiler-degisiklik-beyanlari-v1.tsv + docs/core-freeze-beyanlari-
 | bugfix | 8 |
 | correctness | 53 |
 | dogfood-change | 81 |
-| maintenance | 189 |
+| maintenance | 190 |
 | security | 28 |
 
-Toplam: 363 compiler değişiklik beyanı, 359 core freeze beyanı.
+Toplam: 364 compiler değişiklik beyanı, 360 core freeze beyanı.

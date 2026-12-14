@@ -1,0 +1,12 @@
+# K-397. Yerel eş 11 sertifika sunar ve el sıkışmanın reddini bekler.
+sonuç "127.0.0.1:0" adresine bağlanmayı dene olsun
+sonuç başarılıysa
+    selam bağlantıdan satır okumayı dene olsun
+    bağlantıya "STARTTLS" satırını yaz
+    hazır bağlantıdan satır okumayı dene olsun
+    tls bağlantıda TLS istemcisi başlatmayı dene "mx.zee.test" ile olsun
+    tls başarısızsa
+        hata tlsin hatası olsun
+        veri hatanın verisi olsun
+        verinin "tür" değeri yaz
+    bağlantıyı kapat

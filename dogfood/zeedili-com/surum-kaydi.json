@@ -1,7 +1,7 @@
 {
   "schema": "zee-site-release-note-1",
-  "kayit": "14 Aralık 2026 — Program hatalarının sınıfı (K-472)",
+  "kayit": "14 Aralık 2026 — STARTTLS bağlantısının kapanışı (K-397)",
   "sayfa": "/belge/surumler/",
-  "kaynak_sha256": "2fd10c4192627d5c13c57b85e8af1965971d5d536e749138b748d8088b1248fd",
-  "surum_notlari_sha256": "afaaeded6334e3d88786b102b16e5c118db0f2852f66e85d829203c63e632ab7"
+  "kaynak_sha256": "b81b7b780212db532f9f111535662f128d9f6cca74126e678cd6534e623c2d3d",
+  "surum_notlari_sha256": "51418097db882ca4af560c84d906c31b60f4dae91ff828e13990e6e46b5efc67"
 }

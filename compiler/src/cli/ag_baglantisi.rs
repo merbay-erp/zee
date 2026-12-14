@@ -569,7 +569,12 @@ impl Reaktor {
         if revents & !libc::POLLOUT == 0 {
             return false;
         }
-        Self::doldur(b);
+        // K-397 B4c: STARTTLS sürerken el sıkışma kaydını uygulama
+        // okuyucusu tüketmesin. Çapa denetimi öncesi zincir sınırı
+        // reddini el_sikis doğrudan alıp bağlantıyı kapatmalı.
+        if !b.yukseltiliyor {
+            Self::doldur(b);
+        }
         true
     }
 

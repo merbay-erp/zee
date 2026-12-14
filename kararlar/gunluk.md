@@ -1,5 +1,11 @@
 # Syntax karar günlüğü
 
+## K-397 — TLS uyarısından sonra TCP kapanışı (14 Aralık 2026)
+
+On bir sertifikalı zincir reddinde uyarı alan yerel eşin bağlantıyı açık
+tutmasıyla önceki istemcideki bekleme tekrarlandı. El sıkışma tamamlanana
+kadar okumayı tek yerde tutuyoruz. [ADR-173](../adr/173-giden-tcp-ve-istemci-starttls.md).
+
 ## K-474 ve K-345 — Faz koşusu ile işçi sağlığı (14 Aralık 2026)
 
 Matrisin ikilileri normal Cargo derlemesinden ayrıldı. İkinci matris kilidi

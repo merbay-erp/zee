@@ -128,6 +128,7 @@ const KIPLER: &[&str] = &[
     "native-buyuk-dosya-tasima",
     "native-veri-koku-sert-bag",
     "native-giden-geri-basinc",
+    "native-giden-zincir-siniri",
     "native-postgresql-ozel-tur",
     "native-kapali-stdout",
 ];
@@ -333,6 +334,7 @@ fn faz_kipi_kabul_eder(faz: &str, kip: &str) -> bool {
                 | "native-paylasilan-dizin-kilidi"
                 | "native-buyuk-dosya-tasima"
                 | "native-giden-geri-basinc"
+                | "native-giden-zincir-siniri"
                 | "native-postgresql-ozel-tur"
         ),
         "concurrency" => kip == "run",
@@ -593,8 +595,14 @@ fn vakayi_calistir(vaka: &Vaka, kaynak: &str) -> Gozlem {
             cikti,
         };
     }
-    if vaka.kip == "native-giden-geri-basinc" {
-        let (cikis, cikti) = native_giden_geri_basinc_fixture::calistir(&depo().join(&vaka.dosya));
+    if matches!(
+        vaka.kip.as_str(),
+        "native-giden-geri-basinc" | "native-giden-zincir-siniri"
+    ) {
+        let (cikis, cikti) = native_giden_geri_basinc_fixture::calistir(
+            &depo().join(&vaka.dosya),
+            vaka.kip == "native-giden-zincir-siniri",
+        );
         return Gozlem {
             tani: None,
             cikis,
@@ -1145,6 +1153,7 @@ fn duzeltilmis_semantic_buglar_tani_span_cikis_ve_ciktiyi_korur() {
                 | "native-unicode-kimlik"
                 | "native-veri-koku-sert-bag"
                 | "native-giden-geri-basinc"
+                | "native-giden-zincir-siniri"
                 | "native-postgresql-ozel-tur"
         )
     }) {
@@ -2154,6 +2163,27 @@ fn native_giden_geri_basinc_regresyonu_gercek_surecle_korunur() {
         assert_eq!(gozlem.cikis, vaka.cikis, "{}: çıkış", vaka.ad);
         assert_eq!(gozlem.cikti, vaka.cikti, "{}: boşaltma", vaka.ad);
     }
+}
+
+/// K-397 B4c: on bir sertifikayı reddeden istemci TLS el sıkışması
+/// uygulama okuyucusunun veya karşı tarafın zaman aşımını beklemez.
+#[test]
+#[cfg_attr(not(unix), ignore = "native outgoing connection reactor is Unix-only")]
+fn native_giden_zincir_siniri_esin_zaman_asimini_beklemez() {
+    let kip = "native-giden-zincir-siniri";
+    assert!(KIPLER.contains(&kip));
+    for faz in FAZLAR {
+        assert_eq!(faz_kipi_kabul_eder(faz, kip), *faz == "runtime");
+    }
+    let vaka = vakalari_oku()
+        .into_iter()
+        .find(|v| v.kip == kip)
+        .expect("K-397 zincir sınırı");
+    let kaynak = std::fs::read_to_string(depo().join(&vaka.dosya)).expect("fixture kaynağı");
+    let gozlem = vakayi_calistir(&vaka, &kaynak);
+    assert!(gozlem.tani.is_none());
+    assert_eq!(gozlem.cikis, vaka.cikis);
+    assert_eq!(gozlem.cikti, vaka.cikti);
 }
 
 #[test]

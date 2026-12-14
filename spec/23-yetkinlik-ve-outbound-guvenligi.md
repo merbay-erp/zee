@@ -273,6 +273,10 @@ AÇIK: Gerçek systemd servis kurulumu ile canlı kabul, çalışan süreçte ro
 
 ## Giden TCP ve istemci STARTTLS — K-397 (RFC-0044 B4a, ADR-173)
 
+El sıkışması bitene kadar TLS kayıtlarını yalnız el sıkışma sürücüsü okur.
+Zincir on sertifikayı aşarsa istemci eşin kapanışını beklemeden bağlantıyı
+kapatır ve `tür=tls` döndürür (GB-220).
+
 TANIMLI: `ağ_hedefleri` iki ek biçim taşır. `tcp://<konak>:<kapı>` tam giden TCP hedefidir; kapı yazılmak ZORUNDADIR, varsayılan kapı yoktur. `tcp://*:25` yalnız 25 kapısında yazılabilen jokerdir ve her public IP'nin 25 kapısını açar. `https://mta-sts.*` RFC 8461 ilke sunucusu jokeridir. Joker başka kapıda, başka şemada ya da başka konak kalıbıyla yazılırsa bildirim reddedilir; istek adresinde `*` YASAKTIR.
 
 ZORUNLU: `"<ana>:<kapı>" adresine bağlanmayı dene` `ağ` yetkinliği ister ve hedefi tam `tcp://` hedefiyle ya da 25 kapısındaki jokerle eşleştirir. Ad bir kez çözülür, en çok 16 adres değerlendirilir; adreslerden biri bile izinsizse hedef `hedef_yasak` ile reddedilir. Soket yalnız denetlenen adrese açılır; ad ikinci kez çözülmez.
