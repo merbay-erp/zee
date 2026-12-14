@@ -258,3 +258,13 @@ Kanıt: `compiler/tests/bellek_ici_kodlama_testi.rs` (9 vaka),
   ve çalışma hatası, tür hataları, saflık/IO izi); dogfood
   `korpus/zm-f023-imap-literal-oktet.dil`, `zm-f023-rfc2047-emoji.dil`,
   `zm-f023-auth-plain.dil`
+
+## K-473 eki — Ham dosya penceresi (14 Aralık 2026, GB-221)
+
+[Ürün H](../dogfood/urun-h/KOKEN.md) ikili yükü dosyayla değiştirirken
+her pencereyi base64'e çevirip geri çözüyordu. [RFC-0053](../rfcs/0053-sinirli-bayt-gc.md)
+mevcut adaptörün sınırlı okuma ve yeni dosya oluşturma yolunu `Baytlar`
+türüne açar. 1 MiB pencere, son tarih, proje ve veri kökü, var olan hedefi
+koruma ve içeriksiz iz kuralları aynıdır. Konum ile istenen uzunluğun
+toplamı TamSayı'ya sığmazsa aralık dosya açılmadan reddedilir. Ham ekleme
+ve dosya tanıtıcısı bu karara dahil değildir.

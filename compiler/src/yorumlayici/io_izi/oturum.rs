@@ -41,3 +41,16 @@ fn json_coz(json: &str) -> Option<OturumSatirlari> {
 fn json_coz(_: &str) -> Option<OturumSatirlari> {
     None
 }
+
+pub(super) fn iptal_hedefi(
+    hedef: crate::web_guvenligi::OturumIptali<'_>,
+) -> (&'static str, String) {
+    use crate::web_guvenligi::OturumIptali;
+    match hedef {
+        OturumIptali::Kimlik(kimlik) => ("oturum_kimligini_iptal_et", kimlik.into()),
+        OturumIptali::Kullanici(ad) => (
+            "kullanici_oturumlarini_iptal_et",
+            super::sha256_hex(ad.as_bytes()),
+        ),
+    }
+}

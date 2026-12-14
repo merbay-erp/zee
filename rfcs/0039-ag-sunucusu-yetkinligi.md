@@ -585,7 +585,12 @@ kuralı yoktur (rota kalıbının bağlantı karşılığı, `dene` ailesi):
 - **Zaman.** Bir okuma çağrısı tam satır gelene kadar en çok
   `bağlantı_boşta_süresi` bekler; süre çağrının başından **mutlaktır**,
   damla damla gelen bayt süreyi uzatmaz (slowloris; K-372 ilkesi). Yazma
-  giden tampona sığmazsa aynı süre içinde boşalmalıdır. Bağlantı
+  giden tampona sığmazsa varsayılan olarak aynı süre içinde yer açılmalıdır.
+  K-471 ve ZM-ZEE-05 için [ADR-165](../adr/165-ag-dinleyici-baglanti-yuzeyi.md)
+  ekinin tanımladığı `bağlantı_yazma_süresi` ile yazma ilerlemesi ayrı
+  izlenebilir. Düz veya TLS çıkışı beklerken ancak sokete en az bir bayt
+  yazmak bu süreyi yeniler. Yeni çıktı kuyruğunun boşalması sayacı durdurur.
+  Süre dolarsa yalnız bu bağlantı kapanır. Bağlantı
   görevinin bütün ömrü `bağlantı_ömrü` mutlak son tarihine bağlıdır;
   dolunca görev iptal edilir ve bağlantı kapanır.
 - **Bütçe.** Her bağlantı görevi kendi çalışma adımı/heap bütçesiyle başlar
@@ -636,6 +641,7 @@ kuralı yoktur (rota kalıbının bağlantı karşılığı, `dene` ailesi):
 | `uzak_adres_bağlantı_sınırı` | 1–`bağlantı_sınırı` | 8 |
 | `bağlantı_satır_sınırı` (bayt, CRLF dahil) | 64–65536 | 1000 (RFC 5321 metin satırı) |
 | `bağlantı_boşta_süresi` (saniye) | 1–3600 | 300 (RFC 5321 §4.5.3.2 komut süresi) |
+| `bağlantı_yazma_süresi` (saniye) | 1–3600 | yok, bekleyen yazmada boşta süresi kullanılır |
 | `bağlantı_ömrü` (saniye) | 1–86400 | 3600 |
 | `bağlantı_dolu_yanıtı` | ≤ 512 bayt yazdırılabilir ASCII, CR/LF yok | yok (yalnız kapatılır) |
 

@@ -73,6 +73,12 @@ genişletir: kullanıcı oturumları ham bearer/CSRF açılmadan özet kimlik ve
 metadata'sıyla listelenir; seçili kimlik ortak kalıcı depoda transaction
 kapsamında, worker ve restart sınırlarını aşarak iptal edilir.
 
+K-404/GB-225, V1-P0-03 için iki süreçli parola yarışı kanıtıdır.
+`web_cok_surec_testi` içindeki `k404_` vakaları önceki girişin silinmesini,
+geciken girişin çerezsiz reddini, yeni parolayı ve başka kullanıcıyı doğrular.
+[Ürün H kaydı](../dogfood/urun-h/KOKEN.md) yalnız ortak oturum deposunu
+kapsar. Ayrı PostgreSQL kaydı ve canlı ürün kabulü açık.
+
 ## P1 — profesyonel kapasite kapıları
 
 | Kapı | Durum | Kaynakta görülen gerçek | Kapanma kanıtı |

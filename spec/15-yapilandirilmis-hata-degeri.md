@@ -83,7 +83,7 @@ birinin sınıfı ayrı okunur (K-472).
 
 | Kod | `geçici` | `kalıcı` | `sınır` | `güvenlik` | `kapanış` |
 |---|---|---|---|---|---|
-| C030 | `zaman_aşımı`, `yazılamadı`, `çözülemedi`, `bağlanamadı` | `satır_sonu`, `kodlama`, `dosya`, `geçersiz`, `zaten_bağlı` | `boyut_aşımı`, `satır_uzun`, `sınır` | `tls`, `hedef_yasak` | `kapandı`, `kapanıyor` |
+| C030 | `zaman_aşımı`, `yazılamadı`, `çözülemedi`, `bağlanamadı` | `satır_sonu`, `kodlama`, `dosya`, `geçersiz`, `zaten_bağlı`, `eksik` | `boyut_aşımı`, `satır_uzun`, `sınır` | `tls`, `hedef_yasak` | `kapandı`, `kapanıyor` |
 | C018 | `zaman_aşımı`, `bağlantı`, `ad_çözümleme` | `istek_reddi`, `geçersiz_yanıt`; `tür`süz | `kaynak_sınırı`, `yanıt_boyutu` | `tls` | |
 | C033 | `zaman_aşımı`, `sunucu_hatası`, `ağ` | `ret`, `geçersiz_ad`, `bozuk_yanıt` | `boyut_aşımı`, `bütçe` | | |
 | C032 | | `alfabe`, `dolgu`, `uzunluk`, `satır_sonu`, `kaçış`, `utf8`, `biçim`, `eksik`, `aralık`, `kod_noktası` | `boyut_aşımı` | | |

@@ -17,6 +17,7 @@ pub(super) const BELIRSIZ: &str = "belirsiz";
 const TUR_TABLOSU: &[(&str, &str, &str)] = &[
     // C030 — ağ bağlantısı
     ("C030", "kapandı", KAPANIS),
+    ("C030", "eksik", KALICI),
     ("C030", "kapanıyor", KAPANIS),
     ("C030", "zaman_aşımı", GECICI),
     ("C030", "yazılamadı", GECICI),

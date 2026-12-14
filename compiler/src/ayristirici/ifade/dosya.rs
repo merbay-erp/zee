@@ -144,6 +144,7 @@ fn kodlanmis_icerik_kalibi(tokenlar: &[Token]) -> Result<Option<Ifade>, Tani> {
     let kimlik = match (n, kelime(6), kelime(7)) {
         (10, Some("metin"), Some("olarak")) if aralik => Some(DOSYA_ARALIK_METIN),
         (9, Some("base64"), _) if aralik => Some(DOSYA_ARALIK_BASE64),
+        (9, Some("ham"), _) if aralik => Some(crate::intrinsic::DOSYA_ARALIK_HAM),
         _ => None,
     };
     if let Some(kimlik) = kimlik {
@@ -170,6 +171,21 @@ fn kodlanmis_icerik_kalibi(tokenlar: &[Token]) -> Result<Option<Ifade>, Tani> {
             argumanlar: vec![
                 tekil_ifade(tokenlar[0].clone())?,
                 tekil_ifade(tokenlar[4].clone())?,
+            ],
+        }));
+    }
+    // K-473: PAKET baytlarını YOL dosyasına yazmayı dene.
+    if n == 6
+        && kelime(1) == Some("baytlarını")
+        && kelime(3) == Some("dosyasına")
+        && kelime(4) == Some("yazmayı")
+        && kelime(5) == Some("dene")
+    {
+        return Ok(Some(Ifade::Intrinsic {
+            kimlik: crate::intrinsic::DOSYA_HAM_YAZ.into(),
+            argumanlar: vec![
+                tekil_ifade(tokenlar[0].clone())?,
+                tekil_ifade(tokenlar[2].clone())?,
             ],
         }));
     }

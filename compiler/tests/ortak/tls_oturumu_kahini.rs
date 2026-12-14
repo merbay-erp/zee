@@ -137,7 +137,7 @@ fn kanal_ac(istemci: bool) -> (Kanal, UnixStream) {
     let (bizim, karsi) = UnixStream::pair().expect("soket çifti");
     bizim.set_nonblocking(true).unwrap();
     karsi.set_nonblocking(true).unwrap();
-    let mut kanal = Kanal::duz(TcpStream::from(OwnedFd::from(bizim)));
+    let mut kanal = Kanal::duz(TcpStream::from(OwnedFd::from(bizim)), None);
     if istemci {
         kanal.tls_istemci_ac(AD).expect("istemci oturumu");
     } else {

@@ -555,6 +555,26 @@ alan başarılıysa
 
 `Baytlar` listeye, sözlüğe ve yapı alanına konmaz; tek değer 16 MiB'ı aşamaz.
 
+Bir bağlantı görevinde `bağlantıdan 5 baytı ham okumayı dene` tam beş
+bayt bekler. İlk bayttan önce kapanırsa `kapandı`, bir kısmı geldikten sonra
+kapanırsa `eksik` alırsınız. `bağlantıya paket baytlarını yazmayı dene`
+satır sonu eklemez. İki işlemin üst sınırı `bağlantı_satır_sınırı`dır.
+[Çalışan örnek](../dogfood/urun-h/imap-ham-baytlar/ana.dil) ham gövdenin
+ardından ilk komutu da okur.
+
+Dosyada bir çağrıda en çok 1 MiB okuyabilir veya yeni bir dosya
+oluşturabilirsiniz. Mevcut hedef korunur. İlk konum sıfırdır.
+Okuma dosyanın sonuna geldiğinde kalan baytları verir.
+
+```zee
+paket "00 80 ff 0d 0a" onaltılık baytları olsun
+yazım paket baytlarını "yeni.bin" dosyasına yazmayı dene olsun
+okuma "yeni.bin" dosyasının 2 baytından 5 baytını ham okumayı dene olsun
+okuma başarılıysa
+    veri okumanın değeri olsun
+    verinin onaltılık karşılığı yaz
+```
+
 Ham baytların SHA-256'sı 32 baytlık `Baytlar`dır; iki `Baytlar`ın eşitliği
 sabit zamanlıdır (taahhüt ve etiket karşılaştırması için):
 

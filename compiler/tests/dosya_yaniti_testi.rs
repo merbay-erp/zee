@@ -979,8 +979,8 @@ fn dav_a_turlu_durumlu_yanit_405_allow_501_ve_204_gercek_surecte() {
     );
     assert!(baslik(&basliklar, "Allow").is_empty());
 
-    // RFC-0047 dilim C: PROPFIND/REPORT kayıtlı; DAV rotası olmayan yolda 405.
-    for yontem in ["PROPFIND", "REPORT"] {
+    // RFC-0047: kayıtlı DAV yöntemleri DAV rotası olmayan yolda 405.
+    for yontem in ["PROPFIND", "REPORT", "MKCOL", "MKCALENDAR", "PROPPATCH"] {
         let (basliklar, _) = originli_istek(kapi, yontem, "/dav/takvimler/");
         assert!(
             basliklar.starts_with("HTTP/1.1 405 "),
@@ -990,9 +990,9 @@ fn dav_a_turlu_durumlu_yanit_405_allow_501_ve_204_gercek_surecte() {
     }
     // 501: kayıt dışı yöntem yoldan bağımsız; Allow yok, rota çalışmaz.
     for (yontem, hedef) in [
-        ("MKCALENDAR", "/dav/yeni/"),
+        ("COPY", "/dav/yeni/"),
         ("LOCK", "/notlar"),
-        ("PROPPATCH", "/yok"),
+        ("MOVE", "/yok"),
         ("OPTIONS", "/notlar"),
     ] {
         let (basliklar, _) = originli_istek(kapi, yontem, hedef);
@@ -1112,7 +1112,7 @@ fn dav_a_yontem_reddi_proxy_kapisindan_sonra_cerezsiz() {
     let (basliklar, _) = istek(kapi, "PROPFIND", "/dav/takvimler/");
     assert!(basliklar.starts_with("HTTP/1.1 403 "), "{basliklar}");
     // Origin'li: 501, çerezsiz (RFC-0047 dilim C'den beri PROPFIND kayıtlı).
-    let (basliklar, _) = originli_istek(kapi, "MKCALENDAR", "/dav/takvimler/");
+    let (basliklar, _) = originli_istek(kapi, "LOCK", "/dav/takvimler/");
     assert!(basliklar.starts_with("HTTP/1.1 501 "), "{basliklar}");
     assert!(baslik(&basliklar, "Set-Cookie").is_empty(), "{basliklar}");
     // 405: Allow yalnız kayıt adları; yol ve yöntem baytı başlığa girmez.
@@ -1216,11 +1216,16 @@ fn dav_basic(kullanici: &str, parola: &str) -> String {
 fn dav_istemci_rotasi_gercek_worker_ayri_origin_basic_ve_csrf_muafiyeti() {
     use dil::guvenlik::uygulama_parolasi::uret;
     let parola = uret(&[0xab; 32], "k1", &[3; 25]).expect("parola");
-    let ana = format!(
+    let mut ana = format!(
         "işlem kimlik_coz\n    kullanıcıyı Metin olarak al\n    öneki Metin olarak al\n    Metin sözlüğü döndürür\n    bilgi boş sözlük olsun\n    beklenen \"{onek}\" olsun\n    önek beklenene eşitse\n        bilginin \"özet\" değeri \"{ozet}\" olsun\n        bilginin \"kullanıcı\" değeri \"ali\" olsun\n        bilginin \"rol\" değeri \"kullanıcı\" olsun\n        bilginin \"kapsam\" değeri \"tam\" olsun\n        bilginin \"kimlik\" değeri \"cihaz-1\" olsun\n    bilgiyi döndür\n\n8080 kapısında sunucu başlat\n\nPROPFIND \"/dav/\" önekli adrese istek geldiğinde\n    dav istemcisi gerekli\n    \"<m/>\" metnini \"application/xml\" türünde 207 durumuyla gönder\n\nPUT \"/dav/\" önekli adrese istek geldiğinde\n    dav istemcisi gerekli\n    takvim isteğin ham gövdesi olsun\n    yanıta \"ETag\" başlığını \"\\\"v1\\\"\" olarak ekle\n    takvim yanıtını 201 durumuyla gönder\n\nGET \"/\" adresine istek geldiğinde\n    herkese açık\n    \"web\" yanıtını gönder\n",
         onek = parola.onek,
         ozet = parola.ozet
     );
+    ana.push_str(include_str!(
+        "../../dogfood/urun-h/korpus/zm-zee-04-dav-yazma.dil"
+    ));
+    // /dav/ PROPFIND öneki aynı yoldaki sıradan POST'u DAV rotasına çevirmemeli.
+    ana.push_str("\nPOST \"/dav/form\" adresine istek geldiğinde\n    herkese açık\n    \"form\" yanıtını gönder\n");
     let proje = Proje::yeni(&ana);
     let cred = proje.0.join("cred");
     std::fs::create_dir_all(&cred).expect("cred");
@@ -1361,6 +1366,99 @@ fn dav_istemci_rotasi_gercek_worker_ayri_origin_basic_ve_csrf_muafiyeti() {
     // RFC-0047 dilim D: ham gövde rotaya bayt bayt, ETag başlığı 2xx yanıtta.
     assert_eq!(g, b"BEGIN:VCALENDAR");
     assert_eq!(baslik(&b, "ETag"), ["\"v1\""]);
+    // K-364 / ZM-ZEE-04. Gerçek işçide medya türü ve uygulama parolası
+    // rotadan önce, sahip denetimi ise doğrulanmış kullanıcı üzerinden rotada.
+    for (yontem, yol, tur, govde, durum) in [
+        (
+            "MKCALENDAR",
+            "takvim",
+            "application/xml",
+            "<mkcalendar/>",
+            201,
+        ),
+        ("MKCOL", "rehber", "text/xml", "<mkcol/>", 201),
+        (
+            "PROPPATCH",
+            "ozellik",
+            "application/xml",
+            "<propertyupdate/>",
+            207,
+        ),
+        (
+            "POST",
+            "giden",
+            "text/calendar",
+            "BEGIN:VCALENDAR\r\nX:A=+%0A&ç\r\nEND:VCALENDAR",
+            200,
+        ),
+    ] {
+        let istek = |kim: &str, ek: &str| format!("{yontem} /dav/{yol}/{kim}/\n{ek}<GÖVDE>{govde}");
+        let medya = format!("Content-Type: {tur}; charset=utf-8\r\n");
+        let izinli = format!("{dogru}{medya}");
+        let (b, g) = dav_ham_istek(kapi, "dav.example", &istek("ali", &izinli));
+        assert!(b.starts_with(&format!("HTTP/1.1 {durum} ")), "{yontem} {b}");
+        assert_eq!(g, govde.as_bytes(), "{yontem}");
+        assert!(baslik(&b, "Set-Cookie").is_empty());
+        for (kim, ek, red) in [
+            ("ali", medya.clone(), 401),
+            ("veli", izinli.clone(), 403),
+            ("ali", dogru.clone(), 415),
+            ("ali", format!("{dogru}Content-Type: text/plain\r\n"), 415),
+            ("ali", format!("{izinli}{medya}"), 400),
+            (
+                "ali",
+                format!("{izinli}Origin: https://panel.example\r\n"),
+                403,
+            ),
+            (
+                "ali",
+                format!("{izinli}Sec-Fetch-Site: cross-site\r\n"),
+                403,
+            ),
+        ] {
+            let (b, _) = dav_ham_istek(kapi, "dav.example", &istek(kim, &ek));
+            assert!(
+                b.starts_with(&format!("HTTP/1.1 {red} ")),
+                "{yontem} {red} {b}"
+            );
+            assert!(baslik(&b, "Set-Cookie").is_empty());
+        }
+        if matches!(yontem, "MKCALENDAR" | "MKCOL") {
+            let (b, _) = dav_ham_istek(
+                kapi,
+                "dav.example",
+                &format!("{yontem} /dav/{yol}/ali/\n{dogru}"),
+            );
+            assert!(b.starts_with("HTTP/1.1 201 "), "{yontem} {b}");
+        }
+    }
+    for tur in [
+        "application/x-www-form-urlencoded",
+        "multipart/form-data",
+        "text/vcard",
+        "application/xml",
+        "text/calendar; charset=latin1",
+    ] {
+        let (b, _) = dav_ham_istek(
+            kapi,
+            "dav.example",
+            &format!("POST /dav/giden/ali/\n{dogru}Content-Type: {tur}\r\n<GÖVDE>x"),
+        );
+        assert!(b.starts_with("HTTP/1.1 415 "), "{tur} {b}");
+    }
+    let (b, _) = dav_ham_istek(kapi, "dav.example", "OPTIONS /dav/giden/ali/");
+    assert_eq!(baslik(&b, "Allow"), ["POST, PUT, PROPFIND, OPTIONS"]);
+    let (b, _) = dav_ham_istek(kapi, "dav.example", "OPTIONS /dav/form");
+    assert_eq!(baslik(&b, "Allow"), ["PUT, PROPFIND, OPTIONS"]);
+    let (b, _) = dav_ham_istek(
+        kapi,
+        "panel.example",
+        "POST /dav/form\nContent-Type: application/x-www-form-urlencoded\r\n<GÖVDE>a=b",
+    );
+    assert!(
+        b.starts_with("HTTP/1.1 403 "),
+        "web POST Origin kapısı: {b}"
+    );
     // Eksik Depth: 403 propfind-finite-depth; yanlış tür ve charset 415.
     let (b, g) = dav_ham_istek(kapi, "dav.example", &format!("PROPFIND /dav/\n{dogru}"));
     assert!(b.starts_with("HTTP/1.1 403 "), "{b}");
@@ -1403,7 +1501,7 @@ fn dav_istemci_rotasi_gercek_worker_ayri_origin_basic_ve_csrf_muafiyeti() {
     // OPTIONS kimliksiz: Allow + DAV.
     let (b, _) = dav_ham_istek(kapi, "dav.example", "OPTIONS /dav/takvim/");
     assert!(b.starts_with("HTTP/1.1 200 OK\r\n"), "{b}");
-    assert_eq!(baslik(&b, "Allow"), ["PUT, PROPFIND, OPTIONS"]);
+    assert_eq!(baslik(&b, "Allow"), ["PUT, PROPFIND, MKCALENDAR, OPTIONS"]);
     assert_eq!(baslik(&b, "DAV"), ["calendar-access, addressbook"]);
     // Ayrı origin: DAV yolu web origin'inde sunulmaz; web rotası DAV origin'inde sunulmaz.
     let (b, _) = dav_ham_istek(kapi, "panel.example", &format!("PROPFIND /dav/\n{dogru}"));

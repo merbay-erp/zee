@@ -1,7 +1,7 @@
 {
   "schema": "zee-site-release-note-1",
-  "kayit": "14 Aralık 2026 — STARTTLS bağlantısının kapanışı (K-397)",
+  "kayit": "14 Aralık 2026 — Parola değişirken yarışan web girişleri (K-404)",
   "sayfa": "/belge/surumler/",
-  "kaynak_sha256": "b81b7b780212db532f9f111535662f128d9f6cca74126e678cd6534e623c2d3d",
-  "surum_notlari_sha256": "51418097db882ca4af560c84d906c31b60f4dae91ff828e13990e6e46b5efc67"
+  "kaynak_sha256": "51720aef73488b9353d3448e61b83eac1206b08be5b22af2ec6831aedc755a2f",
+  "surum_notlari_sha256": "82cfa6caf915ea2947e354517a73c51b66dee610835da75d7af7e955a90a9993"
 }

@@ -60,6 +60,19 @@ const KALIPLAR: &[Kalip] = &[
         BAGLANTI_BAYT_BLOGU,
         true,
     ),
+    // K-473: ikili akış kalıpları mevcut Metin kalıplarından ayrıdır.
+    (
+        &["bağlantıdan"],
+        &["baytı", "ham", "okumayı", "dene"],
+        crate::intrinsic::BAGLANTI_HAM_OKU,
+        true,
+    ),
+    (
+        &["bağlantıya"],
+        &["baytlarını", "yazmayı", "dene"],
+        crate::intrinsic::BAGLANTI_HAM_YAZ,
+        true,
+    ),
     (
         &["bağlantıdan"],
         &["bayt", "okumayı", "dene"],

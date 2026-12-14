@@ -2,6 +2,7 @@ use super::*;
 
 #[cfg(not(target_arch = "wasm32"))]
 mod kesit;
+mod parola;
 
 fn uretici() -> impl FnMut() -> Result<String, String> {
     let mut sira = 0;

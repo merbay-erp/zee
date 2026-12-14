@@ -28,6 +28,8 @@ use super::*;
 pub enum BaglantiSonucu {
     /// CRLF'siz tam satır.
     Satir(String),
+    /// K-473: tek çağrıda eksiksiz okunan ham pencere.
+    Baytlar(Vec<u8>),
     /// Yazmada kuyruğa alınan bayt; kapatma ve beklemede 0.
     Tamam(i64),
     /// İşlem henüz ilerleyemez (veri yok ya da giden tampon dolu).
@@ -64,6 +66,10 @@ pub struct TlsIstemciKaydi {
     /// Sunucunun gönderdiği sırayla bütün sertifikaların özetleri.
     pub zincir_sha256: Vec<String>,
     pub zincir_spki_sha256: Vec<String>,
+    /// K-397 B4c: yalnız sunucu adı ve sertifika yolu denetiminden geçen
+    /// çapa adayları. Karşılık gelen iki özet aynı sıradadır.
+    pub dane_ta_sha256: Vec<String>,
+    pub dane_ta_spki_sha256: Vec<String>,
 }
 
 impl BaglantiSonucu {
@@ -86,6 +92,9 @@ pub enum BaglantiIslemi {
     BaytBlogu(i64),
     /// K-384: tam `n` bayt → Metin (en çok satır sınırı).
     BaytOku(i64),
+    /// K-473: tam uzunlukta, kodlama dönüşümsüz Baytlar.
+    HamOku(i64),
+    HamYaz(Vec<u8>),
     /// K-384: satır sonu eklemeden yazma.
     ParcaYaz(String),
     /// K-384: dosyayı bağlantıya akıtma; yol Zee yoludur, adaptör çözer.
@@ -413,6 +422,8 @@ pub(super) fn a2c_mi(kimlik: &str) -> bool {
         i::BAGLANTI_NOKTA_BLOGU,
         i::BAGLANTI_BAYT_BLOGU,
         i::BAGLANTI_BAYT_OKU,
+        i::BAGLANTI_HAM_OKU,
+        i::BAGLANTI_HAM_YAZ,
         i::BAGLANTI_SATIR_OKU_SURELI,
         i::BAGLANTI_PARCA_YAZ,
         i::BAGLANTI_DOSYA_AKTAR,
@@ -440,6 +451,46 @@ pub(super) async fn a2c_yurut(
         (i::BAGLANTI_BAYT_OKU, [Deger::TamSayi(adet)]) => bayt_oku(io, *adet, satir).await,
         (i::BAGLANTI_SATIR_OKU_SURELI, [Deger::TamSayi(saniye)]) => {
             satir_oku_sureli(io, *saniye, satir).await
+        }
+        (i::BAGLANTI_HAM_OKU, [Deger::TamSayi(adet)]) => {
+            if *adet < 0 {
+                return Ok(gecersiz_sonuc("bayt sayısı negatif olamaz"));
+            }
+            Ok(
+                match islemi_yurut(io, BaglantiIslemi::HamOku(*adet), satir).await? {
+                    BaglantiSonucu::Baytlar(bayt) if bayt.len() as i64 == *adet => {
+                        // Sıfır baytla dönen bir döngü bütçeyi yenileyemez.
+                        if *adet > 0 {
+                            calistirma_butcesini_yenile();
+                        }
+                        basari(Deger::Baytlar(bayt))
+                    }
+                    BaglantiSonucu::Hata(tur, mesaj) => okuma_hatasi(false, tur, mesaj),
+                    _ => return Err(ic_hata(satir)),
+                },
+            )
+        }
+        (i::BAGLANTI_HAM_YAZ, [Deger::Baytlar(bayt)]) => {
+            // Bağlantının kendi sınırı daha düşük olabilir. Büyük bir Baytlar
+            // değerini sıraya kopyalamadan önce mutlak üst sınırı uygula.
+            if bayt.len() > crate::ag_satiri::SATIR_SINIRI_UST {
+                return Ok(hata_sonucu(
+                    "boyut_aşımı".into(),
+                    "ham yazma satır sınırını aşıyor".into(),
+                ));
+            }
+            Ok(
+                match islemi_yurut(io, BaglantiIslemi::HamYaz(bayt.clone()), satir).await? {
+                    BaglantiSonucu::Tamam(n) if n == bayt.len() as i64 => {
+                        if n > 0 {
+                            super::calistirma_adimina_yazma_payi_ekle(n);
+                        }
+                        basari(Deger::TamSayi(n))
+                    }
+                    BaglantiSonucu::Hata(tur, mesaj) => hata_sonucu(tur, mesaj),
+                    _ => return Err(ic_hata(satir)),
+                },
+            )
         }
         (i::BAGLANTI_PARCA_YAZ, [metin]) => {
             let metin = metne_sinirli(metin, satir)?;
@@ -617,6 +668,11 @@ fn tls_kaydi_sozlugu(k: TlsIstemciKaydi) -> Deger {
         (
             "zincir_spki_sha256".into(),
             metin(k.zincir_spki_sha256.join(" ")),
+        ),
+        ("dane_ta_sha256".into(), metin(k.dane_ta_sha256.join(" "))),
+        (
+            "dane_ta_spki_sha256".into(),
+            metin(k.dane_ta_spki_sha256.join(" ")),
         ),
     ])
 }

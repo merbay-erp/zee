@@ -103,6 +103,7 @@ fn gecerli_islem(islem: &str) -> bool {
             | "oturum_kapat"
             | "kullanici_oturumlarini_listele"
             | "oturum_kimligini_iptal_et"
+            | "kullanici_oturumlarini_iptal_et"
             | "parola_dogrula"
             | "parola_ozeti_uret"
             | "gizli_sifrele"
@@ -336,6 +337,17 @@ fn olay_semasini_denetle(olay: &IzOlay) -> Result<(), String> {
             }
         }
         "oturum_kimligini_iptal_et" => tamsayi_sonuc_semasi(olay, 1),
+        "kullanici_oturumlarini_iptal_et" => {
+            tamsayi_sonuc_semasi(olay, 1)?;
+            let ozet = &olay.argumanlar[0];
+            if ozet.len() != 64
+                || !ozet.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'))
+                || !matches!(tamsayi_sonuc_coz(&olay.sonuc)?, Ok(0 | 1) | Err(_))
+            {
+                return Err("web oturum toplu iptal şeması geçersiz".into());
+            }
+            Ok(())
+        }
         "eylem_baslat" | "eylem_tamamla" | "eylem_geri_al" => eylem_semasi(olay),
         "parola_dogrula" => {
             alan_sayisi(olay, 2, 1)?;
@@ -923,16 +935,15 @@ impl<T: GirdiCikti> GirdiCikti for IzKaydedenIo<T> {
         sonuc
     }
 
-    fn oturum_kimligini_iptal_et(&mut self, kimlik: &str) -> Result<i64, String> {
-        let sonuc = self.ic.oturum_kimligini_iptal_et(kimlik);
-        self.kaydet(
-            "oturum_kimligini_iptal_et",
-            vec![kimlik.into()],
-            tamsayi_sonuc_yaz(&sonuc),
-        );
+    fn oturum_iptal_et(
+        &mut self,
+        hedef: crate::web_guvenligi::OturumIptali<'_>,
+    ) -> Result<i64, String> {
+        let sonuc = self.ic.oturum_iptal_et(hedef);
+        let (islem, arguman) = oturum::iptal_hedefi(hedef);
+        self.kaydet(islem, vec![arguman], tamsayi_sonuc_yaz(&sonuc));
         sonuc
     }
-
     fn parola_dogrula(&mut self, parola: &str, ozet: &str) -> bool {
         let sonuc = self.ic.parola_dogrula(parola, ozet);
         self.kaydet(

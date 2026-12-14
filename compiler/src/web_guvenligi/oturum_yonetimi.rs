@@ -34,9 +34,7 @@ impl WebGuvenligi {
     ) -> Result<Vec<OturumBilgisi>, String> {
         self.depo.guncelle(|durum| {
             let mut gorunum = durum.clone();
-            for anahtar in &self.bekleyen.silinecekler {
-                gorunum.oturumlar.remove(anahtar);
-            }
+            self.bekleyen.silinecekleri_cikar(&mut gorunum);
             for (anahtar, oturum) in &self.bekleyen.eklenecekler {
                 gorunum.oturumlar.insert(anahtar.clone(), oturum.clone());
             }
@@ -64,6 +62,28 @@ impl WebGuvenligi {
         })
     }
 
+    /// Sonuçla birlikte yanıt çerezinin silineceğini bildirir.
+    pub fn oturum_iptal_et(
+        &mut self,
+        hedef: OturumIptali<'_>,
+        an_ms: i64,
+    ) -> Result<(i64, bool), String> {
+        let mevcut = self.oturum_bilgisi(an_ms);
+        match hedef {
+            OturumIptali::Kimlik(kimlik) => {
+                let adet = self.oturum_kimligini_iptal_et(kimlik)?;
+                Ok((
+                    adet,
+                    adet == 1 && mevcut.is_some_and(|o| o.kimlik == kimlik),
+                ))
+            }
+            OturumIptali::Kullanici(kullanici) => {
+                let sonuc = self.kullanici_oturumlarini_iptal_et(kullanici)?;
+                Ok((sonuc, mevcut.is_some_and(|o| o.kullanici == kullanici)))
+            }
+        }
+    }
+
     pub fn oturum_kimligini_iptal_et(&mut self, kimlik: &str) -> Result<i64, String> {
         if kimlik.len() != 64
             || !kimlik
@@ -77,9 +97,12 @@ impl WebGuvenligi {
             .eklenecekler
             .iter()
             .any(|(aday, _)| aday == kimlik);
-        let depoda = self
-            .depo
-            .guncelle(|durum| Ok(durum.oturumlar.contains_key(kimlik)))?;
+        let depoda = self.depo.guncelle(|durum| {
+            Ok(durum
+                .oturumlar
+                .get(kimlik)
+                .is_some_and(|o| !self.bekleyen.iptal_mi(o)))
+        })?;
         if !bekleyende && !depoda {
             return Ok(0);
         }

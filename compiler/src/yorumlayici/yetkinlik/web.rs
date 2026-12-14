@@ -44,8 +44,8 @@ pub(super) fn oturumlari_listele<T: GirdiCikti>(
 
 pub(super) fn oturumu_iptal_et<T: GirdiCikti>(
     io: &mut PolitikaliIo<T>,
-    kimlik: &str,
+    hedef: crate::web_guvenligi::OturumIptali<'_>,
 ) -> Result<i64, String> {
     io.web_oturumu_gerektir()?;
-    io.ic.oturum_kimligini_iptal_et(kimlik)
+    io.ic.oturum_iptal_et(hedef)
 }

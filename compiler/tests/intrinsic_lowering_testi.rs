@@ -26,7 +26,10 @@ fn intrinsic_kaydi_kimlik_yetkinlik_ve_etkiyi_tekillestirir() {
         .map(|tanim| tanim.kimlik)
         .collect::<HashSet<_>>();
     assert_eq!(kimlikler.len(), intrinsic::TANIMLAR.len());
-    assert_eq!(kimlikler.len(), 72);
+    assert_eq!(kimlikler.len(), 78);
+    let mx = intrinsic::tanim(intrinsic::DNS_MX_YANITI).expect("K-390 yanıt kaydı");
+    assert_eq!(mx.yetkinlik, Yetkinlik::Dns);
+    assert_eq!(mx.etki, IntrinsicEtkisi::DisOkuma);
     // K-460: rastgele bayt kriptografi yetkinliği ister ve programın durumunu değiştirmez.
     let rastgele = intrinsic::tanim(intrinsic::RASTGELE_BAYTLAR).expect("K-460 kaydı");
     assert_eq!(rastgele.yetkinlik, Yetkinlik::Kriptografi);
@@ -53,7 +56,9 @@ fn intrinsic_kaydi_kimlik_yetkinlik_ve_etkiyi_tekillestirir() {
         intrinsic::BAGLANTI_NOKTA_BLOGU,
         intrinsic::BAGLANTI_BAYT_BLOGU,
         intrinsic::BAGLANTI_BAYT_OKU,
+        intrinsic::BAGLANTI_HAM_OKU,
         intrinsic::BAGLANTI_PARCA_YAZ,
+        intrinsic::BAGLANTI_HAM_YAZ,
         intrinsic::BAGLANTI_DOSYA_AKTAR,
         intrinsic::BAGLANTI_SATIR_OKU_SURELI,
         intrinsic::BAGLANTI_TLS_ISTEMCI,
@@ -85,6 +90,7 @@ fn intrinsic_kaydi_kimlik_yetkinlik_ve_etkiyi_tekillestirir() {
     for kimlik in [
         intrinsic::DOSYA_ARALIK_METIN,
         intrinsic::DOSYA_ARALIK_BASE64,
+        intrinsic::DOSYA_ARALIK_HAM,
     ] {
         let kayit = intrinsic::tanim(kimlik).expect("K-389 okuma kaydı");
         assert_eq!(kayit.yetkinlik, Yetkinlik::DosyaOkuma);
@@ -92,6 +98,7 @@ fn intrinsic_kaydi_kimlik_yetkinlik_ve_etkiyi_tekillestirir() {
     }
     for kimlik in [
         intrinsic::DOSYA_BASE64_YAZ,
+        intrinsic::DOSYA_HAM_YAZ,
         intrinsic::DOSYA_BASE64_EKLE,
         intrinsic::DOSYA_QP_YAZ,
         intrinsic::DOSYA_QP_EKLE,
@@ -127,7 +134,11 @@ fn intrinsic_kaydi_kimlik_yetkinlik_ve_etkiyi_tekillestirir() {
     let csrf = intrinsic::tanim(CSRF_BELIRTECI).expect("CSRF kaydı");
     assert_eq!(csrf.yetkinlik, Yetkinlik::WebOturumu);
     assert_eq!(csrf.etki, IntrinsicEtkisi::WebAdaptoru);
-    for kimlik in [WEB_OTURUMLARINI_LISTELE, WEB_OTURUMUNU_IPTAL_ET] {
+    for kimlik in [
+        WEB_OTURUMLARINI_LISTELE,
+        WEB_OTURUMUNU_IPTAL_ET,
+        intrinsic::WEB_OTURUMLARINI_IPTAL_ET,
+    ] {
         let oturum = intrinsic::tanim(kimlik).expect("web oturum yönetimi kaydı");
         assert_eq!(oturum.yetkinlik, Yetkinlik::WebOturumu);
         assert_eq!(oturum.etki, IntrinsicEtkisi::WebAdaptoru);

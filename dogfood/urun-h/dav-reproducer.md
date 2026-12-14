@@ -76,3 +76,30 @@ sınıfıdır (ZM-F022, ZM-F033, ZM-F048 ile aynı üründe tekrar; tasarım mad
 K-364). ZM-F050 tek üründe, K-164 karşılığı yok. Ürünün sıra notu
 [RFC-0040](../../rfcs/0040-webdav-caldav-carddav-adaptoru.md) açık
 sorularındadır.
+
+## ZM-ZEE-04 — Koleksiyon ve zamanlama kutusu (14 Aralık 2026)
+
+[Köken](KOKEN.md) kaydındaki `7a0f5dfa` ürününün `dav/kaynak/ana.dil`
+dosyası, Basic kimliğini `tam` kapsamıyla çözüyor. PUT rotası kullanıcı,
+uygulama parolası kimliği, istek yolu, ham gövde ve koşul başlıklarını
+ürünün yazma işlemine aktarıyor. Ürünün `docs/plan/rekabet-durum.md`
+dosyasındaki DAV-01 ve DAV-03, çoklu koleksiyon ve zamanlama kutusu için
+ek yöntemler istiyor.
+
+[İndirgenmiş kaynak](korpus/zm-zee-04-dav-yazma.dil) K-164 web adaptörü
+sürtünmesini gösterir. Yeni yöntemlerin her biri ayrı önekte, doğrulanmış
+kullanıcı ile yoldaki sahibi karşılaştırıyor. Eşleşme halinde ham gövdeyi
+döndürüyor. Önceki derleyici MKCALENDAR, MKCOL ve PROPPATCH için S036,
+DAV POST için T065 üretiyordu. Geliştirme sürümünde dört rota derlenir.
+
+`web_testi` ve `dosya_yaniti_testi` aynı kaynağa deneme çözücüsü ekler.
+Her yöntem için doğrulanmış sahip kabul edilir, eksik kimlik 401, başka
+sahip, sorgu üzerinden değiştirilmeye çalışılan sahip, salt okuma ve
+bilinmeyen kapsam 403 alır. Gerçek işçi ayrıca tür, çapraz köken, çerez
+ve web formu ayrımını doğrular. Bu kanıt veritabanına yazmayı, XML
+işlemeyi, daveti teslim etmeyi ya da istemci kabulünü kapsamaz.
+
+```sh
+cd compiler
+cargo test --locked --lib --test web_testi --test dosya_yaniti_testi dav_
+```

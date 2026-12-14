@@ -27,7 +27,13 @@ pub(super) fn oturum_yonetimini_degerlendir(
             )
         })
     } else {
-        io.oturum_kimligini_iptal_et(arguman).map(Deger::TamSayi)
+        use crate::web_guvenligi::OturumIptali;
+        let hedef = match kimlik {
+            WEB_OTURUMLARINI_IPTAL_ET => OturumIptali::Kullanici(arguman),
+            WEB_OTURUMUNU_IPTAL_ET => OturumIptali::Kimlik(arguman),
+            _ => return Err(ic_hata(satir)),
+        };
+        io.oturum_iptal_et(hedef).map(Deger::TamSayi)
     };
     Ok(match sonuc {
         Ok(deger) => Deger::Sonuc {

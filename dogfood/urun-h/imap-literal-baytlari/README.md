@@ -35,5 +35,14 @@ dosyadan base64 ile belleğe geçer. Birleşimin dosya özetini doğrulamak
 için bir, iki parçayı geri göndermek için iki dosya daha oluşturulur.
 Toplam beş dosya bu örneğin maliyetidir. Sabit hedef adları yalnız tek bağlantılı
 sınama projesine aittir. İki aktarım çağrısı işletim sistemini kısa yazmaya
-zorlamaz. Doğrudan bayt işlemleri [RFC-0053](../../../rfcs/0053-sinirli-bayt-gc.md)
-taslağındadır.
+zorlamaz. [Doğrudan sürüm](../imap-ham-baytlar/ana.dil)
+aynı yükü [RFC-0053](../../../rfcs/0053-sinirli-bayt-gc.md) ile tek çağrıda okur,
+SHA-256 değerini bellekte hesaplar ve dosya açmadan döndürür. Projede
+`bağlantı_satır_sınırı 8192 olsun` yeterlidir. Bu sürümün dosya yetkileri
+yoktur. Eski dosya adları dolu olsa da tam yanıt verir.
+
+```sh
+cd compiler
+cargo run --locked -- denetle ../dogfood/urun-h/imap-ham-baytlar
+cargo test --locked --test ag_baglantisi_surec_testi --test ag_baglantisi_tls_testi imap_ham_baytlar
+```

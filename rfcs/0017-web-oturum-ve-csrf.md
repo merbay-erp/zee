@@ -5,7 +5,7 @@
   byte HTTP framing sınırı saldırı regresyonlarına; K-185 doğrulanmış oturum
   bilgisi ve K-188 güvenli oturum yönetimi gerçek ERP gereksinimine bağlandı
 - **Tarih:** 1 Eylül 2026
-- **Revizyon:** 30 Eylül 2026 — K-188/ADR-079
+- **Revizyon:** 14 Aralık 2026 — K-404/GB-225, ADR-079 eki (önceki K-188, 30 Eylül)
 - **İlgili kararlar:** K-082, K-087, K-088, K-134, K-137, K-139, K-140,
   K-185, K-188, ADR-010, ADR-018, ADR-034, ADR-036, ADR-037, ADR-076,
   ADR-079; B-046, B-052, B-053, GB-026, GB-028, V1-P0-03
@@ -150,6 +150,21 @@ K-188 kanıtı ERP dogfood reproducer'ında listeleme/iptal ifadelerini derler;
 izolasyonunu, idempotent iptali ve iptal edilen kaydın sonraki istekte
 tanınmadığını doğrular. Rota testi sahte iç metadata'yı atıp güvenilir depo
 değerlerini yeniden kurar.
+
+## Parola değişimi ve eşzamanlı giriş (K-404)
+
+[Ürün H](../dogfood/urun-h/KOKEN.md) parola değişiminde tekil iptal
+döngüsü çalıştırıyor. Henüz kaydedilmemiş bir giriş listede bulunamaz.
+Boş bir liste de bir sonraki kaydın eski parolayla doğrulanmadığını
+göstermez. Bu yüzden toplu iptal isteğe açıkça eklenir. Yeni bir
+`oturuma al` çağrısı geçerli cihazın belirtecini ve CSRF değerini döndürür.
+Parolasını unutan kullanıcı için, sıfırlama yetkisi doğrulandıktan sonra
+aynı iptal giriş açmadan uygulanır.
+
+[ADR-079](../adr/079-erp-oturum-listeleme-ve-iptal.md) neslin neden
+işlem başında okunduğunu ve hangi sırada geri alındığını açıklar.
+Sözleşme [spec/12 §2](../spec/12-web-guvenlik-profili.md) ve
+[iki süreçli sınama](../compiler/tests/web_cok_surec_testi.rs) ile izlenir.
 
 ## Bilinçli sınır
 

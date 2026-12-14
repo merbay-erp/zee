@@ -193,14 +193,20 @@ fn kimlikler() -> Kimlikler {
 }
 
 fn sunucu_yapilandirmasi(k: &Kimlikler, ad: &str) -> Arc<rustls::ServerConfig> {
+    sunucu_zinciri(k, ad, if ad == "kendi" { &[] } else { &["ca"] })
+}
+
+fn sunucu_zinciri(k: &Kimlikler, ad: &str, ekler: &[&str]) -> Arc<rustls::ServerConfig> {
     use rustls::pki_types::pem::PemObject;
     use rustls::pki_types::{CertificateDer, PrivateKeyDer};
     let mut zincir: Vec<CertificateDer<'static>> =
         CertificateDer::pem_slice_iter(&k.oku(&format!("{ad}.pem")))
             .collect::<Result<_, _>>()
             .unwrap();
-    if ad != "kendi" {
-        zincir.extend(CertificateDer::pem_slice_iter(&k.oku("ca.pem")).map(Result::unwrap));
+    for ek in ekler {
+        zincir.extend(
+            CertificateDer::pem_slice_iter(&k.oku(&format!("{ek}.pem"))).map(Result::unwrap),
+        );
     }
     let anahtar = PrivateKeyDer::from_pem_slice(&k.oku(&format!("{ad}.key"))).unwrap();
     Arc::new(
@@ -242,15 +248,26 @@ fn smtp_sunucusu(yapilandirma: Arc<rustls::ServerConfig>) -> (SocketAddr, JoinHa
         let mut tls = rustls::StreamOwned::new(oturum, akis);
         let mut tls_satir = Vec::new();
         let mut bayt = [0u8; 1];
-        while tls.read(&mut bayt).unwrap_or(0) == 1 {
-            if bayt[0] == b'\n' {
-                break;
+        loop {
+            match tls.read(&mut bayt) {
+                Ok(1) if bayt[0] == b'\n' => {
+                    let _ = tls.write_all(b"250 tls-ok\r\n");
+                    let _ = tls.flush();
+                    break;
+                }
+                Ok(1) => tls_satir.push(bayt[0]),
+                Err(e)
+                    if matches!(
+                        e.kind(),
+                        std::io::ErrorKind::TimedOut | std::io::ErrorKind::WouldBlock
+                    ) =>
+                {
+                    panic!("TLS istemcisi sunucunun zaman aşımını bekledi: {e}")
+                }
+                _ => break,
             }
-            tls_satir.push(bayt[0]);
         }
         alinan.push(String::from_utf8_lossy(&tls_satir).trim_end().to_string());
-        let _ = tls.write_all(b"250 tls-ok\r\n");
-        let _ = tls.flush();
         std::thread::sleep(Duration::from_millis(200));
         alinan
     });
@@ -706,5 +723,253 @@ fn yavas_alici_govde_ortasinda_kapatirsa_hata_doner_asili_kalmaz() {
             !son.ends_with("zaman_aşımı"),
             "tls={tls}: kapanış zaman aşımı beklemeden görülmeli: {cikti:?}"
         );
+    }
+}
+
+fn dane_kimlikleri() -> Kimlikler {
+    let k = kimlikler();
+    // Aynı ada ve anahtara rağmen CA olmayan ve sertifika imzalayamayan
+    // adaylar. Yalnızca rustls kök deposuna eklenmeleri yetki kanıtlamaz.
+    openssl(
+        &k.kok,
+        &[
+            "req",
+            "-new",
+            "-key",
+            "ca.key",
+            "-subj",
+            "/CN=Zee K397 Test CA",
+            "-out",
+            "ca.csr",
+        ],
+    );
+    for (ad, ca) in [("uc", "FALSE"), ("izinsiz", "TRUE")] {
+        std::fs::write(
+            k.yol("red.cnf"),
+            format!("basicConstraints=critical,CA:{ca}\nkeyUsage=critical,digitalSignature\n"),
+        )
+        .unwrap();
+        openssl(
+            &k.kok,
+            &[
+                "x509",
+                "-req",
+                "-in",
+                "ca.csr",
+                "-signkey",
+                "ca.key",
+                "-days",
+                "2",
+                "-extfile",
+                "red.cnf",
+                "-out",
+                &format!("{ad}.pem"),
+            ],
+        );
+    }
+    // Yabancı CA aynı isme sahip ama yaprağı imzalamamış.
+    std::fs::write(k.yol("baska.pem"), kimlikler().oku("ca.pem")).unwrap();
+    let mut ara = vec!["req", "-new"];
+    ara.extend(EC);
+    ara.extend([
+        "-keyout",
+        "ara.key",
+        "-out",
+        "ara.csr",
+        "-subj",
+        "/CN=Zee Ara CA",
+    ]);
+    openssl(&k.kok, &ara);
+    std::fs::write(k.yol("ara.cnf"), "basicConstraints=critical,CA:TRUE,pathlen:0\nkeyUsage=critical,keyCertSign,cRLSign\nsubjectKeyIdentifier=hash\n").unwrap();
+    openssl(
+        &k.kok,
+        &[
+            "x509",
+            "-req",
+            "-in",
+            "ara.csr",
+            "-CA",
+            "ca.pem",
+            "-CAkey",
+            "ca.key",
+            "-set_serial",
+            "15",
+            "-days",
+            "2",
+            "-extfile",
+            "ara.cnf",
+            "-out",
+            "ara.pem",
+        ],
+    );
+    openssl(
+        &k.kok,
+        &[
+            "x509",
+            "-req",
+            "-in",
+            "gecerli.csr",
+            "-CA",
+            "ara.pem",
+            "-CAkey",
+            "ara.key",
+            "-set_serial",
+            "16",
+            "-days",
+            "2",
+            "-extfile",
+            "ek.cnf",
+            "-out",
+            "arali.pem",
+        ],
+    );
+    std::fs::copy(k.yol("gecerli.key"), k.yol("arali.key")).unwrap();
+    k
+}
+
+fn sertifika_sha256(k: &Kimlikler, ad: &str) -> String {
+    openssl(
+        &k.kok,
+        &[
+            "x509",
+            "-in",
+            &format!("{ad}.pem"),
+            "-outform",
+            "DER",
+            "-out",
+            "cert.der",
+        ],
+    );
+    let ozet = openssl(&k.kok, &["dgst", "-sha256", "-r", "cert.der"]);
+    String::from_utf8(ozet)
+        .unwrap()
+        .split(' ')
+        .next()
+        .unwrap()
+        .to_string()
+}
+
+fn dane_kosusu(
+    k: &Kimlikler,
+    uc: &str,
+    ekler: &[&str],
+    sni: &str,
+    tlsa_adayi: &str,
+    yollar: &[&str],
+) {
+    let der = sertifika_sha256(k, tlsa_adayi);
+    let spki = k.spki_sha256(tlsa_adayi);
+    let (adres, is) = smtp_sunucusu(sunucu_zinciri(k, uc, ekler));
+    let kaynak = format!(
+        r#"{denetim}
+sonuç "{adres}" adresine bağlanmayı dene olsun
+sonuç başarılıysa
+    selam bağlantıdan satır okumayı dene olsun
+    bağlantıya "EHLO gonderen.zee.test" satırını yaz
+    ehlo bağlantıdan satır okumayı dene olsun
+    bağlantıya "STARTTLS" satırını yaz
+    hazır bağlantıdan satır okumayı dene olsun
+    tls bağlantıda TLS istemcisi başlatmayı dene "{sni}" ile olsun
+    tls başarılıysa
+        rapor tlsin değeri olsun
+        raporun "doğrulandı" değeri yaz
+        raporun "dane_ta_sha256" değeri yaz
+        raporun "dane_ta_spki_sha256" değeri yaz
+        ilk rapor ve doğru ve doğru ve "2 0 1" ve "{der}" ile çapayı denetle olsun
+        son rapor ve doğru ve doğru ve "2 1 1" ve "{spki}" ile çapayı denetle olsun
+        ilk yaz
+        son yaz
+        rapor ve yanlış ve doğru ve "2 0 1" ve "{der}" ile çapayı denetle yaz
+        rapor ve doğru ve yanlış ve "2 1 1" ve "{spki}" ile çapayı denetle yaz
+        rapor ve doğru ve doğru ve "2 1 2" ve "{spki}" ile çapayı denetle yaz
+        ilk "eşleşti" ye eşitse ve son "eşleşti" ye eşitse
+            bağlantıya "NOOP" satırını yaz
+            noop bağlantıdan satır okumayı dene olsun
+            noop başarılıysa
+                noopun değeri yaz
+    bağlantıyı kapat
+"#,
+        denetim = include_str!("../../dogfood/urun-h/korpus/zm-f041-dane-ta.dil")
+    );
+    // Bu denemede özel CA PKIX deposuna hiç eklenmez.
+    let p = proje(&format!("\"tcp://{adres}\""), &kaynak);
+    let (cikti, hata) = calistir(&p, None);
+    assert!(!cikti.is_empty(), "{uc} {ekler:?} {sni}: {hata}");
+    let alinan = is.join().unwrap();
+    let eslesti = yollar.contains(&tlsa_adayi);
+    let karar = if eslesti { "eşleşti" } else { "ertele" };
+    let mut beklenen = vec![
+        "hayır".to_string(),
+        yollar
+            .iter()
+            .map(|y| sertifika_sha256(k, y))
+            .collect::<Vec<_>>()
+            .join(" "),
+        yollar
+            .iter()
+            .map(|y| k.spki_sha256(y))
+            .collect::<Vec<_>>()
+            .join(" "),
+        karar.into(),
+        karar.into(),
+        "ertele".into(),
+        "ertele".into(),
+        "ertele".into(),
+    ];
+    if eslesti {
+        beklenen.push("250 tls-ok".into());
+    }
+    assert_eq!(cikti, beklenen, "{uc} {ekler:?} {sni} {tlsa_adayi}: {hata}");
+    assert_eq!(
+        alinan,
+        [
+            "EHLO gonderen.zee.test",
+            "STARTTLS",
+            if eslesti { "NOOP" } else { "" }
+        ]
+    );
+}
+
+#[test]
+fn dane_ta_yolu_yalniz_gercek_capa_ve_mx_adi_icin_iki_ozeti_verir() {
+    let k = dane_kimlikleri();
+    let mx = "mx.zee.test";
+    dane_kosusu(&k, "gecerli", &["ca"], mx, "ca", &["ca"]);
+    dane_kosusu(&k, "arali", &["ara", "ca"], mx, "ca", &["ara", "ca"]);
+    dane_kosusu(&k, "arali", &["ara"], mx, "ara", &["ara"]);
+    dane_kosusu(&k, "gecerli", &["baska", "ca"], mx, "baska", &["ca"]);
+    dane_kosusu(&k, "gecerli", &["ca", "ca"], mx, "gecerli", &["ca"]);
+}
+
+#[test]
+fn dane_ta_on_sertifika_sinirini_asinca_el_sikismasi_kesilir() {
+    let k = kimlikler();
+    let mx = "mx.zee.test";
+    // Yaprak + dokuz tekrarlı çapa sığar. Tek yol raporlanır.
+    dane_kosusu(&k, "gecerli", &["ca"; 9], mx, "ca", &["ca"]);
+    let (adres, is) = smtp_sunucusu(sunucu_zinciri(&k, "gecerli", &["ca"; 10]));
+    let p = proje(&format!("\"tcp://{adres}\""), &tls_kaynagi(adres, mx));
+    let (cikti, hata) = calistir(&p, None);
+    assert_eq!(
+        cikti,
+        ["220 mx.zee.test ESMTP", "tls hatası: tls"],
+        "{hata}"
+    );
+    assert_eq!(
+        is.join().unwrap(),
+        ["EHLO gonderen.zee.test", "STARTTLS", ""]
+    );
+}
+
+#[test]
+fn dane_ta_kopuk_yol_yetkisiz_capa_yanlis_mx_ve_suresi_dolmus_yaprakta_bostur() {
+    let k = dane_kimlikleri();
+    let mx = "mx.zee.test";
+    dane_kosusu(&k, "arali", &["ca"], mx, "ca", &[]);
+    dane_kosusu(&k, "gecerli", &["ca"], "baska.zee.test", "ca", &[]);
+    dane_kosusu(&k, "dolmus", &["ca"], mx, "ca", &[]);
+    dane_kosusu(&k, "kendi", &[], mx, "kendi", &[]);
+    for aday in ["baska", "uc", "izinsiz"] {
+        dane_kosusu(&k, "gecerli", &[aday], mx, aday, &[]);
     }
 }

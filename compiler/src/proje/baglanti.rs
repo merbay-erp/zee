@@ -12,11 +12,12 @@ pub const BAGLANTI_OMRU_UST_SANIYE: i64 = 86_400;
 pub use crate::ag_satiri::BaglantiAyari;
 
 /// Bağlantı ayarı alan adları (dinleyici bildirimi şartı için).
-pub(super) const ALANLAR: [&str; 10] = [
+pub(super) const ALANLAR: [&str; 11] = [
     "bağlantı_sınırı",
     "uzak_adres_bağlantı_sınırı",
     "bağlantı_satır_sınırı",
     "bağlantı_boşta_süresi",
+    "bağlantı_yazma_süresi",
     "bağlantı_ömrü",
     "bağlantı_dolu_yanıtı",
     "bağlantı_blok_sınırı",
@@ -144,6 +145,13 @@ pub(super) fn alanlari_al(
         BAGLANTI_BOSTA_UST_SANIYE,
         varsayilan.bosta_suresi_ms / 1000,
     )?;
+    let (yazma, yazma_bildirildi) = sayi_al(
+        alanlar,
+        "bağlantı_yazma_süresi",
+        1,
+        BAGLANTI_BOSTA_UST_SANIYE,
+        0,
+    )?;
     let (omur, _) = sayi_al(
         alanlar,
         "bağlantı_ömrü",
@@ -159,6 +167,7 @@ pub(super) fn alanlari_al(
         uzak_adres_siniri: uzak as usize,
         satir_siniri: satir_siniri as usize,
         bosta_suresi_ms: bosta * 1000,
+        yazma_suresi_ms: yazma_bildirildi.then_some(yazma * 1000),
         omur_ms: omur * 1000,
         dolu_yaniti,
         tls,

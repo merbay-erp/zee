@@ -160,6 +160,7 @@ dinleyiciler "smtp_v4 0.0.0.0:25", "smtp_v6 [::]:25" listesi olsun
 bağlantı_sınırı 256 olsun
 uzak_adres_bağlantı_sınırı 16 olsun
 bağlantı_boşta_süresi 300 olsun
+bağlantı_yazma_süresi 30 olsun
 bağlantı_dolu_yanıtı "421 4.3.2 Hizmet mesgul" olsun
 
 # ana.dil — her aile ayrı ad taşıdığı için iki blok aynı işlemi çağırır
@@ -168,6 +169,18 @@ bağlantı_dolu_yanıtı "421 4.3.2 Hizmet mesgul" olsun
 "smtp_v6" dinleyicisinde bağlantı geldiğinde
     oturumu sür
 ```
+
+Bu örnek tam satır için 300 saniye bekler. Giden veri varken 30 saniye
+boyunca sokete tek bayt yazılamazsa yalnız o bağlantı kapanır. Karşı
+taraf düzenli okuyor ve soket ilerliyorsa yanıt daha uzun sürebilir.
+TLS ve dosya aktarımında da aynı ilerleme denetlenir. Dosya aktarımının
+toplam süre sınırı ve bağlantı ömrü ayrıca yürür. Hata durumunda yarım
+gönderilmiş olabilecek parçayı baştan göndermeyin.
+
+`bağlantı_yazma_süresi` isteğe bağlıdır. 1–3600 arasında sabit bir
+saniye sayısı ve `dinleyiciler` bildirimi gerekir (P020). Ayarı
+kaldırırsanız tampona sığmayı bekleyen yazma çağrısı eskisi gibi
+`bağlantı_boşta_süresi` kullanır. Yeni alan 1.0.0-dev içindir.
 
 Bağlantı hizmetinin birimi (soket birimi yukarıdaki şablonun aynısıdır):
 

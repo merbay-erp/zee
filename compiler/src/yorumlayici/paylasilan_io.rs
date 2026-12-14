@@ -233,8 +233,11 @@ impl GirdiCikti for PaylasilanIo<'_> {
             .borrow_mut()
             .kullanici_oturumlarini_listele(kullanici)
     }
-    fn oturum_kimligini_iptal_et(&mut self, kimlik: &str) -> Result<i64, String> {
-        self.ic.borrow_mut().oturum_kimligini_iptal_et(kimlik)
+    fn oturum_iptal_et(
+        &mut self,
+        hedef: crate::web_guvenligi::OturumIptali<'_>,
+    ) -> Result<i64, String> {
+        self.ic.borrow_mut().oturum_iptal_et(hedef)
     }
     fn parola_dogrula(&mut self, parola: &str, ozet: &str) -> bool {
         self.ic.borrow_mut().parola_dogrula(parola, ozet)

@@ -161,6 +161,14 @@ taşır; `dil_cli` ve `wasm_api` aynı trait'i gerçekler, kenar yalnız
 `kripto_ailesi → guvenlik` yönündedir. Saf ilkeller (özet, sabit zamanlı
 karşılaştırma) IO değildir ve aileye girmez (ADR-189, ADR-183 kuralı).
 
+## K-404 oturum iptalinin sahibi
+
+`web_guvenligi` oturum nesillerini, toplu iptali ve telafiyi aynı depoda
+yönetir. `cozumleyici/etki/yerlesik.rs` yalnız yerleşik işlem tablosundan
+yazma etkisini alır. `GirdiCikti` tekil oturum ve kullanıcı hedeflerini
+`OturumIptali` ile ayırır. İşlev sayısı ve sahipler arası kenarlar
+değişmez. [ADR-079](../adr/079-erp-oturum-listeleme-ve-iptal.md).
+
 ## K-464: `main.rs` haritası ve satır bütçesi
 
 `compiler/src/main.rs` 8.055 satırdır ve derleyicinin en büyük dosyasıdır.

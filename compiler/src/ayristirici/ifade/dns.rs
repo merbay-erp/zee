@@ -4,11 +4,12 @@
 //! harftir; `adres` A ve AAAA'yı birlikte sorar.
 use super::*;
 use crate::intrinsic::{
-    DNS_ADRES, DNS_MX, DNS_TLSA, DNS_TXT, POSTA_DKIM_DOGRULA, POSTA_DKIM_DOSYA_GOVDE_OZETI,
-    POSTA_DKIM_GOVDE_OZETI, POSTA_DKIM_IMZALA, POSTA_KURUMSAL_ALAN,
+    DNS_ADRES, DNS_MX, DNS_MX_YANITI, DNS_TLSA, DNS_TXT, POSTA_DKIM_DOGRULA,
+    POSTA_DKIM_DOSYA_GOVDE_OZETI, POSTA_DKIM_GOVDE_OZETI, POSTA_DKIM_IMZALA, POSTA_KURUMSAL_ALAN,
 };
 
-/// `AD için MX|TXT|TLSA|adres kayıtlarını sorgulamayı dene`.
+/// `AD için MX|TXT|TLSA|adres kayıtlarını sorgulamayı dene` ya da
+/// `AD için MX yanıtını almayı dene`.
 pub(super) fn dns_kalibi(tokenlar: &[Token]) -> Result<Option<Ifade>, Tani> {
     let kelime = |i: usize| -> Option<&str> {
         match &tokenlar.get(i)?.tur {
@@ -19,19 +20,15 @@ pub(super) fn dns_kalibi(tokenlar: &[Token]) -> Result<Option<Ifade>, Tani> {
     if let Some(ifade) = posta_kalibi(tokenlar, &kelime)? {
         return Ok(Some(ifade));
     }
-    if tokenlar.len() != 6
-        || kelime(1) != Some("için")
-        || kelime(3) != Some("kayıtlarını")
-        || kelime(4) != Some("sorgulamayı")
-        || kelime(5) != Some("dene")
-    {
+    if tokenlar.len() != 6 || kelime(1) != Some("için") || kelime(5) != Some("dene") {
         return Ok(None);
     }
-    let kimlik = match kelime(2) {
-        Some("MX") => DNS_MX,
-        Some("TXT") => DNS_TXT,
-        Some("TLSA") => DNS_TLSA,
-        Some("adres") => DNS_ADRES,
+    let kimlik = match (kelime(2), kelime(3), kelime(4)) {
+        (Some("MX"), Some("yanıtını"), Some("almayı")) => DNS_MX_YANITI,
+        (Some("MX"), Some("kayıtlarını"), Some("sorgulamayı")) => DNS_MX,
+        (Some("TXT"), Some("kayıtlarını"), Some("sorgulamayı")) => DNS_TXT,
+        (Some("TLSA"), Some("kayıtlarını"), Some("sorgulamayı")) => DNS_TLSA,
+        (Some("adres"), Some("kayıtlarını"), Some("sorgulamayı")) => DNS_ADRES,
         _ => return Ok(None),
     };
     Ok(Some(Ifade::Intrinsic {

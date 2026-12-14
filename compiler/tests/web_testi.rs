@@ -2,6 +2,7 @@
 //! html güvenlisi. Hepsi hermetik — sahte istek kuyruğuyla.
 
 use dil::agac::RotaErisimi;
+use dil::web_guvenligi::OturumIptali;
 use dil::yorumlayici::{calistir_io, istek_parcala, EylemHatasi, GirdiCikti, ToplayanIo};
 
 fn sunucuyla(kaynak: &str, istekler: Vec<&str>) -> ToplayanIo {
@@ -1852,6 +1853,64 @@ fn dav_istemci_rotasi_kimlik_kapsam_ve_secenekler_hermetik() {
     assert!(io.yazilan_cerezler.is_empty());
 }
 
+/// K-364 / ZM-ZEE-04. Aynı ürün girdisi normal ve gerçek adaptörde çalışır.
+#[test]
+fn dav_koleksiyon_ve_zamanlama_kimlik_sahip_kapsam_ve_govde() {
+    let (mut kaynak, yazar, okur) = dav_programi();
+    kaynak.push_str(include_str!(
+        "../../dogfood/urun-h/korpus/zm-zee-04-dav-yazma.dil"
+    ));
+    let program = dil::kaynagi_derle(&kaynak).expect("ürün rotaları");
+    let belirsiz = dil::kaynagi_derle(&kaynak.replace("\"tam\"", "\"bilinmeyen\"")).unwrap();
+    for (yontem, yol, durum, sinir, bos) in [
+        ("MKCALENDAR", "takvim", 201, 256 * 1024, 201),
+        ("MKCOL", "rehber", 201, 256 * 1024, 201),
+        ("PROPPATCH", "ozellik", 207, 256 * 1024, 400),
+        ("POST", "giden", 200, 1024 * 1024, 400),
+    ] {
+        let istek = |kim: &str, govde: &str| format!("{yontem} /dav/{yol}/{kim}/\nçerez \n{govde}");
+        let kendi = |govde: &str| istek("Ali@Ornek.Test", govde);
+        let tam = Some(format!("ali@ornek.test:{yazar}"));
+        let mut io = ToplayanIo::yeni(Vec::new());
+        io.dav_kimlik_cozucusu = Some("kimlik_coz".into());
+        io.istekler = [
+            kendi("A=+%0A&ç"),
+            kendi("x"),
+            istek("ali@ornek.test", "x"),
+            istek("baska", "x"),
+            format!("{yontem} /dav/{yol}/baska/?y%6Fl=/dav/{yol}/Ali@Ornek.Test/&y%C3%B6ntem=GET\nçerez \nx"),
+            kendi(""),
+            kendi(&"x".repeat(sinir + 1)),
+        ].into();
+        io.dav_basic = [
+            tam.clone(),
+            None,
+            Some(format!("ali@ornek.test:{okur}")),
+            tam.clone(),
+            tam.clone(),
+            tam.clone(),
+        ]
+        .into();
+        calistir_io(&program, &mut io).expect(yontem);
+        assert_eq!(
+            io.sunucu_durumlari,
+            [durum, 401, 403, 403, 403, bos, 413],
+            "{yontem}: {:?}",
+            io.sunucu_yanitlari
+        );
+        assert_eq!(io.sunucu_yanitlari[0].1, "A=+%0A&ç");
+        assert_eq!(io.sunucu_yanitlari[3].1, "sahip uyuşmuyor");
+        assert_eq!(io.sunucu_yanitlari[4].1, "sahip uyuşmuyor");
+        assert!(io.yazilan_cerezler.is_empty());
+        let mut io = ToplayanIo::yeni(Vec::new());
+        io.dav_kimlik_cozucusu = Some("kimlik_coz".into());
+        io.istekler = [kendi("x")].into();
+        io.dav_basic = [tam].into();
+        calistir_io(&belirsiz, &mut io).expect(yontem);
+        assert_eq!(io.sunucu_durumlari, [403], "{yontem}");
+    }
+}
+
 #[test]
 fn dav_basarisiz_kimlik_kovasi_onuncu_denemeden_sonra_429() {
     let (kaynak, yazar, _) = dav_programi();
@@ -1881,17 +1940,31 @@ fn dav_sinifi_statik_kapilari_t064_t065_t066_ve_t063() {
     };
     for (onsoz, yontem) in [
         ("herkese açık", "PROPFIND"),
+        ("herkese açık", "MKCALENDAR"),
+        ("herkese açık", "MKCOL"),
+        ("herkese açık", "PROPPATCH"),
         ("herkese açık makine uç noktası", "REPORT"),
         ("\"kullanıcı\" yetkisi gerekli", "PROPFIND"),
     ] {
         let hata = dil::kaynagi_derle(&rota(onsoz, yontem, "")).expect_err(onsoz);
         assert_eq!(hata.kod, "T064", "{onsoz} {yontem}: {}", hata.mesaj);
     }
-    for yontem in ["POST", "PATCH"] {
-        let hata =
-            dil::kaynagi_derle(&rota("dav istemcisi gerekli", yontem, "")).expect_err(yontem);
-        assert_eq!(hata.kod, "T065", "{yontem}: {}", hata.mesaj);
+    let hata = dil::kaynagi_derle(&rota("dav istemcisi gerekli", "PATCH", "")).expect_err("PATCH");
+    assert_eq!(hata.kod, "T065");
+    let dav_post = rota("dav istemcisi gerekli", "POST", "");
+    for (yol, kip) in [
+        ("\"/dav/giden\" adresine", "herkese açık"),
+        ("\"/\" önekli adrese", "herkese açık"),
+        ("\"/dav/makine\" adresine", "herkese açık makine uç noktası"),
+    ] {
+        let cakisan = format!(
+            "{dav_post}\nPOST {yol} istek geldiğinde\n    {kip}\n    \"x\" yanıtını gönder\n"
+        );
+        let hata = dil::kaynagi_derle(&cakisan).expect_err(yol);
+        assert_eq!(hata.kod, "T065", "{yol}: {}", hata.mesaj);
     }
+    let ayri = format!("{dav_post}\nPOST \"/web\" adresine istek geldiğinde\n    herkese açık\n    \"x\" yanıtını gönder\n");
+    dil::kaynagi_derle(&ayri).expect("ayrık POST yolları");
     for dokunus in [
         "    \"a\" çerezine \"b\" yaz\n",
         "    \"ali\" kullanıcısını \"kullanıcı\" rolüyle oturuma al\n",
@@ -1908,7 +1981,18 @@ fn dav_sinifi_statik_kapilari_t064_t065_t066_ve_t063() {
     ))
     .expect_err("T063");
     assert_eq!(hata.kod, "T063");
-    for yontem in ["GET", "HEAD", "PROPFIND", "REPORT", "PUT", "DELETE"] {
+    for yontem in [
+        "GET",
+        "HEAD",
+        "PROPFIND",
+        "REPORT",
+        "PUT",
+        "DELETE",
+        "POST",
+        "MKCOL",
+        "MKCALENDAR",
+        "PROPPATCH",
+    ] {
         dil::kaynagi_derle(&rota("dav istemcisi gerekli", yontem, ""))
             .unwrap_or_else(|h| panic!("{yontem}: {h:?}"));
     }
@@ -2157,4 +2241,151 @@ fn dav_baslik_ve_etag_io_izinde_oynar() {
     let mut oynatici = IzYenidenOynatici::yeni(&iz).expect("iz");
     calistir_io(&program, &mut oynatici).expect("oynamalı");
     oynatici.bitir().expect("iz tükenmeli");
+}
+
+#[test]
+fn k404_toplu_iptal_guvenli_yontemde_ve_yetkisiz_kullanilamaz() {
+    use dil::yetkinlik::{Yetkinlik, YetkinlikPolitikasi};
+    use dil::yorumlayici::PolitikaliIo;
+    let iptal = r#"iptal "ali" ile web oturumlarını iptal etmeyi dene olsun"#;
+    let program = dil::kaynagi_derle(iptal).unwrap();
+    let politika = YetkinlikPolitikasi::proje([Yetkinlik::AgSunucusu].into(), Default::default());
+    let hata = dil::cozumleyici::yetkinlikleri_denetle(&program, &politika).unwrap_err();
+    assert_eq!(hata.kod, "T054");
+    assert!(hata.mesaj.contains("web-oturumu"), "{}", hata.mesaj);
+    assert_eq!(
+        dil::kaynagi_derle(&iptal.replace("\"ali\"", "1"))
+            .unwrap_err()
+            .kod,
+        "T034"
+    );
+    for yontem in ["GET", "HEAD"] {
+        let kaynak = format!("{yontem} \"/iptal\" adresine istek geldiğinde\n    {iptal}\n");
+        assert_eq!(dil::kaynagi_derle(&kaynak).unwrap_err().kod, "T045");
+    }
+    let mut io = PolitikaliIo::politikali(ToplayanIo::yeni(Vec::new()), politika);
+    assert!(io.oturum_iptal_et(OturumIptali::Kullanici("ali")).is_err());
+}
+
+#[test]
+fn k404_toplu_iptal_izinde_hesap_yerine_ozet_tasinir() {
+    use dil::yorumlayici::{IzKaydedenIo, IzYenidenOynatici};
+    let mut io = ToplayanIo::yeni(Vec::new());
+    io.istekler.push_back("GET /form".into());
+    io.istek_al().unwrap();
+    let csrf = io.csrf_belirteci().unwrap();
+    let cerez = io.yazilan_cerezler[0].1.clone();
+    io.yanit_gonder("form");
+    io.istek_islemini_tamamla().unwrap();
+    io.istekler
+        .push_back(csrfli_istek_ile("POST /iptal", &cerez, &csrf));
+    io.istek_al().unwrap();
+    io.rota_guvenligini_denetle(&RotaErisimi::HerkeseAcik, Some(&csrf), true)
+        .unwrap();
+    let hesap = "hesap@ornek.test";
+    let mut kayit = IzKaydedenIo::yeni(io);
+    assert_eq!(kayit.oturum_iptal_et(OturumIptali::Kullanici(hesap)), Ok(1));
+    assert_eq!(kayit.oturum_iptal_et(OturumIptali::Kullanici(hesap)), Ok(0));
+    let iz = kayit.iz_metni().unwrap();
+    let hex = |m: &str| m.bytes().map(|b| format!("{b:02x}")).collect::<String>();
+    let ozet = hex("06ba1210abb511c592a90ba82ed91dfcf91683a40986184cddebc66a0db4a99a");
+    assert!(!iz.contains(&hex(hesap)));
+    assert!(iz.contains(&ozet));
+    let mut tekrar = IzYenidenOynatici::yeni(&iz).unwrap();
+    assert_eq!(
+        tekrar.oturum_iptal_et(OturumIptali::Kullanici(hesap)),
+        Ok(1)
+    );
+    assert_eq!(
+        tekrar.oturum_iptal_et(OturumIptali::Kullanici(hesap)),
+        Ok(0)
+    );
+    tekrar.bitir().unwrap();
+    assert!(IzYenidenOynatici::yeni(&iz.replace(&ozet, &hex(hesap))).is_err());
+    let mut yanlis = IzYenidenOynatici::yeni(&iz).unwrap();
+    assert!(yanlis
+        .oturum_iptal_et(OturumIptali::Kullanici("diger"))
+        .is_err());
+}
+
+#[test]
+fn k404_istek_hatasinda_geri_alir_basarida_tek_cerez_ve_yeni_csrf_verir() {
+    let kaynak = r#"
+8080 kapısında sunucu başlat
+GET "/form" adresine istek geldiğinde
+    csrf belirteci yanıtını gönder
+GET "/kim" adresine istek geldiğinde
+    oturum gerekli
+    oturumun "kullanıcı" değeri yanıtını gönder
+POST "/giris" adresine istek geldiğinde
+    herkese açık
+    "ali" kullanıcısını "üye" rolüyle oturuma al
+    "tamam" yanıtını gönder
+POST "/yenile" adresine istek geldiğinde
+    oturum gerekli
+    kullanıcı oturumun "kullanıcı" değeri olsun
+    iptal kullanıcı ile web oturumlarını iptal etmeyi dene olsun
+    iptal başarılıysa
+        kullanıcı kullanıcısını "üye" rolüyle oturuma al
+        "tamam" yanıtını gönder
+    "hata" yanıtını 503 durumuyla gönder
+POST "/hata" adresine istek geldiğinde
+    oturum gerekli
+    iptal "ali" ile web oturumlarını iptal etmeyi dene olsun
+    sayılar 1, 2 listesi olsun
+    taşan sayıların 5. öğesi olsun
+    "ulaşılmaz" yanıtını gönder
+POST "/kapat" adresine istek geldiğinde
+    oturum gerekli
+    iptal "ali" ile web oturumlarını iptal etmeyi dene olsun
+    "tamam" yanıtını gönder
+"#;
+    let program = dil::kaynagi_derle(kaynak).unwrap();
+    let mut io = ToplayanIo::yeni(Vec::new());
+    let tur = |io: &mut ToplayanIo, istek: String| {
+        io.istekler.push_back(istek);
+        calistir_io(&program, io).unwrap();
+        (
+            *io.sunucu_durumlari.last().unwrap(),
+            io.sunucu_yanitlari.last().unwrap().1.clone(),
+        )
+    };
+    let form = |cerez: &str| format!("GET /form\nçerez __Host-zee-oturum={cerez}");
+    let kim = |cerez: &str| format!("GET /kim\nçerez __Host-zee-oturum={cerez}");
+    let (_, csrf) = tur(&mut io, "GET /form".into());
+    let anonim = io.yazilan_cerezler.last().unwrap().1.clone();
+    assert_eq!(
+        tur(&mut io, csrfli_istek_ile("POST /giris", &anonim, &csrf)).0,
+        200
+    );
+    let eski = io.yazilan_cerezler.last().unwrap().1.clone();
+    let (_, onceki) = tur(&mut io, form(&eski));
+    let sayi = io.yazilan_cerezler.len();
+    assert_eq!(
+        tur(&mut io, csrfli_istek_ile("POST /hata", &eski, &onceki)).0,
+        500
+    );
+    assert_eq!(io.yazilan_cerezler.len(), sayi);
+    assert_eq!(tur(&mut io, kim(&eski)).0, 200);
+    assert_eq!(
+        tur(&mut io, csrfli_istek_ile("POST /yenile", &eski, &onceki)).0,
+        200
+    );
+    assert_eq!(io.yazilan_cerezler.len(), sayi + 1);
+    let yeni = io.yazilan_cerezler.last().unwrap().1.clone();
+    assert_ne!(eski, yeni);
+    assert_eq!(tur(&mut io, kim(&eski)).0, 401);
+    assert_eq!(tur(&mut io, kim(&yeni)).0, 200);
+    let (_, sonraki) = tur(&mut io, form(&yeni));
+    assert_ne!(onceki, sonraki);
+    assert_eq!(
+        tur(&mut io, csrfli_istek_ile("POST /kapat", &yeni, &onceki)).0,
+        403
+    );
+    assert_eq!(
+        tur(&mut io, csrfli_istek_ile("POST /kapat", &yeni, &sonraki)).0,
+        200
+    );
+    assert_eq!(io.guvenli_cerezler.last().unwrap().azami_omur_saniye, 0);
+    assert_eq!(tur(&mut io, kim(&yeni)).0, 401);
 }

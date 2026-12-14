@@ -12,7 +12,7 @@ mod web;
 use super::{EylemHatasi, GirdiCikti, OkumaBicimi, VeritabaniHatasi};
 use crate::agac::RotaErisimi;
 use crate::tani::Tani;
-use crate::web_guvenligi::WebReddi;
+use crate::web_guvenligi::{OturumIptali, WebReddi};
 use crate::yetkinlik::{Yetkinlik, YetkinlikPolitikasi};
 
 pub struct PolitikaliIo<T: GirdiCikti> {
@@ -205,8 +205,8 @@ impl<T: GirdiCikti> GirdiCikti for PolitikaliIo<T> {
     ) -> Result<Vec<Vec<(String, String)>>, String> {
         web::oturumlari_listele(self, kullanici)
     }
-    fn oturum_kimligini_iptal_et(&mut self, kimlik: &str) -> Result<i64, String> {
-        web::oturumu_iptal_et(self, kimlik)
+    fn oturum_iptal_et(&mut self, hedef: OturumIptali<'_>) -> Result<i64, String> {
+        web::oturumu_iptal_et(self, hedef)
     }
     fn parola_dogrula(&mut self, parola: &str, ozet: &str) -> bool {
         self.politika.izin_verir(Yetkinlik::Kriptografi) && self.ic.parola_dogrula(parola, ozet)

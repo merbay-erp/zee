@@ -71,7 +71,9 @@ pub(super) fn degerlendir_async<'a>(
                     a2c if super::baglanti::a2c_mi(a2c) => {
                         super::baglanti::a2c_yurut(kimlik, &degerler, io, satir).await
                     }
-                    WEB_OTURUMLARINI_LISTELE | WEB_OTURUMUNU_IPTAL_ET => {
+                    WEB_OTURUMLARINI_LISTELE
+                    | WEB_OTURUMUNU_IPTAL_ET
+                    | WEB_OTURUMLARINI_IPTAL_ET => {
                         web::oturum_yonetimini_degerlendir(kimlik, &degerler, io, satir)
                     }
                     crate::intrinsic::HTTP_JSON

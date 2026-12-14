@@ -193,8 +193,22 @@ impl ToplayanIo {
         self.web_guvenligi.oturum_ayarini_belirle(ayar);
     }
 
+    // Aynı istekte silme ve döndürmeden sonra sadece son oturum
+    // çerezi kalır. Arada yazılan uygulama çerezleri korunur.
+    fn oturum_cerezini_temizle(&mut self, ad: &str) {
+        if let Some(yedek) = &self.web_istek_yedegi {
+            self.guvenli_cerezler
+                .extract_if(yedek.guvenli_cerez_sayisi.., |c| c.ad == ad)
+                .for_each(drop);
+            self.yazilan_cerezler
+                .extract_if(yedek.yazilan_cerez_sayisi.., |c| c.0 == ad)
+                .for_each(drop);
+        }
+    }
+
     fn oturum_cerezini_yaz(&mut self, yeni: YeniOturum) {
         let ad = "__Host-zee-oturum".to_string();
+        self.oturum_cerezini_temizle(&ad);
         self.yazilan_cerezler
             .push((ad.clone(), yeni.belirtec.clone()));
         self.guvenli_cerezler.push(GuvenliCerezKaydi {
@@ -522,7 +536,20 @@ impl GirdiCikti for ToplayanIo {
                         .iter()
                         .any(|cerez| cerez.ad == "__Host-zee-oturum")
                 });
-            self.web_guvenligi.istegi_tamamla(self.an_son_degeri)?;
+            if self
+                .web_guvenligi
+                .istegi_tamamla(self.an_son_degeri)
+                .is_err()
+            {
+                self.web_guvenligi.istegi_geri_al();
+                self.yazilan_cerezler.truncate(yedek.yazilan_cerez_sayisi);
+                self.guvenli_cerezler.truncate(yedek.guvenli_cerez_sayisi);
+                self.sunucu_yanitini_uygula(SunucuYanitTaslagi::Durum(
+                    503,
+                    crate::web_guvenligi::WEB_GUVENLIK_DURUMU_KAYDEDILEMEDI.into(),
+                ));
+                return Ok(());
+            }
             if let Some((belirtec, omur)) = kayar {
                 self.oturum_cerezini_yaz(YeniOturum {
                     belirtec,
@@ -805,6 +832,7 @@ impl GirdiCikti for ToplayanIo {
     fn oturum_kapat(&mut self) -> Result<(), String> {
         self.web_guvenligi.oturum_kapat();
         let ad = "__Host-zee-oturum".to_string();
+        self.oturum_cerezini_temizle(&ad);
         self.yazilan_cerezler
             .push((ad.clone(), "×silindi".to_string()));
         self.guvenli_cerezler.push(GuvenliCerezKaydi {
@@ -831,8 +859,17 @@ impl GirdiCikti for ToplayanIo {
                     .collect()
             })
     }
-    fn oturum_kimligini_iptal_et(&mut self, kimlik: &str) -> Result<i64, String> {
-        self.web_guvenligi.oturum_kimligini_iptal_et(kimlik)
+    fn oturum_iptal_et(
+        &mut self,
+        hedef: crate::web_guvenligi::OturumIptali<'_>,
+    ) -> Result<i64, String> {
+        let (sonuc, sil) = self
+            .web_guvenligi
+            .oturum_iptal_et(hedef, self.an_son_degeri)?;
+        if sil {
+            self.oturum_kapat()?;
+        }
+        Ok(sonuc)
     }
     fn parola_dogrula(&mut self, parola: &str, ozet: &str) -> bool {
         if self.web_istek_yedegi.is_none() {

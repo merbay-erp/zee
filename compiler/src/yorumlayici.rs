@@ -90,8 +90,8 @@ use crate::intrinsic::{
     GORSEL_KUCULT, HKDF_SIR, HTTP_GETIR, ISTEMCI_ADRESI, PAROLA_DOGRULA, PAROLA_OZETI,
     POSTGRESQL_DEGISTIR, POSTGRESQL_JSON_OKU, POSTGRESQL_OKU, RASTGELE_BAYTLAR, RASTGELE_SIR,
     SENSOR_ACIK_MI, SIR_DILIMI, TOTP_ADIMI, TOTP_ANAHTARI, TOTP_DOGRULA, UYGULAMA_PAROLASI,
-    WEB_BIRINCIL_SUREC, WEB_DOSYA_YANITI, WEB_OTURUMLARINI_LISTELE, WEB_OTURUMUNU_IPTAL_ET,
-    X25519_ACIK_ANAHTAR, X25519_ORTAK_SIR,
+    WEB_BIRINCIL_SUREC, WEB_DOSYA_YANITI, WEB_OTURUMLARINI_IPTAL_ET, WEB_OTURUMLARINI_LISTELE,
+    WEB_OTURUMUNU_IPTAL_ET, X25519_ACIK_ANAHTAR, X25519_ORTAK_SIR,
 };
 use crate::kripto_ailesi::KriptoIo;
 use crate::ondalik::Ondalik;
@@ -625,7 +625,10 @@ pub trait GirdiCikti: PostaIo + KriptoIo {
     ) -> Result<Vec<Vec<(String, String)>>, String> {
         Err("IO adaptörü web oturumu listelemeyi desteklemiyor".into())
     }
-    fn oturum_kimligini_iptal_et(&mut self, _kimlik: &str) -> Result<i64, String> {
+    fn oturum_iptal_et(
+        &mut self,
+        _hedef: crate::web_guvenligi::OturumIptali<'_>,
+    ) -> Result<i64, String> {
         Err("IO adaptörü web oturumu iptalini desteklemiyor".into())
     }
     fn parola_dogrula(&mut self, _parola: &str, _ozet: &str) -> bool {

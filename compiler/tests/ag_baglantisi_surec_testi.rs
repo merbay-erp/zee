@@ -1398,3 +1398,181 @@ fn imap_literal_sinir_eof_yarim_blok_ve_sureyi_ayirir_hedefi_ezmez() {
     let (kod, stderr) = sunucu.bitir(Duration::from_secs(30));
     assert_eq!(kod, Some(0), "{stderr}");
 }
+
+#[test]
+fn imap_ham_baytlar_dosyasiz_sinir_eof_eksik_ve_zaman_asimi() {
+    let kaynak = include_str!("../../dogfood/urun-h/imap-ham-baytlar/ana.dil")
+        .replace("\"imap_v4\" dinleyicisinde", "\"smtp_v4\" dinleyicisinde");
+    // Dosya yetkileri yok. Eski iki aktarma yolu doluyken de çalışmalı.
+    let mut sunucu = Sunucu::baslat(
+        "bağlantı_satır_sınırı 8192 olsun\nbağlantı_boşta_süresi 2 olsun\n",
+        &kaynak,
+        None,
+    );
+    for yol in ["literal.bin", "devam.bin"] {
+        std::fs::write(sunucu.kok().join(yol), b"koru").unwrap();
+    }
+    for boy in [2, 5, 8192] {
+        let ham = if boy == 5 {
+            IMAP_ISTEK[3..8].to_vec()
+        } else {
+            ikili_ek(boy)
+        };
+        let mut a = sunucu.baglan();
+        a.gonder(format!("{boy}\r\n").as_bytes());
+        for k in ham.chunks(137) {
+            a.gonder(k);
+        }
+        a.gonder(b"A2 NOOP\r\n");
+        imap_literal_yaniti(&sunucu, a, &imap_beklenen(&ham));
+    }
+    for (istek, tur) in [
+        ("8193\r\n", "boyut_aşımı"),
+        ("1\r\n", "geçersiz"),
+        ("2\r\nabA9 NOOP\r\n", "komut"),
+    ] {
+        let mut a = sunucu.baglan();
+        a.gonder(istek.as_bytes());
+        imap_literal_yaniti(&sunucu, a, format!("A2 NO {tur}\r\n").as_bytes());
+    }
+    for (adet, tur) in [(0, "kapandı"), (1, "yarım"), (4, "yarım")] {
+        let mut a = sunucu.baglan();
+        a.gonder(&IMAP_ISTEK[..3 + adet]);
+        a.akis.shutdown(std::net::Shutdown::Write).unwrap();
+        imap_literal_yaniti(&sunucu, a, format!("A2 NO {tur}\r\n").as_bytes());
+    }
+    let mut a = sunucu.baglan();
+    a.gonder(&IMAP_ISTEK[..7]);
+    imap_literal_yaniti(&sunucu, a, "A2 NO zaman_aşımı\r\n".as_bytes());
+    for yol in ["literal.bin", "devam.bin"] {
+        assert_eq!(std::fs::read(sunucu.kok().join(yol)).unwrap(), b"koru");
+    }
+    sunucu.sigterm();
+    let (kod, stderr) = sunucu.bitir(Duration::from_secs(30));
+    assert_eq!(kod, Some(0), "{stderr}");
+}
+
+#[test]
+fn ham_baytlar_yavas_istemci_hizliyi_bekletmez_ve_sira_korunur() {
+    let kaynak = r#"
+"smtp_v4" dinleyicisinde bağlantı geldiğinde
+    başlangıç bağlantıdan 8192 baytı ham okumayı dene olsun
+    başlangıç başarılıysa
+        paket başlangıcın değeri olsun
+        512 kez tekrarla
+            yazım bağlantıya paket baytlarını yazmayı dene olsun
+            yazım başarısızsa
+                bağlantıyı kapat
+        bağlantıya "SON" satırını yaz
+    bağlantıyı kapat
+"#;
+    let mut sunucu = Sunucu::baslat(
+        "bağlantı_satır_sınırı 8192 olsun\nbağlantı_boşta_süresi 60 olsun\n",
+        kaynak,
+        None,
+    );
+    let veri = ikili_ek(8192);
+    let mut yavas = sunucu.baglan();
+    yavas.gonder(&veri);
+    let mut farkli = veri.clone();
+    farkli.reverse();
+    let mut hizli = sunucu.baglan();
+    hizli.gonder(&farkli);
+    for (istemci, beklenen) in [(&mut hizli, &farkli), (&mut yavas, &veri)] {
+        for _ in 0..512 {
+            assert_eq!(&istemci.bayt(8192), beklenen);
+        }
+        assert_eq!(istemci.satir(), "SON");
+        assert!(istemci.kapandi_mi());
+    }
+    sunucu.sigterm();
+    let (kod, stderr) = sunucu.bitir(Duration::from_secs(30));
+    assert_eq!(kod, Some(0), "{stderr}");
+}
+
+/// K-471, ürün H, ZM-ZEE-05. Aynı ürün küçültmesi, test dinleyicisinin adıyla.
+fn imap_yazma_sunucusu(adet: usize, okuma: usize, yazma: usize) -> Sunucu {
+    let kaynak = include_str!("../../dogfood/urun-h/imap-yazma-suresi/ana.dil")
+        .replace("\"imap_v4\"", "\"smtp_v4\"")
+        .replace("3000000 kez", &format!("{adet} kez"));
+    let ayarlar = format!(
+        "bağlantı_boşta_süresi {okuma} olsun\nbağlantı_yazma_süresi {yazma} olsun\n\
+         bağlantı_sınırı 2 olsun\nbağlantı_dolu_yanıtı \"421 Dolu\" olsun\n"
+    );
+    Sunucu::baslat(&ayarlar, &kaynak, None)
+}
+
+#[test]
+fn yazma_suresi_okumayan_imap_esini_keser_ve_yuvayi_birakir() {
+    let mut sunucu = imap_yazma_sunucusu(3_000_000, 1800, 2);
+    let mut a = sunucu.baglan();
+    let mut b = sunucu.baglan();
+    assert_eq!(a.satir(), "+ hazır");
+    assert_eq!(b.satir(), "+ hazır");
+    let bas = Instant::now();
+    a.gonder(b"A1 FETCH\r\n");
+    // İlk satırı gördükten sonra A hiçbir bayt okumaz. B okumada bekler.
+    assert_eq!(a.satir(), "* 1 FETCH (UID 1 FLAGS ())");
+    assert_eq!(sunucu.baglan().satir(), "421 Dolu");
+    // İki yuvadan biri serbest kalınca yeni eş hemen hizmet alabilmeli.
+    assert!(bekle_ki(|| {
+        let mut c = sunucu.baglan();
+        match c.satir().as_str() {
+            "421 Dolu" => false,
+            "+ hazır" => {
+                assert_eq!(c.komut("A2 NOOP"), "A2 OK");
+                true
+            }
+            yanit => panic!("beklenmeyen karşılama {yanit:?}"),
+        }
+    }));
+    assert!(bas.elapsed() >= Duration::from_secs(2));
+    assert_eq!(b.komut("A2 NOOP"), "A2 OK");
+    sunucu.sigterm();
+    let (kod, stderr) = sunucu.bitir(Duration::from_secs(30));
+    assert_eq!(kod, Some(0), "{stderr}");
+    assert!(
+        stderr.contains("C030")
+            && stderr.contains("yazılamadı")
+            && stderr.contains("bağlantı_yazma_süresi"),
+        "{stderr}"
+    );
+    assert!(!stderr.contains("C023"), "{stderr}");
+}
+
+#[test]
+fn yazma_suresi_ilerleyen_imap_yanitini_ve_kardesini_kesmez() {
+    // Release koşusu ürünün üç milyon satırlık yanıtını birebir doğrular.
+    // Günlük debug kapısında aynı akışın ilk 150 bin satırı yeterli.
+    let adet = if cfg!(debug_assertions) {
+        150_000
+    } else {
+        3_000_000
+    };
+    let mut sunucu = imap_yazma_sunucusu(adet, 1, 4);
+    let mut a = yavas_istemci(&mut sunucu);
+    assert_eq!(a.satir(), "+ hazır");
+    a.gonder(b"A1 FETCH\r\n");
+    // İlk okuma duraklaması okuma süresini aşar. Sonra istemci 4 sn'den
+    // uzun bir süre boyunca küçük dilimler halinde okumaya devam eder.
+    std::thread::sleep(Duration::from_secs(2));
+    let mut b = sunucu.baglan();
+    assert_eq!(b.satir(), "+ hazır");
+    assert_eq!(b.komut("A2 NOOP"), "A2 OK");
+    for sira in 1..=adet {
+        if sira <= 120_000 && sira % 5_000 == 0 {
+            std::thread::sleep(Duration::from_millis(200));
+        }
+        let satir = format!("* {sira} FETCH (UID {sira} FLAGS ())\r\n");
+        yanit_satirini_denetle(&mut a.okuyucu, sira, &satir).unwrap();
+    }
+    yanit_satirini_denetle(&mut a.okuyucu, adet + 1, "A1 OK bitti\r\n").unwrap();
+    assert!(a.okuyucu.fill_buf().unwrap().is_empty());
+    sunucu.sigterm();
+    let (kod, stderr) = sunucu.bitir(Duration::from_secs(30));
+    assert_eq!(kod, Some(0), "{stderr}");
+    assert!(
+        !stderr.contains("C023") && !stderr.contains("C030"),
+        "{stderr}"
+    );
+}

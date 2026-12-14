@@ -328,21 +328,71 @@ fn dogrulanmis_tlsa_tek_basina_mx_kaniti_olmaz() {
     let kaynak = include_str!("../../dogfood/urun-h/korpus/zm-r006-bos-mx.dil");
     // Kök SOA AD=1. Aday ornek.test, ayrı bir vakada MX başka adı gösterir.
     let acik_mx = || vec![kayit(15, &[0, 10, 0xc0, 0x0c])];
-    for (kip, mx, kayitlar, tlsa, beklenen) in [
-        ("zorunlu", 0x8180, vec![], 0x81A0, "0\ndoğru\nSTS ertele\n"),
-        ("zorunlu", 0x81A0, vec![], 0x81A0, "0\ndoğru\nSTS ertele\n"),
+    for (kip, mx, kayitlar, tlsa, tlsa_sor, beklenen) in [
+        (
+            "zorunlu",
+            0x8180,
+            vec![],
+            0x81A0,
+            true,
+            "0\ndoğru\nSTS ertele\n",
+        ),
+        (
+            "zorunlu",
+            0x81A0,
+            vec![],
+            0x81A0,
+            true,
+            "0\ndoğru\nDANE denetle\n",
+        ),
+        (
+            "zorunlu",
+            0x81A0,
+            vec![],
+            0x8180,
+            true,
+            "0\nyanlış\nSTS ertele\n",
+        ),
+        (
+            "bilgi",
+            0x81A0,
+            vec![],
+            0x81A0,
+            true,
+            "0\nyanlış\nSTS ertele\n",
+        ),
+        ("zorunlu", 0x81A3, vec![], 0x81A0, false, "0\naday yok\n"),
+        ("zorunlu", 0x8183, vec![], 0x81A0, false, "0\naday yok\n"),
+        (
+            "zorunlu",
+            0x81A0,
+            vec![kayit(15, &[0, 0, 0])],
+            0x81A0,
+            false,
+            "1\naday yok\n",
+        ),
         (
             "zorunlu",
             0x81A0,
             vec![mx(10, "baska")],
             0x81A0,
-            "1\ndoğru\nSTS ertele\n",
+            false,
+            "1\naday yok\n",
+        ),
+        (
+            "zorunlu",
+            0x81A0,
+            vec![kayit(5, b"\x05baska\xc0\x0c")],
+            0x81A0,
+            false,
+            "0\naday yok\n",
         ),
         (
             "zorunlu",
             0x8180,
             acik_mx(),
             0x81A0,
+            true,
             "1\ndoğru\nSTS ertele\n",
         ),
         (
@@ -350,6 +400,7 @@ fn dogrulanmis_tlsa_tek_basina_mx_kaniti_olmaz() {
             0x81A0,
             acik_mx(),
             0x8180,
+            true,
             "1\nyanlış\nSTS ertele\n",
         ),
         (
@@ -357,6 +408,7 @@ fn dogrulanmis_tlsa_tek_basina_mx_kaniti_olmaz() {
             0x81A0,
             acik_mx(),
             0x81A0,
+            true,
             "1\nyanlış\nSTS ertele\n",
         ),
         (
@@ -364,14 +416,24 @@ fn dogrulanmis_tlsa_tek_basina_mx_kaniti_olmaz() {
             0x81A0,
             acik_mx(),
             0x81A0,
+            true,
             "1\ndoğru\nDANE denetle\n",
         ),
-        ("zorunlu", 0x81A2, vec![], 0x81A0, "C033\nsunucu_hatası\n"),
+        (
+            "zorunlu",
+            0x81A2,
+            vec![],
+            0x81A0,
+            false,
+            "C033\nsunucu_hatası\n",
+        ),
+        ("zorunlu", 0x81A5, vec![], 0x81A0, false, "C033\nret\n"),
         (
             "zorunlu",
             0x81A0,
             acik_mx(),
             0x81A2,
+            true,
             "1\nC033\nsunucu_hatası\n",
         ),
     ] {
@@ -385,7 +447,7 @@ fn dogrulanmis_tlsa_tek_basina_mx_kaniti_olmaz() {
             beklenen.push((".", KayitTuru::Soa));
         }
         beklenen.push(("ornek.test", KayitTuru::Mx));
-        if mx & 15 == 0 {
+        if tlsa_sor {
             beklenen.push(("_25._tcp.ornek.test", KayitTuru::Tlsa));
         }
         let sorgular = cozucu.sorgular.lock().unwrap();

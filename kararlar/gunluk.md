@@ -6,12 +6,56 @@ On bir sertifikalı zincir reddinde uyarı alan yerel eşin bağlantıyı açık
 tutmasıyla önceki istemcideki bekleme tekrarlandı. El sıkışma tamamlanana
 kadar okumayı tek yerde tutuyoruz. [ADR-173](../adr/173-giden-tcp-ve-istemci-starttls.md).
 
+## K-404 — Parola değişirken eski girişin reddi (14 Aralık 2026)
+
+ZeeMail'in parola değişimi ve sıfırlama yollarında tekil iptal listesi
+henüz kaydedilmeyen girişi göremiyordu. [Ürün H](../dogfood/urun-h/KOKEN.md)
+için tekil `oturumunu` yanında çoğul `oturumlarını` iptal hedefi açıldı.
+Yeni sözcük yok. [ADR-079](../adr/079-erp-oturum-listeleme-ve-iptal.md)
+ve [spec/12](../spec/12-web-guvenlik-profili.md) ilk iptaldeki iç
+biçim geçişini ve nesil denetimini kayda alır. GB-225 iki gerçek işçi
+ve iki tamamlama sırasıyla doğrulandı. Ürün aktarımı ayrıca yapılacak.
+
+## K-471 — Ayrı yazma ilerleme süresi (14 Aralık 2026)
+
+Ürün H'nin ZM-ZEE-05 isteği için `bağlantı_yazma_süresi` alanı eklendi.
+Yeni kalıp yok. Sokete yazmak süreyi yeniler, tampona almak yenilemez.
+İki ayar ayrı bildirilir. Sınırları [ADR-165](../adr/165-ag-dinleyici-baglanti-yuzeyi.md)
+ve [IMAP örneği](../dogfood/urun-h/KOKEN.md) kaydeder.
+
 ## K-474 ve K-345 — Faz koşusu ile işçi sağlığı (14 Aralık 2026)
 
 Matrisin ikilileri normal Cargo derlemesinden ayrıldı. İkinci matris kilidi
 bekliyor. Sağlık regresyonu aynı tam yanıtta 32 ayrı canlı işçiyi arıyor.
 İlk rc.4 denemesinin saklanmamış stderr çıktısı yüzünden bu iki olayı aynı
 nedene bağlayamıyoruz. [ADR-043](../adr/043-faza-ozgu-test-matrisi.md).
+
+## K-364 — DAV koleksiyonları ve zamanlama (14 Aralık 2026)
+
+Ürün H'nin ZM-ZEE-04 ihtiyacı için [ADR-182](../adr/182-dav-istemci-rotasi-ilk-dilim.md)
+ve RFC-0047 genişletildi. Yeni üç yöntem ve açık DAV POST yolu aynı
+ürün girdisinde doğrulandı. `tam` kapsamı, kaynak sahibi, ayrı köken,
+çerez yalıtımı ve form türlerinin reddi GB-222'de kayıtlı. XML
+işleme, depolama, davet teslimi ve gerçek istemci kabulü ürün işidir.
+
+## K-397 — DANE-TA güven çapası (14 Aralık 2026)
+
+Sunulan sertifikaların listesi yol kanıtı vermez. [ADR-173](../adr/173-giden-tcp-ve-istemci-starttls.md)
+ile her sunulmuş CA ayrı güven deposunda, istenen MX için sınanır.
+[Ürün H örneği](../dogfood/urun-h/korpus/zm-f041-dane-ta.dil) iki seçicide
+de tam eşleme arar. Yerel STARTTLS ve eski iz oynatma sınandı (GB-223).
+On sertifikalık sınırın aşılması sırasında el sıkışma reddi normal
+okuyucuya gidiyordu. TLS yükseltmesi süresince okuma el sıkışmasına
+bırakıldı. [Küçük kaynak](../regression/runtime/giden-tls-zincir-siniri.dil)
+gerçek yerel sunucunun zaman aşımına düşmemesini sınar.
+Gerçek ürünün geçişi ve internet teslimi açık.
+
+## K-390 ve K-397 — Aynı sorgudan MX yanıtı (14 Aralık 2026)
+
+`AD için MX yanıtını almayı dene` ile Ürün H örneği MX'in kanonik adını,
+durumunu, doğrulamasını ve kayıtlarını alıyor. Kayıt olmadığında liste
+sorgusunu yinelemiyor. Mevcut sorgu, yetkinlik ve G/Ç izi korundu. GB-219
+gerçek üründe teslim kararı doğrulanana kadar açık. [ADR-169](../adr/169-dns-stub-cozucu-ve-tel-bicimi-siniri.md).
 
 ## K-390 ve K-397 — Örtük MX (14 Aralık 2026)
 
@@ -24,11 +68,12 @@ STS ilkesine uymayan adayı erteliyor. Ayrıntılı sonuç taslağı ve
 
 ## K-473 — İki parçalı literal (14 Aralık 2026)
 
-K-459 Dilim D'yi [RFC-0053](../rfcs/0053-sinirli-bayt-gc.md) taslağıyla
-izliyoruz. Ürün H'nin tek bağlantıda küçük ikili parçaları gönderebilmek
+K-459 Dilim D'yi [RFC-0053](../rfcs/0053-sinirli-bayt-gc.md) ile uyguladık. Ürün H'nin tek bağlantıda küçük ikili parçaları gönderebilmek
 için neden dosya oluşturduğunu gerçek TCP sınamasıyla gösterdik. İlk baytı
 ayrı okuma tekniği örneğe aittir. Mevcut metin okuma ve parça yazma
-kuralları korundu. Doğrudan G/Ç için dil kararı açık.
+kuralları korundu. Doğrudan sürüm tek görevde ham Baytlar okur ve yazar.
+Dosya yolu 1 MiB pencereyi ve atomik yeni hedef kuralını kullanır.
+ADR-165/167 ekleri, spec/26 ve GB-221 kapsamı belirler.
 
 İkinci dosya adı çakıştığında örnek ilk ham baytın arkasına `A2 NO`
 ekliyordu. İstemci bu satırı gövde olarak okuyabilirdi. Gönderim denenmeden

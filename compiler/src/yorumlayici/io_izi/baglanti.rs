@@ -105,6 +105,10 @@ pub(super) fn islem_argumanlari(kimlik: u64, islem: &BaglantiIslemi) -> Vec<Stri
         BaglantiIslemi::NoktaBlogu => alanlar.push("nokta".into()),
         BaglantiIslemi::BaytBlogu(adet) => alanlar.extend(["blok".into(), adet.to_string()]),
         BaglantiIslemi::BaytOku(adet) => alanlar.extend(["bayt".into(), adet.to_string()]),
+        BaglantiIslemi::HamOku(adet) => alanlar.extend(["ham_oku".into(), adet.to_string()]),
+        BaglantiIslemi::HamYaz(bayt) => {
+            alanlar.extend(["ham_yaz".into(), bayt.len().to_string(), sha256_hex(bayt)])
+        }
         BaglantiIslemi::ParcaYaz(metin) => alanlar.extend(["parca".into(), metin.clone()]),
         BaglantiIslemi::DosyaAktar(yol) => alanlar.extend(["aktar".into(), yol.clone()]),
         // K-396: içeriksiz iz — yalnız yol ve kodlanmış aralık.
@@ -148,6 +152,12 @@ pub(super) fn islem_semasi(argumanlar: &[String]) -> Result<(), String> {
         [kimlik, islem, sayi] if matches!(islem.as_str(), "blok" | "bayt" | "oku_sure") => {
             kanonik_tamsayi::<u64>(kimlik) && kanonik_tamsayi::<i64>(sayi)
         }
+        [kimlik, islem, adet] if islem == "ham_oku" => {
+            kanonik_tamsayi::<u64>(kimlik) && kanonik_tamsayi::<u64>(adet)
+        }
+        [kimlik, islem, adet, ozet] if islem == "ham_yaz" => {
+            kanonik_tamsayi::<u64>(kimlik) && kanonik_tamsayi::<u64>(adet) && ozet_mi(ozet)
+        }
         [kimlik, islem, _, aralik] if islem == "aktar_b64" => {
             kanonik_tamsayi::<u64>(kimlik)
                 && (aralik == "tum"
@@ -167,6 +177,9 @@ pub(super) fn islem_semasi(argumanlar: &[String]) -> Result<(), String> {
 pub(super) fn sonuc_yaz(sonuc: &BaglantiSonucu) -> Vec<String> {
     match sonuc {
         BaglantiSonucu::Satir(metin) => vec!["satir".into(), metin.clone()],
+        BaglantiSonucu::Baytlar(bayt) => {
+            vec!["ham".into(), bayt.len().to_string(), sha256_hex(bayt)]
+        }
         BaglantiSonucu::Tamam(bayt) => vec!["tamam".into(), bayt.to_string()],
         BaglantiSonucu::Bekle => vec!["bekle".into()],
         BaglantiSonucu::Hata(tur, mesaj) => vec!["hata".into(), tur.clone(), mesaj.clone()],
@@ -191,6 +204,8 @@ pub(super) fn sonuc_yaz(sonuc: &BaglantiSonucu) -> Vec<String> {
             k.spki_sha256.clone(),
             k.zincir_sha256.join(" "),
             k.zincir_spki_sha256.join(" "),
+            k.dane_ta_sha256.join(" "),
+            k.dane_ta_spki_sha256.join(" "),
         ],
     }
 }
@@ -242,9 +257,11 @@ pub(super) fn sonuc_coz(alanlar: &[String]) -> Result<BaglantiSonucu, String> {
                 _ => Err("giden bağlantı kapısı kanonik değil".into()),
             }
         }
-        [etiket, dogrulandi, hata, surum, takim, ad, sertifika, spki, zincir, zincir_spki]
+        [etiket, dogrulandi, hata, surum, takim, ad, sertifika, spki, zincir, zincir_spki, ek @ ..]
             if etiket == "tls_istemci" =>
         {
+            let (dane_ta_sha256, dane_ta_spki_sha256) =
+                dane_ta_ozetleri(ek, zincir, zincir_spki, sertifika, spki)?;
             Ok(BaglantiSonucu::TlsIstemci(Box::new(TlsIstemciKaydi {
                 dogrulandi: bool_coz(dogrulandi)?,
                 dogrulama_hatasi: hata.clone(),
@@ -255,10 +272,66 @@ pub(super) fn sonuc_coz(alanlar: &[String]) -> Result<BaglantiSonucu, String> {
                 spki_sha256: spki.clone(),
                 zincir_sha256: ozet_listesi(zincir),
                 zincir_spki_sha256: ozet_listesi(zincir_spki),
+                dane_ta_sha256,
+                dane_ta_spki_sha256,
             })))
         }
         _ => Err("bağlantı işlem sonucu geçersiz".into()),
     }
+}
+
+/// Eski B4a izlerinde yol kanıtı yoktur. Sunulan zinciri doğrulanmış
+/// sayma. Yeni çiftlerin aynı sıra ve konumda zincirde bulunmasını iste.
+fn dane_ta_ozetleri(
+    ek: &[String],
+    zincir: &str,
+    zincir_spki: &str,
+    uc: &str,
+    uc_spki: &str,
+) -> Result<(Vec<String>, Vec<String>), String> {
+    if ek.is_empty() {
+        return Ok((vec![], vec![]));
+    }
+    let [sertifikalar, anahtarlar] = ek else {
+        return Err("DANE-TA iz alanları eksik veya fazla".into());
+    };
+    if sertifikalar.is_empty() && anahtarlar.is_empty() {
+        return Ok((vec![], vec![]));
+    }
+    let sinir = crate::ag_satiri::AZAMI_TLS_ZINCIRI;
+    let adet = zincir.split(' ').take(sinir + 1).count();
+    let mut sunulan = zincir.split(' ').zip(zincir_spki.split(' '));
+    if adet > sinir
+        || zincir_spki.split(' ').take(sinir + 1).count() != adet
+        || !ozet_mi(uc)
+        || !ozet_mi(uc_spki)
+        || sunulan.next() != Some((uc, uc_spki))
+    {
+        return Err("DANE-TA izinde uç sertifika veya zincir geçersiz".into());
+    }
+    let mut gorulen = Vec::new();
+    let mut anahtar = anahtarlar.split(' ');
+    for sertifika in sertifikalar.split(' ') {
+        let spki = anahtar.next().unwrap_or_default();
+        if !ozet_mi(sertifika)
+            || !ozet_mi(spki)
+            || sertifika == uc
+            || spki == uc_spki
+            || gorulen.contains(&sertifika)
+            || !sunulan.any(|cift| cift == (sertifika, spki))
+        {
+            return Err("DANE-TA izinde çapa özetleri zincirle uyuşmuyor".into());
+        }
+        gorulen.push(sertifika);
+    }
+    if anahtar.next().is_some() {
+        return Err("DANE-TA izinde fazla SPKI özeti".into());
+    }
+    Ok((ozet_listesi(sertifikalar), ozet_listesi(anahtarlar)))
+}
+
+fn ozet_mi(alan: &str) -> bool {
+    alan.len() == 64 && alan.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'))
 }
 
 pub(super) fn semayi_denetle(olay: &IzOlay) -> Result<(), String> {
@@ -277,7 +350,38 @@ pub(super) fn semayi_denetle(olay: &IzOlay) -> Result<(), String> {
         }
         "baglanti_islemi" => {
             islem_semasi(&olay.argumanlar)?;
-            sonuc_coz(&olay.sonuc).map(|_| ())
+            match (olay.argumanlar.as_slice(), olay.sonuc.as_slice()) {
+                ([_, islem, adet], [etiket, n, ozet])
+                    if islem == "ham_oku" && etiket == "ham" && n == adet && ozet_mi(ozet) =>
+                {
+                    Ok(())
+                }
+                ([_, islem, adet, _], [etiket, n])
+                    if islem == "ham_yaz" && etiket == "tamam" && n == adet =>
+                {
+                    Ok(())
+                }
+                ([_, islem, ..], _) if matches!(islem.as_str(), "ham_oku" | "ham_yaz") => {
+                    match sonuc_coz(&olay.sonuc)? {
+                        BaglantiSonucu::Bekle | BaglantiSonucu::Hata(..) => Ok(()),
+                        _ => Err("ham bayt işleminin sonucu geçersiz".into()),
+                    }
+                }
+                ([_, islem, ad], [etiket, ..])
+                    if islem == "tls_istemci" && etiket == "tls_istemci" =>
+                {
+                    match sonuc_coz(&olay.sonuc)? {
+                        BaglantiSonucu::TlsIstemci(k)
+                            if !k.dane_ta_sha256.is_empty()
+                                && !ad.eq_ignore_ascii_case(&k.sunucu_adi) =>
+                        {
+                            Err("DANE-TA izinde sunucu adı sorguyla uyuşmuyor".into())
+                        }
+                        _ => Ok(()),
+                    }
+                }
+                _ => sonuc_coz(&olay.sonuc).map(|_| ()),
+            }
         }
         "baglanti_gunluk" => {
             alan_sayisi(olay, 2, 0)?;
@@ -330,6 +434,11 @@ pub(super) fn islem_oynat(
                 .unwrap_or_else(|| "IO izi uyuşmazlığı".into()),
         );
     };
+    if matches!(islem, BaglantiIslemi::HamOku(_)) && alanlar.first().is_some_and(|s| s == "ham") {
+        // K-389 ile aynı sınır. Özeti sahte bir veriyle doldurma.
+        io.hata_yaz("IO izi içerik taşımaz; başarılı ham bayt okuması yeniden oynatılamaz".into());
+        return BaglantiSonucu::hata("kapandı", "IO izinde ham baytlar yok");
+    }
     sonuc_coz(&alanlar).unwrap_or_else(|hata| {
         io.bozuk_sonuc("baglanti_islemi", hata);
         BaglantiSonucu::hata("kapandı", "IO izi sonucu bozuk")

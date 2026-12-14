@@ -329,3 +329,22 @@ fn bos_parca_yazan_dongu_pay_almaz() {
     let io = yazan_oturum(&govde);
     assert!(c023_var(&io), "{:?}", gunluk(&io));
 }
+
+#[test]
+fn ham_baytlar_bos_okuma_ve_yazma_butceyi_yenilemez() {
+    let io = yazan_oturum(
+        r#"
+"imap_v4" dinleyicisinde bağlantı geldiğinde
+    tutulan boş liste olsun
+    paket boş baytlar olsun
+    3 kez tekrarla
+        sonuç bağlantıdan 0 baytı ham okumayı dene olsun
+        gönderim bağlantıya paket baytlarını yazmayı dene olsun
+        t "x" için çalkala olsun
+        tutulana t ekle
+    bağlantıya "yanlış: sıfır bayt bütçe yeniledi" satırını yaz
+"#,
+    );
+    assert!(c024_var(&io), "{:?}", gunluk(&io));
+    assert!(io.baglanti.baglantilar[0].ham_giden.is_empty());
+}

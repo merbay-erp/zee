@@ -8,6 +8,40 @@
   (türlü metin yanıtı), ADR-178 (rota sonu), ADR-179 (makine uç noktası),
   ADR-036 (kanonik proxy origin), spec/11 §4, spec/12 §RFC-0047, GB-185, GB-186, GB-187, GB-188
 
+## ZM-ZEE-04 eki (K-364, GB-222, 14 Aralık 2026)
+
+**Karar.** Ürün H'nin [koleksiyon ve zamanlama gereksinimi](../dogfood/urun-h/dav-reproducer.md)
+için üç yöntem kayda alındı. POST mevcut anahtar sözcüğü kullanıyor.
+[MKCALENDAR](https://www.rfc-editor.org/rfc/rfc4791.html#section-5.3.1)
+ve [MKCOL](https://www.rfc-editor.org/rfc/rfc5689.html#section-3) boş
+gövdeyle veya en çok 256 KiB XML ile kabul edilir.
+[PROPPATCH](https://www.rfc-editor.org/rfc/rfc4918.html#section-9.2)
+aynı sınırda XML ister. [Zamanlama](https://www.rfc-editor.org/rfc/rfc6638.html#section-5)
+POST'u en çok 1 MiB `text/calendar` ister. Diğer içerik türlerine ve
+serbest başlıklara ihtiyaç kanıtlanmadı. Taşınan metnin protokol
+kurallarına uygunluğunu, yetkiyi ve kalıcı işlemi ürün belirler.
+
+**Yetki sınırı.** Dört yeni yöntemde yalnız `tam` kapsamı yazabilir.
+İstek hattı ile sorgunun aynı isimli alanları çakışırsa DAV `yol` ve
+`yöntem` değerleri gerçek istek satırından gelir. Ürün örneği yolu
+kanonik kullanıcıya bağlar. Yabancı sahip, salt okuma veya tanınmayan
+kapsam 403 alır. Uygulama parolası, çerez yalıtımı, ayrı köken,
+çapraz site ve yabancı Origin reddi kalır. POST için ayrıca yalnız
+takvim türü kabul edildiği için normal tarayıcı formu 415 alır.
+
+**Yönlendirme.** Native adaptör ve yorumlayıcı aynı kayıtla açık DAV
+POST yolunu arar. Tek başına başka bir DAV yönteminin öneki yeterli
+değildir. Web veya makine POST yolu ile örtüşen ya da ayrılığı
+kanıtlanamayan bir DAV POST yolu T065 alır. DAV OPTIONS yalnız DAV
+rotalarını listeler. COPY ve MOVE kapsam dışında kaldığından uyum
+sınıfı iddiası genişletilmedi. Bu karar aşağıdaki ilk dilimin POST
+kısıtını ve ertelenen yöntem listesini günceller.
+
+**Kanıt.** `web_testi::dav_koleksiyon_ve_zamanlama_kimlik_sahip_kapsam_ve_govde`
+ile `dosya_yaniti_testi::dav_istemci_rotasi_gercek_worker_ayri_origin_basic_ve_csrf_muafiyeti`
+aynı ürün kaynağını derler. Saha kabulü ve ZeeMail yazma işlemlerinin
+veritabanı ile bağlanması ayrıca doğrulanmalıdır.
+
 ## Bağlam
 
 Ürün H (ZeeMail, `urun-h`) CalDAV/CardDAV sunmak istiyor; 26 Kasım 2026'da
@@ -246,7 +280,7 @@ Kanıt: `compiler/tests/web_testi.rs::dav_*`,
 - Görünür davranış değişikliği: önceden 405 ya da 404 alan kayıt dışı yöntem
   artık 501; 405 `Allow` taşır; 200/201/204/207 vb. durum satırı `Error`
   yerine kanonik açıklamayla gider; 204 gövdesizdir. Göç gerekmez.
-- Açık: OPTIONS'ın Zee rotası olarak yazılması, PROPPATCH/MKCOL/MOVE/COPY,
+- Açık: OPTIONS'ın Zee rotası olarak yazılması, MOVE/COPY,
   `Prefer`/`Brief`/`Location` (RFC-0047 kapsam tablosu); D (XML ağacı) ve G
   (well-known) ayrı alt RFC.
 

@@ -1,0 +1,49 @@
+# Ürün H, K-404. Tek sentetik hesap ve dosya, ürünün kanonik adresi ve
+# PostgreSQL satırı yerine geçer. Yalnız yalıtılmış yarış sınaması içindir.
+eylem parolayı değiştir
+    özeti Metin olarak al
+    değer döndürmez
+    "ozet.txt" dosyasına özeti yaz
+
+8080 kapısında sunucu başlat
+
+GET "/form" adresine istek geldiğinde
+    csrf csrf belirteci olsun
+    "<input name=_csrf value=\"" ile csrf ile "\">" yanıtını gönder
+
+GET "/posta" adresine istek geldiğinde
+    "kullanıcı" yetkisi gerekli
+    oturumun "kullanıcı" değeri yanıtını gönder
+
+POST "/giris" adresine istek geldiğinde
+    herkese açık
+    "parola" alanı gerekli
+    verilen isteğin "parola" değeri olsun
+    satırlar "ozet.txt" dosyasının satırları olsun
+    özet satırların ilki olsun
+    verilen özet ile doğrulanıyorsa
+        "ali" kullanıcısını "kullanıcı" rolüyle oturuma al
+        "/posta" adresine yönlendir
+    değilse
+        "giriş reddedildi" yanıtını 401 durumuyla gönder
+
+POST "/ayarlar/parola" adresine istek geldiğinde
+    "kullanıcı" yetkisi gerekli
+    "mevcut" alanı gerekli
+    "yeni" alanı gerekli
+    sahip oturumun "kullanıcı" değeri olsun
+    mevcut isteğin "mevcut" değeri olsun
+    yeni isteğin "yeni" değeri olsun
+    satırlar "ozet.txt" dosyasının satırları olsun
+    özet satırların ilki olsun
+    mevcut özet ile doğrulanıyorsa
+        yeni_özet yeninin argon2 özeti olsun
+        iptal sahip ile web oturumlarını iptal etmeyi dene olsun
+        iptal başarılıysa
+            yeni_özet ile parolayı değiştir
+            sahip kullanıcısını "kullanıcı" rolüyle oturuma al
+            "/posta" adresine yönlendir
+        değilse
+            "oturumlar kapatılamadı" yanıtını 503 durumuyla gönder
+    değilse
+        "parola doğrulanamadı" yanıtını 401 durumuyla gönder

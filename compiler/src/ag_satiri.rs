@@ -32,8 +32,10 @@ pub struct BaglantiAyari {
     pub uzak_adres_siniri: usize,
     /// CRLF dahil en çok satır baytı (okuma ve yazma).
     pub satir_siniri: usize,
-    /// Bir okuma ya da tıkanan yazma çağrısının mutlak süresi.
+    /// Okumanın ve ayrı yazma süresi yoksa tıkanan yazmanın mutlak süresi.
     pub bosta_suresi_ms: i64,
+    /// K-471: bekleyen çıkışta soket yazmaları arasında izin verilen süre.
+    pub yazma_suresi_ms: Option<i64>,
     /// Bağlantı görevinin mutlak ömrü.
     pub omur_ms: i64,
     /// Sınır dolunca yazılan tek satır (CRLF'yi çalışma zamanı ekler).
@@ -63,6 +65,7 @@ impl Default for BaglantiAyari {
             uzak_adres_siniri: 8,
             satir_siniri: 1000,
             bosta_suresi_ms: 300_000,
+            yazma_suresi_ms: None,
             omur_ms: 3_600_000,
             dolu_yaniti: None,
             tls: None,

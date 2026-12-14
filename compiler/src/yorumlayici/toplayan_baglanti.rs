@@ -266,6 +266,7 @@ impl ToplayanBaglanti {
             BaglantiIslemi::SatirOku
                 | BaglantiIslemi::SatirOkuSureli(_)
                 | BaglantiIslemi::BaytOku(_)
+                | BaglantiIslemi::HamOku(_)
                 | BaglantiIslemi::NoktaBlogu
                 | BaglantiIslemi::BaytBlogu(_)
         );
@@ -279,7 +280,15 @@ impl ToplayanBaglanti {
         match islem {
             BaglantiIslemi::SatirOku => b.satir_oku(None, ayar.bosta_suresi_ms),
             BaglantiIslemi::SatirOkuSureli(ms) => b.satir_oku(Some(*ms), ayar.bosta_suresi_ms),
-            BaglantiIslemi::BaytOku(adet) => b.bayt_oku(*adet, &ayar),
+            BaglantiIslemi::BaytOku(adet) => b.bayt_oku(*adet, &ayar, false),
+            BaglantiIslemi::HamOku(adet) => b.bayt_oku(*adet, &ayar, true),
+            BaglantiIslemi::HamYaz(bayt) => {
+                if bayt.len() > ayar.satir_siniri {
+                    return BaglantiSonucu::hata("boyut_aşımı", "ham yazma satır sınırını aşıyor");
+                }
+                b.ham_giden.extend_from_slice(bayt);
+                BaglantiSonucu::Tamam(bayt.len() as i64)
+            }
             BaglantiIslemi::NoktaBlogu | BaglantiIslemi::BaytBlogu(_) => {
                 let sonuc = b.blok_al(islem, &ayar, kapaniyor, blok_sirasi);
                 if let BaglantiSonucu::Blok { yol, .. } = &sonuc {
@@ -373,7 +382,10 @@ impl SahteBaglanti {
         }
     }
 
-    fn bayt_oku(&mut self, adet: i64, ayar: &BaglantiAyari) -> BaglantiSonucu {
+    fn bayt_oku(&mut self, adet: i64, ayar: &BaglantiAyari, ham: bool) -> BaglantiSonucu {
+        if adet < 0 {
+            return BaglantiSonucu::hata("geçersiz", "bayt sayısı negatif olamaz");
+        }
         if adet as u64 > ayar.satir_siniri as u64 {
             return BaglantiSonucu::hata("boyut_aşımı", crate::ag_satiri::BAYT_OKUMA_SINIRI);
         }
@@ -382,11 +394,20 @@ impl SahteBaglanti {
             return BaglantiSonucu::hata("kapandı", "bağlantı yok");
         };
         match okuyucu.bayt_al(adet as usize) {
+            Some(bayt) if ham => BaglantiSonucu::Baytlar(bayt),
             Some(bayt) => match bayt_metni(bayt) {
                 Ok(metin) => BaglantiSonucu::Satir(metin),
                 Err(hata) => BaglantiSonucu::hata(hata.turu(), hata.mesaji()),
             },
-            None => self.veri_yok("baytlar süresi içinde gelmedi", true),
+            None => {
+                let eksik = ham && okuyucu.tamponlu_bayt() > 0;
+                match self.veri_yok("baytlar süresi içinde gelmedi", true) {
+                    BaglantiSonucu::Hata(tur, _) if eksik && tur == "kapandı" => {
+                        BaglantiSonucu::hata("eksik", "ham bayt akışı yarım kaldı")
+                    }
+                    sonuc => sonuc,
+                }
+            }
         }
     }
 
@@ -483,9 +504,13 @@ impl SahteBaglanti {
                 "TLS el sıkışması başarısız ya da süresinde bitmedi",
             );
         };
-        if kayit.dogrulandi && !kayit.sunucu_adi.eq_ignore_ascii_case(ad) {
-            kayit.dogrulandi = false;
-            kayit.dogrulama_hatasi = "ad_uyuşmuyor".into();
+        if !kayit.sunucu_adi.eq_ignore_ascii_case(ad) {
+            kayit.dane_ta_sha256.clear();
+            kayit.dane_ta_spki_sha256.clear();
+            if kayit.dogrulandi {
+                kayit.dogrulandi = false;
+                kayit.dogrulama_hatasi = "ad_uyuşmuyor".into();
+            }
         }
         kayit.sunucu_adi = ad.to_ascii_lowercase();
         self.tls = true;

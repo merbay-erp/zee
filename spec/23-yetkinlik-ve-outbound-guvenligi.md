@@ -287,9 +287,11 @@ TANIMLI: Başarılı bağlanma `Sonuç<Sözlük>{uzak_adres, uzak_kapı, yerel_k
 
 ZORUNLU: Bağlanma `min(Zee son tarihi, 30 sn)` ile sınırlıdır. Görev başına aynı anda bir giden bağlantı olur, ikincisi `zaten_bağlı` verir; dinleyici görevinde giden bağlantı açmak `geçersiz`dir. Süreç başına en çok 16 açık giden bağlantı olur (`sınır`). Eşzamanlı görev ve program koşusu biterken kendi açtığı giden bağlantıyı kapatır.
 
-TANIMLI: `bağlantıda TLS istemcisi başlatmayı dene "<ad>" ile` yalnız giden bağlantıda istemci STARTTLS başlatır ve `Sonuç<Sözlük>{doğrulandı, doğrulama_hatası, sürüm, takım, sunucu_adı, sertifika_sha256, spki_sha256, zincir_sha256, zincir_spki_sha256}` verir. Sunucu adı ASCII DNS adıdır; IP, sonda nokta ya da tek etiket `geçersiz`dir.
+TANIMLI: `bağlantıda TLS istemcisi başlatmayı dene "<ad>" ile` yalnız giden bağlantıda istemci STARTTLS başlatır ve `Sonuç<Sözlük>{doğrulandı, doğrulama_hatası, sürüm, takım, sunucu_adı, sertifika_sha256, spki_sha256, zincir_sha256, zincir_spki_sha256, dane_ta_sha256, dane_ta_spki_sha256}` verir. Sunucu adı ASCII DNS adıdır; IP, sonda nokta ya da tek etiket `geçersiz`dir.
 
 ZORUNLU: PKIX doğrulamasının sonucu `doğrulandı` (`evet`/`hayır`) ve `doğrulama_hatası` (`ad_uyuşmuyor`, `süresi_dolmuş`, `henüz_geçerli_değil`, `bilinmeyen_yayıncı`, `iptal`, `geçersiz_sertifika`) alanlarında açıkça raporlanır; PKIX hatası el sıkışmayı durdurmaz ama el sıkışma imzası her durumda raporlanan SPKI'nin anahtarıyla doğrulanır. Kökler `webpki-roots`'tur; zincir en çok 10 sertifikadır.
+
+ZORUNLU: `dane_ta_sha256` ve `dane_ta_spki_sha256` yalnız el sıkışma imzası ve istenen MX adı doğrulandığında, sunulan yapraktan kendisine geçerli bir sunucu sertifikası yolu kurulan her ayrı CA için sırasıyla sertifika ve SPKI SHA-256 özetlerini verir. Her aday tek güven çapası olarak ayrı sınanır. Yaprak, yaprağın anahtarını kullanan aday ve ilgisiz sertifikalar dışarıda kalır. İki liste sunulan sırada, küçük onaltılık ve tek boşlukla ayrılmıştır. Yol yoksa veya eski bir TLS izi oynatılıyorsa iki alan da boştur. Sunulan zincir özetleri tek başına yol kanıtı sağlamaz. PKIX sonucu ve DNSSEC ile doğrulanmış TLSA eşlemesi ayrı denetimlerdir.
 
 YASAK: STARTTLS yanıtından sonra ara bellekte şifresiz veri varsa yükseltme yapılmaz; bağlantı kapanır ve `tür=tls` döner (CVE-2011-1575 sınıfı).
 

@@ -64,6 +64,9 @@ pub fn referans_spki(sertifika: &[u8]) -> Option<&[u8]> {
 
 pub fn denetle(baytlar: &[u8]) {
     let zee = dil::ag_satiri::x509::spki_dilimi(baytlar);
+    if dil::ag_satiri::x509::ca_adayi(baytlar) {
+        assert!(zee.is_some(), "CA adayı eksiksiz SPKI içermeli");
+    }
     assert_eq!(zee, referans_spki(baytlar), "referans okuyucuyla ayrılık");
     if let Some(spki) = zee {
         let bas = spki.as_ptr() as usize - baytlar.as_ptr() as usize;

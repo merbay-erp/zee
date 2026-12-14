@@ -23,6 +23,7 @@ use rustls::pki_types::{CertificateDer, PrivateKeyDer, ServerName, UnixTime};
 use rustls::{CertificateError, DigitallySignedStruct, SignatureScheme};
 use sha2::{Digest, Sha256};
 use std::sync::{Arc, Mutex, OnceLock};
+use std::time::{Duration, Instant};
 
 /// PEM zinciri ve anahtarı için okuma üst sınırı.
 const AZAMI_PEM_BAYTI: usize = 64 * 1024;
@@ -126,7 +127,13 @@ fn test_koklerini_ekle(kokler: &mut rustls::RootCertStore) {
 #[cfg(not(debug_assertions))]
 fn test_koklerini_ekle(_: &mut rustls::RootCertStore) {}
 
-type DogrulamaSonucu = Arc<Mutex<Option<Result<(), rustls::Error>>>>;
+#[derive(Debug)]
+struct ElSikisma {
+    pkix: Result<(), rustls::Error>,
+    an: UnixTime,
+}
+
+type DogrulamaSonucu = Arc<Mutex<Option<ElSikisma>>>;
 
 /// PKIX sonucunu kaydedip el sıkışmayı sürdüren doğrulayıcı. İmza
 /// doğrulamaları iç doğrulayıcıya bırakılır (atlanmaz).
@@ -155,7 +162,10 @@ impl ServerCertVerifier for KayitliDogrulayici {
             .verify_server_cert(uc, araciler, ad, ocsp, simdi)
             .map(|_| ());
         if let Ok(mut yuva) = self.sonuc.lock() {
-            *yuva = Some(sonuc);
+            *yuva = Some(ElSikisma {
+                pkix: sonuc,
+                an: simdi,
+            });
         }
         Ok(ServerCertVerified::assertion())
     }
@@ -206,10 +216,73 @@ fn onaltilik(bayt: &[u8]) -> String {
     bayt.iter().map(|b| format!("{b:02x}")).collect()
 }
 
+/// K-397 B4c: her çapa için yalnız o sertifikayı içeren bir depo.
+/// Sunulan sıra yol kanıtı değildir. PKIX kökleri bu denetime katılmaz.
+/// En çok dokuz çapa denemesi, aynı el sıkışma anı ve tek MX adı.
+fn dane_ta_yollarini_bul(kayit: &mut TlsIstemciKaydi, zincir: &[CertificateDer<'_>], an: UnixTime) {
+    use rustls::client::{verify_server_cert_signed_by_trust_anchor, verify_server_name};
+    use rustls::server::ParsedCertificate;
+
+    let [uc, digerleri @ ..] = zincir else {
+        return;
+    };
+    if digerleri.is_empty()
+        || zincir.len() > dil::ag_satiri::AZAMI_TLS_ZINCIRI
+        || kayit.spki_sha256.is_empty()
+    {
+        return;
+    }
+    let Ok(ad @ ServerName::DnsName(_)) = ServerName::try_from(kayit.sunucu_adi.as_str()) else {
+        return;
+    };
+    let Ok(yaprak) = ParsedCertificate::try_from(uc) else {
+        return;
+    };
+    if verify_server_name(&yaprak, &ad).is_err() {
+        return;
+    }
+    let algoritmalar = saglayici().signature_verification_algorithms;
+    for (sira, aday) in digerleri.iter().enumerate() {
+        let spki = &kayit.zincir_spki_sha256[sira + 1];
+        let ozet = &kayit.zincir_sha256[sira + 1];
+        if spki.is_empty()
+            || spki == &kayit.spki_sha256
+            || digerleri[..sira].contains(aday)
+            || !dil::ag_satiri::x509::ca_adayi(aday.as_ref())
+        {
+            continue;
+        }
+        let mut depo = rustls::RootCertStore::empty();
+        if depo.add(CertificateDer::from(aday.as_ref())).is_err() {
+            continue;
+        }
+        let aracilar: Vec<_> = digerleri
+            .iter()
+            .filter(|s| *s != aday && *s != uc)
+            .map(|s| CertificateDer::from(s.as_ref()))
+            .collect();
+        if verify_server_cert_signed_by_trust_anchor(
+            &yaprak,
+            &depo,
+            &aracilar,
+            an,
+            algoritmalar.all,
+        )
+        .is_ok()
+        {
+            kayit.dane_ta_sha256.push(ozet.clone());
+            kayit.dane_ta_spki_sha256.push(spki.clone());
+        }
+    }
+}
+
 /// Bağlantının bayt kanalı: düz TCP ya da `rustls` sunucu/istemci oturumu.
 /// `Read`/`Write` düz metin verir; TLS kayıtları engellemeyen sokete taşınır.
 pub(crate) struct Kanal {
     pub(crate) akis: std::net::TcpStream,
+    /// K-471: yalnız soketin kabul ettiği baytlar ilerleme sayılır.
+    yazma_suresi: Option<Duration>,
+    yazma_sonu: Option<Instant>,
     tls: Option<Box<rustls::Connection>>,
     /// K-397: istemci oturumunun PKIX sonucu ve istenen sunucu adı.
     istemci: Option<(DogrulamaSonucu, String)>,
@@ -221,9 +294,11 @@ fn tls_hatasi(_: rustls::Error) -> std::io::Error {
 }
 
 impl Kanal {
-    pub(crate) fn duz(akis: std::net::TcpStream) -> Self {
+    pub(crate) fn duz(akis: std::net::TcpStream, yazma_ms: Option<i64>) -> Self {
         Self {
             akis,
+            yazma_suresi: yazma_ms.map(|ms| Duration::from_millis(ms as u64)),
+            yazma_sonu: None,
             tls: None,
             istemci: None,
         }
@@ -264,8 +339,9 @@ impl Kanal {
         let (Some(tls), Some((sonuc, ad))) = (self.tls.as_ref(), self.istemci.as_ref()) else {
             return kayit;
         };
-        let pkix = sonuc.lock().ok().and_then(|mut yuva| yuva.take());
-        match pkix {
+        let el_sikisma = sonuc.lock().ok().and_then(|mut yuva| yuva.take());
+        let an = el_sikisma.as_ref().map(|s| s.an);
+        match el_sikisma.map(|s| s.pkix) {
             Some(Ok(())) => kayit.dogrulandi = true,
             Some(Err(hata)) => kayit.dogrulama_hatasi = dogrulama_hatasi_adi(&hata).into(),
             None => kayit.dogrulama_hatasi = "geçersiz_sertifika".into(),
@@ -277,7 +353,8 @@ impl Kanal {
         kayit.takim = tls
             .negotiated_cipher_suite()
             .map_or_else(|| "?".into(), |s| format!("{:?}", s.suite()));
-        for sertifika in tls.peer_certificates().unwrap_or_default() {
+        let zincir = tls.peer_certificates().unwrap_or_default();
+        for sertifika in zincir {
             kayit
                 .zincir_sha256
                 .push(onaltilik(&Sha256::digest(sertifika.as_ref())));
@@ -295,6 +372,9 @@ impl Kanal {
         if kayit.spki_sha256.is_empty() && kayit.dogrulandi {
             kayit.dogrulandi = false;
             kayit.dogrulama_hatasi = "geçersiz_sertifika".into();
+        }
+        if let Some(an) = an.filter(|_| !tls.is_handshaking()) {
+            dane_ta_yollarini_bul(&mut kayit, zincir, an);
         }
         kayit
     }
@@ -319,6 +399,26 @@ impl Kanal {
         self.tls.as_ref().is_some_and(|t| t.wants_write())
     }
 
+    /// K-471: kuyruk ilk kez dolu kaldığında süreyi başlat. Yeni bir
+    /// parçayı kuyruğa almak veya POLLOUT almak süreyi yenilemez.
+    pub(crate) fn ciktiyi_izle(&mut self, duz_bekliyor: bool) {
+        if let Some(sure) = self.yazma_suresi {
+            if !duz_bekliyor && !self.yazma_bekliyor() {
+                self.yazma_sonu = None;
+            } else {
+                self.yazma_sonu.get_or_insert_with(|| Instant::now() + sure);
+            }
+        }
+    }
+
+    pub(crate) fn yazma_sonu(&self) -> Option<Instant> {
+        self.yazma_sonu
+    }
+
+    pub(crate) fn yazma_suresi_doldu(&self) -> bool {
+        self.yazma_sonu.is_some_and(|son| Instant::now() >= son)
+    }
+
     /// Bekleyen TLS kayıtlarını engellemeden sokete yazar.
     pub(crate) fn tls_bosalt(&mut self) -> std::io::Result<()> {
         let Some(tls) = self.tls.as_mut() else {
@@ -327,7 +427,13 @@ impl Kanal {
         while tls.wants_write() {
             match tls.write_tls(&mut self.akis) {
                 Ok(0) => return Err(std::io::ErrorKind::WriteZero.into()),
-                Ok(_) => {}
+                Ok(_) => {
+                    // rustls::Writer yalnız belleğe alır. Burada write_tls
+                    // gerçekten TCP'ye yazdı (okuma sırasında da olabilir).
+                    if let (Some(son), Some(sure)) = (&mut self.yazma_sonu, self.yazma_suresi) {
+                        *son = Instant::now() + sure;
+                    }
+                }
                 Err(e) if e.kind() == std::io::ErrorKind::WouldBlock => return Ok(()),
                 Err(e) if e.kind() == std::io::ErrorKind::Interrupted => {}
                 Err(e) => return Err(e),
@@ -338,6 +444,14 @@ impl Kanal {
 
     /// Gelen TLS kayıtlarını işler; `Ok(true)` el sıkışma bitti.
     pub(crate) fn el_sikis(&mut self) -> std::io::Result<bool> {
+        let sonuc = self.el_sikismayi_ilerlet();
+        // El sıkışırken düz tampon boştur. Son TLS kaydı burada da
+        // çıkabilir; boş kuyrukta eski süre işletilmez.
+        self.ciktiyi_izle(false);
+        sonuc
+    }
+
+    fn el_sikismayi_ilerlet(&mut self) -> std::io::Result<bool> {
         loop {
             self.tls_bosalt()?;
             let Some(tls) = self.tls.as_mut() else {
@@ -415,7 +529,13 @@ impl std::io::Read for Kanal {
 impl std::io::Write for Kanal {
     fn write(&mut self, veri: &[u8]) -> std::io::Result<usize> {
         let Some(tls) = self.tls.as_mut() else {
-            return self.akis.write(veri);
+            let n = self.akis.write(veri)?;
+            if n > 0 {
+                if let (Some(son), Some(sure)) = (&mut self.yazma_sonu, self.yazma_suresi) {
+                    *son = Instant::now() + sure;
+                }
+            }
+            return Ok(n);
         };
         let n = tls.writer().write(veri)?;
         self.tls_bosalt()?;

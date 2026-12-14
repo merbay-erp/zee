@@ -18,6 +18,11 @@ pub(super) struct DepoDurumu {
     pub(super) sonraki_olusturma_sirasi: u64,
     pub(super) oturumlar: BTreeMap<String, Oturum>,
     pub(super) oranlar: BTreeMap<String, OranKaydi>,
+    #[cfg_attr(
+        not(target_arch = "wasm32"),
+        serde(default, skip_serializing_if = "Option::is_none")
+    )]
+    pub(super) nesiller: Option<super::nesil::Nesiller>,
 }
 
 impl Default for DepoDurumu {
@@ -28,6 +33,7 @@ impl Default for DepoDurumu {
             sonraki_olusturma_sirasi: 0,
             oturumlar: BTreeMap::new(),
             oranlar: BTreeMap::new(),
+            nesiller: None,
         }
     }
 }
@@ -72,12 +78,22 @@ impl Depo {
 
     pub(super) fn oturum_islemlerini_uygula<F>(&self, islem: F) -> Result<OturumGeriAlma, String>
     where
-        F: FnMut(&mut DepoDurumu) -> Result<(), String>,
+        F: FnMut(&mut DepoDurumu) -> Result<Option<super::nesil::GeriAlma>, String>,
     {
         let mut islem = islem;
         self.guncelle(|durum| {
             let onceki = durum.oturumlar.clone();
-            islem(durum)?;
+            let sira = durum.degisiklik_sirasi.saturating_add(1);
+            let olusturma = durum.sonraki_olusturma_sirasi;
+            let nesiller = match islem(durum) {
+                Ok(nesiller) => nesiller,
+                Err(hata) => {
+                    // Bellek deposunda da kısmi silme/tahliye kalmamalı.
+                    durum.oturumlar = onceki;
+                    durum.sonraki_olusturma_sirasi = olusturma;
+                    return Err(hata);
+                }
+            };
             let mut anahtarlar = onceki.keys().cloned().collect::<BTreeSet<_>>();
             anahtarlar.extend(durum.oturumlar.keys().cloned());
             let kayitlar = anahtarlar
@@ -92,12 +108,16 @@ impl Depo {
                     })
                 })
                 .collect();
-            Ok(OturumGeriAlma { kayitlar })
+            Ok(OturumGeriAlma {
+                kayitlar,
+                nesiller,
+                sira,
+            })
         })
     }
 
     pub(super) fn oturum_islemlerini_geri_al(&self, geri: OturumGeriAlma) -> Result<(), String> {
-        if geri.kayitlar.is_empty() {
+        if geri.kayitlar.is_empty() && geri.nesiller.is_none() {
             return Ok(());
         }
         self.guncelle(|durum| {
@@ -108,6 +128,14 @@ impl Depo {
                             .into(),
                     );
                 }
+            }
+            for kayit in &geri.kayitlar {
+                if let Some(kullanici) = kayit.onceki.as_ref().and_then(|o| o.kullanici.as_deref()) {
+                    durum.nesli_denetle(kullanici, geri.sira)?;
+                }
+            }
+            if let Some(nesiller) = &geri.nesiller {
+                durum.nesilleri_geri_al(nesiller)?;
             }
             for kayit in &geri.kayitlar {
                 match &kayit.onceki {

@@ -397,6 +397,77 @@ fn giden_oturum_iz_kaydi_ve_oynatmasi_birebir() {
 }
 
 #[test]
+fn dane_ta_izi_cifti_ve_adi_korur_eski_izden_yol_uretmez() {
+    let program = dil::kaynagi_derle(&SMTP.replace(
+        r#"raporun "zincir_sha256" değeri yaz"#,
+        r#"raporun "dane_ta_sha256" değeri yaz
+        raporun "dane_ta_spki_sha256" değeri yaz"#,
+    ))
+    .unwrap();
+    let kaydet = |ad| {
+        let mut k = dogrulanmis_kayit(ad);
+        k.dane_ta_sha256 = vec![k.zincir_sha256[1].clone()];
+        k.dane_ta_spki_sha256 = vec![k.zincir_spki_sha256[1].clone()];
+        let mut kayit = IzKaydedenIo::yeni(hermetik(&["tcp://*:25"]));
+        kayit
+            .ic
+            .baglanti
+            .giden_sunuculari
+            .push_back(smtp_sunucusu(Some(k)));
+        calistir_io(&program, &mut kayit).unwrap();
+        (kayit.iz_metni().unwrap(), kayit.icine_al().cikti)
+    };
+    let oynat = |iz: &str, beklenen: &[String]| {
+        let mut tekrar = IzYenidenOynatici::yeni(iz).unwrap();
+        calistir_io(&program, &mut tekrar).unwrap();
+        assert_eq!(tekrar.cikti, beklenen);
+        tekrar.bitir().unwrap();
+    };
+    let (iz, cikti) = kaydet("mx1.alici.ornek");
+    assert!(cikti.ends_with(&["c".repeat(64), "d".repeat(64)]));
+    oynat(&iz, &cikti);
+
+    let hex = |m: &str| m.bytes().map(|b| format!("{b:02x}")).collect::<String>();
+    let tls_satiri = |metin: &str| {
+        metin
+            .lines()
+            .find(|s| {
+                s.contains("\tbaglanti_islemi\t3\t12\t")
+                    && s.split('\t').nth(7) == Some(hex("tls_istemci").as_str())
+            })
+            .unwrap()
+            .to_owned()
+    };
+    // İşlem adı ve çapa çifti zincirle tutarlı olmalı.
+    let satir = tls_satiri(&iz);
+    for (sira, bozuk) in [
+        (12, "baska.ornek".into()),
+        (13, "c".repeat(64)),
+        (14, "d".repeat(64)),
+        (
+            15,
+            ["a".repeat(64), "c".repeat(64), "e".repeat(64)].join(" "),
+        ),
+        (17, "a".repeat(64)),
+        (18, "b".repeat(64)),
+        (18, String::new()),
+    ] {
+        let mut alanlar: Vec<_> = satir.split('\t').map(str::to_owned).collect();
+        alanlar[sira] = hex(&bozuk);
+        assert!(IzYenidenOynatici::yeni(&iz.replace(&satir, &alanlar.join("\t"))).is_err());
+    }
+
+    // Adı tutmayan sahte sunucu da çapa kanıtı vermez. Bu kaydın boş
+    // çıktısını koruyarak eski on alanlı TLS sonucunu yeniden oynat.
+    let (bos_iz, bos_cikti) = kaydet("baska.ornek");
+    assert!(bos_cikti.ends_with(&[String::new(), String::new()]));
+    let satir = tls_satiri(&bos_iz);
+    let mut eski: Vec<_> = satir.split('\t').take(17).collect();
+    eski[3] = "10";
+    oynat(&bos_iz.replace(&satir, &eski.join("\t")), &bos_cikti);
+}
+
+#[test]
 fn eszamanli_gorevler_kendi_giden_baglantisini_tasir_ve_bitiste_kapatir() {
     let mut io = hermetik(&["tcp://*:25"]);
     for _ in 0..2 {

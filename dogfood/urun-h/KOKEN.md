@@ -59,6 +59,8 @@ kökü kanıt olarak anar.
 birleştirir. Boy satırı, ilk baytı ayırma, dosya özeti karşılaştırması ve
 `A2 NOOP` sınama içindir. Gerçek ileti veya hesap verisi içermez.
 [Çalıştırma ve kapsam](imap-literal-baytlari/README.md).
+[Doğrudan sürüm](imap-ham-baytlar/ana.dil) aynı ürün ihtiyacını dosya
+yetkisi olmadan sınar. İki küçültme de depo içindeki uyarlamalardır.
 
 ## K-390 ve K-397 — Boş MX listesinde doğrulama bilgisi
 
@@ -75,10 +77,98 @@ commit'teki Git nesnelerinin içeriğinden hesaplandı.
 [Küçültme](korpus/zm-r006-bos-mx.dil) tek adayı ve yalnız başka bir ada
 izin veren STS ilkesini sabitler. Boş MX listesinde TLSA doğrulaması
 tek başına STS denetimini kaldırmaz. `DANE denetle` çıktısı yalnızca
-sonraki denetimi seçer. Sertifika eşlemesi, gerçek teslim ve boş MX yanıtına
-ait doğrulama bilgisinin Zee'de okunması açık (GB-219).
+sonraki denetimi seçer. `AD için MX yanıtını almayı dene` sayesinde
+NODATA halinde yanıtın doğrulaması ve kanonik adı aynı sorgudan okunur.
+NXDOMAIN, Null MX ve farklı hedefe bu aday için TLSA sorgusu yapılmaz.
+Gerçek teslim ve üründe uygulanan ilkenin doğrulanması açık (GB-219).
 
 ```sh
 cd compiler
 cargo test --locked --test dns_surec_testi --test dns_testi
 ```
+
+## K-397 — DANE-TA ve MX adına doğrulanmış çapa (GB-223)
+
+[Çapa denetimi](korpus/zm-f041-dane-ta.dil) yukarıdaki
+`motor/kaynak/giden_tls.dil` ihtiyacına ve ZM-F041 giden STARTTLS
+akışına dayanan depo içi küçültmedir. Bir TLSA kaydını, iki ayrı
+DNS doğrulama sonucunu ve o MX'in STARTTLS raporunu alır. Deneme
+sertifikaları yerelde üretilir. [Süreç testi](../../compiler/tests/giden_baglanti_surec_testi.rs)
+örneği gerçek TLS oturumunda çalıştırır. DNS doğrulama değerlerini
+bu test sabit verir. TLSA eşleşmesi yoksa teslim komutu göndermez.
+İnternet teslimi ve gerçek ürünün geçişi kapsam dışındadır.
+
+```sh
+cd compiler
+cargo test --locked --test giden_baglanti_surec_testi --test giden_baglanti_testi dane_ta_
+```
+
+## ZM-ZEE-04, koleksiyon ve zamanlama (K-364, 14 Aralık 2026)
+
+Ürün H kaynağı `7a0f5dfa7356e9441de012058ebdaacdb75da166` için dosya
+içeriğinin SHA-256 değerleri aşağıdadır. [DAV kanıtı](dav-reproducer.md)
+ürün kimlik çözümünü ve eksik yöntemlerin sınırını açıklar.
+
+| Ürün dosyası | SHA-256 |
+|---|---|
+| `dav/kaynak/ana.dil` | `ebd91bd6f207d5644b976bf95d9aad122e7bb015d08d98cafefaab46866789f5` |
+| `docs/plan/rekabet-durum.md` | `e5f81ae2c8e9fdfb437088a07da0ab9ea7dd606ca97ac418347b76c8f28a0a12` |
+| `docs/isletim/dav.md` | `2b9ef45edf6d70fcaf339184109881c127a2a695df826c809a01f2943565836b` |
+
+## K-471, ZM-ZEE-05 — IMAP yanıtında yazma ilerlemesi
+
+Ürün H'nin `7a0f5dfa7356e9441de012058ebdaacdb75da166` commit'indeki Git
+nesnelerinin içeriğinden hesaplanan SHA-256 değerleri aşağıdadır.
+
+| Ürün kaynağı | Gereksinim | SHA-256 |
+|---|---|---|
+| `docs/plan/rekabet-durum.md:59,71` | Yazma ilerlemesi durunca ayrı sürede kapatma ve üç milyon satırlık gerçek soket denemesi | `e5f81ae2c8e9fdfb437088a07da0ab9ea7dd606ca97ac418347b76c8f28a0a12` |
+| `imap/proje.dil:20` | Okuma için 1800 saniye boşta süresi | `af1a8d7353edec521eb96c0f7071b99a626919c2c4824c68a471c2c6abe9451d` |
+| `imap/kaynak/imap_ileti.dil:212–247` | Satır yazma hatasında kapatma ve her 500 bin satırdan sonra adım bütçesi için kısa okuma | `6ddf809214ea656e840a5f2caf826fd64b9b10a7a8753a6ce50041b2aba51beb` |
+
+[IMAP küçültmesi](imap-yazma-suresi/ana.dil) tek bir FETCH yanıtı üretir.
+Gerçek posta ve SQL kullanmaz. Yanıtın arasına bir okuma girmez. Test
+dinleyicinin adını ve yerel bağlantı noktasını değiştirir. Okumayan
+istemci için [projedeki](imap-yazma-suresi/proje.dil) 1800 ve 2 saniyeyi,
+ilerleyen istemci için 1 ve 4 saniyeyi kullanır. İki durumda da başka bir
+istemcinin NOOP komutu çalışır. İkinci test release profilinde üç milyon
+satırı sıra, UID ve CRLF dahil karşılaştırır, tek bitiş satırı ve EOF ister.
+Günlük debug koşusu 150 bin satır kullanır.
+
+```sh
+cd compiler
+cargo test --locked --release --test ag_baglantisi_surec_testi --test ag_baglantisi_tls_testi --bin dil yazma_suresi_
+```
+
+Bu depo içi deneme ürünün kendi kurulumunda yapılacak kabulün yerini
+tutmaz. Ürün sürümünün yükseltilmesi ve geçici okumanın kaldırılması
+ürün ekibinin doğrulamasını bekliyor.
+
+## K-404 — Parola değişiminde yarışan web oturumları
+
+Ürün H için incelenen commit `5aa0a58afe86842eb33095f3195d6d84a3b1e6bc`.
+Özetler bu commit'teki Git nesnelerinin içeriğinden hesaplandı.
+
+| Dosya | Gözlem | SHA-256 |
+|---|---|---|
+| `web/kaynak/rota_posta.dil:1461–1487` | Kanonik adres ve Argon2id doğrulamasından sonra ara MFA rolü ya da normal oturum açılıyor. | `87b1b45c7fe89da50319b9b883ff75d3b20684f39a5ee67b8ab7645258abddd0` |
+| `web/kaynak/rota_ayarlar.dil:497–530` | Değişim sonrası diğer oturumlar tek tek iptal ediliyor ve geçerli oturum döndürülüyor. | `629cc304695be802776ff4c1403797457d6d868cad07cf9cfc21f70743841085` |
+| `web/kaynak/rota_parola.dil:86–115` | Sıfırlama tamamlanınca listedeki bütün oturumlar iptal ediliyor. | `5eec1329604827a808c94e1f04b634bf97b86d0f3a30c0b800e337a799f89550` |
+
+[Küçültme](korpus/k404-oturum-iptali.dil) tek sentetik kullanıcı ve
+geçici bir PHC dosyası kullanır. Sınama, müşteri verisi kullanmadan iki
+gerçek `dil` sürecini aynı oturum deposuna bağlar. Birinci sırada eski
+parola doğrulandıktan sonra giriş durur. Diğer işçi parolayı değiştirir
+ve giriş 503 ile çerezsiz reddedilir. İkinci sırada toplu iptal
+hazırlandıktan sonra giriş tamamlanır. İptal kaydedilince eski oturum
+iki işçide de 401 alır. Yeni parola ve başka kullanıcı çalışır.
+
+```sh
+cd compiler
+cargo test --locked --test web_cok_surec_testi k404
+```
+
+Üründeki PostgreSQL satır kilidi, MFA akışı, tek kullanımlık sıfırlama
+jetonu ve yeni çağrının ürüne taşınması bu sınamanın dışında kalır.
+[Geçiş rehberi](../../docs/web-production-profili.md) bağımsız kayıtların
+uzlaştırmasını açıklar.

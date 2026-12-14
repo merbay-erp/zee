@@ -127,20 +127,37 @@ döndürmek ve ham belirteç/CSRF açmamak ZORUNDADIR. Her iki işlem `web-oturu
 yetkinliğine ve istek transaction'ına bağlıdır; ortak kalıcı depoda worker ve
 restart sınırlarını aşan iptal aynı cevabın commit/rollback semantiğini izler.
 
-TANIMLI (K-404): Parola değişimi ya da sıfırlaması sonrası kullanıcının öteki
-oturumlarını kapatmak ayrı bir dil ilkeli değil, bu üç yüzeyin bileşimidir:
-rota `oturumun "kimlik"` değerini saklar, aynı kullanıcı için
-`web oturumlarını listelemeyi dene` sonucunu gezer, kimliği geçerli
-oturumunkine eşit olmayan her kaydı `web oturumunu iptal etmeyi dene` ile
-iptal eder; geçerli oturum korunur ya da aynı istekte `oturuma al` ile yeni
-belirteç ve CSRF'e döndürülür (eski belirteç geçersizdir). Bileşim tek istek
-transaction'ıdır: başarıda iptaller ve döndürme birlikte commit edilir, rota
-hatasında hiçbiri uygulanmaz; başka kullanıcının oturumu etkilenmez. Oturumsuz
-"parolamı unuttum" akışı aynı listeyi koşulsuz iptal eder. Listeleme yalnız
-commit edilmiş oturumları görür; değişimle yarışan ve eski parolayla doğrulanmış
-eşzamanlı girişin oturumunu yakalamak uygulamanın görevidir
-([web-production-profili.md](../docs/web-production-profili.md) "Parola
-değişiminde öteki oturumları kapatma").
+K-404 kapsamında `kullanıcı ile web oturumlarını iptal etmeyi dene`
+TANIMLI bir `Sonuç<TamSayı>` ifadesidir. `web-oturumu` yetkinliği ve CSRF
+doğrulanmış istek gerekir. GET ve HEAD üzerinden çağrı T045, Metin dışında
+argüman T034 verir. Hedef, uygulamanın kimliğini doğruladığı 1–1024 baytlık
+kanonik kullanıcı adıdır. İstek en çok 4096 farklı hedef alır. İlk kabul
+oturum olmasa da 1, aynı istekte aynı kullanıcı için tekrar 0 döndürür.
+Bunlar silinen kayıt sayısı değildir. Tekrar da o ana kadar açılmış oturumu
+iptal eder. Geçersiz hedef, aşım ve doğrulanmamış istek C022 kodlu başarısız
+sonuç verir. Uygulama yetkiyi denetler. IO izindeki toplu iptal olayının
+tek argümanı kullanıcı adının SHA-256 özetidir.
+
+K-404 toplu iptalinde sunucunun parola doğrulanmadan önceki istek
+başlangıç sırasını kullanması ZORUNLUDUR. Ortak depoda aynı kilit altında,
+hedef kullanıcı için daha yeni bir iptal varsa geciken giriş ya da iptal
+çerezsiz 503 alır. Aksi halde toplu iptal, o anda kayıtlı tüm hedef
+oturumları siler ve kullanıcı neslini ilerletir. Aynı istekte iptalden sonra
+`oturuma al` ile açılan oturum yeni belirteç ve CSRF ile kaydedilir. Diğer
+kullanıcıların oturumları korunur. Rota hatası hiçbir iptali yayımlamaz.
+Koşullu geri alma oturumlar ve nesil için birlikte çalışır, araya giren daha
+yeni iptali geri çeviremez.
+
+K-404 için ilk toplu iptalde `.zee/web-durumu-v1.json` dosyasının iç
+biçimi 1'den 2'ye geçer. Bu geçişte önceki oturumların ve oran kayıtlarının
+korunması ZORUNLUDUR. En çok 4096 kullanıcı özetinin son iptal sırası tutulur.
+Taşmada en eski sıra ve o sıradaki tüm anahtarlar çıkarılır. Son çıkarılan
+sıradan önce başlayan giriş ve toplu iptaller güvenle ayırt edilemediği için
+reddedilir. Biçim 2'de eksik ya da bozuk nesil bilgisi depo reddidir.
+
+K-188 listesi ile tekil iptal döngüsü geçerli kalır. Bu döngü yalnızca
+listede görünen oturumlara ulaşır. [Geçiş ve ürün işlemi](../docs/web-production-profili.md)
+ortak deponun sınırını ve ayrı parola kaydının uzlaştırılmasını açıklar.
 
 ## 3. CSRF
 
@@ -449,7 +466,9 @@ ZORUNLU: Okunan satır yalnız CRLF ile biter ve CRLF'siz verilir. Çıplak LF, 
 
 ZORUNLU: Bir okuma çağrısı tam satırı en çok `bağlantı_boşta_süresi` bekler; süre çağrının başından mutlaktır ve aralıklı bayt gelişi onu uzatmaz (`tür=zaman_aşımı`). Etkin Zee son tarihi (`içinde`) okuma ve yazma beklemesinde de denetlenir; dolarsa bekleme noktasında Ç001 iptali olur ve yalnız o son tarihin `yetişmezse` kolu çalışır. Bağlantı görevinin tamamı `bağlantı_ömrü` mutlak son tarihine bağlıdır.
 
-ZORUNLU: Yazılan satıra CRLF'yi çalışma zamanı ekler; CR, LF, NUL ya da TAB dışı denetim karakteri içeren ya da CRLF dahil satır sınırını aşan Metin yazılmaz (`tür=yazılamadı`). Giden tampon bağlantı başına 64 KiB'tır; dolunca yazma görevi askıya alınır (geri basınç) ve tampon `bağlantı_boşta_süresi` içinde boşalmazsa yazma `tür=yazılamadı` olur. `bağlantıya … satırını yaz` cümlesinin hatası yalnız o bağlantı görevini C030 ile bitirir.
+ZORUNLU: Yazılan satıra CRLF'yi çalışma zamanı ekler; CR, LF, NUL ya da TAB dışı denetim karakteri içeren ya da CRLF dahil satır sınırını aşan Metin yazılmaz (`tür=yazılamadı`). Giden tampon bağlantı başına 64 KiB'tır. Dolunca yazma görevi askıya alınır (geri basınç). Ayrı yazma süresi bildirilmemişse yer açılmasını bekleyen yazma çağrısı `bağlantı_boşta_süresi` dolunca `tür=yazılamadı` döner. `bağlantıya … satırını yaz` cümlesinin hatası yalnız o bağlantı görevini C030 ile bitirir.
+
+ZORUNLU (K-471, ZM-ZEE-05): `bağlantı_yazma_süresi` bildirilmişse TCP bağlantısında gönderilmeyi bekleyen ilk çıktı süreyi başlatır. Düz tampon ve TLS kayıtları boşalınca sayaç durur. Yalnız soketin kabul ettiği pozitif bayt sayısı süreyi yeniler. Kuyruğa ekleme, okunabilirlik ve yazılabilirlik bildirimi süreyi uzatmaz. Satır, parça, ham bayt ve dosya aktarımında süre dolunca yalnız ilgili bağlantı kapanır. Bekleyen yazma `tür=yazılamadı`, bekleyen okuma `tür=kapandı` döner. Okuma, el sıkışması, dosya aktarımı, Zee son tarihi ve bağlantı ömrünün mutlak sınırları ayrıca yürür.
 
 ZORUNLU (K-428): Başarıyla dönen yazma, parça yazımı ya da dosyadan aktarımın baytları giden tamponda ya da gönderilmemiş TLS kaydı olarak kalabilir. Bağlantı görevi ardından okuma (satır, bayt, blok, TLS el sıkışması) için askıya alındığında ya da scheduler'sız programda engelleyerek beklediğinde bu çıktı karşı taraf okudukça boşaltılmaya devam eder: bekleme okunabilirliğin yanında yazılabilirliği de izler. Okuma beklemesi bekleyen çıktıyı dondurmaz; yalnız yazılabilirlik okuma görevini uyandırmaz ve okuma süresini uzatmaz; boşaltma hatası bağlantıyı kırık sayar ve okuma `tür=kapandı` döner.
 
@@ -467,7 +486,7 @@ ZORUNLU: Bağlantı scheduler'ı başlayınca `NOTIFY_SOCKET` varsa `READY=1` g�
 
 ZORUNLU: Bağlantı bloğu `ağ-dinleyici` yetkinliği ister (spec/23); bildirimli projede yetkinlik yoksa T054, `--güvenli` çocuk modunda C030'dur. Bağlantı olay beklemesi ve her bağlantı işlemi (oku, yaz, kapat, engelleyici bekleme, günlük) IO izine girer; aynı izle yeniden oynatma aynı sırayı ve çıktıyı üretir.
 
-TANIMLI: `proje.dil` bağlantı ayarları isteğe bağlı sabit değerlerdir: `bağlantı_sınırı` 1–4096 (varsayılan 64), `uzak_adres_bağlantı_sınırı` 1–`bağlantı_sınırı` (varsayılan 8, genel sınırdan büyükse ona çekilir), `bağlantı_satır_sınırı` 64–65536 bayt (varsayılan 1000), `bağlantı_boşta_süresi` 1–3600 saniye (varsayılan 300), `bağlantı_ömrü` 1–86400 saniye (varsayılan 3600), `bağlantı_dolu_yanıtı` en çok 512 baytlık yazdırılabilir ASCII, `bağlantı_blok_sınırı` 1024–1073741824 bayt (varsayılan 33554432; A2c). Aralık dışı ya da sabit olmayan değer, kuralı bozan ret satırı, genel sınırı aşan uzak adres sınırı ve `dinleyiciler` bildirimi olmadan bağlantı ayarı P020'dir.
+TANIMLI: `proje.dil` bağlantı ayarları isteğe bağlı sabit değerlerdir: `bağlantı_sınırı` 1–4096 (varsayılan 64), `uzak_adres_bağlantı_sınırı` 1–`bağlantı_sınırı` (varsayılan 8, genel sınırdan büyükse ona çekilir), `bağlantı_satır_sınırı` 64–65536 bayt (varsayılan 1000), `bağlantı_boşta_süresi` 1–3600 saniye (varsayılan 300), `bağlantı_yazma_süresi` 1–3600 saniye (varsayılan yok), `bağlantı_ömrü` 1–86400 saniye (varsayılan 3600), `bağlantı_dolu_yanıtı` en çok 512 baytlık yazdırılabilir ASCII, `bağlantı_blok_sınırı` 1024–1073741824 bayt (varsayılan 33554432; A2c). Aralık dışı ya da sabit olmayan değer, kuralı bozan ret satırı, genel sınırı aşan uzak adres sınırı ve `dinleyiciler` bildirimi olmadan bağlantı ayarı P020'dir.
 
 TANIMLI (A2b): `proje.dil` `tls_sertifika_değişkeni` ve `tls_anahtar_değişkeni` PEM sertifika zincirini ve özel anahtarı taşıyan iki ayrı credential/ortam adıdır (A-Z, 0-9, _; değer değil ad); K-339 modeliyle önce `CREDENTIALS_DIRECTORY` dosyasından, yoksa ortamdan okunur. `tls_dinleyicileri` implicit TLS dinleyicilerinin (`dinleyiciler`deki) adlarıdır ve kimlik ister. Eksik, aynı ya da kurala uymayan ad, kimliksiz, bildirilmemiş ya da yinelenen TLS dinleyicisi P021'dir. Kimlik okunamaz, PEM çözülemez ya da anahtar sertifikayla uyuşmazsa süreç kaynak yürütülmeden çıkış 2 verir; özel anahtar baytı hiçbir zaman Zee değeri, IO izi, günlük ya da tanı metni olmaz.
 
@@ -555,13 +574,13 @@ TANIMLI: Doğrulama ilkelleri `guvenlik::uygulama_parolasi` içinde tanımlıdı
 
 ## RFC-0047 dilim C — DAV istemci rotası: kimlik, CSRF muafiyeti ve ayrı origin
 
-ZORUNLU: Native adaptör isteği gövde, oturum ve `Origin` işinden önce derlenen DAV yol kümesinden (sorgusuz yol, tam ya da önekli; yöntem DAV yöntemi ya da OPTIONS) DAV sınıfı sayar. DAV isteğinde CSRF ve durum değiştiren yöntemin `Origin` zorunluluğu kalkar; ancak `Sec-Fetch-Site: cross-site` ya da beklenen origin'le (üretimde `dav_kökeni`, deneysel profilde `http://<Host>`) eşleşmeyen herhangi bir `Origin` başlığı rota çalışmadan 403'tür. İstek `Cookie` başlığı okunmaz, oturum anonim başlar, kayar yenileme yapılmaz ve yanıt hiçbir koşulda `Set-Cookie` taşımaz. Host, `Forwarded` ve HTTPS proxy denetimi aynen uygulanır.
+ZORUNLU: Native adaptör isteği gövde, oturum ve `Origin` işinden önce derlenen DAV yol kümesinden (sorgusuz yol, tam ya da önekli; yöntem DAV yöntemi ya da OPTIONS) DAV sınıfı sayar. POST yalnız açık bir DAV POST yoluyla eşleştiğinde bu sınıfa girer. DAV rotasının `istek` sözlüğündeki `yol` ve `yöntem` gerçek istek satırından alınır. Sorgu parametreleri bu alanları değiştiremez. DAV isteğinde CSRF ve durum değiştiren yöntemin `Origin` zorunluluğu kalkar; ancak `Sec-Fetch-Site: cross-site` ya da beklenen origin'le (üretimde `dav_kökeni`, deneysel profilde `http://<Host>`) eşleşmeyen herhangi bir `Origin` başlığı rota çalışmadan 403'tür. İstek `Cookie` başlığı okunmaz, oturum anonim başlar, kayar yenileme yapılmaz ve yanıt hiçbir koşulda `Set-Cookie` taşımaz. Host, `Forwarded` ve HTTPS proxy denetimi aynen uygulanır.
 
 ZORUNLU: Üretim profilinde (`--web-proxy`) DAV rotaları yalnız proje bildirimi `dav_kökeni` (yolsuz, kimliksiz HTTPS origin; `kriptografi` ve dolu `uygulama_parolası_anahtarları` ister, aksi P015) origin'inde sunulur. DAV yolu web origin'inde, çerezli rota DAV origin'inde Host denetiminden geçmez (400). Program DAV rotası taşıyorsa `dav_kökeni` bildirimsiz ya da web origin'iyle aynıysa sunucu açılmaz. `--deneysel-web` (yalnız loopback, K-400) Basic'i kabul eder.
 
-ZORUNLU: Kimlik yalnız tek `Authorization: Basic` başlığından gelir ve RFC-0047 §6 sırasıyla verilir: başlık yok/bozuk → 401; istemci + katlanmış kullanıcı (60 sn / 10) ya da istemci geneli (60 sn / 30) başarısız kovası doluysa 429 + `Retry-After` ve çözücü çağrılmaz; biçimsiz parola (hesap parolası dahil) çözücü çağrılmadan sahte karşılaştırmayla başarısızdır, Argon2id çalışmaz; çözücü kaydının özeti sabit zamanlı karşılaştırılır ve kayıttaki kullanıcı ASCII katlanmış Basic kullanıcı adıyla eşleşmelidir; her başarısızlık iki kovaya yazılır, başarı başarısız sayacı sıfırlamaz; başarılı kova (istemci + uygulama parolası kimliği, 60 sn / 600) doluysa 429; `kapsam` `salt_okuma` iken durum değiştiren yöntem (PUT, DELETE) 403'tür. Kimlik yok, kullanıcı yok ya da parola yanlış hepsi aynı sabit gövdeli 401 + `WWW-Authenticate: Basic realm="<beklenen origin>", charset="UTF-8"` alır. Gizli kısım adaptör sürecinde kalır; Zee'ye yalnız kullanıcı adı, önek ve çözücü kaydı görünür.
+ZORUNLU: Kimlik yalnız tek `Authorization: Basic` başlığından gelir ve RFC-0047 §6 sırasıyla verilir: başlık yok/bozuk → 401; istemci + katlanmış kullanıcı (60 sn / 10) ya da istemci geneli (60 sn / 30) başarısız kovası doluysa 429 + `Retry-After` ve çözücü çağrılmaz; biçimsiz parola (hesap parolası dahil) çözücü çağrılmadan sahte karşılaştırmayla başarısızdır, Argon2id çalışmaz; çözücü kaydının özeti sabit zamanlı karşılaştırılır ve kayıttaki kullanıcı ASCII katlanmış Basic kullanıcı adıyla eşleşmelidir; her başarısızlık iki kovaya yazılır, başarı başarısız sayacı sıfırlamaz; başarılı kova (istemci + uygulama parolası kimliği, 60 sn / 600) doluysa 429; `kapsam` `salt_okuma` iken tüm durum değiştiren yöntemler 403 alır. MKCALENDAR, MKCOL, PROPPATCH ve zamanlama POST'u yalnız `tam` kapsamında kabul edilir. Kaynak sahibi ve işlem izni ürünün denetimindedir. Kimlik yok, kullanıcı yok ya da parola yanlış hepsi aynı sabit gövdeli 401 + `WWW-Authenticate: Basic realm="<beklenen origin>", charset="UTF-8"` alır. Gizli kısım adaptör sürecinde kalır; Zee'ye yalnız kullanıcı adı, önek ve çözücü kaydı görünür.
 
-ZORUNLU (dilim D): DAV isteğinde gerçek adaptör `Content-Type`'ı yöntem başına denetler: PUT yalnız `text/calendar` ya da `text/vcard`, REPORT `application/xml` ya da `text/xml`, PROPFIND (gövde varsa) aynı XML türleri; `charset` varsa yalnız `utf-8`; eksik (PROPFIND dışında) ya da başka tür 415, birden çok `Content-Type` 400'dür. Gövde katı UTF-8'dir (geçersiz bayt 400). Yorumlayıcıya yalnız `Depth`, `If-Match`, `If-None-Match` ham değerleri verilir; güven başlıkları hiçbir zaman Zee değeri olmaz. ETag değeri başlığa yalnız kapalı etagc kümesiyle doğrulandıktan sonra girer (CR/LF ile başlık enjeksiyonu yok).
+ZORUNLU (dilim D): DAV isteğinde gerçek adaptör `Content-Type`'ı yöntem başına denetler. PUT yalnız `text/calendar` ya da `text/vcard`, zamanlama POST'u yalnız `text/calendar` kabul eder. REPORT, PROPPATCH, MKCALENDAR, MKCOL ve PROPFIND için XML türleri `application/xml` ve `text/xml` kabul edilir. PROPFIND ile gövdesiz MKCALENDAR ve MKCOL için tür atlanabilir. Diğer gövdeli yöntemlerde eksik tür, uygunsuz tür veya UTF-8 dışı `charset` 415, birden çok `Content-Type` 400 alır. Gövde katı UTF-8'dir (geçersiz bayt 400). Yorumlayıcıya yalnız `Depth`, `If-Match`, `If-None-Match` ham değerleri verilir; güven başlıkları hiçbir zaman Zee değeri olmaz. ETag değeri başlığa yalnız kapalı etagc kümesiyle doğrulandıktan sonra girer (CR/LF ile başlık enjeksiyonu yok).
 
 AÇIK: Kova eşikleri adaydır; başarılı kova eşiği ürünle iOS/Thunderbird ilk eşitleme ölçümünde bağlanır. 401 süresinin kullanıcı varlığından bağımsızlığının dağılım ölçümü ve macOS/iOS istemci kabulü RFC-0047 kabul ölçütleridir, bu dilimde yapılmadı. Normatif gerekçe: RFC-0047, ADR-182.
 

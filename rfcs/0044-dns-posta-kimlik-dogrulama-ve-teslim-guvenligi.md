@@ -575,13 +575,14 @@ Giden SMTP istemcisinin TLS'i `native-tls`'den, A2b sunucu TLS'iyle aynı
 ve `native-tls` bunu desteklemez. Mevcut aktarıcıya gönderim yolunun
 (K-210) taşınıp taşınmayacağı ayrı karardır (açık soru).
 
-### Örtük MX için gereken yanıt bilgisi (K-390/K-397, GB-219, taslak)
+### Örtük MX için gereken yanıt bilgisi (K-390/K-397, GB-219)
 
 ZeeMail 0.4.0'da tek başına boş liste bir teslim kararı vermeye yetmez.
-Mevcut sorgu ve kayıtlar değişmeden kalır. Ayrıntı isteyen çağıran aynı
-çözümün `durum`, `doğrulanmış`, kanonik ad ve kayıtlarını birlikte
-alabilmeli. İkinci bir sorgu farklı bir yanıt verebilir. Başarısızlıkta
-C033 ve `tür` korunur. Bu öneri için dil kalıbı henüz seçilmedi.
+**Dil desteği uygulandı** (14 Aralık 2026, [ADR-169](../adr/169-dns-stub-cozucu-ve-tel-bicimi-siniri.md)).
+`AD için MX yanıtını almayı dene` aynı çözümün durumunu, doğrulamasını,
+kanonik adını ve kayıtlarını birlikte verir. İkinci bir sorgu farklı bir
+yanıt verebilir. Başarısızlıkta C033 ve `tür` korunur. Liste sorgusunu
+kullanan programlar etkilenmez. [Örnek ve türler](../spec/31-dns-ve-posta-kimlik-dogrulama.md).
 
 | MX sorgusu | Üründe beklenen davranış |
 |---|---|
@@ -599,8 +600,9 @@ DANE doğrulaması başarısızsa STS başarısı teslim izni vermez
 ([RFC 8461 §2](https://www.rfc-editor.org/rfc/rfc8461.html#section-2)).
 
 [Yerel örnek](../dogfood/urun-h/korpus/zm-r006-bos-mx.dil) tek aday ve
-sabit bir ilke kullanır. İki sorgunun doğrulama durumlarını ayırır. Bugünkü
-listeyle doğrulanmış NODATA da boş olduğundan örnek ihtiyatlı davranır.
+sabit bir ilke kullanır. İki sorgunun doğrulama durumlarını ayırır.
+Doğrulanmış NODATA ve doğrulanmış TLSA birlikteyse aday için DANE
+denetimine geçer. NXDOMAIN, Null MX ve farklı hedefte TLSA sorgulamaz.
 Gerçek teslim motorunda karar, sertifika ve ilke doğrulaması açık kalır.
 
 ### Teslim TLS politikası (öncelik sırası)
@@ -771,7 +773,8 @@ bağlantıyı kapat
 tls bağlantıda TLS istemcisi başlatmayı dene "mx1.alici.ornek" ile olsun
 # → Sonuç<Sözlük>{doğrulandı: evet|hayır, doğrulama_hatası, sürüm, takım,
 #                 sunucu_adı, sertifika_sha256, spki_sha256,
-#                 zincir_sha256, zincir_spki_sha256}
+#                 zincir_sha256, zincir_spki_sha256,
+#                 dane_ta_sha256, dane_ta_spki_sha256}
 ```
 
 - `rustls 0.23` + `ring`, sunucu tarafıyla aynı sabit sürüm ve takım
@@ -789,7 +792,7 @@ tls bağlantıda TLS istemcisi başlatmayı dene "mx1.alici.ornek" ile olsun
 - **Özetler.** `sertifika_sha256` uç sertifikanın DER'inin, `spki_sha256`
   onun `SubjectPublicKeyInfo` DER'inin SHA-256'sı (TLSA `3 0 1`/`3 1 1`);
   `zincir_*` sunucunun gönderdiği sırayla bütün sertifikaların aynı
-  özetleri, boşlukla ayrık (DANE-TA(2) `2 0 1`/`2 1 1`). Eşleme türü 2
+  özetleri, boşlukla ayrık. Bu liste yol kanıtı vermez. Eşleme türü 2
   (SHA-512) ve 0 (tam) sağlanmaz; ürün bunları "kullanılamaz" sayar.
   SPKI çıkarımı yeni, sınırlı bir DER yürüyücüsüdür (aşağıda fuzz notu).
 - **Sunucu adı.** ASCII DNS adı olmalı (IP, boş, 253 üstü → `geçersiz`);
@@ -797,6 +800,18 @@ tls bağlantıda TLS istemcisi başlatmayı dene "mx1.alici.ornek" ile olsun
 - **Yanıt enjeksiyonu.** STARTTLS'e verilen `220`den sonra ara bellekte
   düz metin varsa (CVE-2011-1575 sınıfı) yükseltme yapılmaz, bağlantı
   kapanır, `tür=tls`. Zaten TLS olan bağlantı `tür=tls`.
+
+### B4c — DANE-TA için doğrulanmış çapa yolları (K-397, uygulandı)
+
+[ADR-173](../adr/173-giden-tcp-ve-istemci-starttls.md) ile istemci
+STARTTLS raporunda `dane_ta_sha256` TLSA `2 0 1` için, `dane_ta_spki_sha256`
+ise `2 1 1` için adayları verir. Her sunulmuş CA tek başına güven
+çapası olarak sınanır. İstenen MX adı ve sunucu sertifikası yolu geçerse
+çapa iki listede aynı sırada yer alır. Bu sonuç PKIX alanlarından bağımsızdır.
+Sunulmamış bir çapa aranmaz. [Ürün H örneği](../dogfood/urun-h/korpus/zm-f041-dane-ta.dil)
+MX ve ilgili TLSA yanıtlarının doğrulanmasını ayrı ayrı ister. Seçici ve
+özet tam eşleşmedikçe örnek teslimi erteler. Bu yerel kanıt B4c'nin
+gerçek ürünle internet teslimi ve diğer TLSA türlerini kapsamaz.
 
 ### Dilim 2 — DKIM imza ilkeli (B3)
 

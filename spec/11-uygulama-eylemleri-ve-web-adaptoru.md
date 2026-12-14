@@ -222,9 +222,9 @@ GET "/dav/" önekli adrese istek geldiğinde
 - ZORUNLU (RFC-0047 A): Yol bir ya da daha çok rotayla eşleşip istek
   yöntemi hiçbiriyle eşleşmezse yanıt 405'tir ve `Allow` başlığı o yolda
   tanımlı yöntemleri kanonik kayıt sırasıyla (`GET, HEAD, POST, PUT, PATCH,
-  DELETE` alt kümesi), virgül ve tek boşlukla, tekrarsız taşır (RFC 9110
+  DELETE, PROPFIND, REPORT, MKCALENDAR, PROPPATCH, MKCOL` alt kümesi), virgül ve tek boşlukla, tekrarsız taşır (RFC 9110
   §15.5.6). Kural her rota sınıfında (oturumlu, herkese açık, makine ucu,
-  önbelleklenebilir) aynıdır. Yöntemsiz tarihsel rota `GET` sayılır. Yolda
+  önbelleklenebilir, DAV) aynıdır. Yöntemsiz tarihsel rota `GET` sayılır. Yolda
   GET rotası varsa `Allow` HEAD'i de taşır. Hiçbir yol eşleşmezse yanıt
   404'tür ve `Allow` taşımaz.
 - ZORUNLU (K-421, RFC 9110 §9.3.2): GET'e izin veren yol HEAD'i örtük olarak
@@ -234,8 +234,8 @@ GET "/dav/" önekli adrese istek geldiğinde
   gerçek adaptör gövdeyi yazmaz. Açık HEAD rotası önceliklidir. GET rotası
   olmayan yolda (ör. yalnız POST) HEAD 405 + `Allow` alır.
 - ZORUNLU (RFC-0047 A): İstek yöntemi kapalı yöntem kaydında
-  (`HttpYontemi::KAYIT`; dilim C'den beri `PROPFIND` ve `REPORT` dahil)
-  yoksa (ör. `LOCK`, `MKCALENDAR`, `PROPPATCH`, `MOVE`; DAV öneki dışında
+  (`HttpYontemi::KAYIT`)
+  yoksa (ör. `LOCK`, `COPY`, `MOVE` ya da DAV öneki dışında
   `OPTIONS`) yanıt yoldan bağımsız 501'dir
   (RFC 9110 §15.6.2); rota eşleştirmesi, `_csrf` denetimi ve rota gövdesi
   hiç çalışmaz, `Allow` yazılmaz. Yöntem karşılaştırması bugünkü gibi büyük
@@ -266,13 +266,13 @@ PROPFIND "/dav/" önekli adrese istek geldiğinde
 ```
 
 - ZORUNLU (RFC-0047 F): `dav istemcisi gerekli` rota önsözünün ilk ve tek
-  politika cümlesidir (T049/T050) ve yalnız GET, HEAD, PROPFIND, REPORT,
-  PUT ve DELETE rotalarında, sabit (tam ya da önekli) Metin yolla yazılır.
-  POST/PATCH rotası ya da sabit olmayan yol derlemede önerili **T065**'tir.
-  `PROPFIND` ve `REPORT` yalnız bu politikayla yazılır; başka politika,
-  politikasız ya da makine ucu birleşimi **T064**'tür. İki yöntem salt okuma
-  sınıfındadır (T045). Politika `ağ-sunucusu` ve `kriptografi` yetkinliği
-  ister.
+  politika cümlesidir (T049/T050). GET, HEAD, PROPFIND ve REPORT salt okur
+  (T045). PUT, DELETE, MKCALENDAR, PROPPATCH, MKCOL ve zamanlama POST'u
+  durum değiştirebilir. PROPFIND, REPORT, MKCALENDAR, PROPPATCH ve MKCOL
+  yalnız bu politikayla yazılır (`T064`). Yol sabit tam metin ya da önektir.
+  PATCH, sabit olmayan DAV yolu veya web ya da makine POST rotasıyla
+  kesişebilen DAV POST yolu `T065` alır. Dinamik web POST yolunun ayrılığı
+  kanıtlanamaz. Politika `ağ-sunucusu` ve `kriptografi` yetkinliği ister.
 - ZORUNLU (RFC-0047 F): DAV rotası gövdesi ya da geçişli çağırdığı
   işlemler çerez yazma/silme, `oturuma al`, `oturumu kapat`, `csrf
   belirteci` ve web oturumu listeleme/iptal yüzeyini kullanamaz (**T066**,
@@ -292,7 +292,7 @@ PROPFIND "/dav/" önekli adrese istek geldiğinde
   "kayıt yok" sayılır.
 - ZORUNLU (RFC-0047 A, soru 4): DAV rotasının yolu altındaki `OPTIONS`
   isteği kimlik ve rota çalışmadan 200 ile yanıtlanır: `Allow` o yolun
-  yöntemleri (kanonik sırayla) ve `OPTIONS`, `DAV: calendar-access,
+  DAV yöntemleri (kanonik sırayla) ve `OPTIONS`, `DAV: calendar-access,
   addressbook`; CORS başlığı yazılmaz. DAV yolu olmayan yerde `OPTIONS`
   501'dir.
 - ZORUNLU (RFC-0047 B, dilim D): `isteğin "<ad>" başlığı` ifadesinde ad
@@ -314,12 +314,13 @@ PROPFIND "/dav/" önekli adrese istek geldiğinde
   `Depth` `0` sayılır. Koşul değerlendirmesi (`If-Match` ↔ kayıt ETag'i, 412)
   Zee kodundadır.
 - ZORUNLU (RFC-0047 D, dilim D): DAV yoluna giden isteğin gövdesi form
-  olarak çözülmez; DAV rotası onu `isteğin ham gövdesi` ile `Metin` olarak
-  bayt bayt (CR, LF, CRLF dönüştürülmeden) okur ve T062 DAV rotasında
-  kalkar. Yöntem başına: PUT gövde zorunlu ve ≤ 1 MiB; REPORT gövde zorunlu
-  ve ≤ 256 KiB; PROPFIND isteğe bağlı ve ≤ 256 KiB; GET, HEAD ve DELETE
-  gövde taşıyamaz (400). Aşım 413'tür; gerçek adaptör `Content-Length`
-  ile gövde okunmadan reddeder.
+  olarak çözülmez. Rota onu `isteğin ham gövdesi` ile `Metin` olarak
+  CR, LF ve CRLF dönüştürülmeden okur. PUT ve zamanlama POST'u için
+  en çok 1 MiB, REPORT ve PROPPATCH için en çok 256 KiB gövde zorunludur.
+  PROPFIND, MKCALENDAR ve MKCOL gövdesi isteğe bağlıdır ve 256 KiB ile
+  sınırlıdır. GET, HEAD ve DELETE gövde taşıyamaz. Zorunlu gövde yoksa
+  ya da yasak gövde varsa 400 döner. Aşım 413'tür. Gerçek adaptör
+  `Content-Length` ile aşımı gövde okunmadan reddeder.
 - ZORUNLU (RFC-0047 C, dilim D): `yanıta "ETag" başlığını <ifade> olarak
   ekle` yalnız DAV rotasının kendi gövdesinde ve en çok bir kez yazılır
   (aksi **T069**); başlık adı yalnız `ETag` olabilir (**S053**). Değer güçlü
@@ -334,7 +335,7 @@ PROPFIND "/dav/" önekli adrese istek geldiğinde
   (`ToplayanIo.dav_basic`, `dene` anahtarı) aynı kararı verir.
 
 Desteklenen yöntemler `GET`, `HEAD`, `POST`, `PUT`, `PATCH`, `DELETE`; DAV
-rotasında ayrıca `PROPFIND` ve `REPORT`tir.
+rotasında ayrıca `PROPFIND`, `REPORT`, `MKCALENDAR`, `PROPPATCH` ve `MKCOL` kullanılır.
 Yöntemsiz tarihsel rota yazımı geriye uyum için yalnız GET'e bağlanır; yeni kod
 yöntemi açıkça yazar. `istek` sözlüğündeki `"yöntem"` alanı gözlem amacıyla
 korunur ancak yönlendirme/yetki kararı değildir.
