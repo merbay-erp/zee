@@ -5,6 +5,14 @@
 Her sürüm: ne eklendi, ne değişti, neyin sözü verildi. Kırıcı değişiklik
 sessizce yapılamaz (master plan bölüm 23) — burada duyurulur.
 
+## 15 Aralık 2026 — v1.0.0 kabul kapsamı (geliştirme)
+
+[K-494 kararıyla](kararli-v1-kanitlari.md) kararlı v1.0.0 yayını için
+10 öğrenci ve 5 profesyonel ile oturum yapılması ve fiziksel Windows
+kabulü artık gerekmiyor. Bu iki çalışma yapılmadı. Dil davranışı ve
+Windows desteği değişmedi. Üç platformda CI, paket ve kurulum denetimleri
+sürüyor. Son yayımlanan ön sürüm rc.5.
+
 ## 15 Aralık 2026 — Oturum sonuçları ve sürüm hazırlığı (geliştirme)
 
 Uygulayıcılar K-477 ile indirdikleri 15 anonim formu artık

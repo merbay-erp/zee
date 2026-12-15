@@ -1,25 +1,46 @@
 # Kararlı V1 için kanıt durumu
 
-15 Aralık 2026 · K-477–K-493 · [39 işin kaydı](urunlesme-plan-v1.tsv) · [Sürüm kapıları](v1-surum-kapilari.md)
+15 Aralık 2026 · K-477–K-494 · [39 işin kaydı](urunlesme-plan-v1.tsv) · [Sürüm kapıları](v1-surum-kapilari.md)
 
 **Karar açık.** İmzalı [v1.0.0-rc.5](https://github.com/merbay-erp/zee/releases/tag/v1.0.0-rc.5)
 ön sürümdür. Kararlı etiketten önce aşağıdaki kanıtlar aynı karar dosyasında
 değerlendirilir. Başka bir kaynağa ait ölçüm yeni etikete taşınmaz.
 
+## K-494 · v1.0.0 için kabul kapsamı
+
+15 Aralık 2026'da proje sahibi iki koşulu **yalnız kararlı v1.0.0**
+için kaldırdı. Bu karar hem etiket öncesi değerlendirmede hem yayın
+aşamasında geçerlidir. Önceki tarihli kayıtlarda bu koşullar o günün
+kapsamını gösterir.
+
+- **P27.** 10 öğrenci ve 5 profesyonel ile oturum yapılması ve bu
+  oturumlara bağlı dil kararları yayını bekletmez. V1-P0-07 ve V1-P1-05
+  bu sürüm için muaftır. Çağrı yazımı ve gezme davranışı değişmez.
+  RFC-0006 ve RFC-0019 için kullanıcı doğrulaması henüz yoktur.
+- **P29.** Fiziksel Windows x86_64 denemesi aranmaz. Windows CI,
+  desteklenen en düşük sistem sürümleri, üç platformun paketleri,
+  imzaları ve kurulum tatbikatı kapsamda kalır. Konteyner denemeleri
+  yalnız kendi ortamlarını kanıtlar.
+
+Muafiyetler test başarısı olarak sayılmaz. [Karar günlüğü](../kararlar/gunluk.md)
+ve [sürüm sırası](surum-runbook.md) aynı kapsamı izler. K-333 kapsamındaki
+gözlem kararı, ürün sahibinin kabulü, bağımsız inceleme ve son kaynak
+doğrulamaları ayrıca gerekir.
+
 | Kapı | Doğrulanan kapsam | Kalan iş |
 |---|---|---|
-| P27, V1-P0-07 ve V1-P1-05 | [Onamlı oturum aracı](usability-kiti.md) ve [15 sentetik formun sayımı](usability-sonuclari/ozet-sablonu.md) | 0/10 öğrenci ve 0/5 profesyonel. Gerçek formlar, alt grup eşikleri ve K-096 ile K-093 kararları bekleniyor. |
+| P27, V1-P0-07 ve V1-P1-05 | [Onamlı oturum aracı](usability-kiti.md) ve [15 sentetik formun sayımı](usability-sonuclari/ozet-sablonu.md) | v1.0.0 için muaf. Gerçek katılım 0/10 öğrenci ve 0/5 profesyonel. Araştırma açık. |
 | P28 | [14 Ekim–11 Kasım gözlemi](urunlesme-p28-k481.md) 135 commit üzerinde doğrulandı. | Sonraki ekler ayrı. Yeni pencere kararı K-333 kapsamında proje yönetiminde. İnsan verisi sözdizimini değiştirirse K-174 yeniden başlar. |
-| P29 | [Mac deneyi ve iki Windows konteyneri](urunlesme-p29-cihaz-kabul.md), üç platformda CI tatbikatı | Fiziksel Windows x86_64, en düşük desteklenen sistemlerde kabul ve son paketlerin doğrulanması |
+| P29 | [Mac deneyi ve iki Windows konteyneri](urunlesme-p29-cihaz-kabul.md), üç platformda CI tatbikatı | En düşük desteklenen sistemlerde kabul ve son paketlerin doğrulanması |
 | P05, P31, P34 | [Geçişler, PostgreSQL ve hizmet kesintileri](urunlesme-k479-yerel-kabul-20261214.md). [Altı paketle rc.4 ve rc.5](urunlesme-p08-kabul-20261019.md) her turda 343/343 geçti. K-493 ile iki anonim örnekte üç PostgreSQL yedeği geri yüklendi. | Ürün ve kanal geçişi, geri dönüş, gerçek sağlayıcı, sistem çözümleyicisi ve P33 dahil kalan hata senaryoları |
 | P33 ve güvenlik | K-362 ve K-363 ile beş alanın dördü. GB-217 için [iki Linux hizmeti](../adr/193-isletim-sistemi-izolasyonu.md) geçti. [Bulgu kaydı](guvenlik-bulgulari-v1.tsv) önem ve durum bilgisini taşır. | GB-109 dosya yetkinliği incelemesi, bağımsız güvenlik değerlendirmesi, GB-131 için yönetilen ref ve önbellek teyidi. Süreç içi yalıtım ve diğer sistemler bu ölçümün dışında. |
 | P08, P24 ve P39 | [Beş anonim ürün](urunlesme-p08-kabul-20261019.md), [sınırlı pilot](urun-destek-politikasi.md), MIT, [sabit yayıncı ve imzalı kanal](../adr/156-yayin-kanali-ve-yayinci-anahtari.md) | Kararlı paketin kanıtı ve duyurusu sürüm gününe aittir. Pilotun kapsamı aynı kalır. |
 | P01, P02, P06 ve P30 | Aşağıdaki rc.5 kaynak, imza ve dağıtım kayıtları | Kararlı kaynak için [sürüm sırası](surum-runbook.md) yeniden işletilir. |
 
 P06 ile P30'un birbirine bağlı iki aşaması vardır. **Etiket öncesi** P06 için
-dağıtım provası, cihaz kabulü, güvenilir anahtar ve geri dönüş kanıtı
-incelenir. P30 kararı için ayrıca insan, ürün, güvenlik ve nihai kaynak
-kapıları geçmelidir. **Etiket sonrasında** aynı SHA için iki temiz klon,
+dağıtım provası, K-494 sonrası P29 kapsamı, güvenilir anahtar ve geri
+dönüş kanıtı incelenir. P30 için ürün, güvenlik ve nihai kaynak
+kapıları geçmeli, yayın kararı verilmelidir. **Etiket sonrasında** aynı SHA için iki temiz klon,
 kurulum, bellek sınaması, üç paket ve imza doğrulaması geçince yayın yapılır.
 P06'nın kararlı dağıtım kaydı ve P30'un yayın sonucu bunun ardından yazılır.
 Ön sürüm yayını bu iki sonucu sağlamaz.

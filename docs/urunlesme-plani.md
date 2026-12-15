@@ -1,6 +1,8 @@
 # 14 Ekim 2026 onaylı ürünleşme uygulama kaydı
 
-[14 Aralık kanıtları](kararli-v1-kanitlari.md) güncel sınırları gösterir.
+[15 Aralık 2026 tarihli K-494 kararı](kararli-v1-kanitlari.md) yalnız
+kararlı `v1.0.0` yayınının kabul kapsamını değiştirir. Aşağıdaki
+tarihsel kayıtlar kendi dönemlerinin sonuçlarını gösterir.
 
 [K-298 kabul kaydı](urunlesme-k298-kabul-20261016.md) a57290f kaynağındaki dar stdio/IDE,
 macOS teslim/kurulum, UTF-16, ikinci RSS ve geçen RC sonuçlarını izler.
@@ -13,8 +15,8 @@ exact kaynakta faz/native/host/iki-klon kapılarını kaydeder.
 
 [K-242/K-243 devam raporu](urunlesme-devam-20261014.md), yeni yerel
 COMMIT fault kanıtını ve kaynak ZIP düzeltmesini ayrı exact kaynakta izler.
-K-244 literal kaldırma düzeltmesi yerel PowerShell kabulündedir; fiziksel
-Windows ve yeni uzak CI kanıtı ayrı açıktır.
+K-244 literal kaldırma düzeltmesi yerel PowerShell kabulü aldı. O tarihte
+fiziksel Windows ve yeni uzak CI kanıtı ayrı ayrı açıktı.
 
 Kullanıcı A1–A6, B1–B9, C1–C6, D1–D4, E ve ZEE-001–018'in birlikte
 değerlendirildiği planı 14 Ekim 2026'da onayladı. Exact ürün talebi
@@ -32,8 +34,12 @@ ayrılır. Açık/ertelenmiş/harici kanıt satırı tamamlanmış özellik değ
   kaynak depo herkese açık. Marka politikası ayrıdır.
 - [Sınırlı pilot destek](urun-destek-politikasi.md) seçildi; güvenlik ve
   uyumluluk kapılarıyla sürüm. LTS veya sabit takvim sözü verilmedi.
-- Gerçek K-161/K-162 oturumları, temiz fiziksel Windows ve en düşük sistem
-  sürümü kanıtı açık. [Mac deneyi](urunlesme-p29-cihaz-kabul.md) rc.5 ile tekrarlandı.
+- K-494 ile 10 öğrenci ve 5 profesyonelle yapılacak oturumlar
+  (P27, K-161/K-162) ile fiziksel Windows kabulü (P29) `v1.0.0` yayın
+  önkoşullarından çıkarıldı. Muafiyet iki çalışma için de kanıt sağlamaz.
+  En düşük işletim sistemi sürümleri, Windows dahil platform ve CI
+  kontrolleri ile nihai paketlerin doğrulanması hâlâ gerekli.
+  [Mac deneyi](urunlesme-p29-cihaz-kabul.md) rc.5 ile tekrarlandı.
 - GB-046 yeni depoya geçişle kapandı. GB-131 sonraki geçmiş temizliğiyle ilgili
   yönetilen referans ve önbellek teyidini bekler.
 - Mevcut resmî marka/site hattı sürer. Kaynak metni düzeltmesi canlı deploy
@@ -49,9 +55,11 @@ ayrılır. Açık/ertelenmiş/harici kanıt satırı tamamlanmış özellik değ
 4. P29 platform kanıtı/P06 dağıtım; P12 göç/P13 işletim/P25 credential ve
    P14 draining/yeniden başlatma.
 5. P09 kalıcı iş/P10 MIME; P11 PDF; P18–P23 ürün kompozisyon ve tooling.
-6. P30 yalnız insan/freeze/platform/ürün/güvenlik birleşik kapıları sonrası.
+6. P30 için K-494 kapsamı dışındaki dil dondurma, platform, ürün,
+   güvenlik ve nihai kaynak kontrolleri ile yayın onayı gerekir.
 
-B-001/B-002 insan verisi ve K-192 cihaz ölçümü gerektirir. K-174'ün
+B-001 ve B-002 araştırmalarının sonuçları gerçek katılımcı verisi,
+K-192 cihaz sonuçları gerçek ölçüm gerektirir. K-174'ün
 [14 Ekim–11 Kasım gözlemi](urunlesme-p28-k481.md) tamamlandı. P35'in
 [liste sıra erişimi](../rfcs/0029-liste-sira-erisimi.md) K-386 ile uygulandı.
 P17, P26 ve P38 ertelenmiş durumda.

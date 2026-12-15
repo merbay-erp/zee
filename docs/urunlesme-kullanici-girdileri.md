@@ -7,21 +7,28 @@
 ürün, yayın veya destek kararı vermez; eksik kanıtı tamamlanmış göstermez.
 
 Beş tam anonim proje 19 Ekim 2026'da hazırlandı ve ölçüldü (P08 kanıtlı).
-P29'un [19 Ekim Mac deneyi](urunlesme-p29-macos-fiziksel-20261019.md) [rc.5 ile tekrarlandı](urunlesme-p29-cihaz-kabul.md). Fiziksel Windows kabulü açık. Sınırlı pilot, MIT ve yayıncı kararı yürürlükte.
-[Güncel kanıt durumu](kararli-v1-kanitlari.md) ile ön sürüm ve kararlı kabulü ayrı izlenir.
+P29'un [19 Ekim Mac deneyi](urunlesme-p29-macos-fiziksel-20261019.md)
+[rc.5 ile tekrarlandı](urunlesme-p29-cihaz-kabul.md). Sınırlı pilot, MIT
+ve yayıncı kararı yürürlükte.
+
+**15 Aralık 2026 · [K-494 kararı](kararli-v1-kanitlari.md).** Yalnız
+kararlı `v1.0.0` yayını için 10 öğrenci ve 5 profesyonelin oturum
+formları ile fiziksel Windows kabul kaydı istenmiyor. İki çalışma
+için de başarı kaydı oluşturulmadı.
 
 ## Öncelik ve teslim özeti
 
 | Öncelik | Kapı | Kullanıcıdan gereken | Hazır olduğunda yapılacak |
 |---|---|---|---|
 | Teslim edildi | P08 gerçek ürün korpusu | Mevcut beş paket için yeni girdi gerekmiyor. | Yalnız değişen ürün veya pin için denetim tekrarlanır. |
-| Paralel | P27 gerçek insan çalışması | 10 öğrenci/çocuk ve 5 profesyonelin protokole uygun anonim formları | Önceden ilan edilen eşiklerle toplam ve alt grup sayımları yapılır; ilgili RFC ve V1 kapısı gerçek sonuçla güncellenir. |
-| Paralel | P29 fiziksel platform | Fiziksel Windows ve minimum işletim sistemi kayıtları | Kaynak, ikili ve ortam bilgileriyle [deneme adımları](urunlesme-p29-cihaz-kabul.md) doğrulanır. |
+| Muaf | P27 katılımcı oturumları | Kararlı `v1.0.0` için teslim gerekmiyor. | Araştırma yapılırsa yalnız gerçek ve onamlı sonuçlarla toplam ve alt grup sayımları yapılır. |
+| Paralel | P29 platform kabulü | Desteklenen en eski işletim sistemi sürümlerindeki kabul kayıtları | Windows dahil platform, CI ve nihai paket kontrolleri kaynak, ikili ve ortam bilgileriyle doğrulanır. |
 | Ürün seçilince | P09–P16, P20–P25 ürün kabulü | Seçilen pilot ürünün anonim kaynağı; ilgili sağlayıcı/staging kapsamı ve beklenen davranış | İlgili mevcut teknik dilimin gerçek üründeki olumlu/olumsuz kabulü ve geri dönüş sınırı doğrulanır. |
 | Yayın aşamasında | P06/P24/P30/P39 | Sabit yayıncı ve GitHub Releases kanalı seçildi. Kararlı paket kabulü açık. | [Sürüm sırası](surum-runbook.md) ve aynı kaynağın kapıları izlenir. |
 
 P08 paketleri ürün uyumluluğu ve ölçüm çalışmaları için kullanılabilir.
-P30 bütün gerekli ürün, insan, platform, güvenlik ve takvim kapılarını bekler.
+P30 için kalan ürün, platform, güvenlik, takvim ve nihai kaynak
+kontrolleri ile yayın onayı gereklidir.
 
 ## P08: beş site ve çekirdek teslim kartı
 
@@ -62,7 +69,9 @@ kanıtını ayırır; [ürün kaydı](dogfood-projeleri-v1.tsv) exact kökeni,
 ## P27: insan çalışması
 
 [Oturum kiti](usability-kiti.md) kişi başı yaklaşık 33–38 dakika için hazırdır.
-Hedef örneklem 8–14 yaş **10 öğrenci/çocuk + 5 profesyoneldir**.
+Araştırmanın hedefi 8–14 yaşlarında **10 öğrenci** ve **5 profesyonel**
+ile görüşmektir. Çalışma yapılırsa aşağıdaki kayıt ve onam koşulları
+geçerlidir.
 
 | Teslim | Kullanılacak dosya | Beklenen içerik |
 |---|---|---|
@@ -71,16 +80,18 @@ Hedef örneklem 8–14 yaş **10 öğrenci/çocuk + 5 profesyoneldir**.
 | Gizlilik ve kayıt düzeni | [Sonuç arşivi kuralları](usability-sonuclari/README.md) | Çocuk için gerekli onam/izin uygulanması; kişisel veri içermeyen yazılı kayıt |
 
 Örnek dosya adı `YYYY-MM-DD-C01.md` olur. İsim, e-posta, okul, yüz veya ses/video
-kaydı depoya konmaz. Sonuçlar görülünce protokol/eşik değiştirilmez; eksik veri
-başarı lehine varsayılmaz. Gerçek katılımcı olmadan bu kapı kapanmaz.
+kaydı depoya konmaz. Sonuçlar görülünce protokol veya eşik değiştirilmez.
+Eksik veri başarı lehine yorumlanmaz. Muafiyet araştırma sonucuna veya
+dil tercihine kanıt sağlamaz.
 
 ## P29: fiziksel cihaz kaydı
 
 [Fiziksel macOS kabulünün](urunlesme-p29-macos-fiziksel-20261019.md)
 ardından imzalı rc.5 ile 26.6.2 (25G83) denemesi de geçti.
-**Fiziksel Windows x86_64 açık.** [Tek komutla cihaz denemesi](urunlesme-p29-cihaz-kabul.md)
-kurulum, program, LSP ve kaldırma için anonim JSON üretir. Cihaz sahibi
-aşağıdaki kapsamı ayrıca doğrular.
+Kararlı `v1.0.0` için fiziksel Windows x86_64 denemesi isteğe bağlıdır.
+[Tek komutla cihaz denemesi](urunlesme-p29-cihaz-kabul.md) kurulum,
+program, LSP ve kaldırma için anonim JSON üretir. Deneme yapılırsa
+cihaz sahibi aşağıdaki kapsamı ayrıca doğrular.
 
 | Alan | Doldurulacak değer |
 |---|---|

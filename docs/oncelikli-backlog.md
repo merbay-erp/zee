@@ -1,5 +1,13 @@
 # zee — V1 öncesi öncelikli mühendislik backlog'u
 
+## K-494 · 15 Aralık 2026 · v1.0.0 kabul kararı
+
+**Karar kaydedildi.** [K-494](kararli-v1-kanitlari.md) ile P27 kapsamındaki
+10 öğrenci ve 5 profesyonel oturumu ile P29'un fiziksel Windows kabulü
+v1.0.0 yayınını bekletmez. B-001 ve B-002 araştırma olarak açık kalır.
+Önceki kayıtlar kendi tarihlerindeki kapsamı gösterir. Windows CI, minimum
+sistemler, son paketler, ürün ve güvenlik denetimleri sürer.
+
 ## K-490–K-493 · 15 Aralık 2026 · Oturum ve sürüm kanıtları
 
 | İş | Tamamlanan doğrulama | Açık sınır |
@@ -43,7 +51,7 @@ Durumlar: **SIRADA** · **AÇIK** · **KISMEN** · **KAPALI**.
 ## Uygulama sırası
 
 1. Tamamlanan önkoşul: K-095 registry metadata güveni (378 test).
-2. İnsan kanıtı bekleyen kapılar: B-001/K-096 + B-002/K-093.
+2. B-001/K-096 ve B-002/K-093 araştırmaları v1.0.0 için muaf (K-494).
 3. Tamamlanan compiler omurgası: B-003/K-097, B-004/K-098, B-005/K-099,
    B-006/K-100, B-010/K-101, B-018/K-102 ve B-019/K-103–K-104 (413 test).
 4. Güvenlik incelemesi: K-105 ağ deadline/bellek, K-106 process içi oturum
@@ -276,12 +284,12 @@ Durumlar: **SIRADA** · **AÇIK** · **KISMEN** · **KAPALI**.
 
 ## P0 — V1 öncesi dil ve derleyici omurgası
 
-- **B-001 · KISMEN (K-096 deney hazır) — K-016 işlem çağrısı sözdizimini
+- **B-001 · KISMEN (v1.0.0 için muaf, K-494) — K-016 işlem çağrısı sözdizimini
   kesinleştir.** Serbest üretim, kör A/B/C kartları, dengeli sıra, anonim form
   ve alt grup+teknik karar eşikleri
   [karar paketinde](k016-cagri-karar-paketi.md) önden bağlandı. Gerçek 10 çocuk
   + 5 profesyonel verisi gelmeden tek yüzey seçilmiş veya iş kapanmış sayılmaz.
-- **B-002 · AÇIK — K-093 gezme zihinsel modelini kullanıcıyla doğrula.**
+- **B-002 · AÇIK (v1.0.0 için muaf, K-494) — K-093 gezme zihinsel modelini kullanıcıyla doğrula.**
   Değer-sonuç imleci makine tarafında tamamdır; V1-P1-05 için 10 öğrenci +
   5 profesyonel eşiği [usability kitinde](usability-kiti.md) bekler.
 - **B-003 · KAPALI (K-097) — expression grammar büyüme mimarisini
@@ -809,8 +817,8 @@ Durumlar: **SIRADA** · **AÇIK** · **KISMEN** · **KAPALI**.
 
 ## Bir sonraki somut kapı
 
-İnsan kanıtı hattında B-001 ve B-002, doldurulmuş gerçek usability formları
-ile önceden ilan edilmiş eşikleri bekler. Makine hattında K-153 gerçek
+B-001 ve B-002 araştırmaları için önceden ilan edilen eşikler korunur.
+K-494 uyarınca v1.0.0 yayını bunları beklemez. Makine hattında K-153 gerçek
 process→stdio LSP cold-start yolunu exact 25 örnekli tabanla kapattı.
 K-154 tam-metin değişim ölçek eğrisini ve invalidation sınırını exact tabanla,
 K-155 semantic regresyon provenance zincirini v2 manifeste taşıdı; K-155A
@@ -857,11 +865,9 @@ taslağı olarak açtı; repo public olunca K-182 ilk gerçek Tier-1 koşuların
 (CRLF, cargo uplift, ReplaceFileW okuyucu, Windows lint'leri) bulgularını
 kapattı ve `dil`/tedarik/tatbikat/fuzz/soak beş workflow'u üç platformda
 yeşile çekti; K-183 kalıcı kilit açlığını adil beklemeyle (ADR-075) kapattı.
-K-174 freeze takvimi ve K-175 RC ile K-161/K-162 insan kanıtı bekler; usability
-kiti RFC-0029 için de kart taşır.
-K-161/K-162 gerçek insan testleri de insan verisini beklemeyi sürdürür.
-İnsan verisi gelmeden yeni syntax seçilmez
-veya B-001/B-002 tamamlanmış gösterilmez.
+K-161 ve K-162 oturumları v1.0.0 için muaf tutuldu. İnsan verisi
+gelmeden yeni sözdizimi seçilmez veya B-001/B-002 tamamlanmış gösterilmez.
+K-174 gözlem kararı ile K-175 yayın değerlendirmesi ayrıca izlenir.
 
 ## 2 Eylül 2026 üçüncü dış inceleme — savunulabilir V1 yol haritası
 
@@ -899,7 +905,7 @@ tamamlanmış sayılmaz; burada istenen ek kanıt ayrıca üretilir.
 | K-172 | **KAPALI** | ADR-067 `dogfood/korpus-v1.tsv`: 10 vaka (4 gereksinim aynası + F007/F012/F030/F032 ret/çözüm çiftleri) ürün politikasıyla CI'da; manifest dışı dogfood kaynağı reddedilir; GB-020/021 kapandı |
 | K-173 | **KAPALI** | ADR-069 `soak`: derleyici döngüsü + gerçek `dillsp`, 5 sn RSS örneği, ısınma sonrası %10+32 MiB çift eşik, exact SHA tarihçesi ve haftalık workflow |
 | K-174 | **Tarihsel pencere KAPALI (K-481)** | [14 Ekim–11 Kasım](urunlesme-p28-k481.md) arasında 135 commit aynı kalıp, koşul ve komutları taşıdı. K-333 sonrası yüzey değişti. Yeni pencere kararı proje yönetiminde. K-161/K-162 verisi değişiklik isterse gözlem yeniden başlar. |
-| K-175 | **AÇIK** | İnsan+iki proje+üç platform+signed reproducible V1 RC |
+| K-175 | **AÇIK** | İki proje, üç platform ve imzalı, tekrar üretilebilir V1 adayı. v1.0.0 için K-494 geçerli. |
 | K-178 | **KAPALI** | Ölçüm: yorumlayıcı çerçevesi debug ~194 KiB/düzey, release ~11 KiB/düzey (macOS arm64 = Linux aarch64). Eski 32 MiB yığın debug CLI'yı 167. düzeyde doğal taşmayla düşürüyordu; resmî yığın 256 MiB rezervasyon oldu, regresyon koşucusu ve derinlik testleri resmî yığında; `derinlik-499-resmi-yiginda` vakası ve bütçe testi kapıda |
 | K-179 | **KAPALI** | ADR-074 `dogfood/kelime-avi`: üçüncü ürün (etkileşimli CLI oyunu, 3 birim/7 test, `kelime_avi_testi` hermetik); sürtünme tekrarı ölçüldü — 2 yeni (F001 iyelikli döngü adı A003, F003 `metnin satırları` T028), 4 tekrar (F010 ×3 yer, F009, F013, F011), 5 kılavuzla önlenen; compiler değişikliği yok
 | K-180 | **KAPALI → K-386** | Liste sıra ile öğe erişimi iki bağımsız üründe (K-164/F010, K-179) beş yerde sayaç döngüsüne zorladı; 21 Kasım 2026 üçüncü ürün ürün H aynı sayaç yardımcısını yazdı (K-355/F002); bağımsız karşılaştırma raporu ikili aramayı O(n log n) buldu. 24 Kasım 2026 Mustafa kararı: "freeze içinde açılmaz" kaydı dört ürün kanıtıyla `dogfood-change` istisnasına çevrildi; RFC-0029 kabul edildi ve K-386 ile uygulandı (ADR-166). F001/F013 iyelik zinciri `zee-tr-2` morfoloji adayına eklendi; RFC-0029 taslağı sorunu, adayları (`listenin sıra. öğesi`, 1 tabanlı, aralık dışı çalışma hatası + `almayı dene`) ve seçim ölçütlerini önden bağladı |
@@ -2410,8 +2416,8 @@ Gatekeeper karantina ve LibreSSL bulguları düzeltildi
 
 **Durum: SÜRÜYOR — aday yayımlandı, son V1 kapıları açık.** Proje sahibi
 kararıyla imzalı üç platform ön-sürüm; derleyici `1.0.0-dev`. Etiket aaf9aa88,
-RC kapısı ve yayın kanıtı: [kayıt](surum-v1.0.0-rc.1-kaniti.md). Son `v1.0.0`
-için P27, P28 (11.11.2026), P29 Windows ve kısmi ürün kapıları kapanmalı.
+RC kapısı ve yayın kanıtı: [kayıt](surum-v1.0.0-rc.1-kaniti.md). O tarihte P27, P28,
+P29 Windows ve kısmi ürün kapıları açıktı. Güncel kapsam K-494'te.
 
 ## K-433 — serde_json RustSec yükseltmesi
 

@@ -9,7 +9,8 @@
 Bu paket, çağrı sözdiziminin alışkanlıkla veya yalnız parser kolaylığıyla
 kalıcılaşmasını engeller. Buradaki teknik envanter tamamdır; gerçek çocuk ve
 profesyonel cevabı uydurulamaz. Ham formlar ve önceden ilan edilmiş eşik
-olmadan RFC-0006 tam kabul edilmez.
+olmadan RFC-0006 tam kabul edilmez. K-494 yalnız v1.0.0 etiketi için oturum
+koşulunu kaldırır. Mevcut A yüzeyi korunur ve K-016 kararı açık kalır.
 
 ## 1. V1'in tek yüzeyle karşılaması gereken bağlamlar
 
