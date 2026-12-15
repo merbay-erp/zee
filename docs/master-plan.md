@@ -290,6 +290,14 @@ Outlook POX'un kimliksiz yarısı K-405/ADR-179 `herkese açık makine uç nokta
 ve `veritabanı_parametre_sınırı`nı (≤ 4 MiB, toplam 6 400 KiB) ekledi;
 hermetik adaptörde bu bütçeler açıktır. V1 sözü değildir.
 
+**Açık · [K-495](oncelikli-backlog.md) · ZM-ZEE-03.** Ürün H, JMAP
+ve Blob aktarımı için ayrı bir HTTPS kökeninde, çerez kullanmadan uygulama
+parolasıyla doğrulanan GET ve POST rotaları istiyor. Sabit ve önekli
+yollar, 1 MiB'a kadar JSON ve 25 MiB'a kadar akışlı ikili yükleme
+gerekiyor. [DAV zamanlama POST'u](../rfcs/0047-dav-istemci-rotasi-ilk-dilim.md)
+bu ihtiyacı karşılamıyor. Bu kayıt planlama içindir. v1.0.0 için yeni
+bir koşul veya dil desteği taahhüdü getirmez.
+
 K-473 ile tek bağlantı görevinde `Baytlar` üzerinden tam okuma ve ham
 yazma, dosyada 1 MiB pencere ve atomik yeni hedef uygulandı.
 [ZeeMail küçültmesi](../dogfood/urun-h/imap-ham-baytlar/ana.dil) gerçek
