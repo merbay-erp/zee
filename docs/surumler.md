@@ -7,6 +7,19 @@ sessizce yapılamaz (master plan bölüm 23) — burada duyurulur.
 
 ## v1.0.0 — 15 Aralık 2026 (hazırlanıyor)
 
+Site kaynağındaki platformlar ve yol haritası güncellendi. v1.0.0 için
+[asgari hedefler](urunlesme-p29-cihaz-kabul.md) Ubuntu 24.04 x86_64,
+macOS 15 arm64 ve Windows 10 22H2 x64 masaüstü. Windows 10 kurulum ve
+kaldırma kabulü açık. İndirme sayfası, beş beta denemesindeki Windows
+ortamının Server 2025 olduğunu ayrıca belirtiyor. Bu seçim bir kaynak
+göçü gerektirmiyor.
+
+[K-503](kararli-v1-kanitlari.md) uyarınca yalnız bu sürümde bağımsız
+güvenlik ve kriptografi incelemeleri, GB-109 ve GB-131'in kapanışı,
+ürün ve sağlayıcı kabulleri yayını bekletmeyecek. Açık riskler ve teknik
+denetimler korunuyor. K-504 ile beta kaynağında macOS kurulumu ve iki
+örnek projenin PostgreSQL yedeğinden geri yüklenmesi sınandı.
+
 Kaynak ağacı ve dil referansı artık `1.0.0` sürümünü taşıyor. Site
 kaynağındaki ve çevrimdışı playground'daki derleyici aynı WebAssembly
 dosyasını kullanıyor. Kurulum örneği kaynak derlemesini ve imzalı adayı

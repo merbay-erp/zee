@@ -2,6 +2,10 @@
 
 15 Ekim 2026 K-288/C1 ve K-293/P33 durum kaydıdır; tamamlanmayan iş kapanmış gösterilmez.
 
+[K-503](kararli-v1-kanitlari.md) GB-109 ve GB-131'in kapanmasını ve
+bağımsız incelemeleri yalnız v1.0.0 için yayın koşullarından çıkardı.
+GB-229 bu sınırlı kararı kaydeder. Teknik incelemeler açık kalır.
+
 ## K-288 / C1
 
 Beş özel dil hatası için doğru öneri, `dil hata` örneği, LSP hızlı düzeltme ve regression zinciri tamamlanmadı. Ayrı bu görev için araç çağrısı da otomatik siber güvenlik incelemesince reddedildi; başka araca/ajana yönlendirerek tekrar edilmedi. K-287 opt-in lint, C1 beş kalıbının kabulü değildir.

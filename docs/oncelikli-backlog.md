@@ -1,5 +1,26 @@
 # zee — V1 öncesi öncelikli mühendislik backlog'u
 
+## K-504 · 15 Aralık 2026 · Beta kurulum ve geri dönüş deneyi
+
+**Bu kaynakta tamamlandı.** [3cc3a95c kanıtı](kararli-v1-kanitlari.md)
+kaynak yedeğinin geri yüklenmesini, iki temiz derlemeyi, macOS'ta
+rc.5 → beta → rc.5 geçişini ve iki anonim projede veri göçünü kapsar.
+İki turun her birinde toplam üç yedek geri yüklendi. Nihai paketler kendi
+kaynaklarında doğrulanacak.
+
+## K-503 · 15 Aralık 2026 · Yalnız v1.0.0 için risk kabulü
+
+**Karar kaydedildi.** [Kapsam ve kalan riskler](kararli-v1-kanitlari.md)
+GB-229'da izleniyor. Bağımsız güvenlik ve kriptografi incelemeleri,
+GB-109 ve GB-131'in kapanması, ürün ve sağlayıcı kabulleri bu sürümün
+yayınını bekletmez. Teknik takip sürer. K-497 ve K-498 açık kalır.
+
+## K-502 · 15 Aralık 2026 · Asgari sistem kararı
+
+**Hedefler belirlendi.** [P29](urunlesme-p29-cihaz-kabul.md) için
+Ubuntu 24.04 x86_64, macOS 15 arm64 ve Windows 10 22H2 x64 istemci.
+Windows 10 kurulumu ve kaldırması ile nihai paketlerin kabulü açık.
+
 ## K-501 · 15 Aralık 2026 · İmzalı adayın iki ek CI denemesi
 
 **Tamamlandı.** [rc.5 paketleri](urunlesme-p29-cihaz-kabul.md) Ubuntu

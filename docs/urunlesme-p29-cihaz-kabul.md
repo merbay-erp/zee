@@ -1,7 +1,11 @@
 # P29 işletim sistemi ve cihaz denemeleri
 
-**15 Aralık 2026 · K-496.** Proje sahibi Windows için alt hedef olarak
-**Windows 10 22H2 x64 masaüstü istemcisini** seçti. [K-494](kararli-v1-kanitlari.md)
+**15 Aralık 2026 · K-502.** Proje sahibi kararlı `v1.0.0` için
+**Ubuntu 24.04 x86_64** ve **macOS 15 arm64** asgari hedeflerini onayladı.
+K-496'da belirlenen **Windows 10 22H2 x64 masaüstü istemcisi** hedefi
+korundu. Bu karar sürüm ailelerini belirler. Bütün yama sürümleri sınanmadı.
+
+[K-494](kararli-v1-kanitlari.md)
 yalnız kararlı `v1.0.0` için fiziksel Windows kabulünü yayın koşullarından
 çıkardı. 22H2 denemesi sanal makinede yapılabilir. Windows Server,
 kapsayıcı ve CI sonuçları istemci denemesi olarak sayılmaz.
@@ -18,11 +22,31 @@ destek süresini uzatmaz. Deneme, genişletilmiş güvenlik güncellemesi
 | Ubuntu 24.04 x86_64 | 24.04.5 üzerinde ağsız sanal makinede ve 24.04'te CI'da geçti. |
 | macOS 15 arm64 | İmzalı paket macOS 15.8.3'te CI'da geçti. Fiziksel Mac denemesi 26.6.2'de geçti. |
 
-Ubuntu 24.04 ve macOS 15 ek CI hedefleridir. Bu seçim Linux ve macOS için
-asgari sürüm taahhüdü getirmez. Aşağıdaki [v1.0.0-rc.5](https://github.com/merbay-erp/zee/releases/tag/v1.0.0-rc.5)
+[v1.0.0-rc.5](https://github.com/merbay-erp/zee/releases/tag/v1.0.0-rc.5)
 sonuçları yalnız `3fe51d56b6f2f1deda571fe2d45a457c6a1ca090` kaynağını
 kapsar. Nihai paketlerin [sürüm sırasına](surum-runbook.md) göre yeniden
 sınanması gerekir.
+
+## K-502 · 1.0.0 beta kurulum tatbikatı
+
+15 Aralık 2026'da [beş ortamda kurulum ve kaldırma](https://github.com/merbay-erp/zee/actions/runs/49498958114)
+geçti. Denenen kaynak `3cc3a95cca83d502ed0dce2fac4ce43ebca1893f`.
+CLI ve dil sunucusu aynı derleme kimliğini bildirdi. Sürüm `1.0.0`,
+kanal `beta`, çalışma ağacı `dirty=false` idi.
+
+| Ortam | Koşu artefaktı | `calisma-ortami.json` SHA-256 |
+|---|---|---|
+| Linux x86_64, glibc 2.43 | 16859608067 | `bda4f111962ff7845211adc209354af6679774aafe2d667c44f98dd9ac628aab` |
+| Ubuntu 24.04 x86_64, glibc 2.39 | 16858668508 | `02bf8a1655afc4b8fa0700b1f33537f9547ace017061f502fa316c2553bdabf2` |
+| macOS 26.7.3 arm64 | 16858744419 | `1a8faf94171b86ead55133e2ed1ec34e515a602326c9e58a675f5c9940f47dd5` |
+| macOS 15.8.3 arm64 | 16860016731 | `5b935675880095d9517b69a098e9afd14bb1ea91a620ce2571187a02d9b54854` |
+| Windows Server 2025 x64 | 16860240101 | `d940ba35a5352149e01e016ee73f47d8cb49cc56ff79947ae232aa36ee9d66f7` |
+
+Ubuntu 24.04 ve macOS 15.8.3 koşuları, ilgili platformun ana işinde üretilen
+iki ikiliyi yeniden derlemeden sınadı. Dosya özetleri ana işle eşleşti.
+Windows Server sonucu yalnız sunucu ortamını kapsar. [K-503 kapsamındaki
+muafiyetler](kararli-v1-kanitlari.md) Windows istemcisinde kurulum ve
+kaldırma koşulunu veya otomatik yayın denetimlerini kaldırmaz.
 
 ## K-501 · İmzalı rc.5 için iki ek kurulum denemesi
 
@@ -43,9 +67,9 @@ iki ikili kalmadı. Raporlardaki ikili özetleri imzalı paketlerle eşleşti.
 | Ubuntu 24.04 | 16856063903 | `7081e3e3499355e7125a486bec9a3fed83b2af15d3b515686c5af5552a2358ed` |
 | macOS 15.8.3 | 16856128834 | `dba2304d8c4691c3b24c5e7784eb7841014a484c2feda232e9a0f4c2e88c8f22` |
 
-CI sonuçları fiziksel cihaz kabulü veya desteklenecek en eski sistem
-sürümü konusunda taahhüt oluşturmaz. Etiketsiz 1.0.0 hazırlığı ve
-kararlı sürüm paketleri kendi kaynaklarında ayrıca sınanır.
+Bu CI sonuçları imzalı adayın çalıştığı iki ortamı gösterir. Asgari
+hedefleri proje sahibi K-502 ile belirledi. Kararlı paketlerin kabulü
+kendi kaynaklarında ayrıca yapılır.
 
 ## Yayımlanmış Unix paketlerini CI'da tekrar sınama
 
@@ -80,7 +104,7 @@ kurulum tekrarlanmadı ve kabul raporu üretilmedi. Sonraki denemelerde
 [araç](../scripts/p29-cihaz.py) sürüm sorgusu, kurulum ve kaldırma
 hatalarını ayrı bildirir. Alt sürecin çıktısını ve yerel yolları yazmaz.
 
-İkinci denemede doğrulanmış paketteki iki ikili doğrudan çalıştırıldı.
+Ayrı bir denemede doğrulanmış paketteki iki ikili doğrudan çalıştırıldı.
 Geçici kullanıcı dizini ve yalnız Windows sistem dizinlerinden oluşan
 PATH kullanıldı. Bu ölçüm kurucu, manifest veya kaldırma sonucunu kapsamaz.
 
@@ -89,6 +113,11 @@ PATH kullanıldı. Bu ölçüm kurucu, manifest veya kaldırma sonucunu kapsamaz
 | İmza ve paket | Ed25519, iki ikilinin SHA-256 özetleri ve kaynak beyanı doğrulandı. `SHA256SUMS` özeti `551c47b917fdc88c25e9b2579668e87b601a6ba25ce141821b0c98df048c2e3e`. |
 | CLI | `1.0.0-dev`, rc.5 kaynağı ve `dirty=false`. Örnek program `Dünyaya merhaba` ve satır sonu üretti. |
 | LSP | CLI ile aynı derleme, `didOpen` için aynı URI'de tek `A001`, başarılı kapanış. Doğrudan çalıştırma denemesi 0 ile çıktı. |
+
+15 Aralık'taki ikinci durum kontrolünde değerlendirme lisansının süresinin
+dolduğu uyarısı ve etkin `Restricted` ilkesi yeniden doğrulandı. Kurulum
+tekrarlanmadı, kaldırma denenmedi. Bu gözlemler ilk hatanın nedenini
+kesinleştirmiyor.
 
 Tam kabul, geçerli lisanslı bir istemcide ve mevcut ilkenin betiklere
 izin verdiği bir ortamda [Windows denemesinin](#windows-10-22h2-x64)

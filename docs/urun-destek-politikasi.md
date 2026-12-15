@@ -39,8 +39,14 @@ okunmamış adım günlüğü/artefakt içeriği veya Windows runtime kanıtı d
   SBOM/provenance/imza ve [sürüm runbook'u](surum-runbook.md) kapılarını geçer.
   [K-494](kararli-v1-kanitlari.md) yalnız kararlı `v1.0.0` için 10 öğrenci
   ve 5 profesyonelle oturumları ve fiziksel Windows kabulünü yayın
-  koşullarından çıkardı. Diğer platform, ürün, güvenlik, fuzz ve Miri
-  denetimleri ile yayın onayı gerekir.
+  koşullarından çıkardı.
+- 15 Aralık 2026 tarihli [K-503 kararı](kararli-v1-kanitlari.md)
+  yalnız `v1.0.0` için bağımsız güvenlik ve kriptografi incelemelerini,
+  GB-109 ve GB-131'in kapanışını, ürün ve sağlayıcı kabullerini yayın
+  önkoşullarından çıkardı. Riskler açık kalır. Sınırlı pilotun kapsamı
+  ve ürün sahibinin canlı geçiş sorumluluğu değişmez.
+- Platform kabulü, CI, teknik güvenlik denetimleri, nihai kaynakta
+  ASan ve Miri, paket imzaları ve yayın kararı gerekir.
 
 ## Erişim, lisans ve açık kanıt
 
@@ -55,11 +61,14 @@ sonraki tarihçe yeniden yazımına ait ref/önbellek teyidi
 Bağımlılık/font lisansları Zee kaynakları için ayrıca lisans tahsisi sayılmaz;
 [marka politikası](marka-politikasi.md) ADR-155 ile yürürlüktedir.
 
-[K-496 platform denemelerinde](urunlesme-p29-cihaz-kabul.md) Windows için
-seçilen alt hedef **Windows 10 22H2 x64 masaüstü istemcisidir**. Sanal
-makinede de sınanabilir. Bu sürümde kabul henüz açık. Ubuntu 24.04 x86_64
-ve macOS 15 arm64 ek CI hedefleridir. Bu iki sistem için asgari sürüm
-taahhüdü verilmedi.
+## v1.0.0 için asgari sistemler
+
+15 Aralık 2026 tarihli [K-502 kararı](urunlesme-p29-cihaz-kabul.md)
+Ubuntu 24.04 x86_64, macOS 15 arm64 ve Windows 10 22H2 x64 masaüstü
+istemcisini asgari hedefler olarak belirledi. Windows 10'da kurulum ve
+kaldırma kabulü açık. Bu deneme sanal makinede yapılabilir. Windows
+Server ve kapsayıcı sonuçları masaüstü kabulünü karşılamaz. Nihai
+paketler kendi kaynak kaydıyla ayrıca sınanır.
 
 ## Değişiklik ve bakım
 

@@ -5,6 +5,18 @@ K-170/ADR-066'nın işletim sözleşmesi. Politika kök
 [guvenlik-bulgulari-v1.tsv](guvenlik-bulgulari-v1.tsv), betik
 `scripts/guvenlik-kapisi.sh`.
 
+## K-503 · 15 Aralık 2026
+
+[Kapsam kararı](kararli-v1-kanitlari.md) yalnız `v1.0.0` için bağımsız
+güvenlik ve kriptografi incelemelerini, GB-109 ve GB-131'in kapanışını,
+ürün ve sağlayıcı kabullerini yayın önkoşullarından çıkardı. Riskler
+açık kalır. GB-109 ve GB-131 kayıtları `acik` durumunu ve takip işlerini
+korur. Muafiyet bir inceleme sonucu veya başarılı test sayılmaz.
+
+CI, bulgu kayıt kuralları, sürekli güvenlik kapısı ve nihai kaynak
+için sürüm adayı denetimi aynen uygulanır. [Sürüm sırasındaki](surum-runbook.md)
+platform kabulü, yayın onayı ve yayıncı imzası şartları korunur.
+
 ## Kayıt satırı
 
 `kimlik	tarih	kaynak	onem	yuzey	ozet	durum	kapanis	karar`

@@ -4,18 +4,32 @@
 [15 Aralık 2026 tarihli K-494 kararı](kararli-v1-kanitlari.md)
 V1-P0-07 ve V1-P1-05 kapsamındaki 10 öğrenci ve 5 profesyonel
 oturumunu ve P29'un fiziksel Windows denemesini yayın koşullarından
-çıkardı. V1-P1-25, son paketler ve P30 için açık kalır. Ürünleşme planı
-ve güvenlik incelemesi ayrıca değerlendirilir.
+çıkardı. V1-P1-25, P29 istemci kabulü ve P30 kararlı paketleri için açık kalır.
 
 [K-499](urunlesme-p28-k481.md) ile v1.0.0 için yeni dört hafta aranmaz.
-K-500 ile 1.0.0 kaynağı hazırlanıyor. Etiket açık kabulleri bekler.
+K-500 ile 1.0.0 kaynağı hazırlandı. Etiket, Windows 10 kabulünü, nihai
+kaynak denetimlerini ve yayın kararını bekliyor.
 
-[K-496](urunlesme-p29-cihaz-kabul.md) Windows 10 22H2 x64 istemcisini
-hedefler. İmzalı rc.5 denemesinde Ubuntu 24.04.5 ve macOS 26.6.2 geçti.
+[K-502](urunlesme-p29-cihaz-kabul.md) ile v1.0.0 için asgari hedefler
+Ubuntu 24.04 x86_64, macOS 15 arm64 ve K-496'da seçilen Windows 10 22H2
+x64 masaüstü istemcisidir. İmzalı rc.5 denemesinde Ubuntu 24.04.5 ve macOS 26.6.2 geçti.
 K-501 ile Ubuntu 24.04 ve macOS 15.8.3 üzerinde imzalı rc.5 kurulumu da geçti.
-Windows 10'da imza, CLI ve LSP doğrulandı. Kurulum aşaması başarısız oldu.
+Windows 10'da imza, CLI ve LSP doğrulandı. Kurulum çağrısı 1 ile sonlandı,
+kaldırma sınanmadı. İkinci kontrolde değerlendirme lisansı uyarısı ve
+etkin `Restricted` ilkesi gözlendi. Kurulum hatasının kesin nedeni bilinmiyor.
 Yeni kurulum raporları ve [arşiv denetimi](surum-runbook.md) V1-P1-25'in
 son paketler için istediği kanıtları toplar.
+
+[K-503](guvenlik-surum-kapisi.md) yalnız v1.0.0 için bağımsız güvenlik
+ve kriptografi incelemelerini, GB-109 ve GB-131'in kapanışını, ürün ve
+sağlayıcı kabullerini yayın önkoşullarından çıkardı. Bu riskler açık.
+Karar 66 maddelik tablonun dışındaki koşulları kapsar. Test sonuçlarını
+ve tablodaki muafiyet sayısını değiştirmez. CI, teknik denetimler,
+otomatik güvenlik kapısı ve yayıncı imzası zorunludur.
+
+[K-504](kararli-v1-kanitlari.md) `3cc3a95c` beta kaynağının testleri ile
+P05 ve P06 geçiş ve geri dönüş denemelerini kaydeder. Bu kanıtlar
+yalnız söz konusu kaynağı ve sınanan ortamları kapsar.
 
 `0102f076` üzerinde [iki gerçek systemd hizmeti](../adr/193-isletim-sistemi-izolasyonu.md)
 geçti. [K-487](p36-ignored-kampanyasi-20261214.md) macOS 27/27, Linux

@@ -16,19 +16,27 @@ kararlı `v1.0.0` yayını için 10 öğrenci ve 5 profesyonelin oturum
 formları ile fiziksel Windows kabul kaydı istenmiyor. İki çalışma
 için de başarı kaydı oluşturulmadı.
 
+**15 Aralık 2026 · [K-502 ve K-503](kararli-v1-kanitlari.md).** Asgari
+sistemler belirlendi. Yalnız `v1.0.0` yayını için bağımsız güvenlik
+ve kriptografi incelemeleri, GB-109 ile GB-131'in kapanışı, ürün ve
+sağlayıcı kabulleri önkoşul olmaktan çıktı. Bu alanlar açık risk
+olarak izlenir. [K-497 ve K-498](oncelikli-backlog.md) açık kalır.
+
 ## Öncelik ve teslim özeti
 
 | Öncelik | Kapı | Kullanıcıdan gereken | Hazır olduğunda yapılacak |
 |---|---|---|---|
 | Teslim edildi | P08 gerçek ürün korpusu | Mevcut beş paket için yeni girdi gerekmiyor. | Yalnız değişen ürün veya pin için denetim tekrarlanır. |
 | Muaf | P27 katılımcı oturumları | Kararlı `v1.0.0` için teslim gerekmiyor. | Araştırma yapılırsa yalnız gerçek ve onamlı sonuçlarla toplam ve alt grup sayımları yapılır. |
-| Paralel | P29 platform kabulü | Windows 10 22H2 x64 istemci denemesinin anonim kaydı. Sanal makine kullanılabilir. | [Sistem denemeleri](urunlesme-p29-cihaz-kabul.md), CI ve nihai paketler kaynak, ikili ve ortam bilgileriyle ayrı doğrulanır. |
-| Ürün seçilince | P09–P16, P20–P25 ürün kabulü | Seçilen pilot ürünün anonim kaynağı; ilgili sağlayıcı/staging kapsamı ve beklenen davranış | İlgili mevcut teknik dilimin gerçek üründeki olumlu/olumsuz kabulü ve geri dönüş sınırı doğrulanır. |
+| Gerekli | P29 platform kabulü | Windows 10 22H2 x64 istemcide kurulum ve kaldırmanın anonim kaydı. Sanal makine kullanılabilir. | [Sistem denemeleri](urunlesme-p29-cihaz-kabul.md), CI ve nihai paketler kaynak, ikili ve ortam bilgileriyle ayrı doğrulanır. |
+| v1.0.0 için muaf | Ürün ve sağlayıcı kabulü (P09–P16, P20–P25 dahil) | Pilot çalışma yapılırsa seçilen ürünün anonim kaynağı, test ortamı ve beklenen davranış gerekir. | İlgili mevcut teknik dilimin gerçek üründeki olumlu/olumsuz kabulü ve geri dönüş sınırı doğrulanır. |
 | Yayın aşamasında | P06/P24/P30/P39 | Sabit yayıncı ve GitHub Releases kanalı seçildi. Kararlı paket kabulü açık. | [Sürüm sırası](surum-runbook.md) ve aynı kaynağın kapıları izlenir. |
 
 P08 paketleri ürün uyumluluğu ve ölçüm çalışmaları için kullanılabilir.
-P30 için kalan ürün, platform, güvenlik, takvim ve nihai kaynak
-kontrolleri ile yayın onayı gereklidir.
+P30 için platform kabulü, CI, nihai kaynağın teknik denetimleri
+ve yayın kararı gereklidir. Kararlı paketlerin imzaları doğrulanır.
+[K-504'teki yerel geçişler](kararli-v1-kanitlari.md) yalnız sınanan
+beta kaynağını ve rc.5 paketlerini kapsar.
 
 ## P08: beş site ve çekirdek teslim kartı
 
@@ -86,8 +94,9 @@ dil tercihine kanıt sağlamaz.
 
 ## P29 platform kayıtları
 
-K-496 ile Windows için seçilen alt hedef **Windows 10 22H2 x64**
-masaüstü istemcisidir. [Denetleyiciyi](urunlesme-p29-cihaz-kabul.md)
+K-502 ile `v1.0.0` için asgari hedefler Ubuntu 24.04 x86_64, macOS 15
+arm64 ve K-496'da seçilen Windows 10 22H2 x64 masaüstü istemcisidir.
+Windows için [denetleyiciyi](urunlesme-p29-cihaz-kabul.md)
 fiziksel veya sanal makinede `--windows-10-22h2` ile çalıştırın.
 Windows Server, CI ve kapsayıcı sonuçları bu kaydın yerine geçmez.
 Yalnız anonim JSON ile denemenin kapsamını paylaşın. Kullanıcı adı,
@@ -96,10 +105,11 @@ cihaz kimliği, kişisel dizin veya ham günlük eklemeyin.
 [Mac deneyi](urunlesme-p29-macos-fiziksel-20261019.md) imzalı rc.5
 ile macOS 26.6.2'de tekrarlandı. [Ubuntu 24.04.5 kaydı](urunlesme-p29-ubuntu-20261215.json)
 ağsız bir sanal makineden alındı. Windows 10 22H2'de doğrudan CLI ve
-LSP çalıştı. Kurulum ve kaldırma için başarı raporu yok. [İmzalı rc.5 ile
-iki CI denemesi](urunlesme-p29-cihaz-kabul.md) Ubuntu 24.04 ve macOS
-15.8.3'te geçti. Linux ve macOS
-için asgari sürüm kararı ayrıca verilir.
+LSP çalıştı. `kur.ps1` çıkış kodu 1 verdi. Hata metni kaydedilmediği
+için neden belirlenemedi. Kaldırma sınanmadı. İkinci denetimde de
+sanal makinede lisans süresi uyarısı görüldü ve PowerShell ilkesi
+`Restricted` idi. [İmzalı rc.5 ile iki CI denemesi](urunlesme-p29-cihaz-kabul.md)
+Ubuntu 24.04 ve macOS 15.8.3'te geçti.
 
 | Alan | İncelenecek bilgi |
 |---|---|

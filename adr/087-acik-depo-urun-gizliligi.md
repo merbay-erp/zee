@@ -186,3 +186,7 @@ işler arası paylaşılan önbelleğe yazılmaz. Çalışma ağacı ayrıca tar
 uzun satırın sonundaki eşleşmeyi, değişen politikayı ve istisna sayısını
 sınar. K-458 güven sınırı, anahtar politikası ve 20 dakika bütçesi korunur.
 GB-228 bu önbelleği kapsar. GB-131 için dış teyit hâlâ gereklidir.
+
+15 Aralık 2026 tarihli [K-503](../docs/kararli-v1-kanitlari.md)
+kararıyla bu teyit yalnız v1.0.0 yayınını bekletmez. Teyit gelmeden
+GB-131 kapatılmaz. Tarama politikası ve otomatik denetimler korunur.
