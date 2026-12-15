@@ -5092,7 +5092,50 @@ sahte yolu ve yetersiz kapsamı sınar. Gerçek işçi medya türünü, ayrı
 kökeni, çapraz site reddini ve form POST'unun CSRF korumasını sınar.
 [ADR-182 eki](../adr/182-dav-istemci-rotasi-ilk-dilim.md) gereğince
 koleksiyonların kalıcı yazımı, zamanlama teslimi ve istemci kabulü
-üründe açıktır. ZM-ZEE-03 JMAP beklemede kalır.
+üründe açıktır. JMAP gereksinimi aşağıdaki K-495'te ayrı izlenir.
+
+## K-495 — ZM-ZEE-03 · JMAP HTTP ve Blob rotaları
+
+**AÇIK · 15 Aralık 2026 · Ürün H.** Ürün, JMAP çağrılarını ve
+ikili dosya aktarımını aynı kimlik denetimi altında yürütmek istiyor.
+[Merkezi plan](master-plan.md) kapsamındaki bu talep, ZM-ZEE-04 ile
+uygulanan DAV yöntemlerinden ayrıdır. Uygulama kararı verilmedi.
+Çekirdek değişikliği için ürün kanıtı ve [ADR-059](../adr/059-paket-sahipligi-ve-core-freeze.md)
+süreci geçerlidir. Bu iş v1.0.0 yayın koşulu değildir.
+
+### rc.5 üzerinde doğrulanan sınırlar
+
+`3fe51d56b6f2f1deda571fe2d45a457c6a1ca090` kaynağının macOS arm64
+ikilisiyle dört geçici proje üzerinde yalnız `dil denetle` çalıştırıldı.
+
+| Deneme | Gözlem |
+|---|---|
+| Kimlik doğrulaması isteyen DAV GET, JSON yanıtı | Derleme denetimi geçti. |
+| `/jmap/yukle/` önekli makine POST'u | T060. [Makine uç noktası](../rfcs/0046-makine-uc-noktasi.md) sabit yol ister. |
+| Kimlik doğrulaması isteyen DAV GET içinde `Content-Type` başlığını okuma | S051. Başlık izinli listede yok. |
+| DAV POST ile ham gövdeyi alıp JSON yanıtı üretme | Derleme denetimi geçti. Gelen JSON'un kabulü ölçülmedi. |
+
+Kaynak incelemesinde [`dav_icerik_turu`](../compiler/src/cli/dav_ucu.rs)
+POST için yalnız `text/calendar` kabul ediyor. HTTP isteği gönderilmedi
+ve 415 yanıtı gözlemlenmedi. JSON yanıtı üretebilmek, JSON istek gövdesinin
+işleyiciye ulaştığını kanıtlamaz.
+
+### İstenen davranış ve kabul ölçütleri
+
+- Ayrı HTTPS kökeninde açıkça seçilen, çerezsiz ve uygulama parolasıyla
+  doğrulanan bir profil. GET ve POST için sabit ve önekli yollar.
+  Kimliği veya yetkisi olmayan istekler işleyiciye ulaşmamalı.
+- JSON gövdesi en çok 1 MiB, ikili yükleme en çok 25 MiB olmalı.
+  Yükleme veri kökünde özel bir geçici dosyaya akmalı. İşleyici boyutu
+  ve SHA-256 özetini alabilmeli. İki sınırda da tam boyut, bir bayt
+  aşımı ve kesilen aktarım ayrı sınanmalı.
+- İstek içerik türü güvenli okunabilmeli. [İkili indirmede](../rfcs/0041-ikili-yanit-ve-ek-akisi.md)
+  doğru içerik türü, `Content-Disposition: attachment` ve
+  `X-Content-Type-Options: nosniff` doğrulanmalı.
+- Gerçek HTTP denemeleri hem JSON hem ikili veriyi kapsamalı.
+  [DAV takvim rotaları](../adr/182-dav-istemci-rotasi-ilk-dilim.md)
+  ve mevcut form CSRF koruması aynı kalmalı.
+
 
 ## K-354 — Ağ sunucusu yetkinliği çatı RFC taslağı
 
