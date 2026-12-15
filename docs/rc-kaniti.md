@@ -1,25 +1,94 @@
 # Exact kaynak için dış RC kanıtı — K-265
 
-[ADR-124](../adr/124-exact-kaynak-dis-rc-kaniti.md) temiz kaynak S için sonradan oluşan RC kanıtını, aynı kaynak SHA’sına bağlı dış immutable pakette doğrular. Default tracked tarihçe seçimi korunur; kendi SHA’sını taşıyan commit üretme döngüsünün o rotada çözüldüğü iddia edilmez. Kanıt commit’i E, S ile eşdeğer değildir.
+[ADR-124](../adr/124-exact-kaynak-dis-rc-kaniti.md) uyarınca temiz kaynak
+S için üretilen kanıt, depo dışında S'ye bağlı bir pakette doğrulanır.
+S'nin kendi SHA'sı önceden bilinemediği için bu kayıt sonraki arşiv
+commit'i E'ye eklenir. E, S'nin doğrulamasını devralmaz.
 
-Kanonik producer `scripts/rc-kampanyasi.py` yalnız macOS arm64 ve fixed nightly2026-08-31/cargo-fuzz0.13.2 profilidir. Gerçek macOS/kernel/CPU/RAM, araç sürümleri ve canonical producer hashini kaydeder. Exact kaynak ve original repo başlangıç/son clean olmalıdır. On üç hedef (10 Aralık 2026'dan beri; K-435 oturum hedefleri dahil) 1800sn explicitASAN, iki paralel hedef üstü, süreç başına2400sn dıştimeout; iki seçili Miri filtre nonempty/zeroignoredfailed ister. Windows/minOS veya tümcrate Miri kapsamı değildir.
+`scripts/rc-kampanyasi.py` yalnız macOS arm64 üzerinde
+`nightly-2026-08-31` ve `cargo-fuzz 0.13.2` ile çalışır. Üretici araç ve
+makine bilgilerini, kendi özetini ve kaynak kimliğini kaydeder. Ana depo
+ile klon başta ve sonda aynı temiz S'de kalmalıdır. On üç hedefin her biri
+AddressSanitizer ile 1.800 saniye çalışır. Aynı anda en çok iki hedef
+çalışır ve her hedefin dış zaman aşımı 2.400 saniyedir. İki Miri
+filtresi de test bulmalı, tüm testler atlanmadan geçmelidir. Bu denetim
+Windows'u, en düşük işletim sistemi sürümlerini veya tüm crate'in Miri
+altında çalışmasını kapsamaz.
 
-Bu komutlar kısa test örneği değildir; final temiz S ve mevcut yetkiyle gerçek uzun kampanya dispatch’i içindir:
+## Kampanya, dış paket ve güvenlik kapısı
 
-```sh
-python3 -I -B scripts/rc-kampanyasi.py --repo /abs/repo --source-sha S --out /abs/fresh-campaign --execute-approved-stable-sha
-python3 -I -B scripts/rc-kaniti.py export --framework-root /abs/repo --campaign /abs/campaign --output /abs/fresh-bundle
-bash scripts/guvenlik-kapisi.sh --surum-adayi --rc-kanit /abs/bundle --rc-kanit-sha256 HASH
+Bu komutlar gerçek uzun kampanyayı başlatır. Yalnız onaylanmış kaynağın
+40 haneli Git SHA'sını `S` değişkenine atadıktan sonra depo kökünden
+Bash ile çalıştır. `$HOME` altında bu kullanıcıya ait, depo dışındaki yeni
+üst dizinin fiziksel yolunu kullan. `kampanya` ve `paket` alt dizinlerini
+önceden oluşturma. İkisini ilgili araçlar oluşturur.
+
+```bash
+(
+  set -eu
+  umask 077
+  depo="$(pwd -P)"
+  test "$(git rev-parse HEAD)" = "${S:?Onaylanmış kaynak SHA gerekli}"
+  dis="$(mktemp -d "$HOME/zee-rc.XXXXXXXX")"
+  dis="$(cd "$dis" && pwd -P)"
+  kampanya="$dis/kampanya"
+  paket="$dis/paket"
+  printf 'Kanıt dizini %s\n' "$dis"
+
+  python3 -I -B scripts/rc-kampanyasi.py --repo "$depo" --source-sha "$S" \
+    --out "$kampanya" --execute-approved-stable-sha
+  python3 -I -B scripts/rc-kaniti.py export --framework-root "$depo" \
+    --campaign "$kampanya" --output "$paket" > "$dis/makbuz.json"
+  cat "$dis/makbuz.json"
+  ozet="$(python3 -I -B -c 'import json, sys
+print(json.load(sys.stdin)["manifest_sha256"])' < "$dis/makbuz.json")"
+  bash scripts/guvenlik-kapisi.sh --surum-adayi \
+    --rc-kanit "$paket" --rc-kanit-sha256 "$ozet"
+)
 ```
 
-`S`40hex exact kaynak, `HASH` export’un döndürdüğü64hex manifesttir; çıktıları inceleyip gerçek değerleri kullanın. Geçersiz explicit paket trackedfallback yapmaz. Gate tüm eski deny/fuzzbuild/ledger/supply/clippy/test/guard kontrollerini korur; kaynak pinini ilk araçtan önce alır, evidence öncesi ve sonunda source/bundle kimliğini yeniden denetler.
+Makbuzdaki `manifest_sha256` paketin 64 haneli manifest özetidir.
+Dışa aktarma tek başına güvenlik kapısını geçirmez. Kapı, paketi ve
+kaynağı yeniden doğrular, tedarik denetimlerini, clippy, tam test ve
+korukları çalıştırır. Geçersiz bir dış paket verilirse depodaki
+tarihçeye dönülmez. Makbuzu, kampanya kayıtlarını ve paketi birlikte
+sakla.
 
-Şema `zee-rc-evidence-1`; yalnız incelenmiş ownedlocal origin. Tam on üç ASAN hedefi+2Miri, pinnedcommands, actual>=requested1800..3600 ve gerçek rawstats/exit, hashli corpus/result/log ve initialcorpus exactS gitblob lineage gerekir. Aynı lexical campaignroot on üç hedefi, dictionary ve fuzz-target yollarını bağlar; bu recorded yollara erişilmez. NoFollow/regular files, shared200000entry/depth32,64MiBfile/256MiBtotal sınırı ve bounded byte snapshot kullanılır. Büyük paket budanmaz, reddedilir.
+## Kanıt sınırları
 
-Hedef kuralı sürümlüdür: üretici `campaign-proof.json`'a `schema: zee-local-asan-miri-campaign-3`, `target_policy: zee-rc-fuzz-hedefleri-13` ve sıralı `target_set` yazar; doğrulayıcı üçünü exact ister ve sonucunda `campaign_schema`/`target_policy` alanlarını döndürür. `zee-local-asan-miri-campaign-1` paketi (en çok sekiz hedef) ve on hedefli `campaign-2` paketi bu kuralla yeniden yargılanmaz; ayrı iletiyle reddedilir ve yalnız kendi exact kaynak commit'indeki `scripts/rc-kaniti.py` ile doğrulanır. Ayrıntı: [RC fuzz rehberi](fuzz-rc.md#tarihsel-kayıtlar-hangi-kurala-göre-doğrulanır).
+`zee-rc-evidence-1` yalnız kökeni incelenmiş yerel üretimi kabul eder.
+On üç ASan hedefinin ve iki Miri grubunun komutları sabittir.
+Her ASan hedefi için gerçek süre istenen süreden kısa olamaz ve
+3.600 saniyeyi aşamaz.
+Doğrulayıcı ham istatistikleri ve çıkış kodlarını, korpus, sonuç ve
+günlük özetlerini denetler. Başlangıç korpusu S'nin Git nesneleriyle
+eşleşmelidir. Hedef, sözlük ve `fuzz-target` yolları aynı kampanya
+köküne ait olmalıdır. Kayda geçmiş bu yollar yeniden açılmaz.
 
-Hashler bütünlük sağlar; keyfi selfhashli log authenticated execution değildir. Owned producer veya köken incelemesi gereklidir. Şema1 CI receipt kabul etmez. Var olan workflow rawRC artefaktı üretir, bu yerel paketin yerine otomatik konmaz.
+Doğrulayıcı sembolik bağları izlemez ve yalnız normal dosyaları okur.
+Dizin ağacının sınırı 200.000 girdi ve 32 düzeydir. Okunan dosyalar
+tek tek en fazla 64 MiB, toplamda en fazla 256 MiB olabilir. Doğrulama
+okunan baytların bellekteki kopyasını kullanır. Sınırı aşan paket
+reddedilir.
 
-Başarılı gerçek gate sonrası etiket ve iki-klon/SBOM/provenance kaynağı aynı S’dir. Append-only tarihçede sonraki E, satırlarda S’yi korur; E’ye S kabulü taşınmaz. Kullanıcı AGENTS aynı toplu teslimde tarihçe ister; talimat değiştirilmez, sourceS/campaignreceipt/archiveE sınırı açıkça kaydedilir.
+Üretici `campaign-proof.json` içine `schema: zee-local-asan-miri-campaign-3`,
+`target_policy: zee-rc-fuzz-hedefleri-13` ve sıralı `target_set` yazar.
+Doğrulayıcı üçünü de birebir arar ve sonucunda `campaign_schema` ile
+`target_policy` alanlarını döndürür. En çok sekiz hedefli `campaign-1`
+ve on hedefli `campaign-2` paketleri ayrı bir hata ile reddedilir.
+Bu [tarihsel paketler](fuzz-rc.md#tarihsel-kayıtlar-hangi-kurala-göre-doğrulanır)
+yalnız kendi kaynak commit'indeki `scripts/rc-kaniti.py` ile doğrulanır.
 
-[Mevcut kısa testler](../scripts/tests/rc-kaniti-test.py)25 sentetik identity/gate/filebound negatifini ve [koşucu testleri](../scripts/tests/rc-kampanyasi-test.py)9 kısa istatistik/ownedprocess vakasını yürütür. Bunlar gerçek1800sn kampanya kanıtı değildir. Yeni finalclean/ASAN/Miri/900sn host/1800sn soak ve ürün adoption kapıları bu kısa testlerden kapanmaz.
+Özetler bütünlüğü denetler. Günlüklerin hangi süreçte üretildiği ayrıca
+incelenmelidir. Bu şema CI makbuzunu kabul etmez. İş akışından indirilen
+ham RC kayıtları tek başına yerel paketin yerini tutmaz.
+
+Gerçek güvenlik kapısı geçtikten sonra etiket, iki klon, SBOM ve kaynak
+beyanı aynı S'ye bağlanır. Proje kuralları gereği aynı toplu teslimde
+sonraki E commit'i tarihçeye S kimliğiyle yeni satırlar ekler.
+
+[Protokol testleri](../scripts/tests/rc-kaniti-test.py) 28 sentetik
+vakayı, [koşucu testleri](../scripts/tests/rc-kampanyasi-test.py)
+9 kısa istatistik ve süreç denetimi vakasını kapsar. Temiz son kaynağın
+ASan ve Miri kampanyası, 900 saniyelik makine deneyi, 1.800 saniyelik
+bellek deneyi ve ürün kabulleri ayrıca gerekir.

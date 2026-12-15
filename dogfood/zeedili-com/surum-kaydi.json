@@ -1,7 +1,7 @@
 {
   "schema": "zee-site-release-note-1",
-  "kayit": "14 Aralık 2026 — Kararlı sürüm hazırlığı (geliştirme)",
+  "kayit": "15 Aralık 2026 — Oturum sonuçları ve sürüm hazırlığı (geliştirme)",
   "sayfa": "/belge/surumler/",
-  "kaynak_sha256": "91e8d5a613a8345fb2d5264a7cd81f577ed88b7bd181d81e02668ce76bc52f01",
-  "surum_notlari_sha256": "6937f24ebd694b0d8b6b168605ad568f0d216a83155a169bc9954d175cb43385"
+  "kaynak_sha256": "76410aa194ca470ac0bca88641c1f2522fb5c4729fd4ce982879bd02a0acf73a",
+  "surum_notlari_sha256": "18c6a679b598ede315b41939a1e4009123bfc64e910fb1ae14730ec99fcfcb30"
 }

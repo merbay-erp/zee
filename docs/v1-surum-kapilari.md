@@ -1,6 +1,6 @@
 # zee v1.0 sürüm kapıları
 
-**Kararlı V1 kararı açık.** [K-477–K-489 kanıt durumunda](kararli-v1-kanitlari.md)
+**Kararlı V1 kararı açık.** [K-477–K-493 kanıt durumunda](kararli-v1-kanitlari.md)
 ön sürüm deneyleri ve kalan ürün, cihaz, insan ve güvenlik kabulü ayrıdır.
 `0102f076` üzerinde [iki gerçek systemd hizmeti](../adr/193-isletim-sistemi-izolasyonu.md)
 geçti. [K-487](p36-ignored-kampanyasi-20261214.md) macOS 27/27, Linux
@@ -9,6 +9,9 @@ tekrar 4/4 ve Windows toplu faz sonuçlarını kendi kaynağına bağlar.
 37/37 ortam testi geçti. rc.5 için [iki Windows konteyneri](urunlesme-p29-cihaz-kabul.md)
 doğrulandı. Fiziksel Windows kabulü açık. [K-488](../adr/087-acik-depo-urun-gizliligi.md)
 tam geçmiş taramasının kapsamını ve süre sınırını korur.
+[Çevrimdışı sayım](usability-kiti.md) 15 sentetik formla sınandı.
+V1-P0-07 ve V1-P1-05 için hâlâ 10 öğrenci ve 5 profesyonelin onamlı
+kayıtları ile insan kararı gerekiyor.
 
 **14 Aralık 2026, [beşinci sürüm adayı](https://github.com/merbay-erp/zee/releases/tag/v1.0.0-rc.5).**
 `3fe51d56b6f2f1deda571fe2d45a457c6a1ca090` için 22 faz, yerel ve

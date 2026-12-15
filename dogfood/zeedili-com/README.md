@@ -19,8 +19,13 @@ anonim koda ait iki sürümü de temizler.
 çalıştırır. `scripts/dogrula.sh` bu sınamayı ve okuma programlarının
 `golden/` kaynaklarına uygunluğunu birlikte denetler. On beş sentetik akış
 kart sırasını, öğretimin zamanını, çocuk ve profesyonel yollarını, kaydın
-devamını ve anonim formu sınar. Bozuk, eksik ve erken girişler de sınanır.
-Sınamalar karar örneklemine katılmaz. Site değişikliği için aşağıdaki sürüm
+devamını ve anonim formu sınar. K-490, test saatini yıl geçişine sabitler.
+Yeni form yerel günü gösterir, devam edilen oturum kayıtlı tarihi korur.
+Bozuk kayıt veya engellenen depolama ilerlemeyi durdurduğunda girilen
+tarih, seçimler ve adım korunur. Eksik ve erken girişler de sınanır.
+K-492 aynı akışın indirdiği 15 formu bellekte sayar. Sıra, protokol,
+alt grup, G3 ve tekil yüzey sayımı için bozuk ve sınırdaki örnekleri de
+denetler. Sınamalar karar örneklemine katılmaz. Site değişikliği için aşağıdaki sürüm
 notu ve dağıtım sırası uygulanır.
 
 ## 17 Ekim 2026 içerik tazeliği

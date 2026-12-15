@@ -13,6 +13,10 @@ gerçek ürün kurulumları ayrı kanıt gerektirir.
 
 ## P05 — İki gerçek derleyiciyle geçiş
 
+15 Aralık'taki [K-493 deneyi](urunlesme-p08-kabul-20261019.md) iki imzalı
+aday arasında kalıcı veri ve PostgreSQL yedeğinden geri dönüşü ayrıca
+sınadı. Aşağıdaki sayılar önceki kaynak uyumluluğu deneyine aittir.
+
 `v0.7.0` etiketi ayrı temiz klonda
 `d08a947713ddc38d2163360c17d07fbffcb1213d` kaynağına çözüldü.
 Aynı araç zinciriyle çevrimdışı, kilitli derlenen eski `dil` ikilisinin

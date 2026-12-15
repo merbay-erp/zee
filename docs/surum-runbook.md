@@ -3,28 +3,28 @@
 K-169/ADR-071'in bağlayıcı sürüm günü sırası. Her adım makine kapısıdır;
 atlanmaz.
 
-1. **Uyumluluk ve sürüm kaydını önce hazırla.** `docs/deprecation-kayitlari-v1.tsv`
-   ve `dil-yuzeyi-v1.tsv` bu sürümde giren/kaldırılan yüzeyi taşır; sürüm notu
-   `docs/surumler.md` içinde “Yolda” bölümünden sürüm başlığına taşınır. Bu
-   değişiklikler kaynak S dondurulmadan önce commitlenir. Çevrimdışı
-   playground aynı commit dizisinde `bash playground/olustur.sh` ile güncel
-   kaynaktan yenilenir; `playground_testi` gömülü wasm'ın geçerliliğini,
-   ABI sürümünü ve Cargo sürümüyle eşliğini ister (K-429).
-2. **Temiz exact kaynak ve kapılar.** `bash scripts/guvenlik-kapisi.sh --surum-adayi`
-   (exact HEAD için RC fuzz kanıtı, clippy, tam test, koruklar; explicit dış paket
-   seçimi aşağıdaki K-265 akışındadır). Ayrıca `tani_kalitesi`, `spec_drift`,
-   `islev_egilimi` ve faz matrisi yeşil. Başarılı gate ile etiket arasında S
-   değişmez; yeni commit yeni kaynak/gate kabulü ister.
+1. **Uyumluluk ve sürüm kaydını önce hazırla.** Bu sürümde giren veya
+   kaldırılan yüzeyi `docs/deprecation-kayitlari-v1.tsv` ve
+   `compiler/tests/fixtures/dil-yuzeyi-v1.tsv` içinde denetle. Sürüm
+   notunu `docs/surumler.md` içinde yayın öncesinde “hazırlanıyor” olarak
+   işaretle. Kararlı sürüm için `X.Y.Z` seç. `vX.Y.Z-rc.N` için
+   `X.Y.Z-dev` kullanılabilir. Aşağıdaki [sürüm geçişini](#sürüm-geçişi)
+   tamamla ve değişiklikleri kaynak S dondurulmadan önce Git’e kaydet.
+2. **Temiz kaynak ve kapılar.** `bash scripts/guvenlik-kapisi.sh --surum-adayi`
+   aynı HEAD için RC fuzz kanıtını, clippy, tam test ve korukları denetler.
+   Yeni S için [dış RC kanıtını](rc-kaniti.md) üret ve kapıyı o rehberdeki
+   iki ek seçenekle çalıştır. Ayrıca `tani_kalitesi`, `spec_drift`,
+   `islev_egilimi` ve faz matrisi geçmelidir. Kapı ile etiket arasında S
+   değişirse yeni kaynak için kanıtları ve kontrolleri yenile.
 3. **Etiket öncesi kabul.** [Kararlı V1 listesinde](kararli-v1-kanitlari.md)
    insan, fiziksel cihaz, ürün ve güvenlik kararı açıkken `v1.0.0` etiketi
-   atılmaz. Kararlı sürümün Cargo numarası `X.Y.Z` olmalıdır. Etiketsiz
-   hazırlık derlemesinin kanalı `beta` kalır. `vX.Y.Z-rc.N` için
-   `X.Y.Z-dev` geliştirme serisi kullanılabilir.
-4. **Etiket ve derleme.** Temiz S'ye yerel `vX.Y.Z` etiketi koyulduğunda
-   `ZEE_RELEASE_TAG=vX.Y.Z bash scripts/surum-artefakti.sh --cikti <dış-dizin>`
-   ile iki temiz klonun ve kararlı kanalın eşliğini doğrula. Hazır etiketin
-   push olayı `surum-adayi` iş akışında üç platformun paket üretimini,
-   `kurulum-tatbikati` ve `soak` işlerini aynı kaynaktan başlatır.
+   atılmaz. Kararlı sürümün Cargo numarası `X.Y.Z` olsa da etiketsiz
+   hazırlık derlemesinin kanalı `beta` kalır.
+4. **Etiket ve derleme.** Temiz S'ye yerel `vX.Y.Z` etiketi koyduktan
+   sonra `ZEE_RELEASE_TAG` değerini bu etikete ayarlayarak
+   [iki temiz klonu ve kararlı kanalı doğrula](tekrar-uretilebilir-surum.md#yerel-üretim).
+   Hazır etiketin push olayı `surum-adayi` iş akışında üç platformun paket
+   üretimini, `kurulum-tatbikati` ve `soak` işlerini aynı kaynaktan başlatır.
    Elle tetikleme etikette bile yayın yapmaz.
 5. **Tatbikat ve bellek.** Her platformda kurulum, program, LSP ve kaldırma
    sınanır. `zee-calisma-ortami-1` raporları sistem kitaplıklarını,
@@ -40,9 +40,46 @@ atlanmaz.
    yeniden denetlendikten sonra üç arşiv ve `ZEE-PAKETLERI.sha256`
    GitHub Releases'e yüklenir ([ADR-156](../adr/156-yayin-kanali-ve-yayinci-anahtari.md)).
 7. **Kayıt.** Yayın ve tatbikat kimliklerini, imza ve paket kanıtını S'ye
-   bağla. Kararlı etiketin ardından geliştirme hattını `X.(Y+1).0-dev`
-   serisine geçir. README sayılarını `depo_sayilari --yaz` ile yenile.
-   Bu takip commit'i etiketin kaynağı olarak kaydedilmez.
+   bağla. Yayımlanan sürümü tarihli başlıkla kaydet ve README'deki son
+   yayın bağlantısını güncelle. Kararlı etiketin ardından geliştirme
+   hattını [uyumluluk politikasına](uyumluluk-politikasi.md#sürüm-kesimi)
+   göre `X.(Y+1).0-dev` serisine geçir. Aşağıdaki adımları bu seri için
+   tekrarla. Bu takip commit'i etiketin kaynağı olarak kaydedilmez.
+
+## Sürüm geçişi
+
+Hem etikete hazırlıkta hem sonraki geliştirme serisine geçişte
+seçilen sürümü üç yerde güncelle (K-491).
+
+- `compiler/Cargo.toml` içinde `[package]` sürümü.
+- `compiler/fuzz/Cargo.toml` içinde `[dependencies.dil]` sürümü.
+  Tam eşitlik işaretini koru (örneğin `version = "=1.0.0"`).
+  `dil-fuzz` paketinin kendi sürümünü değiştirme.
+- Kök `README.md` içindeki “Kaynak ağacının sürümü” satırı.
+
+Bağımlılıklar yerel Cargo önbelleğinde hazırken depo kökünden çalıştır.
+`compiler/Cargo.lock` ile `compiler/fuzz/Cargo.lock` farklarında yalnız
+`dil` paketinin sürümü değişmelidir.
+
+```bash
+(cd compiler && cargo update --offline -p dil &&
+  cargo update --offline --manifest-path fuzz/Cargo.toml -p dil)
+git diff -- compiler/Cargo.lock compiler/fuzz/Cargo.lock
+```
+
+Farkı inceledikten sonra dil referansını ve çevrimdışı playground'u
+yenile. `playground_testi` gömülü Wasm dosyasının geçerliliğini, ABI
+sürümünü ve Cargo sürümüyle eşliğini denetler (K-429). Üretilen
+dosyaları aynı değişiklikte kaydet.
+
+```bash
+python3 scripts/dil-referansi.py --yaz
+python3 scripts/dil-referansi.py --denetle
+bash playground/olustur.sh
+(cd compiler && cargo run --locked --bin depo_sayilari -- --yaz &&
+  cargo test --locked --test uyumluluk_testi --test tedarik_kapisi_testi \
+    --test playground_testi --test dokuman_tazelik_testi)
+```
 
 ## Kullanıcı kurulumu
 

@@ -1,0 +1,185 @@
+{
+  "source": "80e34224caa5ebadca1ca1d6bdc7be9322e071c3",
+  "binaries": [
+    [
+      "df5b20594d8a23ed993bacff8951586b09437b4c",
+      "6f41cc2711023a2cbfc7c316f1c6b4f521f5384158b2769bf1523eba70cb43e0"
+    ],
+    [
+      "3fe51d56b6f2f1deda571fe2d45a457c6a1ca090",
+      "36122947307b9aa39c5176ff8bd4924b51ba8c2d970ab40dd1c85af27086e2cd"
+    ]
+  ],
+  "tests": [
+    {
+      "db": "defter",
+      "rc": 4,
+      "project": "n",
+      "cmd": "göçür",
+      "flags": [],
+      "exit": 0,
+      "output": "e21a8206c108f1f1957cc698c8c0a418cb7ca0337e285592c465c145c0857e86"
+    },
+    {
+      "db": "defter",
+      "rc": 4,
+      "project": "n",
+      "cmd": "çalıştır",
+      "flags": [],
+      "exit": 0,
+      "output": "285fb280b2c3c850f3406cec90c1f327b242443d368f32d456d38e45ca57d7da"
+    },
+    {
+      "db": "defter",
+      "rc": 5,
+      "project": "n1",
+      "cmd": "göçür",
+      "flags": [
+        "--kuru"
+      ],
+      "exit": 0,
+      "output": "efe881b5b777a1a5e34ca9bb841bd5ef12c5c8a4b922fe8ef6cb6e166ca90175"
+    },
+    {
+      "db": "defter",
+      "rc": 5,
+      "project": "n1",
+      "cmd": "göçür",
+      "flags": [],
+      "exit": 0,
+      "output": "e95de930ce8ec3c540c5abac91f306586a22fceb5ebd054b35c8db49dd27ba3a"
+    },
+    {
+      "db": "defter",
+      "rc": 5,
+      "project": "n1",
+      "cmd": "çalıştır",
+      "flags": [],
+      "exit": 0,
+      "output": "285fb280b2c3c850f3406cec90c1f327b242443d368f32d456d38e45ca57d7da"
+    },
+    {
+      "db": "defter",
+      "rc": 4,
+      "project": "n",
+      "cmd": "göçür",
+      "flags": [],
+      "exit": 1,
+      "output": "32df336e522396c0aea9ff9a99eca2de84158a5abc1ec767fed602937dd18425"
+    },
+    {
+      "db": "defter",
+      "rc": 4,
+      "project": "n",
+      "cmd": "göçür",
+      "flags": [
+        "--ileri-kayitlara-izin"
+      ],
+      "exit": 0,
+      "output": "72e2d802b776cfa60e9c24677217af10a44744b93e18d215aa48611414b56354"
+    },
+    {
+      "db": "defter",
+      "rc": 4,
+      "project": "n",
+      "cmd": "göçür",
+      "flags": [
+        "--durum"
+      ],
+      "exit": 1,
+      "output": "812cfb37e6284c0cbcc2ad963c3ebd0f9bfa0a0ce67728267f53753eb7dc3287"
+    },
+    {
+      "db": "defter",
+      "rc": 4,
+      "project": "n",
+      "cmd": "göçür",
+      "flags": [
+        "--durum",
+        "--ileri-kayitlara-izin"
+      ],
+      "exit": 0,
+      "output": "691553d50b01942f4d3bf43837dd91eeea715306909a95a32cc0be05057be7f5"
+    },
+    {
+      "db": "defter",
+      "rc": 4,
+      "project": "n",
+      "cmd": "göçür",
+      "flags": [
+        "--kuru"
+      ],
+      "exit": 1,
+      "output": "812cfb37e6284c0cbcc2ad963c3ebd0f9bfa0a0ce67728267f53753eb7dc3287"
+    },
+    {
+      "db": "defter",
+      "rc": 4,
+      "project": "n",
+      "cmd": "göçür",
+      "flags": [
+        "--kuru",
+        "--ileri-kayitlara-izin"
+      ],
+      "exit": 0,
+      "output": "de5e1d74c28a829b69db8bda02d4619ab6b35faa02c76b8d5a2406f6d31989cd"
+    },
+    {
+      "db": "defter",
+      "rc": 4,
+      "project": "n",
+      "cmd": "çalıştır",
+      "flags": [],
+      "exit": 0,
+      "output": "285fb280b2c3c850f3406cec90c1f327b242443d368f32d456d38e45ca57d7da"
+    },
+    {
+      "db": "defter",
+      "rc": 5,
+      "project": "n1",
+      "cmd": "göçür",
+      "flags": [],
+      "exit": 0,
+      "output": "b3c1a37f426f69758c140b56b11bb8284a59bcdc7159e97ba1f8f2345bc9ba4d"
+    },
+    {
+      "db": "zee_job_prototype",
+      "rc": 4,
+      "project": "kuyruk1",
+      "cmd": "göçür",
+      "flags": [],
+      "exit": 0,
+      "output": "e21a8206c108f1f1957cc698c8c0a418cb7ca0337e285592c465c145c0857e86"
+    },
+    {
+      "db": "zee_job_prototype",
+      "rc": 5,
+      "project": "kuyruk2",
+      "cmd": "göçür",
+      "flags": [],
+      "exit": 0,
+      "output": "e95de930ce8ec3c540c5abac91f306586a22fceb5ebd054b35c8db49dd27ba3a"
+    },
+    {
+      "db": "zee_job_prototype",
+      "rc": 4,
+      "project": "kuyruk1",
+      "cmd": "göçür",
+      "flags": [],
+      "exit": 1,
+      "output": "32df336e522396c0aea9ff9a99eca2de84158a5abc1ec767fed602937dd18425"
+    }
+  ],
+  "pg": "postgres (PostgreSQL) 16.11 (Homebrew)",
+  "defter": {
+    "rows": "1|A|NULL\n2|B|etiket\n3|C|NULL",
+    "metadata_preserved": true,
+    "old_backup": true,
+    "current_backup": true
+  },
+  "queue": {
+    "expired_deadline_unchanged": true,
+    "old_backup": true,
+    "mixed_workers": false
+  }
+}
