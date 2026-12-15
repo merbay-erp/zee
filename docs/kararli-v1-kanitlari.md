@@ -1,17 +1,57 @@
 # Kararlı V1 için kanıt durumu
 
-15 Aralık 2026 · K-477–K-501 · [39 işin kaydı](urunlesme-plan-v1.tsv) · [Sürüm kapıları](v1-surum-kapilari.md)
+15 Aralık 2026 · K-477–K-504 · [39 işin kaydı](urunlesme-plan-v1.tsv) · [Sürüm kapıları](v1-surum-kapilari.md)
 
-**1.0.0 hazırlanıyor.** [K-499](urunlesme-p28-k481.md) ile yeni dört
-haftalık gözlem aranmaz. K-500 kapsamında proje sahibi 1.0.0 kaynağının
-hazırlanmasını ve test edilmesini, açık kabuller tamamlanana kadar
-etiketin bekletilmesini istedi. Windows 10 kurulumu, ürün ve sağlayıcı
-geçişleri, bağımsız güvenlik ve kriptografi incelemeleri ile GB-109
-ve GB-131'in değerlendirmesi açık. Etiketsiz derlemenin kanalı `beta`.
+**1.0.0 beta kanalında.** Windows 10 istemcisinde kurulum ve kaldırma
+kabulü açık. Nihai kaynak ve yayın onayı bekleniyor. Kararlı etiket
+oluşturulmadı. Son yayın [imzalı v1.0.0-rc.5 ön sürümü](https://github.com/merbay-erp/zee/releases/tag/v1.0.0-rc.5).
 
-**Yayın bekliyor.** İmzalı [v1.0.0-rc.5](https://github.com/merbay-erp/zee/releases/tag/v1.0.0-rc.5)
-ön sürümdür. Kararlı etiketten önce aşağıdaki kanıtlar aynı karar dosyasında
-değerlendirilir. Başka bir kaynağa ait ölçüm yeni etikete taşınmaz.
+## K-502 · Asgari sistemler
+
+Proje sahibi 15 Aralık 2026'da v1.0.0 için Ubuntu 24.04 x86_64 ve
+macOS 15 arm64 hedeflerini onayladı. K-496'daki Windows 10 22H2 x64
+masaüstü hedefi korunur. [P29 ölçümleri](urunlesme-p29-cihaz-kabul.md)
+yalnız sınanan derlemeleri kapsar. Windows 10 değerlendirme ortamında
+lisans süresi uyarısı ve etkin `Restricted` ilkesi yeniden görüldü.
+Kurulum tekrarlanmadı. İlk hatanın kesin sebebi bilinmiyor.
+Windows Server ve kapsayıcı sonuçları istemci kabulü sağlamaz.
+
+## K-503 · Yalnız v1.0.0 için kabul kararı
+
+15 Aralık 2026'da proje sahibi aşağıdaki koşulları yalnız **kararlı
+v1.0.0** yayını için kaldırdı. Hiçbiri başarılı bir inceleme veya test
+olarak sayılmaz. Daha sonraki sürümlerde bu muafiyet uygulanmaz.
+
+| Yayını bekletmeyen koşul | Kalan risk ve takip |
+|---|---|
+| Bağımsız güvenlik ve kriptografi incelemeleri | Bağımsız değerlendirme raporu yok. Uygulama ve bütünleştirme kusurları gözden kaçmış olabilir. |
+| [GB-109](urunlesme-acik-incelemeler.md) kapanışı | K-293 kapsamındaki dosya yetkinliği incelemesinin bir bölümü eksik. P33 açık kalır. |
+| [GB-131](../adr/087-acik-depo-urun-gizliligi.md) kapanışı | K-334 kapsamındaki eski uzak referansların ve önbelleklerin temizlendiği doğrulanmadı. Geçmiş kimlik izleri erişilebilir kalabilir. |
+| Ürün ve sağlayıcı kabulleri | Gerçek geçiş, geri dönüş ve teslim sonuçları eksik. K-497'deki aralıklı bekleme ve bağlantı kopmasının nedeni açık. K-498 talepleri ayrıca izleniyor. |
+
+[GB-229](guvenlik-bulgulari-v1.tsv) bu kararı kaydeder. GB-109 ve
+GB-131 açık kalır. Kritik ve yüksek bulgu yasağı, otomatik kontroller,
+P29, nihai kaynak testi, imza, yayın onayı ve [sürüm sırası](surum-runbook.md)
+korunur. K-494 ve K-499 kararları kendi kapsamlarında geçerlidir.
+Bu karar etiket veya dağıtım izni vermez.
+
+## K-504 · 1.0.0 beta hazırlık kanıtı
+
+[PR #220](https://github.com/merbay-erp/zee/pull/220) ile birleşen
+`3cc3a95cca83d502ed0dce2fac4ce43ebca1893f` için 15 Aralık'ta
+aşağıdaki sonuçlar alındı. Kaynak değiştiğinde yeni SHA kendi
+kanıtlarını üretir.
+
+| Denetim | Sonuç |
+|---|---|
+| P01 kaynak ve geri yükleme | Git yedeğinden temiz klon açıldı. Git bütünlük denetimi geçti. 2.920 dosyanın içerikleri Git ve manifestle eşleşti. İki kaynak ZIP'inin SHA-256 değeri `686ff02cd8e68d29abc7b6e31bce4cef94a90be254e5291d5a3bbf3b1b20d0e8`. |
+| P02 tekrarlanabilirlik | Fiziksel macOS 26.6.2 arm64'te iki temiz klon aynı CLI ve LSP özetlerini üretti. İki macOS CI ortamı da kendi arasında eşleşti. Yerel ve CI özetleri farklı. Rust 1.93.1 aynı, SDK sürümleri sırasıyla 27.2 ve 26.5. Farkın tek nedeni belirlenmedi. |
+| P05 veri geçişi | İmzalı rc.5 ve CI beta ikilileriyle iki anonim proje iki geçici PostgreSQL 16.11 kümesinde ayrı ayrı sınandı. Her turda 12 başarılı çağrı, beklenen dört C026 reddi ve üç doğrulanmış yedekten geri yükleme var. İki tur eşleşti. |
+| P06 kurulum ve geri dönüş | macOS 26.6.2 arm64'te aynı geçici dizinde rc.5 → beta → rc.5. Her turda üzerine yazma reddi, CLI, LSP, A001, yabancı dosyaların korunması ve kaldırma geçti. İlk ve son rc.5 ikilileri ve manifestleri eşleşti. Beta imzasızdı. |
+| [Üç platform](https://github.com/merbay-erp/zee/actions/runs/49498905026) | Her platformda 22 faz geçti. Yerel macOS'ta 1.871 başarılı, 0 hata, 37 atlanan test. Aynı kaynağın 37 ortam testi ayrıca macOS 27, Linux 4 ve Windows 6 olarak geçti. |
+| [Kurulum](https://github.com/merbay-erp/zee/actions/runs/49498958114) | Üç ana platformda ikişer temiz derleme eşleşti. Ubuntu 24.04 ve macOS 15 de aynı ikilileri kullandı. Beş ortamda kurulum, program, CLI ve LSP kimliği, editör tanısı ve kaldırma geçti. Windows ortamı Server 2025 idi. |
+| [Linux bellek deneyi](https://github.com/merbay-erp/zee/actions/runs/49498934380) | 1.800 saniyede 360 örnek, 10.550 derleme ve LSP döngüsü. Son pencerede tek örnek vardı. Resmî RSS farkı derleyicide +8 KiB, dil sunucusunda −44 KiB. Isınmadan sonraki ilk tam pencere ile son tam pencere karşılaştırıldığında +136 ve −44 KiB. Her ikisi de sınır içinde. |
+| Miri | `nightly-2026-08-31` ile ondalık grubunda iki, zaman grubunda bir test geçti. Tek başına RC kampanyası kanıtı sağlamaz. |
 
 ## K-501 · İmzalı adayın ek CI kanıtı
 
@@ -61,9 +101,11 @@ kapsamını gösterir.
   yalnız kendi ortamlarını kanıtlar.
 
 Muafiyetler test başarısı olarak sayılmaz. [Karar günlüğü](../kararlar/gunluk.md)
-ve [sürüm sırası](surum-runbook.md) aynı kapsamı izler. Ürün sahibinin
-kabulü, bağımsız inceleme ve son kaynak
-doğrulamaları ayrıca gerekir.
+ve [sürüm sırası](surum-runbook.md) aynı kapsamı izler. Dış inceleme ve ürün kabulü için K-503 geçerlidir.
+Nihai kaynağın doğrulanması ve yayın kararı ayrıca gerekir.
+
+Aşağıdaki tablo teknik ilerlemeyi izler. K-503 kapsamındaki açık işler
+v1.0.0 yayınını bekletmez.
 
 | Kapı | Doğrulanan kapsam | Kalan iş |
 |---|---|---|
@@ -77,8 +119,8 @@ doğrulamaları ayrıca gerekir.
 
 P06 ile P30'un birbirine bağlı iki aşaması vardır. **Etiket öncesi** P06 için
 dağıtım provası, K-494 sonrası P29 kapsamı, güvenilir anahtar ve geri
-dönüş kanıtı incelenir. P30 için ürün, güvenlik ve nihai kaynak
-kapıları geçmeli, yayın kararı verilmelidir. **Etiket sonrasında** aynı SHA için iki temiz klon,
+dönüş kanıtı incelenir. P30 için K-503 kapsamı dışındaki koşullar ve nihai
+kaynak denetimleri sağlanmalı, yayın kararı verilmelidir. **Etiket sonrasında** aynı SHA için iki temiz klon,
 kurulum, bellek sınaması, üç paket ve imza doğrulaması geçince yayın yapılır.
 P06'nın kararlı dağıtım kaydı ve P30'un yayın sonucu bunun ardından yazılır.
 Ön sürüm yayını bu iki sonucu sağlamaz.
@@ -103,8 +145,10 @@ numarası veya etiket oluşturulmadı.
 GB-131 için 15 Aralık'ta uzak depodaki doğrudan uçlar
 [K-334 eşlemesinin](incelemeler/k334/README.md) eski kimlikleriyle
 karşılaştırıldı. 217 PR referansında dokuz eşleşme görüldü. 63 dal ve
-16 etiket ucunda doğrudan eşleşme görülmedi. Bu anlık sayım nesne
-soyunu veya önbellekleri kapsamaz. GitHub teyidi bekleniyor.
+16 etiket ucunda doğrudan eşleşme görülmedi. #220 sonrasındaki
+tekrarda 220 PR ucunda yine dokuz eşleşme vardı. 67 dal ve 16 etikette
+doğrudan eşleşme yoktu. Özel destek taslağı güncellendi ve gönderilmedi. Bu anlık sayım nesne
+soyunu veya önbellekleri kapsamaz. GitHub teyidi alınmadı.
 
 ## K-480 · rc.5 kaynağı ve arşiv deneyi
 

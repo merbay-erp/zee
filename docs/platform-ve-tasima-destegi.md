@@ -22,15 +22,17 @@ ayrı yetkinlikler olur; önce RFC ve tehdit modeli gerekir.
 
 ### Çalışma zamanının asgari sürümü
 
-[K-496 platform denemelerinde](urunlesme-p29-cihaz-kabul.md) Windows
-için alt hedef seçildi. Ubuntu 24.04 ve macOS 15 ek CI hedefleridir.
-Bu denemeler Linux ve macOS için asgari sürüm sözü vermez.
+Proje sahibi 15 Aralık 2026'da [K-502](urunlesme-p29-cihaz-kabul.md) ile
+`v1.0.0` için Ubuntu 24.04 x86_64 ve macOS 15 arm64 asgari hedeflerini
+onayladı. Windows için K-496'da seçilen masaüstü istemcisi geçerli.
+Bu hedefler sürüm ailelerini belirtir. Denemeler yalnız aşağıda belirtilen
+ortamları kapsar. Kararlı paketlerin kabulü ayrıca yapılacak.
 
-| Sistem | Doğrulanan kapsam | Açık kalan |
+| Asgari hedef | Doğrulanan kapsam | Açık kalan |
 |---|---|---|
-| Linux x86_64 | Önceki glibc 2.34 kullanıcı alanı provası ve [Ubuntu 24.04.5 sanal makinesinde rc.5](urunlesme-p29-ubuntu-20261215.json) | Asgari sistem ve çekirdek sürümü |
-| macOS arm64 | rc.5, macOS 15.8.3'te CI'da ve 26.6.2'de fiziksel Mac'te çalıştı. İkili başlığında 11.0 hedefi var. | Asgari sürüm kararı. macOS 11'de çalışma kanıtı yok. |
-| Windows x86_64 | Server Core ve Nano Server kapsayıcılarında rc.5, Windows 10 22H2 x64 masaüstünde doğrudan CLI ve LSP | **Windows 10 22H2 x64** istemcisinde (19045) kurulum ve kaldırma. Sanal makine kullanılabilir. |
+| Ubuntu 24.04 x86_64 | İmzalı rc.5 [24.04.5 sanal makinesinde](urunlesme-p29-ubuntu-20261215.json) geçti. rc.5 ve 1.0.0 beta, Ubuntu 24.04 CI ortamında geçti. | Kararlı paketin kabulü. Diğer dağıtımlar ve en düşük çekirdek sürümü için taahhüt yok. |
+| macOS 15 arm64 | rc.5 ve 1.0.0 beta, macOS 15.8.3 üzerinde CI'da geçti. İmzalı rc.5 fiziksel Mac'te 26.6.2 üzerinde de çalıştı. | Kararlı paketin kabulü. İkili başlığındaki 11.0 hedefi macOS 11'de çalışmayı kanıtlamaz. |
+| Windows 10 22H2 x64 masaüstü | Derleme 19045'te rc.5 imzası, doğrudan CLI ve LSP doğrulandı. Beta tatbikatı Windows Server 2025'te geçti. | İstemcide kurulum, kaldırma ve kararlı paketin kabulü. Sanal makine kullanılabilir. |
 
 [K-494](kararli-v1-kanitlari.md) ile fiziksel Windows denemesi yalnız
 kararlı `v1.0.0` için isteğe bağlıdır. Paketlerin [derleme ve bağımlılık

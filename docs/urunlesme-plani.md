@@ -1,8 +1,10 @@
 # 14 Ekim 2026 onaylı ürünleşme uygulama kaydı
 
-[15 Aralık 2026 tarihli K-494 kararı](kararli-v1-kanitlari.md) yalnız
-kararlı `v1.0.0` yayınının kabul kapsamını değiştirir. Aşağıdaki
-tarihsel kayıtlar kendi dönemlerinin sonuçlarını gösterir.
+**15 Aralık 2026 · [Kararlı v1.0.0 kararları ve kanıtları](kararli-v1-kanitlari.md).**
+K-502 asgari sistemleri belirledi. K-503 bu sürüm için bazı inceleme
+ve kabul koşullarını kaldırdı. K-504, `3cc3a95c` beta kaynağında
+yerel geçiş ve geri dönüş denemelerini kaydeder. Bu kararlar önceki
+ölçümleri veya [39 işin](urunlesme-plan-v1.tsv) teknik durumunu değiştirmez.
 
 [K-298 kabul kaydı](urunlesme-k298-kabul-20261016.md) a57290f kaynağındaki dar stdio/IDE,
 macOS teslim/kurulum, UTF-16, ikinci RSS ve geçen RC sonuçlarını izler.
@@ -37,9 +39,15 @@ ayrılır. Açık/ertelenmiş/harici kanıt satırı tamamlanmış özellik değ
 - K-494 ile 10 öğrenci ve 5 profesyonelle yapılacak oturumlar
   (P27, K-161/K-162) ile fiziksel Windows kabulü (P29) `v1.0.0` yayın
   önkoşullarından çıkarıldı. Muafiyet iki çalışma için de kanıt sağlamaz.
-  En düşük işletim sistemi sürümleri, Windows dahil platform ve CI
-  kontrolleri ile nihai paketlerin doğrulanması hâlâ gerekli.
-  [Mac deneyi](urunlesme-p29-cihaz-kabul.md) rc.5 ile tekrarlandı.
+- K-502 ile `v1.0.0` için asgari sistemler Ubuntu 24.04 x86_64,
+  macOS 15 arm64 ve Windows 10 22H2 x64 masaüstü istemcisidir.
+  [P29 kabulünde](urunlesme-p29-cihaz-kabul.md) Windows 10 kurulum
+  ve kaldırma denemesi hâlâ gereklidir. Sanal makine kullanılabilir.
+- K-503 yalnız `v1.0.0` için bağımsız güvenlik ve kriptografi
+  incelemelerini, GB-109 ve GB-131'in kapanışını, ürün ve sağlayıcı
+  kabullerini yayın önkoşullarından çıkardı. Riskler açık kalır.
+  [K-497 ve K-498](oncelikli-backlog.md) için posta aktarımındaki
+  aralıklı bekleme ve CalDAV zamanlama başlıkları izlenmeye devam eder.
 - GB-046 yeni depoya geçişle kapandı. GB-131 sonraki geçmiş temizliğiyle ilgili
   yönetilen referans ve önbellek teyidini bekler.
 - Mevcut resmî marka/site hattı sürer. Kaynak metni düzeltmesi canlı deploy
@@ -55,8 +63,11 @@ ayrılır. Açık/ertelenmiş/harici kanıt satırı tamamlanmış özellik değ
 4. P29 platform kanıtı/P06 dağıtım; P12 göç/P13 işletim/P25 credential ve
    P14 draining/yeniden başlatma.
 5. P09 kalıcı iş/P10 MIME; P11 PDF; P18–P23 ürün kompozisyon ve tooling.
-6. P30 için K-494 kapsamı dışındaki dil dondurma, platform, ürün,
-   güvenlik ve nihai kaynak kontrolleri ile yayın onayı gerekir.
+6. P30 için [sürüm sırası](surum-runbook.md) geçerlidir. K-494 ve
+   K-503 muafiyetleri dışında platform kabulü, CI, dil dondurma ve
+   nihai kaynağın teknik denetimleri ile yayın kararı gerekir.
+   K-499 uyarınca yalnız `v1.0.0` için yeni dört haftalık gözlem
+   aranmaz. Kararlı paketlerin imza ve dağıtım denetimleri korunur.
 
 B-001 ve B-002 araştırmalarının sonuçları gerçek katılımcı verisi,
 K-192 cihaz sonuçları gerçek ölçüm gerektirir. K-174'ün
@@ -68,6 +79,22 @@ K-218/K-219/K-220 dil makine kabulü korunur. K-206 bounded toplama ve
 GB-041 tek-frame sınırı kapalıdır; global RSS garantisi değildir. K-213
 birleşmesi canlı parola/veritabanı göçü sayılmaz. Rust compiler playground'u
 Zee→WASM codegen değildir.
+
+## K-504 · 15 Aralık 2026 · Yerel geçiş ve geri dönüş
+
+[Beta kanıtları](kararli-v1-kanitlari.md) yalnız
+`3cc3a95cca83d502ed0dce2fac4ce43ebca1893f` kaynağına aittir.
+
+- **P05.** İmzalı rc.5 ile beta arasında iki anonim projede geçiş
+  ve geri dönüş denendi. İki ayrı PostgreSQL 16.11 kümesinin her birinde
+  12 çağrı başarılı oldu, dört çağrı beklendiği gibi C026 ile reddedildi.
+  Her turda üç yedek ayrı boş veritabanlarına geri yüklendi.
+- **P06.** macOS 26.6.2 arm64 üzerinde geçici dizinde rc.5, beta ve
+  tekrar rc.5 kurulup kaldırıldı. Geri dönüşte manifest ile CLI ve LSP
+  ikilileri ilk kurulumla bayt bayt eşleşti.
+
+Bu denemeler canlı ürün, sağlayıcı, asgari sistem veya kararlı paket
+kabulünü kapsamaz.
 
 ## Kaynak ve CI kanıtı
 

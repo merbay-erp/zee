@@ -1,5 +1,18 @@
 # Syntax karar günlüğü
 
+## K-502 ve K-503 — Sistemler ve v1.0.0 kabul kapsamı (15 Aralık 2026)
+
+Proje sahibi Ubuntu 24.04 x86_64 ve macOS 15 arm64'ü v1.0.0 için
+asgari hedef seçti. Windows 10 22H2 x64 istemcisinde kurulum ve
+kaldırma kabulü açık. [K-502 ve K-503 kaydı](../docs/kararli-v1-kanitlari.md)
+ölçülen sürümleri ve kalan riskleri ayırır.
+
+Yalnız v1.0.0 için bağımsız güvenlik ve kriptografi incelemeleri,
+GB-109 ve GB-131'in kapanması ile ürün ve sağlayıcı kabulleri yayın
+önkoşullarından çıkarıldı. İki bulgu da açık kalır. Bu karar sonraki
+sürümlere taşınmaz. Otomatik kapılar, son kaynak denetimi, Windows
+istemci kabulü ve yayın onayı korunur. Dil yüzeyi değişmedi.
+
 ## K-499 ve K-500 — Gözlem ve etiket kararı (15 Aralık 2026)
 
 [K-333 sonrası ekler](../docs/urunlesme-p28-k481.md) için proje sahibi

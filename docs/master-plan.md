@@ -21,8 +21,14 @@ ile iki aday arasında Defter kayıtları korundu ve üç PostgreSQL yedeği
 ayrı veritabanlarına geri yüklendi.
 [K-494](kararli-v1-kanitlari.md) ile 10 öğrenci ve 5 profesyonel
 oturumu ile fiziksel Windows kabulü yalnız kararlı v1.0.0 için
-yayın koşullarından çıkarıldı. Bağımsız denetim, ürün geçişleri,
-minimum sistem sürümleri ve son paketlerin doğrulanması açık.
+yayın koşullarından çıkarıldı. [K-502–K-504](kararli-v1-kanitlari.md)
+ile asgari hedefler Ubuntu 24.04 x86_64, macOS 15 arm64 ve Windows 10
+22H2 x64 masaüstü olarak kaydedildi. Yalnız v1.0.0 için bağımsız güvenlik
+ve kriptografi incelemeleri, GB-109 ve GB-131 kapanışı, ürün ve sağlayıcı
+kabulleri de yayın önkoşullarından çıkarıldı. Açık riskler izleniyor.
+`3cc3a95c` beta kaynağında macOS kurulumu ve iki anonim projede
+PostgreSQL yedeğinden geri dönüş geçti. Windows 10 kurulumu ve kaldırması,
+nihai kaynak ve son paketler ayrıca doğrulanacak.
 [K-499](urunlesme-p28-k481.md) ile v1.0.0 için K-333 sonrasında
 yeni dört haftalık süre aranmaz. K-500 ile kaynak sürümü 1.0.0 oldu.
 Etiketsiz derleme `beta` kanalında. Açık kabuller tamamlanana kadar

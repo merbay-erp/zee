@@ -67,6 +67,20 @@ izinleri `0644` idi. [Kurulum betiği](../scripts/kur.sh) ikisini
   ikililerinin izni `0755` olmalıdır. Eşleşme sağlanmadan yükleme
   yapılmaz. Yayıncı imzasının kapsamı değişmez.
 
+## K-502 ve K-503 · 15 Aralık 2026
+
+[K-502](../docs/urunlesme-p29-cihaz-kabul.md) ile v1.0.0 için asgari
+hedefler Ubuntu 24.04 x86_64, macOS 15 arm64 ve Windows 10 22H2 x64
+masaüstü istemcisidir. Windows 10 kurulumu ve kaldırması açık kalır.
+
+[K-503](../docs/guvenlik-surum-kapisi.md) yalnız v1.0.0 için bağımsız
+güvenlik ve kriptografi incelemelerini, GB-109 ve GB-131'in kapanışını,
+ürün ve sağlayıcı kabullerini yayın önkoşullarından çıkardı. Açık riskler
+izlenir. CI, otomatik denetimler, yayın onayı ve sabit anahtarla imza
+doğrulaması zorunludur. [K-504 beta provası](../docs/kararli-v1-kanitlari.md)
+`3cc3a95c` kaynağını kapsar. Kararlı paketin kendi imzası, tatbikat ve
+arşiv sonuçları ayrıca doğrulanır.
+
 ## Sonuçlar
 
 P24'ün güvenilir imza ve kanal koşulu ön sürümlerde doğrulandı.

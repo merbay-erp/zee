@@ -16,21 +16,29 @@ atlanmaz.
    iki ek seçenekle çalıştır. Ayrıca `tani_kalitesi`, `spec_drift`,
    `islev_egilimi` ve faz matrisi geçmelidir. Kapı ile etiket arasında S
    değişirse yeni kaynak için kanıtları ve kontrolleri yenile.
-3. **Etiket öncesi kabul.** [K-494 kararı](kararli-v1-kanitlari.md) yalnız
-   kararlı `v1.0.0` yayını için 10 öğrenci ve 5 profesyonelle yapılacak
-   oturumları ve fiziksel Windows kabulünü önkoşul olmaktan çıkarır.
-   Bu iki kalemi başarılı test olarak kaydetme. K-496 kapsamında
-   [P29 sistem kayıtlarını](derleme-ve-bagimliliklar.md#p29-sistem-denemeleri)
-   incele. Hedefler Ubuntu 24.04 x86_64, macOS 15 arm64 ve Windows 10
-   22H2 x64 masaüstüdür. Sanal makine kullanılabilir. Windows Server
-   raporu masaüstü kabulünü karşılamaz. Platform, ürün, güvenlik, nihai
-   kaynak ve yayın onayı koşulları sağlanmadan etiket atılmaz.
-   [K-499](urunlesme-p28-k481.md) uyarınca yalnız v1.0.0 için K-333
-   sonrası yeni dört haftalık gözlem aranmaz. K-500 kapsamında açık
-   kabuller tamamlanana kadar hazırlık ve test aşamasında kal.
-   Son paketler 4–6. adımlarda aynı kaynaktan doğrulanır.
-   Kararlı sürümün Cargo numarası `X.Y.Z` olsa da etiketsiz hazırlık
-   derlemesinin kanalı `beta` kalır.
+3. **Etiket öncesi kabul.** [P29 sistem kayıtlarını](derleme-ve-bagimliliklar.md#p29-sistem-denemeleri)
+   ve [sürüm kararlarını](kararli-v1-kanitlari.md) incele. Platform
+   kabulü, CI, teknik güvenlik kontrolleri, nihai kaynak denetimleri
+   ve yayın onayı tamamlanmadan etiket atma. Son paketleri 4–6.
+   adımlarda aynı kaynaktan doğrula. Cargo sürümü `X.Y.Z` olsa da
+   etiketsiz hazırlık derlemesinin kanalı `beta` kalır.
+
+   **Yalnız v1.0.0 için 15 Aralık 2026 kararları**
+
+   - K-502 ile asgari hedefler Ubuntu 24.04 x86_64, macOS 15 arm64
+     ve Windows 10 22H2 x64 masaüstü istemcisidir. K-496 kapsamındaki
+     Windows 10 kurulum ve kaldırma denemesi hâlâ açık. Sanal makine
+     kullanılabilir. Windows Server raporu masaüstü kabulünü karşılamaz.
+   - K-494 ile 10 öğrenci ve 5 profesyonelle oturum ve fiziksel Windows
+     denemesi muaftır. [K-499](urunlesme-p28-k481.md) ile K-333 sonrası
+     yeni dört haftalık gözlem aranmaz.
+   - K-503 ile bağımsız güvenlik ve kriptografi incelemeleri, GB-109 ve
+     GB-131'in kapanışı, ürün ve sağlayıcı kabulleri yayın önkoşullarından
+     çıkarıldı. Açık riskleri koru. Muafiyetleri başarılı test olarak
+     kaydetme. [Otomatik güvenlik kapısı](guvenlik-surum-kapisi.md)
+     ve yayıncı imzası zorunludur.
+   - K-500 gereği açık kalan koşullar tamamlanana kadar etiketi beklet.
+     K-504'teki `3cc3a95c` beta provasını yalnız o kaynak için değerlendir.
 4. **Etiket ve derleme.** Temiz S'ye yerel `vX.Y.Z` etiketi koyduktan
    sonra `ZEE_RELEASE_TAG` değerini bu etikete ayarlayarak
    [iki temiz klonu ve kararlı kanalı doğrula](tekrar-uretilebilir-surum.md#yerel-üretim).

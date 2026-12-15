@@ -102,8 +102,10 @@ boş Cargo home vendor kapısı önceden kurulu Rust/linker/SDK'yi içermez.
    ayrıca değerlendirilir; saha kanıtı olmadan kapanmaz.
    [Yerel kanıt](derleme-bagimlilik-kaniti-2026-10-12.md) macOS release
    ikilisinin sistem kitaplıklarını ve Rust olmayan PATH ile çalışmasını
-   ölçtü; kaynak kimliği kanonik depoya bağlandı. Üç platform tatbikatı, temiz Linux container runtime ve uzak exact kaynak
-   erişimi kanıtlandı; temiz Windows/macOS ve minimum OS sınırları açıktır.
+   ölçtü. Kaynak kimliği kanonik depoya bağlandı. Üç platform tatbikatı,
+   temiz Linux kapsayıcısında çalışma ve uzak kaynak erişimi doğrulandı.
+   [P29 sistem denemeleri](#p29-sistem-denemeleri) asgari hedefleri ve
+   henüz tamamlanmayan kurulum kabullerini gösterir.
 3. **K-193 açık:** native/WASM kod üretimi için gerçek ürün ihtiyacı, mevcut
    semantik korpusuyla eşdeğerlik ölçütleri ve backend karar verisi.
    [Backlog](oncelikli-backlog.md), CORE FREEZE ve insan kanıtı kapıları korunur;
@@ -162,7 +164,13 @@ sınar.
 
 ### P29 sistem denemeleri
 
-Aşağıdaki sürümler kabul hedefidir. İmzalı paketi uygun sistemde
+15 Aralık 2026'da proje sahibi [K-502](urunlesme-p29-cihaz-kabul.md)
+ile `v1.0.0` için Ubuntu 24.04 x86_64 ve macOS 15 arm64 asgari
+hedeflerini onayladı. K-496'daki Windows 10 22H2 x64 istemci hedefi
+korundu. Karar, bu sürüm ailelerinin her yamasının sınandığı anlamına
+gelmez. Kararlı paketler için [sürüm süreci](surum-runbook.md) uygulanır.
+
+İmzalı paketi uygun sistemde
 [sistem denetleyicisiyle](../scripts/p29-cihaz.py) sına. Her koşuda
 yalnız bir sistem seçeneği kullan. Bu kipler fiziksel veya sanal
 makineye izin verir. CI ve kapsayıcıdan P29 kaydı alınmaz.
@@ -185,6 +193,10 @@ Sistem raporu `fiziksel_cihaz_kaniti: false` ve
 ortam için sahip incelemesini ayrıca kaydet. [K-494](kararli-v1-kanitlari.md)
 yalnız kararlı `v1.0.0` için fiziksel Windows koşulunu kaldırdı.
 Windows istemci denemesi beş CI raporundan ayrı değerlendirilir.
+[1.0.0 beta tatbikatında](https://github.com/merbay-erp/zee/actions/runs/49498958114)
+beş ortam da geçti. Windows işi Server 2025 üzerinde çalıştı.
+Windows 10 istemcisinde [kurulum ve kaldırma kabulü](urunlesme-p29-cihaz-kabul.md)
+açık kaldı.
 
 ### K-192 tarihsel kanıtları
 

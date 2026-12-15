@@ -35,9 +35,9 @@ Kararlı V1 için [kanıt durumu](docs/kararli-v1-kanitlari.md) ve
 | Dil ve araçlar | Lexer, parser, tür denetimi, yorumlayıcı, proje/paket araçları ve LSP çalışıyor. |
 | Derleme | Bootstrap derleyici Rust ile yazılıyor; araç zinciri Rust **1.93.1** sürümüne sabit. |
 | Çalıştırma | Derlenmiş `dil` ve `dillsp` için Rust kurulumu gerekmiyor; sistem kitaplığı gereksinimleri platforma bağlı. |
-| Platformlar | v1.0.0-rc.5 imzalı Linux x86_64, macOS arm64 ve Windows x86_64 paketlerinin kurulum tatbikatı geçti. [Windows 10 22H2 x64 denemesinde](docs/urunlesme-p29-cihaz-kabul.md) CLI ve LSP doğrudan çalıştı. İstemcide kurulum kabulü açık. |
-| Açık işler | Bağımsız güvenlik incelemesi, ürün geçişleri, en düşük desteklenen sistemler ve son paketler. |
-| v1.0.0 kabul kapsamı | [K-494](docs/kararli-v1-kanitlari.md) uyarınca 10 öğrenci ve 5 profesyonelle planlanan oturumlar ve fiziksel Windows denemesi bu sürüm için zorunlu tutulmuyor. |
+| Asgari hedefler | Ubuntu 24.04 x86_64, macOS 15 arm64 ve Windows 10 22H2 x64 masaüstü. [Sistem denemeleri](docs/urunlesme-p29-cihaz-kabul.md) hangi sürümlerin sınandığını gösterir. |
+| Yayın hazırlığı | Windows 10'da imzalı rc.5 CLI ve LSP doğrudan çalıştı. İstemci kurulumu ve kaldırması, nihai kaynak denetimleri, imzalı paketler ve yayın kararı bekleniyor. |
+| v1.0.0 kabul kapsamı | [K-494 ve K-503](docs/kararli-v1-kanitlari.md) yalnız bu sürüme uygulanır. Katılımcı oturumları, fiziksel Windows denemesi, bağımsız incelemeler, GB-109 ve GB-131'in kapanışı ile ürün ve sağlayıcı kabulleri yayını bekletmez. Riskler açık kalır. |
 
 **Zee kaynaklarını doğrudan native/WASM koduna derleyen backend ve
 self-hosting henüz tamamlanmadı.** Mevcut playground, Rust derleyicisinin
