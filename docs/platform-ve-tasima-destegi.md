@@ -32,7 +32,7 @@ ortamları kapsar. Kararlı paketlerin kabulü ayrıca yapılacak.
 |---|---|---|
 | Ubuntu 24.04 x86_64 | İmzalı rc.5 [24.04.5 sanal makinesinde](urunlesme-p29-ubuntu-20261215.json) geçti. rc.5 ve 1.0.0 beta, Ubuntu 24.04 CI ortamında geçti. | Kararlı paketin kabulü. Diğer dağıtımlar ve en düşük çekirdek sürümü için taahhüt yok. |
 | macOS 15 arm64 | rc.5 ve 1.0.0 beta, macOS 15.8.3 üzerinde CI'da geçti. İmzalı rc.5 fiziksel Mac'te 26.6.2 üzerinde de çalıştı. | Kararlı paketin kabulü. İkili başlığındaki 11.0 hedefi macOS 11'de çalışmayı kanıtlamaz. |
-| Windows 10 22H2 x64 masaüstü | Derleme 19045'te rc.5 imzası, doğrudan CLI ve LSP doğrulandı. Beta tatbikatı Windows Server 2025'te geçti. | İstemcide kurulum, kaldırma ve kararlı paketin kabulü. Sanal makine kullanılabilir. |
+| Windows 10 22H2 x64 masaüstü | Proje sahibi [19045.2006 sanal makinesindeki rc.5 denemesini](urunlesme-p29-cihaz-kabul.md) kabul etti. İmzalı ikililer, düzeltilmiş kurucu ve geçici `RemoteSigned` ilkesiyle kurulum, CLI, LSP ve kaldırma geçti. Beta tatbikatı Windows Server 2025'te geçti. | Kararlı paketin kabulü. |
 
 [K-494](kararli-v1-kanitlari.md) ile fiziksel Windows denemesi yalnız
 kararlı `v1.0.0` için isteğe bağlıdır. Paketlerin [derleme ve bağımlılık

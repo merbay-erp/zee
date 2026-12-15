@@ -75,7 +75,7 @@ jobs:
             test ! -e "$RUNNER_TEMP/$dosya"
             test ! -L "$RUNNER_TEMP/$dosya"
           done
-      - name: Kur → sürüm → kaldır (Windows)
+      - name: Salt okunur kaynak ve literal yollarla kurulum ve kaldırma (Windows)
         if: runner.os == 'Windows'
         shell: pwsh
         run: |

@@ -33,6 +33,7 @@ fn kurulum_betikleri_ve_tatbikat_workflowu_sozlesmeyi_tasir() {
         assert!(metin.contains("zee-kurulum-1"), "{betik}");
     }
     for betik in [
+        "scripts/kur.ps1",
         "scripts/kaldir.ps1",
         "scripts/tests/kurulum-literal-yol-test.ps1",
     ] {
@@ -128,7 +129,7 @@ fn gercek_ikililer_kurulur_calisir_kaldirilir_ve_oynanmis_artefakt_reddedilir() 
     std::fs::create_dir_all(&gecici).unwrap();
     #[cfg(windows)]
     {
-        // K-244: gerçek Windows PowerShell provider davranışı aynı birincil vakaya aittir.
+        // K-244/K-506: literal yollar ve salt okunur kaynaklar aynı Windows vakasında sınanır.
         let literal_rapor = gecici.join("kurulum-literal-yol.json");
         let literal = Command::new("powershell")
             .args([
@@ -171,6 +172,13 @@ fn gercek_ikililer_kurulur_calisir_kaldirilir_ve_oynanmis_artefakt_reddedilir() 
         ]) {
             assert_eq!(vaka["name"], ad);
             assert_eq!(vaka["result"], "gecti");
+            if ad == "normal" {
+                assert_eq!(vaka["installed_remaining"], 0);
+                assert_eq!(vaka["manifest_removed"], true);
+            } else if ad == "changed-hash-no-delete-all" {
+                assert_eq!(vaka["installed_remaining"], 2);
+                assert_eq!(vaka["manifest_unchanged"], true);
+            }
         }
     }
     let dil_ad = format!("dil{}", std::env::consts::EXE_SUFFIX);

@@ -36,7 +36,7 @@ Kararlı V1 için [kanıt durumu](docs/kararli-v1-kanitlari.md) ve
 | Derleme | Bootstrap derleyici Rust ile yazılıyor; araç zinciri Rust **1.93.1** sürümüne sabit. |
 | Çalıştırma | Derlenmiş `dil` ve `dillsp` için Rust kurulumu gerekmiyor; sistem kitaplığı gereksinimleri platforma bağlı. |
 | Asgari hedefler | Ubuntu 24.04 x86_64, macOS 15 arm64 ve Windows 10 22H2 x64 masaüstü. [Sistem denemeleri](docs/urunlesme-p29-cihaz-kabul.md) hangi sürümlerin sınandığını gösterir. |
-| Yayın hazırlığı | Windows 10'da imzalı rc.5 CLI ve LSP doğrudan çalıştı. İstemci kurulumu ve kaldırması, nihai kaynak denetimleri, imzalı paketler ve yayın kararı bekleniyor. |
+| Yayın hazırlığı | Proje sahibi [Windows 10 sanal makinesindeki rc.5 denemesini](docs/urunlesme-p29-cihaz-kabul.md) kabul etti. Düzeltilmiş `kur.ps1` ile kurulum, CLI, LSP ve kaldırma geçti. Nihai kaynak denetimleri, imzalı kararlı paketler ve yayın kararı bekleniyor. |
 | v1.0.0 kabul kapsamı | [K-494 ve K-503](docs/kararli-v1-kanitlari.md) yalnız bu sürüme uygulanır. Katılımcı oturumları, fiziksel Windows denemesi, bağımsız incelemeler, GB-109 ve GB-131'in kapanışı ile ürün ve sağlayıcı kabulleri yayını bekletmez. Riskler açık kalır. |
 
 **Zee kaynaklarını doğrudan native/WASM koduna derleyen backend ve

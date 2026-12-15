@@ -195,8 +195,22 @@ yalnız kararlı `v1.0.0` için fiziksel Windows koşulunu kaldırdı.
 Windows istemci denemesi beş CI raporundan ayrı değerlendirilir.
 [1.0.0 beta tatbikatında](https://github.com/merbay-erp/zee/actions/runs/49498958114)
 beş ortam da geçti. Windows işi Server 2025 üzerinde çalıştı.
-Windows 10 istemcisinde [kurulum ve kaldırma kabulü](urunlesme-p29-cihaz-kabul.md)
-açık kaldı.
+
+**K-506 · 15 Aralık 2026.** Windows 10 22H2 x64 istemcisinde salt
+okunur ISO'dan kopyalanan ikililer aynı özniteliği devralınca
+manifestli kaldırma durdu. [Windows kurucusu](../scripts/kur.ps1)
+artık SHA-256 değerini doğruladıktan sonra yalnız hazırlık dizinindeki
+kopyanın salt okunur özniteliğini kaldırır. Kaynak ikililer değişmez.
+
+[İmzalı rc.5 ile tekrar](urunlesme-p29-windows-10-20261215.json)
+lisansı etkin 19045.2006 sanal makinesinde geçti. Ağ bağlantısı vardı.
+Başlangıçta ev dizini ve geçici dizin boştu. Kullanıcı onayıyla
+`CurrentUser` kapsamında geçici olarak `RemoteSigned` uygulandı.
+Kurulum manifesti, CLI ve LSP, `A001` tanısı ve kaldırma doğrulandı.
+Önceki `Restricted` ilkesi geri yüklendi. Bu ilke altında kurulum
+başarısı gösterilmedi. Proje sahibi 15 Aralık 2026'da [bu ortamda
+alınan rc.5 sonucunu](urunlesme-p29-cihaz-kabul.md) kabul etti.
+Nihai paketlerin kabulü açık.
 
 ### K-192 tarihsel kanıtları
 

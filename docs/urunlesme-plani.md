@@ -41,8 +41,11 @@ ayrılır. Açık/ertelenmiş/harici kanıt satırı tamamlanmış özellik değ
   önkoşullarından çıkarıldı. Muafiyet iki çalışma için de kanıt sağlamaz.
 - K-502 ile `v1.0.0` için asgari sistemler Ubuntu 24.04 x86_64,
   macOS 15 arm64 ve Windows 10 22H2 x64 masaüstü istemcisidir.
-  [P29 kabulünde](urunlesme-p29-cihaz-kabul.md) Windows 10 kurulum
-  ve kaldırma denemesi hâlâ gereklidir. Sanal makine kullanılabilir.
+  [K-506 denemesinde](urunlesme-p29-cihaz-kabul.md) Windows 10 sanal
+  makinesinde geçici `RemoteSigned` ilkesi altında imzalı rc.5 paketi
+  düzeltilmiş `kur.ps1` ile kuruldu. CLI, LSP ve kaldırma geçti.
+  Proje sahibi 15 Aralık 2026'da bu sanal makinenin rc.5 ortam
+  kaydını kabul etti. Kararlı paketlerin kabulü açık.
 - K-503 yalnız `v1.0.0` için bağımsız güvenlik ve kriptografi
   incelemelerini, GB-109 ve GB-131'in kapanışını, ürün ve sağlayıcı
   kabullerini yayın önkoşullarından çıkardı. Riskler açık kalır.

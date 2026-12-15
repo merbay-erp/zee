@@ -27,8 +27,8 @@ ile asgari hedefler Ubuntu 24.04 x86_64, macOS 15 arm64 ve Windows 10
 ve kriptografi incelemeleri, GB-109 ve GB-131 kapanışı, ürün ve sağlayıcı
 kabulleri de yayın önkoşullarından çıkarıldı. Açık riskler izleniyor.
 `3cc3a95c` beta kaynağında macOS kurulumu ve iki anonim projede
-PostgreSQL yedeğinden geri dönüş geçti. Windows 10 kurulumu ve kaldırması,
-nihai kaynak ve son paketler ayrıca doğrulanacak.
+PostgreSQL yedeğinden geri dönüş geçti. Nihai kaynak denetimleri ve
+kararlı paketlerin doğrulanması bekleniyor.
 [K-499](urunlesme-p28-k481.md) ile v1.0.0 için K-333 sonrasında
 yeni dört haftalık süre aranmaz. K-500 ile kaynak sürümü 1.0.0 oldu.
 Etiketsiz derleme `beta` kanalında. Açık kabuller tamamlanana kadar
@@ -36,7 +36,18 @@ etiket ve yayın bekliyor.
 
 K-496 ile [Windows 10 22H2 x64 istemci denemesi](urunlesme-p29-cihaz-kabul.md)
 tanımlandı. Windows'ta imzalı rc.5 ikilileri doğrudan çalıştı.
-Kurulum aşaması başarısız oldu. Ubuntu 24.04.5 denemesi geçti.
+K-505 ile PowerShell betik ilkesinin ilk kurulumu engellediği doğrulandı.
+[K-506](urunlesme-p29-windows-10-20261215.json) ile lisanslı Windows 10
+sanal makinesinde imzalı rc.5 ve düzeltilmiş `kur.ps1` kullanılarak
+kurulum, program, CLI, LSP ve temiz kaldırma doğrulandı. Kurucu yalnız
+doğrulanmış hazırlık kopyasındaki `ReadOnly` özelliğini kaldırıyor.
+Deneme için kullanıcı onayıyla `RemoteSigned` uygulandı ve ardından
+`Restricted` geri yüklendi. Düzeltme henüz yayımlanmadı. Proje sahibi
+15 Aralık 2026'da P29 için yalnız ağa bağlı bu sanal makinede boş geçici
+dizinle sınanan imzalı rc.5 ikilileri ve düzeltilmiş kurucuya ait ortam
+kaydını kabul etti. Bu karar nihai paketleri kapsamıyor.
+
+Ubuntu 24.04.5 denemesi geçti.
 [K-501](urunlesme-p29-cihaz-kabul.md) ile aynı adayın Unix paketleri
 Ubuntu 24.04 ve macOS 15.8.3 üzerinde CI'da da doğrulandı.
 [Kurulum ve yayın araçları](surum-runbook.md) aynı ikililer için beş

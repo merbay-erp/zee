@@ -81,3 +81,23 @@ yürütür; tatbikat workflow'u aynı fixture'a bağlıdır. macOS'taki resmî
 portable PowerShell ile önce/sonra kanıtı, fiziksel Windows veya minimum OS
 kabulü değildir. Temiz exact kaynak sonuçları [devam raporunda](../docs/urunlesme-devam-20261014.md)
 ayrı kaydedilir; yerel altı senaryo temiz `316a313` klonunda geçti.
+
+## K-506 — Windows'ta salt okunur ortamdan kopyalama
+
+15 Aralık 2026 tarihli [Windows 10 22H2 x64 denemesinde](../docs/urunlesme-p29-cihaz-kabul.md)
+imzalı rc.5 paketinin bulunduğu ISO'daki `ReadOnly` özelliği hazırlık
+kopyalarına taşındı. `File.Move` bu özelliği koruduğu için kurulu ikililer
+salt okunur kaldı ve normal kaldırma başarısız oldu.
+
+[`kur.ps1`](../scripts/kur.ps1) her hazırlık kopyasının SHA-256 özetini
+`SHA256SUMS` ile karşılaştırır. Özetler eşleşince hedefe taşımadan önce
+yalnız bu kopyadaki `ReadOnly` özelliğini kaldırır. Kaynak dosyalara
+ve var olan kurulumlara dokunmaz. Kopyanın içeriği, manifest biçimi ve
+mevcut dosyaların üzerine yazma yasağı korunur.
+
+Özniteliği kurulum sırasında düzeltmek, sonradan kullanıcı tarafından
+yapılan değişikliklere müdahale etmeden normal kaldırmaya olanak verir.
+[`kaldir.ps1`](../scripts/kaldir.ps1) değişmedi. Manifestteki yollar ve
+dosya özetleriyle sınırlı kaldırma kuralları geçerlidir. Windows 10 kabulü
+için [kurulum ve kaldırma akışı](../docs/surum-runbook.md) düzeltilmiş
+betikle ayrıca sınanır.

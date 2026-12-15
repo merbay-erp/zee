@@ -46,6 +46,8 @@ try {
         [System.IO.File]::Copy($kaynak, $hazirDosya, $false)
         $bulunan = (Get-FileHash -Algorithm SHA256 -LiteralPath $hazirDosya).Hash.ToLower()
         if ($bulunan -ne $beklenen) { throw "SHA-256 uyuşmuyor: $ad; kurulum iptal." }
+        $kopya = [IO.FileInfo]::new($hazirDosya)
+        if ($kopya.IsReadOnly) { $kopya.IsReadOnly = $false }
         $kurulacakAdlar.Add($ad)
         $satirlar += "$hedefDosya`t$bulunan`t$gitSha"
     }

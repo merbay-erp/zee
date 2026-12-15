@@ -26,9 +26,11 @@ atlanmaz.
    **Yalnız v1.0.0 için 15 Aralık 2026 kararları**
 
    - K-502 ile asgari hedefler Ubuntu 24.04 x86_64, macOS 15 arm64
-     ve Windows 10 22H2 x64 masaüstü istemcisidir. K-496 kapsamındaki
-     Windows 10 kurulum ve kaldırma denemesi hâlâ açık. Sanal makine
-     kullanılabilir. Windows Server raporu masaüstü kabulünü karşılamaz.
+     ve Windows 10 22H2 x64 masaüstü istemcisidir. K-506 ile imzalı
+     rc.5 paketinin [Windows 10 kurulum ve kaldırma denemesi](urunlesme-p29-cihaz-kabul.md)
+     sanal makinede geçti. Proje sahibi bu ortamın rc.5 kaydını kabul
+     etti. Nihai paket kabulü bekleniyor. Windows Server raporu masaüstü
+     kabulünü karşılamaz.
    - K-494 ile 10 öğrenci ve 5 profesyonelle oturum ve fiziksel Windows
      denemesi muaftır. [K-499](urunlesme-p28-k481.md) ile K-333 sonrası
      yeni dört haftalık gözlem aranmaz.
@@ -37,8 +39,10 @@ atlanmaz.
      çıkarıldı. Açık riskleri koru. Muafiyetleri başarılı test olarak
      kaydetme. [Otomatik güvenlik kapısı](guvenlik-surum-kapisi.md)
      ve yayıncı imzası zorunludur.
-   - K-500 gereği açık kalan koşullar tamamlanana kadar etiketi beklet.
-     K-504'teki `3cc3a95c` beta provasını yalnız o kaynak için değerlendir.
+   - K-500 gereği kalan koşullar tamamlanıp proje sahibi yayını
+     onaylayana kadar etiketi beklet. K-504'teki
+     `3cc3a95c` beta provasını yalnız o kaynak için değerlendir.
+     Nihai paketler 4–6. adımlardaki denetimlerden ayrıca geçmelidir.
 4. **Etiket ve derleme.** Temiz S'ye yerel `vX.Y.Z` etiketi koyduktan
    sonra `ZEE_RELEASE_TAG` değerini bu etikete ayarlayarak
    [iki temiz klonu ve kararlı kanalı doğrula](tekrar-uretilebilir-surum.md#yerel-üretim).
@@ -124,6 +128,36 @@ Windows: `powershell -File scripts/kur.ps1 -Artefakt <klasör>` ve
 `scripts/kaldir.ps1`. Betikler yalnız `SHA256SUMS` ile doğrulanan `dil`/`dillsp`
 ikililerini kurar, var olan dosyanın üzerine yazmaz ve yalnız kendi
 manifestindeki dosyaları kaldırır. Editör bağı için `editors/README.md`.
+
+### K-506 — Windows'ta salt okunur kurulum ortamı
+
+İmzalı rc.5 paketi Windows 10'da ISO'dan kurulduğunda ikililerin
+`ReadOnly` özelliği kurulu kopyalara geçti ve normal kaldırma başarısız
+oldu. [ADR-071](../adr/071-kurulum-kaldirma-sozlesmesi.md) uyarınca
+yeni `kur.ps1`, önce geçici kopyanın SHA-256 özetini doğrular, ardından
+o kopyanın salt okunur özelliğini kaldırır. Önceden kurulmuş dosyaların
+özniteliklerini değiştirmez.
+
+15 Aralık 2026'da lisanslı Windows 10 22H2 x64 sanal makinesindeki
+[tekrar denemesi](urunlesme-p29-windows-10-20261215.json) 19045.2006
+derlemesinde geçti. Ağ bağlantısı açıktı. Başlangıçta kullanıcı için
+ayrılan ev dizini ve geçici dizin boştu. İmzalı rc.5 ikilileri düzeltilmiş `kur.ps1` ile
+kuruldu. Manifest, örnek program, CLI ve LSP kimlik eşliği, `didOpen`
+sonrası `A001` tanısı ve normal kaldırma doğrulandı. Kullanıcı onayıyla
+`CurrentUser` kapsamında geçici olarak `RemoteSigned` uygulandı. Deneme
+sonunda `Restricted` geri yüklendi.
+
+Proje sahibi 15 Aralık 2026'da P29 kanıtını yalnız bu sanal makinede,
+bu geçici ilkeyle, imzalı rc.5 ikilileri ve düzeltilmiş kurucu için
+kabul etti. JSON kaydı deneme anındaki inceleme durumunu korur. Kabul
+`Restricted` altında kurulumu, nihai paketleri veya yayın onayını kapsamaz.
+
+Nihai denemede imzası doğrulanmış paketi salt okunur ortamdan boş
+hedefe kur. Kaynakların salt okunur kaldığını, kurulu `dil.exe` ve
+`dillsp.exe` kopyalarında `ReadOnly` özelliğinin kapalı olduğunu ve
+özetlerin eşleştiğini doğrula. Programı ve LSP'yi sına. Normal
+`kaldir.ps1` çağrısının başarıyla sonuçlandığını, iki ikilinin ve manifestin
+kaldırıldığını kaydet. Önceki denemenin sonuçlarını ayrı tut.
 
 ## K-194 kurulum hata sınırı
 

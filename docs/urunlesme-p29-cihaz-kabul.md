@@ -18,14 +18,53 @@ destek süresini uzatmaz. Deneme, genişletilmiş güvenlik güncellemesi
 
 | Hedef | İmzalı rc.5 denemesi |
 |---|---|
-| Windows 10 22H2 x64 istemcisi | İmza, CLI ve LSP geçti. Kurulum aşamasında PowerShell 1 ile çıktı. Kurulum ve kaldırma kabulü açık. |
+| Windows 10 22H2 x64 istemcisi | Düzeltilmiş kurucuyla imzalı rc.5 paketi kuruldu, çalıştırıldı ve kaldırıldı. Proje sahibi K-506 kapsamını kabul etti. |
 | Ubuntu 24.04 x86_64 | 24.04.5 üzerinde ağsız sanal makinede ve 24.04'te CI'da geçti. |
 | macOS 15 arm64 | İmzalı paket macOS 15.8.3'te CI'da geçti. Fiziksel Mac denemesi 26.6.2'de geçti. |
 
 [v1.0.0-rc.5](https://github.com/merbay-erp/zee/releases/tag/v1.0.0-rc.5)
-sonuçları yalnız `3fe51d56b6f2f1deda571fe2d45a457c6a1ca090` kaynağını
-kapsar. Nihai paketlerin [sürüm sırasına](surum-runbook.md) göre yeniden
+ikilileri `3fe51d56b6f2f1deda571fe2d45a457c6a1ca090` kaynağından gelir.
+Windows denemesinde kullanılan kurucu aşağıda ayrıca tanımlanmıştır. Nihai paketlerin [sürüm sırasına](surum-runbook.md) göre yeniden
 sınanması gerekir.
+
+## K-506 · Windows 10 kurulum ve kaldırma sonucu
+
+**15 Aralık 2026.** Proje sahibi [Windows 10 raporunu](urunlesme-p29-windows-10-20261215.json)
+bu denemenin kapsamıyla kabul etti. Raporun otomatik üretilen
+`sahip-incelemesi-gerekli` alanı korunur. Bu kayıt ayrıca yapılan
+incelemenin sonucudur. Kabul, imzalı rc.5 paketini ve bu çalışmadaki
+düzeltilmiş [kurucuyu](../scripts/kur.ps1) kapsar. Kararlı paketin
+ve varsayılan ilkeyle kurulumun kabulü kapsam dışındadır.
+
+K-505 sonrasında aynı Windows 10 Enterprise Evaluation 22H2 x64
+`10.0.19045.2006` sanal makinesinde lisans etkinleşti. Ağ bağdaştırıcısı
+bağlıydı. İkililer yerel, salt okunur ISO'dan alındı. Yükseltilmemiş
+oturumda boş geçici dizinler ve Rust araçları içermeyen PATH kullanıldı.
+Proje sahibinin yalnız bu deneme için verdiği izinle açık kullanıcıya
+geçici `RemoteSigned` ilkesi uygulandı. Her çalıştırmanın sonunda
+`CurrentUser` değeri `Undefined` olarak geri yüklendi. Ayrı PowerShell
+sürecinde etkin ilke yeniden `Restricted` olarak doğrulandı. Makine ve
+grup ilkeleri değişmedi. Bu istisna genel kurulum talimatlarını değiştirmez.
+
+1. İlk lisanslı çalıştırmada kurulum ve manifest denetimi geçti. Kaynağın
+   `ReadOnly` özelliği hedefe de taşındığı için `kaldir.ps1` sırasında
+   `dil.exe` silinemedi. PowerShell 4100 olayı `RemoveFileSystemItemUnAuthorizedAccess`
+   hatasını kaydetti. Bu hata, önceki betik yükleme reddinden ayrıdır.
+2. [K-506 düzeltmesi](../adr/071-kurulum-kaldirma-sozlesmesi.md) yalnız
+   SHA-256 doğrulamasını geçen hazırlık kopyasındaki salt okunur işaretini
+   temizler. İki kaynak dosyanın salt okunur kaldığı doğrulandı.
+   Kaldırma betiği ve manifestin değişmiş dosyaları koruma kuralı aynıdır.
+3. Aynı medyayla tekrarlandığında imza, kurulum, sürüm, örnek program,
+   dil sunucusu ve kaldırma 0 ile çıktı. CLI `Dünyaya merhaba` yazdı.
+   LSP aynı derleme kimliğini ve `didOpen` için tek `A001` tanısını
+   bildirdi. Manifest ve iki ikilinin kaldırıldığı doğrulandı.
+
+| Deneme dosyası | SHA-256 |
+|---|---|
+| VM'de üretilen anonim JSON ve depodaki kopyası | `1c764a3cad20b3ac87cbba37cc93a5f3f8a5c5c8cf326a9bd411216009fb0123` |
+| Düzeltilmiş `kur.ps1` | `3a956beb551001950515aa73a280e51fe80351d1986e573b16a918a456812330` |
+| Değişmeyen `kaldir.ps1` | `e733822766ff14b78784bd33841d6fd20be539206528622fbaa667bceedde0c4` |
+| Medyadaki P29 denetleyicisi | `793e6dc9d3ef4e7af6a2f2ca451b38a471b9cad0bf5cb9d9f4d62fcac0f475e4` |
 
 ## K-502 · 1.0.0 beta kurulum tatbikatı
 
@@ -96,11 +135,11 @@ Enterprise Evaluation `10.0.19045.2006` kullanıldı. Sorgu, x64 masaüstü
 istemcisini ve `22H2` sürümünü doğruladı. Masaüstünde değerlendirme
 lisansının süresinin dolduğu uyarısı görüldü. Bu ortamda deneme durduruldu.
 
-**Kurulum kabulü açık.** P29 ilk denemede PowerShell çıkış kodu 1 ile
+**İlk deneme.** P29 bu çalıştırmada PowerShell çıkış kodu 1 ile
 durdu. Olay kaydında `kur.ps1` için bir çağrı, `kaldir.ps1` için sıfır
-çağrı bulundu. Etkin ilke `Restricted` idi. İlk çalıştırmada PowerShell
-hata metni saklanmadığı için neden kesinleştirilemedi. İlke değişmedi,
-kurulum tekrarlanmadı ve kabul raporu üretilmedi. Sonraki denemelerde
+çağrı bulundu. İlk çalıştırmada alt sürecin hata metni saklanmadı.
+K-505 incelemesinde neden Windows olay günlüğünden doğrulandı.
+İlke değişmedi ve kabul raporu üretilmedi. Sonraki denemelerde
 [araç](../scripts/p29-cihaz.py) sürüm sorgusu, kurulum ve kaldırma
 hatalarını ayrı bildirir. Alt sürecin çıktısını ve yerel yolları yazmaz.
 
@@ -114,12 +153,32 @@ PATH kullanıldı. Bu ölçüm kurucu, manifest veya kaldırma sonucunu kapsamaz
 | CLI | `1.0.0-dev`, rc.5 kaynağı ve `dirty=false`. Örnek program `Dünyaya merhaba` ve satır sonu üretti. |
 | LSP | CLI ile aynı derleme, `didOpen` için aynı URI'de tek `A001`, başarılı kapanış. Doğrudan çalıştırma denemesi 0 ile çıktı. |
 
-15 Aralık'taki ikinci durum kontrolünde değerlendirme lisansının süresinin
-dolduğu uyarısı ve etkin `Restricted` ilkesi yeniden doğrulandı. Kurulum
-tekrarlanmadı, kaldırma denenmedi. Bu gözlemler ilk hatanın nedenini
-kesinleştirmiyor.
+## K-505 · Windows 10 kurulumunun durma nedeni
 
-Tam kabul, geçerli lisanslı bir istemcide ve mevcut ilkenin betiklere
+15 Aralık 2026'da aynı sanal makinenin iki olay günlüğü karşılaştırıldı.
+Saatler UTC cinsindendir. Aşağıdaki kayıtlar ilk denemeye aittir.
+
+| Saat | Günlük ve olay | Gözlem |
+|---|---|---|
+| 07:26:02 | Windows PowerShell, 400 | `-File` ile `kur.ps1` çağrıldı. |
+| 07:26:03 | Microsoft-Windows-PowerShell/Operational, 4100 | `kur.ps1` yüklenemedi. Hata `UnauthorizedAccess`, açıklama `running scripts is disabled`. |
+
+PowerShell kurulum betiğini çalıştırmadan durdu. Etkin ilke
+[`Restricted`](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_execution_policies?view=powershell-5.1)
+idi. Kurulmuş bir paket ve sınanacak bir kaldırma manifesti oluşmadı.
+İmzalı rc.5 arşivindeki yedi dosya ile medyadaki kopyalarının SHA-256
+özetleri eşleşti. Medyadaki `kur.ps1` ve `kaldir.ps1` de `710b050e`
+kaynağıyla eşleşti. Medya, aşama adlarını eklemeden önceki P29
+denetleyicisini içeriyor.
+
+K-506 öncesindeki kontrolde Windows 10 Enterprise Evaluation 22H2
+`19045.2006` için `slmgr /xpr` bildirim durumunu gösterdi.
+[`0xC004F009`](https://learn.microsoft.com/en-us/troubleshoot/windows-server/licensing-and-activation/troubleshoot-activation-error-codes)
+lisans için tanınan sürenin dolduğunu bildiriyor. Bu ayrı bir önkoşul.
+Yeni PowerShell oturumunda da `Restricted` etkindi. Güvenlik ve ağ
+ayarları değiştirilmedi. Kurulum tekrarlanmadı, kaldırma sınanmadı.
+
+Standart kurulum denemesi, geçerli lisanslı bir istemcide ve mevcut ilkenin betiklere
 izin verdiği bir ortamda [Windows denemesinin](#windows-10-22h2-x64)
 başarıyla tamamlanmasını gerektirir. Güvenlik ayarlarını değiştirmeyin.
 

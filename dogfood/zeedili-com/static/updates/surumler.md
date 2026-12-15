@@ -7,12 +7,30 @@ sessizce yapılamaz (master plan bölüm 23) — burada duyurulur.
 
 ## v1.0.0 — 15 Aralık 2026 (hazırlanıyor)
 
+**Windows’ta salt okunur ortamdan kurulum (K-506).** İmzalı rc.5
+paketinin ISO'dan kurulduğu [Windows 10 denemesinde](urunlesme-p29-cihaz-kabul.md)
+salt okunur özelliği kurulu dosyalara taşındığı için normal kaldırma
+başarısız oldu. `1.0.0` beta kaynağındaki `kur.ps1`, SHA-256 özetini
+doğruladıktan sonra yalnızca kendi hazırladığı kopyanın `ReadOnly`
+özelliğini kaldırır. Kaynak dosyalar ve önceki kurulumlar değişmez.
+Yeni kurulumlarda güncel betiği kullanın. `kaldir.ps1` kurulumdan
+sonra içeriği değişmiş dosyaları korumaya devam eder.
+
+Lisanslı Windows 10 22H2 x64 sanal makinesinde (19045.2006) imzalı
+rc.5 paketi düzeltilen kurucuyla yeniden sınandı. Ağ bağlantısı
+açıktı ve geçici dizin başlangıçta boştu. Kurulum, manifest,
+örnek program, komut satırı ve dil sunucusu denetimleri ile normal
+kaldırma geçti. Kullanıcı onayıyla deneme süresince `CurrentUser`
+kapsamında `RemoteSigned` uygulandı. Sonrasında `Restricted` geri
+yüklendi. Proje sahibi 15 Aralık 2026'da yalnız bu ortamda imzalı
+rc.5 ikilileri ve düzeltilmiş kurucuyla alınan P29 kaydını kabul etti.
+Nihai paket kabulü bekleniyor.
+
 Site kaynağındaki platformlar ve yol haritası güncellendi. v1.0.0 için
 [asgari hedefler](urunlesme-p29-cihaz-kabul.md) Ubuntu 24.04 x86_64,
-macOS 15 arm64 ve Windows 10 22H2 x64 masaüstü. Windows 10 kurulum ve
-kaldırma kabulü açık. İndirme sayfası, beş beta denemesindeki Windows
-ortamının Server 2025 olduğunu ayrıca belirtiyor. Bu seçim bir kaynak
-göçü gerektirmiyor.
+macOS 15 arm64 ve Windows 10 22H2 x64 masaüstü. İndirme sayfası,
+Windows 10'daki rc.5 denemesini ve beş beta denemesinde kullanılan
+Server 2025 ortamını ayrı gösteriyor. Bu seçim bir kaynak göçü gerektirmiyor.
 
 [K-503](kararli-v1-kanitlari.md) uyarınca yalnız bu sürümde bağımsız
 güvenlik ve kriptografi incelemeleri, GB-109 ve GB-131'in kapanışı,
