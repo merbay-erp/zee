@@ -1,5 +1,16 @@
 # Syntax karar günlüğü
 
+## K-494 — Kararlı v1.0.0 kabul kapsamı (15 Aralık 2026)
+
+Proje sahibi v1.0.0 yayını için 10 öğrenci ve 5 profesyonel ile
+kullanılabilirlik oturumlarını ve fiziksel Windows kabulünü zorunlu
+koşullardan çıkardı. [Kabul kaydı](../docs/kararli-v1-kanitlari.md)
+P27 muafiyetini ve P29'un kalan kapsamını gösterir.
+
+Mevcut işlem çağrısı ile gezme davranışı korunur. İnsan araştırması
+sonuçlanmadı. Windows için CI, minimum sistem sürümü ve paket denetimleri
+sürer. Bu karar diğer sürümlere taşınmaz ve tek başına yayın onayı vermez.
+
 ## K-475 — Beşinci adayın yayın kaydı (14 Aralık 2026)
 
 [rc.5](../docs/surumler.md) kaynağı `3fe51d56`. İki ortamda on üç ASan

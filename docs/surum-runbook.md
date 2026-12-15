@@ -16,10 +16,15 @@ atlanmaz.
    iki ek seçenekle çalıştır. Ayrıca `tani_kalitesi`, `spec_drift`,
    `islev_egilimi` ve faz matrisi geçmelidir. Kapı ile etiket arasında S
    değişirse yeni kaynak için kanıtları ve kontrolleri yenile.
-3. **Etiket öncesi kabul.** [Kararlı V1 listesinde](kararli-v1-kanitlari.md)
-   insan, fiziksel cihaz, ürün ve güvenlik kararı açıkken `v1.0.0` etiketi
-   atılmaz. Kararlı sürümün Cargo numarası `X.Y.Z` olsa da etiketsiz
-   hazırlık derlemesinin kanalı `beta` kalır.
+3. **Etiket öncesi kabul.** [K-494 kararı](kararli-v1-kanitlari.md) yalnız
+   kararlı `v1.0.0` yayını için 10 öğrenci ve 5 profesyonelle yapılacak
+   oturumları ve fiziksel Windows kabulünü önkoşul olmaktan çıkarır.
+   Bu iki kalemi başarılı test olarak kaydetme. En düşük işletim sistemi
+   sürümleri, Windows dahil platform ve CI kontrolleri, ürün, güvenlik,
+   nihai kaynak ve yayın onayı için kalan koşullar sağlanmadan etiket
+   atılmaz. Son paketler 4–6. adımlarda aynı kaynaktan doğrulanır.
+   Kararlı sürümün Cargo numarası `X.Y.Z` olsa da etiketsiz hazırlık
+   derlemesinin kanalı `beta` kalır.
 4. **Etiket ve derleme.** Temiz S'ye yerel `vX.Y.Z` etiketi koyduktan
    sonra `ZEE_RELEASE_TAG` değerini bu etikete ayarlayarak
    [iki temiz klonu ve kararlı kanalı doğrula](tekrar-uretilebilir-surum.md#yerel-üretim).

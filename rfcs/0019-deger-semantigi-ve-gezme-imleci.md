@@ -118,11 +118,13 @@ engellenir. Geçici kabul edilen model budur.
 
 ## 6. Usability kapısı
 
-Makine kanıtı insan kanıtı değildir. `docs/usability-kiti.md` içindeki K-093
-kartları, alan yazma ile yeniden bağlamanın beklenen etkisini ayrı ayrı ölçer.
-Önceden belirlenen karar eşiği sağlanıp gerçek formlar depoya girene kadar
-V1-P1-05 **AÇIK** kalır. Sonuç mevcut modeli reddederse RFC, spec ve testler
-aynı değişiklikte revize edilir; veri sonradan kurala uydurulmaz.
+[K-494](../docs/kararli-v1-kanitlari.md) yalnız v1.0.0 etiketi için oturum
+koşulunu kaldırır. Değer-sonuç modeli korunur. V1-P1-05 için insan doğrulaması,
+[oturum kitinde](../docs/usability-kiti.md) önceden belirlenen K-093 eşiği
+sağlanıp gerçek anonim formlar depoya girene kadar açık kalır. Kartlar alan
+yazma ile yeniden bağlamanın beklenen etkisini ayrı ayrı ölçer. Sonuç mevcut
+modeli reddederse RFC, spec ve testler aynı değişiklikte güncellenir.
+Veri sonradan kurala uydurulmaz.
 
 ## Dört soru süzgeci
 

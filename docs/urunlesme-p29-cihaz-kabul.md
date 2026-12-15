@@ -1,8 +1,15 @@
 # P29 fiziksel cihaz denemesi
 
+**15 Aralık 2026 · [K-494 kararı](kararli-v1-kanitlari.md).** Fiziksel
+Windows x86_64 kabulü yalnız kararlı `v1.0.0` yayını için zorunlu
+tutulmuyor. Fiziksel Windows denemesi için başarı kaydı yok.
+Desteklenen en eski işletim sistemi sürümleri, Windows dahil platform
+ve CI kontrolleri ile nihai paketlerin doğrulanması P29 kapsamında
+zorunlu olmaya devam ediyor.
+
 **K-478 · 14 Aralık 2026.** [İmzalı v1.0.0-rc.5](https://github.com/merbay-erp/zee/releases/tag/v1.0.0-rc.5)
 paketini proje sahibinin fiziksel Mac'inde yeniden sınadık.
-**Fiziksel Windows x86_64 kabulü açık.** Bu deneme yalnız
+O tarihte fiziksel Windows x86_64 kabulü açıktı. Bu deneme yalnız
 `3fe51d56b6f2f1deda571fe2d45a457c6a1ca090` kaynağını kapsar.
 Kararlı V1 için seçilecek paket ayrıca sınanmalıdır.
 
@@ -51,14 +58,15 @@ kurulan iki dosyanın manifestindeki özetler ve kaynak kimliği doğrulandı.
 
 [Kanıt defteri](temiz-windows-platform-kaniti-v1.tsv) iki başarılı provanın
 ZIP ve rapor özetlerini ayrı tutar. Kapsayıcılar ana sistemin çekirdeğini
-paylaşır. Fiziksel Windows masaüstünde kurulum, `didOpen` tanısı ve
-desteklenen en eski işletim sistemi sürümündeki kabul hâlâ açık.
+paylaşır. Bu provalar fiziksel Windows masaüstünde kurulumu, `didOpen`
+tanısını veya desteklenen en eski işletim sistemi sürümünü sınamadı.
 
 ## Windows üzerinde tek komutla deneme
 
-Fiziksel x86_64 masaüstü Windows'ta standart kullanıcı oturumunu ve güvenilir
-bir Zee checkout'unu kullanın. 64 bit Python 3.10+, sistem Windows PowerShell
-ve güvenilir bir OpenSSL 3+ gereklidir. Python ile OpenSSL denetim araçlarıdır.
+İsteğe bağlı fiziksel cihaz denemesinde x86_64 masaüstü Windows'ta
+standart kullanıcı oturumunu ve güvenilir bir Zee kaynak kopyasını
+kullanın. 64 bit Python 3.10+, sistem Windows PowerShell ve güvenilir
+bir OpenSSL 3+ gereklidir. Python ile OpenSSL denetim araçlarıdır.
 Normal kurulum [sürüm rehberinde](surum-runbook.md) anlatılır.
 `zee-v1.0.0-rc.5-windows-x86_64.tar.gz` arşivinin SHA-256 özetini
 `7a6b80b830db7c8b7da9b4fcb8dec2403e162806a08ab94e1d57c0dc3f637587`
@@ -92,8 +100,9 @@ güvenlik ayarlarını değiştirmeyin.
 - Donanım kontrolü tek başına fiziksel cihazı kanıtlayamaz. Kayıt
   `sahip-incelemesi-gerekli` durumundadır. Cihaz sahibi fiziksel cihazda
   çalıştırıldığını, işletim sistemi sürümünü ve temiz ortamı ayrıca doğrular.
-  VM veya kapsayıcı kaydı P29'u kapatmaz. Yalnız anonim JSON ve bu kapsamı
-  paylaşın. Kullanıcı adı, cihaz kimliği, kişisel yol veya ham günlük eklemeyin.
+  VM veya kapsayıcı kaydı fiziksel cihaz kanıtı sayılmaz. Yalnız anonim
+  JSON ve bu kapsamı paylaşın. Kullanıcı adı, cihaz kimliği, kişisel
+  yol veya ham günlük eklemeyin.
 - [Olumlu ve olumsuz testler](../scripts/tests/p29-cihaz-test.py) için
   `python3 -I -B scripts/tests/p29-cihaz-test.py` çalıştırın.
   Gerekiyorsa test için `ZEE_OPENSSL` ile güvenilir OpenSSL 3+ yolunu verin.

@@ -36,7 +36,8 @@ Kararlı V1 için [kanıt durumu](docs/kararli-v1-kanitlari.md) ve
 | Derleme | Bootstrap derleyici Rust ile yazılıyor; araç zinciri Rust **1.93.1** sürümüne sabit. |
 | Çalıştırma | Derlenmiş `dil` ve `dillsp` için Rust kurulumu gerekmiyor; sistem kitaplığı gereksinimleri platforma bağlı. |
 | Platformlar | v1.0.0-rc.5 için Linux x86_64, macOS arm64 ve Windows x86_64 imzalı paketleri var; kurulum tatbikatı üç platformda geçti. |
-| Açık işler | Gerçek kullanıcı testleri, fiziksel Windows kabulü, bağımsız güvenlik incelemesi ve ürün geçişleri. |
+| Açık işler | Bağımsız güvenlik incelemesi, ürün geçişleri, en düşük desteklenen sistemler ve son paketler. |
+| v1.0.0 kabul kapsamı | [K-494](docs/kararli-v1-kanitlari.md) uyarınca 10 öğrenci ve 5 profesyonelle planlanan oturumlar ve fiziksel Windows denemesi bu sürüm için zorunlu tutulmuyor. |
 
 **Zee kaynaklarını doğrudan native/WASM koduna derleyen backend ve
 self-hosting henüz tamamlanmadı.** Mevcut playground, Rust derleyicisinin

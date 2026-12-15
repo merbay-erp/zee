@@ -1,10 +1,10 @@
 # Usability oturum kiti
 
-Hedef: master planın Hafta 12 çıktısı — **10 öğrenci (8–14 yaş) + 5
-profesyonel** ile korpusu sınamak. Bu kit, oturumu yürütecek kişiye (sana)
-her şeyi hazır verir. Sonuçların bağlandığı karar: **RFC-0006 onay kapısı**
-(K-032), **RFC-0019 gezme/değer semantiği onay kapısı** (K-093) ve
-K-010/K-013 doğallık doğrulamaları.
+K-494 ile yalnız **v1.0.0 etiketi** için oturumları önceden tamamlama
+koşulu kaldırıldı. RFC-0006 (K-032) ve RFC-0019 (K-093) için tam kabul
+hâlâ **10 öğrenci (8–14 yaş) ve 5 profesyonel** ile ölçüm gerektirir.
+Onam, erişilebilirlik ve karar eşikleri değişmedi. Oturumlar K-010/K-013
+doğallık değerlendirmelerini de besler.
 
 K-016'nın teknik bağlamları, kör adayları ve önceden taahhütlü karar eşiği
 [K-016 karar paketinde](k016-cagri-karar-paketi.md) bağlayıcıdır. Bu kit yalnız
@@ -187,7 +187,8 @@ Seçenekler: A `[1,2]` · B `[7,7]`
 - Öğretmeden önce en az 10 kişi G1=B, G2=A diyorsa “alan yazma yansır,
   yeniden bağlama yansımaz” alternatifi RFC'ye geri açılır; kod değiştirilmeden
   önce ikinci karşılaştırmalı oturum yapılır.
-- İki eşik de oluşmazsa V1-P1-05 açık kalır; veri çoğaltılır, sonuç zorlanmaz.
+- İki eşik de oluşmazsa V1-P1-05 için insan doğrulaması açık kalır ve ek
+  veri toplanır.
 - Profesyonellerin G3'te çoğunluğu B beklerse alias açıklaması ayrıca yeniden
   tasarlanır; bu sonuç tek başına paylaşılan referansı dile eklemez.
 
@@ -279,7 +280,7 @@ Kapanış puanları (1-5): doğal __ / anlaşılır __ / tekrar ister mi __
    alternatifi olarak kaydedilir.
 3. On beş formdan sonra [özet şablonunu](usability-sonuclari/ozet-sablonu.md)
    doldur. K-016 sayımı RFC-0006'nın Durum satırına; G1/G2/G3 sayımı
-   RFC-0019'a ve V1-P1-05'e işlenir. Ham sayı olmadan hiçbir kapı kapatılmaz.
+   RFC-0019'a ve V1-P1-05'e işlenir. Tam kabul için ham sayılar gerekir.
 
 ### K-492 · Çevrimdışı sayım
 

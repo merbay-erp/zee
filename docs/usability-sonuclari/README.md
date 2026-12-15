@@ -2,7 +2,8 @@
 
 K-016, K-093 ve K-180 için anonim kayıt ve özet şablonları buradadır.
 K-477 çıktıları için [çevrimdışı sayımı](../usability-kiti.md) kullan.
-Şablonlar ve otomatik sınamalar karar örneklemine girmez.
+K-494 ile yalnız v1.0.0 etiketi için tanınan oturum muafiyeti katılımcı
+kanıtı sağlamaz. Şablonlar ve otomatik sınamalar karar örneklemine girmez.
 Karar protokolleri [K-016 karar paketinde](../k016-cagri-karar-paketi.md) ve
 [oturum kitinde](../usability-kiti.md) önceden ilan edilmiştir.
 

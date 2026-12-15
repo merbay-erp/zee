@@ -19,8 +19,10 @@ ve [sürüm adımları](surum-runbook.md) sınandı. Oturum sayımı yalnız
 sentetik formları kapsadı. [K-493](urunlesme-p08-kabul-20261019.md)
 ile iki aday arasında Defter kayıtları korundu ve üç PostgreSQL yedeği
 ayrı veritabanlarına geri yüklendi.
-Gerçek insan çalışması, bağımsız denetim, fiziksel Windows ve ürün
-geçişleri açık.
+[K-494](kararli-v1-kanitlari.md) ile 10 öğrenci ve 5 profesyonel
+oturumu ile fiziksel Windows kabulü yalnız kararlı v1.0.0 için
+yayın koşullarından çıkarıldı. Bağımsız denetim, ürün geçişleri,
+minimum sistem sürümleri ve son paketlerin doğrulanması açık.
 
 14 Aralık 2026'da `5f60c9b6` üzerinde
 [37 ortam testinin tamamı](p36-ignored-kampanyasi-20261214.md)
@@ -925,9 +927,9 @@ Başlangıçta bir kişi birden çok rolü taşıyabilir. Rol ayrımı, ileride 
 
 Hızlı büyüyen bootstrap derleyicinin omurgasını yeni özelliklerden önce
 sağlamlaştıran bağlayıcı uygulama sırası
-[docs/oncelikli-backlog.md](oncelikli-backlog.md) içindedir. İlk kapılar K-016
-çağrı usability kararı, K-093 gezme usability sonucu, genellenebilir expression
-grammar mimarisi ve core AST→capability/intrinsic ayrımıdır. HIR/SymbolId/faz
+[docs/oncelikli-backlog.md](oncelikli-backlog.md) içindedir. K-016 çağrı ve
+K-093 gezme araştırmaları v1.0.0 için K-494 kapsamında muaftır.
+İfade grameri mimarisi ve core AST ile yetkinlik ayrımı korunur. HIR/SymbolId/faz
 zincirinin SymbolId temeli K-101, açık faz tipleri K-102 ile tamamlandı; K-103
 typed HIR tür/bağ çekirdeğini kurdu, K-104 standart runtime'ı bu bağlara
 geçirdi. 1 Eylül güvenlik incelemesi source span'in önüne sınırsız ağ/oturum/
@@ -1243,7 +1245,7 @@ LOC/5 modül/12 teste ulaştı; gerçek workspace LSP full-change p95 41,416 ms,
 tatbikatı K-169/K-173'e aktarılır; içerik/malware politikası K-170/ADR-066
 ile kabul edilen sınır (GB-019) olarak kayıtlıdır.
 B-001 çağrı sözdizimi ile B-002 gezme zihinsel modeli gerçek insan
-kanıtı gelmeden kapatılmaz veya yeni syntax kararıyla atlanmaz.
+kanıtı gelmeden kapatılmaz. K-494 bu araştırmaları v1.0.0 yayın koşullarından çıkardı.
 # 40. Proje felsefesinin korunması
 Bu projenin başarısı yalnız compiler’ın çalışması değildir. Başarı; Türkçe konuşan bir çocuğun yabancı syntax bariyerine takılmadan algoritmik düşünceyle tanışması, aynı dilin yıllar sonra onu terk etmeye zorlamaması ve ekosistemin tek bir şirketin kapalı ürünü haline gelmemesidir.
 Her yeni özellik şu dört sorudan geçmelidir: Türkçe doğal mı? Deterministik mi? Öğrenilebilir mi? Profesyonel ölçekte savunulabilir mi? Dördünden biri hayırsa özellik yeniden tasarlanır.
