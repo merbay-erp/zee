@@ -13,9 +13,16 @@ ile CI'da çalışır. [Envanter ve açık sınırlar](derleme-ve-bagimliliklar.
 
 ## Yerel üretim
 
+Temiz kaynakta depo kökünden `bash scripts/surum-artefakti.sh`
+çalıştırıldığında varsayılan çıktı `hedef/surum/` altında commit SHA'sı
+adını taşıyan dizine yazılır. İmzalı yerel prova için depo dışında
+saklanan kendi deneme anahtarının **mutlak yolunu** ver. Betik imzayı
+`compiler/` içinden atar. Her denemede yeni bir çıktı dizini kullan.
+
 ```bash
-bash scripts/surum-artefakti.sh                      # temiz ağaç ister
-bash scripts/surum-artefakti.sh --anahtar surum.zee-anahtar --cikti /tmp/surum
+anahtar="$HOME/.config/zee/deneme.zee-anahtar"
+cikti="$(mktemp -d "$HOME/zee-surum.XXXXXXXX")" &&
+  bash scripts/surum-artefakti.sh --anahtar "$anahtar" --cikti "$cikti"
 ```
 
 Kararlı sürümün [yayın sırasındaki](surum-runbook.md) etiket adımından
@@ -49,19 +56,35 @@ kontrol edilir; iki yerel klon eşitliği uzak kaynak erişimi kanıtı değildi
 
 ## Doğrulama
 
+İndirilen resmî paketi aç. `paket` değişkenini `SHA256SUMS` ve
+`SHA256SUMS.zee-imza` içeren dizine ayarla. Depo kökünden çalıştırılan
+aşağıdaki betik önce [yayıncı kimliğini](yayinci-anahtari-v1.txt) ve
+Ed25519 imzasını, sonra her iki ikilinin özetini doğrular. OpenSSL 3
+veya üzeri gerekir. Kendi deneme anahtarınla imzalanan paket resmî
+yayıncı denetiminden geçmez.
+
 ```bash
-cd compiler
-cargo run --locked --bin surum_artefakti -- dogrula \
-  --dosya /tmp/surum/SHA256SUMS --imza /tmp/surum/SHA256SUMS.zee-imza \
-  --kimlik sha256:<yayıncı-anahtar-kimliği>
-sha256sum -c /tmp/surum/SHA256SUMS        # macOS: shasum -a 256 -c
+paket="$HOME/İndirilenler/zee-surum"
+bash scripts/imza-dogrula.sh "$paket"
+```
+
+Yalnız dosya özetlerini yeniden denetlemek için aşağıdaki iki komuttan
+sistemine uygun olanı seç. `SHA256SUMS` içindeki adlar paket dizinine
+görelidir. Bu adım tek başına yayıncıyı doğrulamaz.
+
+```bash
+(cd "$paket" && sha256sum -c SHA256SUMS)        # Linux
+(cd "$paket" && shasum -a 256 -c SHA256SUMS)    # macOS
 ```
 
 ## Anahtar
 
-`dil anahtar üret surum.zee-anahtar` ile üretilen `zee-ed25519-private-v1`
-dosyası kullanılır; CI'da `ZEE_SURUM_ANAHTARI` secret'ı bu dosyanın içeriğidir.
-Açık anahtar kimliği (`sha256:…`) sürüm notunda ilan edilir.
+Yerel prova için yukarıdaki `anahtar` yolunun üst dizinini özel tut.
+İlk kullanımda `dil anahtar üret "$anahtar"` ile bir
+`zee-ed25519-private-v1` dosyası oluşturabilirsin. Özel anahtarı depoya
+veya paket dizinine koyma. CI'da `ZEE_SURUM_ANAHTARI` sırrı resmî
+yayıncı anahtarı dosyasının içeriğidir. Yalnız açık anahtar kimliği
+(`sha256:…`) sürüm notunda ilan edilir.
 
 ## Sınır
 

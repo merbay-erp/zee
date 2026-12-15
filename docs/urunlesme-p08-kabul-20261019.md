@@ -100,3 +100,65 @@ P05 için bu deney aynı kaynak paketlerinin iki imzalı adayla çalıştığın
 gösterir. Üçüncü tur rc.5'in yazdığı oturum deposunu veya bir veritabanını
 devralmadı. Özellikle toplu iptal sonrası biçim 2 için [geri dönüş
 sınırı](web-production-profili.md) sürer. Sağlayıcı ve canlı geçiş kabulü açıktır.
+
+## K-493 · 15 Aralık 2026 · İki imzalı adayla kalıcı veri deneyi
+
+K-486'nın yukarıdaki altı paketiyle aynı rc.4 ve rc.5 macOS arm64
+ikili dosyaları kullanıldı. Her iki pakette resmî yayıncı imzası ve iki
+dosya özeti yeniden doğrulandı. Kullanılan `dil` dosyaları imzalı
+paketlerdekilerle bayt bayt eşleşti. Bu kez veriler iki aday arasında
+korundu. İki anonim kesit, `80e34224caa5ebadca1ca1d6bdc7be9322e071c3`
+kaynağındaki kopyalarıyla eşleştirildi.
+
+İki ayrı geçici PostgreSQL 16.11 kümesinde aynı deney tekrarlandı.
+Her turda 16 çağrıdan 12'si sıfırla, dördü beklendiği gibi C026 ve
+çıkış 1 ile bitti. [Sonuç kaydı](incelemeler/k493/sonuc.json)
+iki turda da aynı SHA-256 değerini verdi.
+`ae99aeea6a4c040372f318575d5e90b77bfe41f3c9fb50e7f35eda693b846871`
+Her `output` alanı standart çıktı ile hata çıktısının bu sırada
+birleştirilip iki ucundaki boşluklar alındıktan sonraki UTF-8 özetidir.
+Her çalıştırmada değişen zamanlar ve yedek dosyaları özete katılmaz.
+
+### Deneyin tekrarı
+
+Yalnız bu deney için açılan boş kümede geri döngü adresi ve boş bir
+port kullan. Aşağıdaki geçici proje kopyalarında hedef portunu değiştir.
+`defter` ve `zee_job_prototype` veritabanlarını ayrı oluştur. Proje
+bildirimindeki bağlantı değişkenini ilgili yerel veritabanının sahibi
+için yalnız komut süresince ver. Uzak sunucu veya ürün verisi kullanma.
+Her yedeği `pg_dump -Fc` ile al ve `pg_restore -e` ile ayrı bir boş
+veritabanına yükle. Geri yüklenen kopyada göç geçmişinin `surum`,
+`ad`, `sha256` ve `uygulandi` alanlarını sürüm sırasıyla karşılaştır.
+
+**[Defter](../dogfood/urun-i/defter-geri-donus/n/proje.dil)**
+[ADR-181](../adr/181-goc-ileri-kayit-toleransi.md) kapsamındaki
+genişleyen şema ile sınandı. `n` yalnız 0001'i, `n1` ayrıca 0002'yi
+taşır. Yazma için geçici `ana.dil` dosyasının sonuna `kayit "A" ile
+notu kaydet olsun` ya da `kayit "B" ve "etiket" ile notu kaydet olsun`
+çağrısını ekle. `kayit başarılıysa` dalında `"yazildi" yaz`, diğer dalda
+`"hata" yaz` çalıştır. Dönüşte ilk çağrıyı C ile tekrarla.
+
+| Sıra | İşlem | Gözlem |
+|---|---|---|
+| 1 | rc.4 `göçür n`, `çalıştır n` ve ilk yedek | 0001 uygulandı. A yazıldı. |
+| 2 | rc.5 `göçür --kuru n1`, `göçür n1` ve `çalıştır n1` | Plan geçmişi değiştirmedi. 0002 uygulandı. B etiketli yazıldı. |
+| 3 | rc.4 `göçür n`, `--durum` ve `--kuru` kiplerini sırayla dene. Her kipte önce bayraksız çalıştır, sonra `--ileri-kayitlara-izin` ekle. | Bayraksız üç deneme C026 verdi. Bayraklı üç denemede bir ileri kayıt görüldü ve yeni göç uygulanmadı. Her çağrıda iki göç kaydı korundu. |
+| 4 | rc.4 `çalıştır n` ve rc.5 `göçür n1` | C yazıldı. İki göç de günceldi. |
+| 5 | İlk yedeği ayrı bir veritabanına yükle | Yalnız A vardı ve etiket sütunu yoktu. |
+| 6 | Son yedeği al ve başka bir boş veritabanına yükle | Sırasıyla A/NULL, B/etiket, C/NULL ve iki göç kaydı korundu. |
+
+**[İş kuyruğunda](../dogfood/zee-cekirdek/is-kuyrugu/README.md)** rc.4
+ile yalnız 0001'i uygula. Tek bir `leased` iş ekle. Anahtar `ornek`,
+revizyon ve nesil 1, yük `sira`, evre `reserved`, sentetik kira ve
+son tarih 1 Ocak 2025 saat 00.00 UTC olsun. Yedeği al. rc.5 ile
+[0002'yi](../dogfood/zee-cekirdek/is-kuyrugu/gocler/0002_kira_sahibi.sql)
+uygula. İş satırı değişmedi. Yeni kira satırında nesil, sahip ve kira
+değeri aynı kaldı. Hem bitiş hem uzatma sınırı eski son tarihle eşleşti.
+rc.4 ile 0001 ağacına dönüldüğünde C026 alındı. Yedekten geri yüklenen
+kopyada eski iş satırı ile 0001 kaydı aynıydı ve yeni kira tablosu yoktu.
+İki sürümün işçileri birlikte çalıştırılmadı.
+
+Üç geri yüklemenin her biri seçilen yedeğin kendi durumunu korudu.
+Eski yedek alındıktan sonraki yazmaları taşımaz. Deney gerçek ürün
+kesintisini, kullanıcı oturum deposunu, canlı sağlayıcıyı veya veri
+kaybı olmadan geri dönüşü kanıtlamaz. P05 ve P30 açık kalır.

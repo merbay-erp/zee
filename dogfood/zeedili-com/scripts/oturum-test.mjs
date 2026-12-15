@@ -3,10 +3,20 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createContext, runInContext } from "node:vm";
 
+import { sayimiSina } from "../../../scripts/tests/oturum-sayimi-test.mjs";
+
 const betikler = ["programlar.js", "oturum.js"].map(ad =>
   readFileSync(new URL("../static/oturum/" + ad, import.meta.url), "utf8"));
 
-function sayfa(depo = new Map()) {
+// K-490. Aynı iki yerel anı her saat diliminde ve her çalıştırma gününde sına.
+const yilSonu = new Date(2026, 11, 31, 23, 59, 59).getTime();
+const yeniYil = new Date(2027, 0, 1).getTime();
+
+function sayfa(depo = new Map(), an = yilSonu) {
+  class Saat extends Date {
+    constructor(...args) { super(...(args.length ? args : [an])); }
+    static now() { return an; }
+  }
   const eleman = () => ({
     addEventListener(tur, islev) { this[tur] = islev; },
     getAttribute(ad) { return this[ad] ?? null; }
@@ -22,6 +32,7 @@ function sayfa(depo = new Map()) {
   const dosyalar = [];
   let icerik;
   const ortam = createContext({
+    Date: Saat,
     window: { scrollTo() {} }, setTimeout() {}, setInterval() {}, confirm: () => true,
     document: {
       getElementById: ad => dom[ad],
@@ -38,7 +49,17 @@ function sayfa(depo = new Map()) {
   });
   for (const kod of betikler) runInContext(kod, ortam);
   assert.equal(ortam.window.ZEE_OTURUM, undefined);
-  function olay(tur, alan) { kok[tur]({ target: Object.assign(eleman(), alan) }); }
+  function olay(tur, alan) {
+    // Yeniden çizimi ilk HTML ile değil, formun düzenlenmiş haliyle karşılaştır.
+    if (alan["data-k"] === "tarih" || (alan.type === "radio" && alan.checked)) {
+      kok.html = kok.html.replace(/data-k="([^"]+)" value="([^"]*)"(?: checked)?/g, (tam, k, deger) => {
+        if (alan["data-k"] !== k) return tam;
+        if (k === "tarih") return 'data-k="tarih" value="' + alan.value + '"';
+        return 'data-k="' + k + '" value="' + deger + '"' + (alan.value === deger ? " checked" : "");
+      });
+    }
+    kok[tur]({ target: Object.assign(eleman(), alan) });
+  }
   function gir(k, deger) { olay("input", { "data-k": k, value: deger }); }
   function doldur(degerler = {}) {
     const gorulen = new Set();
@@ -51,17 +72,19 @@ function sayfa(depo = new Map()) {
     }
   }
   function ileri() { olay("click", { id: "ileri" }); }
-  function durdur() {
+  function durdur(uyari) {
     const once = kok.html;
+    dom.uyari.textContent = "";
     ileri();
-    assert.equal(once.replaceAll(" checked", ""), kok.html.replaceAll(" checked", ""));
+    assert.equal(kok.html, once);
     assert.ok(dom.uyari.textContent);
+    if (uyari) assert.match(dom.uyari.textContent, uyari);
     dom.disaAktar.click();
     assert.equal(dosyalar.length, 0);
   }
   function kur(kod, degerler) {
     olay("change", { id: "kimlik", value: kod });
-    doldur({ tarih: "2026-12-14", ...degerler });
+    doldur(degerler);
   }
   return {
     depo, dosyalar, olay, gir, doldur, ileri, durdur, kur,
@@ -92,12 +115,14 @@ const secenekler180 = [
   "kelimelerin 3. öğesi yaz", "kelimelerin üçüncü öğesi yaz", "kelimelerin sıra. öğesi yaz"
 ];
 const siralar180 = new Map();
+const formlar = [];
 
 async function tamamla(kod, sira) {
   const cocuk = kod.startsWith("C");
   const g3 = !cocuk || kod === "C01";
   const s = sayfa();
   s.kur(kod);
+  assert.match(s.html, /data-k="tarih" value="2026-12-31"/);
   assert.equal(s.depo.size, 0);
   s.ileri();
   assert.match(s.html, /Bilgisayara Türkçe/);
@@ -199,8 +224,9 @@ async function tamamla(kod, sira) {
   s.olay("click", { id: "indir2" });
   assert.equal(s.dosyalar.length, 0);
 
-  const devam = sayfa(s.depo);
+  const devam = sayfa(s.depo, yeniYil);
   devam.kur(kod);
+  assert.match(devam.html, /data-k="tarih" value="2027-01-01"/);
   devam.ileri();
   devam.indir();
   assert.equal(devam.dosyalar.length, 0);
@@ -208,8 +234,10 @@ async function tamamla(kod, sira) {
   devam.indir();
   assert.equal(devam.dosyalar.length, 1);
   const dosya = devam.dosyalar[0];
-  assert.equal(dosya.ad, "2026-12-14-" + kod + ".md");
+  assert.equal(dosya.ad, "2026-12-31-" + kod + ".md");
   const md = await dosya.icerik.text();
+  formlar.push({ ad: dosya.ad, icerik: md });
+  assert.match(md, /^- Tarih: `2026-12-31`$/m);
   assert.match(md, /ilk deneme/);
   assert.doesNotMatch(md, /eski yanıt değişmesin/);
   assert.ok(md.includes([...sira].join("-")));
@@ -234,6 +262,8 @@ async function tamamla(kod, sira) {
 for (const [sira, kodlar] of Object.entries(siralar)) {
   for (const kod of kodlar) await tamamla(kod, sira);
 }
+
+sayimiSina(formlar);
 
 // Kâğıt ve tarayıcı uygulamasındaki K-180 sıraları aynı olmalı.
 const kit = readFileSync(new URL("../../../docs/usability-kiti.md", import.meta.url), "utf8");
@@ -282,28 +312,31 @@ for (const alan of [{ tarih: "2026-02-29" }, { tarih: "../a" }, { yas: "profesyo
 }
 
 const ilk = sayfa();
-ilk.kur("P02");
+ilk.kur("P02", { tarih: "2024-02-29" });
 ilk.ileri();
 ilk.ileri();
 const [[anahtar, taslak]] = ilk.depo;
-const kesinti = sayfa(ilk.depo);
+const kesinti = sayfa(ilk.depo, yeniYil);
 kesinti.kur("P02");
 kesinti.ileri();
 assert.match(kesinti.html, /serbest üretim/);
+kesinti.doldur();
+kesinti.ileri();
+assert.equal(JSON.parse(kesinti.depo.get(anahtar)).veri.tarih, "2024-02-29");
 const kayit = JSON.parse(taslak);
 for (const bozuk of [
   "{", "null", JSON.stringify({ ...kayit, adim: "bitir" }),
-  ...[{ kimlik: "P01" }, { onam: "hayır" }, { "k016.serbestBag": "gelecek yanıt" }].map(alan =>
+  ...[{ kimlik: "P01" }, { onam: "hayır" }, { tarih: "2026-02-29" }, { "k016.serbestBag": "gelecek yanıt" }].map(alan =>
     JSON.stringify({ ...kayit, veri: { ...kayit.veri, ...alan } }))
 ]) {
   const s = sayfa(new Map([[anahtar, bozuk]]));
-  s.kur("P02");
-  s.durdur();
+  s.kur("P02", { tarih: "2026-12-14" });
+  s.durdur(/Kayıt eksik veya uyumsuz/);
   assert.equal(s.depo.get(anahtar), bozuk);
 }
 const engelli = sayfa({ get() { throw Error("depolama yok"); } });
-engelli.kur("C04");
-engelli.durdur();
+engelli.kur("C04", { tarih: "2026-12-14" });
+engelli.durdur(/Cihaza kaydedilemedi/);
 ilk.olay("click", { id: "sil" });
 assert.equal(ilk.depo.size, 0);
 console.log("K-477 oturum kapısı geçti. 15 sentetik akış, onam, aşama kilitleri, devam, silme ve anonim form sınandı.");

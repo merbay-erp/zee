@@ -5,6 +5,19 @@
 Her sürüm: ne eklendi, ne değişti, neyin sözü verildi. Kırıcı değişiklik
 sessizce yapılamaz (master plan bölüm 23) — burada duyurulur.
 
+## 15 Aralık 2026 — Oturum sonuçları ve sürüm hazırlığı (geliştirme)
+
+Uygulayıcılar K-477 ile indirdikleri 15 anonim formu artık
+[çevrimdışı sayabilir](usability-kiti.md). Araç alt grup sayılarını ve
+eksik kayıtları denetler. Onamı ve karar kanıtlarını uygulayıcı inceler.
+Oturum testleri yerel gün değişimini ve önceki kayıtla yeni yılda devam
+etmeyi kapsıyor. Form biçimi aynı kaldı.
+
+[Sürüm rehberi](surum-runbook.md) sürüm numarasını, iki Cargo kilidini,
+dil referansını ve çevrimdışı playground'u birlikte güncelleme adımlarını
+gösteriyor. [RC kanıtı](rc-kaniti.md) ve [imza doğrulaması](tekrar-uretilebilir-surum.md)
+için paket yolları düzeltildi. Son yayımlanan aday hâlâ rc.5.
+
 ## 14 Aralık 2026 — Kararlı sürüm hazırlığı (geliştirme)
 
 **Resmî site kaynağı.** Oturum aracı onamdan önce yanıt saklamaz.

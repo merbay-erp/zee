@@ -1,5 +1,14 @@
 # zee — V1 öncesi öncelikli mühendislik backlog'u
 
+## K-490–K-493 · 15 Aralık 2026 · Oturum ve sürüm kanıtları
+
+| İş | Tamamlanan doğrulama | Açık sınır |
+|---|---|---|
+| K-490 | [Oturum testi](../dogfood/zeedili-com/scripts/oturum-test.mjs) yerel yıl geçişi, devam ve bozuk kaydı dört saat diliminde sınadı. | B-001 ve B-002 gerçek katılımcıları bekliyor. |
+| K-491 | [Sürüm geçişi](surum-runbook.md) yalıtılmış kopyada, [RC paketi](rc-kaniti.md) sentetik verilerle ve [imza denetimi](tekrar-uretilebilir-surum.md) üç rc.5 paketinde sınandı. | Kararlı kaynağın gerçek kampanyası ve imzalı paketleri bekleniyor. |
+| K-492 | [Anonim sayım](usability-kiti.md) ve [özet](usability-sonuclari/ozet-sablonu.md) K-016, K-093 ve K-180 ölçütleriyle karşılaştırıldı. | 15 sentetik form karar kanıtı sağlamaz. |
+| K-493 | [Kalıcı veri deneyi](urunlesme-p08-kabul-20261019.md) iki ayrı PostgreSQL kümesinde 16 çağrı ve üç geri yüklemeyle tekrarlandı. | Canlı ürün ve sağlayıcı onayı bekleniyor. |
+
 ## K-477–K-489 · 14 Aralık 2026 · Kararlı V1 hazırlığı
 
 [Karar ve ölçüm kapsamı](kararli-v1-kanitlari.md) · [Plan kaydı](urunlesme-plan-v1.tsv)

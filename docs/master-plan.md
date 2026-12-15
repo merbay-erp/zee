@@ -14,6 +14,11 @@ Bu kaynaktaki ilk Linux HTTP hatasının nedeni açık. Windows sonucu toplu kay
 geçti. [rc.5 Windows provalarında](urunlesme-p29-cihaz-kabul.md) Nano Server
 ve Server Core bağımsız çalıştı. [Gizlilik taraması](../adr/087-acik-depo-urun-gizliligi.md)
 satır tekrarlarını aynı politika kapsamında işler.
+15 Aralık'ta K-490–K-493 ile [oturum sayımı](usability-kiti.md)
+ve [sürüm adımları](surum-runbook.md) sınandı. Oturum sayımı yalnız
+sentetik formları kapsadı. [K-493](urunlesme-p08-kabul-20261019.md)
+ile iki aday arasında Defter kayıtları korundu ve üç PostgreSQL yedeği
+ayrı veritabanlarına geri yüklendi.
 Gerçek insan çalışması, bağımsız denetim, fiziksel Windows ve ürün
 geçişleri açık.
 

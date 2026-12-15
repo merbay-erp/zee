@@ -1,6 +1,6 @@
 # Kararlı V1 için kanıt durumu
 
-14 Aralık 2026 · K-477–K-489 · [39 işin kaydı](urunlesme-plan-v1.tsv) · [Sürüm kapıları](v1-surum-kapilari.md)
+15 Aralık 2026 · K-477–K-493 · [39 işin kaydı](urunlesme-plan-v1.tsv) · [Sürüm kapıları](v1-surum-kapilari.md)
 
 **Karar açık.** İmzalı [v1.0.0-rc.5](https://github.com/merbay-erp/zee/releases/tag/v1.0.0-rc.5)
 ön sürümdür. Kararlı etiketten önce aşağıdaki kanıtlar aynı karar dosyasında
@@ -8,10 +8,10 @@ değerlendirilir. Başka bir kaynağa ait ölçüm yeni etikete taşınmaz.
 
 | Kapı | Doğrulanan kapsam | Kalan iş |
 |---|---|---|
-| P27, V1-P0-07 ve V1-P1-05 | [Onamlı oturum aracı](usability-kiti.md) ve 15 sentetik akış | 0/10 öğrenci ve 0/5 profesyonel. Gerçek formlar, alt grup eşikleri ve K-096 ile K-093 kararları bekleniyor. |
+| P27, V1-P0-07 ve V1-P1-05 | [Onamlı oturum aracı](usability-kiti.md) ve [15 sentetik formun sayımı](usability-sonuclari/ozet-sablonu.md) | 0/10 öğrenci ve 0/5 profesyonel. Gerçek formlar, alt grup eşikleri ve K-096 ile K-093 kararları bekleniyor. |
 | P28 | [14 Ekim–11 Kasım gözlemi](urunlesme-p28-k481.md) 135 commit üzerinde doğrulandı. | Sonraki ekler ayrı. Yeni pencere kararı K-333 kapsamında proje yönetiminde. İnsan verisi sözdizimini değiştirirse K-174 yeniden başlar. |
 | P29 | [Mac deneyi ve iki Windows konteyneri](urunlesme-p29-cihaz-kabul.md), üç platformda CI tatbikatı | Fiziksel Windows x86_64, en düşük desteklenen sistemlerde kabul ve son paketlerin doğrulanması |
-| P05, P31, P34 | [Geçişler, PostgreSQL ve hizmet kesintileri](urunlesme-k479-yerel-kabul-20261214.md). [Altı paketle rc.4 ve rc.5](urunlesme-p08-kabul-20261019.md) her turda 343/343 geçti. | Ürün ve kanal geçişi, geri dönüş, gerçek sağlayıcı, sistem çözümleyicisi ve P33 dahil kalan hata senaryoları |
+| P05, P31, P34 | [Geçişler, PostgreSQL ve hizmet kesintileri](urunlesme-k479-yerel-kabul-20261214.md). [Altı paketle rc.4 ve rc.5](urunlesme-p08-kabul-20261019.md) her turda 343/343 geçti. K-493 ile iki anonim örnekte üç PostgreSQL yedeği geri yüklendi. | Ürün ve kanal geçişi, geri dönüş, gerçek sağlayıcı, sistem çözümleyicisi ve P33 dahil kalan hata senaryoları |
 | P33 ve güvenlik | K-362 ve K-363 ile beş alanın dördü. GB-217 için [iki Linux hizmeti](../adr/193-isletim-sistemi-izolasyonu.md) geçti. [Bulgu kaydı](guvenlik-bulgulari-v1.tsv) önem ve durum bilgisini taşır. | GB-109 dosya yetkinliği incelemesi, bağımsız güvenlik değerlendirmesi, GB-131 için yönetilen ref ve önbellek teyidi. Süreç içi yalıtım ve diğer sistemler bu ölçümün dışında. |
 | P08, P24 ve P39 | [Beş anonim ürün](urunlesme-p08-kabul-20261019.md), [sınırlı pilot](urun-destek-politikasi.md), MIT, [sabit yayıncı ve imzalı kanal](../adr/156-yayin-kanali-ve-yayinci-anahtari.md) | Kararlı paketin kanıtı ve duyurusu sürüm gününe aittir. Pilotun kapsamı aynı kalır. |
 | P01, P02, P06 ve P30 | Aşağıdaki rc.5 kaynak, imza ve dağıtım kayıtları | Kararlı kaynak için [sürüm sırası](surum-runbook.md) yeniden işletilir. |
@@ -23,6 +23,29 @@ kapıları geçmelidir. **Etiket sonrasında** aynı SHA için iki temiz klon,
 kurulum, bellek sınaması, üç paket ve imza doğrulaması geçince yayın yapılır.
 P06'nın kararlı dağıtım kaydı ve P30'un yayın sonucu bunun ardından yazılır.
 Ön sürüm yayını bu iki sonucu sağlamaz.
+
+## 15 Aralık · Oturum ve yayın hazırlığı
+
+K-490 ve K-492 ile [tarayıcı testi](../dogfood/zeedili-com/scripts/oturum-test.mjs)
+15 indirmeyi bellekte [sayım testine](../scripts/tests/oturum-sayimi-test.mjs)
+verir. UTC, İstanbul, Los Angeles ve Kiritimati saatlerinde yıl geçişi
+ve kayıtlı tarihle devam sınandı. Örneklem eşiğinde alt gruplardan
+birinin başarısız olması, eksik profesyonel G3 ve mükerrer kimlik de
+sınandı. K-180'de aynı kişinin aynı yüzey için iki yanıtı tek kez
+sayılır. K-386 kararı geriye dönük ölçümden ayrıdır.
+
+K-491 ile [sürüm geçişinde](surum-runbook.md) iki kilitte de yalnız
+`dil` sürümünün değiştiği yalıtılmış kopyada doğrulandı.
+[Dış paket akışının](rc-kaniti.md) kısa denemesinde sentetik veri
+kullanıldı. [İmza doğrulaması](tekrar-uretilebilir-surum.md) üç gerçek
+rc.5 paketini kabul etti ve bozulmuş kopyayı reddetti. Yeni sürüm
+numarası veya etiket oluşturulmadı.
+
+GB-131 için 15 Aralık'ta uzak depodaki doğrudan uçlar
+[K-334 eşlemesinin](incelemeler/k334/README.md) eski kimlikleriyle
+karşılaştırıldı. 217 PR referansında dokuz eşleşme görüldü. 63 dal ve
+16 etiket ucunda doğrudan eşleşme görülmedi. Bu anlık sayım nesne
+soyunu veya önbellekleri kapsamaz. GitHub teyidi bekleniyor.
 
 ## K-480 · rc.5 kaynağı ve arşiv deneyi
 

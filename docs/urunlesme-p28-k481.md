@@ -14,6 +14,34 @@ seçili yüzeyler ve özet de 135 kayıtta aynı kaldı.
 kararını proje yönetimine bırakır. Bu ölçüm o kararı vermez. P27 insan
 çalışması, çekirdek değişiklik kısıtı ve P30 sürüm kabulü ayrı kalır.
 
+## 15 Aralık 2026 · Son değişim
+
+14 Aralık saat 11.39.15'te `6aed954a11053631ad599b62d102b9baaad6af80`
+ile `datagram` eklendi. Bu kayıt dahil
+`80e34224caa5ebadca1ca1d6bdc7be9322e071c3` ucuna kadar 14 commit'in
+her birinde 209 kalıp, 17 koşul ve 25 komut satırı rc.5 ile aynı özeti
+verdi. Ana dala giriş 14 Aralık saat 14.33.38'de rc.5 ile oldu.
+Ana hattaki üç commit bu 14 kayda dahildir. Bu kısa aralık yeni bir
+dört haftalık gözlem kararı veya kanıtı oluşturmaz.
+
+Bu ek ölçümü yeniden yapmak için tam geçmişte aşağıdaki aralıkta
+tek bir özetin 14 kez çıktığını ve alttaki rc.5 satırıyla eşleştiğini
+denetle.
+
+```bash
+(
+  set -eo pipefail
+  ilk=6aed954a11053631ad599b62d102b9baaad6af80
+  son=80e34224caa5ebadca1ca1d6bdc7be9322e071c3
+  git rev-list --ancestry-path "$ilk^..$son" |
+    while read -r sha; do
+      git show "$sha:compiler/tests/fixtures/dil-yuzeyi-v1.tsv" |
+        awk -F '\t' '$1 == "kalip" || $1 == "kosul" || $1 == "komut"' |
+        shasum -a 256
+    done | sort | uniq -c
+)
+```
+
 ## Git geçmişindeki sınırlar
 
 Saatler İstanbul saatidir. Denetim, rc.5'in ataları arasından Git'in commit

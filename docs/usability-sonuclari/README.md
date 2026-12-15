@@ -1,6 +1,8 @@
 # Usability sonuç arşivi
 
-Bu klasör K-016 ve K-093 gerçek kullanıcı oturumlarının anonim kanıtıdır.
+K-016, K-093 ve K-180 için anonim kayıt ve özet şablonları buradadır.
+K-477 çıktıları için [çevrimdışı sayımı](../usability-kiti.md) kullan.
+Şablonlar ve otomatik sınamalar karar örneklemine girmez.
 Karar protokolleri [K-016 karar paketinde](../k016-cagri-karar-paketi.md) ve
 [oturum kitinde](../usability-kiti.md) önceden ilan edilmiştir.
 

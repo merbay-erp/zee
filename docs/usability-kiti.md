@@ -281,6 +281,45 @@ Kapanış puanları (1-5): doğal __ / anlaşılır __ / tekrar ister mi __
    doldur. K-016 sayımı RFC-0006'nın Durum satırına; G1/G2/G3 sayımı
    RFC-0019'a ve V1-P1-05'e işlenir. Ham sayı olmadan hiçbir kapı kapatılmaz.
 
+### K-492 · Çevrimdışı sayım
+
+Önce onamı, uygunluğu ve anonimliği her form için kendin doğrula. İmzalı
+belgeleri ve kişisel verileri bu dizine koyma. Birbirinden farklı 15
+katılımcının K-477 ile indirdiğin Markdown dosyalarını tek bir özel
+klasörde topla. Adları ve yapısal alanları değiştirme. Depo kökünden
+[Node.js betiğini](../scripts/oturum-sayimi.mjs) çalıştır.
+
+```sh
+node scripts/oturum-sayimi.mjs "$HOME/zee-anonim-formlar"
+```
+
+Araç dizindeki 15 `.md` dosyasını okur. Ham metni ve dosya yollarını
+yazdırmaz. Ağ bağlantısı kurmaz ve kayıt oluşturmaz. Eksik, yinelenen
+veya beklenmeyen kod, yanlış tarih, rol, sıra, protokol ya da onam
+alanında sayım durur. Kâğıt formları [özet şablonuna](usability-sonuclari/ozet-sablonu.md)
+elle say. K-477 dışa aktarımını taklit ederek eksik veriyi tamamlama.
+Karma uygulamada iki kaynağı aynı anonim kodla iki kez sayma.
+
+JSON çıktısını aşağıdaki sırayla denetle.
+
+- `k016` her kart için öğretim sonrası doğru modeli ve üç son tercihi
+  sayar. Kısmi cevap doğru sayılmaz. Yazma oyunu son sorudan alır.
+  Grup eşiklerini ayrı gösterir. Yedi bağlamı, tek AST'yi, tanıyı ve
+  biçimlendirme kanıtını ayrıca incele.
+- `k093` aynı kişinin G1 ve G2 yanıtlarını eşleştirir. G3 sayısı yalnız
+  beş profesyoneli kapsar. Çocukların isteğe bağlı G3 yanıtı bu paydayı
+  değiştirmez.
+- `k180` serbest yazımda yalnız baş ve sondaki boşlukları çıkarıp üç
+  kartla birebir karşılaştırır. `serbestInceleme` eşleşmeyen yazım sayısıdır.
+  Bu yanıtları elle incele ve sınıflandırma gerekçesini özete yaz. Aynı
+  yüzeyi hem yazan hem seçen kişiyi `tekil` içinde bir kez say. Yüzey
+  ve taban eşiklerini ancak incelemeden sonra değerlendir.
+
+Sayım gerçek onamı, anonimliği veya dil kararını kanıtlamaz. Araç
+K-477 ile aynı kaba iletişim bilgisi denetimini yapar. Adları, okulları
+ve dolaylı kimlik bilgilerini insan denetler. Sonuçları yayımlamadan
+önce [karar paketinin son adımlarını](k016-cagri-karar-paketi.md) izle.
+
 > Dile adını veren kişi ilk sıcak/formative pilot olabilir:
 > “Merhaba! Bu zee projesi.” satırını ilk o okusun. Dört yaşındaki bu pilot,
 > 8–14 yaş karar örneklemine sayılmaz; protokolü değiştirirse yeni sürüm gerçek
