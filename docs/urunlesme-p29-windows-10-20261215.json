@@ -1,0 +1,43 @@
+{
+  "sema": "zee-p29-windows-10-22h2-v1",
+  "fiziksel_cihaz_kaniti": false,
+  "display_version": "22H2",
+  "durum": "sahip-incelemesi-gerekli",
+  "utc": "2026-12-15T12:00:40+00:00",
+  "platform": "x86_64-pc-windows-msvc",
+  "os": "10.0.19045.2006",
+  "path": "%SystemRoot%\\System32;%SystemRoot%",
+  "baslangic_ev_ve_gecici_dizin_bos": true,
+  "rust_ve_brew_path": false,
+  "paket": {
+    "git_sha": "3fe51d56b6f2f1deda571fe2d45a457c6a1ca090",
+    "sha256": {
+      "dil.exe": "5739740257109e03c9a7ff6f33da77467c22f5f0e89975689355b11c734a1f39",
+      "dillsp.exe": "6f905436e29dea85055931116dc3852b0b8516f0091642f97e870787bc0d497d"
+    },
+    "yayinci": "sha256:50149cf7aa2d3cfff2e326413d704349ad1cd11c84cf4e31a1e428cec7268456",
+    "sha256sums": "551c47b917fdc88c25e9b2579668e87b601a6ba25ce141821b0c98df048c2e3e",
+    "provenance_sha256": "a81805fb5ec3a8ae84a4fbb557b6506d34f587b201c214a4e840ec96ab1214cd",
+    "surum": "1.0.0-dev"
+  },
+  "program": "Dünyaya merhaba\n",
+  "derleme": {
+    "schema": "zee-build-v1",
+    "version": "1.0.0-dev",
+    "source_sha": "3fe51d56b6f2f1deda571fe2d45a457c6a1ca090",
+    "source_date": "2026-12-14",
+    "channel": "development",
+    "dirty": false
+  },
+  "didOpen": "A001",
+  "lsp_cli_ayni_derleme": true,
+  "kaldirma_sonrasi_ikili_ve_manifest_yok": true,
+  "cikis": {
+    "imza": 0,
+    "kur": 0,
+    "surum": 0,
+    "program": 0,
+    "dillsp": 0,
+    "kaldir": 0
+  }
+}

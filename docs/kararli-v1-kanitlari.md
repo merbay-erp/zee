@@ -1,10 +1,37 @@
 # Kararlı V1 için kanıt durumu
 
-15 Aralık 2026 · K-477–K-504 · [39 işin kaydı](urunlesme-plan-v1.tsv) · [Sürüm kapıları](v1-surum-kapilari.md)
+15 Aralık 2026 · K-477–K-506 · [39 işin kaydı](urunlesme-plan-v1.tsv) · [Sürüm kapıları](v1-surum-kapilari.md)
 
 **1.0.0 beta kanalında.** Windows 10 istemcisinde kurulum ve kaldırma
-kabulü açık. Nihai kaynak ve yayın onayı bekleniyor. Kararlı etiket
+denemesi geçti. Proje sahibi P29 kapsamında bu rc.5 ortam kaydını kabul
+etti. P30 için nihai kaynak, paketler ve yayın onayı bekleniyor. Kararlı etiket
 oluşturulmadı. Son yayın [imzalı v1.0.0-rc.5 ön sürümü](https://github.com/merbay-erp/zee/releases/tag/v1.0.0-rc.5).
+
+## K-506 · Windows 10 istemcisinde kurulum ve kaldırma
+
+15 Aralık 2026'da lisanslı Windows 10 22H2 x64 sanal makinesinde
+(`19045.2006`) imzalı rc.5 paketi (`3fe51d56`) ve düzeltilmiş
+[`kur.ps1`](../scripts/kur.ps1) ile [teknik deneme](urunlesme-p29-windows-10-20261215.json)
+geçti. ISO'dan kopyalanan dosyalardaki `ReadOnly` özelliği kaldırmayı
+engellemişti. Kurucu bu özelliği yalnız SHA-256 değerini doğruladığı
+hazırlık kopyasından kaldırıyor. Kaynak paket değişmedi.
+
+Kullanıcının onayıyla `CurrentUser` kapsamında geçici olarak
+`RemoteSigned` uygulandı. Denemeden sonra önceki `Restricted` ilkesi
+geri yüklendi. İmza, kurulum ve manifest doğrulandı. Program
+“Dünyaya merhaba” yazdı. CLI ile LSP aynı derlemeyi bildirdi,
+`didOpen` sonrasında `A001` alındı. Kaldırma sonrasında iki ikili
+ve manifest kalmadı.
+
+Bu sonuç varsayılan ilkeyle kurulum başarısı göstermiyor. Kurucu
+düzeltmesi henüz yayımlanmadı.
+
+**15 Aralık 2026 · Proje sahibi kabulü.** [P29](urunlesme-p29-cihaz-kabul.md)
+kapsamındaki onay yalnız ağa bağlı bu sanal makinede, boş geçici dizinde,
+geçici `RemoteSigned` ilkesiyle sınanan imzalı rc.5 ikililerini ve
+düzeltilmiş kurucuyu kapsar. Ham JSON, onaydan önceki
+`sahip-incelemesi-gerekli` durumunu korur. Nihai paketler kendi
+kaynaklarıyla ayrıca sınanacak ve onaylanacak.
 
 ## K-502 · Asgari sistemler
 
@@ -13,7 +40,9 @@ macOS 15 arm64 hedeflerini onayladı. K-496'daki Windows 10 22H2 x64
 masaüstü hedefi korunur. [P29 ölçümleri](urunlesme-p29-cihaz-kabul.md)
 yalnız sınanan derlemeleri kapsar. Windows 10 değerlendirme ortamında
 lisans süresi uyarısı ve etkin `Restricted` ilkesi yeniden görüldü.
-Kurulum tekrarlanmadı. İlk hatanın kesin sebebi bilinmiyor.
+[K-505](urunlesme-p29-cihaz-kabul.md) incelemesinde ilk kurulumun
+betik ilkesi nedeniyle durduğu 4100 numaralı olaydan doğrulandı.
+K-505 oturumunda aynı ilke geçerliydi. O aşamada kurulum tekrarlanmadı.
 Windows Server ve kapsayıcı sonuçları istemci kabulü sağlamaz.
 
 ## K-503 · Yalnız v1.0.0 için kabul kararı
@@ -73,8 +102,8 @@ Windows alt hedefi [Windows 10 22H2 x64](urunlesme-p29-cihaz-kabul.md).
 Sanal makine kabul edilir. Sunucu ve kapsayıcı sonuçları ayrı tutulur.
 İmzalı rc.5 paketi için ağsız Ubuntu 24.04.5 denemesi ve macOS 26.6.2
 tekrarı geçti. Windows 10 `19045.2006` üzerinde imza, doğrudan CLI ve
-LSP denemesi geçti. PowerShell kurulum çağrısı 1 ile sonlandı. Kurulum
-ve kaldırma kabulü açık. Bu ölçümler yalnız rc.5 ikililerini kapsar.
+LSP denemesi geçti. İlk PowerShell kurulum çağrısı 1 ile sonlandı. O turda
+kaldırma sınanmadı. Bu ölçümler yalnız rc.5 ikililerini kapsar.
 
 14 Aralık rc.5 Linux ve macOS arşivlerindeki dört ikilinin dosya kipi
 `0644` idi. [Kurucu](../scripts/kur.sh) bu dosyaları `0755` ile kurar.
@@ -111,7 +140,7 @@ v1.0.0 yayınını bekletmez.
 |---|---|---|
 | P27, V1-P0-07 ve V1-P1-05 | [Onamlı oturum aracı](usability-kiti.md) ve [15 sentetik formun sayımı](usability-sonuclari/ozet-sablonu.md) | v1.0.0 için muaf. Gerçek katılım 0/10 öğrenci ve 0/5 profesyonel. Araştırma açık. |
 | P28 | [14 Ekim–11 Kasım gözlemi](urunlesme-p28-k481.md) 135 commit üzerinde doğrulandı. | Sonraki ekler ayrı. K-499 uyarınca v1.0.0 için ek süre aranmaz. İnsan verisi sözdizimini değiştirirse K-174 yeniden başlar. |
-| P29 | [Ubuntu, Mac, Windows 10 üzerinde doğrudan çalışma ve iki Windows konteyneri](urunlesme-p29-cihaz-kabul.md), üç platformda CI tatbikatı | En düşük desteklenen sistemlerde kabul ve son paketlerin doğrulanması |
+| P29 | [Ubuntu, Mac ve iki Windows konteyneri](urunlesme-p29-cihaz-kabul.md), üç platformda CI tatbikatı ve [Windows 10 istemcisinde rc.5 ile kurulum ve kaldırma](urunlesme-p29-windows-10-20261215.json). Proje sahibi Windows 10 rc.5 ortam kaydını onayladı. | Son paketlerin asgari sistemlerde doğrulanması |
 | P05, P31, P34 | [Geçişler, PostgreSQL ve hizmet kesintileri](urunlesme-k479-yerel-kabul-20261214.md). [Altı paketle rc.4 ve rc.5](urunlesme-p08-kabul-20261019.md) her turda 343/343 geçti. K-493 ile iki anonim örnekte üç PostgreSQL yedeği geri yüklendi. | Ürün ve kanal geçişi, geri dönüş, gerçek sağlayıcı, sistem çözümleyicisi ve P33 dahil kalan hata senaryoları |
 | P33 ve güvenlik | K-362 ve K-363 ile beş alanın dördü. GB-217 için [iki Linux hizmeti](../adr/193-isletim-sistemi-izolasyonu.md) geçti. [Bulgu kaydı](guvenlik-bulgulari-v1.tsv) önem ve durum bilgisini taşır. | GB-109 dosya yetkinliği incelemesi, bağımsız güvenlik değerlendirmesi, GB-131 için yönetilen ref ve önbellek teyidi. Süreç içi yalıtım ve diğer sistemler bu ölçümün dışında. |
 | P08, P24 ve P39 | [Beş anonim ürün](urunlesme-p08-kabul-20261019.md), [sınırlı pilot](urun-destek-politikasi.md), MIT, [sabit yayıncı ve imzalı kanal](../adr/156-yayin-kanali-ve-yayinci-anahtari.md) | Kararlı paketin kanıtı ve duyurusu sürüm gününe aittir. Pilotun kapsamı aynı kalır. |

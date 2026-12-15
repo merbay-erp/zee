@@ -71,7 +71,8 @@ izinleri `0644` idi. [Kurulum betiği](../scripts/kur.sh) ikisini
 
 [K-502](../docs/urunlesme-p29-cihaz-kabul.md) ile v1.0.0 için asgari
 hedefler Ubuntu 24.04 x86_64, macOS 15 arm64 ve Windows 10 22H2 x64
-masaüstü istemcisidir. Windows 10 kurulumu ve kaldırması açık kalır.
+masaüstü istemcisidir. Bu karar sırasında Windows 10 kurulumu ve
+kaldırması henüz doğrulanmamıştı.
 
 [K-503](../docs/guvenlik-surum-kapisi.md) yalnız v1.0.0 için bağımsız
 güvenlik ve kriptografi incelemelerini, GB-109 ve GB-131'in kapanışını,
@@ -80,6 +81,18 @@ izlenir. CI, otomatik denetimler, yayın onayı ve sabit anahtarla imza
 doğrulaması zorunludur. [K-504 beta provası](../docs/kararli-v1-kanitlari.md)
 `3cc3a95c` kaynağını kapsar. Kararlı paketin kendi imzası, tatbikat ve
 arşiv sonuçları ayrıca doğrulanır.
+
+## K-506 · 15 Aralık 2026
+
+[Windows 10 istemcisinde](../docs/urunlesme-p29-cihaz-kabul.md) imzalı
+rc.5 paketi salt okunur ISO'dan düzeltilmiş `kur.ps1` ile kuruldu.
+Kurucu yalnız özeti doğrulanan hazırlık kopyasını yazılabilir yapar.
+Yayıncı imzasının kapsamı ve paket içeriği değişmedi. Sanal makinede
+geçici `RemoteSigned` ilkesiyle CLI, LSP ve kaldırma geçti. Önceki
+`Restricted` ilkesi geri yüklendi. Ağ bağlıydı. Deneme boş ev ve
+geçici dizinlerle başladı. Proje sahibi yalnız bu ortamdaki imzalı
+rc.5 ikilileri ve düzeltilmiş kurucu için sonucu kabul etti. Kararlı
+paketlerin kabulü açık kalır.
 
 ## Sonuçlar
 

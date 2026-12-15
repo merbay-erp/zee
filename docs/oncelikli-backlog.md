@@ -1,5 +1,21 @@
 # zee — V1 öncesi öncelikli mühendislik backlog'u
 
+## K-506 · 15 Aralık 2026 · Salt okunur Windows kurulum kaynağı
+
+**Düzeltme ve rc.5 denemesi tamamlandı.** Windows kurucusu kaynak
+dosyaya dokunmadan doğrulanmış hazırlık kopyasını yazılabilir bırakıyor.
+[Windows 10 denemesinde](urunlesme-p29-cihaz-kabul.md) imzalı rc.5
+kuruldu, program ve LSP çalıştı, iki ikili ve manifest kaldırıldı.
+Proje sahibi bu ortamı geçici kullanıcı ilkesiyle kabul etti.
+Önceki ilke geri yüklendi. Nihai paket ayrıca sınanacak.
+
+## K-505 · 15 Aralık 2026 · Windows 10 kurulum hatası
+
+**İlk hatanın nedeni doğrulandı.** [P29 olay kayıtlarında](urunlesme-p29-cihaz-kabul.md)
+PowerShell betik ilkesi `kur.ps1` çağrısını engelledi. Aynı istemcide
+değerlendirme süresi de dolmuştu. Lisans etkinleştirildikten sonra
+aynı makinedeki deneme K-506 ile tamamlandı.
+
 ## K-504 · 15 Aralık 2026 · Beta kurulum ve geri dönüş deneyi
 
 **Bu kaynakta tamamlandı.** [3cc3a95c kanıtı](kararli-v1-kanitlari.md)
@@ -19,7 +35,8 @@ yayınını bekletmez. Teknik takip sürer. K-497 ve K-498 açık kalır.
 
 **Hedefler belirlendi.** [P29](urunlesme-p29-cihaz-kabul.md) için
 Ubuntu 24.04 x86_64, macOS 15 arm64 ve Windows 10 22H2 x64 istemci.
-Windows 10 kurulumu ve kaldırması ile nihai paketlerin kabulü açık.
+Windows 10 kurulum ve kaldırma denemesi bu aşamada açıktı. K-506 ile
+rc.5 için doğrulandı. Nihai paketlerin kabulü ayrıca bekleniyor.
 
 ## K-501 · 15 Aralık 2026 · İmzalı adayın iki ek CI denemesi
 

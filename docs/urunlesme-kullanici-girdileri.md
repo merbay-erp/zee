@@ -28,7 +28,7 @@ olarak izlenir. [K-497 ve K-498](oncelikli-backlog.md) açık kalır.
 |---|---|---|---|
 | Teslim edildi | P08 gerçek ürün korpusu | Mevcut beş paket için yeni girdi gerekmiyor. | Yalnız değişen ürün veya pin için denetim tekrarlanır. |
 | Muaf | P27 katılımcı oturumları | Kararlı `v1.0.0` için teslim gerekmiyor. | Araştırma yapılırsa yalnız gerçek ve onamlı sonuçlarla toplam ve alt grup sayımları yapılır. |
-| Gerekli | P29 platform kabulü | Windows 10 22H2 x64 istemcide kurulum ve kaldırmanın anonim kaydı. Sanal makine kullanılabilir. | [Sistem denemeleri](urunlesme-p29-cihaz-kabul.md), CI ve nihai paketler kaynak, ikili ve ortam bilgileriyle ayrı doğrulanır. |
+| rc.5 ortamı kabul edildi | P29 platform kabulü | Proje sahibi [Windows 10 22H2 x64 deneme kaydını](urunlesme-p29-windows-10-20261215.json) 15 Aralık 2026'da bu sanal makine için kabul etti. | [Sistem denemeleri](urunlesme-p29-cihaz-kabul.md), CI ve nihai paketler kaynak, ikili ve ortam bilgileriyle ayrı doğrulanır. |
 | v1.0.0 için muaf | Ürün ve sağlayıcı kabulü (P09–P16, P20–P25 dahil) | Pilot çalışma yapılırsa seçilen ürünün anonim kaynağı, test ortamı ve beklenen davranış gerekir. | İlgili mevcut teknik dilimin gerçek üründeki olumlu/olumsuz kabulü ve geri dönüş sınırı doğrulanır. |
 | Yayın aşamasında | P06/P24/P30/P39 | Sabit yayıncı ve GitHub Releases kanalı seçildi. Kararlı paket kabulü açık. | [Sürüm sırası](surum-runbook.md) ve aynı kaynağın kapıları izlenir. |
 
@@ -104,12 +104,27 @@ cihaz kimliği, kişisel dizin veya ham günlük eklemeyin.
 
 [Mac deneyi](urunlesme-p29-macos-fiziksel-20261019.md) imzalı rc.5
 ile macOS 26.6.2'de tekrarlandı. [Ubuntu 24.04.5 kaydı](urunlesme-p29-ubuntu-20261215.json)
-ağsız bir sanal makineden alındı. Windows 10 22H2'de doğrudan CLI ve
-LSP çalıştı. `kur.ps1` çıkış kodu 1 verdi. Hata metni kaydedilmediği
-için neden belirlenemedi. Kaldırma sınanmadı. İkinci denetimde de
-sanal makinede lisans süresi uyarısı görüldü ve PowerShell ilkesi
-`Restricted` idi. [İmzalı rc.5 ile iki CI denemesi](urunlesme-p29-cihaz-kabul.md)
+ağsız bir sanal makineden alındı. [İmzalı rc.5 ile iki CI denemesi](urunlesme-p29-cihaz-kabul.md)
 Ubuntu 24.04 ve macOS 15.8.3'te geçti.
+
+Windows 10'da ilk denemede CLI ve LSP doğrudan çalıştı. PowerShell
+`kur.ps1` çağrısında 1 ile çıktı. Olay günlüğü, `Restricted` ilkesinin
+betiği engellediğini doğruladı (K-505). Bu sırada değerlendirme lisansı
+için süre uyarısı da vardı.
+
+15 Aralık 2026'da lisansı etkin Windows 10 22H2 x64 sanal makinesinde
+(19045.2006) [K-506 denemesi](urunlesme-p29-windows-10-20261215.json)
+geçti. Ağ bağlantısı vardı. Deneme boş ev ve geçici dizinlerle
+başladı. Kullanıcı onayıyla `CurrentUser` kapsamında geçici olarak
+`RemoteSigned` uygulandı. Deneme sonunda önceki `Restricted` ilkesi
+geri yüklendi. İmzalı rc.5 paketi salt okunur ISO'dan düzeltilmiş
+`kur.ps1` ile kuruldu. Manifest, örnek program, CLI ve LSP kimlik
+eşliği, `didOpen` için `A001` ve kaldırma doğrulandı.
+
+Proje sahibi 15 Aralık 2026'da yalnız bu ortamda imzalı rc.5
+ikilileriyle ve düzeltilmiş kurucuyla alınan sonucu kabul etti.
+İnceleme öncesinde üretilen JSON'daki `sahip-incelemesi-gerekli` alanı
+korundu. Bu kabul kararlı paketleri kapsamaz.
 
 | Alan | İncelenecek bilgi |
 |---|---|

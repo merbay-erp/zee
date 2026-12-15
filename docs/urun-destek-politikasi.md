@@ -65,10 +65,12 @@ Bağımlılık/font lisansları Zee kaynakları için ayrıca lisans tahsisi say
 
 15 Aralık 2026 tarihli [K-502 kararı](urunlesme-p29-cihaz-kabul.md)
 Ubuntu 24.04 x86_64, macOS 15 arm64 ve Windows 10 22H2 x64 masaüstü
-istemcisini asgari hedefler olarak belirledi. Windows 10'da kurulum ve
-kaldırma kabulü açık. Bu deneme sanal makinede yapılabilir. Windows
-Server ve kapsayıcı sonuçları masaüstü kabulünü karşılamaz. Nihai
-paketler kendi kaynak kaydıyla ayrıca sınanır.
+istemcisini asgari hedefler olarak belirledi. [Windows 10 sanal makinesinde](urunlesme-p29-windows-10-20261215.json)
+imzalı rc.5 paketinin kurulumu ve kaldırılması düzeltilmiş kurucuyla
+geçti (K-506). Bu sonuç geçici `RemoteSigned` ilkesiyle sınırlı.
+Windows Server ve kapsayıcı sonuçları masaüstü kabulünü karşılamaz.
+Proje sahibi 15 Aralık 2026'da yalnız bu ortamdaki rc.5 denemesini
+kabul etti. Nihai paketler kendi kaynak kaydıyla ayrıca sınanır.
 
 ## Değişiklik ve bakım
 
