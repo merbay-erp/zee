@@ -1,5 +1,11 @@
 # zee — V1 öncesi öncelikli mühendislik backlog'u
 
+## K-501 · 15 Aralık 2026 · İmzalı adayın iki ek CI denemesi
+
+**Tamamlandı.** [rc.5 paketleri](urunlesme-p29-cihaz-kabul.md) Ubuntu
+24.04 ve macOS 15.8.3'te imza, kurulum, program, LSP ve kaldırma
+kontrollerinden geçti. Sonuçlar yalnız imzalı adayın kaynağını kapsar.
+
 ## K-500 · 15 Aralık 2026 · 1.0.0 kaynağının hazırlanması
 
 **Hazırlanıyor.** Ana paket, fuzz bağımlılığı, iki kilit dosyası,
@@ -58,7 +64,7 @@ LSP aynı kaynak, sürüm ve kanalı bildirmeli. Yükleme öncesi 21 dosya
 ve arşiv listesi doğrulanıyor. İmzalı rc.5 için Ubuntu 24.04.5 ve macOS
 26.6.2 denemeleri geçti. Windows 10 22H2 x64 masaüstünde imza ve
 doğrudan CLI/LSP çalışması doğrulandı. PowerShell kurulum aşamasında
-1 ile çıktı. Windows'ta kurulum ve kaldırma, macOS 15 denemesi,
+1 ile çıktı. Windows'ta kurulum ve kaldırma,
 nihai kaynak ve kararlı dağıtımın sonuçları ayrıca kaydedilecek.
 
 ## K-494 · 15 Aralık 2026 · v1.0.0 kabul kararı

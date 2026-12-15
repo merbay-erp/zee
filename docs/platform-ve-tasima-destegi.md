@@ -29,7 +29,7 @@ Bu denemeler Linux ve macOS için asgari sürüm sözü vermez.
 | Sistem | Doğrulanan kapsam | Açık kalan |
 |---|---|---|
 | Linux x86_64 | Önceki glibc 2.34 kullanıcı alanı provası ve [Ubuntu 24.04.5 sanal makinesinde rc.5](urunlesme-p29-ubuntu-20261215.json) | Asgari sistem ve çekirdek sürümü |
-| macOS arm64 | rc.5, macOS 26.6.2'de çalıştı. İkili başlığında 11.0 hedefi var. | macOS 15 denemesi ve asgari sürüm kararı. macOS 11'de çalışma kanıtı yok. |
+| macOS arm64 | rc.5, macOS 15.8.3'te CI'da ve 26.6.2'de fiziksel Mac'te çalıştı. İkili başlığında 11.0 hedefi var. | Asgari sürüm kararı. macOS 11'de çalışma kanıtı yok. |
 | Windows x86_64 | Server Core ve Nano Server kapsayıcılarında rc.5, Windows 10 22H2 x64 masaüstünde doğrudan CLI ve LSP | **Windows 10 22H2 x64** istemcisinde (19045) kurulum ve kaldırma. Sanal makine kullanılabilir. |
 
 [K-494](kararli-v1-kanitlari.md) ile fiziksel Windows denemesi yalnız

@@ -12,6 +12,7 @@ K-500 ile 1.0.0 kaynağı hazırlanıyor. Etiket açık kabulleri bekler.
 
 [K-496](urunlesme-p29-cihaz-kabul.md) Windows 10 22H2 x64 istemcisini
 hedefler. İmzalı rc.5 denemesinde Ubuntu 24.04.5 ve macOS 26.6.2 geçti.
+K-501 ile Ubuntu 24.04 ve macOS 15.8.3 üzerinde imzalı rc.5 kurulumu da geçti.
 Windows 10'da imza, CLI ve LSP doğrulandı. Kurulum aşaması başarısız oldu.
 Yeni kurulum raporları ve [arşiv denetimi](surum-runbook.md) V1-P1-25'in
 son paketler için istediği kanıtları toplar.

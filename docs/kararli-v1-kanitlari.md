@@ -1,6 +1,6 @@
 # Kararlı V1 için kanıt durumu
 
-15 Aralık 2026 · K-477–K-500 · [39 işin kaydı](urunlesme-plan-v1.tsv) · [Sürüm kapıları](v1-surum-kapilari.md)
+15 Aralık 2026 · K-477–K-501 · [39 işin kaydı](urunlesme-plan-v1.tsv) · [Sürüm kapıları](v1-surum-kapilari.md)
 
 **1.0.0 hazırlanıyor.** [K-499](urunlesme-p28-k481.md) ile yeni dört
 haftalık gözlem aranmaz. K-500 kapsamında proje sahibi 1.0.0 kaynağının
@@ -12,6 +12,12 @@ ve GB-131'in değerlendirmesi açık. Etiketsiz derlemenin kanalı `beta`.
 **Yayın bekliyor.** İmzalı [v1.0.0-rc.5](https://github.com/merbay-erp/zee/releases/tag/v1.0.0-rc.5)
 ön sürümdür. Kararlı etiketten önce aşağıdaki kanıtlar aynı karar dosyasında
 değerlendirilir. Başka bir kaynağa ait ölçüm yeni etikete taşınmaz.
+
+## K-501 · İmzalı adayın ek CI kanıtı
+
+[Ubuntu 24.04 ve macOS 15.8.3](urunlesme-p29-cihaz-kabul.md) üzerinde
+rc.5 paketleri yeniden kuruldu, program ve LSP sınandı, kaldırma geçti.
+Bu sonuçlar asgari sistem kararı veya kararlı yayın kabulü sağlamaz.
 
 ## K-497 · Ürün aktarımı
 

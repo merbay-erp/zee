@@ -96,8 +96,9 @@ cihaz kimliği, kişisel dizin veya ham günlük eklemeyin.
 [Mac deneyi](urunlesme-p29-macos-fiziksel-20261019.md) imzalı rc.5
 ile macOS 26.6.2'de tekrarlandı. [Ubuntu 24.04.5 kaydı](urunlesme-p29-ubuntu-20261215.json)
 ağsız bir sanal makineden alındı. Windows 10 22H2'de doğrudan CLI ve
-LSP çalıştı. Kurulum ve kaldırma için başarı raporu yok. macOS 15
-denemesi açık. Ubuntu 24.04 ve macOS 15 ek CI hedefleridir. Linux ve macOS
+LSP çalıştı. Kurulum ve kaldırma için başarı raporu yok. [İmzalı rc.5 ile
+iki CI denemesi](urunlesme-p29-cihaz-kabul.md) Ubuntu 24.04 ve macOS
+15.8.3'te geçti. Linux ve macOS
 için asgari sürüm kararı ayrıca verilir.
 
 | Alan | İncelenecek bilgi |

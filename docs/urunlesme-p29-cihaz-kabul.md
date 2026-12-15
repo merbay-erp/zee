@@ -15,14 +15,37 @@ destek süresini uzatmaz. Deneme, genişletilmiş güvenlik güncellemesi
 | Hedef | İmzalı rc.5 denemesi |
 |---|---|
 | Windows 10 22H2 x64 istemcisi | İmza, CLI ve LSP geçti. Kurulum aşamasında PowerShell 1 ile çıktı. Kurulum ve kaldırma kabulü açık. |
-| Ubuntu 24.04 x86_64 | 24.04.5 üzerinde ağsız sanal makinede geçti. |
-| macOS 15 arm64 | Açık. Fiziksel Mac denemesi 26.6.2'de geçti. |
+| Ubuntu 24.04 x86_64 | 24.04.5 üzerinde ağsız sanal makinede ve 24.04'te CI'da geçti. |
+| macOS 15 arm64 | İmzalı paket macOS 15.8.3'te CI'da geçti. Fiziksel Mac denemesi 26.6.2'de geçti. |
 
 Ubuntu 24.04 ve macOS 15 ek CI hedefleridir. Bu seçim Linux ve macOS için
 asgari sürüm taahhüdü getirmez. Aşağıdaki [v1.0.0-rc.5](https://github.com/merbay-erp/zee/releases/tag/v1.0.0-rc.5)
 sonuçları yalnız `3fe51d56b6f2f1deda571fe2d45a457c6a1ca090` kaynağını
 kapsar. Nihai paketlerin [sürüm sırasına](surum-runbook.md) göre yeniden
 sınanması gerekir.
+
+## K-501 · İmzalı rc.5 için iki ek kurulum denemesi
+
+15 Aralık 2026'da [GitHub Actions koşusu](https://github.com/merbay-erp/zee/actions/runs/49494296184)
+Ubuntu 24.04 x86_64 ve macOS 15.8.3 arm64 üzerinde geçti.
+Denetleyici `7cc40b8898fb9840655cecf2421b520b74a02c8b` kaynağından
+çalıştı. Denenen ikililer ise yayımlanmış `v1.0.0-rc.5` arşivlerindeki
+`3fe51d56b6f2f1deda571fe2d45a457c6a1ca090` derlemesine ait.
+
+İki ortamda da yayıncı imzası ve dosya özetleri doğrulandı. Kurulu CLI
+`1.0.0-dev`, `development` ve `dirty=false` bildirdi. Örnek program
+`Dünyaya merhaba` yazdı. Dil sunucusu aynı derleme kimliğini ve
+`didOpen` için tek `A001` tanısını verdi. Kaldırma sonunda manifest ve
+iki ikili kalmadı. Raporlardaki ikili özetleri imzalı paketlerle eşleşti.
+
+| Ortam | Koşu artefaktı | `calisma-ortami.json` SHA-256 |
+|---|---|---|
+| Ubuntu 24.04 | 16856063903 | `7081e3e3499355e7125a486bec9a3fed83b2af15d3b515686c5af5552a2358ed` |
+| macOS 15.8.3 | 16856128834 | `dba2304d8c4691c3b24c5e7784eb7841014a484c2feda232e9a0f4c2e88c8f22` |
+
+CI sonuçları fiziksel cihaz kabulü veya desteklenecek en eski sistem
+sürümü konusunda taahhüt oluşturmaz. Etiketsiz 1.0.0 hazırlığı ve
+kararlı sürüm paketleri kendi kaynaklarında ayrıca sınanır.
 
 ## Yayımlanmış Unix paketlerini CI'da tekrar sınama
 

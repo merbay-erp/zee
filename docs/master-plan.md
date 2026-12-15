@@ -31,6 +31,8 @@ etiket ve yayın bekliyor.
 K-496 ile [Windows 10 22H2 x64 istemci denemesi](urunlesme-p29-cihaz-kabul.md)
 tanımlandı. Windows'ta imzalı rc.5 ikilileri doğrudan çalıştı.
 Kurulum aşaması başarısız oldu. Ubuntu 24.04.5 denemesi geçti.
+[K-501](urunlesme-p29-cihaz-kabul.md) ile aynı adayın Unix paketleri
+Ubuntu 24.04 ve macOS 15.8.3 üzerinde CI'da da doğrulandı.
 [Kurulum ve yayın araçları](surum-runbook.md) aynı ikililer için beş
 ortamın kanıtını ve üç son arşivin içeriğini denetler.
 
