@@ -3,7 +3,9 @@
 - **Durum:** **geçici kabul**: Seçenek A (`için`/`ile`) çalışan ve normatif
   geçici yüzeydir; V1 için seçilmiş nihai yüzey değildir. K-096 ile gerçek
   kullanıcı verisi öncesinde A/B/C kör karşılaştırması, tek-genel-sözdizimi
-  koşulu ve karar eşikleri donduruldu. Karar gerekçesi §3'te
+  koşulu ve karar eşikleri donduruldu. Karar gerekçesi §3'te.
+- [K-494](../docs/kararli-v1-kanitlari.md) yalnız v1.0.0 etiketi için
+  oturum koşulunu kaldırır. A yüzeyi korunur, tam kabul için K-016 kararı beklenir.
 - **Tarih:** 31 Ağustos 2026
 - **İlgili günlük kayıtları:** K-016/K-096 (çağrı sözdizimi ve karar deneyi), K-014 (kelime çakışmaları), K-007 (yanıt), K-067 (sayısal genişleme), K-083/K-086 (açık imza), K-121 (yerel kısıt birleşimi)
 - **İlgili golden programlar:** 12, 13, 14, 15, 30

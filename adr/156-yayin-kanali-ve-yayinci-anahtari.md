@@ -46,5 +46,6 @@ Paketler yüklenmeden önce etiketin hâlâ aynı commit'e çözüldüğü denet
 
 P24'ün güvenilir imza ve kanal koşulu ön sürümlerde doğrulandı.
 [rc.5 kaydı](../docs/kararli-v1-kanitlari.md) üç platformu kapsar.
-Fiziksel Windows ve kararlı P30 açıktır.
+K-494 ile v1.0.0 için fiziksel Windows denemesi zorunlu olmaktan çıktı.
+P30 açık kalır. Windows paketinin imza ve kanal denetimleri korunur.
 Kanıt: `compiler/tests/yayin_imzasi_testi.rs`.
