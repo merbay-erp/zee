@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""K-478. P29 cihaz denemesi için kişisel veri içermeyen inceleme kaydı."""
+"""P29 imzalı paket denemesi. Hedef seçilmezse fiziksel cihaz denetimi yapılır."""
 import argparse
 from datetime import datetime, timezone
 import hashlib
@@ -19,7 +19,8 @@ SCRIPTS = ROOT / "scripts"
 LSP = runpy.run_path(str(SCRIPTS / "calisma-ortami-denetle.py"))
 MAC = "aarch64-apple-darwin"
 WINDOWS = "x86_64-pc-windows-msvc"
-MAC_PATH = "/usr/bin:/bin:/usr/sbin:/sbin"
+LINUX = "x86_64-unknown-linux-gnu"
+UNIX_PATH = "/usr/bin:/bin:/usr/sbin:/sbin"
 WINDOWS_PATH = r"%SystemRoot%\System32;%SystemRoot%"
 
 
@@ -32,16 +33,24 @@ def sha256(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def run(command, env, cwd, data=b""):
-    proc = subprocess.run(command, cwd=cwd, env=env, input=data, capture_output=True, timeout=90)
-    require(proc.returncode == 0, f"{Path(command[0]).name} çıkışı {proc.returncode}")
+def run(command, env, cwd, data=b"", *, stage=None):
+    # Yalnız sabit aşama ve araç adı. Alt süreç akışlarında kişisel yollar olabilir.
+    name = Path(command[0]).name
+    label = f"{stage} ({name})" if stage else name
+    try:
+        proc = subprocess.run(command, cwd=cwd, env=env, input=data, capture_output=True, timeout=90)
+    except subprocess.TimeoutExpired:
+        raise ValueError(f"{label} zaman aşımı") from None
+    except OSError:
+        raise ValueError(f"{label} başlatılamadı") from None
+    require(proc.returncode == 0, f"{label} çıkışı {proc.returncode}")
     return proc.stdout
 
 
 def clean_env(home, tmp):
     home.mkdir()
     tmp.mkdir()
-    env = {"HOME": str(home), "TMPDIR": str(tmp), "LANG": "en_US.UTF-8", "PATH": MAC_PATH}
+    env = {"HOME": str(home), "TMPDIR": str(tmp), "LANG": "en_US.UTF-8", "PATH": UNIX_PATH}
     if os.name == "nt":
         system = os.environ["SystemRoot"]
         env.update(SystemRoot=system, WINDIR=system, USERPROFILE=str(home),
@@ -73,10 +82,54 @@ def windows_version(facts):
     return facts["version"]
 
 
-def device(env, cwd):
+def windows_10_version(facts):
+    fields = {"productType", "architecture", "version", "ubr", "displayVersion"}
+    require(type(facts) is dict and set(facts) == fields, "Windows 10 sürüm alanları geçersiz")
+    require(type(facts["productType"]) is int and facts["productType"] == 1
+            and type(facts["architecture"]) is int and facts["architecture"] == 9,
+            "Windows 10 x64 masaüstü istemcisi gerekli")
+    require(facts["version"] == "10.0.19045" and facts["displayVersion"] == "22H2"
+            and type(facts["ubr"]) is int and 0 <= facts["ubr"] <= 0xffffffff,
+            "Windows 10 22H2 sürümü veya UBR doğrulanamadı")
+    return f'10.0.19045.{facts["ubr"]}'
+
+
+def device(env, cwd, *, profile=None):
     require(not any(os.environ.get(k) for k in ("CI", "GITHUB_ACTIONS", "TF_BUILD",
-                                                "CONTAINER_SANDBOX_MOUNT_POINT")),
+                                                "CONTAINER_SANDBOX_MOUNT_POINT", "DOTNET_RUNNING_IN_CONTAINER")),
             "CI veya kapsayıcıdan P29 kaydı alınamaz")
+    if profile == "windows-10-22h2":
+        require(sys.platform == "win32" and sys.maxsize > 2**32, "64 bit Windows Python gerekli")
+        # Bu kipte donanım veya sanallaştırma bilgileri istenmez.
+        query = r"""
+$ErrorActionPreference = 'Stop'
+$o = Get-CimInstance Win32_OperatingSystem -Property Version,ProductType
+$a = Get-CimInstance Win32_Processor -Property Architecture | Select-Object -ExpandProperty Architecture -Unique
+$key = 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion'
+$u = Get-ItemPropertyValue -LiteralPath $key -Name UBR
+$d = Get-ItemPropertyValue -LiteralPath $key -Name DisplayVersion
+[Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
+@{ version=$o.Version; productType=$o.ProductType; architecture=$a
+   ubr=$u; displayVersion=$d } | ConvertTo-Json -Compress
+"""
+        data = run(powershell(env) + ["-Command", query], env, cwd, stage="Windows sürüm sorgusu")
+        return WINDOWS, windows_10_version(json.loads(data, object_pairs_hook=LSP["tekil_nesne"]))
+    if profile == "ubuntu-24-04":
+        require(sys.platform == "linux" and platform.machine() == "x86_64", "Ubuntu x86_64 gerekli")
+        info = platform.freedesktop_os_release()
+        libc = os.confstr("CS_GNU_LIBC_VERSION")
+        require(info["ID"] == "ubuntu" and info["VERSION_ID"] == "24.04"
+                and libc == "glibc 2.39", "Ubuntu 24.04 ve glibc 2.39 gerekli")
+        # Yalnız sayısal çekirdek sürümünü yaz. Özel derleme adlarını kaydetme.
+        kernel = re.match(r"[0-9]+[.][0-9]+[.][0-9]+(?:-[0-9]+)?", platform.release())
+        require(kernel, "Linux çekirdek sürümü okunamadı")
+        return LINUX, f"Ubuntu 24.04 / Linux {kernel[0]} / {libc}"
+    if profile == "macos-15":
+        require(sys.platform == "darwin" and platform.machine() == "arm64", "macOS arm64 gerekli")
+        version = run(["/usr/bin/sw_vers", "-productVersion"], env, cwd).decode("ascii").strip()
+        require(re.fullmatch(r"15[.][0-9]+(?:[.][0-9]+)?", version), "macOS 15 gerekli")
+        return MAC, version
+    require(profile is None, "Tanınmayan sistem")
     if sys.platform == "darwin" and platform.machine() == "arm64":
         def read(*cmd):
             return run(cmd, env, cwd).decode("ascii").strip()
@@ -100,14 +153,14 @@ $u = Get-ItemPropertyValue 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion' 
    desktop=($o.ProductType -eq 1); architecture=$p.Architecture
    version=($o.Version + '.' + $u) } | ConvertTo-Json -Compress
 """
-    facts = json.loads(run(powershell(env) + ["-Command", query], env, cwd))
+    facts = json.loads(run(powershell(env) + ["-Command", query], env, cwd, stage="Windows sürüm sorgusu"))
     return WINDOWS, windows_version(facts)
 
 
 def verify_signature(package, sums, openssl, env, cwd):
     key = dict(line.split() for line in (ROOT / "docs/yayinci-anahtari-v1.txt").read_text(
         encoding="utf-8").splitlines() if line and not line.startswith("#"))
-    sig = json.loads((package / "SHA256SUMS.zee-imza").read_bytes())
+    sig = json.loads((package / "SHA256SUMS.zee-imza").read_bytes(), object_pairs_hook=LSP["tekil_nesne"])
     require(sig["sema"] == "zee-surum-imza-v1" and sig["dosya"] == "SHA256SUMS"
             and sig["acik_anahtar"] == key["acik"] and sig["anahtar_kimligi"] == key["kimlik"]
             and sig["sha256"] == sha256(sums) and re.fullmatch("[0-9a-f]{128}", sig["ed25519"]),
@@ -125,7 +178,7 @@ def verify_signature(package, sums, openssl, env, cwd):
 
 
 def verify(package, sha, target, openssl, env, cwd):
-    require(target in (WINDOWS, MAC), "Desteklenmeyen platform")
+    require(target in (WINDOWS, MAC, LINUX), "Desteklenmeyen platform")
     require(not openssl.resolve().is_relative_to(package.resolve()),
             "OpenSSL artefakt dizininin dışından seçilmeli")
     suffix = ".exe" if target == WINDOWS else ""
@@ -146,7 +199,7 @@ def verify(package, sha, target, openssl, env, cwd):
             "Paket SHA256SUMS uyuşmuyor")
     publisher = verify_signature(package, sums, openssl, env, cwd)
     raw = (package / "provenance.intoto.json").read_bytes()
-    doc = json.loads(raw)
+    doc = json.loads(raw, object_pairs_hook=LSP["tekil_nesne"])
     pred = doc["predicate"]
     args = pred["buildDefinition"]["externalParameters"]
     require(doc["_type"] == "https://in-toto.io/Statement/v1"
@@ -160,47 +213,17 @@ def verify(package, sha, target, openssl, env, cwd):
             "sha256sums": sha256(sums), "provenance_sha256": sha256(raw), "surum": args["surum"]}
 
 
-def check_lsp(replies, uri, build):
-    require([c.get("id") for c in replies if "id" in c] == [1, 2]
-            and all("error" not in c for c in replies), "LSP yanıt sırası veya hata")
-    start, end = [i for i, c in enumerate(replies) if "id" in c]
-    init = replies[start]["result"]
-    require(isinstance(init["capabilities"], dict) and init["capabilities"]
-            and init["serverInfo"]["zeeBuild"] == build and replies[end]["result"] is None,
-            "LSP yetenek, derleme veya kapanış yanıtı geçersiz")
-    positions = [i for i, c in enumerate(replies)
-                 if c.get("method") == "textDocument/publishDiagnostics"]
-    require(len(positions) == 1 and start < positions[0] < end,
-            "Tek tanı bildirimi initialize ve shutdown yanıtları arasında olmalı")
-    params = replies[positions[0]]["params"]
-    require(params["uri"] == uri and [d.get("code") for d in params["diagnostics"]] == ["A001"],
-            "didOpen için A001 tanısı alınmadı")
-
-
 def exercise(env, cwd, installed, receipt):
     cli, lsp = installed
-    build = json.loads(run([cli, "sürüm", "--json"], env, cwd))
-    require(build["schema"] == "zee-build-v1" and build["source_sha"] == receipt["git_sha"]
-            and build["dirty"] is False and build["version"] == receipt["surum"]
-            and re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+(?:-[a-z0-9.]+)?", build["version"]),
-            "CLI derleme kaydı kaynakla eşleşmiyor")
+    build = LSP["derleme_kimligi"](run([cli, "sürüm", "--json"], env, cwd),
+                                   receipt["git_sha"], receipt["surum"])
     example = cwd / "merhaba.dil"
     example.write_bytes((ROOT / "merhaba.dil").read_bytes())
     out = run([cli, "çalıştır", example], env, cwd).decode("utf-8")
     require(out == "Dünyaya merhaba\n", "Program çıktısı farklı")
-    uri = (cwd / "tani.dil").as_uri()
-    docs = {"uri": uri, "languageId": "dil", "version": 1, "text": "bilinmeyeni yaz\n"}
-    requests = [
-        {"id": 1, "method": "initialize",
-         "params": {"processId": None, "rootUri": None, "capabilities": {}}},
-        {"method": "initialized", "params": {}},
-        {"method": "textDocument/didOpen", "params": {"textDocument": docs}},
-        {"id": 2, "method": "shutdown"},
-        {"method": "exit"},
-    ]
-    data = b"".join(LSP["lsp_cerceve"]({"jsonrpc": "2.0", **r}) for r in requests)
-    check_lsp(LSP["lsp_cevaplari"](run([lsp], env, cwd, data)), uri, build)
-    return {"program": out, "didOpen": "A001", "lsp_cli_ayni_derleme": True}
+    result = LSP["lsp_provasi"](cwd, build, lambda data: run([lsp], env, cwd, data))
+    fields = ("schema", "version", "source_sha", "source_date", "channel", "dirty")
+    return {"program": out, "derleme": {k: build[k] for k in fields}, **result}
 
 
 def check_install(manifest, installed, receipt):
@@ -225,50 +248,67 @@ def install_test(package, receipt, target, env, cwd):
     else:
         install = ["/bin/bash", SCRIPTS / "kur.sh", "--artefakt", package, "--hedef", dest, "--veri", state]
         remove = ["/bin/bash", SCRIPTS / "kaldir.sh", "--veri", state]
-    run(install, env, cwd)
+    run(install, env, cwd, stage="Kurulum")
     check_install(manifest, installed, receipt)
     try:
         result = exercise(env, cwd, installed, receipt)
     finally:
         check_install(manifest, installed, receipt)
-        run(remove, env, cwd)
+        run(remove, env, cwd, stage="Kaldırma")
         require(not any(os.path.lexists(p) for p in [manifest, *installed]),
                 "Kurulu ikili veya manifest kaldı")
     return result
 
 
-def test_device(package, sha, openssl):
+def test_device(package, sha, openssl, *, profile=None):
     with tempfile.TemporaryDirectory(prefix="zee-p29-") as folder:
         root = Path(folder).resolve()
         preflight = clean_env(root / "pre-home", root / "pre-tmp")
-        target, version = device(preflight, root)
+        target, version = device(preflight, root, profile=profile)
         receipt = verify(package, sha, target, openssl, preflight, root)
         work = root / "test"
         work.mkdir()
         env = clean_env(work / "home", work / "tmp")
         result = install_test(package, receipt, target, env, work)
-    return {"sema": "zee-p29-cihaz-v1", "durum": "sahip-incelemesi-gerekli",
+    if profile:
+        scope = {"sema": f"zee-p29-{profile}-v1", "fiziksel_cihaz_kaniti": False}
+        if profile == "windows-10-22h2":
+            scope["display_version"] = "22H2"
+    else:
+        del result["derleme"]
+        scope = {"sema": "zee-p29-cihaz-v1", "sanal_belirtisi": False}
+    return {**scope, "durum": "sahip-incelemesi-gerekli",
             "utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-            "platform": target, "os": version, "sanal_belirtisi": False,
-            "path": MAC_PATH if target == MAC else WINDOWS_PATH,
+            "platform": target, "os": version,
+            "path": WINDOWS_PATH if target == WINDOWS else UNIX_PATH,
             "baslangic_ev_ve_gecici_dizin_bos": True, "rust_ve_brew_path": False,
             "paket": receipt, **result, "kaldirma_sonrasi_ikili_ve_manifest_yok": True,
             "cikis": dict.fromkeys(["imza", "kur", "surum", "program", "dillsp", "kaldir"], 0)}
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--artefakt", type=Path, required=True)
     parser.add_argument("--sha", required=True, help="Sürümden bağımsız olarak doğrulanmış kaynak SHA")
     parser.add_argument("--openssl", type=Path, required=True, help="Güvenilir OpenSSL 3+ tam yolu")
     parser.add_argument("--rapor", type=Path, required=True)
+    group = parser.add_mutually_exclusive_group()
+    for name, help_text in [("windows-10-22h2", "Windows 10 22H2 x64 masaüstü"),
+                            ("ubuntu-24-04", "Ubuntu 24.04 x86_64"),
+                            ("macos-15", "macOS 15 arm64")]:
+        group.add_argument("--" + name, dest="profile", action="store_const", const=name,
+                           help=help_text + " için fiziksel veya sanal makinede sına")
     args = parser.parse_args()
     require(not os.path.lexists(args.rapor), "Rapor hedefi zaten var")
-    result = test_device(args.artefakt.resolve(strict=True), args.sha, args.openssl)
+    result = test_device(args.artefakt.resolve(strict=True), args.sha, args.openssl,
+                         profile=args.profile)
     with args.rapor.open("x", encoding="utf-8", newline="\n") as out:
         json.dump(result, out, indent=2, ensure_ascii=False)
         out.write("\n")
-    print("P29 denemesi geçti. Fiziksel cihaz ve temiz ortam için sahip incelemesi gerekir.")
+    if args.profile:
+        print("P29 sistem denemesi geçti. Sürüm ve temiz ortam için sahip incelemesi gerekir.")
+    else:
+        print("P29 denemesi geçti. Fiziksel cihaz ve temiz ortam için sahip incelemesi gerekir.")
 
 
 if __name__ == "__main__":

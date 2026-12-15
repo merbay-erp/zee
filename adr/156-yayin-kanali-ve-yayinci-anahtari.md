@@ -42,10 +42,37 @@ provenance eşleşmesi yayını durdurur. Ed25519 imzası `SHA256SUMS`
 dosyasını kapsar. Diğer dosyaların tutarlılık kontrolü ayrı bir adımdır.
 Paketler yüklenmeden önce etiketin hâlâ aynı commit'e çözüldüğü denetlenir.
 
+## K-496 · 15 Aralık 2026
+
+İki temiz klondaki eşitlik, paketlemeden sonra kullanıcıya ulaşacak
+dosyaların izinlerini ve hedef sistemde çalıştığını göstermez.
+14 Aralık'ta yayımlanan rc.5 Unix arşivlerinde `dil` ve `dillsp`
+izinleri `0644` idi. [Kurulum betiği](../scripts/kur.sh) ikisini
+`0755` ile kurar. Yeni kontroller geçmiş yayınlara uygulanmaz.
+
+- [Kurulum tatbikatı](../.github/workflows/kurulum-tatbikati.yml)
+  Linux, macOS ve Windows raporlarına Ubuntu 24.04 ve macOS 15
+  raporlarını ekler. İki ek sistemde ana tatbikatın ikilileri
+  kullanılır. Beş raporun derleme kimliği ortak olmalı ve her
+  platformun ikili özetleri yayın paketiyle eşleşmelidir. Her ortamda
+  CLI ile LSP aynı derlemeyi bildirmeli, `didOpen` sonrasında aynı
+  belgede tek `A001` tanısı alınmalıdır.
+- [P29 sistem değerlendirmesi](../docs/derleme-ve-bagimliliklar.md#p29-sistem-denemeleri)
+  imzalı paketleri Ubuntu 24.04 x86_64, macOS 15 arm64 ve Windows 10
+  22H2 x64 istemcide ayrıca ele alır. Sanal makine kabul edilir.
+  Windows Server tatbikatı masaüstü istemci kabulü sağlamaz.
+- [Yayın arşivi denetimi](../scripts/yayin-arsivleri.py) paketleme
+  sonrasında üç arşivi ve dış özet listesini doğrular. Arşiv başına
+  yedi dosyanın içeriği doğrulanmış girdilerle aynı olmalı ve Unix
+  ikililerinin izni `0755` olmalıdır. Eşleşme sağlanmadan yükleme
+  yapılmaz. Yayıncı imzasının kapsamı değişmez.
+
 ## Sonuçlar
 
 P24'ün güvenilir imza ve kanal koşulu ön sürümlerde doğrulandı.
 [rc.5 kaydı](../docs/kararli-v1-kanitlari.md) üç platformu kapsar.
 K-494 ile v1.0.0 için fiziksel Windows denemesi zorunlu olmaktan çıktı.
 P30 açık kalır. Windows paketinin imza ve kanal denetimleri korunur.
-Kanıt: `compiler/tests/yayin_imzasi_testi.rs`.
+Denetimler `compiler/tests/yayin_imzasi_testi.rs`,
+[yayın kümesi](../scripts/tests/yayin-kumesi-test.py) ve
+[arşiv testleri](../scripts/tests/yayin-arsivleri-test.py) ile sınanır.

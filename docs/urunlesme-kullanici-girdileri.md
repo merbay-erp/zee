@@ -22,7 +22,7 @@ için de başarı kaydı oluşturulmadı.
 |---|---|---|---|
 | Teslim edildi | P08 gerçek ürün korpusu | Mevcut beş paket için yeni girdi gerekmiyor. | Yalnız değişen ürün veya pin için denetim tekrarlanır. |
 | Muaf | P27 katılımcı oturumları | Kararlı `v1.0.0` için teslim gerekmiyor. | Araştırma yapılırsa yalnız gerçek ve onamlı sonuçlarla toplam ve alt grup sayımları yapılır. |
-| Paralel | P29 platform kabulü | Desteklenen en eski işletim sistemi sürümlerindeki kabul kayıtları | Windows dahil platform, CI ve nihai paket kontrolleri kaynak, ikili ve ortam bilgileriyle doğrulanır. |
+| Paralel | P29 platform kabulü | Windows 10 22H2 x64 istemci denemesinin anonim kaydı. Sanal makine kullanılabilir. | [Sistem denemeleri](urunlesme-p29-cihaz-kabul.md), CI ve nihai paketler kaynak, ikili ve ortam bilgileriyle ayrı doğrulanır. |
 | Ürün seçilince | P09–P16, P20–P25 ürün kabulü | Seçilen pilot ürünün anonim kaynağı; ilgili sağlayıcı/staging kapsamı ve beklenen davranış | İlgili mevcut teknik dilimin gerçek üründeki olumlu/olumsuz kabulü ve geri dönüş sınırı doğrulanır. |
 | Yayın aşamasında | P06/P24/P30/P39 | Sabit yayıncı ve GitHub Releases kanalı seçildi. Kararlı paket kabulü açık. | [Sürüm sırası](surum-runbook.md) ve aynı kaynağın kapıları izlenir. |
 
@@ -84,29 +84,33 @@ kaydı depoya konmaz. Sonuçlar görülünce protokol veya eşik değiştirilmez
 Eksik veri başarı lehine yorumlanmaz. Muafiyet araştırma sonucuna veya
 dil tercihine kanıt sağlamaz.
 
-## P29: fiziksel cihaz kaydı
+## P29 platform kayıtları
 
-[Fiziksel macOS kabulünün](urunlesme-p29-macos-fiziksel-20261019.md)
-ardından imzalı rc.5 ile 26.6.2 (25G83) denemesi de geçti.
-Kararlı `v1.0.0` için fiziksel Windows x86_64 denemesi isteğe bağlıdır.
-[Tek komutla cihaz denemesi](urunlesme-p29-cihaz-kabul.md) kurulum,
-program, LSP ve kaldırma için anonim JSON üretir. Deneme yapılırsa
-cihaz sahibi aşağıdaki kapsamı ayrıca doğrular.
+K-496 ile Windows için seçilen alt hedef **Windows 10 22H2 x64**
+masaüstü istemcisidir. [Denetleyiciyi](urunlesme-p29-cihaz-kabul.md)
+fiziksel veya sanal makinede `--windows-10-22h2` ile çalıştırın.
+Windows Server, CI ve kapsayıcı sonuçları bu kaydın yerine geçmez.
+Yalnız anonim JSON ile denemenin kapsamını paylaşın. Kullanıcı adı,
+cihaz kimliği, kişisel dizin veya ham günlük eklemeyin.
 
-| Alan | Doldurulacak değer |
+[Mac deneyi](urunlesme-p29-macos-fiziksel-20261019.md) imzalı rc.5
+ile macOS 26.6.2'de tekrarlandı. [Ubuntu 24.04.5 kaydı](urunlesme-p29-ubuntu-20261215.json)
+ağsız bir sanal makineden alındı. Windows 10 22H2'de doğrudan CLI ve
+LSP çalıştı. Kurulum ve kaldırma için başarı raporu yok. macOS 15
+denemesi açık. Ubuntu 24.04 ve macOS 15 ek CI hedefleridir. Linux ve macOS
+için asgari sürüm kararı ayrıca verilir.
+
+| Alan | İncelenecek bilgi |
 |---|---|
-| Platform ve mimari | `<Windows/macOS; x86_64/arm64>` |
-| Exact işletim sistemi | `<sürüm ve build; sınanan minimum sürüm iddiası>` |
-| Temiz ortam durumu | `<kurulumda mevcut araçlar ve PATH; geliştirici araçları önkoşulu>` |
-| Yürütme | `<sahipli test erişimi veya kullanıcı çalıştıracak>` |
-| Test edilecek artefakt | `<exact kaynak SHA; CLI/LSP hashleri ve provenance konumu>` |
-| Kabul kayıtları | `<kur/program/LSP/kaldır komutları, exit/çıktı ve ortam raporu>` |
+| Ortam | İşletim sistemi sürümü, mimari, fiziksel veya sanal makine |
+| Temiz çalışma | Başlangıç dizinleri ve Rust araçları olmadan kullanılan PATH |
+| Paket | Kaynak SHA, CLI/LSP özetleri, imza ve derleme kaydı |
+| Sonuç | Kurulum, program, LSP tanısı ve kaldırma çıkış kodları |
 
-Kabul sırası [sürüm runbook'unda](surum-runbook.md), araç zinciri ve açık
-minimum OS sınırları [derleme rehberinde](derleme-ve-bagimliliklar.md) bulunur.
-[Platform defteri](derleme-platform-kaniti-v1.tsv) tarihsel CI kanıtıdır;
-mevcut container/VM veya geliştirici Mac sonucu fiziksel temiz/minimum OS
-kabulünün yerine yazılmaz.
+Nihai paketler [sürüm sırasına](surum-runbook.md) göre yeniden sınanır.
+[Platform defteri](derleme-platform-kaniti-v1.tsv) geçmiş CI sonuçlarını,
+[derleme rehberi](derleme-ve-bagimliliklar.md) araç zincirini ve
+kanıt sınırlarını açıklar.
 
 ## P32 ve ürün staging girdileri
 
@@ -136,7 +140,7 @@ yükseltme/veri göçü/geri dönüş kabulünün sahibidir. Staging erişimi ge
 
 - **P28 gözlemi** [K-481 ile doğrulandı](urunlesme-p28-k481.md).
   14 Ekim–11 Kasım 2026 tarihleri arasındaki sonuç sonradan eklenen
-  kalıpları kapsamaz. Yeni pencere kararı K-333 kapsamında izlenir.
+  kalıpları kapsamaz. K-499 ile v1.0.0 için yeni dört hafta aranmaz.
 - **C1/K-288 ve P33/K-293:** araç güvenlik incelemesi retleri nedeniyle
   [açık incelemelerde](urunlesme-acik-incelemeler.md) kalır. Kullanıcıdan ek
   dosya veya tekrar izin istemekle çözülmüş sayılmaz; farklı araç/ajana

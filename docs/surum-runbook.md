@@ -19,10 +19,16 @@ atlanmaz.
 3. **Etiket öncesi kabul.** [K-494 kararı](kararli-v1-kanitlari.md) yalnız
    kararlı `v1.0.0` yayını için 10 öğrenci ve 5 profesyonelle yapılacak
    oturumları ve fiziksel Windows kabulünü önkoşul olmaktan çıkarır.
-   Bu iki kalemi başarılı test olarak kaydetme. En düşük işletim sistemi
-   sürümleri, Windows dahil platform ve CI kontrolleri, ürün, güvenlik,
-   nihai kaynak ve yayın onayı için kalan koşullar sağlanmadan etiket
-   atılmaz. Son paketler 4–6. adımlarda aynı kaynaktan doğrulanır.
+   Bu iki kalemi başarılı test olarak kaydetme. K-496 kapsamında
+   [P29 sistem kayıtlarını](derleme-ve-bagimliliklar.md#p29-sistem-denemeleri)
+   incele. Hedefler Ubuntu 24.04 x86_64, macOS 15 arm64 ve Windows 10
+   22H2 x64 masaüstüdür. Sanal makine kullanılabilir. Windows Server
+   raporu masaüstü kabulünü karşılamaz. Platform, ürün, güvenlik, nihai
+   kaynak ve yayın onayı koşulları sağlanmadan etiket atılmaz.
+   [K-499](urunlesme-p28-k481.md) uyarınca yalnız v1.0.0 için K-333
+   sonrası yeni dört haftalık gözlem aranmaz. K-500 kapsamında açık
+   kabuller tamamlanana kadar hazırlık ve test aşamasında kal.
+   Son paketler 4–6. adımlarda aynı kaynaktan doğrulanır.
    Kararlı sürümün Cargo numarası `X.Y.Z` olsa da etiketsiz hazırlık
    derlemesinin kanalı `beta` kalır.
 4. **Etiket ve derleme.** Temiz S'ye yerel `vX.Y.Z` etiketi koyduktan
@@ -31,18 +37,24 @@ atlanmaz.
    Hazır etiketin push olayı `surum-adayi` iş akışında üç platformun paket
    üretimini, `kurulum-tatbikati` ve `soak` işlerini aynı kaynaktan başlatır.
    Elle tetikleme etikette bile yayın yapmaz.
-5. **Tatbikat ve bellek.** Her platformda kurulum, program, LSP ve kaldırma
-   sınanır. `zee-calisma-ortami-1` raporları sistem kitaplıklarını,
-   Rust araçları PATH dışında yapılan provayı ve iki ikilinin özetini
-   taşır. Linux bellek deneyi 1.800 saniyedir. Başarısız işte neden
-   giderilmeden yayın yoktur. Kaynak değişirse ikinci adıma dön.
+5. **Tatbikat ve bellek.** Linux, macOS ve Windows'ta kurulum,
+   program, LSP ve kaldırma sınanır. Aynı Linux ve macOS ikilileri
+   Ubuntu 24.04 ve macOS 15 üzerinde de kurulur ve sınanır.
+   Beş `zee-calisma-ortami-1` raporunda derleme kimliği ortak olmalıdır.
+   Her ortamda Rust araçları PATH dışındayken program çıktısı, CLI ile
+   LSP kimlik eşliği ve `didOpen` sonrasında aynı belge için tek `A001`
+   tanısı aranır. Linux bellek deneyi 1.800 saniyedir. Başarısız işte
+   neden giderilmeden yayın yoktur. Kaynak değişirse ikinci adıma dön.
 6. **Yayın.** `yayinla` üç başarılı işin ardından [yayın kümesini](../scripts/yayin-kumesi.py)
-   denetler. Platform başına `dil`, `dillsp`, `GIT_SHA`, `SHA256SUMS`,
+   beş raporla karşılaştırır. Her platformun `dil` ve `dillsp` özetleri
+   ilgili tatbikatlarla eşleşmelidir. Windows ikililerinin son eki
+   `.exe` olur. İki ikilinin yanında `GIT_SHA`, `SHA256SUMS`,
    `SHA256SUMS.zee-imza`, `sbom.spdx.json` ve `provenance.intoto.json`
-   gereklidir. Windows ikililerinin son eki `.exe` olur. Tatbikat ve
-   paket ikililerinin özetleri aynı olmalıdır. Her imza sabit
-   [yayıncı anahtarıyla](yayinci-anahtari-v1.txt) doğrulanır. Etiket
-   yeniden denetlendikten sonra üç arşiv ve `ZEE-PAKETLERI.sha256`
+   bulunur. Her imza sabit [yayıncı anahtarıyla](yayinci-anahtari-v1.txt)
+   doğrulanır. Unix ikililerine `0755` izni verilir. Paketlemeden sonra
+   [arşiv denetimi](../scripts/yayin-arsivleri.py) üç arşivin özetlerini,
+   izinleri ve arşiv başına yedi dosyanın içeriğini doğrular. Etiket
+   tekrar denetlendikten sonra üç arşiv ve `ZEE-PAKETLERI.sha256`
    GitHub Releases'e yüklenir ([ADR-156](../adr/156-yayin-kanali-ve-yayinci-anahtari.md)).
 7. **Kayıt.** Yayın ve tatbikat kimliklerini, imza ve paket kanıtını S'ye
    bağla. Yayımlanan sürümü tarihli başlıkla kaydet ve README'deki son
@@ -75,12 +87,17 @@ git diff -- compiler/Cargo.lock compiler/fuzz/Cargo.lock
 Farkı inceledikten sonra dil referansını ve çevrimdışı playground'u
 yenile. `playground_testi` gömülü Wasm dosyasının geçerliliğini, ABI
 sürümünü ve Cargo sürümüyle eşliğini denetler (K-429). Üretilen
-dosyaları aynı değişiklikte kaydet.
+dosyaları aynı değişiklikte kaydet. Site derleyicisini de yenile.
+Site ve çevrimdışı playground aynı yol eşlemesiyle derlenir. Kurulum
+örneği ile yol haritasında kaynak sürümünü ve son yayımlanan etiketi
+ayrı göster. [Site denetimlerini](../dogfood/zeedili-com/README.md)
+çalıştır. Hazırlık aşamasında canlı dağıtım yapılmaz.
 
 ```bash
 python3 scripts/dil-referansi.py --yaz
 python3 scripts/dil-referansi.py --denetle
 bash playground/olustur.sh
+bash dogfood/zeedili-com/scripts/playground-uret.sh
 (cd compiler && cargo run --locked --bin depo_sayilari -- --yaz &&
   cargo test --locked --test uyumluluk_testi --test tedarik_kapisi_testi \
     --test playground_testi --test dokuman_tazelik_testi)

@@ -5,12 +5,17 @@ import os
 from pathlib import Path
 import runpy
 import shutil
+import subprocess
+import sys
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 P29 = runpy.run_path(str(Path(__file__).resolve().parents[1] / "p29-cihaz.py"))
 SHA = "3fe51d56b6f2f1deda571fe2d45a457c6a1ca090"
+WIN10 = dict(version="10.0.19045", productType=1, architecture=9, ubr=1234, displayVersion="22H2")
+BUILD = dict(source_sha=SHA, version="1.0.0-dev", schema="zee-build-v1",
+             dirty=False, channel="development", source_date="2026-12-14")
 # v1.0.0-rc.5 Windows x86_64 imzalı özetleri. Test ikili çalıştırmaz.
 SUMS = (b"5739740257109e03c9a7ff6f33da77467c22f5f0e89975689355b11c734a1f39  dil.exe\n"
         b"6f905436e29dea85055931116dc3852b0b8516f0091642f97e870787bc0d497d  dillsp.exe\n")
@@ -50,6 +55,136 @@ class Tests(unittest.TestCase):
         self.assertFalse(any(Path(self.env["HOME"]).iterdir()))
         self.assertFalse(any(Path(self.env["TMPDIR"]).iterdir()))
         self.assertNotIn("RUSTUP_HOME", self.env)
+
+    def test_windows_10_requires_desktop_x64_version_and_numeric_ubr(self):
+        check = P29["windows_10_version"]
+        self.assertEqual(check(WIN10), "10.0.19045.1234")
+        for field, values in {
+            "version": ["10.0.19044", "10.0.22621", "10.0.19045.1", None, 19045],
+            "displayVersion": ["21H2", "22H2 ", 22, None],
+            "architecture": [0, 12, "9", 9.0, True, [9, 12]],
+            "productType": [2, 3, True, 1.0, "1", None],
+            "ubr": [True, None, "1234", 1.0, -1, 2**32],
+        }.items():
+            for value in values:
+                with self.subTest(field=field, value=value), self.assertRaises(ValueError):
+                    check({**WIN10, field: value})
+            with self.assertRaises(ValueError):
+                check({k: v for k, v in WIN10.items() if k != field})
+        for data in [None, [], {**WIN10, "extra": "unexpected"}]:
+            with self.assertRaises(ValueError):
+                check(data)
+
+    def test_unix_profiles_require_exact_release_and_architecture(self):
+        device = P29["device"]
+        with patch.dict(os.environ, {}, clear=True), patch.object(sys, "platform", "darwin"), \
+                patch("platform.machine", return_value="arm64"), \
+                patch.dict(device.__globals__, run=Mock(return_value=b"15.7.4\n")):
+            self.assertEqual(device(self.env, self.root, profile="macos-15"), (P29["MAC"], "15.7.4"))
+            with patch.dict(device.__globals__, run=Mock(return_value=b"16.0")), self.assertRaises(ValueError):
+                device(self.env, self.root, profile="macos-15")
+            with self.assertRaises(ValueError):
+                device(self.env, self.root, profile="ubuntu-24-04")
+        release = {"ID": "ubuntu", "VERSION_ID": "24.04"}
+        with patch.dict(os.environ, {}, clear=True), patch.object(sys, "platform", "linux"), \
+                patch("platform.machine", return_value="x86_64"), \
+                patch("platform.release", return_value="6.8.0-155-private"), \
+                patch("os.confstr", return_value="glibc 2.39", create=True), \
+                patch("platform.freedesktop_os_release", return_value=release, create=True):
+            self.assertEqual(device(self.env, self.root, profile="ubuntu-24-04"),
+                             (P29["LINUX"], "Ubuntu 24.04 / Linux 6.8.0-155 / glibc 2.39"))
+            with patch("platform.machine", return_value="aarch64"), self.assertRaises(ValueError):
+                device(self.env, self.root, profile="ubuntu-24-04")
+            release["VERSION_ID"] = "26.04"
+            with self.assertRaises(ValueError):
+                device(self.env, self.root, profile="ubuntu-24-04")
+
+    def test_windows_10_query_only_requests_os_version_and_architecture(self):
+        cmd = Mock(return_value=json.dumps(WIN10).encode())
+        device = P29["device"]
+        with patch.dict(os.environ, {}, clear=True), patch.object(sys, "platform", "win32"), \
+                patch.dict(device.__globals__, {"run": cmd}):
+            env = {"SystemRoot": str(self.root)}
+            self.assertEqual(device(env, self.root, profile="windows-10-22h2"),
+                             (P29["WINDOWS"], "10.0.19045.1234"))
+            query = cmd.call_args.args[0][-1]
+            for field in ("Win32_OperatingSystem", "ProductType", "Win32_Processor", "Architecture",
+                          "Version", "UBR", "DisplayVersion"):
+                self.assertIn(field, query)
+            for field in ("ComputerSystem", "Manufacturer", "Model", "Hypervisor", "ComputerName"):
+                self.assertNotIn(field.lower(), query.lower())
+            cmd.return_value = b'{"productType": 3, ' + json.dumps(WIN10).encode()[1:]
+            with self.assertRaisesRegex(ValueError, "Yinelenen"):
+                device(env, self.root, profile="windows-10-22h2")
+
+    def test_windows_failures_distinguish_query_install_and_remove_without_output(self):
+        env = dict(self.env, SystemRoot=str(self.root))
+        failed = subprocess.CompletedProcess([], 1, stdout=b"private-output", stderr=b"private-error")
+        with patch.dict(os.environ, {}, clear=True), patch.object(sys, "platform", "win32"), \
+                patch("subprocess.run", return_value=failed):
+            with self.assertRaisesRegex(ValueError, r"^Windows sürüm sorgusu \(powershell.exe\) çıkışı 1$"):
+                P29["device"](env, self.root, profile="windows-10-22h2")
+        install = P29["install_test"]
+        args = self.package, {"sha256": {}}, P29["WINDOWS"], env, self.root
+        ok = subprocess.CompletedProcess([], 0, stdout=b"")
+        for stage, steps in [("Kurulum", [failed]), ("Kaldırma", [ok, failed])]:
+            mock = Mock()
+            with patch("subprocess.run", side_effect=steps) as run, \
+                    patch.dict(install.__globals__, check_install=Mock(), exercise=mock), \
+                    self.assertRaisesRegex(ValueError, rf"^{stage} \(powershell.exe\) çıkışı 1$"):
+                install(*args)
+            self.assertEqual(run.call_count, len(steps))
+            self.assertEqual(mock.call_count, len(steps) - 1)
+        for error, reason in [(subprocess.TimeoutExpired("private-command", 90), "zaman aşımı"),
+                              (OSError("private-path"), "başlatılamadı")]:
+            with patch("subprocess.run", side_effect=error), \
+                    self.assertRaisesRegex(ValueError, rf"^Kurulum \(powershell.exe\) {reason}$"):
+                install(*args)
+
+    def test_windows_10_rejects_ci_container_other_platform_and_32bit_python(self):
+        device = P29["device"]
+        cmd = Mock()
+        for platform, bits, env in [("darwin", 64, {}), ("win32", 32, {})] + [
+                ("win32", 64, {k: "1"}) for k in ("CI", "GITHUB_ACTIONS", "TF_BUILD",
+                                                  "CONTAINER_SANDBOX_MOUNT_POINT", "DOTNET_RUNNING_IN_CONTAINER")]:
+            with self.subTest(platform=platform, bits=bits, env=env), patch.dict(os.environ, env, clear=True), \
+                    patch.object(sys, "platform", platform), patch.object(sys, "maxsize", 2**(bits-1)-1), \
+                    patch.dict(device.__globals__, {"run": cmd}), self.assertRaises(ValueError):
+                device(self.env, self.root, profile="windows-10-22h2")
+        cmd.assert_not_called()
+
+    def test_windows_10_cli_report_is_separate_from_physical_acceptance(self):
+        for flag in [[], ["--windows-10-22h2"]]:
+            report = self.root / ("windows-10.json" if flag else "physical.json")
+            args = ["p29-cihaz.py", *flag, "--artefakt", str(self.package), "--sha", SHA,
+                    "--openssl", str(self.root / "ssl"), "--rapor", str(report)]
+            device = Mock(return_value=(P29["WINDOWS"], "10.0.19045.1234"))
+            verify = Mock(return_value={"git_sha": SHA})
+            install = Mock(return_value={"program": "Dünyaya merhaba\n", "derleme": BUILD,
+                                         "didOpen": "A001", "lsp_cli_ayni_derleme": True})
+            with patch.object(sys, "argv", args), patch("builtins.print"), \
+                    patch.dict(P29["main"].__globals__, device=device, verify=verify, install_test=install):
+                P29["main"]()
+            self.assertEqual(device.call_args.kwargs, {"profile": "windows-10-22h2" if flag else None})
+            verify.assert_called_once()
+            install.assert_called_once()
+            self.assertEqual(install.call_args.args[1], verify.return_value)
+            data = json.loads(report.read_bytes())
+            self.assertEqual(data["durum"], "sahip-incelemesi-gerekli")
+            self.assertEqual(data["os"], "10.0.19045.1234")
+            self.assertEqual(data["didOpen"], "A001")
+            self.assertIs(data["kaldirma_sonrasi_ikili_ve_manifest_yok"], True)
+            if flag:
+                self.assertEqual(data["sema"], "zee-p29-windows-10-22h2-v1")
+                self.assertEqual(data["display_version"], "22H2")
+                self.assertIs(data["fiziksel_cihaz_kaniti"], False)
+                self.assertNotIn("sanal_belirtisi", data)
+                self.assertEqual(data["derleme"], BUILD)
+            else:
+                self.assertEqual(data["sema"], "zee-p29-cihaz-v1")
+                self.assertIs(data["sanal_belirtisi"], False)
+                self.assertNotIn("derleme", data)
+                self.assertNotIn("display_version", data)
 
     def test_official_windows_signature_and_alterations(self):
         openssl = Path(os.getenv("ZEE_OPENSSL") or shutil.which("openssl") or "")
@@ -130,24 +265,35 @@ class Tests(unittest.TestCase):
             P29["check_install"](*args)
 
     def test_lsp_requires_didopen_for_correct_uri_build_and_order(self):
-        uri = "file:///tani.dil"
-        build = {"source_sha": SHA}
-        init = {"id": 1, "result": {"capabilities": {"textDocumentSync": 2},
-                                     "serverInfo": {"zeeBuild": build}}}
+        uri = (self.root / "tani.dil").as_uri()
+        build = BUILD
+        info = {"name": "dillsp", "version": build["version"], "zeeBuild": build}
+        init = {"id": 1, "result": {"capabilities": {"textDocumentSync": 2}, "serverInfo": info}}
         diag = {"method": "textDocument/publishDiagnostics",
                 "params": {"uri": uri, "diagnostics": [{"code": "A001"}]}}
         end = {"id": 2, "result": None}
         valid = [init, diag, end]
-        P29["check_lsp"](valid, uri, build)
-        for args in [(valid, uri + "x", build), (valid, uri, {}), ([init, end], uri, build),
-                     ([init, end, diag], uri, build), ([init, diag, diag, end], uri, build),
-                     ([diag, init, diag, end], uri, build), ([init, diag, end, diag], uri, build),
-                     ([init, diag, {**end, "result": False}], uri, build)]:
-            with self.assertRaises(ValueError):
-                P29["check_lsp"](*args)
-        diag["params"]["diagnostics"][0]["code"] = "A002"
+
+        def exercise(replies, expected=SHA):
+            frames = b"".join(P29["LSP"]["lsp_cerceve"]({"jsonrpc": "2.0", **r}) for r in replies)
+            outputs = iter([json.dumps(build).encode(), "Dünyaya merhaba\n".encode(), frames])
+            receipt = {"git_sha": expected, "surum": build["version"]}
+            with patch.dict(P29["exercise"].__globals__, {"run": lambda *args: next(outputs)}):
+                return P29["exercise"](self.env, self.root, ["dil", "dillsp"], receipt)
+
+        self.assertEqual(exercise(valid), {"program": "Dünyaya merhaba\n", "derleme": build, "didOpen": "A001",
+                                           "lsp_cli_ayni_derleme": True})
         with self.assertRaises(ValueError):
-            P29["check_lsp"](valid, uri, build)
+            exercise(valid, "2" * 40)
+        for altered in ([init, end], [init, end, diag], [init, diag, diag, end],
+                        [diag, init, diag, end], [init, diag, end, diag],
+                        [init, diag, {**end, "result": False}]):
+            with self.assertRaises(ValueError):
+                exercise(altered)
+        for obj, bad in [(info, {"zeeBuild": {}}), (diag["params"], {"uri": uri + "x"}),
+                         (diag["params"], {"diagnostics": [{"code": "A002"}]})]:
+            with patch.dict(obj, bad), self.assertRaises(ValueError):
+                exercise(valid)
 
 
 if __name__ == "__main__":

@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "Release üretimi veya mevcut exact release için temiz Windows runtime"
+        description: "Sürüm tatbikatı, imzalı Unix paketi veya temiz Windows denemesi"
         type: choice
         default: release
         options:
@@ -14,11 +14,15 @@ on:
           - clean-windows
           - clean-windows-install
           - toolchain-probe
+          - signed-unix
+      source_tag:
+        description: "signed-unix: yayımlanmış etiket (örnek v1.0.0-rc.5)"
+        required: false
       source_run:
         description: "clean-windows: başarılı Windows artefaktının run kimliği"
         required: false
       source_sha:
-        description: "clean-windows: release kaynağının exact SHA'sı"
+        description: "clean-windows veya signed-unix için tam kaynak SHA"
         required: false
 
 permissions:
@@ -26,7 +30,7 @@ permissions:
 
 jobs:
   tatbikat:
-    if: inputs.mode != 'clean-windows' && inputs.mode != 'clean-windows-install' && inputs.mode != 'toolchain-probe'
+    if: inputs.mode != 'clean-windows' && inputs.mode != 'clean-windows-install' && inputs.mode != 'toolchain-probe' && inputs.mode != 'signed-unix'
     strategy:
       fail-fast: false
       matrix:
@@ -114,6 +118,75 @@ jobs:
           path: ${{ runner.temp }}/surum-farki
           if-no-files-found: ignore
           retention-days: 90
+  # K-496: ana tatbikatın aynı iki ikilisini önceki sistemlerde de kur.
+  alt_sistem:
+    needs: tatbikat
+    if: >-
+      !cancelled() && (needs.tatbikat.result == 'success' ||
+      (github.event_name == 'workflow_dispatch' && inputs.mode == 'signed-unix' && needs.tatbikat.result == 'skipped'))
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: inputs.mode != 'signed-unix'
+        with:
+          name: calisma-ortami-${{ github.sha }}-${{ runner.os }}
+          path: ${{ runner.temp }}/girdi
+      - name: K-496 yayımlanmış imzalı paketi doğrula
+        if: inputs.mode == 'signed-unix'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ETIKET: ${{ inputs.source_tag }}
+          KAYNAK: ${{ inputs.source_sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$ETIKET" =~ ^v[0-9]+[.][0-9]+[.][0-9]+(-rc[.][0-9]+)?$ ]]
+          [[ "$KAYNAK" =~ ^[0-9a-f]{40}$ ]]
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/$ETIKET" --jq .sha)" = "$KAYNAK"
+          if [[ "$RUNNER_OS" == Linux ]]; then ad=linux-x86_64; else ad=macos-arm64; fi
+          gh release download "$ETIKET" --repo "$GITHUB_REPOSITORY" --dir "$RUNNER_TEMP/indir" \
+            --pattern 'ZEE-PAKETLERI.sha256' --pattern "zee-$ETIKET-$ad.tar.gz"
+          unset GH_TOKEN
+          mkdir "$RUNNER_TEMP/girdi"
+          paket="$RUNNER_TEMP/girdi/surum"
+          python3 -I -B scripts/p29-arsiv.py "$RUNNER_TEMP/indir" "$ETIKET" "$KAYNAK" "$ad" "$paket"
+          bash scripts/imza-dogrula.sh "$paket"
+      - name: K-496 aynı paketi kur, çalıştır, kaldır
+        shell: bash
+        env:
+          ZEE_HEDEF: ${{ matrix.os }}
+          ZEE_KAYNAK: ${{ inputs.mode == 'signed-unix' && inputs.source_sha || github.sha }}
+        run: |
+          set -euo pipefail
+          if [[ "$ZEE_HEDEF" == ubuntu-24.04 ]]; then
+            . /etc/os-release
+            [[ "$ID" == ubuntu && "$VERSION_ID" == 24.04 && "$(uname -m)" == x86_64 ]]
+          else
+            [[ "$ZEE_HEDEF" == macos-15 && "$(sw_vers -productVersion)" == 15.* && "$(uname -m)" == arm64 ]]
+          fi
+          paket="$RUNNER_TEMP/girdi/surum"
+          bash scripts/kur.sh --artefakt "$paket" --hedef "$RUNNER_TEMP/bin" --veri "$RUNNER_TEMP/veri"
+          python3 -I -B scripts/calisma-ortami-denetle.py --artefakt "$paket" --kurulu "$RUNNER_TEMP/bin" --rapor "$RUNNER_TEMP/calisma-ortami.json" --beklenen-sha "$ZEE_KAYNAK"
+          bash scripts/kaldir.sh --veri "$RUNNER_TEMP/veri"
+          for dosya in bin/dil bin/dillsp veri/kurulum-v1.tsv; do
+            test ! -e "$RUNNER_TEMP/$dosya"
+            test ! -L "$RUNNER_TEMP/$dosya"
+          done
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: calisma-ortami-${{ github.sha }}-${{ matrix.os }}
+          path: ${{ runner.temp }}/calisma-ortami.json
+          if-no-files-found: error
+          retention-days: 90
+
   arac_zinciri_provasi:
     if: inputs.mode == 'toolchain-probe'
     strategy:

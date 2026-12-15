@@ -109,6 +109,7 @@ jobs:
             tar -C "$klasor" -czf "$RUNNER_TEMP/yayin/zee-${etiket}-${ad}.tar.gz" .
           done
           (cd "$RUNNER_TEMP/yayin" && sha256sum zee-*.tar.gz > ZEE-PAKETLERI.sha256)
+          python3 -I -B scripts/yayin-arsivleri.py "$RUNNER_TEMP/indirilen" "$RUNNER_TEMP/yayin" "$GITHUB_SHA" "$etiket"
       - name: GitHub sürümü
         env:
           GH_TOKEN: ${{ github.token }}

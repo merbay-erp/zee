@@ -1,5 +1,21 @@
 # Syntax karar günlüğü
 
+## K-499 ve K-500 — Gözlem ve etiket kararı (15 Aralık 2026)
+
+[K-333 sonrası ekler](../docs/urunlesme-p28-k481.md) için proje sahibi
+yalnız v1.0.0'da yeni dört haftalık süre istemedi. 14 Ekim–11 Kasım
+ölçümü kendi dönemini kapsar. 1.0.0 kaynak ve test hazırlığı başlar.
+[Açık kabuller](../docs/kararli-v1-kanitlari.md) tamamlanana kadar etiket
+bekler. Windows 10 kurulum kabulü açık kalır. Dil yüzeyi değişmedi.
+
+## K-496 — Windows 10 22H2 x64 alt hedefi (15 Aralık 2026)
+
+Proje sahibi Windows istemcisi için 22H2 x64 sürümünü seçti.
+[Deneme](../docs/urunlesme-p29-cihaz-kabul.md) 19045 derlemesinde
+fiziksel veya sanal bir masaüstünde yapılabilir. K-494 kapsamı korunur.
+Windows Server ve kapsayıcılar için alınmış sonuçlar kendi kayıtlarında
+kalır. Bu seçim dil yüzeyini değiştirmez.
+
 ## K-494 — Kararlı v1.0.0 kabul kapsamı (15 Aralık 2026)
 
 Proje sahibi v1.0.0 yayını için 10 öğrenci ve 5 profesyonel ile

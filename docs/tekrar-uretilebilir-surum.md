@@ -54,6 +54,48 @@ K-192: SBOM/provenance kaynak URI'si aynı kanonik
 Sürüm yayımlanmadan exact commit'in bu resmî depodan erişilebilirliği ayrıca
 kontrol edilir; iki yerel klon eşitliği uzak kaynak erişimi kanıtı değildir.
 
+## K-496 · Yüklemeden önce arşivleri karşılaştırma
+
+[Yayın işi](../.github/workflows/surum-adayi.yml) önce üç platformun
+paketlerini [beş tatbikat raporuyla](../scripts/yayin-kumesi.py)
+karşılaştırır ve her pakette `SHA256SUMS` imzasını doğrular. Dosya
+aktarımı Unix çalıştırma iznini korumadığı için Linux ve macOS
+paketlerindeki `dil` ve `dillsp` dosyalarına arşivlemeden önce
+`0755` verilir.
+
+Arşivler ve özet listesi hazır olduğunda iş akışı depo kökünden
+[son denetimi](../scripts/yayin-arsivleri.py) çalıştırır.
+
+```bash
+python3 -I -B scripts/yayin-arsivleri.py "$RUNNER_TEMP/indirilen" \
+  "$RUNNER_TEMP/yayin" "$GITHUB_SHA" "$GITHUB_REF_NAME"
+```
+
+- İlk dizinde `surum-<SHA>-<platform>` adında üç paket bulunur.
+  Platformlar `linux-x86_64`, `macos-arm64` ve `windows-x86_64` olur.
+- İkinci dizinde yalnız üç `zee-<etiket>-<platform>.tar.gz` arşivi
+  ve `ZEE-PAKETLERI.sha256` bulunur. Listenin her arşiv için tek satırda
+  doğru adı ve arşivin SHA-256 özetini taşıması gerekir.
+- Yayın ve [P29 denetimleri](../scripts/p29-arsiv.py) tek gzip üyesi
+  kabul eder. Sıkıştırılmış dosya ve açılmış tar ayrı ayrı en çok 64 MiB
+  olabilir. Gzip üyesinden sonra ek bayt kalamaz.
+- Denetleyici arşivleri diske çıkarmadan okur. Üye sırası serbesttir.
+  Her arşivde yukarıdaki yedi dosyanın her biri bir kez ve kaynak
+  pakettekiyle bayt bayt aynı içerikle bulunmalıdır. Windows
+  ikililerinin uzantısı `.exe` olur. Eksik veya fazladan üyeler, alt
+  dizinler, bağlantılar, PAX kayıtları ve Unix ikililerinde `0755`
+  dışında bir izin yayını durdurur.
+
+Ed25519 imzası iki ikilinin özetlerini taşıyan `SHA256SUMS` dosyasını
+kapsar. Arşivlerin ve dış özet listesinin karşılaştırılması ayrı bir
+bütünlük denetimidir.
+
+**14 Aralık 2026 tarihli rc.5 paketleri.** Yayımlanan Linux ve macOS
+arşivlerinde iki ikilinin de izni `0644` idi. İmzayı doğruladıktan
+sonra [kurulum betiğini](../scripts/kur.sh) kullan. Betik dosyaları
+`install -m 0755` ile kurar. K-496'nın yeni arşiv koşulları geçmiş
+yayınlara uygulanmaz.
+
 ## Doğrulama
 
 İndirilen resmî paketi aç. `paket` değişkenini `SHA256SUMS` ve
@@ -94,12 +136,14 @@ iddia edilmez.
 
 ## Sistem bağımlılığı ve kurulu ikili provası
 
-K-192 `calisma-ortami-denetle.py`, kurulu `dil`/`dillsp` checksum'ını ve exact
-kaynak SHA'yı doğrular; doğrudan OS kitaplıkları, Rust'sız PATH merhaba-dünya
-ve stdio LSP initialize/shutdown/exit sonucunu ayrı JSON raporunda üretir.
-`kurulum-tatbikati` üç platform raporunu 90 gün saklar. Bu dosya release
-artefakt kümesine eklenmez; SDK provenance veya temiz makine kanıtı yerine
-geçmez. Komut/sınırlar [envanterde](derleme-ve-bagimliliklar.md).
+[Kurulum tatbikatı](../.github/workflows/kurulum-tatbikati.yml) Linux,
+macOS ve Windows ikililerini sınar. Ubuntu 24.04 ve macOS 15 üzerinde
+aynı ikililer yeniden kurulur. Beş rapordaki derleme kimliği ortak
+olmalıdır. Her provada CLI ve LSP kimlikleri eşleşmeli, `didOpen`
+sonrasında açılan belge için tek `A001` tanısı gelmelidir. Raporlar
+90 gün saklanır ve yayın paketine girmez. Windows 10 22H2 x64
+istemci denemesi dahil [P29 kayıtları](derleme-ve-bagimliliklar.md#p29-sistem-denemeleri)
+ayrıca incelenir.
 
 ## K-202 — Ana depo ve enterprise ayna
 

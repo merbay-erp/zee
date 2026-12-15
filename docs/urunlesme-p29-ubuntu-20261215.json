@@ -1,0 +1,42 @@
+{
+  "sema": "zee-p29-ubuntu-24-04-v1",
+  "fiziksel_cihaz_kaniti": false,
+  "durum": "sahip-incelemesi-gerekli",
+  "utc": "2026-12-15T06:44:41+00:00",
+  "platform": "x86_64-unknown-linux-gnu",
+  "os": "Ubuntu 24.04 / Linux 6.8.0-155 / glibc 2.39",
+  "path": "/usr/bin:/bin:/usr/sbin:/sbin",
+  "baslangic_ev_ve_gecici_dizin_bos": true,
+  "rust_ve_brew_path": false,
+  "paket": {
+    "git_sha": "3fe51d56b6f2f1deda571fe2d45a457c6a1ca090",
+    "sha256": {
+      "dil": "bd8d0609c015c4d05f7d09e3a60e6086b0dac2257f0130a2ae8da557c1134ee6",
+      "dillsp": "0f144be5b42fd7bdcff8de9a4f38b8e8afb1e2663ff69e1b02c5ee530228a642"
+    },
+    "yayinci": "sha256:50149cf7aa2d3cfff2e326413d704349ad1cd11c84cf4e31a1e428cec7268456",
+    "sha256sums": "4d8ab0b04badd990dadca0fdf5bfa483672f720c9cbf3190e3474b7aa50a30ef",
+    "provenance_sha256": "f24c57b5bc3a3de000373ae736503776c6ea8ffadc9ed80d80dc5c83e0b56ca6",
+    "surum": "1.0.0-dev"
+  },
+  "program": "Dünyaya merhaba\n",
+  "derleme": {
+    "schema": "zee-build-v1",
+    "version": "1.0.0-dev",
+    "source_sha": "3fe51d56b6f2f1deda571fe2d45a457c6a1ca090",
+    "source_date": "2026-12-14",
+    "channel": "development",
+    "dirty": false
+  },
+  "didOpen": "A001",
+  "lsp_cli_ayni_derleme": true,
+  "kaldirma_sonrasi_ikili_ve_manifest_yok": true,
+  "cikis": {
+    "imza": 0,
+    "kur": 0,
+    "surum": 0,
+    "program": 0,
+    "dillsp": 0,
+    "kaldir": 0
+  }
+}
