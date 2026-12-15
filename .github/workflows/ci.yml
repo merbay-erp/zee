@@ -74,6 +74,9 @@ jobs:
           python3 scripts/tests/build-kimligi-test.py
           python3 -I scripts/tests/dkim-alici-kaniti-test.py
           python3 -I -B scripts/tests/yayin-kumesi-test.py
+          python3 -I -B scripts/tests/yayin-arsivleri-test.py
+          python3 -I -B scripts/tests/p29-arsiv-test.py
+          python3 -I -B scripts/tests/calisma-ortami-test.py
           python3 -I -B scripts/tests/p28-pencere-test.py
           python3 -I -B scripts/tests/p29-cihaz-test.py
           node dogfood/zeedili-com/scripts/oturum-test.mjs

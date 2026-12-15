@@ -1,5 +1,72 @@
 # zee — V1 öncesi öncelikli mühendislik backlog'u
 
+## K-501 · 15 Aralık 2026 · İmzalı adayın iki ek CI denemesi
+
+**Tamamlandı.** [rc.5 paketleri](urunlesme-p29-cihaz-kabul.md) Ubuntu
+24.04 ve macOS 15.8.3'te imza, kurulum, program, LSP ve kaldırma
+kontrollerinden geçti. Sonuçlar yalnız imzalı adayın kaynağını kapsar.
+
+## K-500 · 15 Aralık 2026 · 1.0.0 kaynağının hazırlanması
+
+**Hazırlanıyor.** Ana paket, fuzz bağımlılığı, iki kilit dosyası,
+dil referansı ve çevrimdışı playground aynı sürümü izler. Etiketsiz
+derleme `beta` kanalındadır. [Açık kabuller](kararli-v1-kanitlari.md)
+tamamlanana kadar kararlı etiket ve yayın bekler. Nihai kaynakta
+[sürüm kapıları](surum-runbook.md) yeniden doğrulanır.
+
+## K-499 · 15 Aralık 2026 · K-333 sonrasındaki gözlem kararı
+
+**Karar kaydedildi.** Proje sahibi v1.0.0 için yeni dört haftalık gözlem
+istemedi. [135 commit'lik dönem ve sonraki 21 commit](urunlesme-p28-k481.md)
+ayrı kayıtlardır. Uyumluluk ve çekirdek değişikliği denetimleri sürer.
+
+## K-497 · 15 Aralık 2026 · Posta aktarımında aralıklı bekleme
+
+**Açık.** Ürün H ekibinin macOS, PostgreSQL 16.11, Python 3.13 standart
+istemcileri ve rc.5 (`3fe51d56`) ile sentetik veride bildirdiği iki tam
+turda 262.144 bayt kabul edildi. 262.145 bayt için IMAP APPEND
+`NO [TOOBIG]`, SMTP Submission `552` döndü. Bu sınır uygulamaya aittir.
+
+- Ayrı bir turda APPEND yanıtı 180 saniye içinde gelmedi.
+- Başka bir turda 26 vakadan sonra `smtplib` son DATA yanıtını beklerken
+  `SMTPServerDisconnected` verdi. O sırada bir saniyelik örnekte
+  `Reaktor::bekle` içinde `poll` görüldü ve iki TCP kuyruğu da boştu.
+  Sonraki tekrar geçti. Bir saniyelik örnek tek çağrının süresini vermez.
+
+[Blok sözleşmesinde](../spec/12-web-guvenlik-profili.md) 256 KiB bir
+zamanlayıcı turunun işlem bütçesidir. [Blok okuyucu](../compiler/src/cli/ag_baglantisi.rs)
+önce tamamlanmayı sınar. Tam 262.144 baytlık bir literal bu noktada
+bitebilir. DATA'nın satır başı nokta işlemi ve sonlandırıcısı nedeniyle
+aynı içerik boyutu farklı sayıda giriş baytı tüketebilir.
+Bitmemiş blok tur sınırına ulaşınca yeni okumadan beklemeye geçer.
+[TLS kanalı](../compiler/src/cli/ag_tls.rs) sonraki okumada önce kendi
+tamponuna bakar. Soket kuyruğu boşken bu tamponun durumu ölçülmedi.
+İki olayın aynı nedene bağlı olduğu gösterilmedi.
+
+Yerel `d7f798b7` kaynağında üç süreç testi (büyük yanıt, dosya aktarımı,
+iki literal sonrası komut) ve TLS üzerinden belleğe ham IMAP okuması
+geçti. İki [test](../compiler/tests/ag_baglantisi_surec_testi.rs)
+[dosyası](../compiler/tests/ag_baglantisi_tls_testi.rs) ve iki kanal
+kaynağı rc.5 ile eş. Bu dört test, 256 KiB çevresinde TLS üzerinden
+dosyaya alınan APPEND ve DATA akışını birlikte sınamıyor.
+
+Kapanış için aynı kaynakta, aynı boyutlarda ve iki protokolde aktarım
+evresini, tüketilen baytları, tur sonundaki çözülmüş veri miktarını ve
+sonraki uyanma nedenini içerik kaydetmeden karşılaştır. Son yanıt,
+süre ve bir sonraki komutun durumunu ayrı doğrula. P30 değerlendirmesinde
+tek başarılı tekrarı düzeltme kanıtı sayma.
+
+## K-496 · 15 Aralık 2026 · Alt sistemler ve yayın paketleri
+
+**Kısmen tamamlandı.** [Üç sistem denemesi](urunlesme-p29-cihaz-kabul.md)
+ve [beş kurulum raporu](surum-runbook.md) için araçlar hazır. CLI ile
+LSP aynı kaynak, sürüm ve kanalı bildirmeli. Yükleme öncesi 21 dosya
+ve arşiv listesi doğrulanıyor. İmzalı rc.5 için Ubuntu 24.04.5 ve macOS
+26.6.2 denemeleri geçti. Windows 10 22H2 x64 masaüstünde imza ve
+doğrudan CLI/LSP çalışması doğrulandı. PowerShell kurulum aşamasında
+1 ile çıktı. Windows'ta kurulum ve kaldırma,
+nihai kaynak ve kararlı dağıtımın sonuçları ayrıca kaydedilecek.
+
 ## K-494 · 15 Aralık 2026 · v1.0.0 kabul kararı
 
 **Karar kaydedildi.** [K-494](kararli-v1-kanitlari.md) ile P27 kapsamındaki
@@ -27,7 +94,7 @@ sistemler, son paketler, ürün ve güvenlik denetimleri sürer.
 | K-478 | [rc.5 cihaz deneyi](urunlesme-p29-cihaz-kabul.md) ve yedi araç testi | Windows fiziksel kabulü, en düşük OS |
 | K-479 | [Ham çıkış, geçiş, PostgreSQL ve kesinti sınaması](urunlesme-k479-yerel-kabul-20261214.md) | Ürün geri dönüşü ve tüm sağlayıcı arızaları |
 | K-480 | rc.5 için eş ZIP, bundle ile geri yükleme ve yedi CI durumu | Kararlı etiketin kaynağı |
-| K-481 | [K-174 tarihsel pencere](urunlesme-p28-k481.md), 135 commit | K-333 sonrası yeni gözlem kararı |
+| K-481 | [K-174 tarihsel pencere](urunlesme-p28-k481.md), 135 commit | K-499 ile v1.0.0 için yeni süre aranmaz |
 | K-482 | GB-219 ürün geçişi, yerel teslim 14/14, IMAP ve bağlantı 9/9 | İnternet, DNSSEC ve gerçek sağlayıcı |
 | K-483 | [Sıkı hizmet profili](../adr/193-isletim-sistemi-izolasyonu.md), iki gerçek Ubuntu hizmeti geçti, GB-217 bu kapsamda kapandı | Süreç içi yalıtım, macOS ve Windows |
 | K-484 | [Yayın sırası](surum-runbook.md), rc.5 paket ve tatbikat eşliği, olumsuz veri testleri | Değişen akışın gerçek etiket koşusu |
@@ -904,7 +971,7 @@ tamamlanmış sayılmaz; burada istenen ek kanıt ayrıca üretilir.
 | K-171 | **KAPALI** | ADR-065 `spec_drift`: 169 normatif spec maddesi parmak-izi kimliği + exact test işlevi; 151 kanıtlı/16 kısmi/2 açık deterministik raporla CI'da; RFC/ADR belge düzeyinde kalır |
 | K-172 | **KAPALI** | ADR-067 `dogfood/korpus-v1.tsv`: 10 vaka (4 gereksinim aynası + F007/F012/F030/F032 ret/çözüm çiftleri) ürün politikasıyla CI'da; manifest dışı dogfood kaynağı reddedilir; GB-020/021 kapandı |
 | K-173 | **KAPALI** | ADR-069 `soak`: derleyici döngüsü + gerçek `dillsp`, 5 sn RSS örneği, ısınma sonrası %10+32 MiB çift eşik, exact SHA tarihçesi ve haftalık workflow |
-| K-174 | **Tarihsel pencere KAPALI (K-481)** | [14 Ekim–11 Kasım](urunlesme-p28-k481.md) arasında 135 commit aynı kalıp, koşul ve komutları taşıdı. K-333 sonrası yüzey değişti. Yeni pencere kararı proje yönetiminde. K-161/K-162 verisi değişiklik isterse gözlem yeniden başlar. |
+| K-174 | **Tarihsel pencere KAPALI (K-481)** | [14 Ekim–11 Kasım](urunlesme-p28-k481.md) arasında 135 commit aynı kalıp, koşul ve komutları taşıdı. K-333 sonrası yüzey değişti. K-499 ile v1.0.0 için yeni dört hafta aranmaz. K-161/K-162 verisi değişiklik isterse gözlem yeniden başlar. |
 | K-175 | **AÇIK** | İki proje, üç platform ve imzalı, tekrar üretilebilir V1 adayı. v1.0.0 için K-494 geçerli. |
 | K-178 | **KAPALI** | Ölçüm: yorumlayıcı çerçevesi debug ~194 KiB/düzey, release ~11 KiB/düzey (macOS arm64 = Linux aarch64). Eski 32 MiB yığın debug CLI'yı 167. düzeyde doğal taşmayla düşürüyordu; resmî yığın 256 MiB rezervasyon oldu, regresyon koşucusu ve derinlik testleri resmî yığında; `derinlik-499-resmi-yiginda` vakası ve bütçe testi kapıda |
 | K-179 | **KAPALI** | ADR-074 `dogfood/kelime-avi`: üçüncü ürün (etkileşimli CLI oyunu, 3 birim/7 test, `kelime_avi_testi` hermetik); sürtünme tekrarı ölçüldü — 2 yeni (F001 iyelikli döngü adı A003, F003 `metnin satırları` T028), 4 tekrar (F010 ×3 yer, F009, F013, F011), 5 kılavuzla önlenen; compiler değişikliği yok
@@ -5142,6 +5209,48 @@ işleyiciye ulaştığını kanıtlamaz.
   [DAV takvim rotaları](../adr/182-dav-istemci-rotasi-ilk-dilim.md)
   ve mevcut form CSRF koruması aynı kalmalı.
 
+
+## K-498 — ZM-419 · CalDAV zamanlama başlıkları
+
+**AÇIK · 15 Aralık 2026 · Ürün H.** Ekip, 0233 laboratuvarında geçici
+başlık uyarlamasıyla 43/43, bu uyarlama olmadan gerçek göçte 9/9 vakanın
+geçtiğini bildirdi. Göç sonucu, zamanlama başlıklarının yerel HTTP
+üzerinden çalıştığını göstermiyor. rc.5 ile bu kabul hâlâ açık.
+
+### rc.5 kaynak incelemesi
+
+`3fe51d56b6f2f1deda571fe2d45a457c6a1ca090` sürümünde
+[ayrıştırıcı](../compiler/src/ayristirici/dav_basligi.rs),
+[DAV adaptörü](../compiler/src/cli/dav_ucu.rs) ve
+[yorumlayıcı](../compiler/src/yorumlayici/dav_istegi.rs) yalnız
+`Depth`, `If-Match` ve `If-None-Match` başlıklarını rotaya açıyor.
+Rota yanıta yalnız `ETag` yazabiliyor. [OPTIONS yanıtı](../compiler/src/main.rs)
+`calendar-access, addressbook` bildiriyor. [Yöntem listesinde](../compiler/src/agac.rs)
+MOVE ve COPY yok. [Zamanlama POST'u](../rfcs/0047-dav-istemci-rotasi-ilk-dilim.md)
+tek başına bu ihtiyaçları karşılamıyor.
+
+### Ürünün istediği yerel HTTP denemeleri
+
+- [RFC 6638 §8](https://www.rfc-editor.org/rfc/rfc6638.html#section-8)
+  uyarınca `If-Schedule-Tag-Match` tek bir çift tırnaklı etiket,
+  `Schedule-Reply` tek bir `T` veya `F` taşımalı. Ürün, eksik başlığı
+  boş değer olarak okumak, çelişen tekrar veya bozuk biçimde HTTP 400
+  almak istiyor. Katılımcı kaydı silerken `Schedule-Reply` yoksa `T`
+  davranışı uygulanmalı, `F` ise yanıt gönderilmemeli.
+- [Zamanlama nesnesi](https://www.rfc-editor.org/rfc/rfc6638.html#section-3.2.10)
+  için başarılı GET ve PUT yanıtlarında `Schedule-Tag` kaynağın zamanlama
+  etiketiyle eşleşmeli. `ETag` bağımsız kalmalı. Biçimi doğru ancak
+  güncelliğini yitirmiş bir zamanlama etiketiyle PUT, HTTP 412 dönmeli.
+- MOVE ve COPY için `Destination` hedef URL'sinin doğrulanması ayrıca
+  ele alınmalı. Zamanlama koşulu kaynak URL'ye uygulanır. Hedef bir
+  zamanlama nesnesiyse başarılı yanıttaki etiket hedefe aittir.
+- OPTIONS yanıtının `DAV` başlığında
+  [`calendar-auto-schedule`](https://www.rfc-editor.org/rfc/rfc6638.html#section-2)
+  yalnız tam destek doğrulandığında duyurulmalı.
+
+[Merkezi plandaki](master-plan.md) bu kayıt değerlendirme aşamasındadır.
+Çekirdek değişikliği için [ADR-059](../adr/059-paket-sahipligi-ve-core-freeze.md)
+kapsamında ürün kanıtı ve ayrı karar gerekir.
 
 ## K-354 — Ağ sunucusu yetkinliği çatı RFC taslağı
 

@@ -12,7 +12,7 @@ beri MIT lisanslıdır ([ADR-154](../adr/154-mit-lisansi.md)); LTS süresi, alt�
 |---|---|---|
 | `1.0.0-dev` (son aday [v1.0.0-rc.5](surumler.md)) | Kabul edilen exact commit ve kayıtlı ürün/proje fixture'ı | Aynı sürüm yazısını taşıyan başka commit aynı ikili/kabul değildir. |
 | Önceki `v0.x` etiketleri | Tarihsel kaynak ve göç karşılaştırması | Sürekli yama veya LTS desteği ilan edilmedi. |
-| Gelecek kararlı sürüm | Sürüm kapıları tamamlanınca ayrıca seçilecek | Takvim tarihi ve destek süresi henüz yok. |
+| `1.0.0` hazırlığı | Etiketsiz `beta` derlemesi. Mevcut pilot kapsamı korunur. | Kararlı yayın tarihi ve destek süresi henüz yok. |
 
 Pilot kabul kaydı exact compiler SHA'sını, ürün pini/anonim provenance'ı,
 platformu, çalışma kipini, olumlu/olumsuz testleri ve açık sınırları taşır.
@@ -37,8 +37,10 @@ okunmamış adım günlüğü/artefakt içeriği veya Windows runtime kanıtı d
   gerçek ürün ihtiyacı, minimal reproducer ve test/karar zinciri gerekir.
 - Yayımlanan ikili [iki temiz klon](tekrar-uretilebilir-surum.md),
   SBOM/provenance/imza ve [sürüm runbook'u](surum-runbook.md) kapılarını geçer.
-  RC güvenlik/fuzz/Miri, fiziksel platform ve insan kapıları açıkken V1 kabulü
-  verilmez.
+  [K-494](kararli-v1-kanitlari.md) yalnız kararlı `v1.0.0` için 10 öğrenci
+  ve 5 profesyonelle oturumları ve fiziksel Windows kabulünü yayın
+  koşullarından çıkardı. Diğer platform, ürün, güvenlik, fuzz ve Miri
+  denetimleri ile yayın onayı gerekir.
 
 ## Erişim, lisans ve açık kanıt
 
@@ -53,9 +55,11 @@ sonraki tarihçe yeniden yazımına ait ref/önbellek teyidi
 Bağımlılık/font lisansları Zee kaynakları için ayrıca lisans tahsisi sayılmaz;
 [marka politikası](marka-politikasi.md) ADR-155 ile yürürlüktedir.
 
-[Mac deneyi](urunlesme-p29-cihaz-kabul.md) geçici bir kullanıcı dizininde
-yapıldı. Gerçek insan formları, fiziksel Windows ve en düşük sistem sürümü
-kanıtları [V1 kabulünde](kararli-v1-kanitlari.md) ayrıca izlenir.
+[K-496 platform denemelerinde](urunlesme-p29-cihaz-kabul.md) Windows için
+seçilen alt hedef **Windows 10 22H2 x64 masaüstü istemcisidir**. Sanal
+makinede de sınanabilir. Bu sürümde kabul henüz açık. Ubuntu 24.04 x86_64
+ve macOS 15 arm64 ek CI hedefleridir. Bu iki sistem için asgari sürüm
+taahhüdü verilmedi.
 
 ## Değişiklik ve bakım
 

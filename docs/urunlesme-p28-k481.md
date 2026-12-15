@@ -14,6 +14,14 @@ seçili yüzeyler ve özet de 135 kayıtta aynı kaldı.
 kararını proje yönetimine bırakır. Bu ölçüm o kararı vermez. P27 insan
 çalışması, çekirdek değişiklik kısıtı ve P30 sürüm kabulü ayrı kalır.
 
+## 15 Aralık 2026 · K-499 kararı
+
+Proje sahibi, K-333 sonrasındaki ekler için yalnız `v1.0.0` hazırlığında
+yeniden dört hafta beklenmesini istemedi. [K-174 kaydındaki](v1-syntax-freeze-v1.tsv)
+tarihler ve tarihsel ölçüm korunur. Bu karar rc.5 veya 1.0.0 için yeni
+bir gözlem sonucu sağlamaz. Sözdizimi değişikliklerini sınırlayan kurallar
+ve [yayın koşulları](surum-runbook.md) yürürlüktedir.
+
 ## 15 Aralık 2026 · Son değişim
 
 14 Aralık saat 11.39.15'te `6aed954a11053631ad599b62d102b9baaad6af80`
@@ -24,18 +32,22 @@ verdi. Ana dala giriş 14 Aralık saat 14.33.38'de rc.5 ile oldu.
 Ana hattaki üç commit bu 14 kayda dahildir. Bu kısa aralık yeni bir
 dört haftalık gözlem kararı veya kanıtı oluşturmaz.
 
-Bu ek ölçümü yeniden yapmak için tam geçmişte aşağıdaki aralıkta
-tek bir özetin 14 kez çıktığını ve alttaki rc.5 satırıyla eşleştiğini
-denetle.
+15 Aralık'ta aynı başlangıçtan `b672fba1addeab54b184b03e3c736491d0202f6b`
+birleşimine kadar yeniden ölçtük. Altısı ana hatta olmak üzere 21 commit
+aynı özeti verdi. 11 Kasım sonuna kıyasla 98 kalıp eklendi. Koşul ve
+komut sayıları değişmedi.
+
+Bu son ölçüm için tam geçmişte tek bir özetin 21 kez çıktığını ve alttaki
+rc.5 satırıyla eşleştiğini denetle.
 
 ```bash
 (
   set -eo pipefail
   ilk=6aed954a11053631ad599b62d102b9baaad6af80
-  son=80e34224caa5ebadca1ca1d6bdc7be9322e071c3
+  son=b672fba1addeab54b184b03e3c736491d0202f6b
   git rev-list --ancestry-path "$ilk^..$son" |
     while read -r sha; do
-      git show "$sha:compiler/tests/fixtures/dil-yuzeyi-v1.tsv" |
+      git show "${sha}:compiler/tests/fixtures/dil-yuzeyi-v1.tsv" |
         awk -F '\t' '$1 == "kalip" || $1 == "kosul" || $1 == "komut"' |
         shasum -a 256
     done | sort | uniq -c

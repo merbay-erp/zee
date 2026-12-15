@@ -1,19 +1,119 @@
-# P29 fiziksel cihaz denemesi
+# P29 işletim sistemi ve cihaz denemeleri
 
-**15 Aralık 2026 · [K-494 kararı](kararli-v1-kanitlari.md).** Fiziksel
-Windows x86_64 kabulü yalnız kararlı `v1.0.0` yayını için zorunlu
-tutulmuyor. Fiziksel Windows denemesi için başarı kaydı yok.
-Desteklenen en eski işletim sistemi sürümleri, Windows dahil platform
-ve CI kontrolleri ile nihai paketlerin doğrulanması P29 kapsamında
-zorunlu olmaya devam ediyor.
+**15 Aralık 2026 · K-496.** Proje sahibi Windows için alt hedef olarak
+**Windows 10 22H2 x64 masaüstü istemcisini** seçti. [K-494](kararli-v1-kanitlari.md)
+yalnız kararlı `v1.0.0` için fiziksel Windows kabulünü yayın koşullarından
+çıkardı. 22H2 denemesi sanal makinede yapılabilir. Windows Server,
+kapsayıcı ve CI sonuçları istemci denemesi olarak sayılmaz.
 
-**K-478 · 14 Aralık 2026.** [İmzalı v1.0.0-rc.5](https://github.com/merbay-erp/zee/releases/tag/v1.0.0-rc.5)
-paketini proje sahibinin fiziksel Mac'inde yeniden sınadık.
-O tarihte fiziksel Windows x86_64 kabulü açıktı. Bu deneme yalnız
-`3fe51d56b6f2f1deda571fe2d45a457c6a1ca090` kaynağını kapsar.
-Kararlı V1 için seçilecek paket ayrıca sınanmalıdır.
+[Microsoft sürüm bilgilerine](https://learn.microsoft.com/en-us/windows/release-health/release-information)
+göre Windows 10 22H2'nin derleme numarası 19045'tir. Normal destek
+14 Ekim 2025'te sona erdi. Zee'nin uyumluluk hedefi işletim sisteminin
+destek süresini uzatmaz. Deneme, genişletilmiş güvenlik güncellemesi
+(ESU) kapsamını doğrulamaz.
 
-## macOS sonucu
+| Hedef | İmzalı rc.5 denemesi |
+|---|---|
+| Windows 10 22H2 x64 istemcisi | İmza, CLI ve LSP geçti. Kurulum aşamasında PowerShell 1 ile çıktı. Kurulum ve kaldırma kabulü açık. |
+| Ubuntu 24.04 x86_64 | 24.04.5 üzerinde ağsız sanal makinede ve 24.04'te CI'da geçti. |
+| macOS 15 arm64 | İmzalı paket macOS 15.8.3'te CI'da geçti. Fiziksel Mac denemesi 26.6.2'de geçti. |
+
+Ubuntu 24.04 ve macOS 15 ek CI hedefleridir. Bu seçim Linux ve macOS için
+asgari sürüm taahhüdü getirmez. Aşağıdaki [v1.0.0-rc.5](https://github.com/merbay-erp/zee/releases/tag/v1.0.0-rc.5)
+sonuçları yalnız `3fe51d56b6f2f1deda571fe2d45a457c6a1ca090` kaynağını
+kapsar. Nihai paketlerin [sürüm sırasına](surum-runbook.md) göre yeniden
+sınanması gerekir.
+
+## K-501 · İmzalı rc.5 için iki ek kurulum denemesi
+
+15 Aralık 2026'da [GitHub Actions koşusu](https://github.com/merbay-erp/zee/actions/runs/49494296184)
+Ubuntu 24.04 x86_64 ve macOS 15.8.3 arm64 üzerinde geçti.
+Denetleyici `7cc40b8898fb9840655cecf2421b520b74a02c8b` kaynağından
+çalıştı. Denenen ikililer ise yayımlanmış `v1.0.0-rc.5` arşivlerindeki
+`3fe51d56b6f2f1deda571fe2d45a457c6a1ca090` derlemesine ait.
+
+İki ortamda da yayıncı imzası ve dosya özetleri doğrulandı. Kurulu CLI
+`1.0.0-dev`, `development` ve `dirty=false` bildirdi. Örnek program
+`Dünyaya merhaba` yazdı. Dil sunucusu aynı derleme kimliğini ve
+`didOpen` için tek `A001` tanısını verdi. Kaldırma sonunda manifest ve
+iki ikili kalmadı. Raporlardaki ikili özetleri imzalı paketlerle eşleşti.
+
+| Ortam | Koşu artefaktı | `calisma-ortami.json` SHA-256 |
+|---|---|---|
+| Ubuntu 24.04 | 16856063903 | `7081e3e3499355e7125a486bec9a3fed83b2af15d3b515686c5af5552a2358ed` |
+| macOS 15.8.3 | 16856128834 | `dba2304d8c4691c3b24c5e7784eb7841014a484c2feda232e9a0f4c2e88c8f22` |
+
+CI sonuçları fiziksel cihaz kabulü veya desteklenecek en eski sistem
+sürümü konusunda taahhüt oluşturmaz. Etiketsiz 1.0.0 hazırlığı ve
+kararlı sürüm paketleri kendi kaynaklarında ayrıca sınanır.
+
+## Yayımlanmış Unix paketlerini CI'da tekrar sınama
+
+[Kurulum tatbikatında](../.github/workflows/kurulum-tatbikati.yml)
+`signed-unix` seçeneği, yeni derleme yapmadan Ubuntu 24.04 ve macOS 15
+üzerinde yayımlanmış paketi sınar. `--ref` denetim aracının sürümünü,
+`source_tag` ve `source_sha` sınanan paketi seçer. GitHub CLI ile
+depo kökünden rc.5 tekrarı için şu komutu çalıştırabilirsiniz.
+
+```bash
+gh workflow run kurulum-tatbikati.yml --ref master -f mode=signed-unix \
+  -f source_tag=v1.0.0-rc.5 -f source_sha=3fe51d56b6f2f1deda571fe2d45a457c6a1ca090
+```
+
+Etiketin hedefi, [arşiv listesi ve dosyaları](../scripts/p29-arsiv.py),
+yayıncı imzası ve ikili özetleri kurulumdan önce denetlenir. Koşu
+kimliğinde aracın commit'i, rapordaki `git_sha` alanında sınanan kaynak
+vardır. Bu kip yayın veya fiziksel cihaz kabulü yapmaz.
+
+## K-496 · Windows 10 22H2 x64
+
+15 Aralık 2026'da ağ bağlantısı olmayan bir sanal makinede Windows 10
+Enterprise Evaluation `10.0.19045.2006` kullanıldı. Sorgu, x64 masaüstü
+istemcisini ve `22H2` sürümünü doğruladı. Masaüstünde değerlendirme
+lisansının süresinin dolduğu uyarısı görüldü. Bu ortamda deneme durduruldu.
+
+**Kurulum kabulü açık.** P29 ilk denemede PowerShell çıkış kodu 1 ile
+durdu. Olay kaydında `kur.ps1` için bir çağrı, `kaldir.ps1` için sıfır
+çağrı bulundu. Etkin ilke `Restricted` idi. İlk çalıştırmada PowerShell
+hata metni saklanmadığı için neden kesinleştirilemedi. İlke değişmedi,
+kurulum tekrarlanmadı ve kabul raporu üretilmedi. Sonraki denemelerde
+[araç](../scripts/p29-cihaz.py) sürüm sorgusu, kurulum ve kaldırma
+hatalarını ayrı bildirir. Alt sürecin çıktısını ve yerel yolları yazmaz.
+
+İkinci denemede doğrulanmış paketteki iki ikili doğrudan çalıştırıldı.
+Geçici kullanıcı dizini ve yalnız Windows sistem dizinlerinden oluşan
+PATH kullanıldı. Bu ölçüm kurucu, manifest veya kaldırma sonucunu kapsamaz.
+
+| Kontrol | Gözlem |
+|---|---|
+| İmza ve paket | Ed25519, iki ikilinin SHA-256 özetleri ve kaynak beyanı doğrulandı. `SHA256SUMS` özeti `551c47b917fdc88c25e9b2579668e87b601a6ba25ce141821b0c98df048c2e3e`. |
+| CLI | `1.0.0-dev`, rc.5 kaynağı ve `dirty=false`. Örnek program `Dünyaya merhaba` ve satır sonu üretti. |
+| LSP | CLI ile aynı derleme, `didOpen` için aynı URI'de tek `A001`, başarılı kapanış. Doğrudan çalıştırma denemesi 0 ile çıktı. |
+
+Tam kabul, geçerli lisanslı bir istemcide ve mevcut ilkenin betiklere
+izin verdiği bir ortamda [Windows denemesinin](#windows-10-22h2-x64)
+başarıyla tamamlanmasını gerektirir. Güvenlik ayarlarını değiştirmeyin.
+
+## K-496 · Ubuntu 24.04.5
+
+15 Aralık 2026'da standart kullanıcıyla, ağ bağlantısı olmayan QEMU TCG
+x86_64 sanal makinesinde Linux `6.8.0-155-generic` ve glibc 2.39 kullanıldı.
+[Anonim raporda](urunlesme-p29-ubuntu-20261215.json) dağıtım sürümü `24.04`,
+çekirdek sürümü sayısal bölümüyle `6.8.0-155` olarak kayıtlıdır.
+
+Ed25519 imzası ve iki ikilinin SHA-256 özetleri doğrulandı. Geçici dizine
+kurulan `dil` örnek programda `Dünyaya merhaba` yazdı. `dillsp` aynı
+derleme kimliğini bildirdi ve `didOpen` sonrasında `A001` tanısını verdi.
+Kaldırma sonunda iki ikili ve manifest silindi. Altı adımın çıkış kodu 0.
+Bu deneme fiziksel cihaz, asgari Linux çekirdeği veya performans kanıtı
+sağlamaz. `zee-v1.0.0-rc.5-linux-x86_64.tar.gz` arşivinin SHA-256 özeti
+`d63ff36e6d612baa030eb83804638e8510fc62504c414b4525453cf9638e66d1`.
+
+## K-478 · macOS 26.6.2
+
+14 Aralık 2026'da imzalı rc.5 paketini fiziksel Mac'te sınadık.
+15 Aralık'ta aynı paketle deneme tekrar geçti. Bu sonuç macOS 15
+denemesini kapsamaz.
 
 [Anonim kayıtta](urunlesme-p29-macos-20261214.json) tam CLI/LSP özetleri,
 yayıncı anahtarı kimliği, provenance özeti ve çıkış kodları yer alır.
@@ -61,48 +161,75 @@ ZIP ve rapor özetlerini ayrı tutar. Kapsayıcılar ana sistemin çekirdeğini
 paylaşır. Bu provalar fiziksel Windows masaüstünde kurulumu, `didOpen`
 tanısını veya desteklenen en eski işletim sistemi sürümünü sınamadı.
 
-## Windows üzerinde tek komutla deneme
+## Sistem sürümünü sınama
 
-İsteğe bağlı fiziksel cihaz denemesinde x86_64 masaüstü Windows'ta
-standart kullanıcı oturumunu ve güvenilir bir Zee kaynak kopyasını
-kullanın. 64 bit Python 3.10+, sistem Windows PowerShell ve güvenilir
-bir OpenSSL 3+ gereklidir. Python ile OpenSSL denetim araçlarıdır.
-Normal kurulum [sürüm rehberinde](surum-runbook.md) anlatılır.
-`zee-v1.0.0-rc.5-windows-x86_64.tar.gz` arşivinin SHA-256 özetini
-`7a6b80b830db7c8b7da9b4fcb8dec2403e162806a08ab94e1d57c0dc3f637587`
-ile karşılaştırın. Arşivi boş bir dizine açın. Depo kökünde aşağıdaki komuttaki
-paket ve OpenSSL yollarını kendi dizinlerinizle değiştirin.
+Güvenilir bir K-496 kaynak kopyasında depo kökünden çalışın. Her sistem
+için ilgili rc.5 arşivinin SHA-256 özetini karşılaştırın ve arşivi
+boş bir dizine açın. Standart kullanıcı oturumu, 64 bit Python 3.10+
+ve paket dizini dışında güvenilir bir OpenSSL 3+ kurulumunu kullanın.
+Örneklerdeki paket ve OpenSSL yollarını kendi dizinlerinize uyarlayın.
+Rapor için var olmayan bir dosya seçin.
+
+### Windows 10 22H2 x64
+
+`zee-v1.0.0-rc.5-windows-x86_64.tar.gz` arşivinin SHA-256 özeti
+`7a6b80b830db7c8b7da9b4fcb8dec2403e162806a08ab94e1d57c0dc3f637587`.
+Windows PowerShell'de çalıştırın.
 
 ```powershell
-py -3 -I -B scripts/p29-cihaz.py --artefakt C:\Zee\rc5 --sha 3fe51d56b6f2f1deda571fe2d45a457c6a1ca090 --openssl "C:\Program Files\OpenSSL-Win64\bin\openssl.exe" --rapor p29-windows.json
+py -3 -I -B scripts/p29-cihaz.py --windows-10-22h2 --artefakt C:\Zee\rc5 --sha 3fe51d56b6f2f1deda571fe2d45a457c6a1ca090 --openssl "C:\Program Files\OpenSSL-Win64\bin\openssl.exe" --rapor "$HOME\p29-windows-10-22h2.json"
 ```
 
-[Denetleyici](../scripts/p29-cihaz.py), [yayıncı anahtarı](yayinci-anahtari-v1.txt)
-ile `SHA256SUMS` imzasını ve iki ikilinin özetini doğrular. İmza kapsamı
-`SHA256SUMS` dosyasıdır. `provenance.intoto.json` içindeki kaynak, hedef,
-iki klon beyanı ve dosya özetleri ayrıca karşılaştırılır. Yeni sürümde
-`--sha` için bağımsız doğrulanmış etiketin tam kaynak SHA'sını kullanın.
+Bu kip `ProductType=1`, x64 mimarisi, `10.0.19045`, `DisplayVersion=22H2`
+ve sayısal güncelleme numarasını (UBR) arar. Üretici, cihaz modeli
+ve sanallaştırma bilgilerini sorgulamaz.
 
-Araç boş ev ve geçici dizinler açar. Windows PATH'inde yalnız sistem dizinleri
-vardır. `kur.ps1`, yukarıdaki CLI/LSP denemesi ve `kaldir.ps1` geçici alanda
-çalışır. macOS arm64 üzerinde aynı seçeneklerle `python3` ve Mac paketini
-kullanın. Başarı kaydı yalnız tüm adımlar geçtiğinde yeni dosyaya yazılır.
-PowerShell ilkesi, sanallaştırma koruması veya karantina engelinde durun,
-güvenlik ayarlarını değiştirmeyin.
+### Ubuntu 24.04 x86_64
+
+Bu kip Ubuntu 24.04 ve glibc 2.39 gerektirir.
+
+```sh
+python3 -I -B scripts/p29-cihaz.py --ubuntu-24-04 \
+  --artefakt "$HOME/zee-rc5-linux-x86_64" \
+  --sha 3fe51d56b6f2f1deda571fe2d45a457c6a1ca090 \
+  --openssl /usr/bin/openssl --rapor "$HOME/p29-ubuntu-24-04.json"
+```
+
+### macOS 15 arm64
+
+`sw_vers` tarafından bildirilen sürüm 15.x olmalıdır.
+
+```sh
+python3 -I -B scripts/p29-cihaz.py --macos-15 \
+  --artefakt "$HOME/zee-rc5-macos-arm64" \
+  --sha 3fe51d56b6f2f1deda571fe2d45a457c6a1ca090 \
+  --openssl /opt/homebrew/opt/openssl@3/bin/openssl --rapor "$HOME/p29-macos-15.json"
+```
 
 ## Kanıtı değerlendirme
 
+[Denetleyici](../scripts/p29-cihaz.py) [yayıncı anahtarıyla](yayinci-anahtari-v1.txt)
+`SHA256SUMS` imzasını ve iki ikilinin özetini doğrular. `provenance.intoto.json`
+içindeki kaynak, hedef, iki klon beyanı ve dosya özetleri ayrıca
+karşılaştırılır. Yeni sürümde `--sha` için bağımsız doğrulanmış
+etiketin tam kaynak SHA'sını kullanın.
+
+Araç boş ev ve geçici dizinler açar. Kurulum, program, CLI/LSP ve kaldırma
+sınamaları Rust araçları PATH dışında tutularak yapılır. PowerShell ilkesi
+veya karantina engelinde durun. Güvenlik ayarlarını değiştirmeyin.
+
+- Üç sürüm seçeneğinden yalnız birini verin. Her biri fiziksel veya sanal
+  makinede çalışır. Rapor `fiziksel_cihaz_kaniti` alanında `false` taşır.
+  Bilinen CI ve kapsayıcı işaretleri reddedilir. CI tatbikatı ayrı izlenir.
+- Sürüm seçeneği verilmezse önceki fiziksel Mac veya Windows denemesi
+  çalışır. Bu kip sanallaştırma belirtisinde durur. Bazı fiziksel Windows
+  cihazlarında da hypervisor etkin olabilir. Sonuç bu durumda belirsiz kalır.
+- Başarı kaydı tüm adımlar geçince `sahip-incelemesi-gerekli` durumuyla
+  oluşturulur. Ortamı, sürümü ve test kapsamını ayrıca doğrulayın.
+  Yalnız anonim JSON ve kapsamı paylaşın. Kullanıcı adı, cihaz kimliği,
+  kişisel yol veya ham günlük eklemeyin.
 - Windows paketinin imzası ve özetleri doğrulandı. macOS üzerinde PowerShell
   ile kurulum, manifest ve kaldırma geçti. Bu denemede `.exe` çalıştırılmadı.
-- CI, bilinen sanal ortam işaretleri, Windows sunucusu, farklı işlemci mimarisi
-  ve hypervisor bildirimi reddedilir. Windows'ta bazı fiziksel cihazlarda da
-  hypervisor etkin olabilir. Bu durumda sonuç belirsiz kalır.
-- Donanım kontrolü tek başına fiziksel cihazı kanıtlayamaz. Kayıt
-  `sahip-incelemesi-gerekli` durumundadır. Cihaz sahibi fiziksel cihazda
-  çalıştırıldığını, işletim sistemi sürümünü ve temiz ortamı ayrıca doğrular.
-  VM veya kapsayıcı kaydı fiziksel cihaz kanıtı sayılmaz. Yalnız anonim
-  JSON ve bu kapsamı paylaşın. Kullanıcı adı, cihaz kimliği, kişisel
-  yol veya ham günlük eklemeyin.
 - [Olumlu ve olumsuz testler](../scripts/tests/p29-cihaz-test.py) için
   `python3 -I -B scripts/tests/p29-cihaz-test.py` çalıştırın.
   Gerekiyorsa test için `ZEE_OPENSSL` ile güvenilir OpenSSL 3+ yolunu verin.

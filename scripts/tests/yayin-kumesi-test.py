@@ -45,12 +45,29 @@ class Yayin(unittest.TestCase):
             konu.append({"name": ad, "digest": {"sha256": sha(veri)}})
             ag.append({"type": "software_File", "spdxId": kaynak + "/file/" + ad, "name": ad, "verifiedUsing": [
                 {"type": "Hash", "algorithm": "sha256", "hashValue": sha(veri)}]})
-        sistem = ARAC["ISLETIM"][dizin.name.removeprefix(f"surum-{SHA}-")]
-        prova = self.prova / f"calisma-ortami-{SHA}-{sistem}"
-        prova.mkdir(parents=True, exist_ok=True)
-        rapor = {"sema": "zee-calisma-ortami-1", "sonuc": "gecti", "git_sha": SHA,
-                 "ikililer": {k["name"]: k["digest"] for k in konu}}
-        (prova / "calisma-ortami.json").write_text(json.dumps(rapor), encoding="utf-8")
+        ad = dizin.name.removeprefix(f"surum-{SHA}-")
+        sistem = ARAC["ISLETIM"][ad]
+        for isim in (sistem, ARAC["EK_SISTEM"].get(ad)):
+            if isim is None:
+                continue
+            prova = self.prova / f"calisma-ortami-{SHA}-{isim}"
+            prova.mkdir(parents=True, exist_ok=True)
+            kimlik = {"schema": "zee-build-v1", "source_sha": SHA, "version": surum,
+                      "channel": "development" if surum == DEV else "stable",
+                      "dirty": False, "source_date": "2026-12-15"}
+            rapor = {"sema": "zee-calisma-ortami-1", "sonuc": "gecti", "git_sha": SHA,
+                     "os": sistem + ("-15.7-arm64" if isim == "macos-15" else "-test"),
+                     "mimari": ARAC["MIMARI"][sistem],
+                     "ikililer": {k["name"]: {**k["digest"], "dogrudan": ["KERNEL32.dll"]}
+                                  for k in konu},
+                     "prova": {"derleme": kimlik, "rust_araclari": "yok", "program_exit": 0,
+                               "program_ciktisi": "Dünyaya merhaba\n", "didOpen": "A001",
+                               "lsp_initialize_shutdown_exit": "gecti", "lsp_cli_ayni_derleme": True}}
+            if isim == "ubuntu-24.04":
+                rapor["dagitim"] = {"id": "ubuntu", "surum": "24.04"}
+            if sistem == "Windows":
+                rapor["crt_sozlesmesi"] = "statik-crt-import-yok"
+            (prova / "calisma-ortami.json").write_text(json.dumps(rapor), encoding="utf-8")
         (dizin / "SHA256SUMS").write_bytes(toplam)
         (dizin / "sbom.spdx.json").write_text(json.dumps({"@graph": ag}), encoding="utf-8")
         args = {"gitCommit": SHA, "buildEnvironment": {"gitCommit": SHA},
@@ -79,6 +96,25 @@ class Yayin(unittest.TestCase):
             self.yaz(self.kok / f"surum-{SHA}-{ad}", hedef, "1.0.0")
         self.denetle("v1.0.0", "1.0.0")
 
+    def test_hazirlik_surumu_bes_ortamda_da_kararli_yayin_sayilmaz(self):
+        for ad, hedef in ARAC["HEDEFLER"].items():
+            self.yaz(self.kok / f"surum-{SHA}-{ad}", hedef, "1.0.0")
+        for dosya in self.prova.glob("*/calisma-ortami.json"):
+            veri = json.loads(dosya.read_bytes())
+            veri["prova"]["derleme"]["channel"] = "beta"
+            dosya.write_text(json.dumps(veri), encoding="utf-8")
+        for ad, sistem in ARAC["ISLETIM"].items():
+            for ortam in (sistem, ARAC["EK_SISTEM"].get(ad)):
+                if ortam is None:
+                    continue
+                dosya = self.prova / f"calisma-ortami-{SHA}-{ortam}" / "calisma-ortami.json"
+                veri = json.loads(dosya.read_bytes())
+                ozetler = {k: v["sha256"] for k, v in veri["ikililer"].items()}
+                kimlik = ARAC["tatbikat_denetle"](self.prova, ortam, sistem, SHA, "1.0.0", False, ozetler)
+                self.assertEqual(kimlik["channel"], "beta")
+        with self.assertRaisesRegex(ValueError, "derleme kanalı"):
+            self.denetle("v1.0.0", "1.0.0")
+
     def test_eksik_fazla_ve_yanlis_platform(self):
         baska = self.win.rename(self.kok / "baska")
         with self.assertRaisesRegex(ValueError, "platform"):
@@ -100,6 +136,60 @@ class Yayin(unittest.TestCase):
         rapor.write_text(json.dumps(veri), encoding="utf-8")
         with self.assertRaisesRegex(ValueError, "tatbikat"):
             self.denetle()
+
+    def test_bes_ortam_tam_kume(self):
+        mac = self.prova / f"calisma-ortami-{SHA}-macos-15"
+        yedek = mac.rename(self.kok.parent / "yedek")
+        with self.assertRaisesRegex(ValueError, "tatbikat kümesi"):
+            self.denetle()
+        yedek.rename(mac)
+        (self.prova / "eski").mkdir()
+        with self.assertRaisesRegex(ValueError, "tatbikat kümesi"):
+            self.denetle()
+
+    def test_tatbikat_kaynak_sistem_ve_davranis_kaniti(self):
+        for ad, alan, deger in [
+            ("Windows", "crt_sozlesmesi", "eksik"),
+            ("Windows", "ikililer/dil.exe/dogrudan", ["VCRUNTIME140.dll"]),
+            ("Windows", "mimari", "ARM64"),
+            ("Windows", "ikililer/dil.exe/dogrudan", []),
+            ("Linux", "os", "Windows-11"),
+            ("ubuntu-24.04", "dagitim/surum", "26.04"),
+            ("macos-15", "os", "macOS-26.0"),
+            ("macos-15", "ikililer/dillsp/sha256", "0" * 64),
+            ("macOS", "prova/derleme/source_sha", "2" * 40),
+            ("macOS", "prova/derleme/source_date", "2026-12-16"),
+            ("Linux", "prova/derleme/channel", "stable"),
+            ("macOS", "prova/derleme/version", "1.0.0"),
+            ("Windows", "prova/derleme/dirty", 0),
+            ("Linux", "prova/rust_araclari", "var"),
+            ("ubuntu-24.04", "prova/program_exit", False),
+            ("Linux", "prova/program_ciktisi", ""),
+            ("Windows", "prova/didOpen", "A002"),
+            ("macOS", "prova/lsp_initialize_shutdown_exit", "kaldi"),
+            ("macos-15", "prova/lsp_cli_ayni_derleme", 1),
+        ]:
+            with self.subTest(ad=ad, alan=alan):
+                yol = self.prova / f"calisma-ortami-{SHA}-{ad}" / "calisma-ortami.json"
+                eski = yol.read_bytes()
+                veri = kayit = json.loads(eski)
+                *bas, son = alan.split("/")
+                for anahtar in bas:
+                    kayit = kayit[anahtar]
+                kayit[son] = deger
+                yol.write_text(json.dumps(veri), encoding="utf-8")
+                with self.assertRaises(ValueError):
+                    self.denetle()
+                yol.write_bytes(eski)
+
+    def test_yinelenen_alan_reddi(self):
+        for ad in ("provenance.intoto.json", "sbom.spdx.json"):
+            yol = self.win / ad
+            eski = yol.read_bytes()
+            yol.write_bytes(b'{"isim":1,"isim":1,' + eski[1:])
+            with self.assertRaisesRegex(ValueError, "Yinelenen"):
+                self.denetle()
+            yol.write_bytes(eski)
 
     def test_uyusmayan_kanit(self):
         for ad, once, sonra in [

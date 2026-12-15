@@ -126,31 +126,81 @@ DLL listesi [resmî dumpbin sözleşmesine](https://learn.microsoft.com/en-us/cp
 dayanır. Python ve inceleme araçları kanıt üreticisidir; Zee programının
 runtime bağımlılığı olarak sunulmaz.
 
-Ayrı çocuk süreçlerinin PATH'i yalnız sistem dizinleridir; `rustc`, `cargo`,
-`rustup` bulunursa prova reddedilir. `dil sürüm`, exact merhaba-dünya çıktısı
-ve gerçek `dillsp` initialize/shutdown/exit yanıtları kontrol edilir.
-`zee-calisma-ortami-1` raporu başarılı/başarısız durum, kaynak SHA, ikili
-hash'leri, OS/mimari, doğrudan kitaplıklar, ABI header gözlemleri ve prova
-sınırını taşır. Hata raporu başarı gibi sunulmaz.
+K-496 ile her prova, kurulu ikilileri yalnız sistem dizinlerini içeren
+bir PATH ile çalıştırır. PATH'te `rustc`, `cargo` veya `rustup` varsa
+prova durur. `dil sürüm --json` yanıtındaki kaynak SHA'sı ve sürüm
+paketle eşleşmeli, `dirty` değeri `false` olmalıdır. Örnek program
+`Dünyaya merhaba` ve bir satır sonu yazmalıdır.
 
-`kurulum-tatbikati` bu kapıyı üç platformda kurulu ikili üzerinde çalıştırır;
-rapor exact commit+OS adıyla 90 günlük ayrı artefakta gider. Sürüm artefakt
-kümesi/SBOM şeması değişmez. Saf ret regresyonları
-`scripts/tests/calisma-ortami-test.py` ile farklı kaynak, değiştirilmiş ikili
-ve yinelenen checksum'ı çalıştırmadan reddetmeyi kanıtlar.
+Dil sunucusu `initialize` yanıtında CLI ile aynı derleme kimliğini
+bildirir. `initialized` ve `textDocument/didOpen` ile gönderilen
+`bilinmeyeni yaz` belgesi için aynı URI'de tek `A001` tanısı beklenir.
+`shutdown` yanıtı `null` olmalı ve `exit` sonrasında süreç başarıyla
+kapanmalıdır. [CI](../scripts/calisma-ortami-denetle.py) ve
+[P29](../scripts/p29-cihaz.py) bu denetimleri aynı kodla yapar.
 
-İlk macOS prova K-191'in exact release ikililerinde geçti. Güncel üç platform sonuçları aşağıdaki kalıcı deftere kaydedildi. Builder'da Rust'ın kurulu
-olmaya devam etmesi, minimum OS ve gerçek linker/SDK üretim provenance'ı
-ayrı açık sınırlardır; PATH yalıtımı bunların yerine geçmez.
+[Kurulum tatbikatı](../.github/workflows/kurulum-tatbikati.yml) her
+kaynak SHA'sı için beş `zee-calisma-ortami-1` raporu üretir. Raporlar
+işletim sistemi, mimari, ikili özetleri, doğrudan kitaplıklar, ABI
+başlıkları ve deneme sonucunu içerir. Üç ana iş raporla birlikte
+`surum/` dizinini saklar. Diğer iki iş ilgili dizini indirir ve
+yeniden derlemeden sınar. CI kayıtlarının saklama süresi 90 gündür.
+
+| Rapor adının son eki | Sınanan ikililerin kaynağı |
+|---|---|
+| `Linux`, `macOS`, `Windows` | İlgili platformun kendi çift klon derlemesi |
+| `ubuntu-24.04` | Linux x86_64 tatbikatı |
+| `macos-15` | macOS arm64 tatbikatı |
+
+[Yayın denetimi](../scripts/yayin-kumesi.py) beş raporda ortak derleme
+kimliğini ve platform başına iki ikilinin yayın paketiyle SHA-256
+eşliğini arar. Windows'ta dinamik CRT içe aktarımı reddedilir.
+PATH yalıtımı, temiz makine ve kullanılan SDK ayrı kanıtlardır.
+[Ortam testleri](../scripts/tests/calisma-ortami-test.py) farklı kaynak,
+değiştirilmiş ikili ve yinelenen özet kaydında denetimin nasıl durduğunu
+sınar.
+
+### P29 sistem denemeleri
+
+Aşağıdaki sürümler kabul hedefidir. İmzalı paketi uygun sistemde
+[sistem denetleyicisiyle](../scripts/p29-cihaz.py) sına. Her koşuda
+yalnız bir sistem seçeneği kullan. Bu kipler fiziksel veya sanal
+makineye izin verir. CI ve kapsayıcıdan P29 kaydı alınmaz.
+
+| Sistem | Seçenek | Denetlenen sürüm |
+|---|---|---|
+| Ubuntu x86_64 | `--ubuntu-24-04` | Ubuntu 24.04 ve glibc 2.39. Çekirdek sürümü ayrıca kaydedilir. |
+| macOS arm64 | `--macos-15` | macOS 15.x. İkilideki `minos` başlığı tek başına kabul sağlamaz. |
+| Windows x64 masaüstü | `--windows-10-22h2` | Windows 10 22H2, istemci, derleme 19045 ve güncelleme numarası (UBR). Windows Server kapsam dışıdır. |
+
+`--artefakt` için açılan paket dizinini, `--sha` için bağımsız
+doğrulanan tam kaynak SHA'sını, `--openssl` için paket dışındaki
+güvenilir OpenSSL 3+ ikilisinin mutlak yolunu ve `--rapor` için yeni
+bir dosya adı ver. Betik yayıncı imzasını ve paket kimliğini denetler.
+Geçici kurulumda iki ikiliyi ve manifesti kontrol eder, program ve
+LSP denemelerinden sonra kaldırmayı doğrular.
+
+Sistem raporu `fiziksel_cihaz_kaniti: false` ve
+`sahip-incelemesi-gerekli` durumunu taşır. İşletim sistemi ve temiz
+ortam için sahip incelemesini ayrıca kaydet. [K-494](kararli-v1-kanitlari.md)
+yalnız kararlı `v1.0.0` için fiziksel Windows koşulunu kaldırdı.
+Windows istemci denemesi beş CI raporundan ayrı değerlendirilir.
+
+### K-192 tarihsel kanıtları
+
+İlk macOS provası K-191'in sürüm ikililerinde geçti. Önceki üç
+platformlu tatbikatlar kendi kaynaklarıyla [kanıt defterinde](derleme-platform-kaniti-v1.tsv)
+izlenir. K-496 koşulları geçmiş kayıtlara uygulanmaz.
 
 İlk uzak tatbikat `3bf59d6dd4641ba91fa983048f051cbbda6b70d3` kaynağında
 Linux/macOS workflow'u geçti; Windows raporundaki program/LSP sonucu geçti,
 ama log satırının CP1252 kodlanması workflow'u kırdı. K-192 log özeti ASCII,
 JSON raporu UTF-8 olarak ayrıldı; ret regresyonları `PYTHONIOENCODING=ascii:strict`
-altında da çalışır. Güncel `30dcfae` kaynağında üç platform koşusu geçti.
+altında da çalışır. Ardından `30dcfae` kaynağında üç platform koşusu geçti.
 
-Linux `dil` doğrudan `libssl.so.3`/`libcrypto.so.3` ister; Windows ikilileri
-`VCRUNTIME140.dll` ve UCRT/API-set kitaplıklarını ister. Bu gerçek bağımlılıklar
+Bu kaynaktaki Linux `dil` ikilisi doğrudan `libssl.so.3` ve
+`libcrypto.so.3` gerektiriyordu. O tarihte Windows ikilileri
+`VCRUNTIME140.dll` ve UCRT/API-set kitaplıklarını gerektiriyordu. Bu gerçek bağımlılıklar
 "yalnız tek statik ikili" sözü değildir. DLL/ELF listesi runtime yükleme
 başarısıyla birlikte değerlendirilir. Ayrı tatbikat artefaktı JSON ile o
 koşunun mevcut `surum/` kümesini birlikte saklar; böylece indirilen byte'lar

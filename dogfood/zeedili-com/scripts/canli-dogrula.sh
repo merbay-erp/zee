@@ -16,7 +16,7 @@ done
 [[ "$(curl "${R[@]}" -o /dev/null -w '%{http_code}' https://zeedili.com/playground)" == 308 ]]
 [[ "$(curl "${R[@]}" -o /dev/null -w '%{http_code}' https://zeedili.com/belge/dil-turu)" == 308 ]]
 [[ "$(curl "${R[@]}" -o /dev/null -w '%{redirect_url}' https://www.zeedili.com/)" == https://zeedili.com/ ]]
-wasm_basligi="$(curl "${R[@]}" -I "https://zeedili.com/assets/playground/dil.wasm?v=k188p2")"
+wasm_basligi="$(curl "${R[@]}" -I "https://zeedili.com/assets/playground/dil.wasm?v=k500")"
 grep -qi '^content-type: application/wasm' <<<"$wasm_basligi"
 ana_basligi="$(curl "${R[@]}" -I https://zeedili.com/)"
 grep -qi "^content-security-policy:.*'wasm-unsafe-eval'" <<<"$ana_basligi"

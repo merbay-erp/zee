@@ -1,10 +1,48 @@
 # Kararlı V1 için kanıt durumu
 
-15 Aralık 2026 · K-477–K-494 · [39 işin kaydı](urunlesme-plan-v1.tsv) · [Sürüm kapıları](v1-surum-kapilari.md)
+15 Aralık 2026 · K-477–K-501 · [39 işin kaydı](urunlesme-plan-v1.tsv) · [Sürüm kapıları](v1-surum-kapilari.md)
 
-**Karar açık.** İmzalı [v1.0.0-rc.5](https://github.com/merbay-erp/zee/releases/tag/v1.0.0-rc.5)
+**1.0.0 hazırlanıyor.** [K-499](urunlesme-p28-k481.md) ile yeni dört
+haftalık gözlem aranmaz. K-500 kapsamında proje sahibi 1.0.0 kaynağının
+hazırlanmasını ve test edilmesini, açık kabuller tamamlanana kadar
+etiketin bekletilmesini istedi. Windows 10 kurulumu, ürün ve sağlayıcı
+geçişleri, bağımsız güvenlik ve kriptografi incelemeleri ile GB-109
+ve GB-131'in değerlendirmesi açık. Etiketsiz derlemenin kanalı `beta`.
+
+**Yayın bekliyor.** İmzalı [v1.0.0-rc.5](https://github.com/merbay-erp/zee/releases/tag/v1.0.0-rc.5)
 ön sürümdür. Kararlı etiketten önce aşağıdaki kanıtlar aynı karar dosyasında
 değerlendirilir. Başka bir kaynağa ait ölçüm yeni etikete taşınmaz.
+
+## K-501 · İmzalı adayın ek CI kanıtı
+
+[Ubuntu 24.04 ve macOS 15.8.3](urunlesme-p29-cihaz-kabul.md) üzerinde
+rc.5 paketleri yeniden kuruldu, program ve LSP sınandı, kaldırma geçti.
+Bu sonuçlar asgari sistem kararı veya kararlı yayın kabulü sağlamaz.
+
+## K-497 · Ürün aktarımı
+
+[İki ayrı gözlem](oncelikli-backlog.md) kararlı sürüm kararında
+değerlendirilecek. Dört ilgili test geçti. IMAP APPEND beklemesinin ve
+SMTP DATA son yanıtındaki kopmanın kök nedeni açık. Alınan örnekte
+TLS tamponu ölçülmedi. Ürün ekibinin bildirdiği sonuçlar tekrar
+doğrulamasından ayrı tutulur.
+
+## K-496 · Platform ve paket denetimleri
+
+Windows alt hedefi [Windows 10 22H2 x64](urunlesme-p29-cihaz-kabul.md).
+Sanal makine kabul edilir. Sunucu ve kapsayıcı sonuçları ayrı tutulur.
+İmzalı rc.5 paketi için ağsız Ubuntu 24.04.5 denemesi ve macOS 26.6.2
+tekrarı geçti. Windows 10 `19045.2006` üzerinde imza, doğrudan CLI ve
+LSP denemesi geçti. PowerShell kurulum çağrısı 1 ile sonlandı. Kurulum
+ve kaldırma kabulü açık. Bu ölçümler yalnız rc.5 ikililerini kapsar.
+
+14 Aralık rc.5 Linux ve macOS arşivlerindeki dört ikilinin dosya kipi
+`0644` idi. [Kurucu](../scripts/kur.sh) bu dosyaları `0755` ile kurar.
+Yeni [arşiv denetimi](../scripts/yayin-arsivleri.py) özgün arşivleri izin
+nedeniyle reddetti. Aynı 21 dosya Unix ikililerine çalıştırma izni
+verilerek yerelde yeniden paketlendiğinde denetim geçti. Yayımlanmış
+dosyalar değiştirilmedi. Kararlı sürüm için yeni [tatbikat ve yayın
+sırası](surum-runbook.md) kendi kaynağında uygulanacak.
 
 ## K-494 · v1.0.0 için kabul kapsamı
 
@@ -23,15 +61,15 @@ kapsamını gösterir.
   yalnız kendi ortamlarını kanıtlar.
 
 Muafiyetler test başarısı olarak sayılmaz. [Karar günlüğü](../kararlar/gunluk.md)
-ve [sürüm sırası](surum-runbook.md) aynı kapsamı izler. K-333 kapsamındaki
-gözlem kararı, ürün sahibinin kabulü, bağımsız inceleme ve son kaynak
+ve [sürüm sırası](surum-runbook.md) aynı kapsamı izler. Ürün sahibinin
+kabulü, bağımsız inceleme ve son kaynak
 doğrulamaları ayrıca gerekir.
 
 | Kapı | Doğrulanan kapsam | Kalan iş |
 |---|---|---|
 | P27, V1-P0-07 ve V1-P1-05 | [Onamlı oturum aracı](usability-kiti.md) ve [15 sentetik formun sayımı](usability-sonuclari/ozet-sablonu.md) | v1.0.0 için muaf. Gerçek katılım 0/10 öğrenci ve 0/5 profesyonel. Araştırma açık. |
-| P28 | [14 Ekim–11 Kasım gözlemi](urunlesme-p28-k481.md) 135 commit üzerinde doğrulandı. | Sonraki ekler ayrı. Yeni pencere kararı K-333 kapsamında proje yönetiminde. İnsan verisi sözdizimini değiştirirse K-174 yeniden başlar. |
-| P29 | [Mac deneyi ve iki Windows konteyneri](urunlesme-p29-cihaz-kabul.md), üç platformda CI tatbikatı | En düşük desteklenen sistemlerde kabul ve son paketlerin doğrulanması |
+| P28 | [14 Ekim–11 Kasım gözlemi](urunlesme-p28-k481.md) 135 commit üzerinde doğrulandı. | Sonraki ekler ayrı. K-499 uyarınca v1.0.0 için ek süre aranmaz. İnsan verisi sözdizimini değiştirirse K-174 yeniden başlar. |
+| P29 | [Ubuntu, Mac, Windows 10 üzerinde doğrudan çalışma ve iki Windows konteyneri](urunlesme-p29-cihaz-kabul.md), üç platformda CI tatbikatı | En düşük desteklenen sistemlerde kabul ve son paketlerin doğrulanması |
 | P05, P31, P34 | [Geçişler, PostgreSQL ve hizmet kesintileri](urunlesme-k479-yerel-kabul-20261214.md). [Altı paketle rc.4 ve rc.5](urunlesme-p08-kabul-20261019.md) her turda 343/343 geçti. K-493 ile iki anonim örnekte üç PostgreSQL yedeği geri yüklendi. | Ürün ve kanal geçişi, geri dönüş, gerçek sağlayıcı, sistem çözümleyicisi ve P33 dahil kalan hata senaryoları |
 | P33 ve güvenlik | K-362 ve K-363 ile beş alanın dördü. GB-217 için [iki Linux hizmeti](../adr/193-isletim-sistemi-izolasyonu.md) geçti. [Bulgu kaydı](guvenlik-bulgulari-v1.tsv) önem ve durum bilgisini taşır. | GB-109 dosya yetkinliği incelemesi, bağımsız güvenlik değerlendirmesi, GB-131 için yönetilen ref ve önbellek teyidi. Süreç içi yalıtım ve diğer sistemler bu ölçümün dışında. |
 | P08, P24 ve P39 | [Beş anonim ürün](urunlesme-p08-kabul-20261019.md), [sınırlı pilot](urun-destek-politikasi.md), MIT, [sabit yayıncı ve imzalı kanal](../adr/156-yayin-kanali-ve-yayinci-anahtari.md) | Kararlı paketin kanıtı ve duyurusu sürüm gününe aittir. Pilotun kapsamı aynı kalır. |

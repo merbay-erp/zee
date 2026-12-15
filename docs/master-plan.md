@@ -23,6 +23,22 @@ ayrı veritabanlarına geri yüklendi.
 oturumu ile fiziksel Windows kabulü yalnız kararlı v1.0.0 için
 yayın koşullarından çıkarıldı. Bağımsız denetim, ürün geçişleri,
 minimum sistem sürümleri ve son paketlerin doğrulanması açık.
+[K-499](urunlesme-p28-k481.md) ile v1.0.0 için K-333 sonrasında
+yeni dört haftalık süre aranmaz. K-500 ile kaynak sürümü 1.0.0 oldu.
+Etiketsiz derleme `beta` kanalında. Açık kabuller tamamlanana kadar
+etiket ve yayın bekliyor.
+
+K-496 ile [Windows 10 22H2 x64 istemci denemesi](urunlesme-p29-cihaz-kabul.md)
+tanımlandı. Windows'ta imzalı rc.5 ikilileri doğrudan çalıştı.
+Kurulum aşaması başarısız oldu. Ubuntu 24.04.5 denemesi geçti.
+[K-501](urunlesme-p29-cihaz-kabul.md) ile aynı adayın Unix paketleri
+Ubuntu 24.04 ve macOS 15.8.3 üzerinde CI'da da doğrulandı.
+[Kurulum ve yayın araçları](surum-runbook.md) aynı ikililer için beş
+ortamın kanıtını ve üç son arşivin içeriğini denetler.
+
+[K-497](oncelikli-backlog.md) rc.5'teki aralıklı IMAP APPEND ve SMTP
+DATA yanıt sorunlarını izler. Boyut sınırı iki turda doğru uygulandı.
+Zaman aşımı ve bağlantının kapanması henüz açıklanmadı.
 
 14 Aralık 2026'da `5f60c9b6` üzerinde
 [37 ortam testinin tamamı](p36-ignored-kampanyasi-20261214.md)
@@ -297,6 +313,14 @@ yollar, 1 MiB'a kadar JSON ve 25 MiB'a kadar akışlı ikili yükleme
 gerekiyor. [DAV zamanlama POST'u](../rfcs/0047-dav-istemci-rotasi-ilk-dilim.md)
 bu ihtiyacı karşılamıyor. Bu kayıt planlama içindir. v1.0.0 için yeni
 bir koşul veya dil desteği taahhüdü getirmez.
+
+**Açık · [K-498](oncelikli-backlog.md) · ZM-419.** Ürün H, CalDAV
+rotalarında `If-Schedule-Tag-Match` ve `Schedule-Reply` okumak, GET ve
+PUT yanıtlarında `ETag` değerinden bağımsız `Schedule-Tag` yazmak istiyor.
+rc.5 bu başlıkları rotaya açmıyor. Yerel HTTP kabulü, MOVE ve COPY
+hedeflerinin doğrulanması ve otomatik zamanlama desteğinin OPTIONS ile
+duyurulması açık. Bu değerlendirme v1.0.0 için yeni bir koşul veya
+çekirdek desteği taahhüdü getirmez.
 
 K-473 ile tek bağlantı görevinde `Baytlar` üzerinden tam okuma ve ham
 yazma, dosyada 1 MiB pencere ve atomik yeni hedef uygulandı.

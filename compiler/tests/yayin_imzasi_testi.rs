@@ -182,6 +182,8 @@ fn sabit_yayinci_anahtari_ve_yayin_akisi_tutarli() {
         "for ad in linux-x86_64 macos-arm64 windows-x86_64",
         "bash scripts/imza-dogrula.sh",
         "tar -C",
+        "sha256sum zee-*.tar.gz",
+        "scripts/yayin-arsivleri.py",
         "gh api",
         "gh release create",
         "--verify-tag",

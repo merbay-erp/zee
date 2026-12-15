@@ -8,6 +8,11 @@ HEDEF="$DEPO_KOKU/compiler/target/wasm32-unknown-unknown/release/dil.wasm"
 CIKTI_KLASORU="$SITE_KOKU/static/playground"
 
 cd "$DEPO_KOKU/compiler"
+# Çevrimdışı playground ile aynı yol eşlemesini kullan.
+CARGO_ENCODED_RUSTFLAGS="$(printf '%s\037%s' \
+  "--remap-path-prefix=$DEPO_KOKU=/zee" \
+  "--remap-path-prefix=${CARGO_HOME:-$HOME/.cargo}=/cargo")"
+export CARGO_ENCODED_RUSTFLAGS
 cargo rustc --locked --release --target wasm32-unknown-unknown --lib \
   --crate-type cdylib -- -C link-arg=-zstack-size=16777216
 

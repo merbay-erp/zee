@@ -5,6 +5,37 @@
 Her sürüm: ne eklendi, ne değişti, neyin sözü verildi. Kırıcı değişiklik
 sessizce yapılamaz (master plan bölüm 23) — burada duyurulur.
 
+## v1.0.0 — 15 Aralık 2026 (hazırlanıyor)
+
+Kaynak ağacı ve dil referansı artık `1.0.0` sürümünü taşıyor. Site
+kaynağındaki ve çevrimdışı playground'daki derleyici aynı WebAssembly
+dosyasını kullanıyor. Kurulum örneği kaynak derlemesini ve imzalı adayı
+ayrı gösteriyor. Yol haritası güncel kabul koşullarını açıklıyor.
+
+Etiketsiz derleme `beta` kanalındadır. Son yayımlanan aday
+[v1.0.0-rc.5](https://github.com/merbay-erp/zee/releases/tag/v1.0.0-rc.5)
+olarak kalır. Bu hazırlık dilin sözdizimini değiştirmez ve kaynak
+göçü gerektirmez. [Açık kabuller](kararli-v1-kanitlari.md) tamamlanana
+kadar kararlı etiket bekler. [K-499](urunlesme-p28-k481.md) ile v1.0.0
+için yeni dört haftalık gözlem aranmaz.
+
+## 15 Aralık 2026 — Sürüm paketleri ve Windows 10 hedefi (geliştirme)
+
+[Windows 10 22H2 x64](urunlesme-p29-cihaz-kabul.md) istemci denemesi
+fiziksel veya sanal makinede yapılabilir. Ubuntu 24.04 ve macOS 15 için
+ayrı deneme seçenekleri eklendi. İmzalı rc.5, Ubuntu 24.04.5'te ve
+macOS 26.6.2'de kuruldu, örnek program ve editör tanısı sınanıp kaldırıldı.
+Windows 10'da aynı örnek ve tanı doğrudan çalıştırmada geçti. Kurulum
+denemesi PowerShell aşamasında durdu. Denetleyici artık Windows sürüm
+sorgusu, kurulum ve kaldırma hatalarını ayırt ediyor.
+
+K-496 ile [yayın denetimi](surum-runbook.md) komut satırı ve dil sunucusunun
+derleme kimliklerini eşleştirir. Ubuntu 24.04 ve macOS 15 üzerinde aynı
+ikili dosyalar ayrıca sınanır. Üç arşivin içeriği, özetleri ve Unix
+çalıştırma izinleri yüklemeden önce doğrulanır. Mevcut rc.5 kullanıcıları
+imzayı doğruladıktan sonra her zamanki kurulum betiğini kullanabilir.
+Kararlı sürüm henüz yayımlanmadı.
+
 ## 15 Aralık 2026 — v1.0.0 kabul kapsamı (geliştirme)
 
 [K-494 kararıyla](kararli-v1-kanitlari.md) kararlı v1.0.0 yayını için

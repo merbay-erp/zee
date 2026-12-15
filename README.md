@@ -24,8 +24,8 @@ toplam yaz
 
 ## Mevcut durum
 
-zee aktif olarak geliştiriliyor. Kaynak ağacının sürümü **1.0.0-dev**; son
-yayımlanmış sürüm adayı
+Kaynak ağacının sürümü **1.0.0**. Kararlı yayın hazırlanıyor.
+Etiketsiz derleme `beta` kanalında. Son yayımlanmış sürüm adayı
 **[v1.0.0-rc.5](https://github.com/merbay-erp/zee/releases/tag/v1.0.0-rc.5)**.
 Kararlı V1 için [kanıt durumu](docs/kararli-v1-kanitlari.md) ve
 [sürüm kapıları](docs/v1-surum-kapilari.md) ayrı izlenir.
@@ -35,7 +35,7 @@ Kararlı V1 için [kanıt durumu](docs/kararli-v1-kanitlari.md) ve
 | Dil ve araçlar | Lexer, parser, tür denetimi, yorumlayıcı, proje/paket araçları ve LSP çalışıyor. |
 | Derleme | Bootstrap derleyici Rust ile yazılıyor; araç zinciri Rust **1.93.1** sürümüne sabit. |
 | Çalıştırma | Derlenmiş `dil` ve `dillsp` için Rust kurulumu gerekmiyor; sistem kitaplığı gereksinimleri platforma bağlı. |
-| Platformlar | v1.0.0-rc.5 için Linux x86_64, macOS arm64 ve Windows x86_64 imzalı paketleri var; kurulum tatbikatı üç platformda geçti. |
+| Platformlar | v1.0.0-rc.5 imzalı Linux x86_64, macOS arm64 ve Windows x86_64 paketlerinin kurulum tatbikatı geçti. [Windows 10 22H2 x64 denemesinde](docs/urunlesme-p29-cihaz-kabul.md) CLI ve LSP doğrudan çalıştı. İstemcide kurulum kabulü açık. |
 | Açık işler | Bağımsız güvenlik incelemesi, ürün geçişleri, en düşük desteklenen sistemler ve son paketler. |
 | v1.0.0 kabul kapsamı | [K-494](docs/kararli-v1-kanitlari.md) uyarınca 10 öğrenci ve 5 profesyonelle planlanan oturumlar ve fiziksel Windows denemesi bu sürüm için zorunlu tutulmuyor. |
 

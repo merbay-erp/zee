@@ -46,6 +46,12 @@ fn kurulum_betikleri_ve_tatbikat_workflowu_sozlesmeyi_tasir() {
     let workflow = oku(".github/workflows/kurulum-tatbikati.yml");
     for parca in [
         "os: [ubuntu-latest, macos-latest, windows-latest]",
+        "alt_sistem:\n    needs: tatbikat",
+        "os: [ubuntu-24.04, macos-15]",
+        "scripts/p29-arsiv.py",
+        "bash scripts/imza-dogrula.sh",
+        "--beklenen-sha \"$ZEE_KAYNAK\"",
+        "name: calisma-ortami-${{ github.sha }}-${{ matrix.os }}",
         "bash scripts/surum-artefakti.sh --cikti",
         "bash scripts/kur.sh --artefakt",
         "bash scripts/kaldir.sh --veri",
