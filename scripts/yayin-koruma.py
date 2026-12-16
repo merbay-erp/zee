@@ -43,10 +43,10 @@ def iste(kosul, neden):
 def api(yol, yontem="GET", veri=None, *, koruma_token=None):
     cevre = None
     if koruma_token is not None:
-        # Uygulama yalnız tek bir kuralın ayrıntılarını okuyabilir. İş belirteci
+        # Uygulama yalnız kural ayrıntısı ve değişmez yayın ayarını okur. İş belirteci
         # ile yerel gh kimlikleri bu alt sürece aktarılmaz.
-        iste(koruma_token and yontem == "GET" and veri is None and re.fullmatch(r"/rulesets/[1-9][0-9]*", yol),
-             "uygulama yalnız kural ayrıntısı okuyabilir")
+        iste(koruma_token and yontem == "GET" and veri is None and re.fullmatch(r"/(?:rulesets/[1-9][0-9]*|immutable-releases)", yol),
+             "uygulama yalnız koruma ayarlarını okuyabilir")
         cevre = {"GH_TOKEN": koruma_token, "GH_PROMPT_DISABLED": "1", "PATH": os.environ["PATH"],
                  "HOME": os.environ["HOME"]}
     komut = ["gh", "api", "--hostname", "github.com", "--method", yontem,
@@ -84,11 +84,18 @@ def koruma_okuyucusu(cevre):
          "ayrı koruma uygulaması erişimi gerekli")
 
     def oku(yol):
-        if yol.startswith("/rulesets/"):
+        if yol.startswith("/rulesets/") or yol == "/immutable-releases":
             return api(yol, koruma_token=token)
         return api(yol)
 
     return oku
+
+
+def degismezlik(istek):
+    # Bu denetim ayarı açamaz. Kapalı ayar hem 404 hem enabled=false dönebilir.
+    kayit = istek("/immutable-releases")
+    iste(type(kayit) is dict and kayit.get("enabled") is True,
+         "değişmez GitHub yayınları etkin değil")
 
 
 def liste(istek, yol, alan=None):
@@ -215,14 +222,17 @@ def main():
     ayrac.add_argument("--uygula", action="store_true", help="Mevcut ayarları ezmeden eksikleri kur")
     args = ayrac.parse_args()
     try:
-        denetle(koruma_okuyucusu(os.environ), args.uygula)
+        okuyucu = koruma_okuyucusu(os.environ)
+        denetle(okuyucu, args.uygula)
+        if os.getenv("GITHUB_ACTIONS"):
+            degismezlik(okuyucu)
     except Engel as hata:
         sys.exit(f"BLOCKED — {hata}")
     except (KeyError, TypeError, ValueError, AttributeError, IndexError):
         sys.exit("BLOCKED — eksik veya bozuk depo yanıtı")
     print(f"PASS — {DEPO} · {ORTAM} · {SAHIP} ({SAHIP_ID}) · refs/tags/v*")
     if os.getenv("GITHUB_ACTIONS"):
-        print(f"GB-230 · {UYGULAMA} · kurulum {KURULUM} · iki kuralda bypass_actors doğrulandı")
+        print(f"GB-230 · {UYGULAMA} · kurulum {KURULUM} · iki kuralda bypass_actors ve değişmez yayın ayarı doğrulandı")
 
 
 if __name__ == "__main__":

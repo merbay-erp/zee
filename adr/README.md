@@ -160,7 +160,7 @@ Güvenlik/mimari sınır değişikliği ADR ister (master plan bölüm 25).
 | ADR-153 | [LSP sınırında UTF-16 konumları](153-lsp-utf16-konum-siniri.md) | **K-297 exact fixed_by kapalı; a57290f native UTF-16/IDE tazeliği; genel P19 açık** (K-297/K-298) |
 | ADR-154 | [Kod lisansı: MIT](154-mit-lisansi.md) | **kabul** (K-314; P39 lisans, P32 açık depo) |
 | ADR-155 | [Marka politikası](155-marka-politikasi.md) | **kabul** (K-316; P39 marka) |
-| ADR-156 | [Resmî yayın kanalı ve yayıncı anahtarı](156-yayin-kanali-ve-yayinci-anahtari.md) | **kabul** (K-317; P24, V1-P1-25 imza) |
+| ADR-156 | [Resmî yayın kanalı ve yayıncı anahtarı](156-yayin-kanali-ve-yayinci-anahtari.md) | **kabul** (K-317, K-507, K-508 · P24, V1-P1-25 imza ve yayın kabulü) |
 | ADR-157 | [Web rotasında istek-yerel hata sınırı ve operatör günlüğü](157-istek-yerel-hata-siniri.md) | **kabul** (K-324) |
 | ADR-158 | [Proje başına oturum ömrü ve kayar yenileme](158-proje-basina-oturum-omru-ve-kayar-yenileme.md) | **kabul** (K-330/GB-128) |
 | ADR-159 | [Yüklenen dosyanın ilk baytlarını sınırlı okuma (içerik imzası)](159-dosya-imzasi-okuma.md) | **kabul** (K-333/GB-130) |

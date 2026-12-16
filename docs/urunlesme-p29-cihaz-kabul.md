@@ -27,6 +27,13 @@ ikilileri `3fe51d56b6f2f1deda571fe2d45a457c6a1ca090` kaynağından gelir.
 Windows denemesinde kullanılan kurucu aşağıda ayrıca tanımlanmıştır. Nihai paketlerin [sürüm sırasına](surum-runbook.md) göre yeniden
 sınanması gerekir.
 
+## K-508 · Süreli kayıt ve kalıcı makbuz
+
+Kararlı kabulde üç ölçümü [özgün kümenin](yayin-kabulu.md) oluşumundan
+sonra ve rapor tesliminden önce UTC saatle kaydet. Her rapor yayımlanacak
+makbuzda kalır. Kullanıcı, makine adı veya serbest metin ekleme. Süresi
+dolmuş ya da kaybolmuş kaydı önceki rc.5 kanıtıyla tamamlama.
+
 ## K-507 · Kararlı paket kabulü
 
 Her asgari sistemde aynı üretim çalışmasının imzalı arşivini sına.

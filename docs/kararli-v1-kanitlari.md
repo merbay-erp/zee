@@ -1,11 +1,19 @@
 # Kararlı V1 için kanıt durumu
 
-16 Aralık 2026 · K-477–K-507 · [39 işin kaydı](urunlesme-plan-v1.tsv) · [Sürüm kapıları](v1-surum-kapilari.md)
+16 Aralık 2026 · K-477–K-508 · [39 işin kaydı](urunlesme-plan-v1.tsv) · [Sürüm kapıları](v1-surum-kapilari.md)
 
 **1.0.0 beta kanalında.** Windows 10 istemcisinde kurulum ve kaldırma
 denemesi geçti. Proje sahibi P29 kapsamında bu rc.5 ortam kaydını kabul
 etti. P30 için nihai kaynak, paketler ve yayın onayı bekleniyor. Kararlı etiket
 oluşturulmadı. Son yayın [imzalı v1.0.0-rc.5 ön sürümü](https://github.com/merbay-erp/zee/releases/tag/v1.0.0-rc.5).
+
+## K-508 · Zorunlu yaşam döngüsü
+
+**NO-GO.** [Bağımsız inceleme](k508-master.md) ve
+[dokuz koşullu matris](yayin-kabulu.md) P30'un parçasıdır.
+GitHub'da değişmez yayınlar kapalı. RC geçmişi boş. Yeni RC,
+kararlı etiket, nihai paketler, üç P29 kabulü, yayın için sahip
+kararı ve kalıcı makbuz bekleniyor. Deneme verileri bu satırları kapatmaz.
 
 ## K-507 · Yayın kabulü
 
@@ -34,11 +42,9 @@ iki kuralın istisnalarını okuyamadığı için durdu. Yalnız Zee'ye kurulan
 iki kuralı eksiksiz doğruladı. [GB-230](guvenlik-bulgulari-v1.tsv)
 kapandı. Bu çalışma hiçbir paketi sınamadı veya yayımlamadı.
 
-PR #223'ün başı inceleme kaynağıdır. Birleştirme kararı verilip işlem
-tamamlandığında GitHub'ın bildirdiği birleşme sonucunu uzak `master`
-ucu ve Git ağacıyla doğrula. Kaynak adayı o gerçek commit'tir. Ayrı
-bir commit geldiyse kendiliğinden aday seçme. Altı `master` push işi,
-koruma provası, RC kapısı ve etiket yetkisi o kaynakta doğrulanır.
+PR #223 birleşti. [Birleşme ve doğrulama kaydı](k508-master.md)
+yalnız bu master kaynağını kapsar. K-508 birleşirse yeni SHA ve ağaç için
+altı iş, koruma provası, RC kapısı ve etiket yetkisi yeniden gerekir.
 
 P29 için Ubuntu 24.04 x86_64, macOS 15 arm64 ve Windows 10 22H2 x64
 masaüstünde imzalı arşivler sınanır. [CI provaları](derleme-ve-bagimliliklar.md#p29-sistem-denemeleri)

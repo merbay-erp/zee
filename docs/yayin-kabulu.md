@@ -1,15 +1,29 @@
-# K-507 · Kararlı yayın kabulü
+# K-508 · Yayın yaşam döngüsü ve kabulü
 
-**Yayın BLOCKED.** GB-230 koruma provası geçti. Etiket oluşturulmadı.
-Birleştirme sonrası nihai kaynak, o kaynağın RC kabulü, pakete bağlı
-üç sistem kabulü ve sahip kararları bekleniyor.
-Bu sayfa bir yayın makbuzu değildir.
+**Kararlı etiket ve yayın için NO-GO.** [PR #223 master kaydı](k508-master.md)
+yalnız o birleşmeye aittir. Değişmez yayınlar kapalı ve imzacı geçmişi
+boş. K-508 birleşirse yeni kaynak, onun dış RC kabulü, sistem raporları
+ve nihai sahip kararı gerekir. Test başarısı yayın izni vermez.
 
 Kararlı sürüm için GitHub'da bir etiket göndermek yayın izni vermez.
 [İş akışı](../.github/workflows/surum-adayi.yml) onaydan sonra yeni
 derleme veya paketleme yapamaz. Denenen arşivlerin baytları korunur.
 
 ## Kabul matrisi
+
+| Zorunlu koşul | Uygulanan denetim ve kanıt | Canlı durum |
+|---|---|---|
+| 1. RC rotasyonu ve iptali | [Kayıt ve V2 imzası](../scripts/yayin-yetkisi.py), [geçmiş ve iptal testleri](../scripts/tests/yayin-yetkisi-test.py) | Etkin imzacı yok |
+| 2. Kesinti | [Özgün taslağı eşleştirme](../scripts/yayin-islemi.py) ve her denemede yeni sahip kararı | Yalnız yalıtılmış sınama |
+| 3. Yinelenen işlem | Yüklenmiş dosyaları indirip karşılaştırma, doğrulanmış nihai sonucu yazmadan okuma | Yalnız yalıtılmış sınama |
+| 4. Eşzamanlılık | [Depo kilidi](../.github/workflows/surum-adayi.yml), [iş akışı testi](../compiler/tests/yayin_imzasi_testi.rs), uzak çakışmada durma | İş akışı denetlendi |
+| 5. Kalıcı makbuz | Dış özet, değişmez GitHub dosyaları ve salt okuma denetimi | Ayar kapalı, makbuz yok |
+| 6. Sahip kararları | [İnceleme geçmişi](../scripts/yayin-omru.py), kaynak ve ZIP kimlikleri, [uçtan uca sınama](../scripts/tests/yayin-kabul-test.py) | Yayın izni yok |
+| 7. Ömür ve yeniden kabul | [Süre sınırları](../scripts/tests/yayin-omru-test.py), eksik ya da süresi dolmuş kayıtta durma | Nihai arşiv yok |
+| 8. Negatif senaryolar | [Kesinti testleri](../scripts/tests/yayin-islemi-test.py), yükleme ve görünürlük yanıt kaybı, eksik dosya, çakışma ve değişen karar | Yalnız yalıtılmış sınama |
+| 9. Birleşme sonrası bağımsız kabul | [Kaynak ve CI denetimi](../scripts/master-kabul.py), [aykırı kayıtlar](../scripts/tests/master-kabul-test.py) | #223 ayrı kaydedilir, K-508 birleşmesi bekleniyor |
+
+### Korunan K-507 kapıları
 
 | Kimlik | Aşama | Zorunlu denetim | Eksikse |
 |---|---|---|---|
@@ -56,8 +70,10 @@ ve nihai yayın onayı ayrı kalır.
 
 Resmî `actions/create-github-app-token` eylemi yalnız `zee` deposu
 için `Administration: write` ister ve iş sonunda belirteci iptal eder.
-[Koruma denetimi](../scripts/yayin-koruma.py) bu belirteci yalnız iki
-`GET /rulesets/{id}` isteğinde kullanır. Nihai sahip onayından sonra
+[Koruma denetimi](../scripts/yayin-koruma.py) bu belirteci iki
+`GET /rulesets/{id}` isteğinde ve K-508 ile
+[`GET /immutable-releases`](https://docs.github.com/en/rest/repos/repos#check-if-immutable-releases-are-enabled-for-a-repository)
+isteğinde kullanır. Yalnız `enabled=true` geçerlidir. Nihai sahip onayından sonra
 `yayinla` yeni bir belirteçle bu denetimi tekrarlar. Diğer GitHub
 işlemleri işin kendi yetkileriyle yürür. Uygulama kimliği, kurulum,
 erişim veya kural bilgisi doğrulanamazsa iş durur. Kişisel erişim
@@ -73,7 +89,13 @@ belirtecine geçilmez.
    Yönetici atlaması kapalıdır. Etiket oluşturma istisnası yalnız yöneticiye
    aittir. Etiket güncellemeye veya silmeye izin verilmez.
    Etiketten önce `surum-adayi` akışının `yalniz_koruma` seçeneğiyle
-   iki kuralın okunabildiğini doğrula. Bu kip derleme, imza veya yayın yapmaz.
+   iki kuralın ve değişmezlik ayarının okunabildiğini doğrula.
+   Prova `master` dalında başlatılmalı. `zee-koruma` kararının açıklamasına
+   `PROVA <tam SHA> <çalışma ID>` yaz. Temiz birleşme kaynağında
+   `python3 -I -B scripts/master-kabul.py --sha SHA --pr PR_NO --prova RUN_ID`
+   ile PR ilişkisini, iki Git ebeveynini, ağaç eşliğini, altı zorunlu işi,
+   dört CI ZIP'inin baytlarını ve prova kararını denetle.
+   `--git-nesnesi` yalnız gözlem raporu üretir. Bu kip derleme, imza veya yayın yapmaz.
    Başarı doğrulanmadan etiket gönderme.
 2. [Dış RC paketini](rc-kaniti.md) ve güvenilir SHA-256 değerini aynı temiz
    kaynakta değerlendir. [Yerel kabul aracı](../scripts/yayin-yetkisi.py)
@@ -91,16 +113,37 @@ belirtecine geçilmez.
    `ZEE_RC_ACIK_ANAHTAR` Actions depo değişkenine kaydeder. Biçim
    `ssh-ed25519` ve tek boşluktan sonra açıklamasız Base64 değeridir.
    Özel anahtar yerel imza aracısında kalır. Paket yayıncı anahtarı
-   bu görevde kullanılmaz. Anahtar ve işletim ortamı sahibi tarafından
+   bu görevde kullanılmaz. [İmzacı kaydını](rc-imzacilari-v1.json)
+   yalnız sonuna olay ekleyerek güncelle. Her olayda birden başlayan
+   ardışık `sira`, `islem`, UTC saniye biçiminde `zaman` ve açık anahtarın
+   `ssh-keygen -lf` ile doğrulanmış `SHA256:…` biçiminde `parmak_izi`
+   alanı bulunur. Zamanlar artar ve gelecekte olamaz. İlk kayıt
+   `etkinlestir` olmalıdır. CI geçmişi Git tabanıyla karşılaştırır.
+
+   **İptal veya rotasyon.** Devam eden işleri durdur, depo değişkenini
+   kaldır ve ilgili anahtarı yerel imza aracısından çıkar. Etkin iz için
+   `iptal` ekle. Rotasyonda farklı, daha önce kullanılmamış iz için
+   `etkinlestir` ekle. Değişikliği inceleyip master'a birleştir. Yeni
+   anahtarın depo değişkenini bağımsız doğruladıktan sonra güncelle.
+   İptal edilmiş iz yeniden kullanılamaz. Kuyruğa alınmış iş eski değişkeni
+   görebildiğinden yalnız değişkeni silmeye güvenme. Her aşamada canlı
+   master ve imzacı geçmişi tekrar karşılaştırılır. İptal veya değişiklik
+   önceki kabulü durdurur. Yeni kaynak için RC dahil bütün kabulleri yenile.
+
+   Anahtar ve işletim ortamı sahibi tarafından
    doğrulanmadan etiket bekler. İmza güvenilen imzacının beyanını doğrular.
    Uzaktaki işin yerel kapıyı yeniden çalıştırdığı anlamına gelmez.
 4. Yerel aracın çıktısı açıklamalı etiketin tam mesajıdır. Ayrı imza
-   alanı `zee-rc-etiket-v1` kaynak, Git ağacı, etiket, depo, RC manifest
+   alanı `zee-rc-etiket-v2` etkinleştirme kaydını, master kabul özetini, kaynağı,, Git ağacı, etiket, depo, RC manifest
    özeti, CI çalışma ve deneme numaraları ile açık sahip kararını bağlar.
    Gerçek RC paketi GitHub'a yüklenmez. Proje sahibi yalnız imzalı
    makbuzu inceledikten ve izin verdikten sonra etiketi gönderebilir.
    Yeni etiket olayı, yetkili hesap, yerel ve uzak nesne, imza, CI ve
    korumalar uyuşmazsa işlem durur. Değişen kaynak için süreç baştan yürür.
+5. Etiket çalışmasındaki `zee-koruma` kararına
+   `ETIKET RUN_ID ETİKET SHA RC_SHA` yaz. Son değer, etiket mesajındaki
+   kanonik JSON zarfının son satır sonu hariç SHA-256 değeridir. İmzalı
+   zarfı ve kaynağı inceledikten sonra verilen bu izin üretime özgüdür.
 
 ## Paket ve üç sistem raporu
 
@@ -110,7 +153,7 @@ tatbikat kayıtları ve `yayin/` altındaki üç arşiv ile dış özet listesi
 bulunur. Üzerine yazma kapalıdır. `kume.json` ham SHA-256 değeri iş
 özetinde görünür. Dosya, RC yetki zarfının özetini, kaynak SHA'sını,
 ağacı, etiketi, çalışmayı, denemeyi ve üç arşivin SHA-256 değerini
-taşır. Her deneme ayrı değerlendirilir. Açık depodaki Actions
+taşır. Üretim yalnız deneme 1 için yapılır. Açık depodaki Actions
 artefaktları [okuma erişimi bulunan kullanıcılara açıktır](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/download-workflow-artifacts).
 Gizli veri, özel anahtar veya kişisel kayıt ekleme.
 
@@ -135,47 +178,86 @@ Gizli veri, özel anahtar veya kişisel kayıt ekleme.
    varsa yeni teslim yapılır. Teslimin kendi çalışma numarasını, küme
    özetini ve rapor özetini kaydet. Bu işin yayın yetkisi yoktur.
 
-## Son onay ve aynı baytların yüklenmesi
+## Son onay ve yayın
 
-Sahip, üç rapordaki sistem, temiz ortam, ikili, imza, sürüm ve kaldırma
-sonuçlarını inceleyerek **özgün etiket çalışmasının** bekleyen
-`zee-kararli` dağıtımını değerlendirir. Olumlu kararın açıklama biçimi
-`P29 <küme SHA-256> <teslim çalışma numarası> <raporlar SHA-256>` olur.
-Köşeli yer tutucular yerine doğrulanan değerler yazılır. Açıklama
-boşsa, başka hesaba veya başka kümeye aitse yayın durur. Etiket öncesi
-izin bu onay yerine geçmez. Kararlı olmayan `vX.Y.Z-rc.N` için ortam
-kararı `ON-SURUM <küme SHA-256>` biçimindedir. Bu yol yalnız ön sürüm
-işaretli yayın yapar ve kararlı P29 kabulü sağlamaz.
+Proje sahibi özgün etiket çalışmasının bekleyen `zee-kararli` incelemesinde
+tek satır kullanır. Aşağıdaki yerler doğrulanmış değerlerle doldurulur.
+`UTC` sahibi tarafından beyan edilen karar zamanıdır. Biçimi
+`YYYY-MM-DDTHH:MM:SSZ` olur. [GitHub onay geçmişinde](https://docs.github.com/en/rest/actions/workflow-runs#get-the-review-history-for-a-workflow-run)
+kullanıcı, ortam, karar ve açıklama bulunur. API ayrı bir karar zamanı
+sağlamaz. Son karar en çok bir saat geçerlidir. Süreyi aşmış, gelecekteki,
+teslimden önceki, başka hesaba ait veya yinelenen karar kabul edilmez.
 
-[Yayın işi](../scripts/yayin-kabul.py) teslim çalışmasının depo, sahip,
-iş akışı, etiket, kaynak ve başarı bilgilerini inceler. Üç raporu ve
-imzalı arşivleri tekrar doğrular. Yalnız bu iş `contents: write` ister.
-Etiket, kaynak veya kurallardaki değişiklikte yayın durur. Eksik API
-yanıtı da engeldir. Gizlenen istisnalar boş liste sayılmaz. Yönetici
-denetimi iş akışındaki denetimin yerine geçmez.
+```text
+YAYIN 1 UTC SHA KÜME KABUL_ID KABUL_SHA P29 TESLİM_ID P29_ID P29_SHA RAPOR_SHA
+```
 
-## Sınama
+- `SHA` tam Git commit, `KÜME` kanonik `kume.json` SHA-256 değeridir.
+- `KABUL_ID` ve `KABUL_SHA` özgün Actions ZIP'inin ID ve SHA-256 değeridir.
+- `TESLİM_ID` P29 çalışması, `P29_ID` ve `P29_SHA` onun ZIP kimliği ve
+  özeti, `RAPOR_SHA` ise kanonik `raporlar.json` özetidir. Özetler
+  ön eksiz 64 küçük onaltılık hanedir. İki işin özetlerini ve
+  [Actions kayıtlarını](https://docs.github.com/en/rest/actions/artifacts)
+  karşılaştır. Üç ölçümün zamanı kümenin oluşumuyla P29 teslimi arasında
+  olmalıdır. P29 işinin kendi onayı veya test sonucu yayın izni sağlamaz.
+- Yalnız `vX.Y.Z-rc.N` ön sürümünde `P29` ile başlayan tüm bölüm yerine
+  tek `ON-SURUM` sözcüğü kullanılır. Bu karar kararlı yayında geçmez.
 
-P0-06 için [yetki](../scripts/tests/yayin-yetkisi-test.py),
-[koruma](../scripts/tests/yayin-koruma-test.py),
-[cihaz](../scripts/tests/p29-cihaz-test.py) ve
-[son denetim](../scripts/tests/yayin-kabul-test.py) testleri yalıtılmış
-örneklerle çalışır. CI'ın bu testleri geçmesi gerçek onay sağlamaz.
-P0-07 kapsamında [ADR-156](../adr/156-yayin-kanali-ve-yayinci-anahtari.md)
-ve [sürüm günü sırası](surum-runbook.md) birlikte uygulanır.
+[Yayın denetleyicisi](../scripts/yayin-kabul.py) çalışma kökenini,
+onayları, depoyu, etiket nesnesini, RC imzasını, master'ı, dosyaları
+ve raporları tekrar doğrular. Yazma izni yalnız `yayinla` işindedir.
+Koruma uygulamasını kullanan iki ayrı kontrol adımının sonucu beş
+dakikayla, ilgili aşamayla, doğrulanan verilerle ve son aşamada uzak
+makbuzla sınırlıdır. Yükleme adımları yalnız işin GitHub erişimini alır.
+Kurulum belirteci iş sonunda iptal edilir.
 
-## K-507 · P1 yayın yaşam döngüsü incelemesi
+Önce gizli taslağa yalnız eksik dosyalar yüklenir. Her ad, boyut, GitHub
+özeti ve geri indirilen bayt karşılaştırılır. Makbuz hazırlandıktan sonra
+ayrı kontrol yapılır. Son adım yeni varlık ekleyemez. Yalnız aynı eksiksiz
+taslak görünür yapılır. [Değişmezlik](https://docs.github.com/en/code-security/concepts/supply-chain-security/immutable-releases),
+etiket ve içerik tekrar okunmadan başarı kaydedilmez.
 
-16 Aralık 2026 · Açık konular, yayını güvenle durdurma ve sürdürme
-üzerindeki etkilerine göre sıralandı. Bu değerlendirme kabul koşullarını
-ve K-494, K-499, K-503 kararlarının kapsamını değiştirmez.
+## Kesinti, saklama ve yeniden kabul
 
-| Öncelik | Konu | Mevcut denetim | Açık kalan konu |
-|---|---|---|---|
-| 1 | RC anahtarının değişimi ve iptali | [Etiket yetkisi](../scripts/yayin-yetkisi.py) tek bir güvenilir Ed25519 açık anahtarını kullanır. | Anahtar geçmişi, iptal zamanı ve değişiklik sırasında bekleyen onayların durumu kayıtlı değil. |
-| 2 | Yarım kalan yayın | [Yayın işi](../.github/workflows/surum-adayi.yml) yükleme öncesinde kümeyi doğrular. | Yükleme kesilirse GitHub'da hangi dosyaların kaldığını ve işlemin nereden sürdürülebileceğini belirleyen bir adım yok. |
-| 3 | Tekrarlanan işlemin sonucu (idempotency) | [Son denetim](../scripts/yayin-kabul.py) çalışma ve deneme numaralarını eşleştirir. Önceki kümenin onayı yeni denemede geçmez. | Yanıt alınamadığında aynı etiket ve aynı baytlarla tamamlanmış bir yayını tanıyıp başarıyı doğrulayan bir yol yok. |
-| 4 | Eşzamanlı çalışmalar | [P29 teslimi](../.github/workflows/p29-teslim.yml) ayrı çalışma kimliği taşır. Sahip onayı tek teslimi seçer. | Aynı etikete ait çalışmaları sıraya alan bir `concurrency` tanımı yok. |
-| 5 | Artefakt süresinin dolması | [Küme](../.github/workflows/surum-adayi.yml) ve [raporlar](../.github/workflows/p29-teslim.yml) ayrı ayrı 90 gün saklanır. Eksik indirme yayını durdurur. | Süre dolmadan kalıcı arşivleme ve süre dolunca kabulü yeniden başlatma adımları tanımlı değil. |
-| 6 | Kalıcı nihai yayın makbuzu | İş `gh release create` ile biter. [Sürüm günü kaydı](surum-runbook.md) operatöre aittir. | Yüklenen dosyaların özetlerini geri okuyup yayın kimliği, kaynak, RC, küme ve P29 ile birleştiren kalıcı makbuz yok. |
-| 7 | Sahip onayının izi | [Onay denetimi](../scripts/yayin-kabul.py) ortamda tek sahip onayı arar. Kararı küme özeti, teslim numarası ve rapor özetiyle eşleştirir. | Onaylayan, karar zamanı ve özgün karar kaydı kalıcı yayın kaydına otomatik aktarılmıyor. |
+1. Etiket çalışmaları ve toparlama aynı [depo kilidini](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency)
+   paylaşır. Etkin iş otomatik iptal edilmez. Bekleyen bir işin yerini
+   yenisi alabilir. P29 teslimi ayrı etiket kilidinde salt okunur çalışır.
+   Sistemin dışından elle değişiklik yapma. Yönetici müdahalesi ile son
+   GitHub yazısı arasında atomik işlem yoktur.
+2. Ağ veya yanıt kaybında dur. Hazırlık adımının özetinde makbuzun
+   SHA-256 değeri bulunur. Bu değer tek başına görünürlüğü ispatlamaz.
+   Son yazma yanıtı kaybolduysa beşinci adımdaki salt okunur denetimi
+   bu değerle yap. İlk olarak yayın, taslak ve varlıkları
+   incele. Aynı tamamlanmış değişmez yayın doğrulanırsa tekrar yazma.
+   Yabancı taslak, çift kayıt, `starter`, eksik geçmiş, ek dosya, değişen
+   bayt veya okunamayan bilgi engeldir. Otomatik silme, düzeltme, geçersiz
+   kararı değiştirme veya üzerine yazma yoktur.
+3. [GitHub'ın yeniden çalıştırma penceresinde](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/re-run-workflows-and-jobs)
+   ilk çalışmadan itibaren en çok 30 gün içinde yalnız başarısız
+   `yayinla` işini aynı sahip yeniden başlatabilir. Üretim ve teslim
+   tekrarlanmaz. Taslak henüz oluşmadıysa aynı kimlikten başlayabilir.
+   İlk karardaki `YAYIN 1 UTC` yerine `TOPARLA N UTC` yazılır. N yeni
+   denemedir, zaman önceki kesintiden sonra olmalıdır. Diğer tüm değerler
+   aynı kalır. Her denemenin ayrı onayını ve geçmiş başarısızlıkları
+   okumak zorunludur. En fazla 50 deneme kabul edilir. Karar geçmişi
+   korunmamışsa veya ilk kabul hiç oluşmamışsa işlem durur.
+4. Kabul ve P29 ZIP'leri en çok 90 gün saklanır. Gerçek bitiş
+   `expires_at` ile sınırlıdır. İş özeti, ham ZIP'ler ve özetleri süre
+   dolmadan sahip tarafından kayıt altına alınır. Harici kopya yayın
+   girdisi olamaz. Çalışma, kaynak, anahtar, onay veya artefakt kaybında
+   ve süre aşımında eski etiketi yeniden kullanma. Yeni kaynak ve yeni
+   etiket için ilk aşamadan başla. Gerçek RC, ilk üretim, üç P29 raporu
+   ve ayrı sahip onaylarının tamamını yenile.
+5. Kalıcı `ZEE-MAKBUZ-N.json` dosyası önceki makbuzları, dört dosyanın
+   kimlik ve özetlerini, Git kaynağını, RC imzacısını, master kabul
+   özetini, kararlı yayında üç P29 raporunu ve karar zincirini içerir.
+   Son makbuzun SHA-256 değeri ve yayın ID'sini iş özetinden bağımsız bir
+   kayda geçir. [Salt okunur doğrulama](../scripts/yayin-islemi.py)
+   için `python3 -I -B scripts/yayin-islemi.py --yayin-id ID --makbuz-sha256 OZET`
+   çalıştır. Bu denetim dışarıda saklanan özete güvenir. Süreli Actions
+   kayıtlarına ihtiyaç duymadan etiketi, o tarihteki RC imzasını,
+   dosyaları ve görünür değişmez yayını doğrular. Eski bir imzacıya
+   yeni yetki vermez.
+
+[ADR-156](../adr/156-yayin-kanali-ve-yayinci-anahtari.md) ve
+[sürüm günü sırası](surum-runbook.md) birlikte uygulanır.

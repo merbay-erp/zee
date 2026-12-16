@@ -60,6 +60,7 @@ jobs:
         run: |
           ZEE_CORE_FREEZE_TABANI="$(python3 scripts/ci-taban-kimligi.py "$ZEE_CORE_FREEZE_TABANI")"
           bash scripts/core-freeze-korugu.sh "$ZEE_CORE_FREEZE_TABANI"
+          python3 -I -B scripts/yayin-yetkisi.py --gecmis-taban "$ZEE_CORE_FREEZE_TABANI"
       # rust-toolchain.toml sürümü sabitler; action yalnız rustup'ı hazırlar.
       - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # master 2026-10-16
         with:
@@ -82,6 +83,9 @@ jobs:
           python3 -I -B scripts/tests/yayin-yetkisi-test.py
           python3 -I -B scripts/tests/yayin-koruma-test.py
           python3 -I -B scripts/tests/yayin-kabul-test.py
+          python3 -I -B scripts/tests/master-kabul-test.py
+          python3 -I -B scripts/tests/yayin-islemi-test.py
+          python3 -I -B scripts/tests/yayin-omru-test.py
           node dogfood/zeedili-com/scripts/oturum-test.mjs
       - name: zeedili.com dağıtım betikleri (hermetik; sunucuya bağlanmaz)
         if: matrix.os == 'ubuntu-24.04'

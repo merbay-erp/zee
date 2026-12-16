@@ -34,6 +34,12 @@ yeni dört haftalık süre aranmaz. K-500 ile kaynak sürümü 1.0.0 oldu.
 Etiketsiz derleme `beta` kanalında. Açık kabuller tamamlanana kadar
 etiket ve yayın bekliyor.
 
+16 Aralık'ta [K-508](yayin-kabulu.md) ile master kabulü ve RC
+anahtar geçmişi etiket iznine bağlandı. Yalnız aynı kaynağın özgün
+kümesi, taze sahip kararı ve doğrulanmış makbuzla yayımlanabilir.
+Kesinti ve çakışmalar yalıtılmış olarak sınandı. Değişmez yayın
+ayarı kapalı ve imzacı kaydı boş. Gerçek yayın kabulü açık.
+
 16 Aralık'ta [K-507](yayin-kabulu.md) ile kararlı paket üretimi ve
 herkese açık yayın ayrıldı. Proje sahibi önce etiketlenecek kaynağı,
 ardından P29 kapsamında üç sistemde denenen paket kümesini onaylar.

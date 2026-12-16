@@ -90,6 +90,11 @@ Ed25519 imzası iki ikilinin özetlerini taşıyan `SHA256SUMS` dosyasını
 kapsar. Arşivlerin ve dış özet listesinin karşılaştırılması ayrı bir
 bütünlük denetimidir.
 
+**K-508 · Kesinti.** Etiket için yalnız ilk deneme üretim yapar.
+Elle deneme yalnız dalda derleme sağlar. Değişmeyen ilk küme
+[yeniden doğrulanır](yayin-kabulu.md). Eksik veya süresi dolmuş
+küme için aynı etiket üstüne üretim yapılmaz.
+
 **K-507 · Kararlı sürüm.** Paketleme işi üç son arşivi kaynak SHA,
 Git ağacı, etiket, çalışma kimliği, deneme numarası ve RC kabulüyle
 birlikte kaydeder. [Yayın işi](yayin-kabulu.md), P29 raporlarıyla

@@ -1,7 +1,7 @@
 {
   "schema": "zee-site-release-note-1",
-  "kayit": "16 Aralık 2026 — Kararlı yayın denetimleri (geliştirme)",
+  "kayit": "16 Aralık 2026 — Yayınların doğrulanması ve kesinti sonrası devam (geliştirme)",
   "sayfa": "/belge/surumler/",
-  "kaynak_sha256": "3be27a0ae9b24aeb55ffe335d97d95c5b7607aa25230dcba35242f279fe4bd34",
-  "surum_notlari_sha256": "e700f652e27a529b45a396632af8ada89bf1a0b9b3fab92c2a402fa9928d2986"
+  "kaynak_sha256": "0d782d06c42b1746fd148067b2bb351731b460dd5d90e2581ec5e48f6faa12a3",
+  "surum_notlari_sha256": "39b324d4121754a4720daf07d6f97e3d1422b8bdf82b6655bac235108d941ae2"
 }

@@ -155,3 +155,44 @@ kurulum belirtecini alır. Betik bu yetkiyi sadece kural ayrıntılarını
 okuyan GET çağrılarıyla sınırlar. Yayıncı işin yükleme adımına uygulama
 belirteci aktarılmaz. Bu ayrımın sınırı, sahip incelemesinden geçen iş
 akışına ve aynı işte çalıştırılan koda duyulan güvendir.
+
+## K-508 · 16 Aralık 2026 · Kabulün ömrü ve kesintiye dayanıklı yayın
+
+**Kabul edildi.** Kararlı etiket ve yayın kararı açık kalıyor.
+K-507'nin salt kural ayrıntısı iznine yalnız değişmez yayın ayarını
+okuyan `GET /immutable-releases` eklenir. GitHub uygulamasının
+kurulum kapsamı ve izinleri değişmez. Kontrol süreci ile dosya
+yükleyen süreç aynı belirteci alamaz. GitHub'da değişmezlik kapalıysa
+veya durumu okunamazsa iş durur. İş akışı ayarı değiştiremez.
+
+İki ebeveynli master birleşmesi, PR ucu ile ağaç eşliği, altı iş,
+dört doğrulanmış CI arşivi ve sahip onaylı koruma provası
+[bağımsız kabulün](../scripts/master-kabul.py) girdileridir. Başka bir
+kaynak, deneme veya prova o kabulü geçersiz kılar. Yerel RC kapısı
+aynı kaynağın kabul özetini, etkinleştirme olayını ve dış manifesti
+`zee-rc-etiket-v2` alanında imzalar. Anahtarın açık kısmı depo
+değişkeninden, parmak izi sürümlenen [geçmişten](../docs/rc-imzacilari-v1.json)
+gelir. İptal kaydı yeni master gerektirir. Önceki kaynak için bekleyen
+işlemler durur. İmza ile kapı arasındaki güven sınırı yetkili yerel
+imzacı ve incelemeli kaynak geçmişidir.
+
+Yalnız yeni etiketin ilk denemesi küme üretebilir. Depo genelinde
+tek bir etiket çalışması ilerler. İlk onay ve her toparlama kararı
+aynı SHA, küme, taşıma kimlikleri ve kararlı sürümde P29 raporlarına
+bağlıdır. Kararlar yalnız belirttikleri denemede kullanılabilir.
+Önceki başarısız yayın işi ve eksiksiz karar geçmişi doğrulanmadan
+toparlama yapılamaz. Ayrı üretim, geçmiş kararı kullanma, varlık
+silme ve üzerine yazma yolu yoktur.
+
+Görünürlükten önce üç arşiv, dış özet listesi, onaylar ve makbuz
+geri okunur. Makbuz dosyaları önceki denemeleri bağlar. Son makbuzun
+dışarıda tutulan özeti, Actions verileri silinse bile bağımsız okumaya
+izin verir. Makbuz gizliyken hazırlanır. Sonucun kanıtı için
+GitHub'daki görünürlük ve değişmezlik de doğrulanmalıdır.
+
+[GB-231](../docs/guvenlik-bulgulari-v1.tsv) canlı kabulü izler.
+GitHub'ın depo ayarları ve yayın için ortak bir atomik işlemi yoktur.
+İş akışı dışından yetkili bir yönetici son denetimle görünürlük
+değişimi arasına girebilir. Fark veya yanıt kaybında başarı kaydedilmez.
+Yayımlanmış olabilecek veri otomatik silinmez. Kalıcı kaydı kontrol et
+ve [kesinti sırasını](../docs/yayin-kabulu.md) izle.

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""K-507. Yapay depo ve geçici anahtarlarla yayın yetkisi protokolü. Git'e ve ağa erişmez."""
+"""K-507/508. Yapay depo ve geçici anahtarlarla yayın yetkisi protokolü. Git'e ve ağa erişmez."""
 import base64
 from copy import deepcopy
 from functools import partial
@@ -20,6 +20,7 @@ KAYNAK = {"sha": SHA, "tree": "2" * 40, "clean": True}
 ETIKET = "v0.0.0-rc.999"
 NESNE = "3" * 40
 OZET = "4" * 64
+MASTER = "5" * 64
 DEPO = "test-ornek/yayin-denemesi"
 ISLER = {
     "ci": ["test (ubuntu-24.04)", "test (macos-latest)", "test (windows-latest)"],
@@ -36,6 +37,8 @@ class Yetki(unittest.TestCase):
         gecici = tempfile.TemporaryDirectory()
         cls.addClassCleanup(gecici.cleanup)
         cls.kok = Path(gecici.name).resolve()
+        (cls.kok / "docs").mkdir()
+        (cls.kok / ARAC["YAYINCI"]).write_text("acik " + "ab" * 32 + "\n", encoding="ascii")
         cevre = patch.dict(os.environ, {"GITHUB_ACTIONS": "", "SSH_AUTH_SOCK": "", "SSH_AGENT_PID": ""})
         cevre.start()
         cls.addClassCleanup(cevre.stop)
@@ -50,6 +53,15 @@ class Yetki(unittest.TestCase):
                                    "git": Mock(return_value=NESNE)})
         sahte.start()
         self.addCleanup(sahte.stop)
+        self.master = {"beyan": {"ci": deepcopy(CI)}, "sha256": MASTER}
+        okuyucu = patch.object(runpy, "run_path", return_value={"denetle": Mock(return_value=self.master)})
+        okuyucu.start()
+        self.addCleanup(okuyucu.stop)
+        self.etkin = {"sira": 1, "islem": "etkinlestir", "zaman": "2025-01-01T01:02:03Z",
+                      "parmak_izi": ARAC["parmak_izi"](self.acik)}
+        self.iptal = dict(self.etkin, sira=2, islem="iptal", zaman="2025-01-01T01:03:03Z")
+        self.yeni = dict(self.etkin, sira=3, zaman="2025-01-01T01:04:03Z",
+                         parmak_izi=ARAC["parmak_izi"](self.baska))
         self.olay = {"created": True, "deleted": False, "ref": f"refs/tags/{ETIKET}",
                      "sender": {"type": "User", "login": ARAC["SAHIP"], "id": ARAC["KORUMA"]["SAHIP_ID"]}}
         self.env = {
@@ -63,6 +75,10 @@ class Yetki(unittest.TestCase):
         self.api = {f"/commits/{ETIKET}": {"sha": SHA},
                     f"/git/ref/tags/{ETIKET}": {"object": {"type": "tag", "sha": NESNE}},
                     f"/git/tags/{NESNE}": self.nesne}
+        self.master_ref = {"ref": "refs/heads/master", "object": {"type": "commit", "sha": SHA}}
+        self.api["/git/ref/heads/master"] = self.master_ref
+        self.yaz([self.etkin])
+        self.nesne["message"] = json.dumps(self.zarf())
         for ad, (no, deneme) in CI.items():
             yol = f"/actions/workflows/{ad}.yml/runs?branch=master&event=push&head_sha={SHA}&per_page=1"
             islem = {"id": no, "run_attempt": deneme, "event": "push", "head_branch": "master",
@@ -76,11 +92,19 @@ class Yetki(unittest.TestCase):
             if ad == "ci":
                 self.islem, self.isler = islem, isler
 
-    def zarf(self, alan="zee-rc-etiket-v1"):
-        veri = ARAC["beyan"](KAYNAK, ETIKET, OZET, CI)
+    def yaz(self, olaylar):
+        ham = json.dumps({"sema": "zee-rc-imzacilari-v1", "olaylar": olaylar}).encode()
+        (self.kok / ARAC["KAYIT"]).write_bytes(ham)
+        self.uzak = {"type": "file", "path": ARAC["KAYIT"], "encoding": "base64",
+                     "content": base64.encodebytes(ham).decode()}
+        self.api[f"/contents/{ARAC['KAYIT']}?ref={SHA}"] = self.uzak
+        return ham
+
+    def zarf(self, alan="zee-rc-etiket-v2", anahtar="deneme", etkin=None):
+        veri = ARAC["beyan"](KAYNAK, ETIKET, OZET, CI, MASTER, etkin or self.etkin)
         self.assertEqual(veri["depo"], DEPO)
         imza = subprocess.check_output(
-            ["ssh-keygen", "-Y", "sign", "-f", self.kok / "deneme", "-n", alan],
+            ["ssh-keygen", "-Y", "sign", "-f", self.kok / anahtar, "-n", alan],
             input=ARAC["kodla"](veri), timeout=15, stderr=subprocess.PIPE)
         return {"beyan": veri, "imza": base64.b64encode(imza).decode("ascii")}
 
@@ -133,7 +157,9 @@ class Yetki(unittest.TestCase):
                                ("kaynak", {**KAYNAK, "tree": NESNE}), ("etiket", "v0.0.1"),
                                ("ci", {**CI, "ci": [11, 2]}), ("ci", {**CI, "ci": [10, 1]}),
                                ("sahip", "baska"), ("karar", "bekle"), ("sonuc", "bekle"),
-                               ("depo", "test-ornek/baska"), ("manifest_sha256", "kisa")):
+                               ("depo", "test-ornek/baska"), ("manifest_sha256", "kisa"),
+                               ("master_sha256", OZET), ("sema", "zee-rc-etiket-v1"),
+                               ("imzaci", self.yeni), ("imzaci", dict(self.etkin, sira=3))):
             with self.subTest(anahtar=anahtar), self.assertRaises(ValueError):
                 farkli = deepcopy(zarf)
                 farkli["beyan"][anahtar] = deger
@@ -145,7 +171,8 @@ class Yetki(unittest.TestCase):
         bozuk["imza"] = base64.b64encode(b"bozuk").decode("ascii")
         degisen = self.zarf()
         degisen["beyan"]["manifest_sha256"] = "5" * 64
-        for zarf in (bozuk, degisen, self.zarf("baska-alan")):
+        for zarf in (bozuk, degisen, self.zarf("baska-alan"), self.zarf("zee-rc-etiket-v1"),
+                     self.zarf(anahtar="baska")):
             self.nesne["message"] = json.dumps(zarf)
             with self.assertRaises(subprocess.CalledProcessError):
                 self.denetle()
@@ -156,7 +183,7 @@ class Yetki(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "imzacısı"):
             self.denetle()
         self.env["ZEE_RC_ACIK_ANAHTAR"] = self.baska
-        with self.assertRaises(subprocess.CalledProcessError):
+        with self.assertRaisesRegex(ValueError, "etkin RC imzacısı"):
             self.denetle()
 
     def test_imzaci_depo_kaydiyla_eslesmeli(self):
@@ -168,6 +195,83 @@ class Yetki(unittest.TestCase):
             ARAC["imzaci"](self.baska, api)
         with self.assertRaises(KeyError):
             ARAC["imzaci"](self.acik, Mock(return_value={}))
+
+    def test_ssh_parmak_izi_ve_paket_anahtarindan_ayrim(self):
+        satir = subprocess.check_output(["ssh-keygen", "-lf", self.kok / "deneme.pub"], timeout=15)
+        self.assertEqual(self.etkin["parmak_izi"], satir.decode().split()[1])
+        yayinci = base64.b64decode(self.acik.split()[1])[:-32] + bytes.fromhex("ab" * 32)
+        for acik in (self.acik + " not", "ssh-ed25519 " + "A" * 68,
+                     "ssh-ed25519 " + base64.b64encode(yayinci).decode()):
+            with self.subTest(acik=acik), self.assertRaises(ValueError):
+                ARAC["parmak_izi"](acik)
+
+    def test_iptal_ve_rotasyonda_bekleyen_beyan_gecmez(self):
+        self.denetle()
+        for olaylar in ([], [self.etkin, self.iptal], [self.etkin, self.iptal, self.yeni]):
+            self.yaz(olaylar)
+            with self.subTest(olaylar=olaylar), self.assertRaisesRegex(ValueError, "etkin RC imzacısı"):
+                self.denetle()
+        self.env["ZEE_RC_ACIK_ANAHTAR"] = self.baska
+        with self.assertRaisesRegex(ValueError, "RC kabul bağları"):
+            self.denetle()
+        zarf = self.zarf(anahtar="baska", etkin=self.yeni)
+        self.nesne["message"] = json.dumps(zarf)
+        _, rc = self.denetle()
+        self.assertEqual(ARAC["etiket_beyani"](self.env, rc, self.api.__getitem__), zarf["beyan"])
+        with self.assertRaisesRegex(ValueError, "etiket beyanı"):
+            ARAC["etiket_beyani"](self.env, OZET, self.api.__getitem__)
+
+    def test_uzak_gecmis_ve_master_bekleme_sirasinda_yeniden_okunur(self):
+        self.denetle()
+        for hedef, fark in [(self.master_ref["object"], {"sha": NESNE}), (self.master_ref, {"ref": "baska"}),
+                            (self.uzak, {"content": ""}), (self.uzak, {"type": "symlink"}),
+                            (self.uzak, {"path": "baska"}), (self.uzak, {"encoding": "none"}),
+                            (self.master, {"sha256": OZET}),
+                            (self.master["beyan"]["ci"], {"ci": [10, 3]})]:
+            with self.subTest(fark=fark), patch.dict(hedef, fark), self.assertRaises(ValueError):
+                self.denetle()
+        del self.api["/git/ref/heads/master"]
+        with self.assertRaises(KeyError):
+            self.denetle()
+
+    def test_gecmis_yalniz_sonuna_eklenebilir(self):
+        eski = self.yaz([self.etkin, self.iptal])
+        git = ORTAK["git"]
+        git.side_effect = ["blob", eski]
+        self.yaz([self.etkin, self.iptal, self.yeni])
+        ARAC["gecmis_denetle"](SHA)
+        for olaylar in ([], [self.etkin], [dict(self.etkin, zaman="2025-01-01T01:00:03Z"), self.iptal]):
+            git.side_effect = ["blob", eski]
+            self.yaz(olaylar)
+            with self.subTest(olaylar=olaylar), self.assertRaisesRegex(ValueError, "değiştirilemez"):
+                ARAC["gecmis_denetle"](SHA)
+        self.yaz([])
+        git.side_effect = [SHA, "", ""]
+        ARAC["gecmis_denetle"]("0" * 40)
+        git.side_effect = ["", NESNE]
+        with self.assertRaisesRegex(ValueError, "geçmişi eksik"):
+            ARAC["gecmis_denetle"](SHA)
+        self.yaz([self.etkin])
+        git.side_effect = [""]
+        with self.assertRaisesRegex(ValueError, "geçmişi eksik"):
+            ARAC["gecmis_denetle"](SHA)
+
+    def test_gecmis_sira_tarih_ve_anahtar_gecisleri(self):
+        for olaylar in ([dict(self.etkin, sira=True)], [dict(self.etkin, sira=2)],
+                        [dict(self.etkin, zaman="2099-01-01T00:00:00Z")],
+                        [dict(self.etkin, zaman="2025-02-29T00:00:00Z")],
+                        [dict(self.etkin, islem="iptal")], [dict(self.etkin, islem="atla")],
+                        [dict(self.etkin, parmak_izi="SHA256:kisa")], [dict(self.etkin, atla=True)],
+                        [self.etkin, dict(self.iptal, zaman=self.etkin["zaman"])],
+                        [self.etkin, dict(self.iptal, parmak_izi=self.yeni["parmak_izi"])],
+                        [self.etkin, dict(self.yeni, sira=2)],
+                        [self.etkin, self.iptal, dict(self.yeni, parmak_izi=self.etkin["parmak_izi"])]):
+            with self.subTest(olaylar=olaylar), self.assertRaises(ValueError):
+                ARAC["gecmis"](self.yaz(olaylar))
+        for ham in ('{}', '{"sema":"zee-rc-imzacilari-v1","olaylar":[],"olaylar":[]}',
+                    '{"sema":"zee-rc-imzacilari-v1","olaylar":{},"atla":true}'):
+            with self.subTest(ham=ham), self.assertRaises(ValueError):
+                ARAC["gecmis"](ham)
 
     def test_ci_olay_kaynagi_ve_zorunlu_isler(self):
         for hedef, fark in [(self.islem, {"head_sha": NESNE}), (self.islem, {"head_branch": ETIKET}),

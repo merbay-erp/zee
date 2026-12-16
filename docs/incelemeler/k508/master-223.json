@@ -1,0 +1,152 @@
+{
+  "beyan": {
+    "artefaktlar": {
+      "faz-test-matrisi-macos-latest": {
+        "created_at": "2026-12-16T09:16:37Z",
+        "digest": "sha256:9ee01cb938f67e31eccaa4fd67d43468313516400376b8e0f781805816ee5a83",
+        "expires_at": "2027-03-16T09:03:39Z",
+        "id": 16981107089,
+        "size_in_bytes": 7240
+      },
+      "faz-test-matrisi-ubuntu-24.04": {
+        "created_at": "2026-12-16T09:18:03Z",
+        "digest": "sha256:0612718159a892f78351e310a6baee13677fe528014ca6d0b58ab1d40b39cfec",
+        "expires_at": "2027-03-16T09:03:39Z",
+        "id": 16980338825,
+        "size_in_bytes": 16098
+      },
+      "faz-test-matrisi-windows-latest": {
+        "created_at": "2026-12-16T09:19:01Z",
+        "digest": "sha256:ae61dee31c5d3ce459beb0449bd7042070e079b2bacaff993dfa34b89969154e",
+        "expires_at": "2027-03-16T09:03:39Z",
+        "id": 16980897721,
+        "size_in_bytes": 6713
+      },
+      "performans-b652b1784fecc26b998fcc5a71dac0d9e8d7b7c6": {
+        "created_at": "2026-12-16T09:22:13Z",
+        "digest": "sha256:286d43dd84f93712ac502209ab24d44ff38a64c98b30c99e9b83c1f0c2dae04e",
+        "expires_at": "2027-03-16T09:03:39Z",
+        "id": 16981117629,
+        "size_in_bytes": 6441
+      }
+    },
+    "ci": {
+      "acik-depo": [
+        49756251454,
+        1
+      ],
+      "ci": [
+        49756251574,
+        2
+      ],
+      "tedarik": [
+        49756251457,
+        1
+      ]
+    },
+    "depo": "merbay-erp/zee",
+    "isler": {
+      "acik-depo": {
+        "urun-gizliligi": {
+          "baslangic": "2026-12-16T08:44:06Z",
+          "bitis": "2026-12-16T08:49:28Z",
+          "id": 153279691189,
+          "sonuc": "success"
+        }
+      },
+      "ci": {
+        "test (macos-latest)": {
+          "baslangic": "2026-12-16T09:03:42Z",
+          "bitis": "2026-12-16T09:17:28Z",
+          "id": 153291038509,
+          "sonuc": "success"
+        },
+        "test (ubuntu-24.04)": {
+          "baslangic": "2026-12-16T09:03:43Z",
+          "bitis": "2026-12-16T09:22:30Z",
+          "id": 153291038408,
+          "sonuc": "success"
+        },
+        "test (windows-latest)": {
+          "baslangic": "2026-12-16T09:03:42Z",
+          "bitis": "2026-12-16T09:20:43Z",
+          "id": 153291037859,
+          "sonuc": "success"
+        }
+      },
+      "surum-adayi": {
+        "bellek": {
+          "baslangic": "2026-12-16T08:45:02Z",
+          "bitis": "2026-12-16T08:45:02Z",
+          "id": 153280243261,
+          "sonuc": "skipped"
+        },
+        "kurulum": {
+          "baslangic": "2026-12-16T08:45:02Z",
+          "bitis": "2026-12-16T08:45:02Z",
+          "id": 153280243428,
+          "sonuc": "skipped"
+        },
+        "paketle": {
+          "baslangic": "2026-12-16T08:45:02Z",
+          "bitis": "2026-12-16T08:45:02Z",
+          "id": 153280244117,
+          "sonuc": "skipped"
+        },
+        "tekrar-uretilebilir-surum": {
+          "baslangic": "2026-12-16T08:45:02Z",
+          "bitis": "2026-12-16T08:45:02Z",
+          "id": 153280242120,
+          "sonuc": "skipped"
+        },
+        "yayinla": {
+          "baslangic": "2026-12-16T08:45:03Z",
+          "bitis": "2026-12-16T08:45:02Z",
+          "id": 153280247173,
+          "sonuc": "skipped"
+        },
+        "yetki": {
+          "baslangic": "2026-12-16T08:44:48Z",
+          "bitis": "2026-12-16T08:45:01Z",
+          "id": 153279840174,
+          "sonuc": "success"
+        }
+      },
+      "tedarik": {
+        "rust-bagimliliklari": {
+          "baslangic": "2026-12-16T08:44:05Z",
+          "bitis": "2026-12-16T08:49:36Z",
+          "id": 153279691412,
+          "sonuc": "success"
+        },
+        "sir-taramasi": {
+          "baslangic": "2026-12-16T08:44:06Z",
+          "bitis": "2026-12-16T08:52:52Z",
+          "id": 153279691858,
+          "sonuc": "success"
+        }
+      }
+    },
+    "kaynak": {
+      "pr": 223,
+      "sha": "b652b1784fecc26b998fcc5a71dac0d9e8d7b7c6",
+      "taban": "82c153d94860d9acc590c3811b459967f8cd24ac",
+      "tarih": "2026-12-16T08:43:59Z",
+      "tree": "9300329d92a0d878a3d5f3b0ee83bc8c563397ce",
+      "uc": "8cd817d55520f918a2b184719bb76357ff0cf3b8"
+    },
+    "onay": {
+      "ortam": "zee-koruma",
+      "ortam_id": 30965452567,
+      "sahip_id": 222360662,
+      "yorum_sha256": "04b524337cc7ffc1b2af3d3ac590a115029be9ba682776972855487898742214"
+    },
+    "prova": [
+      49756291908,
+      1
+    ],
+    "sema": "zee-master-kabul-1",
+    "temiz": false
+  },
+  "sha256": "2095531fb365347e3e7492cc502caca068f9c96f27837a76d8348fbcdabdc5ea"
+}
