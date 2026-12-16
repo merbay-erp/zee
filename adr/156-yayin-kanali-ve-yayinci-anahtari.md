@@ -134,3 +134,24 @@ Paket imzasının kapsamı ve mevcut yayıncı anahtarı değişmedi. Etiket
 koruması ve ortam incelemesi bu iş akışındaki yayını sınırlar. Depo
 yöneticisinin GitHub dışındaki yetkilerini iptal etmez. İş akışının
 canlı erişim kanıtı [GB-230](../docs/guvenlik-bulgulari-v1.tsv) ile izlenir.
+
+### K-507 · Koruma kimliği
+
+[GitHub kural API'si](https://docs.github.com/en/rest/repos/rules#get-a-repository-ruleset)
+okuyucuya kuralı gösterse de `bypass_actors` alanını gizleyebilir. Eksik,
+bozuk veya beklenenden farklı istisna listesi her iki denetimde yayını
+durdurur. İlk [Actions denemesi](https://github.com/merbay-erp/zee/actions/runs/49739978025)
+salt okuma izniyle bu sınırı gösterdi.
+
+Yalnız bu depoya kurulan özel uygulama zorunlu metadata okuma izni ve
+kurala yazma erişimini sağlayan `Administration: write` taşır. Bu erişim
+depo ayarlarını değiştirebilir. Uygulamaya içerik veya iş akışı yazma
+izni verilmez. Kişisel erişim belirteci kullanılmaz. Sahip, anahtara erişen
+iki ortamı ve tam kaynak kimliğini inceleyerek onaylar. Ön denetimin
+`zee-koruma` onayı son pakete izin vermez.
+
+Her iş [sabitlenmiş eylemle](../docs/github-actions-pinleri-v1.tsv) kendi
+kurulum belirtecini alır. Betik bu yetkiyi sadece kural ayrıntılarını
+okuyan GET çağrılarıyla sınırlar. Yayıncı işin yükleme adımına uygulama
+belirteci aktarılmaz. Bu ayrımın sınırı, sahip incelemesinden geçen iş
+akışına ve aynı işte çalıştırılan koda duyulan güvendir.

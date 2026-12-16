@@ -143,6 +143,8 @@ def cikti(env, ad, deger):
 
 
 def main(komut, env):
+    if komut in ("on", "son"):
+        okuyucu = KORUMA["koruma_okuyucusu"](env)
     kok = Path(env["RUNNER_TEMP"]) / "kabul"
     if komut == "teslim":
         teslim(kok, env)
@@ -151,7 +153,7 @@ def main(komut, env):
     bag = kimlik(env, rc)
     iste(kaynak["tree"] == bag["tree"], "ağaç kimliği")
     if komut == "on":
-        KORUMA["denetle"](API)
+        KORUMA["denetle"](okuyucu)
         cikti(env, "rc", rc)
         return
     iste(env["ON_RC"] == rc, "etiket öncesi RC yetkisi farklı")
@@ -166,7 +168,7 @@ def main(komut, env):
         run, _ = sahip_onayi(API, bag, env["KUME_SHA"])
         cikti(env, "teslim", run or "")
     elif komut == "son":
-        son(kok, bag, env["KUME_SHA"])
+        son(kok, bag, env["KUME_SHA"], api=okuyucu)
     else:
         raise ValueError("tanımsız denetim")
 

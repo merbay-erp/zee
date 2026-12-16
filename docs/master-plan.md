@@ -37,8 +37,8 @@ etiket ve yayın bekliyor.
 16 Aralık'ta [K-507](yayin-kabulu.md) ile kararlı paket üretimi ve
 herkese açık yayın ayrıldı. Proje sahibi önce etiketlenecek kaynağı,
 ardından P29 kapsamında üç sistemde denenen paket kümesini onaylar.
-GitHub korumaları yönetici erişimiyle doğrulandı. Yayın işinin
-kendi yetkileriyle denetimi, son kaynağın RC kabulü ve paketlere bağlı
+GitHub korumaları yönetici erişimiyle doğrulandı. Ayrı uygulamayla
+Actions denetimi, son kaynağın RC kabulü ve paketlere bağlı
 raporlar bekleniyor. [Yayın engelli](kararli-v1-kanitlari.md).
 Önceki bir kaynağın kabulü yeni adaya taşınmaz.
 

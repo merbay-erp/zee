@@ -8,6 +8,9 @@ import subprocess
 import sys
 
 DEPO = "merbay-erp/zee"
+DEPO_ID = "1425133154"
+UYGULAMA = "zee-yayin-koruma"
+KURULUM = "193558021"
 SAHIP = "merbay-erp"
 SAHIP_ID = 222360662
 ORTAM = "zee-kararli"
@@ -37,7 +40,15 @@ def iste(kosul, neden):
         raise Engel(neden)
 
 
-def api(yol, yontem="GET", veri=None):
+def api(yol, yontem="GET", veri=None, *, koruma_token=None):
+    cevre = None
+    if koruma_token is not None:
+        # Uygulama yalnız tek bir kuralın ayrıntılarını okuyabilir. İş belirteci
+        # ile yerel gh kimlikleri bu alt sürece aktarılmaz.
+        iste(koruma_token and yontem == "GET" and veri is None and re.fullmatch(r"/rulesets/[1-9][0-9]*", yol),
+             "uygulama yalnız kural ayrıntısı okuyabilir")
+        cevre = {"GH_TOKEN": koruma_token, "GH_PROMPT_DISABLED": "1", "PATH": os.environ["PATH"],
+                 "HOME": os.environ["HOME"]}
     komut = ["gh", "api", "--hostname", "github.com", "--method", yontem,
              "-H", "Accept: application/vnd.github+json", "-H", "X-GitHub-Api-Version: 2026-03-10",
              f"/repos/{DEPO}{yol}"]
@@ -48,7 +59,7 @@ def api(yol, yontem="GET", veri=None):
         komut += ["--input", "-"]
     try:
         sonuc = subprocess.run(komut, input=json.dumps(veri).encode() if veri is not None else b"",
-                               capture_output=True, timeout=30, check=False)
+                               capture_output=True, timeout=30, check=False, env=cevre)
     except (OSError, subprocess.TimeoutExpired) as hata:
         raise Engel(f"gh api {yontem} {yol} çalıştırılamadı") from hata
     if sonuc.returncode:
@@ -57,6 +68,27 @@ def api(yol, yontem="GET", veri=None):
         tur = OnkosulEngeli if kod and kod[1] == b"412" else Engel
         raise tur(f"gh api {yontem} {yol} başarısız{bilgi}")
     return json.loads(sonuc.stdout)
+
+
+def koruma_okuyucusu(cevre):
+    # Belirteci git, imza araçları ve diğer gh çağrılarından önce ortamdan çıkar.
+    token = cevre.pop("ZEE_KORUMA_TOKEN", "")
+    if not cevre.get("GITHUB_ACTIONS"):
+        iste(not token, "uygulama erişimi yalnız Actions içinde kullanılabilir")
+        return api
+    iste(cevre["GITHUB_ACTIONS"] == "true" and cevre.get("GITHUB_REPOSITORY") == DEPO
+         and cevre.get("GITHUB_REPOSITORY_ID") == DEPO_ID
+         and cevre.get("ZEE_KORUMA_UYGULAMA") == UYGULAMA
+         and cevre.get("ZEE_KORUMA_KURULUM") == KURULUM, "koruma uygulaması, kurulum veya depo farklı")
+    iste(token.strip() and cevre.get("GH_TOKEN") and token != cevre["GH_TOKEN"],
+         "ayrı koruma uygulaması erişimi gerekli")
+
+    def oku(yol):
+        if yol.startswith("/rulesets/"):
+            return api(yol, koruma_token=token)
+        return api(yol)
+
+    return oku
 
 
 def liste(istek, yol, alan=None):
@@ -148,7 +180,7 @@ def etiket(istek, uygula, ad):
         iste(ayar == {} or (kural["type"] == "update" and set(ayar) == {"update_allows_fetch_and_merge"}
                             and ayar["update_allows_fetch_and_merge"] is False), "kural parametreleri")
     # GET /rulesets/{id} yazma yetkisi yoksa bypass_actors alanını gizleyebilir.
-    iste("bypass_actors" in kayit, "bypass_actors okunamadı")
+    iste(type(kayit.get("bypass_actors")) is list, "bypass_actors okunamadı")
     aktorler = kayit["bypass_actors"]
     iste(aktorler == istisnalar and all(type(a["actor_id"]) is int for a in aktorler),
          "kural atlama izinleri")
@@ -183,12 +215,14 @@ def main():
     ayrac.add_argument("--uygula", action="store_true", help="Mevcut ayarları ezmeden eksikleri kur")
     args = ayrac.parse_args()
     try:
-        denetle(api, args.uygula)
+        denetle(koruma_okuyucusu(os.environ), args.uygula)
     except Engel as hata:
         sys.exit(f"BLOCKED — {hata}")
     except (KeyError, TypeError, ValueError, AttributeError, IndexError):
         sys.exit("BLOCKED — eksik veya bozuk depo yanıtı")
     print(f"PASS — {DEPO} · {ORTAM} · {SAHIP} ({SAHIP_ID}) · refs/tags/v*")
+    if os.getenv("GITHUB_ACTIONS"):
+        print(f"GB-230 · {UYGULAMA} · kurulum {KURULUM} · iki kuralda bypass_actors doğrulandı")
 
 
 if __name__ == "__main__":

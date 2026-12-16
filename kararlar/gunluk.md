@@ -10,6 +10,12 @@ yükleyebilir. Yeniden derleme veya paketleme yeni kabul gerektirir.
 
 GitHub ortamı veya etiket kuralları doğrulanamazsa yayın durur.
 [GB-230](../docs/guvenlik-bulgulari-v1.tsv) bu denetimi izler.
+İlk Actions provasında iki etiket kuralının istisnaları gizlendi.
+Sahibin izniyle yalnız bu depoya `zee-yayin-koruma` kuruldu.
+Uygulama ayarları yönetebilir. Betik bu yetkiyi iki kuralın
+ayrıntılarını okumak için kullanır. Ön denetim ve nihai yayın
+ayrı korumalı ortamlarda çalışır. [Yaşam döngüsü incelemesi](../docs/yayin-kabulu.md)
+yedi başlıkta mevcut önlemleri ve eksikleri kaydeder.
 K-494, K-499 ve K-503 yalnız v1.0.0 kapsamını korur.
 Dil ve RC kanıt sözleşmesi değişmedi.
 

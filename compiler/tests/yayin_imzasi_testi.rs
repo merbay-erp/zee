@@ -188,11 +188,78 @@ fn sabit_yayinci_anahtari_ve_yayin_akisi_tutarli() {
     let teslim = std::fs::read_to_string(depo().join(".github/workflows/p29-teslim.yml")).unwrap();
     assert!(teslim.contains("scripts/yayin-kabul.py teslim"));
     assert!(!teslim.contains("contents: write") && !teslim.contains("gh release"));
+    // GB-230: koruma uygulamasının yetkisi yalnız üç denetim adımına aittir.
+    let (yetki, derleme) = uretim
+        .split_once("\n  yetki:\n")
+        .unwrap()
+        .1
+        .split_once("\n  tekrar-uretilebilir-surum:\n")
+        .unwrap();
+    assert!(yetki
+        .lines()
+        .any(|s| s.starts_with("    environment:") && s.contains("zee-koruma")));
+    let uygulama = "actions/create-github-app-token";
+    let uygulama_yok = |is: &str| {
+        !is.contains(uygulama) && !is.contains("ZEE_KORUMA_") && !is.contains("steps.koruma")
+    };
+    assert!(uygulama_yok(derleme) && uygulama_yok(paket) && uygulama_yok(&teslim));
+    for is in [yetki, yayin] {
+        assert_eq!(is.matches(uygulama).count(), 1);
+        assert_eq!(is.matches("ZEE_KORUMA_APP_KEY").count(), 1);
+        let adim = is
+            .split("\n      - ")
+            .find(|s| s.contains(uygulama))
+            .unwrap();
+        assert!(adim
+            .contains("actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc"));
+        assert!(adim.lines().any(|s| s.trim() == "id: koruma"));
+        let girdiler = adim.split_once("\n        with:\n").unwrap().1;
+        let mut alanlar = girdiler
+            .lines()
+            .map(str::trim)
+            .filter(|s| !s.is_empty() && !s.starts_with('#'))
+            .collect::<Vec<_>>();
+        alanlar.sort_unstable();
+        assert_eq!(
+            alanlar,
+            [
+                "client-id: Iv23ligLUxkQSQ1eW8nC",
+                "permission-administration: write",
+                "private-key: ${{ secrets.ZEE_KORUMA_APP_KEY }}",
+                "repositories: zee",
+            ]
+        );
+    }
+    assert_eq!(akis.matches("steps.koruma.outputs.token").count(), 3);
+    assert_eq!(akis.matches("ZEE_KORUMA_TOKEN").count(), 3);
+    let github = "GH_TOKEN: ${{ github.token }}";
+    for satir in akis.lines().chain(teslim.lines()).map(str::trim) {
+        if satir.starts_with("GH_TOKEN:") {
+            assert_eq!(satir, github);
+        }
+    }
+    for (is, komut) in [
+        (yetki, "scripts/yayin-koruma.py"),
+        (yetki, "scripts/yayin-kabul.py on"),
+        (yayin, "scripts/yayin-kabul.py son"),
+    ] {
+        let adim = is
+            .split("\n      - ")
+            .find(|s| s.lines().any(|l| l.trim_end().ends_with(komut)))
+            .unwrap();
+        assert!(adim.contains("ZEE_KORUMA_TOKEN: ${{ steps.koruma.outputs.token }}"));
+    }
+    let yukle = yayin
+        .split("\n      - ")
+        .find(|s| s.contains("gh release create"))
+        .unwrap();
+    assert!(yukle.contains(github) && uygulama_yok(yukle));
     for ad in ["kurulum-tatbikati", "soak"] {
         let yol = format!(".github/workflows/{ad}.yml");
         assert!(akis.contains(&format!("uses: ./{yol}")));
         let alt = std::fs::read_to_string(depo().join(yol)).unwrap();
         assert!(alt.contains("\n  workflow_call:"));
+        assert!(uygulama_yok(&alt));
     }
     assert!(akis.contains("actions: read\n    uses: ./.github/workflows/kurulum-tatbikati.yml"));
     let mut kalan = paket;

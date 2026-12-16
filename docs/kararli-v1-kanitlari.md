@@ -27,9 +27,17 @@ olduğu ve yönetici atlamasının kapatıldığı doğrulandı.
 [29669788](https://api.github.com/repos/merbay-erp/zee/rulesets/29669788)
 etiket güncellemeyi ve silmeyi istisnasız engeller.
 [29669789](https://api.github.com/repos/merbay-erp/zee/rulesets/29669789)
-etiket oluşturmayı depo yöneticisiyle sınırlar. Yayın işinin aynı
-ayarları kendi yetkileriyle doğrulaması gerekir. [GB-230](guvenlik-bulgulari-v1.tsv)
-bu aşama için açık.
+etiket oluşturmayı depo yöneticisiyle sınırlar.
+[İlk canlı prova](https://github.com/merbay-erp/zee/actions/runs/49739978025)
+iki kuralın istisnalarını okuyamadığı için durdu. Yalnız Zee'ye kurulan
+[koruma uygulaması](yayin-kabulu.md) ile canlı prova bekleniyor.
+[GB-230](guvenlik-bulgulari-v1.tsv) bu aşama için açık.
+
+PR #223'ün başı inceleme kaynağıdır. Birleştirme kararı verilip işlem
+tamamlandığında GitHub'ın bildirdiği birleşme sonucunu uzak `master`
+ucu ve Git ağacıyla doğrula. Kaynak adayı o gerçek commit'tir. Ayrı
+bir commit geldiyse kendiliğinden aday seçme. Altı `master` push işi,
+koruma provası, RC kapısı ve etiket yetkisi o kaynakta doğrulanır.
 
 P29 için Ubuntu 24.04 x86_64, macOS 15 arm64 ve Windows 10 22H2 x64
 masaüstünde imzalı arşivler sınanır. [CI provaları](derleme-ve-bagimliliklar.md#p29-sistem-denemeleri)

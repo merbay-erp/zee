@@ -211,6 +211,78 @@ class Koruma(unittest.TestCase):
             DENETLE(self.depo, True)
         self.assertEqual([], self.depo.yazma)
 
+    def uygulama(self):
+        return dict(GITHUB_ACTIONS="true", GITHUB_REPOSITORY=ARAC["DEPO"], GITHUB_REPOSITORY_ID="1425133154",
+                    ZEE_KORUMA_UYGULAMA="zee-yayin-koruma", ZEE_KORUMA_KURULUM="193558021",
+                    GH_TOKEN="is-ornegi", ZEE_KORUMA_TOKEN="uygulama-ornegi")
+
+    def test_kimlik_ve_iki_ayri_erisim_zorunlu(self):
+        oku = ARAC["koruma_okuyucusu"]
+        for alan in self.uygulama():
+            for deger in ("", "baska"):
+                if alan in ("GH_TOKEN", "ZEE_KORUMA_TOKEN") and deger:
+                    continue
+                cevre = {**self.uygulama(), alan: deger}
+                with self.subTest(alan=alan, deger=deger), self.assertRaises(ENGEL):
+                    oku(cevre)
+                self.assertNotIn("ZEE_KORUMA_TOKEN", cevre)
+        with self.assertRaises(ENGEL):
+            oku({**self.uygulama(), "ZEE_KORUMA_TOKEN": "is-ornegi"})
+        self.assertIs(oku({}), ARAC["api"])
+
+    def test_uygulama_yalniz_iki_kuralin_ayrintisini_okur(self):
+        self.kur()
+        cevre = self.uygulama()
+        istekler = []
+
+        def api(yol, *, koruma_token=None):
+            istekler.append((yol, koruma_token))
+            return self.depo(yol)
+
+        oku = ARAC["koruma_okuyucusu"]
+        with patch.dict(oku.__globals__, api=api):
+            istek = oku(cevre)
+            DENETLE(istek)
+            self.assertNotIn("ZEE_KORUMA_TOKEN", cevre)
+            self.assertEqual([("/rulesets/1", "uygulama-ornegi"), ("/rulesets/2", "uygulama-ornegi")],
+                             [(y, t) for y, t in istekler if t])
+            for kimlik in ("1", "2"):
+                for bozuk in (None, False, {}, "", 0):
+                    with patch.dict(self.depo.kurallar[kimlik], bypass_actors=bozuk), \
+                            self.assertRaisesRegex(ENGEL, "bypass_actors"):
+                        DENETLE(istek)
+                with patch.dict(self.depo.kurallar[kimlik]):
+                    del self.depo.kurallar[kimlik]["bypass_actors"]
+                    with self.assertRaisesRegex(ENGEL, "bypass_actors"):
+                        DENETLE(istek)
+            self.depo.yasak.add("/rulesets/1")
+            istekler.clear()
+            with self.assertRaisesRegex(ENGEL, "HTTP 403"):
+                DENETLE(istek)
+            self.assertEqual([("/rulesets/1", "uygulama-ornegi")], [i for i in istekler if i[0] == "/rulesets/1"])
+        self.assertEqual([], self.depo.yazma)
+
+    def test_uygulama_erisimi_surec_ve_yol_siniri(self):
+        api = ARAC["api"]
+        with patch("subprocess.run", return_value=subprocess.CompletedProcess([], 0, b"{}", b"")) as calistir:
+            for yol, yontem, veri in [("/rulesets", "GET", None), ("/rulesets/1", "DELETE", None),
+                                      ("/rulesets/2", "GET", {}), ("/rulesets/1?x", "GET", None),
+                                      ("/releases", "POST", None)]:
+                with self.assertRaises(ENGEL):
+                    api(yol, yontem, veri, koruma_token="uygulama-ornegi")
+            calistir.assert_not_called()
+            with patch.dict(os.environ, self.uygulama()):
+                oku = ARAC["koruma_okuyucusu"](os.environ)
+                oku("/rulesets/2")
+                args, kwargs = calistir.call_args
+                self.assertNotIn("uygulama-ornegi", str(args))
+                self.assertEqual(kwargs["env"]["GH_TOKEN"], "uygulama-ornegi")
+                self.assertNotIn("is-ornegi", kwargs["env"].values())
+                self.assertNotIn("ZEE_KORUMA_TOKEN", os.environ)
+                oku("/environments")
+                self.assertIsNone(calistir.call_args.kwargs["env"])
+                self.assertEqual(os.environ["GH_TOKEN"], "is-ornegi")
+
     def test_yanlis_sahip_veya_depo(self):
         self.depo.kimlik["owner"]["id"] += 1
         with self.assertRaises(ENGEL):

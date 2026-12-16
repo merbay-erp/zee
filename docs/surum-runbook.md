@@ -23,6 +23,12 @@ atlanmaz.
    adımlarda aynı kaynaktan doğrula. Cargo sürümü `X.Y.Z` olsa da
    etiketsiz hazırlık derlemesinin kanalı `beta` kalır.
 
+   **GB-230 koruma provası.** `master` üzerinde `surum-adayi` akışını
+   `yalniz_koruma` ile başlat. Proje sahibi `zee-koruma` ortamında
+   [uygulamanın erişimini](yayin-kabulu.md) ayrıca onaylar. Bu prova RC,
+   P29 veya yayın onayı vermez. İki kuralın atlama izinleri okunup
+   doğrulanmadan etiket gönderme.
+
    **Yalnız v1.0.0 için 15 Aralık 2026 kararları**
 
    - K-502 ile asgari hedefler Ubuntu 24.04 x86_64, macOS 15 arm64
@@ -47,7 +53,8 @@ atlanmaz.
    sonra `ZEE_RELEASE_TAG` değerini bu etikete ayarlayarak
    [iki temiz klonu ve kararlı kanalı doğrula](tekrar-uretilebilir-surum.md#yerel-üretim).
    Yalnızca [sahip yetkisini](yayin-kabulu.md) içeren açıklamalı etiketi
-   gönder. `surum-adayi` önce etiket nesnesini, imzalı RC makbuzunu,
+   gönder. Etiket çalışmasında da `zee-koruma` için açık sahip onayı
+   gerekir. `surum-adayi` ardından etiket nesnesini, imzalı RC makbuzunu,
    CI kayıtlarını ve GitHub korumalarını denetler. Başarılı olursa üç
    platformun üretimini, kurulum ve bellek işlerini aynı kaynaktan başlatır.
    Elle tetikleme etikette bile yayın yapmaz.
@@ -71,7 +78,8 @@ atlanmaz.
    Aynı çalışma ve deneme için değişmez artefaktın `kume.json` kaydını sakla.
    [Üç P29 raporunu](yayin-kabulu.md) bu kümenin imzalı arşivleriyle al.
    Proje sahibi raporları inceleyip `zee-kararli` ortamında tam kümeyi ve
-   rapor teslimini onaylamalı. Yalnız `yayinla` kaynak, korumalar, imza,
+   rapor teslimini onaylamalı. `yayinla` bu onaydan sonra iki etiket
+   kuralını yeni bir uygulama belirteciyle okur. Kaynak, korumalar, imza,
    rapor, arşiv, RC ve yetki eşliğini yeniden doğruladıktan sonra üç
    arşivi ve `ZEE-PAKETLERI.sha256` dosyasını yeniden üretmeden
    GitHub Releases'e yükler ([ADR-156](../adr/156-yayin-kanali-ve-yayinci-anahtari.md)).

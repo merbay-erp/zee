@@ -1,7 +1,7 @@
 # K-507 · Kararlı yayın kabulü
 
 **Durum BLOCKED.** Etiket oluşturulmadı. Yönetici sorgusu ortam ve etiket kurallarını doğruladı.
-Yayın işinin kendi yetkileriyle doğrulama, gerçek RC kabulü, kaynak kararı
+Yeni koruma provası, gerçek RC kabulü, kaynak kararı
 ve pakete bağlı üç sistem kabulü henüz bekleniyor.
 Bu sayfa bir yayın makbuzu değildir.
 
@@ -23,6 +23,35 @@ K-494, K-499 ve K-503 kararları yalnız 1.0.0 için
 [mevcut kapsamda](surum-runbook.md) geçerlidir. GB-109 ve GB-131 açık kalır.
 Yeni kaynak için önceki commit'in RC sonucu veya onayı kullanılamaz.
 
+## GB-230 · Etiket korumalarına erişim
+
+[İlk prova](https://github.com/merbay-erp/zee/actions/runs/49739978025)
+iki kuralın `bypass_actors` alanını okuyamayınca durdu.
+[GitHub bu alanı](https://docs.github.com/en/rest/repos/rules#get-a-repository-ruleset)
+yalnız kurala yazma yetkisi olanlara gösterir. Yeni prova henüz bekliyor.
+
+`zee-yayin-koruma` uygulaması yalnız `merbay-erp/zee` deposunda kurulu
+(kurulum `193558021`). `Metadata: read` ve `Administration: write`
+izinleri vardır. İkinci izin depo ayarlarını değiştirebilir. Uygulamanın
+içerik, yayın veya iş akışı yetkisi yoktur. `ZEE_KORUMA_APP_KEY` yalnız
+sahip incelemesi gerektiren `zee-koruma` ve `zee-kararli` ortamlarındadır.
+
+Etiket gönderiminde ve `yalniz_koruma` provasında `yetki` işi
+`zee-koruma` ortamında proje sahibinin açık onayını bekler.
+Bu ortam `v*` etiketlerini ve prova için `master` dalını kapsar.
+PR dalı yalnız bu tek seferlik prova için geçici olarak kapsama alınır.
+Bu inceleme yalnız koruma erişimine izin verir. RC kabulü, P29 kabulü
+ve nihai yayın onayı ayrı kalır.
+
+Resmî `actions/create-github-app-token` eylemi yalnız `zee` deposu
+için `Administration: write` ister ve iş sonunda belirteci iptal eder.
+[Koruma denetimi](../scripts/yayin-koruma.py) bu belirteci yalnız iki
+`GET /rulesets/{id}` isteğinde kullanır. Nihai sahip onayından sonra
+`yayinla` yeni bir belirteçle bu denetimi tekrarlar. Diğer GitHub
+işlemleri işin kendi yetkileriyle yürür. Uygulama kimliği, kurulum,
+erişim veya kural bilgisi doğrulanamazsa iş durur. Kişisel erişim
+belirtecine geçilmez.
+
 ## Etiket öncesi
 
 1. [Koruma denetimi](../scripts/yayin-koruma.py) varsayılan olarak yalnız
@@ -33,7 +62,7 @@ Yeni kaynak için önceki commit'in RC sonucu veya onayı kullanılamaz.
    Yönetici atlaması kapalıdır. Etiket oluşturma istisnası yalnız yöneticiye
    aittir. Etiket güncellemeye veya silmeye izin verilmez.
    Etiketten önce `surum-adayi` akışının `yalniz_koruma` seçeneğiyle
-   aynı okuma yetkilerini doğrula. Bu kip derleme, imza veya yayın yapmaz.
+   iki kuralın okunabildiğini doğrula. Bu kip derleme, imza veya yayın yapmaz.
    Başarı doğrulanmadan etiket gönderme.
 2. [Dış RC paketini](rc-kaniti.md) ve güvenilir SHA-256 değerini aynı temiz
    kaynakta değerlendir. [Yerel kabul aracı](../scripts/yayin-yetkisi.py)
@@ -111,10 +140,8 @@ işaretli yayın yapar ve kararlı P29 kabulü sağlamaz.
 iş akışı, etiket, kaynak ve başarı bilgilerini inceler. Üç raporu ve
 imzalı arşivleri tekrar doğrular. Yalnız bu iş `contents: write` ister.
 Etiket, kaynak veya kurallardaki değişiklikte yayın durur. Eksik API
-yanıtı da engeldir. Özellikle GitHub'ın
-[kural istisnalarını saklaması](https://docs.github.com/en/rest/repos/rules#get-a-repository-ruleset)
-boş istisna listesi sayılmaz. Yönetici denetimi gerçek işin yetkileriyle
-yapılan denetimin yerine geçmez.
+yanıtı da engeldir. Gizlenen istisnalar boş liste sayılmaz. Yönetici
+denetimi iş akışındaki denetimin yerine geçmez.
 
 ## Sınama
 
@@ -125,3 +152,19 @@ P0-06 için [yetki](../scripts/tests/yayin-yetkisi-test.py),
 örneklerle çalışır. CI'ın bu testleri geçmesi gerçek onay sağlamaz.
 P0-07 kapsamında [ADR-156](../adr/156-yayin-kanali-ve-yayinci-anahtari.md)
 ve [sürüm günü sırası](surum-runbook.md) birlikte uygulanır.
+
+## K-507 · P1 yayın yaşam döngüsü incelemesi
+
+16 Aralık 2026 · Açık konular, yayını güvenle durdurma ve sürdürme
+üzerindeki etkilerine göre sıralandı. Bu değerlendirme kabul koşullarını
+ve K-494, K-499, K-503 kararlarının kapsamını değiştirmez.
+
+| Öncelik | Konu | Mevcut denetim | Açık kalan konu |
+|---|---|---|---|
+| 1 | RC anahtarının değişimi ve iptali | [Etiket yetkisi](../scripts/yayin-yetkisi.py) tek bir güvenilir Ed25519 açık anahtarını kullanır. | Anahtar geçmişi, iptal zamanı ve değişiklik sırasında bekleyen onayların durumu kayıtlı değil. |
+| 2 | Yarım kalan yayın | [Yayın işi](../.github/workflows/surum-adayi.yml) yükleme öncesinde kümeyi doğrular. | Yükleme kesilirse GitHub'da hangi dosyaların kaldığını ve işlemin nereden sürdürülebileceğini belirleyen bir adım yok. |
+| 3 | Tekrarlanan işlemin sonucu (idempotency) | [Son denetim](../scripts/yayin-kabul.py) çalışma ve deneme numaralarını eşleştirir. Önceki kümenin onayı yeni denemede geçmez. | Yanıt alınamadığında aynı etiket ve aynı baytlarla tamamlanmış bir yayını tanıyıp başarıyı doğrulayan bir yol yok. |
+| 4 | Eşzamanlı çalışmalar | [P29 teslimi](../.github/workflows/p29-teslim.yml) ayrı çalışma kimliği taşır. Sahip onayı tek teslimi seçer. | Aynı etikete ait çalışmaları sıraya alan bir `concurrency` tanımı yok. |
+| 5 | Artefakt süresinin dolması | [Küme](../.github/workflows/surum-adayi.yml) ve [raporlar](../.github/workflows/p29-teslim.yml) ayrı ayrı 90 gün saklanır. Eksik indirme yayını durdurur. | Süre dolmadan kalıcı arşivleme ve süre dolunca kabulü yeniden başlatma adımları tanımlı değil. |
+| 6 | Kalıcı nihai yayın makbuzu | İş `gh release create` ile biter. [Sürüm günü kaydı](surum-runbook.md) operatöre aittir. | Yüklenen dosyaların özetlerini geri okuyup yayın kimliği, kaynak, RC, küme ve P29 ile birleştiren kalıcı makbuz yok. |
+| 7 | Sahip onayının izi | [Onay denetimi](../scripts/yayin-kabul.py) ortamda tek sahip onayı arar. Kararı küme özeti, teslim numarası ve rapor özetiyle eşleştirir. | Onaylayan, karar zamanı ve özgün karar kaydı kalıcı yayın kaydına otomatik aktarılmıyor. |
