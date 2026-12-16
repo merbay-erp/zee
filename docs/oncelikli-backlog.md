@@ -1,5 +1,18 @@
 # zee — V1 öncesi öncelikli mühendislik backlog'u
 
+## K-507 · 16 Aralık 2026 · Kararlı yayın kapıları
+
+**P0 · Yayın engelli (BLOCKED).** [Paket üretimi ve yayın](yayin-kabulu.md)
+ayrıldı. Yeni etiketin gönderilmesi tek başına yayın yetkisi vermez.
+Aynı kaynak ve paket kümesi için RC kabulü, üç P29 raporu ve proje
+sahibinin son onayı birlikte aranır. Yayın öncesi denetimden geçen
+arşivler yeniden oluşturulmadan yüklenir.
+
+**Kalan iş.** GitHub ortamı ve etiket korumaları yönetici erişimiyle
+doğrulandı. [GB-230](guvenlik-bulgulari-v1.tsv) yayın işinin bu ayarları
+kendi yetkileriyle doğruladığını gösteren kaydı bekliyor.
+[Nihai kaynak ve paket kabulleri](kararli-v1-kanitlari.md) açık.
+
 ## K-506 · 15 Aralık 2026 · Salt okunur Windows kurulum kaynağı
 
 **Düzeltme ve rc.5 denemesi tamamlandı.** Windows kurucusu kaynak

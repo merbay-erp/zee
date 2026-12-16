@@ -1,0 +1,50 @@
+# K-507. P29 raporlarını doğrular, yayın izni vermez.
+name: p29-teslim
+on:
+  workflow_dispatch:
+    inputs:
+      uretim:
+        description: "Yeni etiketin surum-adayi çalışma kimliği"
+        required: true
+        type: string
+      deneme:
+        description: "Paket kümesindeki deneme numarası"
+        required: true
+        type: string
+      raporlar:
+        description: "Üç P29 raporunu platform adına göre içeren JSON nesnesi"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  denetle:
+    if: github.ref_type == 'tag' && github.actor_id == '222360662' && github.run_attempt == '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.uretim }}
+          name: kabul-${{ inputs.uretim }}-${{ inputs.deneme }}
+          path: ${{ runner.temp }}/kabul
+      - name: Nihai arşivleri ve sistem raporlarını eşleştir
+        env:
+          GH_TOKEN: ${{ github.token }}
+          URETIM: ${{ inputs.uretim }}
+          RAPORLAR: ${{ inputs.raporlar }}
+        run: python3 -I -B scripts/yayin-kabul.py teslim
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: p29-${{ github.run_id }}
+          path: ${{ runner.temp }}/raporlar.json
+          if-no-files-found: error
+          overwrite: false
+          retention-days: 90

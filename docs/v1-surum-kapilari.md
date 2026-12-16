@@ -7,6 +7,13 @@ oturumunu ve P29'un fiziksel Windows denemesini yayın koşullarından
 çıkardı. V1-P1-25, nihai paketlerin P29 asgari sistemlerinde ve P30
 yayın sürecinde doğrulanması için açık kalır.
 
+**16 Aralık 2026 · [K-507](yayin-kabulu.md).** V1-P1-25 açık kalır.
+Etiket gönderilince paketler hazırlanır. Üç P29 raporu ile son
+sahip onayı aynı kaynak, çalışma, deneme ve arşiv kümesine bağlanır.
+Yayın işi RC kabulünü, paket bütünlüğünü, GitHub ortamını ve etiket
+kurallarını yeniden denetler. Doğrulanamayan koruma yayını durdurur.
+Bu denetimler 66 maddelik tabloya yeni bir muafiyet eklemez.
+
 [K-499](urunlesme-p28-k481.md) ile v1.0.0 için yeni dört hafta aranmaz.
 K-500 ile 1.0.0 kaynağı hazırlandı. Etiket, nihai kaynak
 denetimlerini ve yayın kararını bekliyor.

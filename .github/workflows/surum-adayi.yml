@@ -7,12 +7,43 @@ on:
     tags:
       - "v*"
   workflow_dispatch:
+    inputs:
+      yalniz_koruma:
+        type: boolean
+        description: "Yalnız GitHub korumasını denetle, paket üretme"
+        default: false
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
+  yetki:
+    runs-on: ubuntu-latest
+    outputs:
+      rc: ${{ steps.kontrol.outputs.rc }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.ref }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Yayın işinin erişimiyle korumaları denetle
+        if: github.event_name == 'workflow_dispatch' && inputs.yalniz_koruma
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -I -B scripts/yayin-koruma.py
+      - name: Yeni etikette aynı kaynağın RC makbuzu, sahip, CI ve korumalar
+        if: github.event_name == 'push'
+        id: kontrol
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ZEE_RC_ACIK_ANAHTAR: ${{ vars.ZEE_RC_ACIK_ANAHTAR }}
+        run: python3 -I -B scripts/yayin-kabul.py on
+
   tekrar-uretilebilir-surum:
+    if: github.event_name == 'push' || !inputs.yalniz_koruma
+    needs: yetki
     # K-317: üç platform; açık depoda GitHub'ın kendi makineleri (self-hosted yasak).
     strategy:
       fail-fast: false
@@ -64,6 +95,7 @@ jobs:
 
   # K-484: aynı olay ve kaynağın üç işi geçmeden yayın izni verilmez.
   kurulum:
+    needs: yetki
     if: github.event_name == 'push' && github.event.created && startsWith(github.ref, 'refs/tags/v')
     permissions:
       contents: read
@@ -71,54 +103,113 @@ jobs:
     uses: ./.github/workflows/kurulum-tatbikati.yml
 
   bellek:
+    needs: yetki
     if: github.event_name == 'push' && github.event.created && startsWith(github.ref, 'refs/tags/v')
     uses: ./.github/workflows/soak.yml
 
-  yayinla:
+  paketle:
     if: github.event_name == 'push' && github.event.created && startsWith(github.ref, 'refs/tags/v')
-    needs: [tekrar-uretilebilir-surum, kurulum, bellek]
+    needs: [yetki, tekrar-uretilebilir-surum, kurulum, bellek]
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    permissions:
-      contents: write
+    outputs:
+      kume: ${{ steps.muhur.outputs.kume }}
+      artefakt: ${{ steps.sakla.outputs.artifact-id }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ github.ref }}
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: surum-${{ github.sha }}-*
-          path: ${{ runner.temp }}/indirilen
+          path: ${{ runner.temp }}/kabul/indirilen
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: calisma-ortami-${{ github.sha }}-*
-          path: ${{ runner.temp }}/tatbikat
+          path: ${{ runner.temp }}/kabul/tatbikat
       - name: İmzaları doğrula ve paketle
         shell: bash
         run: |
           set -euo pipefail
           etiket="${GITHUB_REF_NAME}"
-          mkdir -p "$RUNNER_TEMP/yayin"
-          python3 -I -B scripts/yayin-kumesi.py "$RUNNER_TEMP/indirilen" "$RUNNER_TEMP/tatbikat" "$GITHUB_SHA" "$etiket"
+          mkdir -p "$RUNNER_TEMP/kabul/yayin"
+          python3 -I -B scripts/yayin-kumesi.py "$RUNNER_TEMP/kabul/indirilen" "$RUNNER_TEMP/kabul/tatbikat" "$GITHUB_SHA" "$etiket"
           for ad in linux-x86_64 macos-arm64 windows-x86_64; do
-            klasor="$RUNNER_TEMP/indirilen/surum-${GITHUB_SHA}-$ad"
+            klasor="$RUNNER_TEMP/kabul/indirilen/surum-${GITHUB_SHA}-$ad"
             test -f "$klasor/SHA256SUMS.zee-imza" || { echo "$ad imzasız; resmî yayın yapılmaz" >&2; exit 1; }
             bash scripts/imza-dogrula.sh "$klasor"
             # Actions taşıması Unix çalıştırma iznini saklamaz.
             if [[ "$ad" != windows-x86_64 ]]; then chmod 755 "$klasor/dil" "$klasor/dillsp"; fi
-            tar -C "$klasor" -czf "$RUNNER_TEMP/yayin/zee-${etiket}-${ad}.tar.gz" .
+            tar -C "$klasor" -czf "$RUNNER_TEMP/kabul/yayin/zee-${etiket}-${ad}.tar.gz" .
           done
-          (cd "$RUNNER_TEMP/yayin" && sha256sum zee-*.tar.gz > ZEE-PAKETLERI.sha256)
-          python3 -I -B scripts/yayin-arsivleri.py "$RUNNER_TEMP/indirilen" "$RUNNER_TEMP/yayin" "$GITHUB_SHA" "$etiket"
+          (cd "$RUNNER_TEMP/kabul/yayin" && sha256sum zee-*.tar.gz > ZEE-PAKETLERI.sha256)
+          python3 -I -B scripts/yayin-arsivleri.py "$RUNNER_TEMP/kabul/indirilen" "$RUNNER_TEMP/kabul/yayin" "$GITHUB_SHA" "$etiket"
+      - name: Kimliği ve üç arşivin özetlerini sabitle
+        id: muhur
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ZEE_RC_ACIK_ANAHTAR: ${{ vars.ZEE_RC_ACIK_ANAHTAR }}
+          ON_RC: ${{ needs.yetki.outputs.rc }}
+        run: python3 -I -B scripts/yayin-kabul.py muhur
+      - name: Tek değişmez paket kümesini sakla
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        id: sakla
+        with:
+          name: kabul-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/kabul
+          if-no-files-found: error
+          overwrite: false
+          retention-days: 90
+
+  yayinla:
+    if: github.event_name == 'push' && github.event.created && startsWith(github.ref, 'refs/tags/v')
+    needs: [yetki, paketle]
+    environment: zee-kararli
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      actions: read
+      contents: write
+    env:
+      ON_RC: ${{ needs.yetki.outputs.rc }}
+      KUME_SHA: ${{ needs.paketle.outputs.kume }}
+      ZEE_RC_ACIK_ANAHTAR: ${{ vars.ZEE_RC_ACIK_ANAHTAR }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.ref }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: İnceleme geçmişinden bu kümeye verilen kararı doğrula
+        id: onay
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -I -B scripts/yayin-kabul.py onay
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.paketle.outputs.artefakt }}
+          merge-multiple: true
+          path: ${{ runner.temp }}/kabul
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: steps.onay.outputs.teslim != ''
+        with:
+          name: p29-${{ steps.onay.outputs.teslim }}
+          github-token: ${{ github.token }}
+          run-id: ${{ steps.onay.outputs.teslim }}
+          path: ${{ runner.temp }}/teslim
       - name: GitHub sürümü
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
+          set -euo pipefail
+          python3 -I -B scripts/yayin-kabul.py son
           # vX.Y.Z-rc.N gibi tireli etiketler GitHub'da ön-sürüm olarak işaretlenir.
           on_surum=()
           [[ "$GITHUB_REF_NAME" == *-* ]] && on_surum=(--prerelease)
           test "$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_REF_NAME" --jq .sha)" = "$GITHUB_SHA"
-          gh release create "$GITHUB_REF_NAME" "$RUNNER_TEMP"/yayin/* --repo "$GITHUB_REPOSITORY" \
+          gh release create "$GITHUB_REF_NAME" "$RUNNER_TEMP"/kabul/yayin/* --repo "$GITHUB_REPOSITORY" \
             --title "zee $GITHUB_REF_NAME" --verify-tag "${on_surum[@]}" \
             --notes "İmzalı resmî sürüm. Yayıncı anahtarı: docs/yayinci-anahtari-v1.txt · doğrulama: bash scripts/imza-dogrula.sh <açılan-klasör> · notlar: docs/surumler.md"

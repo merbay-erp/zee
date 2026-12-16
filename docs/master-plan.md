@@ -34,6 +34,14 @@ yeni dört haftalık süre aranmaz. K-500 ile kaynak sürümü 1.0.0 oldu.
 Etiketsiz derleme `beta` kanalında. Açık kabuller tamamlanana kadar
 etiket ve yayın bekliyor.
 
+16 Aralık'ta [K-507](yayin-kabulu.md) ile kararlı paket üretimi ve
+herkese açık yayın ayrıldı. Proje sahibi önce etiketlenecek kaynağı,
+ardından P29 kapsamında üç sistemde denenen paket kümesini onaylar.
+GitHub korumaları yönetici erişimiyle doğrulandı. Yayın işinin
+kendi yetkileriyle denetimi, son kaynağın RC kabulü ve paketlere bağlı
+raporlar bekleniyor. [Yayın engelli](kararli-v1-kanitlari.md).
+Önceki bir kaynağın kabulü yeni adaya taşınmaz.
+
 K-496 ile [Windows 10 22H2 x64 istemci denemesi](urunlesme-p29-cihaz-kabul.md)
 tanımlandı. Windows'ta imzalı rc.5 ikilileri doğrudan çalıştı.
 K-505 ile PowerShell betik ilkesinin ilk kurulumu engellediği doğrulandı.
