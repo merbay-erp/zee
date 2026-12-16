@@ -27,6 +27,16 @@ ikilileri `3fe51d56b6f2f1deda571fe2d45a457c6a1ca090` kaynağından gelir.
 Windows denemesinde kullanılan kurucu aşağıda ayrıca tanımlanmıştır. Nihai paketlerin [sürüm sırasına](surum-runbook.md) göre yeniden
 sınanması gerekir.
 
+## K-507 · Kararlı paket kabulü
+
+Her asgari sistemde aynı üretim çalışmasının imzalı arşivini sına.
+[Sistem denemesi](derleme-ve-bagimliliklar.md#p29-sistem-denemeleri)
+için arşivi ve paket kümesinin kaydını koru. Kaynak SHA, Git ağacı,
+etiket, çalışma, deneme veya arşiv özeti farklıysa rapor kabul edilmez.
+Üç raporu ve paket kümesini proje sahibinin incelemesine sun.
+Rapordaki `sahip-incelemesi-gerekli` durumunu koru. [Nihai onay](yayin-kabulu.md)
+ayrı kaydedilir. Yayında yalnızca sınanan arşivler kullanılabilir.
+
 ## K-506 · Windows 10 kurulum ve kaldırma sonucu
 
 **15 Aralık 2026.** Proje sahibi [Windows 10 raporunu](urunlesme-p29-windows-10-20261215.json)

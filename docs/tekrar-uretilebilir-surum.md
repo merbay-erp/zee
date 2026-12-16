@@ -56,7 +56,7 @@ kontrol edilir; iki yerel klon eşitliği uzak kaynak erişimi kanıtı değildi
 
 ## K-496 · Yüklemeden önce arşivleri karşılaştırma
 
-[Yayın işi](../.github/workflows/surum-adayi.yml) önce üç platformun
+[Paketleme işi](../.github/workflows/surum-adayi.yml) önce üç platformun
 paketlerini [beş tatbikat raporuyla](../scripts/yayin-kumesi.py)
 karşılaştırır ve her pakette `SHA256SUMS` imzasını doğrular. Dosya
 aktarımı Unix çalıştırma iznini korumadığı için Linux ve macOS
@@ -89,6 +89,12 @@ python3 -I -B scripts/yayin-arsivleri.py "$RUNNER_TEMP/indirilen" \
 Ed25519 imzası iki ikilinin özetlerini taşıyan `SHA256SUMS` dosyasını
 kapsar. Arşivlerin ve dış özet listesinin karşılaştırılması ayrı bir
 bütünlük denetimidir.
+
+**K-507 · Kararlı sürüm.** Paketleme işi üç son arşivi kaynak SHA,
+Git ağacı, etiket, çalışma kimliği, deneme numarası ve RC kabulüyle
+birlikte kaydeder. [Yayın işi](yayin-kabulu.md), P29 raporlarıyla
+eşleşen ve proje sahibinin onayladığı arşivlerin özetlerini ve
+imzalarını yeniden doğrular. Yeniden derleme veya paketleme yapılmaz.
 
 **14 Aralık 2026 tarihli rc.5 paketleri.** Yayımlanan Linux ve macOS
 arşivlerinde iki ikilinin de izni `0644` idi. İmzayı doğruladıktan

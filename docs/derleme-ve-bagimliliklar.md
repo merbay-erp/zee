@@ -164,6 +164,13 @@ sınar.
 
 ### P29 sistem denemeleri
 
+K-507'de [nihai kabul](yayin-kabulu.md) için sistem profiline ek olarak
+`--kume` ve `--arsiv` birlikte verilir. Açılmış yedi dosya özgün arşivle
+karşılaştırılır. Rapor üç arşivin özetini, kaynak ve ağacı, etiketi,
+çalışma ve deneme kimliğini, imza ve SBOM özetini taşır. Bu iki ek alan
+olmadan alınan tekil rapor yalnız prova olarak kalır. Üç sistem raporu
+ve proje sahibinin aynı küme için ortam onayı eksikse yayın durur.
+
 15 Aralık 2026'da proje sahibi [K-502](urunlesme-p29-cihaz-kabul.md)
 ile `v1.0.0` için Ubuntu 24.04 x86_64 ve macOS 15 arm64 asgari
 hedeflerini onayladı. K-496'daki Windows 10 22H2 x64 istemci hedefi

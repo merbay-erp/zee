@@ -103,3 +103,55 @@ P30 açık kalır. Windows paketinin imza ve kanal denetimleri korunur.
 Denetimler `compiler/tests/yayin_imzasi_testi.rs`,
 [yayın kümesi](../scripts/tests/yayin-kumesi-test.py) ve
 [arşiv testleri](../scripts/tests/yayin-arsivleri-test.py) ile sınanır.
+
+## K-507 · 16 Aralık 2026 · Kabul edilen arşivleri yayımla
+
+K-484 ve K-496 ile denetlenen beş CI raporu, üç asgari sistemde imzalı
+arşivlerin sahibi tarafından incelendiğini göstermez. Eski akışın aynı
+işte paketleme ve yayın yapması bu inceleme için bekleme noktası
+bırakmıyordu. Dış RC kabulü de yalnız sürüm günündeki denetime bağlıydı.
+
+[Kararlı yayın kabulü](../docs/yayin-kabulu.md) iki kararı ayırır.
+
+- Etiket öncesi yerel kapı mevcut [ADR-124](124-exact-kaynak-dis-rc-kaniti.md)
+  sözleşmesini uygular. Yetkili imzacı yalnız kapı, korumalar ve ana dal CI
+  sonuçları doğrulanınca aynı kaynağı ve etiketi onaylar. Açıklamalı etiket
+  bu beyanı taşır. İmza alanı ve güvenilen açık anahtar paket imzasından
+  ayrıdır. Günlük koşular, başka bir SHA veya bir CI makbuzu dış RC
+  kanıtı yerine geçmez.
+- Yeni etiketin gönderildiği çalışmada yazma izni olmayan paketleme işi
+  üç arşiv, SHA-256 listesi ve küme kimliğini saklar. Kimlik kaynak ve ağaç,
+  etiket, çalışma ve deneme, RC beyan özeti ve her arşivin SHA-256
+  değerinden oluşur. Önceki denemenin onayı yeni kümeye taşınamaz.
+- Üç sistemdeki [P29 incelemesi](../docs/derleme-ve-bagimliliklar.md#p29-sistem-denemeleri)
+  ve `zee-kararli` ortamındaki sahip onayı kararlı dağıtım için zorunludur.
+  Elle rapor teslimi yayın yapamaz. Yetkili son iş, yalnız sahip kararının
+  belirttiği kümeyi ve raporları yükleme öncesinde yeniden denetler.
+  Yeniden derleme veya paketleme yapılmaz. API yanıtı ya da zorunlu
+  alan eksikse yayın engellenir. Yönetici atlaması kapalı olmalıdır.
+
+Paket imzasının kapsamı ve mevcut yayıncı anahtarı değişmedi. Etiket
+koruması ve ortam incelemesi bu iş akışındaki yayını sınırlar. Depo
+yöneticisinin GitHub dışındaki yetkilerini iptal etmez. İş akışının
+canlı erişim kanıtı [GB-230](../docs/guvenlik-bulgulari-v1.tsv) ile izlenir.
+
+### K-507 · Koruma kimliği
+
+[GitHub kural API'si](https://docs.github.com/en/rest/repos/rules#get-a-repository-ruleset)
+okuyucuya kuralı gösterse de `bypass_actors` alanını gizleyebilir. Eksik,
+bozuk veya beklenenden farklı istisna listesi her iki denetimde yayını
+durdurur. İlk [Actions denemesi](https://github.com/merbay-erp/zee/actions/runs/49739978025)
+salt okuma izniyle bu sınırı gösterdi.
+
+Yalnız bu depoya kurulan özel uygulama zorunlu metadata okuma izni ve
+kurala yazma erişimini sağlayan `Administration: write` taşır. Bu erişim
+depo ayarlarını değiştirebilir. Uygulamaya içerik veya iş akışı yazma
+izni verilmez. Kişisel erişim belirteci kullanılmaz. Sahip, anahtara erişen
+iki ortamı ve tam kaynak kimliğini inceleyerek onaylar. Ön denetimin
+`zee-koruma` onayı son pakete izin vermez.
+
+Her iş [sabitlenmiş eylemle](../docs/github-actions-pinleri-v1.tsv) kendi
+kurulum belirtecini alır. Betik bu yetkiyi sadece kural ayrıntılarını
+okuyan GET çağrılarıyla sınırlar. Yayıncı işin yükleme adımına uygulama
+belirteci aktarılmaz. Bu ayrımın sınırı, sahip incelemesinden geçen iş
+akışına ve aynı işte çalıştırılan koda duyulan güvendir.

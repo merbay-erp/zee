@@ -12,8 +12,8 @@ atlanmaz.
    tamamla ve değişiklikleri kaynak S dondurulmadan önce Git’e kaydet.
 2. **Temiz kaynak ve kapılar.** `bash scripts/guvenlik-kapisi.sh --surum-adayi`
    aynı HEAD için RC fuzz kanıtını, clippy, tam test ve korukları denetler.
-   Yeni S için [dış RC kanıtını](rc-kaniti.md) üret ve kapıyı o rehberdeki
-   iki ek seçenekle çalıştır. Ayrıca `tani_kalitesi`, `spec_drift`,
+   Yeni S için [dış RC kanıtını](rc-kaniti.md) doğrulayan kapı
+   [K-507 etiket yetkisinin](yayin-kabulu.md) içinde çalışır. Ayrıca `tani_kalitesi`, `spec_drift`,
    `islev_egilimi` ve faz matrisi geçmelidir. Kapı ile etiket arasında S
    değişirse yeni kaynak için kanıtları ve kontrolleri yenile.
 3. **Etiket öncesi kabul.** [P29 sistem kayıtlarını](derleme-ve-bagimliliklar.md#p29-sistem-denemeleri)
@@ -22,6 +22,12 @@ atlanmaz.
    ve yayın onayı tamamlanmadan etiket atma. Son paketleri 4–6.
    adımlarda aynı kaynaktan doğrula. Cargo sürümü `X.Y.Z` olsa da
    etiketsiz hazırlık derlemesinin kanalı `beta` kalır.
+
+   **GB-230 koruma provası.** `master` üzerinde `surum-adayi` akışını
+   `yalniz_koruma` ile başlat. Proje sahibi `zee-koruma` ortamında
+   [uygulamanın erişimini](yayin-kabulu.md) ayrıca onaylar. Bu prova RC,
+   P29 veya yayın onayı vermez. İki kuralın atlama izinleri okunup
+   doğrulanmadan etiket gönderme.
 
    **Yalnız v1.0.0 için 15 Aralık 2026 kararları**
 
@@ -46,8 +52,11 @@ atlanmaz.
 4. **Etiket ve derleme.** Temiz S'ye yerel `vX.Y.Z` etiketi koyduktan
    sonra `ZEE_RELEASE_TAG` değerini bu etikete ayarlayarak
    [iki temiz klonu ve kararlı kanalı doğrula](tekrar-uretilebilir-surum.md#yerel-üretim).
-   Hazır etiketin push olayı `surum-adayi` iş akışında üç platformun paket
-   üretimini, `kurulum-tatbikati` ve `soak` işlerini aynı kaynaktan başlatır.
+   Yalnızca [sahip yetkisini](yayin-kabulu.md) içeren açıklamalı etiketi
+   gönder. Etiket çalışmasında da `zee-koruma` için açık sahip onayı
+   gerekir. `surum-adayi` ardından etiket nesnesini, imzalı RC makbuzunu,
+   CI kayıtlarını ve GitHub korumalarını denetler. Başarılı olursa üç
+   platformun üretimini, kurulum ve bellek işlerini aynı kaynaktan başlatır.
    Elle tetikleme etikette bile yayın yapmaz.
 5. **Tatbikat ve bellek.** Linux, macOS ve Windows'ta kurulum,
    program, LSP ve kaldırma sınanır. Aynı Linux ve macOS ikilileri
@@ -57,7 +66,7 @@ atlanmaz.
    LSP kimlik eşliği ve `didOpen` sonrasında aynı belge için tek `A001`
    tanısı aranır. Linux bellek deneyi 1.800 saniyedir. Başarısız işte
    neden giderilmeden yayın yoktur. Kaynak değişirse ikinci adıma dön.
-6. **Yayın.** `yayinla` üç başarılı işin ardından [yayın kümesini](../scripts/yayin-kumesi.py)
+6. **Paket ve yayın.** `paketle` üç başarılı işin ardından [yayın kümesini](../scripts/yayin-kumesi.py)
    beş raporla karşılaştırır. Her platformun `dil` ve `dillsp` özetleri
    ilgili tatbikatlarla eşleşmelidir. Windows ikililerinin son eki
    `.exe` olur. İki ikilinin yanında `GIT_SHA`, `SHA256SUMS`,
@@ -65,9 +74,15 @@ atlanmaz.
    bulunur. Her imza sabit [yayıncı anahtarıyla](yayinci-anahtari-v1.txt)
    doğrulanır. Unix ikililerine `0755` izni verilir. Paketlemeden sonra
    [arşiv denetimi](../scripts/yayin-arsivleri.py) üç arşivin özetlerini,
-   izinleri ve arşiv başına yedi dosyanın içeriğini doğrular. Etiket
-   tekrar denetlendikten sonra üç arşiv ve `ZEE-PAKETLERI.sha256`
-   GitHub Releases'e yüklenir ([ADR-156](../adr/156-yayin-kanali-ve-yayinci-anahtari.md)).
+   izinleri ve arşiv başına yedi dosyanın içeriğini doğrular.
+   Aynı çalışma ve deneme için değişmez artefaktın `kume.json` kaydını sakla.
+   [Üç P29 raporunu](yayin-kabulu.md) bu kümenin imzalı arşivleriyle al.
+   Proje sahibi raporları inceleyip `zee-kararli` ortamında tam kümeyi ve
+   rapor teslimini onaylamalı. `yayinla` bu onaydan sonra iki etiket
+   kuralını yeni bir uygulama belirteciyle okur. Kaynak, korumalar, imza,
+   rapor, arşiv, RC ve yetki eşliğini yeniden doğruladıktan sonra üç
+   arşivi ve `ZEE-PAKETLERI.sha256` dosyasını yeniden üretmeden
+   GitHub Releases'e yükler ([ADR-156](../adr/156-yayin-kanali-ve-yayinci-anahtari.md)).
 7. **Kayıt.** Yayın ve tatbikat kimliklerini, imza ve paket kanıtını S'ye
    bağla. Yayımlanan sürümü tarihli başlıkla kaydet ve README'deki son
    yayın bağlantısını güncelle. Kararlı etiketin ardından geliştirme

@@ -1,7 +1,7 @@
 {
   "schema": "zee-site-release-note-1",
-  "kayit": "v1.0.0 — 15 Aralık 2026 (hazırlanıyor)",
+  "kayit": "16 Aralık 2026 — Kararlı yayın denetimleri (geliştirme)",
   "sayfa": "/belge/surumler/",
-  "kaynak_sha256": "95f5d00913f1393a510aaca492e28db1b2479602e755cb5b38e761de3a9f8190",
-  "surum_notlari_sha256": "c01fb5d311d462c9e082e2e419f8cd3565d52aad5d85ef492b56af0ecd43baa8"
+  "kaynak_sha256": "3be27a0ae9b24aeb55ffe335d97d95c5b7607aa25230dcba35242f279fe4bd34",
+  "surum_notlari_sha256": "e700f652e27a529b45a396632af8ada89bf1a0b9b3fab92c2a402fa9928d2986"
 }

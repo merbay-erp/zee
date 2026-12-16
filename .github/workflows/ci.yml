@@ -79,6 +79,9 @@ jobs:
           python3 -I -B scripts/tests/calisma-ortami-test.py
           python3 -I -B scripts/tests/p28-pencere-test.py
           python3 -I -B scripts/tests/p29-cihaz-test.py
+          python3 -I -B scripts/tests/yayin-yetkisi-test.py
+          python3 -I -B scripts/tests/yayin-koruma-test.py
+          python3 -I -B scripts/tests/yayin-kabul-test.py
           node dogfood/zeedili-com/scripts/oturum-test.mjs
       - name: zeedili.com dağıtım betikleri (hermetik; sunucuya bağlanmaz)
         if: matrix.os == 'ubuntu-24.04'

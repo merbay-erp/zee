@@ -1,5 +1,28 @@
 # Syntax karar günlüğü
 
+## K-507 — Kararlı paketlerin yayın kabulü (16 Aralık 2026)
+
+Proje sahibi iki ayrı karar verir. İlkinde RC ve CI denetimleri geçen
+kaynağın etiketlenmesini, ikincisinde üç sistemde sınanan arşivlerin
+yayımlanmasını onaylar. Etiketin gönderilmesiyle paketler hazırlanır.
+[Yayın işi](../docs/yayin-kabulu.md) yalnızca onaylanan arşivleri
+yükleyebilir. Yeniden derleme veya paketleme yeni kabul gerektirir.
+
+GitHub ortamı veya etiket kuralları doğrulanamazsa yayın durur.
+[GB-230](../docs/guvenlik-bulgulari-v1.tsv) bu denetimi izler.
+İlk Actions provasında iki etiket kuralının istisnaları gizlendi.
+Sahibin izniyle yalnız bu depoya `zee-yayin-koruma` kuruldu.
+Uygulama ayarları yönetebilir. Betik bu yetkiyi iki kuralın
+ayrıntılarını okumak için kullanır. Ön denetim ve nihai yayın
+ayrı korumalı ortamlarda çalışır. [Yaşam döngüsü incelemesi](../docs/yayin-kabulu.md)
+yedi başlıkta mevcut önlemleri ve eksikleri kaydeder.
+[GB-230 provası](https://github.com/merbay-erp/zee/actions/runs/49747716193)
+`3ca63d461beba5bace6eb25e8917d0de63a974e9` üzerinde geçti.
+İki kuralın istisnaları doğrulandı. Geçici PR dalı izni kaldırıldı.
+Gerçek `master` adayı ancak birleşmeden sonra belirlenebilir.
+K-494, K-499 ve K-503 yalnız v1.0.0 kapsamını korur.
+Dil ve RC kanıt sözleşmesi değişmedi.
+
 ## K-502 ve K-503 — Sistemler ve v1.0.0 kabul kapsamı (15 Aralık 2026)
 
 Proje sahibi Ubuntu 24.04 x86_64 ve macOS 15 arm64'ü v1.0.0 için

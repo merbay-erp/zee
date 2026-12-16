@@ -101,3 +101,13 @@ yapılan değişikliklere müdahale etmeden normal kaldırmaya olanak verir.
 dosya özetleriyle sınırlı kaldırma kuralları geçerlidir. Windows 10 kabulü
 için [kurulum ve kaldırma akışı](../docs/surum-runbook.md) düzeltilmiş
 betikle ayrıca sınanır.
+
+## K-507 · 16 Aralık 2026 · Kararlı paketin kabulü
+
+Beş CI tatbikatının yanında [P29 sistem raporları](../docs/yayin-kabulu.md)
+aynı çalışmanın üç nihai arşivini doğrular. Açılmış dosyalar kurulumdan
+önce ve kaldırma sonrasında ilgili arşivle karşılaştırılır. Windows 10
+istemcisinde kaynak ikilileri salt okunur kalır, kurulu kopyaların bu
+özniteliği kapalı olmalıdır. Paket başına rapor ve sahip onayı, yayın
+öncesi yeniden doğrulanır. [ADR-156](156-yayin-kanali-ve-yayinci-anahtari.md)
+uyarınca aynı arşivler yayımlanır. Kurulum ve kaldırma komutları değişmedi.

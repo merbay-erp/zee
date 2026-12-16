@@ -166,16 +166,103 @@ fn sabit_yayinci_anahtari_ve_yayin_akisi_tutarli() {
         akis.contains("imzasız; resmî yayın yapılmaz"),
         "imzasız yayın reddedilmeli"
     );
-    let yayin = akis.split_once("\n  yayinla:\n").unwrap().1;
-    assert!(yayin.starts_with("    if: github.event_name == 'push' && github.event.created && startsWith(github.ref, 'refs/tags/v')\n    needs: [tekrar-uretilebilir-surum, kurulum, bellek]\n"));
+    let (hazirlik, yayin) = akis.split_once("\n  yayinla:\n").unwrap();
+    let (uretim, paket) = hazirlik.split_once("\n  paketle:\n").unwrap();
+    let yeni_etiket = "    if: github.event_name == 'push' && github.event.created && startsWith(github.ref, 'refs/tags/v')\n";
+    assert!(paket.starts_with(yeni_etiket) && yayin.starts_with(yeni_etiket));
+    assert!(uretim.contains("scripts/yayin-kabul.py on\n"));
+    assert_eq!(uretim.matches("    needs: yetki\n").count(), 3);
+    assert!(paket.contains("needs: [yetki, tekrar-uretilebilir-surum, kurulum, bellek]"));
+    assert!(yayin.contains("needs: [yetki, paketle]\n    environment: zee-kararli\n"));
+    assert_eq!(akis.matches("contents: write").count(), 1);
+    assert!(yayin.contains("contents: write"));
+    assert_eq!(akis.matches("gh release create").count(), 1);
+    for yasak in [
+        "cargo ",
+        "surum-artefakti.sh",
+        "tar -C",
+        "ZEE_SURUM_ANAHTARI",
+    ] {
+        assert!(!yayin.contains(yasak), "yayında yeniden üretim: {yasak}");
+    }
+    let teslim = std::fs::read_to_string(depo().join(".github/workflows/p29-teslim.yml")).unwrap();
+    assert!(teslim.contains("scripts/yayin-kabul.py teslim"));
+    assert!(!teslim.contains("contents: write") && !teslim.contains("gh release"));
+    // GB-230: koruma uygulamasının yetkisi yalnız üç denetim adımına aittir.
+    let (yetki, derleme) = uretim
+        .split_once("\n  yetki:\n")
+        .unwrap()
+        .1
+        .split_once("\n  tekrar-uretilebilir-surum:\n")
+        .unwrap();
+    assert!(yetki
+        .lines()
+        .any(|s| s.starts_with("    environment:") && s.contains("zee-koruma")));
+    let uygulama = "actions/create-github-app-token";
+    let uygulama_yok = |is: &str| {
+        !is.contains(uygulama) && !is.contains("ZEE_KORUMA_") && !is.contains("steps.koruma")
+    };
+    assert!(uygulama_yok(derleme) && uygulama_yok(paket) && uygulama_yok(&teslim));
+    for is in [yetki, yayin] {
+        assert_eq!(is.matches(uygulama).count(), 1);
+        assert_eq!(is.matches("ZEE_KORUMA_APP_KEY").count(), 1);
+        let adim = is
+            .split("\n      - ")
+            .find(|s| s.contains(uygulama))
+            .unwrap();
+        assert!(adim
+            .contains("actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc"));
+        assert!(adim.lines().any(|s| s.trim() == "id: koruma"));
+        let girdiler = adim.split_once("\n        with:\n").unwrap().1;
+        let mut alanlar = girdiler
+            .lines()
+            .map(str::trim)
+            .filter(|s| !s.is_empty() && !s.starts_with('#'))
+            .collect::<Vec<_>>();
+        alanlar.sort_unstable();
+        assert_eq!(
+            alanlar,
+            [
+                "client-id: Iv23ligLUxkQSQ1eW8nC",
+                "permission-administration: write",
+                "private-key: ${{ secrets.ZEE_KORUMA_APP_KEY }}",
+                "repositories: zee",
+            ]
+        );
+    }
+    assert_eq!(akis.matches("steps.koruma.outputs.token").count(), 3);
+    assert_eq!(akis.matches("ZEE_KORUMA_TOKEN").count(), 3);
+    let github = "GH_TOKEN: ${{ github.token }}";
+    for satir in akis.lines().chain(teslim.lines()).map(str::trim) {
+        if satir.starts_with("GH_TOKEN:") {
+            assert_eq!(satir, github);
+        }
+    }
+    for (is, komut) in [
+        (yetki, "scripts/yayin-koruma.py"),
+        (yetki, "scripts/yayin-kabul.py on"),
+        (yayin, "scripts/yayin-kabul.py son"),
+    ] {
+        let adim = is
+            .split("\n      - ")
+            .find(|s| s.lines().any(|l| l.trim_end().ends_with(komut)))
+            .unwrap();
+        assert!(adim.contains("ZEE_KORUMA_TOKEN: ${{ steps.koruma.outputs.token }}"));
+    }
+    let yukle = yayin
+        .split("\n      - ")
+        .find(|s| s.contains("gh release create"))
+        .unwrap();
+    assert!(yukle.contains(github) && uygulama_yok(yukle));
     for ad in ["kurulum-tatbikati", "soak"] {
         let yol = format!(".github/workflows/{ad}.yml");
         assert!(akis.contains(&format!("uses: ./{yol}")));
         let alt = std::fs::read_to_string(depo().join(yol)).unwrap();
         assert!(alt.contains("\n  workflow_call:"));
+        assert!(uygulama_yok(&alt));
     }
     assert!(akis.contains("actions: read\n    uses: ./.github/workflows/kurulum-tatbikati.yml"));
-    let mut kalan = yayin;
+    let mut kalan = paket;
     for adim in [
         "pattern: calisma-ortami-",
         "scripts/yayin-kumesi.py",
@@ -184,6 +271,21 @@ fn sabit_yayinci_anahtari_ve_yayin_akisi_tutarli() {
         "tar -C",
         "sha256sum zee-*.tar.gz",
         "scripts/yayin-arsivleri.py",
+        "scripts/yayin-kabul.py muhur",
+        "actions/upload-artifact@",
+        "overwrite: false",
+    ] {
+        kalan = kalan
+            .split_once(adim)
+            .unwrap_or_else(|| panic!("paketleme adımı eksik ya da sıra yanlış: {adim}"))
+            .1;
+    }
+    let mut kalan = yayin;
+    for adim in [
+        "scripts/yayin-kabul.py onay",
+        "artifact-ids: ${{ needs.paketle.outputs.artefakt }}",
+        "run-id: ${{ steps.onay.outputs.teslim }}",
+        "scripts/yayin-kabul.py son",
         "gh api",
         "gh release create",
         "--verify-tag",

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """K-478. Donanım, imza, kurulum ve LSP kabul sınırları."""
+from copy import deepcopy
 import json
 import os
 from pathlib import Path
@@ -7,6 +8,7 @@ import runpy
 import shutil
 import subprocess
 import sys
+import tarfile
 import tempfile
 import unittest
 from unittest.mock import Mock, patch
@@ -294,6 +296,157 @@ class Tests(unittest.TestCase):
                          (diag["params"], {"diagnostics": [{"code": "A002"}]})]:
             with patch.dict(obj, bad), self.assertRaises(ValueError):
                 exercise(valid)
+
+
+class FinalReportTests(unittest.TestCase):
+    """K-507. Yalnız geçici yapısal test verisi. İmza testi yukarıda ayrı yürür."""
+    def setUp(self):
+        fixture = runpy.run_path(str(Path(__file__).with_name("yayin-kumesi-test.py")))
+        self.fixture = fixture["Yayin"]()
+        self.fixture.setUp()
+        self.addCleanup(self.fixture.doCleanups)
+        self.sha = fixture["SHA"]
+        self.api = P29["KABUL"]
+        self.check = self.api["denetle"]
+        self.root = self.fixture.kok.parent
+
+    def prepare(self, platform):
+        profile, target, _ = self.api["HEDEFLER"][platform]
+        package = self.fixture.kok / f"surum-{self.sha}-{platform}"
+        self.fixture.yaz(package, target, "1.0.0")
+        provenance = package / "provenance.intoto.json"
+        doc = json.loads(provenance.read_bytes())
+        doc["predicate"]["buildDefinition"]["externalParameters"]["sourceDateEpoch"] = 1735689600
+        provenance.write_bytes(json.dumps(doc).encode())
+        sha256 = P29["sha256"]
+        signature = {**SIG, "ed25519": "0" * 128, "sha256": sha256((package / "SHA256SUMS").read_bytes())}
+        (package / "SHA256SUMS.zee-imza").write_bytes(json.dumps(signature).encode())
+        archive = self.root / f"zee-v1.0.0-{platform}.tar.gz"
+        with tarfile.open(archive, "w:gz", format=tarfile.GNU_FORMAT) as tar:
+            for path in package.iterdir():
+                info = tar.gettarinfo(str(path), arcname="./" + path.name)
+                info.mode = 0o755 if path.name in ("dil", "dillsp") else 0o644
+                with path.open("rb") as stream:
+                    tar.addfile(info, stream)
+        kume = {"sema": "zee-yayin-kumesi-1", "etiket": "v1.0.0", "sha": self.sha,
+                "tree": "2" * 40, "run_id": "55", "run_attempt": "1", "rc_sha256": "3" * 64,
+                "paketler": {ad: sha256(ad.encode()) for ad in self.api["HEDEFLER"]}}
+        kume["paketler"][platform] = sha256(archive.read_bytes())
+        kume_path = self.root / "kume.json"
+        kume_path.write_bytes(json.dumps(kume).encode())
+        return package, archive, kume, kume_path, profile, target
+
+    def exercise(self, platform):
+        package, archive, kume, kume_path, profile, target = self.prepare(platform)
+        os_version = {"linux-x86_64": "Ubuntu 24.04 / Linux 6.8.0-155 / glibc 2.39",
+                      "windows-x86_64": "10.0.19045.2006", "macos-arm64": "15.8.3"}[platform]
+        output = {"program": "Dünyaya merhaba\n", "lsp_cli_ayni_derleme": True, "didOpen": "A001",
+                  "derleme": {**BUILD, "source_sha": self.sha, "source_date": "2025-01-01",
+                              "version": "1.0.0", "channel": "stable"}}
+        if platform == "windows-x86_64":
+            output.update(kaynak_salt_okunur=True, kurulu_salt_okunur_degil=True)
+        path = self.root / f"test-raporu-{platform}.json"
+        argv = ["p29-cihaz.py", "--" + profile, "--artefakt", str(package), "--sha", self.sha,
+                "--openssl", str(self.root / "ssl"), "--rapor", str(path),
+                "--kume", str(kume_path), "--arsiv", str(archive)]
+        with patch.object(sys, "argv", argv), patch("builtins.print"), \
+                patch.dict(P29["main"].__globals__, device=Mock(return_value=(target, os_version)),
+                        verify_signature=Mock(return_value=SIG["anahtar_kimligi"]),
+                        install_test=Mock(return_value=output), run=Mock(return_value=b"")):
+            P29["main"]()
+        report = json.loads(path.read_bytes())
+        self.assertEqual(report["durum"], "sahip-incelemesi-gerekli")
+        self.assertEqual(report["kume"], kume)
+        self.assertEqual(report["paket"]["arsiv_sha256"], kume["paketler"][platform])
+        return report, kume, platform, package
+
+    def test_each_platform_needs_its_own_os_and_profile(self):
+        for platform in self.api["HEDEFLER"]:
+            report, *args = self.exercise(platform)
+            self.check(report, *args)
+            for key in report:
+                with self.subTest(platform=platform, missing=key), self.assertRaises(ValueError):
+                    self.check({k: v for k, v in report.items() if k != key}, *args)
+            for version in ("10.0.20348.1", "10.0.19045.4294967296", "16.1",
+                            "Ubuntu 24.04 / Linux 6.8.1 / glibc 2.40"):
+                with self.subTest(platform=platform, os=version), self.assertRaises(ValueError):
+                    self.check({**report, "os": version}, *args)
+
+    def test_wrong_binding_result_or_type_blocks_release(self):
+        report, *args = self.exercise("windows-x86_64")
+        for key, value in [
+            ("durum", "onaylandi"), ("platform", P29["MAC"]), ("fazla", True),
+            ("sema", "zee-p29-cihaz-v1"), ("display_version", "21H2"), ("utc", "2000-01-01T00:00:00+00:00"),
+            ("fiziksel_cihaz_kaniti", 0), ("path", "/usr/bin"), ("kaynak_salt_okunur", False),
+            ("kurulu_salt_okunur_degil", 1), ("baslangic_ev_ve_gecici_dizin_bos", False),
+            ("rust_ve_brew_path", 0), ("kaldirma_sonrasi_ikili_ve_manifest_yok", False),
+            ("program", "x"), ("didOpen", "A002"), ("lsp_cli_ayni_derleme", 1),
+            ("cikis/imza", False), ("cikis/dillsp", 0.0), ("cikis/kaldir", 1),
+            ("derleme/source_sha", "b" * 40), ("derleme/version", "1.0.0-dev"),
+            ("derleme/channel", "beta"), ("derleme/dirty", 0), ("derleme/source_date", "2025-01-02"),
+            ("kume/sha", "a" * 40), ("kume/tree", "f" * 40), ("kume/etiket", "v1.0.1"),
+            ("kume/run_id", "56"), ("kume/run_attempt", "2"), ("kume/rc_sha256", "4" * 64),
+            ("kume/paketler/macos-arm64", "b" * 64), ("paket/arsiv_sha256", "c" * 64),
+            ("paket/yayinci", "x"), ("paket/surum", "1.0.1"), ("paket/git_sha", SHA),
+            ("paket/sha256/dil.exe", "a" * 64), ("paket/imza_sha256", "a" * 64),
+            ("paket/sha256sums", "a" * 64), ("paket/provenance_sha256", "a" * 64),
+            ("paket/sbom_sha256", "a" * 64),
+        ]:
+            copy = item = deepcopy(report)
+            *parents, field = key.split("/")
+            for name in parents:
+                item = item[name]
+            item[field] = value
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                self.check(copy, *args)
+        for key in report["cikis"]:
+            copy = deepcopy(report)
+            del copy["cikis"][key]
+            with self.assertRaises(ValueError):
+                self.check(copy, *args)
+
+    def test_accepted_package_files_cannot_change(self):
+        report, kume, platform, package = self.exercise("linux-x86_64")
+        for path in package.iterdir():
+            data = path.read_bytes()
+            path.write_bytes(data + b" ")
+            with self.subTest(path=path.name), self.assertRaises(ValueError):
+                self.check(report, kume, platform, package)
+            path.write_bytes(data)
+
+    def test_invalid_inputs_stop_before_device_test(self):
+        package, archive, kume, path, profile, _ = self.prepare("linux-x86_64")
+        device = Mock()
+        with patch.dict(P29["test_device"].__globals__, device=device):
+            for changes in ({"profile": None}, {"profile": "macos-15"}, {"sha": "4" * 40},
+                            {"archive": None}, {"kume_path": None}):
+                args = dict(profile=profile, sha=self.sha, kume_path=path, archive=archive)
+                with self.assertRaises(ValueError):
+                    P29["test_device"](package, openssl=self.root / "ssl", **{**args, **changes})
+            for changed in ({"tree": "123"}, {"run_id": True}, {"run_attempt": "0"},
+                            {"rc_sha256": None}, {"etiket": "v1.0.0-rc.5"}, {"paketler": {}}):
+                path.write_bytes(json.dumps({**kume, **changed}).encode())
+                with self.assertRaises(ValueError):
+                    self.api["kume_oku"](path, archive, package, self.sha, profile)
+            path.write_bytes(b'{"sha":"x",' + json.dumps(kume).encode()[1:])
+            with self.assertRaisesRegex(ValueError, "Yinelenen"):
+                self.api["kume_oku"](path, archive, package, self.sha, profile)
+        device.assert_not_called()
+
+    def test_readonly_source_and_writable_copies_mandatory_on_windows(self):
+        receipt = {"arsiv_sha256": "0" * 64, "sha256": {"dil.exe": "", "dillsp.exe": ""}}
+        install = P29["install_test"]
+        env = {"SystemRoot": str(self.root)}
+        for flags in ([False], [True, True, True], [True, True, False, False, False],
+                      [True, True, False, False, True, True]):
+            with patch.dict(install.__globals__, run=Mock(), exercise=Mock(return_value={}),
+                            check_install=Mock(), readonly=Mock(side_effect=flags)):
+                args = self.root, receipt, P29["WINDOWS"], env, self.root
+                if len(flags) == 6:
+                    self.assertEqual(install(*args), {"kaynak_salt_okunur": True, "kurulu_salt_okunur_degil": True})
+                else:
+                    with self.assertRaisesRegex(ValueError, "salt okunur"):
+                        install(*args)
 
 
 if __name__ == "__main__":

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""K-496. P29 için tek bir yayımlanmış Unix arşivinin giriş ve çıktı sözleşmesi."""
+"""K-496/K-507. P29 için tek bir platform arşivinin giriş ve çıktı sözleşmesi."""
 import gzip
 import hashlib
 import io
@@ -77,13 +77,48 @@ class P29Arsiv(unittest.TestCase):
                     self.assertTrue(all(p.stat().st_mode & 0o111 == 0 for p in hedef.iterdir()))
 
     def test_kimlik_ve_girdi_kumesi(self):
-        self.ret("platform", platform=WIN)
+        self.ret("platform", platform="windows-arm64")
         self.ret("etiket", etiket="../v1.0.0")
         self.ret("kaynak SHA", sha=SHA[:-1])
         self.ret("GIT_SHA", sha="b" * 40)
         self.ret("kümesi", platform=MAC)
         (self.girdi / ".fazla").touch()
         self.ret("kümesi")
+
+    def test_windows_ici_exe_uzantisi_zorunlu(self):
+        self.arsiv = self.arsiv.rename(self.girdi / f"zee-{ETIKET}-{WIN}.tar.gz")
+        self.ozetle()
+        self.ret("yol", platform=WIN)
+        for ikili in ("dil", "dillsp"):
+            self.veri[ikili + ".exe"] = self.veri.pop(ikili)
+        self.paketle()
+        AC(self.girdi, ETIKET, SHA, WIN, self.hedef)
+        self.assertEqual({p.name: p.read_bytes() for p in self.hedef.iterdir()}, self.veri)
+
+    def test_nihai_arsiv_ozeti_yedi_dosya_ve_izinler_birebir(self):
+        AC(self.girdi, ETIKET, SHA, LINUX, self.hedef)
+        etiket = "v1.0.0"
+        self.arsiv = self.arsiv.rename(self.girdi / f"zee-{etiket}-{LINUX}.tar.gz")
+        kume = {"etiket": etiket, "paketler": {LINUX: hashlib.sha256(self.arsiv.read_bytes()).hexdigest()}}
+
+        def denetle():
+            ARAC["karsilastir"](self.arsiv, self.hedef, kume, LINUX)
+
+        with self.assertRaisesRegex(ValueError, "0755"):
+            denetle()
+        self.paketle(0o755)
+        with self.assertRaisesRegex(ValueError, "SHA-256"):
+            denetle()
+        kume["paketler"][LINUX] = hashlib.sha256(self.arsiv.read_bytes()).hexdigest()
+        denetle()
+        for ad, veri in self.veri.items():
+            with self.subTest(ad=ad), self.assertRaisesRegex(ValueError, "içeriği"):
+                (self.hedef / ad).write_bytes(b"!" + veri[1:])
+                denetle()
+            (self.hedef / ad).write_bytes(veri)
+        (self.hedef / "ek").touch()
+        with self.assertRaisesRegex(ValueError, "kümesi"):
+            denetle()
 
     def test_yeniden_acma_yok(self):
         AC(self.girdi, ETIKET, SHA, LINUX, self.hedef)

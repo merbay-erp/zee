@@ -71,6 +71,9 @@ ayrılır. Açık/ertelenmiş/harici kanıt satırı tamamlanmış özellik değ
    nihai kaynağın teknik denetimleri ile yayın kararı gerekir.
    K-499 uyarınca yalnız `v1.0.0` için yeni dört haftalık gözlem
    aranmaz. Kararlı paketlerin imza ve dağıtım denetimleri korunur.
+   [K-507](yayin-kabulu.md) ile etiket öncesi kaynak onayından sonra
+   üretilen üç arşiv için ayrıca P29 raporları ve son sahip onayı
+   gerekir. Yayın işi aynı arşivleri doğrulayıp yükler.
 
 B-001 ve B-002 araştırmalarının sonuçları gerçek katılımcı verisi,
 K-192 cihaz sonuçları gerçek ölçüm gerektirir. K-174'ün

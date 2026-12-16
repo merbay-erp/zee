@@ -1,11 +1,49 @@
 # Kararlı V1 için kanıt durumu
 
-15 Aralık 2026 · K-477–K-506 · [39 işin kaydı](urunlesme-plan-v1.tsv) · [Sürüm kapıları](v1-surum-kapilari.md)
+16 Aralık 2026 · K-477–K-507 · [39 işin kaydı](urunlesme-plan-v1.tsv) · [Sürüm kapıları](v1-surum-kapilari.md)
 
 **1.0.0 beta kanalında.** Windows 10 istemcisinde kurulum ve kaldırma
 denemesi geçti. Proje sahibi P29 kapsamında bu rc.5 ortam kaydını kabul
 etti. P30 için nihai kaynak, paketler ve yayın onayı bekleniyor. Kararlı etiket
 oluşturulmadı. Son yayın [imzalı v1.0.0-rc.5 ön sürümü](https://github.com/merbay-erp/zee/releases/tag/v1.0.0-rc.5).
+
+## K-507 · Yayın kabulü
+
+**BLOCKED.** [Yayın kabulü](yayin-kabulu.md) kaynak ve paket kararlarını
+ayırır. Yalnızca yeni etiketin gönderildiği çalışmanın son işi yayın
+yapabilir. Elle tetiklenen derleme yayın yetkisi vermez.
+
+| Aşama | Kabul koşulu | Durum |
+|---|---|---|
+| Kaynak | Aynı temiz commit ve Git ağacı için geçerli [RC kanıtı](rc-kaniti.md), başarılı sürüm adayı kapısı ve CI | Nihai kaynakta doğrulama bekleniyor |
+| Etiket | GitHub korumaları ve proje sahibinin kaynak onayı | Yönetici denetimi geçti, kaynak onayı bekleniyor |
+| Paketler | Yeni etiket olayında üç platformda imzalı üretim, beş kurulum raporu ve bellek sınaması | Etiket sonrası |
+| P29 | Her nihai arşivin kendi SHA-256 değeri, kaynak, etiket, çalışma ve deneme kimliğiyle eşleşen üç sistem raporu | Üç kabul de bekleniyor |
+| Yayın | Korumalı ortamda proje sahibinin bu paket kümesine onayı ve son bütünlük denetimi | Bekliyor |
+
+16 Aralık'ta yönetici sorgusuyla `zee-kararli` ortamının yalnız
+`v*` etiketlerine açık olduğu, tek onaylayıcının `merbay-erp`
+olduğu ve yönetici atlamasının kapatıldığı doğrulandı.
+[29669788](https://api.github.com/repos/merbay-erp/zee/rulesets/29669788)
+etiket güncellemeyi ve silmeyi istisnasız engeller.
+[29669789](https://api.github.com/repos/merbay-erp/zee/rulesets/29669789)
+etiket oluşturmayı depo yöneticisiyle sınırlar.
+[İlk canlı prova](https://github.com/merbay-erp/zee/actions/runs/49739978025)
+iki kuralın istisnalarını okuyamadığı için durdu. Yalnız Zee'ye kurulan
+[koruma uygulaması](yayin-kabulu.md) ile [gerçek Actions provası](https://github.com/merbay-erp/zee/actions/runs/49747716193)
+iki kuralı eksiksiz doğruladı. [GB-230](guvenlik-bulgulari-v1.tsv)
+kapandı. Bu çalışma hiçbir paketi sınamadı veya yayımlamadı.
+
+PR #223'ün başı inceleme kaynağıdır. Birleştirme kararı verilip işlem
+tamamlandığında GitHub'ın bildirdiği birleşme sonucunu uzak `master`
+ucu ve Git ağacıyla doğrula. Kaynak adayı o gerçek commit'tir. Ayrı
+bir commit geldiyse kendiliğinden aday seçme. Altı `master` push işi,
+koruma provası, RC kapısı ve etiket yetkisi o kaynakta doğrulanır.
+
+P29 için Ubuntu 24.04 x86_64, macOS 15 arm64 ve Windows 10 22H2 x64
+masaüstünde imzalı arşivler sınanır. [CI provaları](derleme-ve-bagimliliklar.md#p29-sistem-denemeleri)
+ve aşağıdaki rc.5 sonuçları kendi kapsamlarında kalır. Günlük denetim
+sonucu RC kabulüne dönüştürülmez. K-494, K-499 ve K-503 değişmedi.
 
 ## K-506 · Windows 10 istemcisinde kurulum ve kaldırma
 
@@ -149,8 +187,11 @@ v1.0.0 yayınını bekletmez.
 P06 ile P30'un birbirine bağlı iki aşaması vardır. **Etiket öncesi** P06 için
 dağıtım provası, K-494 sonrası P29 kapsamı, güvenilir anahtar ve geri
 dönüş kanıtı incelenir. P30 için K-503 kapsamı dışındaki koşullar ve nihai
-kaynak denetimleri sağlanmalı, yayın kararı verilmelidir. **Etiket sonrasında** aynı SHA için iki temiz klon,
-kurulum, bellek sınaması, üç paket ve imza doğrulaması geçince yayın yapılır.
+kaynak denetimleri sağlanmalı, proje sahibi etiketi onaylamalıdır.
+**Etiket sonrasında** aynı SHA için iki temiz klon, kurulum, bellek
+ve imza denetimleri geçince üç arşiv P29 kabulüne sunulur. Proje
+sahibinin son onayından ve bütünlük kontrolünden sonra yayın işi
+aynı arşivleri yeniden paketlemeden yükler.
 P06'nın kararlı dağıtım kaydı ve P30'un yayın sonucu bunun ardından yazılır.
 Ön sürüm yayını bu iki sonucu sağlamaz.
 

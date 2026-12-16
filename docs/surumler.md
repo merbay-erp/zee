@@ -5,6 +5,16 @@
 Her sürüm: ne eklendi, ne değişti, neyin sözü verildi. Kırıcı değişiklik
 sessizce yapılamaz (master plan bölüm 23) — burada duyurulur.
 
+## 16 Aralık 2026 — Kararlı yayın denetimleri (geliştirme)
+
+**v1.0.0 hazırlanıyor.** Yeni etiket gönderildiğinde paketler hazırlanır.
+[Yayın için](yayin-kabulu.md) aynı kaynağın
+sürüm adayı denetimi, üç asgari sistemde imzalı paketlerin kabulü
+ve proje sahibinin son onayı gerekir. Yayın işi onaylanan arşivleri
+yeniden derlemeden veya paketlemeden doğrular ve yükler. GitHub
+korumaları doğrulanamazsa yayın durur. Kullanıcı projelerinde
+ve kurulum adımlarında değişiklik gerekmiyor.
+
 ## v1.0.0 — 15 Aralık 2026 (hazırlanıyor)
 
 **Windows’ta salt okunur ortamdan kurulum (K-506).** İmzalı rc.5

@@ -33,8 +33,10 @@ olarak izlenir. [K-497 ve K-498](oncelikli-backlog.md) açık kalır.
 | Yayın aşamasında | P06/P24/P30/P39 | Sabit yayıncı ve GitHub Releases kanalı seçildi. Kararlı paket kabulü açık. | [Sürüm sırası](surum-runbook.md) ve aynı kaynağın kapıları izlenir. |
 
 P08 paketleri ürün uyumluluğu ve ölçüm çalışmaları için kullanılabilir.
-P30 için platform kabulü, CI, nihai kaynağın teknik denetimleri
-ve yayın kararı gereklidir. Kararlı paketlerin imzaları doğrulanır.
+[P30 için](yayin-kabulu.md) proje sahibi RC ve CI denetimlerinden
+geçen kaynağın etiketlenmesini onaylar. Üç asgari sistemdeki P29
+raporlarını inceleyip sınanan imzalı paket kümesi için ayrıca yayın
+onayı verir. Kaynak ya da paket değişirse önceki onay kullanılamaz.
 [K-504'teki yerel geçişler](kararli-v1-kanitlari.md) yalnız sınanan
 beta kaynağını ve rc.5 paketlerini kapsar.
 

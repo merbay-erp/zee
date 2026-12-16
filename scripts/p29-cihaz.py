@@ -2,7 +2,6 @@
 """P29 imzalı paket denemesi. Hedef seçilmezse fiziksel cihaz denetimi yapılır."""
 import argparse
 from datetime import datetime, timezone
-import hashlib
 import json
 import os
 from pathlib import Path
@@ -10,27 +9,22 @@ import platform
 import re
 import runpy
 import shutil
+import stat
 import subprocess
 import sys
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = ROOT / "scripts"
-LSP = runpy.run_path(str(SCRIPTS / "calisma-ortami-denetle.py"))
-MAC = "aarch64-apple-darwin"
-WINDOWS = "x86_64-pc-windows-msvc"
-LINUX = "x86_64-unknown-linux-gnu"
-UNIX_PATH = "/usr/bin:/bin:/usr/sbin:/sbin"
-WINDOWS_PATH = r"%SystemRoot%\System32;%SystemRoot%"
-
-
-def require(ok, why):
-    if not ok:
-        raise ValueError(why)
-
-
-def sha256(data):
-    return hashlib.sha256(data).hexdigest()
+KABUL = runpy.run_path(str(SCRIPTS / "p29-kabul.py"))
+LSP = KABUL["LSP"]
+MAC = KABUL["HEDEFLER"]["macos-arm64"][1]
+WINDOWS = KABUL["HEDEFLER"]["windows-x86_64"][1]
+LINUX = KABUL["HEDEFLER"]["linux-x86_64"][1]
+UNIX_PATH = KABUL["UNIX_PATH"]
+WINDOWS_PATH = KABUL["WINDOWS_PATH"]
+require = KABUL["iste"]
+sha256 = KABUL["ozet"]
 
 
 def run(command, env, cwd, data=b"", *, stage=None):
@@ -158,13 +152,7 @@ $u = Get-ItemPropertyValue 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion' 
 
 
 def verify_signature(package, sums, openssl, env, cwd):
-    key = dict(line.split() for line in (ROOT / "docs/yayinci-anahtari-v1.txt").read_text(
-        encoding="utf-8").splitlines() if line and not line.startswith("#"))
-    sig = json.loads((package / "SHA256SUMS.zee-imza").read_bytes(), object_pairs_hook=LSP["tekil_nesne"])
-    require(sig["sema"] == "zee-surum-imza-v1" and sig["dosya"] == "SHA256SUMS"
-            and sig["acik_anahtar"] == key["acik"] and sig["anahtar_kimligi"] == key["kimlik"]
-            and sig["sha256"] == sha256(sums) and re.fullmatch("[0-9a-f]{128}", sig["ed25519"]),
-            "İmza, özet veya yayıncı anahtarı uyuşmuyor")
+    key, sig = KABUL["imza_bilgisi"]((package / "SHA256SUMS.zee-imza").read_bytes(), sums)
     require(openssl.is_absolute() and openssl.is_file()
             and re.match(rb"OpenSSL ([3-9]|[1-9][0-9]+)\.", run([openssl, "version"], env, cwd)),
             "Güvenilir OpenSSL 3+ tam yolu gerekir")
@@ -237,10 +225,18 @@ def check_install(manifest, installed, receipt):
             "Kurulum manifesti farklı")
 
 
+def readonly(path):
+    return bool(path.stat().st_file_attributes & stat.FILE_ATTRIBUTE_READONLY)
+
+
 def install_test(package, receipt, target, env, cwd):
     dest, state = cwd / "bin", cwd / "veri"
     manifest = state / "kurulum-v1.tsv"
     installed = [dest / name for name in receipt["sha256"]]
+    final_windows = target == WINDOWS and "arsiv_sha256" in receipt
+    if final_windows:
+        sources = [package / name for name in receipt["sha256"]]
+        require(all(map(readonly, sources)), "Nihai Windows kaynakları salt okunur olmalı")
     if target == WINDOWS:
         cmd = powershell(env) + ["-File"]
         install = cmd + [SCRIPTS / "kur.ps1", "-Artefakt", package, "-Hedef", dest, "-Veri", state]
@@ -251,21 +247,32 @@ def install_test(package, receipt, target, env, cwd):
     run(install, env, cwd, stage="Kurulum")
     check_install(manifest, installed, receipt)
     try:
+        if final_windows:
+            require(not any(map(readonly, installed)), "Kurulu Windows ikilisi salt okunur")
         result = exercise(env, cwd, installed, receipt)
     finally:
         check_install(manifest, installed, receipt)
         run(remove, env, cwd, stage="Kaldırma")
         require(not any(os.path.lexists(p) for p in [manifest, *installed]),
                 "Kurulu ikili veya manifest kaldı")
+    if final_windows:
+        require(all(map(readonly, sources)), "Kaynağın salt okunur özniteliği değişti")
+        result.update(kaynak_salt_okunur=True, kurulu_salt_okunur_degil=True)
     return result
 
 
-def test_device(package, sha, openssl, *, profile=None):
+def test_device(package, sha, openssl, *, profile=None, kume_path=None, archive=None):
+    require((kume_path is None) == (archive is None), "--kume ve --arsiv birlikte verilmeli")
+    if kume_path is not None:
+        kume, platform_name = KABUL["kume_oku"](kume_path, archive, package, sha, profile)
     with tempfile.TemporaryDirectory(prefix="zee-p29-") as folder:
         root = Path(folder).resolve()
         preflight = clean_env(root / "pre-home", root / "pre-tmp")
         target, version = device(preflight, root, profile=profile)
         receipt = verify(package, sha, target, openssl, preflight, root)
+        if kume_path is not None:
+            require(receipt["surum"] == kume["etiket"][1:], "P29 paket sürümü etiketten farklı")
+            receipt.update(KABUL["paket_bagi"](package, kume, platform_name))
         work = root / "test"
         work.mkdir()
         env = clean_env(work / "home", work / "tmp")
@@ -277,13 +284,18 @@ def test_device(package, sha, openssl, *, profile=None):
     else:
         del result["derleme"]
         scope = {"sema": "zee-p29-cihaz-v1", "sanal_belirtisi": False}
-    return {**scope, "durum": "sahip-incelemesi-gerekli",
-            "utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-            "platform": target, "os": version,
-            "path": WINDOWS_PATH if target == WINDOWS else UNIX_PATH,
-            "baslangic_ev_ve_gecici_dizin_bos": True, "rust_ve_brew_path": False,
-            "paket": receipt, **result, "kaldirma_sonrasi_ikili_ve_manifest_yok": True,
-            "cikis": dict.fromkeys(["imza", "kur", "surum", "program", "dillsp", "kaldir"], 0)}
+    report = {**scope, "durum": "sahip-incelemesi-gerekli",
+              "utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+              "platform": target, "os": version,
+              "path": WINDOWS_PATH if target == WINDOWS else UNIX_PATH,
+              "baslangic_ev_ve_gecici_dizin_bos": True, "rust_ve_brew_path": False,
+              "paket": receipt, **result, "kaldirma_sonrasi_ikili_ve_manifest_yok": True,
+              "cikis": dict.fromkeys(["imza", "kur", "surum", "program", "dillsp", "kaldir"], 0)}
+    if kume_path is not None:
+        report["kume"] = kume
+        KABUL["ARSIV"]["karsilastir"](archive, package, kume, platform_name)
+        KABUL["denetle"](report, kume, platform_name, package)
+    return report
 
 
 def main():
@@ -292,6 +304,8 @@ def main():
     parser.add_argument("--sha", required=True, help="Sürümden bağımsız olarak doğrulanmış kaynak SHA")
     parser.add_argument("--openssl", type=Path, required=True, help="Güvenilir OpenSSL 3+ tam yolu")
     parser.add_argument("--rapor", type=Path, required=True)
+    parser.add_argument("--kume", type=Path, help="Nihai kabul için çalışma ve paket kümesi JSON dosyası")
+    parser.add_argument("--arsiv", type=Path, help="Nihai kabul için sınanacak özgün .tar.gz paketi")
     group = parser.add_mutually_exclusive_group()
     for name, help_text in [("windows-10-22h2", "Windows 10 22H2 x64 masaüstü"),
                             ("ubuntu-24-04", "Ubuntu 24.04 x86_64"),
@@ -300,8 +314,9 @@ def main():
                            help=help_text + " için fiziksel veya sanal makinede sına")
     args = parser.parse_args()
     require(not os.path.lexists(args.rapor), "Rapor hedefi zaten var")
+    require(not args.artefakt.is_symlink(), "Paket dizini sembolik bağ olamaz")
     result = test_device(args.artefakt.resolve(strict=True), args.sha, args.openssl,
-                         profile=args.profile)
+                         profile=args.profile, kume_path=args.kume, archive=args.arsiv)
     with args.rapor.open("x", encoding="utf-8", newline="\n") as out:
         json.dump(result, out, indent=2, ensure_ascii=False)
         out.write("\n")
