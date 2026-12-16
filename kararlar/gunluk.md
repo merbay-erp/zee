@@ -16,6 +16,10 @@ Uygulama ayarları yönetebilir. Betik bu yetkiyi iki kuralın
 ayrıntılarını okumak için kullanır. Ön denetim ve nihai yayın
 ayrı korumalı ortamlarda çalışır. [Yaşam döngüsü incelemesi](../docs/yayin-kabulu.md)
 yedi başlıkta mevcut önlemleri ve eksikleri kaydeder.
+[GB-230 provası](https://github.com/merbay-erp/zee/actions/runs/49747716193)
+`3ca63d461beba5bace6eb25e8917d0de63a974e9` üzerinde geçti.
+İki kuralın istisnaları doğrulandı. Geçici PR dalı izni kaldırıldı.
+Gerçek `master` adayı ancak birleşmeden sonra belirlenebilir.
 K-494, K-499 ve K-503 yalnız v1.0.0 kapsamını korur.
 Dil ve RC kanıt sözleşmesi değişmedi.
 

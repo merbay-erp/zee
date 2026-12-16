@@ -8,10 +8,9 @@ Aynı kaynak ve paket kümesi için RC kabulü, üç P29 raporu ve proje
 sahibinin son onayı birlikte aranır. Yayın öncesi denetimden geçen
 arşivler yeniden oluşturulmadan yüklenir.
 
-**Kalan iş.** GitHub ortamı ve etiket korumaları yönetici erişimiyle
-doğrulandı. [GB-230](guvenlik-bulgulari-v1.tsv) için ayrı koruma uygulaması
-kuruldu. Actions üzerinde iki kuralın istisnalarının okunduğunu gösteren
-prova bekleniyor. [P1 yaşam döngüsü incelemesi](yayin-kabulu.md)
+**GB-230 kapandı.** GitHub ortamı ve etiket korumaları yönetici erişimiyle
+ve ayrı koruma uygulamasıyla [gerçek Actions işinde](https://github.com/merbay-erp/zee/actions/runs/49747716193/job/153251285479)
+doğrulandı. [P1 yaşam döngüsü incelemesi](yayin-kabulu.md)
 yedi konunun mevcut denetimlerini ve açıklarını önem sırasıyla kaydeder.
 [Nihai kaynak ve paket kabulleri](kararli-v1-kanitlari.md) açık.
 

@@ -12,7 +12,8 @@ Etiket gönderilince paketler hazırlanır. Üç P29 raporu ile son
 sahip onayı aynı kaynak, çalışma, deneme ve arşiv kümesine bağlanır.
 Yayın işi RC kabulünü, paket bütünlüğünü, GitHub ortamını ve etiket
 kurallarını yeniden denetler. Etiket kurallarının istisnalarını okumak için
-ayrı uygulama kullanılır. Doğrulanamayan koruma yayını durdurur.
+ayrı uygulama kullanılır. [GB-230 provası](https://github.com/merbay-erp/zee/actions/runs/49747716193)
+geçti. Her yayında doğrulanamayan koruma işlemi durdurur.
 Bu denetimler 66 maddelik tabloya yeni bir muafiyet eklemez.
 
 [K-499](urunlesme-p28-k481.md) ile v1.0.0 için yeni dört hafta aranmaz.

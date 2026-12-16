@@ -30,8 +30,9 @@ etiket güncellemeyi ve silmeyi istisnasız engeller.
 etiket oluşturmayı depo yöneticisiyle sınırlar.
 [İlk canlı prova](https://github.com/merbay-erp/zee/actions/runs/49739978025)
 iki kuralın istisnalarını okuyamadığı için durdu. Yalnız Zee'ye kurulan
-[koruma uygulaması](yayin-kabulu.md) ile canlı prova bekleniyor.
-[GB-230](guvenlik-bulgulari-v1.tsv) bu aşama için açık.
+[koruma uygulaması](yayin-kabulu.md) ile [gerçek Actions provası](https://github.com/merbay-erp/zee/actions/runs/49747716193)
+iki kuralı eksiksiz doğruladı. [GB-230](guvenlik-bulgulari-v1.tsv)
+kapandı. Bu çalışma hiçbir paketi sınamadı veya yayımlamadı.
 
 PR #223'ün başı inceleme kaynağıdır. Birleştirme kararı verilip işlem
 tamamlandığında GitHub'ın bildirdiği birleşme sonucunu uzak `master`

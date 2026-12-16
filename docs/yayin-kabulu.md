@@ -1,8 +1,8 @@
 # K-507 · Kararlı yayın kabulü
 
-**Durum BLOCKED.** Etiket oluşturulmadı. Yönetici sorgusu ortam ve etiket kurallarını doğruladı.
-Yeni koruma provası, gerçek RC kabulü, kaynak kararı
-ve pakete bağlı üç sistem kabulü henüz bekleniyor.
+**Yayın BLOCKED.** GB-230 koruma provası geçti. Etiket oluşturulmadı.
+Birleştirme sonrası nihai kaynak, o kaynağın RC kabulü, pakete bağlı
+üç sistem kabulü ve sahip kararları bekleniyor.
 Bu sayfa bir yayın makbuzu değildir.
 
 Kararlı sürüm için GitHub'da bir etiket göndermek yayın izni vermez.
@@ -28,7 +28,18 @@ Yeni kaynak için önceki commit'in RC sonucu veya onayı kullanılamaz.
 [İlk prova](https://github.com/merbay-erp/zee/actions/runs/49739978025)
 iki kuralın `bypass_actors` alanını okuyamayınca durdu.
 [GitHub bu alanı](https://docs.github.com/en/rest/repos/rules#get-a-repository-ruleset)
-yalnız kurala yazma yetkisi olanlara gösterir. Yeni prova henüz bekliyor.
+yalnız kurala yazma yetkisi olanlara gösterir.
+
+**16 Aralık 2026 · PASS.** [Actions çalışması 49747716193](https://github.com/merbay-erp/zee/actions/runs/49747716193)
+ilk denemesinde `3ca63d461beba5bace6eb25e8917d0de63a974e9` commit'ini
+ve `f83e1cc9cb3a483be088ef86b022e59c3e3bddeb` Git ağacını kullandı.
+[Yetki işi 153251285479](https://github.com/merbay-erp/zee/actions/runs/49747716193/job/153251285479)
+`Contents: read` ile çalıştı. GitHub'ın onay geçmişinde `merbay-erp`
+yalnız `zee-koruma` için kayıtlıdır. Proje sahibinin bu çalışmaya verdiği
+açık karar Codex aracılığıyla iletildi. Denetim `zee-kararli` ortamını
+ve iki etiket kuralının istisnalarını doğruladı. İş sonunda uygulama
+belirteci iptal edildi. Derleme, kurulum, bellek, paketleme ve yayın
+işleri atlandı. Çalışma artefakt üretmedi.
 
 `zee-yayin-koruma` uygulaması yalnız `merbay-erp/zee` deposunda kurulu
 (kurulum `193558021`). `Metadata: read` ve `Administration: write`
@@ -39,7 +50,7 @@ sahip incelemesi gerektiren `zee-koruma` ve `zee-kararli` ortamlarındadır.
 Etiket gönderiminde ve `yalniz_koruma` provasında `yetki` işi
 `zee-koruma` ortamında proje sahibinin açık onayını bekler.
 Bu ortam `v*` etiketlerini ve prova için `master` dalını kapsar.
-PR dalı yalnız bu tek seferlik prova için geçici olarak kapsama alınır.
+PR #223 dalının tek seferlik prova izni iş bittikten sonra kaldırıldı.
 Bu inceleme yalnız koruma erişimine izin verir. RC kabulü, P29 kabulü
 ve nihai yayın onayı ayrı kalır.
 

@@ -37,9 +37,10 @@ etiket ve yayın bekliyor.
 16 Aralık'ta [K-507](yayin-kabulu.md) ile kararlı paket üretimi ve
 herkese açık yayın ayrıldı. Proje sahibi önce etiketlenecek kaynağı,
 ardından P29 kapsamında üç sistemde denenen paket kümesini onaylar.
-GitHub korumaları yönetici erişimiyle doğrulandı. Ayrı uygulamayla
-Actions denetimi, son kaynağın RC kabulü ve paketlere bağlı
-raporlar bekleniyor. [Yayın engelli](kararli-v1-kanitlari.md).
+GitHub korumaları yönetici erişimiyle ve ayrı uygulamayla
+[Actions üzerinde](https://github.com/merbay-erp/zee/actions/runs/49747716193)
+doğrulandı. Son kaynağın RC kabulü ve paketlere bağlı raporlar
+bekleniyor. [Yayın engelli](kararli-v1-kanitlari.md).
 Önceki bir kaynağın kabulü yeni adaya taşınmaz.
 
 K-496 ile [Windows 10 22H2 x64 istemci denemesi](urunlesme-p29-cihaz-kabul.md)
