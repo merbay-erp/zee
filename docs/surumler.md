@@ -5,6 +5,16 @@
 Her sürüm: ne eklendi, ne değişti, neyin sözü verildi. Kırıcı değişiklik
 sessizce yapılamaz (master plan bölüm 23) — burada duyurulur.
 
+## 16 Aralık 2026 — Yayınların doğrulanması ve kesinti sonrası devam (geliştirme)
+
+**Kararlı sürüm bekliyor.** [Kabul süreci](yayin-kabulu.md) kaynak
+birleşmesini, RC imzacısının geçerliliğini ve paketlere bağlı sahip
+kararını denetler. Kesinti sonrasında yalnız aynı işi ve değişmemiş
+arşivleri yeni kararla sürdürmek mümkün. Değişmez yayın makbuzu,
+kabul kayıtlarını ve dosya özetlerini saklar. Eski RC yetki imzaları
+ve onay metinleri yeni akışta kullanılamaz. Kurulumda veya Zee
+projelerinde değişiklik gerekmez.
+
 ## 16 Aralık 2026 — Kararlı yayın denetimleri (geliştirme)
 
 **v1.0.0 hazırlanıyor.** Yeni etiket gönderildiğinde paketler hazırlanır.

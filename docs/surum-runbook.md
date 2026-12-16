@@ -13,7 +13,7 @@ atlanmaz.
 2. **Temiz kaynak ve kapılar.** `bash scripts/guvenlik-kapisi.sh --surum-adayi`
    aynı HEAD için RC fuzz kanıtını, clippy, tam test ve korukları denetler.
    Yeni S için [dış RC kanıtını](rc-kaniti.md) doğrulayan kapı
-   [K-507 etiket yetkisinin](yayin-kabulu.md) içinde çalışır. Ayrıca `tani_kalitesi`, `spec_drift`,
+   [K-508 etiket yetkisinin](yayin-kabulu.md) içinde çalışır. Ayrıca `tani_kalitesi`, `spec_drift`,
    `islev_egilimi` ve faz matrisi geçmelidir. Kapı ile etiket arasında S
    değişirse yeni kaynak için kanıtları ve kontrolleri yenile.
 3. **Etiket öncesi kabul.** [P29 sistem kayıtlarını](derleme-ve-bagimliliklar.md#p29-sistem-denemeleri)
@@ -27,7 +27,13 @@ atlanmaz.
    `yalniz_koruma` ile başlat. Proje sahibi `zee-koruma` ortamında
    [uygulamanın erişimini](yayin-kabulu.md) ayrıca onaylar. Bu prova RC,
    P29 veya yayın onayı vermez. İki kuralın atlama izinleri okunup
-   doğrulanmadan etiket gönderme.
+   doğrulanmadan etiket gönderme. Onay açıklamasına `PROVA`, tam
+   master SHA ve çalışma numarasını ayrı sözcüklerle yaz.
+   [Bağımsız doğrulayıcıyı](../scripts/master-kabul.py) temiz S üzerinde
+   `--sha S --pr PR_NO --prova RUN_ID` ile çalıştır ve özeti sakla.
+   Değişmez GitHub yayınları etkin değilse, imzacı geçmişi veya depo
+   değişkeni eksikse dur. Yeni S, güncel anahtar ve yeni dış RC kanıtı
+   olmadan eski yetkiyi taşıma.
 
    **Yalnız v1.0.0 için 15 Aralık 2026 kararları**
 
@@ -57,7 +63,7 @@ atlanmaz.
    gerekir. `surum-adayi` ardından etiket nesnesini, imzalı RC makbuzunu,
    CI kayıtlarını ve GitHub korumalarını denetler. Başarılı olursa üç
    platformun üretimini, kurulum ve bellek işlerini aynı kaynaktan başlatır.
-   Elle tetikleme etikette bile yayın yapmaz.
+   Elle derleme yalnız dalda yapılır. Etikette elle üretim ve yayın yoktur.
 5. **Tatbikat ve bellek.** Linux, macOS ve Windows'ta kurulum,
    program, LSP ve kaldırma sınanır. Aynı Linux ve macOS ikilileri
    Ubuntu 24.04 ve macOS 15 üzerinde de kurulur ve sınanır.
@@ -82,9 +88,17 @@ atlanmaz.
    kuralını yeni bir uygulama belirteciyle okur. Kaynak, korumalar, imza,
    rapor, arşiv, RC ve yetki eşliğini yeniden doğruladıktan sonra üç
    arşivi ve `ZEE-PAKETLERI.sha256` dosyasını yeniden üretmeden
-   GitHub Releases'e yükler ([ADR-156](../adr/156-yayin-kanali-ve-yayinci-anahtari.md)).
+   önce taslağa yükler. [K-508 karar biçimini ve kesinti sırasını](yayin-kabulu.md)
+   izle. Yalnız başarısız `yayinla` işi için yeni sahip onayıyla devam
+   edilebilir. Kayıp, çakışma veya süre aşımında dur. Aynı etiketi
+   değiştirme. [ADR-156](../adr/156-yayin-kanali-ve-yayinci-anahtari.md)
+   gereği makbuz ve kabul tekrar doğrulanmadan görünürlük açılamaz.
 7. **Kayıt.** Yayın ve tatbikat kimliklerini, imza ve paket kanıtını S'ye
-   bağla. Yayımlanan sürümü tarihli başlıkla kaydet ve README'deki son
+   bağla. İş özetindeki sayısal yayın ID ve son makbuz SHA-256 değerini
+   ayrı bir kalıcı kayda geçir. Temiz bir ortamdan
+   `python3 -I -B scripts/yayin-islemi.py --yayin-id ID --makbuz-sha256 OZET`
+   ile doğrula. Başarısızsa sonucu belirsiz kaydet, otomatik geri alma
+   veya yeni yayın yapma. Yayımlanan sürümü tarihli başlıkla kaydet ve README'deki son
    yayın bağlantısını güncelle. Kararlı etiketin ardından geliştirme
    hattını [uyumluluk politikasına](uyumluluk-politikasi.md#sürüm-kesimi)
    göre `X.(Y+1).0-dev` serisine geçir. Aşağıdaki adımları bu seri için

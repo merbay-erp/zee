@@ -1,0 +1,70 @@
+{
+  "id": 49756251574,
+  "name": "dil",
+  "head_sha": "b652b1784fecc26b998fcc5a71dac0d9e8d7b7c6",
+  "head_branch": "master",
+  "event": "push",
+  "status": "completed",
+  "conclusion": "failure",
+  "run_attempt": 1,
+  "created_at": "2026-12-16T08:44:02Z",
+  "updated_at": "2026-12-16T09:02:55Z",
+  "jobs": [
+    {
+      "id": 153279691940,
+      "name": "test (macos-latest)",
+      "head_sha": "b652b1784fecc26b998fcc5a71dac0d9e8d7b7c6",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "run_attempt": 1,
+      "started_at": "2026-12-16T08:44:03Z",
+      "completed_at": "2026-12-16T08:59:05Z"
+    },
+    {
+      "id": 153279692359,
+      "name": "test (windows-latest)",
+      "head_sha": "b652b1784fecc26b998fcc5a71dac0d9e8d7b7c6",
+      "status": "completed",
+      "conclusion": "success",
+      "run_attempt": 1,
+      "started_at": "2026-12-16T08:44:06Z",
+      "completed_at": "2026-12-16T09:00:55Z"
+    },
+    {
+      "id": 153279692477,
+      "name": "test (ubuntu-24.04)",
+      "head_sha": "b652b1784fecc26b998fcc5a71dac0d9e8d7b7c6",
+      "status": "completed",
+      "conclusion": "success",
+      "run_attempt": 1,
+      "started_at": "2026-12-16T08:44:06Z",
+      "completed_at": "2026-12-16T09:02:54Z"
+    }
+  ],
+  "artifacts": [
+    {
+      "name": "faz-test-matrisi-windows-latest",
+      "id": 16978837627,
+      "size_in_bytes": 6715,
+      "digest": "sha256:442d2f32f3fab078196ee0a98f7c61c76fb539361e82d29bb874c283218fed95",
+      "created_at": "2026-12-16T08:59:12Z",
+      "expires_at": "2027-03-16T08:44:02Z"
+    },
+    {
+      "name": "performans-b652b1784fecc26b998fcc5a71dac0d9e8d7b7c6",
+      "id": 16978543782,
+      "size_in_bytes": 6453,
+      "digest": "sha256:ab3281cee06b70ce08d6d40251b19d678a4e5180d10c7dfad9a73937bfa6f07c",
+      "created_at": "2026-12-16T09:02:37Z",
+      "expires_at": "2027-03-16T08:44:02Z"
+    },
+    {
+      "name": "faz-test-matrisi-ubuntu-24.04",
+      "id": 16978334632,
+      "size_in_bytes": 16099,
+      "digest": "sha256:365086a41229e3bf717d4231392952076a43a37fb8fadc2b9614d1e367eabb3c",
+      "created_at": "2026-12-16T08:58:27Z",
+      "expires_at": "2027-03-16T08:44:02Z"
+    }
+  ]
+}

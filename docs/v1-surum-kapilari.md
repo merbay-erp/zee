@@ -7,6 +7,12 @@ oturumunu ve P29'un fiziksel Windows denemesini yayın koşullarından
 çıkardı. V1-P1-25, nihai paketlerin P29 asgari sistemlerinde ve P30
 yayın sürecinde doğrulanması için açık kalır.
 
+**16 Aralık 2026 · [K-508](yayin-kabulu.md).** Dokuz yaşam döngüsü
+koşulu V1-P1-25 için zorunlu. PR #223'ün birleşmesi yalnız
+[o kaynağın kanıtıdır](kararli-v1-kanitlari.md). Değişmez yayın
+ayarı, etkin RC kaydı, son kaynak, gerçek RC ve nihai paket kabulleri
+bekleniyor. Kararlı etiket ve yayın için izin yok.
+
 **16 Aralık 2026 · [K-507](yayin-kabulu.md).** V1-P1-25 açık kalır.
 Etiket gönderilince paketler hazırlanır. Üç P29 raporu ile son
 sahip onayı aynı kaynak, çalışma, deneme ve arşiv kümesine bağlanır.

@@ -267,7 +267,8 @@ class Koruma(unittest.TestCase):
         with patch("subprocess.run", return_value=subprocess.CompletedProcess([], 0, b"{}", b"")) as calistir:
             for yol, yontem, veri in [("/rulesets", "GET", None), ("/rulesets/1", "DELETE", None),
                                       ("/rulesets/2", "GET", {}), ("/rulesets/1?x", "GET", None),
-                                      ("/releases", "POST", None)]:
+                                      ("/immutable-releases", "PUT", None),
+                                      ("/immutable-releases?x", "GET", None), ("/releases", "POST", None)]:
                 with self.assertRaises(ENGEL):
                     api(yol, yontem, veri, koruma_token="uygulama-ornegi")
             calistir.assert_not_called()
@@ -279,9 +280,17 @@ class Koruma(unittest.TestCase):
                 self.assertEqual(kwargs["env"]["GH_TOKEN"], "uygulama-ornegi")
                 self.assertNotIn("is-ornegi", kwargs["env"].values())
                 self.assertNotIn("ZEE_KORUMA_TOKEN", os.environ)
+                oku("/immutable-releases")
+                self.assertEqual(calistir.call_args.kwargs["env"]["GH_TOKEN"], "uygulama-ornegi")
                 oku("/environments")
                 self.assertIsNone(calistir.call_args.kwargs["env"])
                 self.assertEqual(os.environ["GH_TOKEN"], "is-ornegi")
+
+    def test_yayin_degismezligi_okunmali_ve_acik_olmali(self):
+        for sonuc in (None, {}, {"enabled": False}, {"enabled": 1}, {"enabled": "true"}):
+            with self.assertRaises(ENGEL):
+                ARAC["degismezlik"](lambda yol: sonuc)
+        ARAC["degismezlik"](lambda yol: {"enabled": yol == "/immutable-releases"})
 
     def test_yanlis_sahip_veya_depo(self):
         self.depo.kimlik["owner"]["id"] += 1

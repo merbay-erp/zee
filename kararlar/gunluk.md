@@ -1,5 +1,17 @@
 # Syntax karar günlüğü
 
+## K-508 — Yayın yaşam döngüsü ve bağımsız kabul (16 Aralık 2026)
+
+Sahibin koşullu izni PR #223 için kullanıldı. Birleşme ve koruma
+provası paket yayın yetkisi sağlamaz. [Kaynak ve CI kayıtları](../docs/kararli-v1-kanitlari.md)
+ile [kabul matrisi](../docs/yayin-kabulu.md) ayrı tutulur.
+
+[ADR-156](../adr/156-yayin-kanali-ve-yayinci-anahtari.md) kapsamında
+iptal edilebilir RC yetkisi, tek üretim, ayrı sahip kararları,
+depo kilidi ve doğrulanabilir makbuz zorunlu oldu. Kural ve yaşam döngüsü
+hataları işlemi durdurur. Canlı ayar değişmedi. Etiket, yeni anahtar,
+taslak veya kararlı yayın oluşturulmadı. GB-231 açık kalır.
+
 ## K-507 — Kararlı paketlerin yayın kabulü (16 Aralık 2026)
 
 Proje sahibi iki ayrı karar verir. İlkinde RC ve CI denetimleri geçen

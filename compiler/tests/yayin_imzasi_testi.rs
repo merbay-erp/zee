@@ -176,7 +176,14 @@ fn sabit_yayinci_anahtari_ve_yayin_akisi_tutarli() {
     assert!(yayin.contains("needs: [yetki, paketle]\n    environment: zee-kararli\n"));
     assert_eq!(akis.matches("contents: write").count(), 1);
     assert!(yayin.contains("contents: write"));
-    assert_eq!(akis.matches("gh release create").count(), 1);
+    assert!(!akis.contains("gh release"));
+    assert!(akis.contains("&& 'zee-yayin'") && akis.contains("cancel-in-progress: false"));
+    assert_eq!(uretim.matches("github.run_attempt == '1'").count(), 3);
+    assert!(uretim.contains("github.ref_type == 'branch' && !inputs.yalniz_koruma"));
+    assert!(paket.contains("test \"$GITHUB_RUN_ATTEMPT\" = 1"));
+    assert_eq!(akis.matches("digest-mismatch: error").count(), 4);
+    assert!(yayin.contains("KABUL_SHA: ${{ needs.paketle.outputs.ozet }}"));
+    assert!(yayin.contains("KABUL_ID: ${{ needs.paketle.outputs.artefakt }}"));
     for yasak in [
         "cargo ",
         "surum-artefakti.sh",
@@ -188,7 +195,7 @@ fn sabit_yayinci_anahtari_ve_yayin_akisi_tutarli() {
     let teslim = std::fs::read_to_string(depo().join(".github/workflows/p29-teslim.yml")).unwrap();
     assert!(teslim.contains("scripts/yayin-kabul.py teslim"));
     assert!(!teslim.contains("contents: write") && !teslim.contains("gh release"));
-    // GB-230: koruma uygulamasının yetkisi yalnız üç denetim adımına aittir.
+    // GB-230: koruma uygulamasının yetkisi yalnız dört denetim adımına aittir.
     let (yetki, derleme) = uretim
         .split_once("\n  yetki:\n")
         .unwrap()
@@ -230,8 +237,8 @@ fn sabit_yayinci_anahtari_ve_yayin_akisi_tutarli() {
             ]
         );
     }
-    assert_eq!(akis.matches("steps.koruma.outputs.token").count(), 3);
-    assert_eq!(akis.matches("ZEE_KORUMA_TOKEN").count(), 3);
+    assert_eq!(akis.matches("steps.koruma.outputs.token").count(), 4);
+    assert_eq!(akis.matches("ZEE_KORUMA_TOKEN").count(), 4);
     let github = "GH_TOKEN: ${{ github.token }}";
     for satir in akis.lines().chain(teslim.lines()).map(str::trim) {
         if satir.starts_with("GH_TOKEN:") {
@@ -241,6 +248,7 @@ fn sabit_yayinci_anahtari_ve_yayin_akisi_tutarli() {
     for (is, komut) in [
         (yetki, "scripts/yayin-koruma.py"),
         (yetki, "scripts/yayin-kabul.py on"),
+        (yayin, "scripts/yayin-kabul.py once"),
         (yayin, "scripts/yayin-kabul.py son"),
     ] {
         let adim = is
@@ -249,11 +257,20 @@ fn sabit_yayinci_anahtari_ve_yayin_akisi_tutarli() {
             .unwrap();
         assert!(adim.contains("ZEE_KORUMA_TOKEN: ${{ steps.koruma.outputs.token }}"));
     }
-    let yukle = yayin
-        .split("\n      - ")
-        .find(|s| s.contains("gh release create"))
-        .unwrap();
-    assert!(yukle.contains(github) && uygulama_yok(yukle));
+    for komut in [
+        "scripts/yayin-kabul.py hazirla",
+        "scripts/yayin-kabul.py tamamla",
+    ] {
+        let yukle = yayin
+            .split("\n      - ")
+            .find(|s| s.contains(komut))
+            .unwrap();
+        assert!(yukle.contains(github) && uygulama_yok(yukle));
+        assert!(yukle.contains("KONTROL_ZAMANI:") && yukle.contains("KONTROL:"));
+    }
+    assert!(
+        teslim.contains("digest-mismatch: error") && teslim.contains("cancel-in-progress: false")
+    );
     for ad in ["kurulum-tatbikati", "soak"] {
         let yol = format!(".github/workflows/{ad}.yml");
         assert!(akis.contains(&format!("uses: ./{yol}")));
@@ -284,11 +301,14 @@ fn sabit_yayinci_anahtari_ve_yayin_akisi_tutarli() {
     for adim in [
         "scripts/yayin-kabul.py onay",
         "artifact-ids: ${{ needs.paketle.outputs.artefakt }}",
+        "artifact-ids: ${{ steps.onay.outputs.rapor_id }}",
         "run-id: ${{ steps.onay.outputs.teslim }}",
+        "scripts/yayin-kabul.py once",
+        "scripts/yayin-kabul.py hazirla",
+        "TASLAK: ${{ steps.hazirla.outputs.taslak }}",
         "scripts/yayin-kabul.py son",
-        "gh api",
-        "gh release create",
-        "--verify-tag",
+        "TASLAK: ${{ steps.hazirla.outputs.taslak }}",
+        "scripts/yayin-kabul.py tamamla",
     ] {
         kalan = kalan
             .split_once(adim)

@@ -13,6 +13,11 @@ on:
         description: "Yalnız GitHub korumasını denetle, paket üretme"
         default: false
 
+# Etiket ve toparlama aynı depo kilidini paylaşır. P29 teslimi ayrı, salt okunur akıştır.
+concurrency:
+  group: ${{ github.event_name == 'push' && 'zee-yayin' || format('zee-prova-{0}', github.run_id) }}
+  cancel-in-progress: false
+
 permissions:
   contents: read
   actions: read
@@ -21,6 +26,10 @@ jobs:
   yetki:
     if: github.event_name == 'push' || inputs.yalniz_koruma
     environment: zee-koruma
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: read
     runs-on: ubuntu-latest
     timeout-minutes: 10
     outputs:
@@ -62,8 +71,8 @@ jobs:
     # Elle başlatılan derleme koruma anahtarı alamaz. Etikette yetki işi zorunlu.
     if: >-
       !cancelled() &&
-      ((github.event_name == 'push' && needs.yetki.result == 'success') ||
-       (github.event_name == 'workflow_dispatch' && !inputs.yalniz_koruma && needs.yetki.result == 'skipped'))
+      ((github.event_name == 'push' && github.run_attempt == '1' && needs.yetki.result == 'success') ||
+       (github.event_name == 'workflow_dispatch' && github.ref_type == 'branch' && !inputs.yalniz_koruma && needs.yetki.result == 'skipped'))
     needs: yetki
     # K-317: üç platform; açık depoda GitHub'ın kendi makineleri (self-hosted yasak).
     strategy:
@@ -93,7 +102,7 @@ jobs:
           bash scripts/guvenlik-kapisi.sh --surekli
       - name: İki temiz klonda tekrar üretilebilir derleme, SBOM ve provenance
         env:
-          ZEE_RELEASE_TAG: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+          ZEE_RELEASE_TAG: ${{ github.event_name == 'push' && github.ref_type == 'tag' && github.ref_name || '' }}
           ZEE_SURUM_ANAHTARI: ${{ secrets.ZEE_SURUM_ANAHTARI }}
         shell: bash
         run: |
@@ -117,7 +126,7 @@ jobs:
   # K-484: aynı olay ve kaynağın üç işi geçmeden yayın izni verilmez.
   kurulum:
     needs: yetki
-    if: github.event_name == 'push' && github.event.created && startsWith(github.ref, 'refs/tags/v')
+    if: github.event_name == 'push' && github.run_attempt == '1' && github.event.created && startsWith(github.ref, 'refs/tags/v')
     permissions:
       contents: read
       actions: read
@@ -125,18 +134,25 @@ jobs:
 
   bellek:
     needs: yetki
-    if: github.event_name == 'push' && github.event.created && startsWith(github.ref, 'refs/tags/v')
+    if: github.event_name == 'push' && github.run_attempt == '1' && github.event.created && startsWith(github.ref, 'refs/tags/v')
     uses: ./.github/workflows/soak.yml
 
   paketle:
     if: github.event_name == 'push' && github.event.created && startsWith(github.ref, 'refs/tags/v')
     needs: [yetki, tekrar-uretilebilir-surum, kurulum, bellek]
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: read
     runs-on: ubuntu-latest
     timeout-minutes: 15
     outputs:
       kume: ${{ steps.muhur.outputs.kume }}
       artefakt: ${{ steps.sakla.outputs.artifact-id }}
+      ozet: ${{ steps.sakla.outputs.artifact-digest }}
     steps:
+      - name: Yalnız ilk üretim paketlenir
+        run: test "$GITHUB_RUN_ATTEMPT" = 1
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.sha }}
@@ -144,10 +160,12 @@ jobs:
           persist-credentials: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
+          digest-mismatch: error
           pattern: surum-${{ github.sha }}-*
           path: ${{ runner.temp }}/kabul/indirilen
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
+          digest-mismatch: error
           pattern: calisma-ortami-${{ github.sha }}-*
           path: ${{ runner.temp }}/kabul/tatbikat
       - name: İmzaları doğrula ve paketle
@@ -183,19 +201,27 @@ jobs:
           if-no-files-found: error
           overwrite: false
           retention-days: 90
+      - name: İlk kümenin değişmez taşıma kimliği
+        env:
+          ID: ${{ steps.sakla.outputs.artifact-id }}
+          OZET: ${{ steps.sakla.outputs.artifact-digest }}
+        run: echo "Kabul ZIP · $ID · SHA-256 $OZET" >> "$GITHUB_STEP_SUMMARY"
 
   yayinla:
     if: github.event_name == 'push' && github.event.created && startsWith(github.ref, 'refs/tags/v')
     needs: [yetki, paketle]
     environment: zee-kararli
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     permissions:
       actions: read
+      pull-requests: read
       contents: write
     env:
       ON_RC: ${{ needs.yetki.outputs.rc }}
       KUME_SHA: ${{ needs.paketle.outputs.kume }}
+      KABUL_ID: ${{ needs.paketle.outputs.artefakt }}
+      KABUL_SHA: ${{ needs.paketle.outputs.ozet }}
       ZEE_RC_ACIK_ANAHTAR: ${{ vars.ZEE_RC_ACIK_ANAHTAR }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -210,13 +236,16 @@ jobs:
         run: python3 -I -B scripts/yayin-kabul.py onay
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
+          digest-mismatch: error
           artifact-ids: ${{ needs.paketle.outputs.artefakt }}
           merge-multiple: true
           path: ${{ runner.temp }}/kabul
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         if: steps.onay.outputs.teslim != ''
         with:
-          name: p29-${{ steps.onay.outputs.teslim }}
+          digest-mismatch: error
+          artifact-ids: ${{ steps.onay.outputs.rapor_id }}
+          merge-multiple: true
           github-token: ${{ github.token }}
           run-id: ${{ steps.onay.outputs.teslim }}
           path: ${{ runner.temp }}/teslim
@@ -228,23 +257,35 @@ jobs:
           private-key: ${{ secrets.ZEE_KORUMA_APP_KEY }}
           repositories: zee
           permission-administration: write
-      - name: Koruma, yetki, raporlar ve onaylanan baytları yeniden doğrula
+      - name: Koruma, yetki, rapor ve bayt denetimi (once)
+        id: once
         env:
           GH_TOKEN: ${{ github.token }}
           ZEE_KORUMA_TOKEN: ${{ steps.koruma.outputs.token }}
           ZEE_KORUMA_KURULUM: ${{ steps.koruma.outputs.installation-id }}
           ZEE_KORUMA_UYGULAMA: ${{ steps.koruma.outputs.app-slug }}
-        run: python3 -I -B scripts/yayin-kabul.py son
-      - name: GitHub sürümü
+        run: python3 -I -B scripts/yayin-kabul.py once
+      - name: Taslağı ve makbuzu hazırla
+        id: hazirla
         env:
           GH_TOKEN: ${{ github.token }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          # vX.Y.Z-rc.N gibi tireli etiketler GitHub'da ön-sürüm olarak işaretlenir.
-          on_surum=()
-          [[ "$GITHUB_REF_NAME" == *-* ]] && on_surum=(--prerelease)
-          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_REF_NAME" --jq .sha)" = "$GITHUB_SHA"
-          gh release create "$GITHUB_REF_NAME" "$RUNNER_TEMP"/kabul/yayin/* --repo "$GITHUB_REPOSITORY" \
-            --title "zee $GITHUB_REF_NAME" --verify-tag "${on_surum[@]}" \
-            --notes "İmzalı resmî sürüm. Yayıncı anahtarı: docs/yayinci-anahtari-v1.txt · doğrulama: bash scripts/imza-dogrula.sh <açılan-klasör> · notlar: docs/surumler.md"
+          KONTROL_ZAMANI: ${{ steps.once.outputs.zaman }}
+          KONTROL: ${{ steps.once.outputs.kontrol }}
+        run: python3 -I -B scripts/yayin-kabul.py hazirla
+      - name: Koruma, yetki, rapor ve bayt denetimi (son)
+        id: son
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ZEE_KORUMA_TOKEN: ${{ steps.koruma.outputs.token }}
+          ZEE_KORUMA_KURULUM: ${{ steps.koruma.outputs.installation-id }}
+          ZEE_KORUMA_UYGULAMA: ${{ steps.koruma.outputs.app-slug }}
+          TASLAK: ${{ steps.hazirla.outputs.taslak }}
+        run: python3 -I -B scripts/yayin-kabul.py son
+      - name: Makbuzu yeniden doğrula ve görünür kıl
+        id: tamamla
+        env:
+          GH_TOKEN: ${{ github.token }}
+          KONTROL_ZAMANI: ${{ steps.son.outputs.zaman }}
+          KONTROL: ${{ steps.son.outputs.kontrol }}
+          TASLAK: ${{ steps.hazirla.outputs.taslak }}
+        run: python3 -I -B scripts/yayin-kabul.py tamamla
