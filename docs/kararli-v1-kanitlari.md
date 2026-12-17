@@ -1,11 +1,18 @@
 # Kararlı V1 için kanıt durumu
 
-17 Aralık 2026 · K-477–K-508 · [39 işin kaydı](urunlesme-plan-v1.tsv) · [Sürüm kapıları](v1-surum-kapilari.md)
+17 Aralık 2026 · K-477–K-509 · [39 işin kaydı](urunlesme-plan-v1.tsv) · [Sürüm kapıları](v1-surum-kapilari.md)
 
 **1.0.0 beta kanalında.** Windows 10 istemcisinde kurulum ve kaldırma
 denemesi geçti. Proje sahibi P29 kapsamında bu rc.5 ortam kaydını kabul
 etti. P30 için nihai kaynak, paketler ve yayın onayı bekleniyor. Kararlı etiket
 oluşturulmadı. Son yayın [imzalı v1.0.0-rc.5 ön sürümü](https://github.com/merbay-erp/zee/releases/tag/v1.0.0-rc.5).
+
+## K-509 · Bash 3.2 regresyonu
+
+Bash 3.2.57'de [15 koşulun](yayin-kabulu.md) her birinde geçersiz
+girdi düzeltmeden önce sonraki komuta ulaştı. Düzeltmeden sonra aynı
+girdiler 1 ile durdu, geçerli girdiler 0 ile tamamlandı. Yerel sınama
+P30'u kapatmaz. Kararlı etiket ve yayın için **NO-GO** sürüyor.
 
 ## K-508 · Zorunlu yaşam döngüsü
 

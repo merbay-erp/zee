@@ -148,8 +148,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          [[ "$ETIKET" =~ ^v[0-9]+[.][0-9]+[.][0-9]+(-rc[.][0-9]+)?$ ]]
-          [[ "$KAYNAK" =~ ^[0-9a-f]{40}$ ]]
+          [[ "$ETIKET" =~ ^v[0-9]+[.][0-9]+[.][0-9]+(-rc[.][0-9]+)?$ ]] || exit 1
+          [[ "$KAYNAK" =~ ^[0-9a-f]{40}$ ]] || exit 1
           test "$(gh api "repos/$GITHUB_REPOSITORY/commits/$ETIKET" --jq .sha)" = "$KAYNAK"
           if [[ "$RUNNER_OS" == Linux ]]; then ad=linux-x86_64; else ad=macos-arm64; fi
           gh release download "$ETIKET" --repo "$GITHUB_REPOSITORY" --dir "$RUNNER_TEMP/indir" \
@@ -168,9 +168,9 @@ jobs:
           set -euo pipefail
           if [[ "$ZEE_HEDEF" == ubuntu-24.04 ]]; then
             . /etc/os-release
-            [[ "$ID" == ubuntu && "$VERSION_ID" == 24.04 && "$(uname -m)" == x86_64 ]]
+            [[ "$ID" == ubuntu && "$VERSION_ID" == 24.04 && "$(uname -m)" == x86_64 ]] || exit 1
           else
-            [[ "$ZEE_HEDEF" == macos-15 && "$(sw_vers -productVersion)" == 15.* && "$(uname -m)" == arm64 ]]
+            [[ "$ZEE_HEDEF" == macos-15 && "$(sw_vers -productVersion)" == 15.* && "$(uname -m)" == arm64 ]] || exit 1
           fi
           paket="$RUNNER_TEMP/girdi/surum"
           bash scripts/kur.sh --artefakt "$paket" --hedef "$RUNNER_TEMP/bin" --veri "$RUNNER_TEMP/veri"

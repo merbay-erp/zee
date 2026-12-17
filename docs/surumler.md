@@ -5,6 +5,13 @@
 Her sürüm: ne eklendi, ne değişti, neyin sözü verildi. Kırıcı değişiklik
 sessizce yapılamaz (master plan bölüm 23) — burada duyurulur.
 
+## 17 Aralık 2026 — Bash 3.2 ile yayın denetimleri (geliştirme)
+
+Araç zinciri testi ve Unix kurulum tatbikatı, Bash 3.2'de başarısız
+bir kontrolden sonra devam edebiliyordu. [15 kontrol](yayin-kabulu.md)
+artık hatada hemen duruyor. Zee projelerinde değişiklik gerekmiyor.
+Kararlı sürüm için onay bekleniyor.
+
 ## 16 Aralık 2026 — Yayınların doğrulanması ve kesinti sonrası devam (geliştirme)
 
 **Kararlı sürüm bekliyor.** [Kabul süreci](yayin-kabulu.md) kaynak

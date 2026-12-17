@@ -10,6 +10,16 @@ Kararlı sürüm için GitHub'da bir etiket göndermek yayın izni vermez.
 [İş akışı](../.github/workflows/surum-adayi.yml) onaydan sonra yeni
 derleme veya paketleme yapamaz. Denenen arşivlerin baytları korunur.
 
+## K-509 · Unix denetimlerinin yerel sınaması
+
+`python3 -I -B scripts/tests/bash-durus-test.py` komutu 11 araç zinciri
+ve dört kurulum koşulunu doğrudan kaynak satırlarından alır. Geçici
+dizinlerde geçerli ve geçersiz girdileri hem `set -e` hem `set +e` ile
+dener. Geçersiz girdide çıkış kodu 1 olmalı ve sonraki komut çalışmamalıdır.
+Geçerli girdide komut çalışmalı ve çıkış kodu 0 olmalıdır.
+Bu test Unix tedarik denetimine dahildir. Gerçek RC ve cihaz kabulleri
+ayrıca gerekir.
+
 ## Kabul matrisi
 
 | Zorunlu koşul | Uygulanan denetim ve kanıt | Canlı durum |

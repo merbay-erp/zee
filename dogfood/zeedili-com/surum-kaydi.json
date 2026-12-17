@@ -1,7 +1,7 @@
 {
   "schema": "zee-site-release-note-1",
-  "kayit": "16 Aralık 2026 — Yayınların doğrulanması ve kesinti sonrası devam (geliştirme)",
+  "kayit": "17 Aralık 2026 — Bash 3.2 ile yayın denetimleri (geliştirme)",
   "sayfa": "/belge/surumler/",
-  "kaynak_sha256": "0d782d06c42b1746fd148067b2bb351731b460dd5d90e2581ec5e48f6faa12a3",
-  "surum_notlari_sha256": "39b324d4121754a4720daf07d6f97e3d1422b8bdf82b6655bac235108d941ae2"
+  "kaynak_sha256": "73eee3edbb95c3fd3d7b7db0ae295d7189fa55978d1fb133e2902d8a92f48462",
+  "surum_notlari_sha256": "817d9012024a1604ae5dced396edc240610efa4d2f31b33cf9ee004cac3af0b1"
 }
