@@ -4,11 +4,11 @@
 
 **P0 · Mekanizmalar ve yalıtılmış testler tamamlandı. Canlı kabul açık.**
 [Dokuz kabul koşulu](yayin-kabulu.md) V1-P1-25 kapsamındadır.
-17 Aralık'ta değişmez yayınlar etkinleştirildi ve [PR #224 kabulü](k508-master.md)
-geçti. İlk [imzacı olayını](rc-imzacilari-v1.json) taşıyan master'da
-depo değişkenini ve anahtar eşliğini doğrula. Altı iş, dört ZIP, yeni
-koruma provası, bağımsız kabul ve gerçek dış RC sonucunu aynı SHA'ya
-bağla. Üç nihai paket, P29 raporları ve sahibin son kararı bekleniyor.
+17 Aralık'ta değişmez yayınlar etkinleştirildi. [PR #225 kabulünde](k508-master.md)
+`b616d211` için [imzacı](rc-imzacilari-v1.json) eşliği, altı iş,
+dört ZIP ve koruma provası doğrulandı. Aynı kaynağın
+[RC kanıtı ve bağımsız incelemesi](rc-kanit-devri.md) eksik.
+Etiket izni, üç nihai paket, P29 raporları ve sahibin son kararı bekleniyor.
 Kararlı etiket ve yayın için NO-GO sürüyor.
 
 ## K-507 · 16 Aralık 2026 · Kararlı yayın kapıları

@@ -1,10 +1,9 @@
 # K-508 · Yayın yaşam döngüsü ve kabulü
 
 **Kararlı etiket ve yayın için NO-GO.** 17 Aralık 2026'da değişmez
-yayınlar açıldı. [PR #224 kabulü](k508-master.md) yalnız `19e9e77f`
-kaynağını kapsar. İlk [RC imzacısı](rc-imzacilari-v1.json) için kayıt
-eklendi. Bu kaydı taşıyan master üzerinde CI, koruma provası,
-bağımsız kabul ve dış RC denetimi yeniden yapılır.
+yayınlar açıldı. İlk [RC imzacısını](rc-imzacilari-v1.json) içeren
+[PR #225 birleşmesinde](k508-master.md) `b616d211` için master kabulü
+geçti. Aynı kaynağın dış RC kanıtı eksik. Sürüm adayı kapısı durdu.
 
 Kararlı sürüm için GitHub'da bir etiket göndermek yayın izni vermez.
 [İş akışı](../.github/workflows/surum-adayi.yml) onaydan sonra yeni
@@ -14,7 +13,7 @@ derleme veya paketleme yapamaz. Denenen arşivlerin baytları korunur.
 
 | Zorunlu koşul | Uygulanan denetim ve kanıt | Canlı durum |
 |---|---|---|
-| 1. RC rotasyonu ve iptali | [Kayıt ve V2 imzası](../scripts/yayin-yetkisi.py), [geçmiş ve iptal testleri](../scripts/tests/yayin-yetkisi-test.py) | İlk etkinleştirme kaydı var. Canlı eşleşme ayrıca doğrulanır |
+| 1. RC rotasyonu ve iptali | [Kayıt ve V2 imzası](../scripts/yayin-yetkisi.py), [geçmiş ve iptal testleri](../scripts/tests/yayin-yetkisi-test.py) | #225'te ilk kayıt ve canlı eşleşme doğrulandı. İptal ve rotasyon yalıtılmış testlerle sınandı |
 | 2. Kesinti | [Özgün taslağı eşleştirme](../scripts/yayin-islemi.py) ve her denemede yeni sahip kararı | Yalnız yalıtılmış sınama |
 | 3. Yinelenen işlem | Yüklenmiş dosyaları indirip karşılaştırma, doğrulanmış nihai sonucu yazmadan okuma | Yalnız yalıtılmış sınama |
 | 4. Eşzamanlılık | [Depo kilidi](../.github/workflows/surum-adayi.yml), [iş akışı testi](../compiler/tests/yayin_imzasi_testi.rs), uzak çakışmada durma | İş akışı denetlendi |
@@ -22,7 +21,7 @@ derleme veya paketleme yapamaz. Denenen arşivlerin baytları korunur.
 | 6. Sahip kararları | [İnceleme geçmişi](../scripts/yayin-omru.py), kaynak ve ZIP kimlikleri, [uçtan uca sınama](../scripts/tests/yayin-kabul-test.py) | Yayın izni yok |
 | 7. Ömür ve yeniden kabul | [Süre sınırları](../scripts/tests/yayin-omru-test.py), eksik ya da süresi dolmuş kayıtta durma | Nihai arşiv yok |
 | 8. Negatif senaryolar | [Kesinti testleri](../scripts/tests/yayin-islemi-test.py), yükleme ve görünürlük yanıt kaybı, eksik dosya, çakışma ve değişen karar | Yalnız yalıtılmış sınama |
-| 9. Birleşme sonrası bağımsız kabul | [Kaynak ve CI denetimi](../scripts/master-kabul.py), [aykırı kayıtlar](../scripts/tests/master-kabul-test.py) | #224 geçti. Yeni kaynak kendi kanıtını gerektirir |
+| 9. Birleşme sonrası bağımsız kabul | [Kaynak ve CI denetimi](../scripts/master-kabul.py), [aykırı kayıtlar](../scripts/tests/master-kabul-test.py) | #225 geçti. Yeni kaynak kendi kanıtını gerektirir |
 
 ### İlk imzacı · 17 Aralık 2026
 
@@ -32,10 +31,10 @@ aynı parmak izini verdi. Parolalı anahtarın yerel aracıya tekrar
 yüklenmesi, `zee-rc-selftest-v1` alanında deneme imzası ve değiştirilen
 iletinin reddi doğrulandı. Aracı kapatıldı. Etiket beyanı imzalanmadı.
 
-Kayıt hazırlanırken depoda `ZEE_RC_ACIK_ANAHTAR` yoktu. Birleşmeden
-sonra açık anahtarı master'daki ilk olayla karşılaştır. Değişkeni
-yalnız bu eşleşme geçerliyse oluştur. Geri okunan değer, yerel açık
-anahtar ve güncel master kaydı birlikte doğrulanmadan imzacıyı kullanma.
+#225 birleşmesinden sonra yerel açık anahtarın parmak izi master'daki
+ilk olayla eşleşti. Yalnız açık anahtar `ZEE_RC_ACIK_ANAHTAR` depo
+değişkenine kaydedildi. Geri okunan değer de eşleşti. Her yeni kabulde
+değişkeni, yerel açık anahtarı ve canlı master kaydını tekrar doğrula.
 
 ### Korunan K-507 kapıları
 
@@ -112,12 +111,15 @@ belirtecine geçilmez.
    `--git-nesnesi` yalnız gözlem raporu üretir. Bu kip derleme, imza veya yayın yapmaz.
    Başarı doğrulanmadan etiket gönderme.
 2. [Dış RC paketini](rc-kaniti.md) ve güvenilir SHA-256 değerini aynı temiz
-   kaynakta değerlendir. [Yerel kabul aracı](../scripts/yayin-yetkisi.py)
+   kaynakta değerlendir. [Teslim ve inceleme kaydında](rc-kanit-devri.md)
+   özetin kaynağını, köken incelemesini ve kapı sonucunu ayrı tut.
+   Etiket izni verilene kadar bu incelemeyle sınırlı kal.
+   [Yerel kabul aracı](../scripts/yayin-yetkisi.py)
    `--sha`, `--etiket`, `--paket` (mutlak yol), `--ozet`, `--acik`
    (açık anahtar dosyası), `--onay` (tam `ETİKET@SHA`) ve `--cikti`
-   (yeni, depo dışı dosya) ister. Araç etiket oluşturmaz. Gerçek
-   `guvenlik-kapisi.sh --surum-adayi` dış paketi, Clippy'yi, testleri ve
-   korukları denetler. Başarılı çıkıştan sonra yönetici denetimi ve
+   (yeni, depo dışı dosya) ister. Araç etiket oluşturmaz. İzin alındığında
+   araç aynı kaynakta `guvenlik-kapisi.sh --surum-adayi` ile dış paketi,
+   Clippy'yi, testleri ve korukları yeniden denetler. Başarılı çıkıştan sonra yönetici denetimi ve
    aynı SHA'nın master push olayındaki `ci`, `tedarik`, `acik-depo`
    sonuçları ile zorunlu altı iş kontrol edilir. Yerel kaynak ve uzak
    master yeniden karşılaştırılır. Günlük çalışma, rc.5 veya yalnız
@@ -255,7 +257,8 @@ etiket ve içerik tekrar okunmadan başarı kaydedilmez.
    aynı kalır. Her denemenin ayrı onayını ve geçmiş başarısızlıkları
    okumak zorunludur. En fazla 50 deneme kabul edilir. Karar geçmişi
    korunmamışsa veya ilk kabul hiç oluşmamışsa işlem durur.
-4. Kabul ve P29 ZIP'leri en çok 90 gün saklanır. Gerçek bitiş
+4. [Yerel RC kanıtının saklanması](rc-kanit-devri.md) ayrı izlenir.
+   Kabul ve P29 ZIP'leri en çok 90 gün saklanır. Gerçek bitiş
    `expires_at` ile sınırlıdır. İş özeti, ham ZIP'ler ve özetleri süre
    dolmadan sahip tarafından kayıt altına alınır. Harici kopya yayın
    girdisi olamaz. Çalışma, kaynak, anahtar, onay veya artefakt kaybında

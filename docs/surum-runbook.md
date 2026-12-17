@@ -1,7 +1,17 @@
 # Sürüm runbook'u
 
-K-169/ADR-071'in bağlayıcı sürüm günü sırası. Her adım makine kapısıdır;
-atlanmaz.
+K-169/ADR-071'in sürüm günü sırası, otomatik denetimleri ve proje
+sahibinin kararlarını birlikte kapsar. Hiçbir adım atlanamaz.
+
+| Aşama | Aranan kanıt | Kararın kapsamı |
+|---|---|---|
+| RC teknik kabulü | Temiz kaynak S, [bağımsız kanıt incelemesi](rc-kanit-devri.md), aynı S için başarılı sürüm adayı kapısı ve master kabulü | Teknik sonuç kaydedilir. Etiket bekler. |
+| Etiket izni | Proje sahibinin tam kaynak SHA'sı ve etiket adı için açık kararı, etkin imzacı ve geçerli korumalar | Yalnız bu etiketin paket üretimi başlayabilir. Yayın bekler. |
+| Kararlı yayın izni | Özgün imzalı küme, üç nihai P29 raporu ve [bu teslim için son sahip kararı](yayin-kabulu.md#son-onay-ve-yayın) | Yayın işi imzalı beyanı, korumaları, paketleri ve onayları tekrar doğrular. |
+
+S'yi gerektiren işlemler bitene kadar arşiv ve belge değişikliklerini
+ayrı dalda tut. [S ve arşiv commit'i E](rc-kanit-devri.md#saklama-kayıp-ve-arşiv-sırası)
+farklı kaynaklardır.
 
 1. **Uyumluluk ve sürüm kaydını önce hazırla.** Bu sürümde giren veya
    kaldırılan yüzeyi `docs/deprecation-kayitlari-v1.tsv` ve
@@ -10,17 +20,21 @@ atlanmaz.
    işaretle. Kararlı sürüm için `X.Y.Z` seç. `vX.Y.Z-rc.N` için
    `X.Y.Z-dev` kullanılabilir. Aşağıdaki [sürüm geçişini](#sürüm-geçişi)
    tamamla ve değişiklikleri kaynak S dondurulmadan önce Git’e kaydet.
-2. **Temiz kaynak ve kapılar.** `bash scripts/guvenlik-kapisi.sh --surum-adayi`
-   aynı HEAD için RC fuzz kanıtını, clippy, tam test ve korukları denetler.
-   Yeni S için [dış RC kanıtını](rc-kaniti.md) doğrulayan kapı
-   [K-508 etiket yetkisinin](yayin-kabulu.md) içinde çalışır. Ayrıca `tani_kalitesi`, `spec_drift`,
+2. **Temiz kaynak ve kapılar.** `guvenlik-kapisi.sh --surum-adayi` kipi
+   aynı HEAD için RC kanıtını, Clippy'yi, tam testleri ve korukları denetler.
+   Dış paket verilmezse kapı izlenen tarihçeyi okur.
+   Yeni S için önce [dış RC kanıtına](rc-kaniti.md) bağlı teknik sonucu
+   kaydet. Proje sahibi etiket izni verdiğinde [K-508 yetki aracı](yayin-kabulu.md)
+   aynı kaynağın kapısını yerelde yeniden çalıştırır. Uzak iş imzalı
+   beyanı doğrular. Ayrıca `tani_kalitesi`, `spec_drift`,
    `islev_egilimi` ve faz matrisi geçmelidir. Kapı ile etiket arasında S
    değişirse yeni kaynak için kanıtları ve kontrolleri yenile.
 3. **Etiket öncesi kabul.** [P29 sistem kayıtlarını](derleme-ve-bagimliliklar.md#p29-sistem-denemeleri)
-   ve [sürüm kararlarını](kararli-v1-kanitlari.md) incele. Platform
-   kabulü, CI, teknik güvenlik kontrolleri, nihai kaynak denetimleri
-   ve yayın onayı tamamlanmadan etiket atma. Son paketleri 4–6.
-   adımlarda aynı kaynaktan doğrula. Cargo sürümü `X.Y.Z` olsa da
+   ve [sürüm kararlarını](kararli-v1-kanitlari.md) incele. Etiket
+   öncesi platform koşulları, CI, teknik güvenlik ve kaynak denetimleri
+   geçmeli. Proje sahibi S ile etiket adını açıkça onaylamadan etiket
+   atma. Nihai paketler 4–6. adımlarda oluşur. Bu paketlerin P29
+   kabulü ve son yayın kararı 6. adımdadır. Cargo sürümü `X.Y.Z` olsa da
    etiketsiz hazırlık derlemesinin kanalı `beta` kalır.
 
    **GB-230 koruma provası.** `master` üzerinde `surum-adayi` akışını
@@ -51,8 +65,8 @@ atlanmaz.
      çıkarıldı. Açık riskleri koru. Muafiyetleri başarılı test olarak
      kaydetme. [Otomatik güvenlik kapısı](guvenlik-surum-kapisi.md)
      ve yayıncı imzası zorunludur.
-   - K-500 gereği kalan koşullar tamamlanıp proje sahibi yayını
-     onaylayana kadar etiketi beklet. K-504'teki
+   - K-500'de bekletilen etiket için K-507 ve K-508 uyarınca kaynak
+     koşullarını ve sahibin etiket iznini ayrı doğrula. K-504'teki
      `3cc3a95c` beta provasını yalnız o kaynak için değerlendir.
      Nihai paketler 4–6. adımlardaki denetimlerden ayrıca geçmelidir.
 4. **Etiket ve derleme.** Temiz S'ye yerel `vX.Y.Z` etiketi koyduktan
@@ -83,8 +97,9 @@ atlanmaz.
    izinleri ve arşiv başına yedi dosyanın içeriğini doğrular.
    Aynı çalışma ve deneme için değişmez artefaktın `kume.json` kaydını sakla.
    [Üç P29 raporunu](yayin-kabulu.md) bu kümenin imzalı arşivleriyle al.
-   Proje sahibi raporları inceleyip `zee-kararli` ortamında tam kümeyi ve
-   rapor teslimini onaylamalı. `yayinla` bu onaydan sonra iki etiket
+   Proje sahibi ancak bu raporları inceledikten sonra `zee-kararli`
+   ortamında tam küme ve rapor teslimi için nihai yayın kararı verir.
+   `yayinla` bu onaydan sonra iki etiket
    kuralını yeni bir uygulama belirteciyle okur. Kaynak, korumalar, imza,
    rapor, arşiv, RC ve yetki eşliğini yeniden doğruladıktan sonra üç
    arşivi ve `ZEE-PAKETLERI.sha256` dosyasını yeniden üretmeden
@@ -348,9 +363,18 @@ kimlik veya değiştirilmiş klon sürüm kümesi yaratmadan reddedilir;
 
 ## K-265 explicit dış RC kanıtı
 
-[Exact kaynak dış kanıt rehberi](rc-kaniti.md) ve [ADR-124](../adr/124-exact-kaynak-dis-rc-kaniti.md) temiz S’ye bağlı dış paketi tanımlar. Explicit geçersiz paket fallback yapmaz; etiket/build S’de, append-only arşiv commit’i E’de S kimliğini korur. Default tracked yolun self-reference sınırı açıkça korunur. Gerçek uzun kampanya henüz bu kısa entegrasyon testlerinden tamamlanmış sayılamaz.
+[Dış kanıt sözleşmesi](rc-kaniti.md) ve [ADR-124](../adr/124-exact-kaynak-dis-rc-kaniti.md)
+paketi temiz kaynak S'ye bağlar. Geçersiz dış pakette kapı durur.
+Tarihçeye sonradan eklenen kayıt S'nin kimliğini korur. Arşiv commit'i
+E kendi kabulünü gerektirir. Kısa entegrasyon testleri RC kabulü sağlamaz.
 
-## 15 Ekim 2026 — S kanıtı ve E arşivi
+## Tarihsel örnekler
+
+Aşağıdaki kayıtlar yalnız belirtilen kaynakları ve o tarihteki kuralları
+kapsar. Yeni adayın sonucunu [güncel kabul tablosundan](kararli-v1-kanitlari.md)
+ve [master kayıtlarından](k508-master.md) izle.
+
+### 15 Ekim 2026 — S kanıtı ve E arşivi
 
 Kaynak S=`8b49113c413f62b35d4b251ed31068524d2fe26c`, sonraki belge/kanıt commit’i E’dir. Temiz S üzerinde dört ASAN hedefi ayrı ayrı1801sn geçti; lexer_parser7.117.460, morfoloji8.265.144, http_istegi11.194.063 ve wasm_abi9.011.299 yürütme kaydedildi. İki seçili Miri grubunda toplam3test(ondalık2,zaman1) geçti. Kanonik export/check ve aynı S güvenlik kapısı510.198758sn exit0 ile geçti; kapının118 Cargo/libtest grubunda943passed/0failed/16ignored vardır. GB082 yalnız bu exactS yerel protokol ve kanıt kapısı için kapalıdır; E kaynakS gibi kabul edilmez.
 
