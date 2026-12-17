@@ -1,4 +1,11 @@
 {
   "sema": "zee-rc-imzacilari-v1",
-  "olaylar": []
+  "olaylar": [
+    {
+      "sira": 1,
+      "islem": "etkinlestir",
+      "zaman": "2026-12-17T12:23:16Z",
+      "parmak_izi": "SHA256:mjzbuWuvj0GGoOh4P6vFFDe1THmSwPbRx+tTM+nMEs0"
+    }
+  ]
 }

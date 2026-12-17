@@ -1,10 +1,12 @@
-# K-508 · PR #223 birleşmesinin bağımsız denetimi
+# K-508 · Master birleşmelerinin bağımsız denetimi
 
-**16 Aralık 2026.** [PR #223](https://github.com/merbay-erp/zee/pull/223)
+## PR #223 · 16 Aralık 2026
+
+[PR #223](https://github.com/merbay-erp/zee/pull/223)
 için koşullu birleştirme ve ardından yalnız master koruma provası
 onaylandı. Kararlı etiket ve yayın için **NO-GO** devam ediyor.
 
-## Birleştirme öncesi fark
+### Birleştirme öncesi fark
 
 | Nesne | Tam Git kimliği |
 |---|---|
@@ -37,7 +39,7 @@ Farkın SHA-256 değeri
 Her iki kapsamın 1.311 Git girdisi için aynı SHA-256 elde edildi.
 `dff6fbfc745b87f0ffc91aada4b1f8a873832bf1614484ba17a8d908a112d913`.
 
-## Uygulama ve kimlik bilgileri
+### Uygulama ve kimlik bilgileri
 
 Birleşme öncesi GitHub uygulaması, kurulum ve ortam kayıtları incelendi.
 `zee-yayin-koruma` kurulumu `193558021` yalnız `merbay-erp/zee` içindir.
@@ -59,7 +61,7 @@ paketleme ve yayın atlandı. Bu denetim K-508'de eklenen değişmezlik
 kontrolünü içermiyordu. Ayrı yönetici GET sorgusunda
 `enabled=false` ve `enforced_by_owner=false` okundu. Ayar değiştirilmedi.
 
-## Birleşme sonrası zorunlu kontroller
+### Birleşme sonrası zorunlu kontroller
 
 [Ürün gizliliği](https://github.com/merbay-erp/zee/actions/runs/49756251454)
 ve [tedarik](https://github.com/merbay-erp/zee/actions/runs/49756251457)
@@ -72,7 +74,7 @@ yalnız geçmişe aittir. Üç platformun birlikte doğrulanması için
 [aynı çalışma](https://github.com/merbay-erp/zee/actions/runs/49756251574)
 aynı SHA'da yeniden başlatıldı.
 
-## Altı iş ve dört ZIP doğrulandı
+### Altı iş ve dört ZIP doğrulandı
 
 | Akış | Deneme | Zorunlu iş | Sonuç |
 |---|---|---|---|
@@ -114,5 +116,53 @@ atlandı, başarısız vaka yok. Negatif ve kesinti sınamaları bellek
 içindedir. Canlı GitHub yayını veya taslağı üretilmedi.
 
 CI çıktıları dış RC kabulü veya yayın paketleri olarak kullanılamaz.
-K-508 birleştiğinde [kabul sırası](yayin-kabulu.md) yeni kaynak
+Sonraki birleşmelerde [kabul sırası](yayin-kabulu.md) yeni kaynak
 kimliği için baştan uygulanır.
+
+## PR #224 · 17 Aralık 2026
+
+**Bağımsız kabul geçti.** [PR #224](https://github.com/merbay-erp/zee/pull/224)
+16 Aralık'ta [master'a birleştirildi](https://github.com/merbay-erp/zee/commit/19e9e77fed28876a5d4d92ddf2553d0e5611c719).
+Birleşmenin iki ebeveyni doğrulandı. PR ucu ile birleşmenin Git
+ağaçları eşleşti.
+
+| Nesne | Tam Git kimliği |
+|---|---|
+| Önceki master | `b652b1784fecc26b998fcc5a71dac0d9e8d7b7c6` |
+| Son PR ucu | `a90695001a021d6f1e9fde92a10d2a3b546766fa` |
+| Birleşme | `19e9e77fed28876a5d4d92ddf2553d0e5611c719` |
+| Ortak Git ağacı | `c0d40aaae0479b7541a36cb71f38fd6c06d523df` |
+
+17 Aralık'ta sahibin izniyle yalnız bu depoda değişmez yayınlar açıldı.
+[Koruma provasının ilk denemesinde](https://github.com/merbay-erp/zee/actions/runs/50050943382/job/154296925216)
+`zee-koruma` onayıyla iki etiket kuralının atlama listeleri, korumalı
+ortam ve değişmezlik doğrulandı. İş sonunda uygulama belirteci iptal
+edildi. Diğer beş iş atlandı. Prova artefakt üretmedi. Son sorguda
+`enabled=true` okundu. Etiketler ve önceki beş yayın değişmedi.
+
+Temiz kaynakta [kabul aracı](../scripts/master-kabul.py) altı işi ve
+dört ZIP dosyasının boyutlarını, SHA-256 değerlerini ve içerdikleri
+raporları doğruladı.
+
+| İş | Deneme | Sonuç |
+|---|---|---|
+| [urun-gizliligi](https://github.com/merbay-erp/zee/actions/runs/49818103190/job/153492759940) | 1 | Geçti |
+| [test (macos-latest)](https://github.com/merbay-erp/zee/actions/runs/49818103164/job/153507849226) | 2 | Geçti |
+| [test (ubuntu-24.04)](https://github.com/merbay-erp/zee/actions/runs/49818103164/job/153507849278) | 2 | Geçti |
+| [test (windows-latest)](https://github.com/merbay-erp/zee/actions/runs/49818103164/job/153507848369) | 2 | Geçti |
+| [rust-bagimliliklari](https://github.com/merbay-erp/zee/actions/runs/49818103242/job/153492759807) | 1 | Geçti |
+| [sir-taramasi](https://github.com/merbay-erp/zee/actions/runs/49818103242/job/153492760394) | 1 | Geçti |
+
+| CI artefaktı | ID | Bayt | SHA-256 |
+|---|---|---|---|
+| `faz-test-matrisi-macos-latest` | 17014770114 | 7241 | `701154eb267a3de0e1c0b369b474635c0fb3f1d9b862f364725041d66f715b1d` |
+| `faz-test-matrisi-ubuntu-24.04` | 17013327637 | 16105 | `effe4812a7184917ca6491ec85c3bf3cac2a099c60ec77dfd44602be38cf44ad` |
+| `faz-test-matrisi-windows-latest` | 17011974341 | 6717 | `033a7dc09cce3f5ef1a7b557fd7f10667b6b55ec889273ee7733cf8066fd9b47` |
+| `performans-19e9e77fed28876a5d4d92ddf2553d0e5611c719` | 17013348693 | 6457 | `4b4979949bf3d0ea7650623b5083792bfa328ac3cfbc7733926424ff09533c45` |
+
+[Makine kaydındaki](incelemeler/k508/master-224.json) kanonik beyanın SHA-256 değeri
+`92991d420be3d195148053b532fe7f5f0697650f33afe3b6c87e7ca44c0d0fd9`.
+
+Bu kabul yalnız #224 birleşmesini kapsar. İmzacı kaydını içeren yeni
+master için [denetimler](yayin-kabulu.md) tekrarlanmalı ve dış RC
+kampanyası yürütülmeli. Kararlı etiket ve yayın için **NO-GO** sürüyor.

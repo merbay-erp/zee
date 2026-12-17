@@ -12,6 +12,14 @@ depo kilidi ve doğrulanabilir makbuz zorunlu oldu. Kural ve yaşam döngüsü
 hataları işlemi durdurur. Canlı ayar değişmedi. Etiket, yeni anahtar,
 taslak veya kararlı yayın oluşturulmadı. GB-231 açık kalır.
 
+**17 Aralık 2026.** Değişmez yayın ayarı açıldı ve [PR #224 için
+bağımsız kabul](../docs/k508-master.md) geçti. Sahip RC imzacısının
+oluşturulmasını ve kaydını onayladı. [İlk olay](../docs/rc-imzacilari-v1.json)
+ayrı bir Ed25519 anahtarının parmak izini içerir. Yerel deneme
+imzası yalnız anahtarın kullanılabildiğini sınadı. İmzacı kaydı
+önceki kabulü yeni kaynağa taşımaz. Kararlı etiket ve yayın için
+NO-GO sürüyor.
+
 ## K-507 — Kararlı paketlerin yayın kabulü (16 Aralık 2026)
 
 Proje sahibi iki ayrı karar verir. İlkinde RC ve CI denetimleri geçen
