@@ -11,9 +11,11 @@ oluşturulmadı. Son yayın [imzalı v1.0.0-rc.5 ön sürümü](https://github.c
 
 **NO-GO.** [Bağımsız inceleme](k508-master.md) ve
 [dokuz koşullu matris](yayin-kabulu.md) P30'un parçasıdır.
-GitHub'da değişmez yayınlar açıldı. İlk [imzacı kaydı](rc-imzacilari-v1.json) eklendi. Yeni RC,
-kararlı etiket, nihai paketler, üç P29 kabulü, yayın için sahip
-kararı ve kalıcı makbuz bekleniyor. Deneme verileri bu satırları kapatmaz.
+GitHub'da değişmez yayınlar açık. İlk [imzacı kaydını](rc-imzacilari-v1.json)
+taşıyan `b616d211` master kabulünü geçti. Dış RC kanıtı eksik.
+[Kanıt devri](rc-kanit-devri.md), teknik kabul, etiket izni,
+nihai paketler, üç P29 kabulü, son yayın kararı ve kalıcı makbuz
+bekleniyor. Deneme verileri bu satırları kapatmaz.
 
 ## K-507 · Yayın kabulü
 
@@ -23,8 +25,8 @@ yapabilir. Elle tetiklenen derleme yayın yetkisi vermez.
 
 | Aşama | Kabul koşulu | Durum |
 |---|---|---|
-| Kaynak | Aynı temiz commit ve Git ağacı için geçerli [RC kanıtı](rc-kaniti.md), başarılı sürüm adayı kapısı ve CI | Nihai kaynakta doğrulama bekleniyor |
-| Etiket | GitHub korumaları ve proje sahibinin kaynak onayı | Yönetici denetimi geçti, kaynak onayı bekleniyor |
+| Kaynak | Aynı temiz commit ve Git ağacı için geçerli [RC kanıtı](rc-kaniti.md), başarılı sürüm adayı kapısı ve CI | #225 için CI geçti. RC kapısı eksik kanıtta durdu |
+| Etiket | GitHub korumaları ve sahibin tam SHA ile etiket adı için izni | Koruma provası geçti. Etiket izni verilmedi |
 | Paketler | Yeni etiket olayında üç platformda imzalı üretim, beş kurulum raporu ve bellek sınaması | Etiket sonrası |
 | P29 | Her nihai arşivin kendi SHA-256 değeri, kaynak, etiket, çalışma ve deneme kimliğiyle eşleşen üç sistem raporu | Üç kabul de bekleniyor |
 | Yayın | Korumalı ortamda proje sahibinin bu paket kümesine onayı ve son bütünlük denetimi | Bekliyor |
@@ -42,10 +44,10 @@ iki kuralın istisnalarını okuyamadığı için durdu. Yalnız Zee'ye kurulan
 iki kuralı eksiksiz doğruladı. [GB-230](guvenlik-bulgulari-v1.tsv)
 kapandı. Bu çalışma hiçbir paketi sınamadı veya yayımlamadı.
 
-[PR #223 ve #224 kayıtları](k508-master.md) kendi birleşmelerini kapsar.
-İmzacı kaydını taşıyan master için altı iş, dört CI arşivi, koruma
-provası, canlı anahtar eşleşmesi ve dış RC kapısı ayrıca doğrulanır.
-Etiket yetkisi verilmedi.
+[PR #223, #224 ve #225 kayıtları](k508-master.md) kendi birleşmelerini
+kapsar. #225'te altı iş, dört CI arşivi, koruma provası ve canlı anahtar
+eşleşmesi doğrulandı. Ayrı Miri denetiminde üç test geçti. Etiket
+yetkisi verilmedi.
 
 P29 için Ubuntu 24.04 x86_64, macOS 15 arm64 ve Windows 10 22H2 x64
 masaüstünde imzalı arşivler sınanır. [CI provaları](derleme-ve-bagimliliklar.md#p29-sistem-denemeleri)

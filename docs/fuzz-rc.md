@@ -1,5 +1,10 @@
 # Fuzz release-candidate kapısı
 
+**Güncel adayın durumu** [master kabul kaydı](k508-master.md) ve
+[kararlı sürüm tablosunda](kararli-v1-kanitlari.md) izlenir. Önceki
+sürümlerin sonuçları kendi kaynaklarına aittir. [Kanıt devri](rc-kanit-devri.md)
+sırasında her kaydı ait olduğu commit ile karşılaştırın.
+
 K-157/ADR-056, günlük beş dakikalık fuzz smoke ile release-candidate soak
 kanıtını ayırır. `.github/workflows/fuzz-rc.yml` haftalık ve elle başlatılan
 koşuda on üç hedefi paralel, hedef başına 3.600 saniye AddressSanitizer altında
@@ -81,6 +86,12 @@ Kanonik append-only kayıt [fuzz RC tarihçesidir](fuzz-rc-gecmisi-v1.tsv).
 `actual_seconds` libFuzzer final süresi, `executions` yürütülen girdi sayısıdır.
 `crashes=0`, süreç exit'i ve artefakt logu birlikte değerlendirilir; yalnız
 yüksek yürütme sayısı güvenlik kanıtı değildir.
+
+## Tarihsel kampanya kayıtları
+
+Aşağıdaki sonuçlar kaydedildikleri tarihteki protokole aittir. Bir
+başlıktaki “güncel” ifadesi o kaydın tarihini belirtir. Yeni bir
+adayın kabulünde eski özetleri kullanmayın.
 
 ## İlk doğrulanmış taban
 
@@ -293,7 +304,10 @@ Makineler arası tam dosya eşliği açık kalır.
 
 ## K-265 explicit dış RC kanıtı
 
-[Exact kaynak dış kanıt rehberi](rc-kaniti.md) ve [ADR-124](../adr/124-exact-kaynak-dis-rc-kaniti.md) temiz S’ye bağlı dış paketi tanımlar. Explicit geçersiz paket fallback yapmaz; etiket/build S’de, append-only arşiv commit’i E’de S kimliğini korur. Default tracked yolun self-reference sınırı açıkça korunur. Gerçek uzun kampanya henüz bu kısa entegrasyon testlerinden tamamlanmış sayılamaz.
+[Dış kanıt sözleşmesi](rc-kaniti.md) ve [ADR-124](../adr/124-exact-kaynak-dis-rc-kaniti.md)
+paketi temiz kaynak S'ye bağlar. Geçersiz dış pakette kapı durur.
+Tarihçeye sonradan eklenen kayıt S'nin kimliğini korur. Arşiv commit'i
+E kendi kabulünü gerektirir. Kısa entegrasyon testleri RC kabulü sağlamaz.
 
 ## S3 yerel kabul kanıtı
 

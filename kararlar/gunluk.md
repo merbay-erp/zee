@@ -20,6 +20,14 @@ imzası yalnız anahtarın kullanılabildiğini sınadı. İmzacı kaydı
 önceki kabulü yeni kaynağa taşımaz. Kararlı etiket ve yayın için
 NO-GO sürüyor.
 
+**17 Aralık 2026 · PR #225.** İmzacı kaydı birleşti.
+[Bağımsız master kabulü](../docs/k508-master.md) ve canlı anahtar
+eşleşmesi `b616d211` için doğrulandı. Dış kanıt eksik olduğu için
+RC kapısı durdu. [Teslim ve inceleme rehberi](../docs/rc-kanit-devri.md)
+teknik sonucu, etiket iznini ve yayın kararını ayrı ele alır.
+Proje sahibinin kararıyla belge dalı ayrı tutulur. Kararlı etiket ve
+yayın için NO-GO sürer.
+
 ## K-507 — Kararlı paketlerin yayın kabulü (16 Aralık 2026)
 
 Proje sahibi iki ayrı karar verir. İlkinde RC ve CI denetimleri geçen

@@ -46,7 +46,8 @@ bash scripts/guvenlik-kapisi.sh --surekli      # tedarik workflow'u her push'ta
 bash scripts/guvenlik-kapisi.sh --surum-adayi  # etiket öncesi, temiz ağaçta
 ```
 
-Sürüm adayı kipi exact HEAD için `docs/fuzz-rc-gecmisi-v1.tsv` içinde RC
+Dış paket verilmediğinde sürüm adayı kipi aynı HEAD için
+`docs/fuzz-rc-gecmisi-v1.tsv` içinde RC
 hedeflerinin her birinin (10 Aralık 2026'dan beri 13 hedef, liste
 `scripts/guvenlik-kapisi.sh` ve [RC fuzz rehberi](fuzz-rc.md)) ≥1800 saniyelik
 `gecti` satırını ister. Liste aday checkout'undaki betikten gelir; eski
@@ -56,4 +57,12 @@ commit'te koşulmadan etiket kesilemez. Etiket sonrası sürüm ikilisi yalnız
 
 ## K-265 explicit dış RC kanıtı
 
-[Exact kaynak dış kanıt rehberi](rc-kaniti.md) ve [ADR-124](../adr/124-exact-kaynak-dis-rc-kaniti.md) temiz S’ye bağlı dış paketi tanımlar. Explicit geçersiz paket fallback yapmaz; etiket/build S’de, append-only arşiv commit’i E’de S kimliğini korur. Default tracked yolun self-reference sınırı açıkça korunur. Gerçek uzun kampanya henüz bu kısa entegrasyon testlerinden tamamlanmış sayılamaz.
+Yeni aday için [kanıt devri ve inceleme kaydı](rc-kanit-devri.md)
+beklenen özetin nereden alındığını ve hangi kaynak için hangi sonucun
+görüldüğünü gösterir. Bağımsız dosya denetimi ile tam kapı sonucunu
+ayrı kaydedin. Her ikisi de etiket ve yayın kararlarından önce gelir.
+
+[Dış kanıt sözleşmesi](rc-kaniti.md) ve [ADR-124](../adr/124-exact-kaynak-dis-rc-kaniti.md)
+paketi temiz kaynak S'ye bağlar. Geçersiz dış pakette kapı durur.
+Tarihçeye sonradan eklenen kayıt S'nin kimliğini korur. Arşiv commit'i
+E kendi kabulünü gerektirir. Kısa entegrasyon testleri RC kabulü sağlamaz.

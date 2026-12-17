@@ -5,6 +5,10 @@ S için üretilen kanıt, depo dışında S'ye bağlı bir pakette doğrulanır.
 S'nin kendi SHA'sı önceden bilinemediği için bu kayıt sonraki arşiv
 commit'i E'ye eklenir. E, S'nin doğrulamasını devralmaz.
 
+**Mevcut paketi inceleyen kişi** [kanıt devri ve bağımsız inceleme](rc-kanit-devri.md)
+rehberindeki teslim kaydını, salt okuma denetimini ve sonuç tablosunu
+kullanır. [Master kabulü](k508-master.md) ayrıca doğrulanır.
+
 `scripts/rc-kampanyasi.py` yalnız macOS arm64 üzerinde
 `nightly-2026-08-31` ve `cargo-fuzz 0.13.2` ile çalışır. Üretici araç ve
 makine bilgilerini, kendi özetini ve kaynak kimliğini kaydeder. Ana depo
@@ -86,6 +90,8 @@ ham RC kayıtları tek başına yerel paketin yerini tutmaz.
 Gerçek güvenlik kapısı geçtikten sonra etiket, iki klon, SBOM ve kaynak
 beyanı aynı S'ye bağlanır. Proje kuralları gereği aynı toplu teslimde
 sonraki E commit'i tarihçeye S kimliğiyle yeni satırlar ekler.
+[Arşiv sırası](rc-kanit-devri.md#saklama-kayıp-ve-arşiv-sırası) gereği
+S'nin güncel master olarak kalması gereken aşamalarda E ayrı dalda bekler.
 
 [Protokol testleri](../scripts/tests/rc-kaniti-test.py) 28 sentetik
 vakayı, [koşucu testleri](../scripts/tests/rc-kampanyasi-test.py)

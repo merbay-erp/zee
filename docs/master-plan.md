@@ -38,8 +38,9 @@ etiket ve yayın bekliyor.
 anahtar geçmişi etiket iznine bağlandı. Yalnız aynı kaynağın özgün
 kümesi, taze sahip kararı ve doğrulanmış makbuzla yayımlanabilir.
 Kesinti ve çakışmalar yalıtılmış olarak sınandı. 17 Aralık'ta
-değişmez yayınlar açıldı ve [PR #224 denetimi](k508-master.md) geçti.
-İlk RC imzacısı kayda girdi. Yeni kaynak için ayrı kabul gerekiyor.
+değişmez yayınlar açıldı. [PR #224 ve #225 denetimleri](k508-master.md)
+kendi kaynakları için geçti. #225'in imzacı kaydı canlı anahtarla eşleşti.
+`b616d211` için [dış RC kanıtı](rc-kanit-devri.md) eksik.
 GB-231 ve P30 açık kalıyor.
 
 16 Aralık'ta [K-507](yayin-kabulu.md) ile kararlı paket üretimi ve
@@ -1877,6 +1878,10 @@ K-257–260 birleşim adayında seri tam faz 924/936 geçti, başarısız0/atlan
 K-257–260 kaynak commit `54a8d6dc0efb060ae5644b37546da40ad03ee035` öncesi tam faz926/938 geçti, başarısız0/atlanan12; dondurulan97 kaynak+belge aynı kaldı. K-259 minimal `native-listener-late-eof` vakası introduced_by=- ve exact fixed_by bu SHA ile takip provenance dalgasında kaydedilir; gerçek Unix replay ayrı nonempty testtedir, Unix dışı native vaka açıkça ignored kalır. Semantic-change/dogfood-change beyanları K-259/ADR-118 ve gerçek B5/B6 provenance zincirine bağlanır. Bu kaynak/provenance kapanışı finalclean/native900/soak1800/RC veya ürün adoption kapanışı değildir.
 
 ## K-265 — Exact kaynak dış RC kanıtı
+
+**Tarihsel kapsam.** Aşağıdaki sayılar K-265'in ilk testlerine aittir.
+Güncel [paket sözleşmesi](rc-kaniti.md) ve [aday durumu](kararli-v1-kanitlari.md)
+kendi kaynak kimliğiyle değerlendirilir.
 
 [ADR-124](../adr/124-exact-kaynak-dis-rc-kaniti.md) sourceS/historyE self-reference doğruluk boşluğunu explicit dış immutable paketle ele alır; kaynak eşdeğerliği/bypass yoktur. İzole25 sentetik protokol+9 kısa ownedprocess test dilimi, tam4ASAN2Miri/rawhash/initialsourcecorpus/erkenHEADpin/streamingdizinbütçesi negatiflerini kapsar. K-265 kaynak commit’i `1367ce1a7d0281d8a7f3d9307021afbc452da15f` ile kayıtlıdır: kaynak öncesi tam faz928/940 geçti, başarısız0/atlanan12; son EOF boşluğu düzeltmesi sonrası25 protokol testi yeniden geçti. Final gerçek cleanS uzunASAN/Miri kampanyası,900/1800/release/ürün adoption kapıları açıktır. Kullanıcı AGENTS değiştirilmez, exactsourceS ve append-only arşivE ayrımı açık tutulur.
 

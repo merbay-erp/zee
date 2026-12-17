@@ -9,9 +9,10 @@ yayın sürecinde doğrulanması için açık kalır.
 
 **17 Aralık 2026 · [K-508](yayin-kabulu.md).** Dokuz yaşam döngüsü
 koşulu V1-P1-25 için zorunlu. Değişmez yayın ayarı açık.
-[PR #224 denetimi](k508-master.md) geçti. İlk imzacı kaydı eklendi.
-Bu kaydı taşıyan kaynağın kabulü, gerçek RC ve nihai paket kabulleri
-ayrıca gerekir. Kararlı etiket ve yayın için izin yok.
+[PR #225 birleşmesinin](k508-master.md) bağımsız kabulü ve ilk imzacının
+anahtar denetimi geçti. `b616d211` için [dış RC kanıtı](rc-kanit-devri.md)
+eksik. V1-P1-18'in kapanışı mekanizmayı kapsar. Her yeni kaynak kendi
+RC ve paket kabulünü gerektirir. Kararlı etiket ve yayın için izin yok.
 
 **16 Aralık 2026 · [K-507](yayin-kabulu.md).** V1-P1-25 açık kalır.
 Etiket gönderilince paketler hazırlanır. Üç P29 raporu ile son
@@ -24,7 +25,7 @@ Bu denetimler 66 maddelik tabloya yeni bir muafiyet eklemez.
 
 [K-499](urunlesme-p28-k481.md) ile v1.0.0 için yeni dört hafta aranmaz.
 K-500 ile 1.0.0 kaynağı hazırlandı. Etiket, nihai kaynak
-denetimlerini ve yayın kararını bekliyor.
+denetimlerini ve sahibin bu kaynak için etiket kararını bekliyor.
 
 [K-502](urunlesme-p29-cihaz-kabul.md) ile v1.0.0 için asgari hedefler
 Ubuntu 24.04 x86_64, macOS 15 arm64 ve K-496'da seçilen Windows 10 22H2
@@ -832,6 +833,10 @@ Provenance adayının ilk tam fazı test-only çıktı adı yarışını yakalad
 Son kapsam incelemesi semantic regression grubuna yalnız `proje` ekler: actual DIRECTORY çalıştırması ProjeGrafigi çözümü/kilit/giriş/politikayı yürütür. Deadline sonrası client TCP baytları native HTTP parser tarafından kabul edilmediğinden `http` eklenmez. Vaka rolüyle ayrılan output düzeltmesi sonrası927/939 geçti, başarısız0/atlanan12; son `proje` kapsam metadatasıyla tam kapı da 927/939 geçti, başarısız0/atlanan12.
 
 ## K-265 — Exact kaynak dış RC kanıtı
+
+**Tarihsel kapsam.** Aşağıdaki sayılar K-265'in ilk testlerine aittir.
+Güncel [paket sözleşmesi](rc-kaniti.md) ve [aday durumu](kararli-v1-kanitlari.md)
+kendi kaynak kimliğiyle değerlendirilir.
 
 [ADR-124](../adr/124-exact-kaynak-dis-rc-kaniti.md) sourceS/historyE self-reference doğruluk boşluğunu explicit dış immutable paketle ele alır; kaynak eşdeğerliği/bypass yoktur. İzole25 sentetik protokol+9 kısa ownedprocess test dilimi, tam4ASAN2Miri/rawhash/initialsourcecorpus/erkenHEADpin/streamingdizinbütçesi negatiflerini kapsar. K-265 kaynak commit’i `1367ce1a7d0281d8a7f3d9307021afbc452da15f` ile kayıtlıdır: kaynak öncesi tam faz928/940 geçti, başarısız0/atlanan12; son EOF boşluğu düzeltmesi sonrası25 protokol testi yeniden geçti. Final gerçek cleanS uzunASAN/Miri kampanyası,900/1800/release/ürün adoption kapıları açıktır. Kullanıcı AGENTS değiştirilmez, exactsourceS ve append-only arşivE ayrımı açık tutulur.
 
