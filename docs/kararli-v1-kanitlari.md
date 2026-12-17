@@ -1,6 +1,6 @@
 # Kararlı V1 için kanıt durumu
 
-16 Aralık 2026 · K-477–K-508 · [39 işin kaydı](urunlesme-plan-v1.tsv) · [Sürüm kapıları](v1-surum-kapilari.md)
+17 Aralık 2026 · K-477–K-508 · [39 işin kaydı](urunlesme-plan-v1.tsv) · [Sürüm kapıları](v1-surum-kapilari.md)
 
 **1.0.0 beta kanalında.** Windows 10 istemcisinde kurulum ve kaldırma
 denemesi geçti. Proje sahibi P29 kapsamında bu rc.5 ortam kaydını kabul
@@ -11,7 +11,7 @@ oluşturulmadı. Son yayın [imzalı v1.0.0-rc.5 ön sürümü](https://github.c
 
 **NO-GO.** [Bağımsız inceleme](k508-master.md) ve
 [dokuz koşullu matris](yayin-kabulu.md) P30'un parçasıdır.
-GitHub'da değişmez yayınlar kapalı. RC geçmişi boş. Yeni RC,
+GitHub'da değişmez yayınlar açıldı. İlk [imzacı kaydı](rc-imzacilari-v1.json) eklendi. Yeni RC,
 kararlı etiket, nihai paketler, üç P29 kabulü, yayın için sahip
 kararı ve kalıcı makbuz bekleniyor. Deneme verileri bu satırları kapatmaz.
 
@@ -42,9 +42,10 @@ iki kuralın istisnalarını okuyamadığı için durdu. Yalnız Zee'ye kurulan
 iki kuralı eksiksiz doğruladı. [GB-230](guvenlik-bulgulari-v1.tsv)
 kapandı. Bu çalışma hiçbir paketi sınamadı veya yayımlamadı.
 
-PR #223 birleşti. [Birleşme ve doğrulama kaydı](k508-master.md)
-yalnız bu master kaynağını kapsar. K-508 birleşirse yeni SHA ve ağaç için
-altı iş, koruma provası, RC kapısı ve etiket yetkisi yeniden gerekir.
+[PR #223 ve #224 kayıtları](k508-master.md) kendi birleşmelerini kapsar.
+İmzacı kaydını taşıyan master için altı iş, dört CI arşivi, koruma
+provası, canlı anahtar eşleşmesi ve dış RC kapısı ayrıca doğrulanır.
+Etiket yetkisi verilmedi.
 
 P29 için Ubuntu 24.04 x86_64, macOS 15 arm64 ve Windows 10 22H2 x64
 masaüstünde imzalı arşivler sınanır. [CI provaları](derleme-ve-bagimliliklar.md#p29-sistem-denemeleri)

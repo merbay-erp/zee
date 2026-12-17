@@ -37,8 +37,10 @@ etiket ve yayın bekliyor.
 16 Aralık'ta [K-508](yayin-kabulu.md) ile master kabulü ve RC
 anahtar geçmişi etiket iznine bağlandı. Yalnız aynı kaynağın özgün
 kümesi, taze sahip kararı ve doğrulanmış makbuzla yayımlanabilir.
-Kesinti ve çakışmalar yalıtılmış olarak sınandı. Değişmez yayın
-ayarı kapalı ve imzacı kaydı boş. Gerçek yayın kabulü açık.
+Kesinti ve çakışmalar yalıtılmış olarak sınandı. 17 Aralık'ta
+değişmez yayınlar açıldı ve [PR #224 denetimi](k508-master.md) geçti.
+İlk RC imzacısı kayda girdi. Yeni kaynak için ayrı kabul gerekiyor.
+GB-231 ve P30 açık kalıyor.
 
 16 Aralık'ta [K-507](yayin-kabulu.md) ile kararlı paket üretimi ve
 herkese açık yayın ayrıldı. Proje sahibi önce etiketlenecek kaynağı,

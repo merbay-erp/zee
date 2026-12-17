@@ -1,9 +1,10 @@
 # K-508 · Yayın yaşam döngüsü ve kabulü
 
-**Kararlı etiket ve yayın için NO-GO.** [PR #223 master kaydı](k508-master.md)
-yalnız o birleşmeye aittir. Değişmez yayınlar kapalı ve imzacı geçmişi
-boş. K-508 birleşirse yeni kaynak, onun dış RC kabulü, sistem raporları
-ve nihai sahip kararı gerekir. Test başarısı yayın izni vermez.
+**Kararlı etiket ve yayın için NO-GO.** 17 Aralık 2026'da değişmez
+yayınlar açıldı. [PR #224 kabulü](k508-master.md) yalnız `19e9e77f`
+kaynağını kapsar. İlk [RC imzacısı](rc-imzacilari-v1.json) için kayıt
+eklendi. Bu kaydı taşıyan master üzerinde CI, koruma provası,
+bağımsız kabul ve dış RC denetimi yeniden yapılır.
 
 Kararlı sürüm için GitHub'da bir etiket göndermek yayın izni vermez.
 [İş akışı](../.github/workflows/surum-adayi.yml) onaydan sonra yeni
@@ -13,15 +14,28 @@ derleme veya paketleme yapamaz. Denenen arşivlerin baytları korunur.
 
 | Zorunlu koşul | Uygulanan denetim ve kanıt | Canlı durum |
 |---|---|---|
-| 1. RC rotasyonu ve iptali | [Kayıt ve V2 imzası](../scripts/yayin-yetkisi.py), [geçmiş ve iptal testleri](../scripts/tests/yayin-yetkisi-test.py) | Etkin imzacı yok |
+| 1. RC rotasyonu ve iptali | [Kayıt ve V2 imzası](../scripts/yayin-yetkisi.py), [geçmiş ve iptal testleri](../scripts/tests/yayin-yetkisi-test.py) | İlk etkinleştirme kaydı var. Canlı eşleşme ayrıca doğrulanır |
 | 2. Kesinti | [Özgün taslağı eşleştirme](../scripts/yayin-islemi.py) ve her denemede yeni sahip kararı | Yalnız yalıtılmış sınama |
 | 3. Yinelenen işlem | Yüklenmiş dosyaları indirip karşılaştırma, doğrulanmış nihai sonucu yazmadan okuma | Yalnız yalıtılmış sınama |
 | 4. Eşzamanlılık | [Depo kilidi](../.github/workflows/surum-adayi.yml), [iş akışı testi](../compiler/tests/yayin_imzasi_testi.rs), uzak çakışmada durma | İş akışı denetlendi |
-| 5. Kalıcı makbuz | Dış özet, değişmez GitHub dosyaları ve salt okuma denetimi | Ayar kapalı, makbuz yok |
+| 5. Kalıcı makbuz | Dış özet, değişmez GitHub dosyaları ve salt okuma denetimi | Ayar açık, makbuz yok |
 | 6. Sahip kararları | [İnceleme geçmişi](../scripts/yayin-omru.py), kaynak ve ZIP kimlikleri, [uçtan uca sınama](../scripts/tests/yayin-kabul-test.py) | Yayın izni yok |
 | 7. Ömür ve yeniden kabul | [Süre sınırları](../scripts/tests/yayin-omru-test.py), eksik ya da süresi dolmuş kayıtta durma | Nihai arşiv yok |
 | 8. Negatif senaryolar | [Kesinti testleri](../scripts/tests/yayin-islemi-test.py), yükleme ve görünürlük yanıt kaybı, eksik dosya, çakışma ve değişen karar | Yalnız yalıtılmış sınama |
-| 9. Birleşme sonrası bağımsız kabul | [Kaynak ve CI denetimi](../scripts/master-kabul.py), [aykırı kayıtlar](../scripts/tests/master-kabul-test.py) | #223 ayrı kaydedilir, K-508 birleşmesi bekleniyor |
+| 9. Birleşme sonrası bağımsız kabul | [Kaynak ve CI denetimi](../scripts/master-kabul.py), [aykırı kayıtlar](../scripts/tests/master-kabul-test.py) | #224 geçti. Yeni kaynak kendi kanıtını gerektirir |
+
+### İlk imzacı · 17 Aralık 2026
+
+Sahibin izni yalnız imzacı oluşturma ve kaydını kapsar. RC için ayrı
+bir Ed25519 anahtarı üretildi. OpenSSH ile [yerel denetleyici](../scripts/yayin-yetkisi.py)
+aynı parmak izini verdi. Parolalı anahtarın yerel aracıya tekrar
+yüklenmesi, `zee-rc-selftest-v1` alanında deneme imzası ve değiştirilen
+iletinin reddi doğrulandı. Aracı kapatıldı. Etiket beyanı imzalanmadı.
+
+Kayıt hazırlanırken depoda `ZEE_RC_ACIK_ANAHTAR` yoktu. Birleşmeden
+sonra açık anahtarı master'daki ilk olayla karşılaştır. Değişkeni
+yalnız bu eşleşme geçerliyse oluştur. Geri okunan değer, yerel açık
+anahtar ve güncel master kaydı birlikte doğrulanmadan imzacıyı kullanma.
 
 ### Korunan K-507 kapıları
 
@@ -134,7 +148,7 @@ belirtecine geçilmez.
    doğrulanmadan etiket bekler. İmza güvenilen imzacının beyanını doğrular.
    Uzaktaki işin yerel kapıyı yeniden çalıştırdığı anlamına gelmez.
 4. Yerel aracın çıktısı açıklamalı etiketin tam mesajıdır. Ayrı imza
-   alanı `zee-rc-etiket-v2` etkinleştirme kaydını, master kabul özetini, kaynağı,, Git ağacı, etiket, depo, RC manifest
+   alanı `zee-rc-etiket-v2` etkinleştirme kaydını, master kabul özetini, kaynağı, Git ağacını, etiket, depo, RC manifest
    özeti, CI çalışma ve deneme numaraları ile açık sahip kararını bağlar.
    Gerçek RC paketi GitHub'a yüklenmez. Proje sahibi yalnız imzalı
    makbuzu inceledikten ve izin verdikten sonra etiketi gönderebilir.
