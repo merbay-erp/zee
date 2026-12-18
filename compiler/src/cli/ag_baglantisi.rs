@@ -128,6 +128,10 @@ struct Baglanti {
     kirik: bool,
     bekleme: Option<Bekleme>,
     zaman_asti: bool,
+    /// K-510: blok okuması veri eksik olduğu için değil, dilim bütçesi
+    /// dolduğu için durdu. Kalan bayt TLS katmanında çözülmüş bekliyor
+    /// olabilir; soket olayı beklenmeden bir sonraki turda sürdürülür.
+    sira_verdi: bool,
     /// Implicit TLS el sıkışması sürüyor: (son an, uzak kapı, yerel kapı).
     /// Bitmeden Zee görevi kurulmaz.
     el_sikisma: Option<(Instant, u16, u16)>,
@@ -416,6 +420,7 @@ impl Reaktor {
                     kirik: false,
                     bekleme: None,
                     zaman_asti: false,
+                    sira_verdi: false,
                     el_sikisma,
                     yukseltiliyor: false,
                     blok: None,
@@ -673,14 +678,42 @@ impl Reaktor {
             if !olaylar.is_empty() || uyanma.is_some_and(|an| simdi >= an) {
                 return Ok(olaylar);
             }
+            // K-510: sıra veren blok okuması soket olayı beklemez. Öbür
+            // bağlantılar için poll yine yapılır, ama süresiz.
+            let sira_verenler = self.sira_verenler(bekleyenler);
+            let sure = if sira_verenler.is_empty() {
+                self.poll_suresi(bekleyenler, uyanma, simdi)
+            } else {
+                0
+            };
             let (mut pollfd, sahip) = self.poll_listesi(bekleyenler);
-            poll_et(&mut pollfd, self.poll_suresi(bekleyenler, uyanma, simdi));
+            poll_et(&mut pollfd, sure);
             let mut olaylar = self.poll_sonucu(&pollfd, &sahip);
+            for kimlik in sira_verenler {
+                let hazir = BaglantiOlayi::Hazir(kimlik);
+                if !olaylar.contains(&hazir) {
+                    olaylar.push(hazir);
+                }
+            }
             self.el_sikismalari(Instant::now(), &mut olaylar);
             if !olaylar.is_empty() {
                 return Ok(olaylar);
             }
         }
+    }
+
+    /// K-510: dilim bütçesi dolduğu için duran blok okumaları. İşaret
+    /// burada tüketilir; sonraki tur gerçekten veri eksikse soketi bekler.
+    fn sira_verenler(&mut self, bekleyenler: &[u64]) -> Vec<u64> {
+        bekleyenler
+            .iter()
+            .copied()
+            .filter(|kimlik| {
+                self.baglantilar
+                    .get_mut(kimlik)
+                    .is_some_and(|b| std::mem::take(&mut b.sira_verdi))
+            })
+            .collect()
     }
 
     /// `sure_ms`: okumanın çağrı başından mutlak süresi (boşta süresi ya da
@@ -903,6 +936,10 @@ impl Reaktor {
             let Some(b) = self.baglantilar.get_mut(&kimlik) else {
                 break;
             };
+            // K-510: sıra veren blok okuması soket olayı beklemeden sürer.
+            if std::mem::take(&mut b.sira_verdi) {
+                break;
+            }
             // Okuma beklerken POLLOUT tek başına süreyi yenilemez.
             // Gerçek bir kısmi yazma yaptıysak yeni son anı kullan.
             let simdi = Instant::now();
@@ -1098,6 +1135,7 @@ impl Reaktor {
                 return ret;
             }
         }
+        b.sira_verdi = false;
         let mut islenen = 0usize;
         let mut cikti = Vec::with_capacity(OKUMA_PARCASI + 2);
         loop {
@@ -1117,7 +1155,8 @@ impl Reaktor {
             // Süre her turda çağrı başından yeniden hesaplanır; damla damla
             // gelen bayt hız tabanının altında bütçeyi uzatamaz.
             let son = acik.son(bosta);
-            if islenen >= BLOK_DILIMI || !Self::doldur(b) {
+            let dilim_doldu = islenen >= BLOK_DILIMI;
+            if dilim_doldu || !Self::doldur(b) {
                 b.bekleme = Some(Bekleme {
                     ilgi: Ilgi::Okuma,
                     son,
@@ -1126,6 +1165,9 @@ impl Reaktor {
                     b.zaman_asti = true;
                     continue;
                 }
+                // K-510: dilim dolduysa soket henüz sorulmadı. Okunabilirlik
+                // beklemek, TLS içinde hazır duran son baytları kaçırır.
+                b.sira_verdi = dilim_doldu;
                 return BaglantiSonucu::Bekle;
             }
         }
@@ -1483,6 +1525,7 @@ impl Reaktor {
                 kirik: false,
                 bekleme: None,
                 zaman_asti: false,
+                sira_verdi: false,
                 el_sikisma: None,
                 yukseltiliyor: false,
                 blok: None,

@@ -1,5 +1,18 @@
 # zee — V1 öncesi öncelikli mühendislik backlog'u
 
+## K-510 · 18 Aralık 2026 · TLS blok okumasında dilim sonu
+
+**Düzeltme ve yerel regresyon tamamlandı.** Ürün H'nin bulgusu: TLS
+üzerinde boyu 256 KiB'in bir katını birkaç KiB'a kadar aşan blokta
+görev, artan baytlar TLS katmanında hazır beklerken soket olayına
+takılıyordu. [ADR-165 eki](../adr/165-ag-dinleyici-baglanti-yuzeyi.md)
+dilim sonunu veri beklemesinden ayırır. `tls-blok-dilim-siniri`
+[regresyon vakası](semantic-regresyon-korpusu.md) düzeltme öncesi dört
+gövde boyunda düşer, sonrası geçer. Sınama macOS arm64'te yapıldı; Linux
+sonucu CI'a bağlıdır. Bu commit yeni bir kaynak oluşturur: önceki
+kaynağın RC kampanyası ve kabulleri bu kaynağa taşınamaz. Kararlı etiket
+ve yayın için NO-GO sürüyor.
+
 ## K-509 · 17 Aralık 2026 · Bash 3.2'de başarısız denetimde durma
 
 **Düzeltme ve yerel regresyon tamamlandı.** [GB-232](guvenlik-bulgulari-v1.tsv)

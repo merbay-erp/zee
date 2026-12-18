@@ -1,5 +1,13 @@
 # Syntax karar günlüğü
 
+## K-510 — TLS blok okumasında dilim sonu veri beklemesi değildir (18 Aralık 2026)
+
+[ADR-165 eki](../adr/165-ag-dinleyici-baglanti-yuzeyi.md) uyarınca dilim
+bütçesi dolduğu için duran blok okuması soket olayı beklemeden bir
+sonraki turda sürer. Dil yüzeyi, sınırlar ve hata türleri değişmez.
+Yalnız TLS katmanındaki çözülmüş bayta bakmak ve dilimi kaldırmak
+reddedildi. Core freeze sınıfı `bugfix`tir; yeni sözdizimi yoktur.
+
 ## K-509 — Bash 3.2'de başarısız koşulda durma (17 Aralık 2026)
 
 [ADR-156](../adr/156-yayin-kanali-ve-yayinci-anahtari.md) kapsamında
