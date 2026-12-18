@@ -56,6 +56,8 @@ mod native_postgresql_ozel_tur_fixture;
 mod native_proje_dosya_koku_fixture;
 #[path = "semantic_regresyon/native_registry_durum_cekismesi.rs"]
 mod native_registry_durum_cekismesi_fixture;
+#[path = "semantic_regresyon/native_tls_blok_dilim.rs"]
+mod native_tls_blok_dilim_fixture;
 #[path = "semantic_regresyon/native_unicode_kimlik.rs"]
 mod native_unicode_kimlik_fixture;
 #[path = "semantic_regresyon/native_veri_koku_sert_bag.rs"]
@@ -131,6 +133,7 @@ const KIPLER: &[&str] = &[
     "native-giden-zincir-siniri",
     "native-postgresql-ozel-tur",
     "native-kapali-stdout",
+    "native-tls-blok-dilim",
 ];
 
 #[derive(Debug, Clone)]
@@ -336,6 +339,7 @@ fn faz_kipi_kabul_eder(faz: &str, kip: &str) -> bool {
                 | "native-giden-geri-basinc"
                 | "native-giden-zincir-siniri"
                 | "native-postgresql-ozel-tur"
+                | "native-tls-blok-dilim"
         ),
         "concurrency" => kip == "run",
         "security" => matches!(
@@ -589,6 +593,14 @@ fn vakayi_calistir(vaka: &Vaka, kaynak: &str) -> Gozlem {
     if vaka.kip == "native-postgresql-ozel-tur" {
         let (cikis, cikti) =
             native_postgresql_ozel_tur_fixture::calistir(&depo().join(&vaka.dosya));
+        return Gozlem {
+            tani: None,
+            cikis,
+            cikti,
+        };
+    }
+    if vaka.kip == "native-tls-blok-dilim" {
+        let (cikis, cikti) = native_tls_blok_dilim_fixture::calistir(&depo().join(&vaka.dosya));
         return Gozlem {
             tani: None,
             cikis,
@@ -1155,6 +1167,7 @@ fn duzeltilmis_semantic_buglar_tani_span_cikis_ve_ciktiyi_korur() {
                 | "native-giden-geri-basinc"
                 | "native-giden-zincir-siniri"
                 | "native-postgresql-ozel-tur"
+                | "native-tls-blok-dilim"
         )
     }) {
         let kaynak = std::fs::read_to_string(depo().join(&vaka.dosya))
@@ -2179,6 +2192,27 @@ fn native_giden_zincir_siniri_esin_zaman_asimini_beklemez() {
         .into_iter()
         .find(|v| v.kip == kip)
         .expect("K-397 zincir sınırı");
+    let kaynak = std::fs::read_to_string(depo().join(&vaka.dosya)).expect("fixture kaynağı");
+    let gozlem = vakayi_calistir(&vaka, &kaynak);
+    assert!(gozlem.tani.is_none());
+    assert_eq!(gozlem.cikis, vaka.cikis);
+    assert_eq!(gozlem.cikti, vaka.cikti);
+}
+
+/// K-510: TLS üzerinde dilim bütçesi dolan blok okuması, son baytlar TLS
+/// katmanında çözülmüş beklerken yeni soket olayı olmadan tamamlanır.
+#[test]
+#[cfg_attr(not(unix), ignore = "native connection reactor is Unix-only")]
+fn native_tls_blok_dilim_siniri_soket_olayi_beklemez() {
+    let kip = "native-tls-blok-dilim";
+    assert!(KIPLER.contains(&kip));
+    for faz in FAZLAR {
+        assert_eq!(faz_kipi_kabul_eder(faz, kip), *faz == "runtime");
+    }
+    let vaka = vakalari_oku()
+        .into_iter()
+        .find(|v| v.kip == kip)
+        .expect("K-510 TLS blok dilimi");
     let kaynak = std::fs::read_to_string(depo().join(&vaka.dosya)).expect("fixture kaynağı");
     let gozlem = vakayi_calistir(&vaka, &kaynak);
     assert!(gozlem.tani.is_none());
