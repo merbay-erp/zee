@@ -5,6 +5,13 @@
 Her sürüm: ne eklendi, ne değişti, neyin sözü verildi. Kırıcı değişiklik
 sessizce yapılamaz (master plan bölüm 23) — burada duyurulur.
 
+## 18 Aralık 2026 — Unix kurulum tatbikatında hata mesajları (geliştirme)
+
+Elle başlatılan `signed-unix` tatbikatı geçersiz etiket veya kaynak
+SHA biçimini ilk API çağrısından önce bildirir. Ubuntu ya da macOS
+hedefi uyuşmadığında [kurulum tatbikatı](yayin-kabulu.md) beklenen
+sürümü ve mimariyi bildirip durur. Zee projelerinde değişiklik gerekmez.
+
 ## 17 Aralık 2026 — Bash 3.2 ile yayın denetimleri (geliştirme)
 
 Araç zinciri testi ve Unix kurulum tatbikatı, Bash 3.2'de başarısız

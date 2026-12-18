@@ -203,7 +203,13 @@ Bash 3.2.57'de tek başına başarısız olan `[[ ... ]]` sonrasında
 `set -e` açıkken de sonraki komut çalışabiliyor. Bu komutun başarısı
 önceki hatayı gizleyebilir. [Araç zinciri testindeki](../scripts/tests/rust-arac-zinciri-test.sh)
 11 ara denetim ve [Unix tatbikatındaki](../.github/workflows/kurulum-tatbikati.yml)
-dört denetim bu nedenle `|| exit 1` ile durur. Etiket ve SHA biçimi
+dört denetim bu nedenle hatada açıkça `exit 1` ile durur. Etiket ve SHA biçimi
 yalnız elle başlatılan `signed-unix` adımında, sistem ve mimari ise
 her iki Unix tatbikatında kurulumdan önce sınanır. Yayın kümesindeki
 bağımsız rapor denetimi korunur.
+
+18 Aralık'ta kurulum denetimleri, hangi koşulun sağlanmadığını
+standart hata akışına yazacak şekilde güncellendi. [K-509 testi](../scripts/tests/bash-durus-test.py)
+her koşulu ayrı ayrı, ayrıca kurulumun iki komut bloğunu gerçek dallanma
+sırasıyla sınar. [ADR-071](071-kurulum-kaldirma-sozlesmesi.md) uyarınca
+geçersiz girdide ilk API çağrısına veya kuruluma geçilmez.

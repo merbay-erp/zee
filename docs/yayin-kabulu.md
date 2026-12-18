@@ -12,13 +12,20 @@ derleme veya paketleme yapamaz. Denenen arşivlerin baytları korunur.
 
 ## K-509 · Unix denetimlerinin yerel sınaması
 
-`python3 -I -B scripts/tests/bash-durus-test.py` komutu 11 araç zinciri
-ve dört kurulum koşulunu doğrudan kaynak satırlarından alır. Geçici
-dizinlerde geçerli ve geçersiz girdileri hem `set -e` hem `set +e` ile
-dener. Geçersiz girdide çıkış kodu 1 olmalı ve sonraki komut çalışmamalıdır.
-Geçerli girdide komut çalışmalı ve çıkış kodu 0 olmalıdır.
-Bu test Unix tedarik denetimine dahildir. Gerçek RC ve cihaz kabulleri
-ayrıca gerekir.
+`python3 -I -B scripts/tests/bash-durus-test.py` komutu Unix tedarik
+denetiminde çalışır. Sistem Bash'i ile hem `set -e` hem `set +e` sınanır.
+
+| Kapsam | Her kipteki örnekler | İki kipte toplam |
+|---|---|---:|
+| 11 araç zinciri ve 4 kurulum koşulu tek tek | Her koşula bir kabul ve bir ret | 60 |
+| Gerçek kurulum adımlarının başındaki kontroller | 4 kabul ve 16 ret | 40 |
+
+İkinci grup etiket ile SHA'yı birlikte, Ubuntu ve macOS denetimlerini
+gerçek `if/else` içinde sınar. Sistem bilgileri sentetiktir. Kabulde sonraki
+komut çalışır ve sonuç 0 olur. Rette ilgili hata mesajı standart hata
+akışına yazılır, sonuç 1 olur ve sonraki komut çalışmaz. Test API çağrısı
+ve kurulum yapmaz. Ubuntu ve macOS CI işleri bu grubu ayrıca çalıştırır.
+Gerçek RC ve cihaz kabulleri ayrıca gerekir.
 
 ## Kabul matrisi
 

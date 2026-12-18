@@ -111,3 +111,13 @@ istemcisinde kaynak ikilileri salt okunur kalır, kurulu kopyaların bu
 özniteliği kapalı olmalıdır. Paket başına rapor ve sahip onayı, yayın
 öncesi yeniden doğrulanır. [ADR-156](156-yayin-kanali-ve-yayinci-anahtari.md)
 uyarınca aynı arşivler yayımlanır. Kurulum ve kaldırma komutları değişmedi.
+
+## K-509 · 18 Aralık 2026 · Unix tatbikatında ilk hatada durma
+
+[Kurulum tatbikatı](../.github/workflows/kurulum-tatbikati.yml) elle seçilen
+`signed-unix` kipinde etiket ve kaynak SHA biçimini ilk API çağrısından önce
+denetler. Her iki kipte de Ubuntu 24.04 x86_64 veya macOS 15 arm64
+hedefi kurulumdan önce doğrulanır. Hata halinde ilgili denetim nedeni
+bildirir ve 1 ile çıkar. [GB-232 kapsamındaki regresyonlar](../scripts/tests/bash-durus-test.py)
+bu davranışı otomatik durma açık ve kapalıyken sınar. Arşiv, imza ve
+beş ortam raporunun bağımsız kontrolleri korunur.

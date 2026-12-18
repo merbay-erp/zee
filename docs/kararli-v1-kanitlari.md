@@ -1,6 +1,6 @@
 # Kararlı V1 için kanıt durumu
 
-17 Aralık 2026 · K-477–K-509 · [39 işin kaydı](urunlesme-plan-v1.tsv) · [Sürüm kapıları](v1-surum-kapilari.md)
+18 Aralık 2026 · K-477–K-509 · [39 işin kaydı](urunlesme-plan-v1.tsv) · [Sürüm kapıları](v1-surum-kapilari.md)
 
 **1.0.0 beta kanalında.** Windows 10 istemcisinde kurulum ve kaldırma
 denemesi geçti. Proje sahibi P29 kapsamında bu rc.5 ortam kaydını kabul
@@ -13,6 +13,11 @@ Bash 3.2.57'de [15 koşulun](yayin-kabulu.md) her birinde geçersiz
 girdi düzeltmeden önce sonraki komuta ulaştı. Düzeltmeden sonra aynı
 girdiler 1 ile durdu, geçerli girdiler 0 ile tamamlandı. Yerel sınama
 P30'u kapatmaz. Kararlı etiket ve yayın için **NO-GO** sürüyor.
+
+18 Aralık'ta aynı 15 koşula ait 60 sınamanın yanında, iki Bash kipinde
+20 kurulum senaryosu da geçti. Toplam 100 sınamada geçersiz etiket,
+SHA veya ortam için beklenen mesaj ve erken çıkış doğrulandı.
+Bu sonuçlar yerel regresyon kapsamındadır.
 
 ## K-508 · Zorunlu yaşam döngüsü
 

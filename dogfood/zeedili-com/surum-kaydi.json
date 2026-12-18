@@ -1,7 +1,7 @@
 {
   "schema": "zee-site-release-note-1",
-  "kayit": "17 Aralık 2026 — Bash 3.2 ile yayın denetimleri (geliştirme)",
+  "kayit": "18 Aralık 2026 — Unix kurulum tatbikatında hata mesajları (geliştirme)",
   "sayfa": "/belge/surumler/",
-  "kaynak_sha256": "73eee3edbb95c3fd3d7b7db0ae295d7189fa55978d1fb133e2902d8a92f48462",
-  "surum_notlari_sha256": "817d9012024a1604ae5dced396edc240610efa4d2f31b33cf9ee004cac3af0b1"
+  "kaynak_sha256": "fc098ef548a741b74e94c3ca7e0a6d32e10cd9a583b14ae31bc06314cfebac97",
+  "surum_notlari_sha256": "52f5c345e7c99cff623564f88f0e79a9e935c8483c767e9d6f3e3c037d4a4924"
 }

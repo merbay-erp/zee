@@ -67,6 +67,9 @@ jobs:
           toolchain: 1.93.1
           components: clippy,rustfmt
           targets: wasm32-unknown-unknown
+      - name: Unix kurulum tatbikatında hata çıkışı ve tanılar
+        if: runner.os != 'Windows'
+        run: python3 -I -B scripts/tests/bash-durus-test.py KurulumTatbikati
       - name: Exact kaynak CI ve deterministik build kimliği izolasyonu
         if: matrix.os == 'ubuntu-24.04'
         shell: bash
