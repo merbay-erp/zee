@@ -66,7 +66,12 @@ atlanmaz.
    Elle derleme yalnız dalda yapılır. Etikette elle üretim ve yayın yoktur.
 5. **Tatbikat ve bellek.** Linux, macOS ve Windows'ta kurulum,
    program, LSP ve kaldırma sınanır. Aynı Linux ve macOS ikilileri
-   Ubuntu 24.04 ve macOS 15 üzerinde de kurulur ve sınanır.
+   Ubuntu 24.04 x86_64 ve macOS 15 arm64 üzerinde de kurulur ve sınanır.
+   [Unix tatbikatı](../adr/071-kurulum-kaldirma-sozlesmesi.md) hedefle
+   uyuşmayan ortamda kurulumdan önce durur. Elle seçilen `signed-unix`
+   kipinde etiket `vX.Y.Z` veya `vX.Y.Z-rc.N` biçiminde olmalıdır.
+   Kaynak SHA tam 40 karakterden oluşmalı ve yalnızca `0–9` ile `a–f`
+   içermelidir. Hatalı biçimde ilk API çağrısı yapılmaz.
    Beş `zee-calisma-ortami-1` raporunda derleme kimliği ortak olmalıdır.
    Her ortamda Rust araçları PATH dışındayken program çıktısı, CLI ile
    LSP kimlik eşliği ve `didOpen` sonrasında aynı belge için tek `A001`

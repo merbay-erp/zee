@@ -7,6 +7,11 @@
 kullanılır. [GB-232](../docs/guvenlik-bulgulari-v1.tsv) bu düzeltmeyi
 kapsar. GB-231 ve P30 açık kalır.
 
+**18 Aralık 2026.** K-509A'nın 20 kurulum senaryosu ve dört hata
+mesajı K-509'a taşındı. [Kurulum denetimleri](../adr/071-kurulum-kaldirma-sozlesmesi.md)
+ilk API çağrısından ve kurulumdan önce sınanır. Aynı hata için
+GB-232 kaydı korundu. Kararlı etiket ve yayın için NO-GO sürüyor.
+
 ## K-508 — Yayın yaşam döngüsü ve bağımsız kabul (16 Aralık 2026)
 
 Sahibin koşullu izni PR #223 için kullanıldı. Birleşme ve koruma

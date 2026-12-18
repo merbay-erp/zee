@@ -36,7 +36,8 @@ etiket ve yayın bekliyor.
 
 17 Aralık'ta [K-509](yayin-kabulu.md) ile araç zinciri ve Unix kurulum
 denetimlerinin Bash 3.2'de hatayı sonraki komuta taşımadan durduğu
-yerel olarak doğrulandı. Kararlı etiket ve yayın engelli.
+yerel olarak doğrulandı. 18 Aralık'ta 20 kurulum senaryosu aynı
+denetime eklendi. Kararlı etiket ve yayın engelli.
 
 16 Aralık'ta [K-508](yayin-kabulu.md) ile master kabulü ve RC
 anahtar geçmişi etiket iznine bağlandı. Yalnız aynı kaynağın özgün

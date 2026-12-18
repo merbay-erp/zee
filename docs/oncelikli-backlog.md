@@ -6,6 +6,8 @@
 kapsamındaki 11 araç zinciri ve dört kurulum denetimi açık hata çıkışı
 kullanıyor. [Regresyon testi](../scripts/tests/bash-durus-test.py) her koşulda
 hem çıkış kodunu hem sonraki komuta ulaşılıp ulaşılmadığını denetler.
+18 Aralık'ta kurulumun iki komut bloğu, hata mesajlarıyla birlikte
+4 geçerli ve 16 geçersiz örnekte her iki Bash kipinde sınandı.
 K-508'in canlı kabulü ve kararlı yayın için NO-GO sürüyor.
 
 ## K-508 · 16 Aralık 2026 · Yayın yaşam döngüsü

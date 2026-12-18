@@ -7,8 +7,9 @@ oturumunu ve P29'un fiziksel Windows denemesini yayın koşullarından
 çıkardı. V1-P1-25, nihai paketlerin P29 asgari sistemlerinde ve P30
 yayın sürecinde doğrulanması için açık kalır.
 
-**17 Aralık 2026 · [K-509](yayin-kabulu.md).** Bash 3.2.57 ile 15
-denetimin olumlu ve olumsuz örnekleri geçti. V1-P1-25 açık kalır.
+**18 Aralık 2026 · [K-509](yayin-kabulu.md).** Bash 3.2.57 ile 15
+denetimin olumlu ve olumsuz örnekleri ve 20 kurulum senaryosu
+otomatik durma açık ve kapalıyken geçti. V1-P1-25 açık kalır.
 Gerçek RC kanıtı, kararlı etiket ve yayın için kabul bekleniyor.
 
 **17 Aralık 2026 · [K-508](yayin-kabulu.md).** Dokuz yaşam döngüsü
