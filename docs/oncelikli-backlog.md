@@ -1,5 +1,13 @@
 # zee — V1 öncesi öncelikli mühendislik backlog'u
 
+## K-509 · 17 Aralık 2026 · Bash 3.2'de başarısız denetimde durma
+
+**Düzeltme ve yerel regresyon tamamlandı.** [GB-232](guvenlik-bulgulari-v1.tsv)
+kapsamındaki 11 araç zinciri ve dört kurulum denetimi açık hata çıkışı
+kullanıyor. [Regresyon testi](../scripts/tests/bash-durus-test.py) her koşulda
+hem çıkış kodunu hem sonraki komuta ulaşılıp ulaşılmadığını denetler.
+K-508'in canlı kabulü ve kararlı yayın için NO-GO sürüyor.
+
 ## K-508 · 16 Aralık 2026 · Yayın yaşam döngüsü
 
 **P0 · Mekanizmalar ve yalıtılmış testler tamamlandı. Canlı kabul açık.**

@@ -1,5 +1,12 @@
 # Syntax karar günlüğü
 
+## K-509 — Bash 3.2'de başarısız koşulda durma (17 Aralık 2026)
+
+[ADR-156](../adr/156-yayin-kanali-ve-yayinci-anahtari.md) kapsamında
+11 araç zinciri ve dört Unix kurulum denetiminde açık hata çıkışı
+kullanılır. [GB-232](../docs/guvenlik-bulgulari-v1.tsv) bu düzeltmeyi
+kapsar. GB-231 ve P30 açık kalır.
+
 ## K-508 — Yayın yaşam döngüsü ve bağımsız kabul (16 Aralık 2026)
 
 Sahibin koşullu izni PR #223 için kullanıldı. Birleşme ve koruma

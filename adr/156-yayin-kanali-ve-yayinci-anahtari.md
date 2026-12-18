@@ -196,3 +196,14 @@ GitHub'ın depo ayarları ve yayın için ortak bir atomik işlemi yoktur.
 değişimi arasına girebilir. Fark veya yanıt kaybında başarı kaydedilmez.
 Yayımlanmış olabilecek veri otomatik silinmez. Kalıcı kaydı kontrol et
 ve [kesinti sırasını](../docs/yayin-kabulu.md) izle.
+
+## K-509 · Bash 3.2'de hata çıkışı (17 Aralık 2026)
+
+Bash 3.2.57'de tek başına başarısız olan `[[ ... ]]` sonrasında
+`set -e` açıkken de sonraki komut çalışabiliyor. Bu komutun başarısı
+önceki hatayı gizleyebilir. [Araç zinciri testindeki](../scripts/tests/rust-arac-zinciri-test.sh)
+11 ara denetim ve [Unix tatbikatındaki](../.github/workflows/kurulum-tatbikati.yml)
+dört denetim bu nedenle `|| exit 1` ile durur. Etiket ve SHA biçimi
+yalnız elle başlatılan `signed-unix` adımında, sistem ve mimari ise
+her iki Unix tatbikatında kurulumdan önce sınanır. Yayın kümesindeki
+bağımsız rapor denetimi korunur.

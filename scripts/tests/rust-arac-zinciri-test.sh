@@ -3,6 +3,7 @@
 set -euo pipefail
 unset ZEE_RELEASE_TAG ZEE_RELEASE_CHANNEL
 depo_koku="$(cd "$(dirname "$0")/../.." && pwd)"
+python3 -I -B "$depo_koku/scripts/tests/bash-durus-test.py"
 gecici="$(mktemp -d "${TMPDIR:-/tmp}/zee toolchain-test.XXXXXX")"
 trap 'rm -rf "$gecici"' EXIT
 mkdir -p "$gecici/bin" "$gecici/depo/scripts" "$gecici/depo/compiler/fuzz"
@@ -135,8 +136,8 @@ printf '[toolchain]\nchannel = "1.93.1"\n' > "$gecici/pin"
 export RUSTUP_TOOLCHAIN=9.9.9
 export MACOSX_DEPLOYMENT_TARGET=27.0
 zee_rust_arac_zinciri "$gecici/pin"
-[[ "$RUSTUP_TOOLCHAIN" == 1.93.1 ]]
-[[ "$RUSTC" == "$ZEE_TEST_RUSTC_PATH" && -z "$RUSTC_WRAPPER" && -z "$RUSTC_WORKSPACE_WRAPPER" ]]
+[[ "$RUSTUP_TOOLCHAIN" == 1.93.1 ]] || exit 1
+[[ "$RUSTC" == "$ZEE_TEST_RUSTC_PATH" && -z "$RUSTC_WRAPPER" && -z "$RUSTC_WORKSPACE_WRAPPER" ]] || exit 1
 if (ZEE_TEST_RUSTC_PATH="$gecici/yok-rustc" zee_rust_arac_zinciri "$gecici/pin") >/dev/null 2>&1; then
     echo "Rustup eksik executable yolu kabul edildi" >&2; exit 1
 fi
@@ -170,7 +171,7 @@ printf 'target/\n' > "$gecici/depo/.gitignore"
     export RUSTUP_TOOLCHAIN=9.9.9
     TMPDIR="$gecici" bash scripts/surum-artefakti.sh --kirli-kabul --cikti "$gecici/cikti" > "$gecici/surum.log"
 )
-[[ "$(wc -l < "$ZEE_TEST_KOMUTLAR" | tr -d ' ')" == 6 ]]
+[[ "$(wc -l < "$ZEE_TEST_KOMUTLAR" | tr -d ' ')" == 6 ]] || exit 1
 awk -F '\t' '$1 != "1.93.1" { exit 1 }' "$ZEE_TEST_KOMUTLAR"
 sabit_ara() { LC_ALL=C grep -F -- "$1" "$2" > /dev/null; }
 sabit_ara '--rustc rustc 1.93.1 (test 2026-10-12)' "$ZEE_TEST_KOMUTLAR"
@@ -182,8 +183,8 @@ sabit_ara '--remap-path-prefix=/test/rust/1.93.1=/rust' "$ZEE_TEST_KOMUTLAR"
     export CARGO_ENCODED_RUSTFLAGS=caller-bayragi
     TMPDIR="$gecici" bash scripts/surum-artefakti.sh --kirli-kabul --cikti goreli-windows > "$gecici/windows.log"
 )
-[[ -f "$gecici/depo/goreli-windows/dil.exe" && -f "$gecici/depo/goreli-windows/dillsp.exe" ]]
-[[ "$(wc -l < "$ZEE_TEST_KOMUTLAR" | tr -d ' ')" == 6 ]]
+[[ -f "$gecici/depo/goreli-windows/dil.exe" && -f "$gecici/depo/goreli-windows/dillsp.exe" ]] || exit 1
+[[ "$(wc -l < "$ZEE_TEST_KOMUTLAR" | tr -d ' ')" == 6 ]] || exit 1
 sabit_ara 'build -vv --locked --release --bin dil --bin dillsp --target x86_64-pc-windows-msvc' "$ZEE_TEST_KOMUTLAR"
 sabit_ara '-C target-feature=+crt-static' "$ZEE_TEST_KOMUTLAR"
 if awk -F '\t' '$2 ~ /^build / { print $3 }' "$ZEE_TEST_KOMUTLAR" | grep -F caller-bayragi; then
@@ -199,8 +200,8 @@ if (
     echo 'Eş olmayan iki klon kabul edildi' >&2; exit 1
 fi
 sabit_ara 'TEKRAR ÜRETİLEMEDİ' "$gecici/ret.log"
-[[ ! -e "$gecici/ret-surum" ]]
-[[ -f "$gecici/tani/a/dil" && -f "$gecici/tani/b/dil" && -f "$gecici/tani/DURUM" ]]
+[[ ! -e "$gecici/ret-surum" ]] || exit 1
+[[ -f "$gecici/tani/a/dil" && -f "$gecici/tani/b/dil" && -f "$gecici/tani/DURUM" ]] || exit 1
 # Equal hashes do not prove a clean/exact identity. No rejected run publishes.
 for kip in kirli yanlis-sha bozuk-json; do
     if (
@@ -211,7 +212,7 @@ for kip in kirli yanlis-sha bozuk-json; do
         echo 'Bozuk built kimliği kabul edildi' >&2; exit 1
     fi
     sabit_ara 'exact kaynak/temiz build kimliği doğrulanamadı' "$gecici/ret-$kip.log"
-    [[ ! -e "$gecici/ret-$kip" ]]
+    [[ ! -e "$gecici/ret-$kip" ]] || exit 1
 done
 if (
     cd "$gecici/depo"
@@ -221,7 +222,7 @@ if (
     echo 'Cargo kaynak mutasyonu kabul edildi' >&2; exit 1
 fi
 sabit_ara 'Sürüm klonu derleme boyunca temiz kalmalı' "$gecici/ret-mutasyon.log"
-[[ ! -e "$gecici/ret-mutasyon" ]]
+[[ ! -e "$gecici/ret-mutasyon" ]] || exit 1
 if (
     cd "$gecici/depo"
     export ZEE_TEST_HEAD_MUTASYONU=1
@@ -230,14 +231,14 @@ if (
     echo 'Cargo temiz HEAD değişimi kabul edildi' >&2; exit 1
 fi
 sabit_ara "Sürüm klonu exact kaynak SHA'sında kalmalı" "$gecici/ret-head.log"
-[[ ! -e "$gecici/ret-head" ]]
+[[ ! -e "$gecici/ret-head" ]] || exit 1
 : > "$ZEE_TEST_KOMUTLAR"
 (
     cd "$gecici/depo"
     export RUSTUP_TOOLCHAIN=9.9.9
     bash scripts/offline-vendor-denetle.sh > "$gecici/offline.log"
 )
-[[ "$(wc -l < "$ZEE_TEST_KOMUTLAR" | tr -d ' ')" == 4 ]]
+[[ "$(wc -l < "$ZEE_TEST_KOMUTLAR" | tr -d ' ')" == 4 ]] || exit 1
 awk -F '\t' '$1 != "1.97.1" { exit 1 }' "$ZEE_TEST_KOMUTLAR"
 # K-485: etiketler yalnız geçici maket depoda bulunur.
 (

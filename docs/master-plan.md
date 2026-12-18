@@ -34,6 +34,10 @@ yeni dört haftalık süre aranmaz. K-500 ile kaynak sürümü 1.0.0 oldu.
 Etiketsiz derleme `beta` kanalında. Açık kabuller tamamlanana kadar
 etiket ve yayın bekliyor.
 
+17 Aralık'ta [K-509](yayin-kabulu.md) ile araç zinciri ve Unix kurulum
+denetimlerinin Bash 3.2'de hatayı sonraki komuta taşımadan durduğu
+yerel olarak doğrulandı. Kararlı etiket ve yayın engelli.
+
 16 Aralık'ta [K-508](yayin-kabulu.md) ile master kabulü ve RC
 anahtar geçmişi etiket iznine bağlandı. Yalnız aynı kaynağın özgün
 kümesi, taze sahip kararı ve doğrulanmış makbuzla yayımlanabilir.
