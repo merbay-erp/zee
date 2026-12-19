@@ -1,5 +1,14 @@
 # zee — V1 öncesi öncelikli mühendislik backlog'u
 
+## K-511 · 19 Aralık 2026 · Zamanlayıcı hazırlık testi umask'tan bağımsız
+
+**Düzeltme tamamlandı.** [RC kanıt adımları](rc-kaniti.md) sürüm kapısını
+`umask 077` altında başlatır. `finite-timer-test.py` içindeki ret
+sınaması 0755 izinli dizini `mkdir` kipiyle oluşturduğu için bu kabukta
+dizin 0700 oluyor, ret gerçekleşmiyor ve kapı tek testte düşüyordu.
+Test izni artık `chmod` ile açıkça verir. Denetlenen kural, test sayısı
+ve kapı adımları değişmedi. `umask 022` ve `077` altında 39 test geçer.
+
 ## K-510 · 18 Aralık 2026 · TLS blok okumasında dilim sonu
 
 **Düzeltme ve yerel regresyon tamamlandı.** Ürün H'nin bulgusu: TLS

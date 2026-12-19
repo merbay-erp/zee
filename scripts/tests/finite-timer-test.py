@@ -35,7 +35,7 @@ class Preparation(unittest.TestCase):
  def test_state_symlink_scope_mode_and_root_reject(self):
   self.state.symlink_to(self.c['project'],target_is_directory=True)
   with self.assertRaises(ValueError):M.state_path(self.state,self.c)
-  self.state.unlink();self.state.mkdir(mode=0o755)
+  self.state.unlink();self.state.mkdir();self.state.chmod(0o755)
   with self.assertRaises(ValueError):M.state_path(self.state,self.c)
   with self.assertRaises(ValueError):M.state_path(self.c['credential_root']/'child',self.c)
   with mock.patch.object(M.os,'geteuid',return_value=0),self.assertRaises(ValueError):M.state_path(self.root/'fresh',self.c)
