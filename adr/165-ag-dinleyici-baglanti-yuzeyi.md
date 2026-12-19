@@ -411,3 +411,36 @@ geçerlidir. Süre yalnız TCP akışına uygulanır.
 ve düzenli okuyan eşin yanıtı bayt bayt doğrulanır. `ag_baglantisi_tls_testi`
 TLS yazma süresinin C030 ile sonuçlandığını denetler. Reaktör birim
 testleri ham çıktı varken engelleyici okuma ve mutlak süreleri sınar.
+
+## Ek — K-510: blok okumasında dilim sonu veri beklemesi değildir (18 Aralık 2026)
+
+**Bulgu (ürün H).** TLS bağlantıda nokta bloğu okunurken, toplam boyu
+256 KiB'in bir katını birkaç bayt ile birkaç KiB arasında aşan blokta
+sunucu yanıt vermiyordu. Blok okuması bir turda en çok 256 KiB işler ve
+sırayı öbür bağlantılara bırakır. Dilim dolduğunda görev okunabilirlik
+beklemesine alınıyordu. Artan baytlar o anda TLS katmanında çözülmüş
+duruyorsa soket boştur ve `poll` dönmez. Görev blok süresi dolana ya da
+karşı taraf kapatana kadar bekliyordu. Düz TCP'de artan bayt çekirdekte
+kaldığı için `poll` hemen döner; yalnız TLS etkilenir.
+
+Karşı taraf kapattığında görev uyanıp bloğu tamamlıyordu. İstemci yanıt
+alamadan vazgeçmişken ileti kabul edilmiş oluyor, yeniden deneme aynı
+iletiyi ikinci kez teslim edebiliyordu.
+
+**Karar.** Dilim sonu ile veri eksikliği ayrı durumlardır. Dilim dolduğu
+için duran blok okuması soket olayı beklemez; öbür bağlantılar için
+`poll` süresiz yapılır ve görev bir sonraki turda sürdürülür. Soket
+gerçekten boşsa o turda okuma `WouldBlock` döner ve görev eskisi gibi
+okunabilirliği bekler. Tek bağlantılı engelleyici bekleme de aynı kuralı
+uygular. Dilim boyu, blok süresi, sınırlar ve hata türleri değişmez.
+Satır ve bayt-kesin okuma dilim bütçesi kullanmadığından kapsam dışıdır.
+
+**Reddedilen.** Yalnız TLS katmanındaki çözülmüş bayt sayısına bakmak:
+katmana alınmış ama henüz çözülmemiş tam kayıtları kapsamaz. Dilimi
+kaldırmak: büyük blok öbür bağlantıları aç bırakır.
+
+**Kanıt.** `regression/runtime/tls-blok-dilim-siniri.dil` gerçek süreç ve
+gerçek TLS soketinde dört gövde boyunu (262.143, 262.145, 264.500 ve
+524.286 bayt) 4096 baytlık kayıtlarla gönderir. Düzeltme öncesi dördünde
+de yanıt gelmez, sonrası dördü de kabul yanıtını alır. Sınama macOS
+arm64 üzerinde yapıldı; Linux sonucu CI koşusuna bağlıdır.

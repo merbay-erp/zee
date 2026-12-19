@@ -80,6 +80,7 @@ hatası kaynak tanısı üretmediği için tanı/span alanı `-` kalır.
 | `native-veri-koku-sert-bag` | Security fazında gerçek `dil` ikilisi, geçici paylaşılan veri kökü ve kök dışı dosyaya sert bağlı yaprak (K-422) |
 | `native-giden-geri-basinc` | Runtime fazında gerçek `dil` ikilisi, giden bağlantı + istemci STARTTLS ve küçük alma tamponlu, önce susan sonra yavaş okuyan rustls alıcısı (K-428) |
 | `native-giden-zincir-siniri` | Runtime fazında gerçek istemci STARTTLS ve 11 sertifika sunup istemcinin reddini bekleyen yerel rustls sunucusu (K-397) |
+| `native-tls-blok-dilim` | Runtime fazında implicit TLS dinleyicisinde nokta bloğu okuyan gerçek süreç ve 4096 baytlık kayıtlarla yazan yerel rustls istemcisi (K-510) |
 
 K-248 `lsp-uri`, iki satırlık kaynağı ve aynı dizindeki `yardimci.birim`
 girdisini geçici Türkçe/emoji klasörüne kopyalar. Initialize, didOpen,
@@ -116,6 +117,16 @@ sınırını sınar. On bir sertifika sunan sunucu uygulama verisi almaz.
 beklemeden kapatır. Sunucunun zaman aşımına uğraması testi kırar. Çıktı
 `tls` ve `alınan 0` satırlarıdır. Kaynak
 [`giden-tls-zincir-siniri.dil`](../regression/runtime/giden-tls-zincir-siniri.dil).
+Bu kip de Unix gerektirir.
+
+K-510 `native-tls-blok-dilim` implicit TLS dinleyicisinde nokta bloğu
+okuyan gerçek `dil` sürecini sınar. Harness test CA'sı ile `localhost`
+yaprağını `openssl` ile üretir. Sunucu durdurulmuşken bloğun tamamı 4096
+baytlık kayıtlarla gönderilir; sunucu bloğu tek dilimde okur ve dilim
+bütçesi son kayıt TLS katmanına alınmışken dolar. Çıktı dört gövde boyu
+için `<bayt> 250 <bayt>` satırıdır. Düzeltme öncesi görev soket olayına
+takılır: `<bayt> yanıt yok`. Kaynak
+[`tls-blok-dilim-siniri.dil`](../regression/runtime/tls-blok-dilim-siniri.dil).
 Bu kip de Unix gerektirir.
 
 ### İki STARTTLS testinin geçici alanı (K-476)

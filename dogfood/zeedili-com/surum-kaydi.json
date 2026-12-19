@@ -1,7 +1,7 @@
 {
   "schema": "zee-site-release-note-1",
-  "kayit": "18 Aralık 2026 — Unix kurulum tatbikatında hata mesajları (geliştirme)",
+  "kayit": "18 Aralık 2026 — TLS üzerinde büyük blok okuması (geliştirme)",
   "sayfa": "/belge/surumler/",
   "kaynak_sha256": "fc098ef548a741b74e94c3ca7e0a6d32e10cd9a583b14ae31bc06314cfebac97",
-  "surum_notlari_sha256": "52f5c345e7c99cff623564f88f0e79a9e935c8483c767e9d6f3e3c037d4a4924"
+  "surum_notlari_sha256": "3ad3e63c3c3649614b8487ed6fcf2cb5b2b692c46594cf78b0d5d42945640194"
 }

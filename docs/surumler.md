@@ -5,6 +5,17 @@
 Her sürüm: ne eklendi, ne değişti, neyin sözü verildi. Kırıcı değişiklik
 sessizce yapılamaz (master plan bölüm 23) — burada duyurulur.
 
+## 18 Aralık 2026 — TLS üzerinde büyük blok okuması (geliştirme)
+
+TLS bağlantıda `bağlantıdan nokta bloğunu dosyaya almayı dene` ve aynı
+yolu kullanan blok okumaları, boyu 256 KiB'in bir katını birkaç KiB'a
+kadar aşan blokta yanıt vermeden bekleyebiliyordu. Karşı taraf
+vazgeçip kapattıktan sonra blok yine de tamamlandığı için aynı ileti
+yeniden denemede ikinci kez kabul edilebiliyordu. Blok artık yeni soket
+olayı beklemeden tamamlanır ([ADR-165 eki](../adr/165-ag-dinleyici-baglanti-yuzeyi.md)).
+v1.0.0-rc.5 ve önceki sürüm adayları etkilenir. Zee kaynağında
+değişiklik gerekmez; düzeltmeyi taşıyan derleyiciye geçmek yeterlidir.
+
 ## 18 Aralık 2026 — Unix kurulum tatbikatında hata mesajları (geliştirme)
 
 Elle başlatılan `signed-unix` tatbikatı geçersiz etiket veya kaynak

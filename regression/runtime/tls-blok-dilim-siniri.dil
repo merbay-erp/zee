@@ -1,0 +1,12 @@
+# K-510. TLS üzerinde 256 KiB dilim sınırını birkaç bayt aşan nokta bloğu
+# yeni soket olayı beklemeden tamamlanır ve yanıt yazılır.
+"posta" dinleyicisinde bağlantı geldiğinde
+    ileti bağlantıdan nokta bloğunu dosyaya almayı dene olsun
+    ileti başarılıysa
+        bilgi iletinin değeri olsun
+        bağlantıya "250 " ile bilginin "bayt" değeri satırını yaz
+    değilse
+        hata iletinin hatası olsun
+        veri hatanın verisi olsun
+        bağlantıya "554 " ile verinin "tür" değeri satırını yaz
+    bağlantıyı kapat
