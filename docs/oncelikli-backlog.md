@@ -1,5 +1,16 @@
 # zee — V1 öncesi öncelikli mühendislik backlog'u
 
+## K-512 · 19 Aralık 2026 · Parametre tavanını aşan veritabanı yazmasında günlük izi
+
+**Açık · v1.0.0 sonrası.** Ürün H gözlemi: `veritabanı_parametre_sınırı`
+tavanını aşan parametreli `değiştirmeyi dene` çağrısı veritabanına
+gitmeden başarısız oluyor ve sunucu günlüğünde iz bırakmıyor. Hata
+değeri programa dönüyor; eksik olan işletmecinin göreceği tanı satırı.
+Ürün kendi bildirimini düzeltti. Gözlem bu depoda yeniden üretilmedi.
+İş, derleyici kaynağını değiştireceği için v1.0.0 adayına alınmadı.
+Başlamadan önce depo içi yeniden üretim ve günlük satırının kapsamı
+(parametre değeri yazılmadan) kararlaştırılır.
+
 ## K-511 · 19 Aralık 2026 · Zamanlayıcı hazırlık testi umask'tan bağımsız
 
 **Düzeltme tamamlandı.** [RC kanıt adımları](rc-kaniti.md) sürüm kapısını
