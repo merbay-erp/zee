@@ -1,5 +1,13 @@
 # Syntax karar günlüğü
 
+## K-515 — İlk kararlı sürüm v1.0.1; v1.0.0 muafiyetleri taşınır (20 Aralık 2026)
+
+`v1.0.0` etiketi iki yüksek bulgudan önceki kaynağı gösterdiği için
+yayımlanmaz. Proje sahibi K-494, K-499 ve K-503 kapsamını `v1.0.1` için
+aynen onayladı. Etiketi silmek ya da taşımak reddedildi: etiket kuralları
+güncellemeye ve silmeye izin vermez. Önceki kaynağın kanıtları yeni
+kaynağa taşınmaz.
+
 ## K-514 — Gövde iç zarfta çerez satırı olamaz (20 Aralık 2026)
 
 [RFC-0017 eki](../rfcs/0017-web-oturum-ve-csrf.md) uyarınca çerez satırı

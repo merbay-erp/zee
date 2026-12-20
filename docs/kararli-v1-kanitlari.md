@@ -7,6 +7,17 @@ denemesi geçti. Proje sahibi P29 kapsamında bu rc.5 ortam kaydını kabul
 etti. P30 için nihai kaynak, paketler ve yayın onayı bekleniyor. Kararlı etiket
 oluşturulmadı. Son yayın [imzalı v1.0.0-rc.5 ön sürümü](https://github.com/merbay-erp/zee/releases/tag/v1.0.0-rc.5).
 
+## K-515 · İlk kararlı sürüm v1.0.1
+
+**20 Aralık 2026.** `v1.0.0` etiketi `f56784c6` kaynağına gönderildi ve
+paketleri üretildi. Aynı gün iç inceleme iki yüksek bulgu gösterdi
+([GB-233 ve GB-234](guvenlik-bulgulari-v1.tsv)); yayın onayı verilmedi
+ve etiket yayınsız kaldı. Kaynak ağacı 1.0.1'e geçti. Proje sahibi
+K-494, K-499 ve K-503 kararlarını aynı kapsamla `v1.0.1` için onayladı.
+Aşağıda "yalnız v1.0.0" diye geçen kapsam bu tarihten sonra `v1.0.1`
+olarak okunur. `v1.0.1` için bütün kabuller yeni kaynakta baştan alınır.
+Kararlı etiket ve yayın için **NO-GO** sürüyor.
+
 ## K-509 · Bash 3.2 regresyonu
 
 Bash 3.2.57'de [15 koşulun](yayin-kabulu.md) her birinde geçersiz

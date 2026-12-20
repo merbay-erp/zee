@@ -27,7 +27,7 @@ webpki-roots = "=1.0.10"
 
 [dependencies.dil]
 path = ".."
-version = "=1.0.0"
+version = "=1.0.1"
 
 [[bin]]
 name = "lexer_parser"
