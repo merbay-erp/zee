@@ -209,6 +209,12 @@ pub fn dogrulanmis_oturumu_istege_ekle(
     if cerez_satiri.is_empty() {
         if govde.is_empty() {
             ilk_satir.to_string()
+        } else if govde.starts_with("çerez ") {
+            // K-514: çerez satırı yokken gövde ikinci satırdan başlar. Gövdenin
+            // kendisi `çerez ` ile başlıyorsa boş çerez satırı açıkça yazılır;
+            // yoksa gövde satırı sonraki ayrıştırmada çerez satırı sayılır ve
+            // istemci iç oturum adlarını kendisi yazabilir.
+            format!("{ilk_satir}\nçerez \n{govde}")
         } else {
             format!("{ilk_satir}\n{govde}")
         }

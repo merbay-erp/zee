@@ -100,3 +100,5 @@ birim-tanisi-once	K-467	42bbf12e6f1e7692438d726a293b56e7f5ce9a64	-	0.8.0-dev	che
 program-hatasi-sinifi	K-472	dd3cd1f5bc62674dddd0bc920681c0a3a687de91	d6feda989202ea1772a140e6c7c3ec7d75ff894f	1.0.0-dev	runtime	run	-	-	0	belirsiz	regression/runtime/program-hatasi-sinifi.dil
 giden-tls-zincir-siniri	K-397	6211cd134cb742154bbc7035f6c8e2a5f6b3cfc8	ad84995393f83d7710098faccb89542ebbac7fee	1.0.0-dev	runtime	native-giden-zincir-siniri	-	-	0	tls\nalınan 0	regression/runtime/giden-tls-zincir-siniri.dil
 tls-blok-dilim-siniri	K-510	7d8fc67bc14bcd79f2c71f686ea17bec28038216	bd2d95c82163c80c86155fcbb7612f9fea8e3b59	1.0.0	runtime	native-tls-blok-dilim	-	-	0	262143 250 262143\n262145 250 262145\n264500 250 264500\n524286 250 524286	regression/runtime/tls-blok-dilim-siniri.dil
+govdeyle-ic-oturum	K-514	148f380946fba6bfb7faa6916d78ca849a8746f9	-	1.0.0	security	web	-	-	0	200 oturum yok	regression/security/govdeyle-ic-oturum.dil
+satir-seli-sirasi	K-513	e0c8a0ac794d45535c8048397c98b1dd2f7570a9	-	1.0.0	security	native-satir-sirasi	-	-	0	KISA\nUZUN	regression/security/satir-seli-sirasi.dil

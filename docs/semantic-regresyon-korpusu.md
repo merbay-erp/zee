@@ -81,6 +81,7 @@ hatası kaynak tanısı üretmediği için tanı/span alanı `-` kalır.
 | `native-giden-geri-basinc` | Runtime fazında gerçek `dil` ikilisi, giden bağlantı + istemci STARTTLS ve küçük alma tamponlu, önce susan sonra yavaş okuyan rustls alıcısı (K-428) |
 | `native-giden-zincir-siniri` | Runtime fazında gerçek istemci STARTTLS ve 11 sertifika sunup istemcinin reddini bekleyen yerel rustls sunucusu (K-397) |
 | `native-tls-blok-dilim` | Runtime fazında implicit TLS dinleyicisinde nokta bloğu okuyan gerçek süreç ve 4096 baytlık kayıtlarla yazan yerel rustls istemcisi (K-510) |
+| `native-satir-sirasi` | Security fazında adlı dinleyicide satır okuyan gerçek süreç; iki bağlantının verisi süreç başlamadan önce yazılır (K-513) |
 
 K-248 `lsp-uri`, iki satırlık kaynağı ve aynı dizindeki `yardimci.birim`
 girdisini geçici Türkçe/emoji klasörüne kopyalar. Initialize, didOpen,
@@ -128,6 +129,19 @@ için `<bayt> 250 <bayt>` satırıdır. Düzeltme öncesi görev soket olayına
 takılır: `<bayt> yanıt yok`. Kaynak
 [`tls-blok-dilim-siniri.dil`](../regression/runtime/tls-blok-dilim-siniri.dil).
 Bu kip de Unix gerektirir.
+
+K-513 `native-satir-sirasi` adlı dinleyicide satır okuyan gerçek `dil`
+sürecini sınar. Harness dinleyiciyi kendisi bağlar ve süreç başlamadan
+önce iki bağlantı açıp bütün satırlarını yazar: ilki 5.000 ara satır,
+ikincisi iki satır taşır. Sıra zamanlamaya değil yalnız zamanlayıcıya
+bağlıdır. Her bağlantı bitince adını standart çıktıya yazar. Çıktı
+`KISA`, `UZUN` satırlarıdır; düzeltme öncesi `UZUN`, `KISA`. Kaynak
+[`satir-seli-sirasi.dil`](../regression/security/satir-seli-sirasi.dil).
+Bu kip de Unix gerektirir.
+
+K-514 `web` kipinin istek başlığında `\n` iç zarfın satır sonudur;
+[`govdeyle-ic-oturum.dil`](../regression/security/govdeyle-ic-oturum.dil)
+gövdesi çerez satırı gibi başlayan oturumsuz isteği bu yolla kurar.
 
 ### İki STARTTLS testinin geçici alanı (K-476)
 

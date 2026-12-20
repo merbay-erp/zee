@@ -6,6 +6,10 @@ kaynağını kapsar. İlk [RC imzacısı](rc-imzacilari-v1.json) için kayıt
 eklendi. Bu kaydı taşıyan master üzerinde CI, koruma provası,
 bağımsız kabul ve dış RC denetimi yeniden yapılır.
 
+K-515 ile `v1.0.0` etiketi yayınsız kaldı: paketleri üretildi, yayın onayı
+verilmedi. İlk kararlı sürüm `v1.0.1`dir ve bu belgedeki bütün aşamalar
+yeni kaynakta baştan yürütülür. Bekleyen `v1.0.0` çalışması onaylanmaz.
+
 Kararlı sürüm için GitHub'da bir etiket göndermek yayın izni vermez.
 [İş akışı](../.github/workflows/surum-adayi.yml) onaydan sonra yeni
 derleme veya paketleme yapamaz. Denenen arşivlerin baytları korunur.

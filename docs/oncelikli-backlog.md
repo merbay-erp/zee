@@ -1,5 +1,41 @@
 # zee — V1 öncesi öncelikli mühendislik backlog'u
 
+## K-515 · 20 Aralık 2026 · İlk kararlı sürüm v1.0.1
+
+**Sahip kararı kaydedildi; yayın bekliyor.** `v1.0.0` etiketi
+`f56784c6` kaynağına gönderildi, paketleri üretildi ve yayın onayı
+verilmedi: aynı gün gelen iç inceleme iki yüksek bulgu (GB-233, GB-234)
+gösterdi. Etiket değiştirilemez ve silinemez; yayınsız kalır. İlk
+kararlı sürüm `v1.0.1`dir. Proje sahibi 20 Aralık 2026'da K-494, K-499
+ve K-503 kararlarının aynı kapsamla `v1.0.1` için geçerli olduğunu
+bildirdi. Riskler açık kalır; muafiyetler başarılı test sayılmaz.
+`v1.0.1` için RC kampanyası, dış paket, sürüm adayı kapısı, koruma
+provası, bağımsız master kabulü, etiket yetkisi, üç P29 raporu ve yayın
+onayı yeni kaynakta baştan alınır.
+
+## K-514 · 20 Aralık 2026 · Gövdeyle iç oturum alanı
+
+**Kapalı.** İç inceleme bulgusu (GB-234): `Cookie` başlığı olmayan
+oturumsuz istekte gövde satırı iç zarfta çerez satırı konumuna
+geçebiliyor, herkese açık rota sahte `oturum` sözlüğü görebiliyordu.
+Politikalı rotalar etkilenmiyordu. [RFC-0017 eki](../rfcs/0017-web-oturum-ve-csrf.md)
+gövdenin çerez satırı olamayacağını sabitler.
+`govdeyle-ic-oturum` [regresyon vakası](semantic-regresyon-korpusu.md)
+düzeltme öncesi düşer. `v1.0.0` etiketinin kaynağı etkilenir; etiket
+yayımlanmadı, kararlı sürüm `v1.0.1` olarak hazırlanır.
+
+## K-513 · 20 Aralık 2026 · Satır okumasında sıra verme
+
+**Kapalı.** İç inceleme bulgusu (GB-233): satırları kesintisiz gönderen
+kimliksiz tek bağlantı aynı süreçteki öbür bağlantıları ve yeni
+kabulleri durdurabiliyordu. [ADR-165 eki](../adr/165-ag-dinleyici-baglanti-yuzeyi.md)
+satır ve bayt okumasına 64 okumalık dilim getirir.
+`satir-seli-sirasi` [regresyon vakası](semantic-regresyon-korpusu.md)
+düzeltme öncesi düşer. Sınama macOS arm64'te yapıldı; Linux sonucu CI'a
+bağlıdır. Gerçek ağ ve üretim yükü ölçülmedi. Bu commit yeni bir kaynak
+oluşturur: `f56784c6` için alınan RC kampanyası ve kabuller bu kaynağa
+taşınamaz.
+
 ## K-512 · 19 Aralık 2026 · Parametre tavanını aşan veritabanı yazmasında günlük izi
 
 **Açık · v1.0.0 sonrası.** Ürün H gözlemi: `veritabanı_parametre_sınırı`

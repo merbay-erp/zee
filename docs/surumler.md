@@ -5,6 +5,27 @@
 Her sürüm: ne eklendi, ne değişti, neyin sözü verildi. Kırıcı değişiklik
 sessizce yapılamaz (master plan bölüm 23) — burada duyurulur.
 
+## 20 Aralık 2026 — İki güvenlik düzeltmesi ve 1.0.1 (geliştirme)
+
+İç incelemede bulunan iki çalışma zamanı kusuru giderildi. `v1.0.0`
+etiketi bu düzeltmelerden önceki kaynağı gösterir ve yayımlanmadı;
+kararlı sürüm `v1.0.1` olarak hazırlanıyor. v1.0.0-rc.5 ve önceki sürüm
+adayları etkilenir.
+
+- **Bağlantı dinleyicisinde adil sıra.** Satırları kesintisiz gönderen
+  tek bağlantı, aynı süreçteki öbür bağlantıları ve yeni kabulleri
+  durdurabiliyordu. Bir bağlantı artık art arda en çok 64 okumadan sonra
+  sıra verir ([ADR-165 eki](../adr/165-ag-dinleyici-baglanti-yuzeyi.md)).
+- **Web oturumu.** `Cookie` başlığı olmayan istekte gövde, herkese açık
+  rotanın gördüğü `oturum` sözlüğünü doldurabiliyordu. `oturum gerekli`
+  ve rol politikalı rotalar etkilenmiyordu. Gövde artık oturum bilgisi
+  taşıyamaz ([RFC-0017 eki](../rfcs/0017-web-oturum-ve-csrf.md)).
+
+Zee kaynağında değişiklik gerekmez; düzeltmeyi taşıyan derleyiciye
+geçmek yeterlidir. Herkese açık rotada `oturum` sözlüğüne göre karar
+veren programlar, geçişe kadar ilgili rotaya `oturum gerekli` yazarak
+korunur.
+
 ## 18 Aralık 2026 — TLS üzerinde büyük blok okuması (geliştirme)
 
 TLS bağlantıda `bağlantıdan nokta bloğunu dosyaya almayı dene` ve aynı

@@ -1,4 +1,4 @@
-# Zee dil referansı (1.0.0)
+# Zee dil referansı (1.0.1)
 
 <!-- `python3 scripts/dil-referansi.py --yaz` üretir. Elle değiştirme. -->
 
