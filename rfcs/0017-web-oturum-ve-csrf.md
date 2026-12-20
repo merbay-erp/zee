@@ -166,6 +166,26 @@ işlem başında okunduğunu ve hangi sırada geri alındığını açıklar.
 Sözleşme [spec/12 §2](../spec/12-web-guvenlik-profili.md) ve
 [iki süreçli sınama](../compiler/tests/web_cok_surec_testi.rs) ile izlenir.
 
+## Gövdeyle iç oturum alanı (K-514)
+
+İç istek zarfında çerez satırı yalnız `Cookie` başlığı varsa yazılır.
+Başlık yokken gövde ikinci satırdan başlar. Doğrulanmış oturumu zarfa
+ekleyen adım iç oturum adlarını yalnız ilk çerez satırından ayıklıyordu.
+Gövdesi boş bir çerez satırıyla başlayan oturumsuz istekte sonraki gövde
+satırı çerez satırı konumuna geçiyor ve yorumlayıcı onu çalışma zamanının
+yazdığı oturum sayıyordu (GB-234). `oturum gerekli` ve rol politikaları
+sunucu deposuna baktığı için aşılmıyordu. Etkilenen, herkese açık rotada
+`oturum` sözlüğünü okuyan programdı.
+
+Artık çerez satırı boş kalan ve gövdesi çerez satırı gibi başlayan
+istekte boş çerez satırı açıkça yazılır. Gövde hiçbir yolla çerez satırı
+olamaz. Makine ve DAV zarfları bu kuralı zaten uyguluyordu
+([ADR-179](../adr/179-makine-uc-noktasi.md)). Dil yüzeyi ve tanılar
+değişmez. Kanıt `regression/security/govdeyle-ic-oturum.dil`: düzeltme
+öncesi `200 oturum var`, sonrası `200 oturum yok`. Gerçek süreçte
+`--deneysel-web` ile yerel deneme aynı sonucu verdi; `--web-proxy` kipi
+aynı işlevi kullanır, ayrıca çalıştırılmadı.
+
 ## Bilinçli sınır
 
 Secret dağıtımı, proxy kurulumu ve sertifika yenileme deployment
