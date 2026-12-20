@@ -444,3 +444,36 @@ gerçek TLS soketinde dört gövde boyunu (262.143, 262.145, 264.500 ve
 524.286 bayt) 4096 baytlık kayıtlarla gönderir. Düzeltme öncesi dördünde
 de yanıt gelmez, sonrası dördü de kabul yanıtını alır. Sınama macOS
 arm64 üzerinde yapıldı; Linux sonucu CI koşusuna bağlıdır.
+
+## Ek — K-513: satır ve bayt okuması okuma diliminde sıra verir (20 Aralık 2026)
+
+**Bulgu (iç inceleme, GB-233).** Bağlantı görevleri tek iş parçacığında
+işbirliğiyle zamanlanır; görev yalnız okuma ya da yazma beklerken sırayı
+bırakır. Satır ve bayt-kesin okuma, istenen veri tamponda hazırsa
+beklemeden döner ve her tam satır komut başına adım bütçesini yeniler.
+Satırları sunucunun işleyebildiğinden hızlı gönderen tek bağlantı bu
+yüzden hiç sıra vermiyordu. Aynı süreçteki öbür bağlantılar ilerlemiyor,
+yeni bağlantı kabul edilmiyordu. Kimlik doğrulaması gerekmez. Boşta
+süresi ve adım bütçesi bu durumu sınırlamaz.
+
+**Karar.** Bir bağlantı soket beklemeden art arda en çok 64 satır ya da
+bayt-kesin okuma tamamlar. Dilim dolunca sonraki okuma çağrısı görevi
+bir tur bekletir. Tamponda hazır veri olabileceği için bu bekleme soket
+olayına bağlanmaz; K-510'un sıra verme işareti kullanılır. Gerçek veri
+beklemesi sayacı sıfırlar. Okuma süresi, satır sınırı, hata türleri,
+komut başına bütçe ve dil yüzeyi değişmez. K-510 ekindeki "satır ve
+bayt-kesin okuma kapsam dışıdır" cümlesi bu ekle geçersizdir.
+
+**Reddedilen.** Komut başına bütçe yenilemesini kaldırmak: uzun ama
+meşru oturumları keser. Saniyede satır sayısına oran sınırı koymak: yeni
+ayar ve yeni hata türü ister; adil sıra aynı sonucu yüzey eklemeden
+verir.
+
+**Kanıt.** `regression/security/satir-seli-sirasi.dil` gerçek süreçte
+iki bağlantıyı süreç başlamadan önce açar ve bütün satırlarını yazar.
+İlki 5.000 ara satır, ikincisi iki satır taşır. Düzeltme öncesi sıra
+`UZUN`, `KISA`; sonrası `KISA`, `UZUN`. Yerel ölçümde (macOS arm64,
+geri döngü, tek bağlantıdan kesintisiz komut seli) düzeltme öncesi beş
+yeni bağlantının ikisi dört saniyede karşılama alamadı; sonrası beşi de
+iki milisaniyede aldı. Linux sonucu CI koşusuna bağlıdır. Gerçek ağ ve
+üretim yükü ölçülmedi.

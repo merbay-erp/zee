@@ -52,6 +52,10 @@ const RET_GUNLUK_ARALIGI: Duration = Duration::from_secs(5);
 /// Tek blok/aktarım çağrısının bir turda işlediği en çok bayt; sonra görev
 /// scheduler'a döner (hızlı istemci kardeş bağlantıları aç bırakmaz).
 const BLOK_DILIMI: usize = 256 * 1024;
+/// K-513: bir bağlantının soket beklemeden art arda tamamlayabileceği satır
+/// ve bayt okuması. Dolunca görev bir tur sıra verir; öbür bağlantılar ve
+/// yeni kabuller ilerler.
+const OKUMA_DILIMI: u32 = 64;
 /// Bağlantı blok dosyasının yetim sayılması için `bağlantı_ömrü`ne eklenen pay.
 const BLOK_YETIM_PAYI: Duration = Duration::from_secs(15 * 60);
 
@@ -132,6 +136,8 @@ struct Baglanti {
     /// dolduğu için durdu. Kalan bayt TLS katmanında çözülmüş bekliyor
     /// olabilir; soket olayı beklenmeden bir sonraki turda sürdürülür.
     sira_verdi: bool,
+    /// K-513: soket beklemeden art arda tamamlanan satır ve bayt okuması.
+    ardisik_okuma: u32,
     /// Implicit TLS el sıkışması sürüyor: (son an, uzak kapı, yerel kapı).
     /// Bitmeden Zee görevi kurulmaz.
     el_sikisma: Option<(Instant, u16, u16)>,
@@ -421,6 +427,7 @@ impl Reaktor {
                     bekleme: None,
                     zaman_asti: false,
                     sira_verdi: false,
+                    ardisik_okuma: 0,
                     el_sikisma,
                     yukseltiliyor: false,
                     blok: None,
@@ -732,11 +739,15 @@ impl Reaktor {
             b.bekleme = None;
             return BaglantiSonucu::hata("kapanıyor", "sunucu kapanıyor");
         }
+        if Self::okuma_sirasi(b, bosta) {
+            return BaglantiSonucu::Bekle;
+        }
         loop {
             match b.okuyucu.siradaki() {
                 Some(Ok(satir)) => {
                     b.bekleme = None;
                     b.zaman_asti = false;
+                    b.ardisik_okuma += 1;
                     return BaglantiSonucu::Satir(satir);
                 }
                 Some(Err(hata)) => {
@@ -762,9 +773,26 @@ impl Reaktor {
                         son: Instant::now() + Duration::from_millis(bosta as u64),
                     });
                 }
+                b.ardisik_okuma = 0;
                 return BaglantiSonucu::Bekle;
             }
         }
+    }
+
+    /// K-513: okuma dilimi dolduysa görev bir tur sıra verir. Tamponda hazır
+    /// satır olabilir; bu yüzden soket olayı beklenmez (`sira_verdi`). Okuma
+    /// süresi ilk çağrıdan sayılmayı sürdürür.
+    fn okuma_sirasi(b: &mut Baglanti, sure_ms: i64) -> bool {
+        if b.ardisik_okuma < OKUMA_DILIMI || b.zaman_asti {
+            return false;
+        }
+        b.ardisik_okuma = 0;
+        b.sira_verdi = true;
+        b.bekleme.get_or_insert(Bekleme {
+            ilgi: Ilgi::Okuma,
+            son: Instant::now() + Duration::from_millis(sure_ms.max(1) as u64),
+        });
+        true
     }
 
     /// Satır (CRLF eklenir) ya da K-384 parça (satır sonu eklenmez) yazımı.
@@ -990,10 +1018,14 @@ impl Reaktor {
         if adet > sinir {
             return BaglantiSonucu::hata("boyut_aşımı", BAYT_OKUMA_SINIRI);
         }
+        if Self::okuma_sirasi(b, akis_butcesi_ms(bosta, adet as u64)) {
+            return BaglantiSonucu::Bekle;
+        }
         loop {
             if let Some(bayt) = b.okuyucu.bayt_al(adet) {
                 b.bekleme = None;
                 b.zaman_asti = false;
+                b.ardisik_okuma += 1;
                 if ham {
                     return BaglantiSonucu::Baytlar(bayt);
                 }
@@ -1022,6 +1054,7 @@ impl Reaktor {
                     son: Instant::now()
                         + Duration::from_millis(akis_butcesi_ms(bosta, adet as u64) as u64),
                 });
+                b.ardisik_okuma = 0;
                 return BaglantiSonucu::Bekle;
             }
         }
@@ -1526,6 +1559,7 @@ impl Reaktor {
                 bekleme: None,
                 zaman_asti: false,
                 sira_verdi: false,
+                ardisik_okuma: 0,
                 el_sikisma: None,
                 yukseltiliyor: false,
                 blok: None,
