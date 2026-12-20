@@ -2,6 +2,6 @@
   "schema": "zee-site-release-note-1",
   "kayit": "20 Aralık 2026 — İki güvenlik düzeltmesi ve 1.0.1 (geliştirme)",
   "sayfa": "/belge/surumler/",
-  "kaynak_sha256": "fc098ef548a741b74e94c3ca7e0a6d32e10cd9a583b14ae31bc06314cfebac97",
-  "surum_notlari_sha256": "42c2ccc7fe42da626cda1fa984c12139a5165b7740c07993c7ccf12b29d41cd3"
+  "kaynak_sha256": "7b8dd7d8604681f865f724a0e4d081ccda7689faef7063f106c40777b66688d0",
+  "surum_notlari_sha256": "25d558dbfd82dbbcacf979a36db20d0274d52122fe9d02e24330f1bf60bed972"
 }

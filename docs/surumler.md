@@ -26,6 +26,9 @@ geçmek yeterlidir. Herkese açık rotada `oturum` sözlüğüne göre karar
 veren programlar, geçişe kadar ilgili rotaya `oturum gerekli` yazarak
 korunur.
 
+Sitedeki tarayıcı çalışma alanının derleyicisi iki düzeltmeyi taşıyan
+1.0.1 kaynağıyla yeniden üretildi.
+
 ## 18 Aralık 2026 — TLS üzerinde büyük blok okuması (geliştirme)
 
 TLS bağlantıda `bağlantıdan nokta bloğunu dosyaya almayı dene` ve aynı
