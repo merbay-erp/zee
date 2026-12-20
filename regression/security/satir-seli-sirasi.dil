@@ -1,0 +1,18 @@
+# K-513. Tamponunda binlerce hazır satır bulunan bağlantı, sonradan gelen
+# bağlantının işlenmesini kendi satırları bitene kadar erteleyemez.
+"posta" dinleyicisinde bağlantı geldiğinde
+    ilk bağlantıdan satır okumayı dene olsun
+    ilk başarılıysa
+        ad ilkin değeri olsun
+        sürüyor doğru olsun
+        sürüyor olduğu sürece
+            gelen bağlantıdan satır okumayı dene olsun
+            gelen başarılıysa
+                metin gelenin değeri olsun
+                metin "SON" e eşitse
+                    sürüyor yanlış olsun
+            değilse
+                sürüyor yanlış olsun
+        adı yaz
+        bağlantıya "250 " ile ad satırını yaz
+    bağlantıyı kapat

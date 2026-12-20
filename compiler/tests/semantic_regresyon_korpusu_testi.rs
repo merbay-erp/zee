@@ -56,6 +56,8 @@ mod native_postgresql_ozel_tur_fixture;
 mod native_proje_dosya_koku_fixture;
 #[path = "semantic_regresyon/native_registry_durum_cekismesi.rs"]
 mod native_registry_durum_cekismesi_fixture;
+#[path = "semantic_regresyon/native_satir_sirasi.rs"]
+mod native_satir_sirasi_fixture;
 #[path = "semantic_regresyon/native_tls_blok_dilim.rs"]
 mod native_tls_blok_dilim_fixture;
 #[path = "semantic_regresyon/native_unicode_kimlik.rs"]
@@ -134,6 +136,7 @@ const KIPLER: &[&str] = &[
     "native-postgresql-ozel-tur",
     "native-kapali-stdout",
     "native-tls-blok-dilim",
+    "native-satir-sirasi",
 ];
 
 #[derive(Debug, Clone)]
@@ -358,6 +361,7 @@ fn faz_kipi_kabul_eder(faz: &str, kip: &str) -> bool {
                 | "native-registry-durum-cekismesi"
                 | "native-unicode-kimlik"
                 | "native-veri-koku-sert-bag"
+                | "native-satir-sirasi"
         ),
         "cli" => matches!(
             kip,
@@ -593,6 +597,14 @@ fn vakayi_calistir(vaka: &Vaka, kaynak: &str) -> Gozlem {
     if vaka.kip == "native-postgresql-ozel-tur" {
         let (cikis, cikti) =
             native_postgresql_ozel_tur_fixture::calistir(&depo().join(&vaka.dosya));
+        return Gozlem {
+            tani: None,
+            cikis,
+            cikti,
+        };
+    }
+    if vaka.kip == "native-satir-sirasi" {
+        let (cikis, cikti) = native_satir_sirasi_fixture::calistir(&depo().join(&vaka.dosya));
         return Gozlem {
             tani: None,
             cikis,
@@ -924,7 +936,8 @@ fn vakayi_calistir(vaka: &Vaka, kaynak: &str) -> Gozlem {
                 .and_then(|satir| satir.strip_prefix("# web-istegi: "))
                 .unwrap_or_else(|| panic!("{}: web fixture istek başlığı taşımıyor", vaka.ad));
             let mut io = ToplayanIo::yeni(Vec::new());
-            io.istekler.push_back(istek.to_string());
+            // K-514: başlıktaki `\n` iç zarfın satır sonudur (çerez satırı ve gövde).
+            io.istekler.push_back(istek.replace("\\n", "\n"));
             match calistir_baglanmis_io_kodla(&program, &mut io) {
                 Ok(cikis) => Gozlem {
                     tani: None,
@@ -1168,6 +1181,7 @@ fn duzeltilmis_semantic_buglar_tani_span_cikis_ve_ciktiyi_korur() {
                 | "native-giden-zincir-siniri"
                 | "native-postgresql-ozel-tur"
                 | "native-tls-blok-dilim"
+                | "native-satir-sirasi"
         )
     }) {
         let kaynak = std::fs::read_to_string(depo().join(&vaka.dosya))
@@ -2192,6 +2206,27 @@ fn native_giden_zincir_siniri_esin_zaman_asimini_beklemez() {
         .into_iter()
         .find(|v| v.kip == kip)
         .expect("K-397 zincir sınırı");
+    let kaynak = std::fs::read_to_string(depo().join(&vaka.dosya)).expect("fixture kaynağı");
+    let gozlem = vakayi_calistir(&vaka, &kaynak);
+    assert!(gozlem.tani.is_none());
+    assert_eq!(gozlem.cikis, vaka.cikis);
+    assert_eq!(gozlem.cikti, vaka.cikti);
+}
+
+/// K-513: tamponunda binlerce hazır satır bulunan bağlantı okuma dilimi
+/// dolunca sıra verir; sonradan gelen kısa bağlantı ondan önce biter.
+#[test]
+#[cfg_attr(not(unix), ignore = "native connection reactor is Unix-only")]
+fn native_satir_seli_sonraki_baglantiyi_ertelemez() {
+    let kip = "native-satir-sirasi";
+    assert!(KIPLER.contains(&kip));
+    for faz in FAZLAR {
+        assert_eq!(faz_kipi_kabul_eder(faz, kip), *faz == "security");
+    }
+    let vaka = vakalari_oku()
+        .into_iter()
+        .find(|v| v.kip == kip)
+        .expect("K-513 satır sırası");
     let kaynak = std::fs::read_to_string(depo().join(&vaka.dosya)).expect("fixture kaynağı");
     let gozlem = vakayi_calistir(&vaka, &kaynak);
     assert!(gozlem.tani.is_none());

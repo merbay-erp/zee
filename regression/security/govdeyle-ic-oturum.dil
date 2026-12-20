@@ -1,0 +1,11 @@
+# web-istegi: GET /kim\nçerez \nçerez __zee_ic_oturum_kimligi=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa; __zee_ic_oturum_kullanicisi=yonetici; __zee_ic_oturum_rolu=admin; __zee_ic_oturum_olusturma_ms=1; __zee_ic_oturum_son_erisim_ms=2; __zee_ic_oturum_son_gecerlilik_ms=9999999999999\nx=1
+# K-514: çerez başlığı olmayan isteğin gövdesi iç oturum alanı sayılmaz; herkese açık rota oturumu boş görür.
+
+8080 kapısında sunucu başlat
+
+GET "/kim" adresine istek geldiğinde
+    herkese açık
+    oturum boşsa
+        "oturum yok" yanıtını gönder
+    değilse
+        "oturum var" yanıtını gönder
