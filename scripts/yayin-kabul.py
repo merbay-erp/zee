@@ -92,7 +92,7 @@ def teslim(kok, env, api=API):
     iste(env["GITHUB_REF"] == "refs/tags/" + tag and "-rc." not in tag, "kararlı etiket gerekli")
     run = env["URETIM"]
     attempt = islem_denetle(api, run, tag, sha)
-    iste(attempt == env["DENEME"] == "1", "teslim yalnız ilk üretim için")
+    iste(attempt == env["DENEME"], "teslim yalnız kümeyi üreten deneme için")
     ham = (kok / "kume.json").read_bytes()
     kume_sha = ozet(ham)
     bag = kimlik({**env, "GITHUB_RUN_ID": run, "GITHUB_RUN_ATTEMPT": attempt}, oku(ham)["rc_sha256"])
@@ -207,10 +207,12 @@ def main(komut, env):
         teslim(kok, env)
         return
     kaynak, rc = YETKI["kaynak_denetle"](env)
-    # Yalnız yayın işinin yeniden denenmesine izin ver. Kümeyi tekrar üretme.
-    bag = kimlik({**env, "GITHUB_RUN_ATTEMPT": "1"}, rc)
+    # Küme, kendisini üreten denemeyle anılır. Yayın işi yeniden denense de bu değer değişmez.
+    uretim = env["GITHUB_RUN_ATTEMPT"] if komut in ("on", "muhur") else env["URETIM_DENEME"]
+    bag = kimlik({**env, "GITHUB_RUN_ATTEMPT": uretim}, rc)
     if komut in ("on", "muhur"):
-        iste(env["GITHUB_RUN_ATTEMPT"] == "1", "üretim yinelenemez")
+        iste(komut == "muhur" or uretim == "1", "etiket yetkisi yinelenemez")
+        OMUR["uretim_denemesi"](API, bag)
         OMUR["etiket_izni"](API, bag)
     iste(kaynak["tree"] == bag["tree"], "ağaç kimliği")
     if komut == "on":

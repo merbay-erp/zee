@@ -1806,6 +1806,10 @@ fn systemd_yoneticisi(
                 if libc::dup2(fd, 3) < 0 {
                     return Err(std::io::Error::last_os_error());
                 }
+                // K-520: `dup2(3, 3)` işlemsizdir, FD_CLOEXEC'i temizlemez.
+                if libc::fcntl(3, libc::F_SETFD, 0) < 0 {
+                    return Err(std::io::Error::last_os_error());
+                }
                 Ok(())
             });
         }
@@ -1971,6 +1975,71 @@ fn isci_grubu_systemd_bildirimini_yalniz_yoneticiden_gonderir() {
         .unwrap();
     assert_eq!(al(), None, "işçi ya da ikinci bildirim olmamalı");
     let _ = std::fs::remove_file(&notify_yolu);
+}
+
+/// K-520: dinleyici test sürecinde zaten 3 numaralı tanımlayıcıysa `dup2(3, 3)`
+/// işlemsizdir ve FD_CLOEXEC kalır; soket exec'te kapanırdı. Vaka ayrı
+/// süreçte koşar, çünkü paralel testlerin 3 numarasını değiştiremez.
+#[cfg(unix)]
+#[test]
+fn systemd_soket_devri_soket_zaten_uc_numaradayken_de_calisir() {
+    use std::os::fd::AsRawFd;
+    const COCUK: &str = "ZEE_TEST_FD3_COCUGU";
+    if std::env::var_os(COCUK).is_none() {
+        let sonuc = Command::new(std::env::current_exe().expect("test ikilisi"))
+            .args([
+                "--exact",
+                "systemd_soket_devri_soket_zaten_uc_numaradayken_de_calisir",
+            ])
+            .env(COCUK, "1")
+            .output()
+            .expect("ayrı test süreci");
+        assert!(
+            sonuc.status.success(),
+            "{}{}",
+            String::from_utf8_lossy(&sonuc.stdout),
+            String::from_utf8_lossy(&sonuc.stderr)
+        );
+        return;
+    }
+    let gecici = GeciciKlasor::yeni();
+    let yol = gecici.0.join("ana.dil");
+    std::fs::write(
+        &yol,
+        "8080 kapısında sunucu başlat\n\nGET \"/\" adresine istek geldiğinde\n    \"tamam\" yanıtını gönder\n",
+    )
+    .expect("kaynak");
+    let (soket, kapi) = bagli_dinleyici();
+    // SAFETY: bu süreçte yalnız bu test koşar; 3 numara std'nin dinleyicileri
+    // gibi FD_CLOEXEC taşır.
+    unsafe {
+        if soket.as_raw_fd() != 3 {
+            assert_eq!(libc::dup2(soket.as_raw_fd(), 3), 3);
+        }
+        assert_eq!(libc::fcntl(3, libc::F_SETFD, libc::FD_CLOEXEC), 0);
+    }
+    let grup = ["--web-isci-sayisi", "2", "--web-systemd-soketi"];
+    let mut yonetici = systemd_yoneticisi(&yol, kapi, Some(3), "LISTEN_PID=$$ LISTEN_FDS=1", &grup);
+    let _bekci = Bekci::kur(yonetici.id(), Duration::from_secs(60));
+    let son = Instant::now() + Duration::from_secs(30);
+    loop {
+        if let Some(durum) = yonetici.try_wait().expect("durum") {
+            let (_, hata) = cikis_ve_stderr(yonetici, Duration::ZERO);
+            panic!("yönetici soketi devralamadı ({durum}): {hata}");
+        }
+        // Soket kuyruğu bağlantıyı yönetici ölse de kabul eder; yanıt beklenir.
+        if kopma::tam_istek(kapi, "GET /", "203.0.113.32")
+            .is_some_and(|y| y.starts_with("HTTP/1.1 200"))
+        {
+            break;
+        }
+        assert!(Instant::now() < son, "yönetici hizmete geçmedi");
+        std::thread::sleep(Duration::from_millis(50));
+    }
+    // SAFETY: SIGTERM to the test-owned manager.
+    unsafe { libc::kill(yonetici.id() as libc::pid_t, libc::SIGTERM) };
+    let (kod, hata) = cikis_ve_stderr(yonetici, Duration::from_secs(60));
+    assert_eq!(kod, Some(0), "{hata}");
 }
 
 /// K-343: soket systemd'deyken (burada testte) yönetici üç kez SIGTERM ile

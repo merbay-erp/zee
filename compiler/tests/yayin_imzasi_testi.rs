@@ -178,9 +178,13 @@ fn sabit_yayinci_anahtari_ve_yayin_akisi_tutarli() {
     assert!(yayin.contains("contents: write"));
     assert!(!akis.contains("gh release"));
     assert!(akis.contains("&& 'zee-yayin'") && akis.contains("cancel-in-progress: false"));
-    assert_eq!(uretim.matches("github.run_attempt == '1'").count(), 3);
+    // K-519: üretimin yinelenip yinelenemeyeceğine iş koşulu değil, deneme geçmişini
+    // okuyan `muhur` karar verir; yayın işi kümeyi üreten denemeyi taşır.
+    assert!(!akis.contains("github.run_attempt =="));
+    assert!(paket.contains("scripts/yayin-kabul.py muhur\n"));
+    assert!(paket.contains("      deneme: ${{ github.run_attempt }}\n"));
+    assert!(yayin.contains("URETIM_DENEME: ${{ needs.paketle.outputs.deneme }}"));
     assert!(uretim.contains("github.ref_type == 'branch' && !inputs.yalniz_koruma"));
-    assert!(paket.contains("test \"$GITHUB_RUN_ATTEMPT\" = 1"));
     assert_eq!(akis.matches("digest-mismatch: error").count(), 4);
     assert!(yayin.contains("KABUL_SHA: ${{ needs.paketle.outputs.ozet }}"));
     assert!(yayin.contains("KABUL_ID: ${{ needs.paketle.outputs.artefakt }}"));

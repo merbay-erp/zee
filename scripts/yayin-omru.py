@@ -9,6 +9,7 @@ DEPO_ID = int(KORUMA["DEPO_ID"])
 ORTAM = KORUMA["ORTAM"]
 SAYI = r"[1-9][0-9]*"
 OZET = r"[0-9a-f]{64}"
+URETIM_SINIRI = 5
 
 
 def iste(kosul, hata):
@@ -48,19 +49,48 @@ def artefakt(api, bag, run, ad):
                 olusturma=a["created_at"], bitis=a["expires_at"])
 
 
+def deneme_isleri(api, run, deneme):
+    sonuc = api(f"/actions/runs/{run}/attempts/{deneme}/jobs?per_page=100")
+    isler = sonuc["jobs"]
+    iste(type(isler) is list and type(sonuc["total_count"]) is int
+         and sonuc["total_count"] == len(isler) <= 100, "eksik deneme kaydı")
+    return isler
+
+
+def uretim_denemesi(api, bag):
+    """K-519. Üretim yalnız makine verilmediği veya iş iptal edildiği için, paketlemeden önce yinelenebilir."""
+    run, sira = bag["run_id"], bag["run_attempt"]
+    iste(re.fullmatch(SAYI, run) and re.fullmatch(SAYI, sira) and int(sira) <= URETIM_SINIRI, "üretim denemesi")
+    for no in range(1, int(sira)):
+        isler = deneme_isleri(api, run, no)
+        iste(all(type(j["run_id"]) is int and str(j["run_id"]) == run and j["status"] == "completed"
+                 and j["head_sha"] == bag["sha"] and j["head_branch"] == bag["etiket"]
+                 and j["conclusion"] in ("success", "cancelled", "skipped") for j in isler)
+             and any(j["conclusion"] == "cancelled" for j in isler),
+             "başarısız üretim yinelenemez; yalnız iptal edilen iş yinelenir")
+        # Paketleme bir kez başladıysa ikinci küme üretilemez.
+        for ad in ("paketle", "yayinla"):
+            secilen = [j for j in isler if j["name"] == ad]
+            iste(len(secilen) == 1 and secilen[0]["conclusion"] == "skipped", "paketleme başladı; üretim yinelenemez")
+    return int(sira)
+
+
 def kabul_artefakti(api, bag):
-    iste(bag["run_attempt"] == "1", "yalnız ilk küme kullanılabilir")
+    sira = uretim_denemesi(api, bag)
     run = bag["run_id"]
-    return artefakt(api, bag, run, f"kabul-{run}-1")
+    kayit = artefakt(api, bag, run, f"kabul-{run}-{sira}")
+    adlar = [a["name"].casefold() for a in api(f"/actions/runs/{run}/artifacts?per_page=100")["artifacts"]]
+    iste(sum(ad.startswith("kabul-") for ad in adlar) == 1, "tek paket kümesi gerekli")
+    return kayit
 
 
-def deneme_denetle(api, run, deneme, sha, etiket):
+def deneme_denetle(api, run, deneme, sha, etiket, uretim=1):
     # Tam akışın yinelenmesi veya yalnızca başarılı bir işin yeniden çağrılması toparlama değildir.
     yol = f"/actions/runs/{run}/attempts/{deneme}"
     sonuc = api(yol + "/jobs?per_page=100")
     isler = sonuc["jobs"]
     iste(type(sonuc["total_count"]) is int and sonuc["total_count"] == len(isler)
-         and len(isler) <= (100 if deneme == 1 else 1), "eksik veya farklı yayın denemesi")
+         and len(isler) <= (100 if deneme == uretim else 1), "eksik veya farklı yayın denemesi")
     secilen = [j for j in isler if j["name"] == "yayinla"]
     iste(len(secilen) == 1 and type(secilen[0]["run_id"]) is int and secilen[0]["run_id"] == int(run)
          and type(secilen[0]["run_attempt"]) is int and secilen[0]["run_attempt"] == deneme
@@ -98,8 +128,12 @@ def kararlar(api, bag, kume_sha, env, islem_denetle):
     run, sha, tag = bag["run_id"], bag["sha"], bag["etiket"]
     iste(re.fullmatch("[0-9a-f]{40}", sha) and re.fullmatch(OZET, kume_sha), "geçersiz küme özeti")
     sira = env["GITHUB_RUN_ATTEMPT"]
-    iste(re.fullmatch(SAYI, sira) and int(sira) <= 50
+    iste(re.fullmatch(SAYI, sira) and re.fullmatch(SAYI, bag["run_attempt"])
          and islem_denetle(api, run, tag, sha) == sira, "üretim denemesi farklı")
+    # Karar sırası, kümeyi üreten denemeden başlar.
+    uretim = int(bag["run_attempt"])
+    adet = int(sira) - uretim + 1
+    iste(1 <= adet <= 50, "yayın denemesi")
     kabul = kabul_artefakti(api, bag)
     iste(str(kabul["id"]) == env["KABUL_ID"] and kabul["sha256"] == env["KABUL_SHA"],
          "üretim artefaktı farklı")
@@ -107,7 +141,7 @@ def kararlar(api, bag, kume_sha, env, islem_denetle):
     iste(type(ortam["id"]) is int and ortam["id"] > 0 and ortam["name"] == ORTAM, "ortam kimliği")
     gecmis = api(f"/actions/runs/{run}/approvals")
     aday = [a for a in gecmis if any(e["id"] == ortam["id"] or e["name"] == ORTAM for e in a["environments"])]
-    iste(len(aday) == int(sira), "her yayın denemesine ayrı sahip onayı gerekli")
+    iste(len(aday) == adet, "her yayın denemesine ayrı sahip onayı gerekli")
     kararlar = {}
     p29 = None
     ek = None
@@ -120,7 +154,7 @@ def kararlar(api, bag, kume_sha, env, islem_denetle):
         es = re.fullmatch(rf"(YAYIN|TOPARLA) ({SAYI}) ([^ ]+) {sabit} (.+)", metin)
         iste(es, "sahip kararı kaynak ve aynı küme için olmalı")
         numara = int(es[2])
-        iste(1 <= numara <= int(sira) and numara not in kararlar
+        iste(1 <= numara <= adet and numara not in kararlar
              and es[1] == ("YAYIN" if numara == 1 else "TOPARLA"), "onay denemesi")
         iste(ek is None or ek == es[4], "toparlama aynı teslimi gerektirir")
         ek = es[4]
@@ -138,13 +172,13 @@ def kararlar(api, bag, kume_sha, env, islem_denetle):
              and utc(p29["olusturma"]) >= alt, "P29 artefaktı")
         p29["rapor_sha256"] = es[4]
         alt = utc(p29["olusturma"])
-    sonuc = [kararlar[i] for i in range(1, int(sira) + 1)]
+    sonuc = [kararlar[i] for i in range(1, adet + 1)]
     an = simdi()
     for karar in sonuc:
         zaman = utc(karar["zaman"])
         iste(alt <= zaman <= an, "karar zamanı")
-        if karar["deneme"] < int(sira):
-            alt = deneme_denetle(api, run, karar["deneme"], sha, tag)
+        if karar["deneme"] < adet:
+            alt = deneme_denetle(api, run, karar["deneme"] + uretim - 1, sha, tag, uretim)
             iste(zaman <= alt, "geçmiş karar zamanı")
     iste(an - zaman <= timedelta(hours=1), "güncel sahip kararı gerekli")
     return kabul, p29, sonuc

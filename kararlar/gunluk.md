@@ -1,5 +1,19 @@
 # Syntax karar günlüğü
 
+## K-518 — İlk kararlı sürüm v1.0.3 (21 Aralık 2026)
+
+`v1.0.2` üretimi GitHub'ın macOS makinesi vermemesiyle yarıda kaldı; eski
+kural yinelemeye, etiket kilidi de silmeye izin vermiyor. Proje sahibi
+`v1.0.3`ü ve K-494, K-499, K-503 kapsamının aynen taşınmasını onayladı.
+Önceki kaynağın kanıtları taşınmaz.
+
+## K-519 — Yarıda kesilen üretim aynı etikette yinelenir (21 Aralık 2026)
+
+GitHub iki macOS işine makine vermedi; ilk deneme koşulu yüzünden etiket
+yayımlanamaz kaldı. Yineleme yalnız iptal edilen iş için ve paketleme
+başlamadan açıldı. Başarısız işin yinelenmesi reddedildi: aralıklı bir
+hata yeniden denenerek gizlenebilirdi. Bir etiketten yine tek küme çıkar.
+
 ## K-517 — İlk kararlı sürüm v1.0.2; etiketten yayına master sabit (21 Aralık 2026)
 
 `v1.0.1` etiketinden sonra master'a birleştirme yapıldı; yayın denetimi

@@ -176,7 +176,7 @@ gelir. İptal kaydı yeni master gerektirir. Önceki kaynak için bekleyen
 işlemler durur. İmza ile kapı arasındaki güven sınırı yetkili yerel
 imzacı ve incelemeli kaynak geçmişidir.
 
-Yalnız yeni etiketin ilk denemesi küme üretebilir. Depo genelinde
+Bir etiketten yalnız bir küme üretilebilir (K-519). Depo genelinde
 tek bir etiket çalışması ilerler. İlk onay ve her toparlama kararı
 aynı SHA, küme, taşıma kimlikleri ve kararlı sürümde P29 raporlarına
 bağlıdır. Kararlar yalnız belirttikleri denemede kullanılabilir.
@@ -196,6 +196,37 @@ GitHub'ın depo ayarları ve yayın için ortak bir atomik işlemi yoktur.
 değişimi arasına girebilir. Fark veya yanıt kaybında başarı kaydedilmez.
 Yayımlanmış olabilecek veri otomatik silinmez. Kalıcı kaydı kontrol et
 ve [kesinti sırasını](../docs/yayin-kabulu.md) izle.
+
+## K-519 · 21 Aralık 2026 · Yarıda kesilen üretimin yinelenmesi
+
+**Kabul edildi.** `v1.0.2` üretiminde GitHub iki macOS işine makine
+vermedi ve işleri iptal etti. Üretim yalnız ilk denemede yapılabildiği,
+etiket de silinemediği için sağlam kaynak yayımlanamaz kaldı.
+
+Aynı etiket çalışmasında "başarısız işleri yeniden çalıştır" ile üretim
+en fazla beş denemeye kadar sürdürülebilir. [Denetim](../scripts/yayin-omru.py)
+önceki her denemenin iş listesini GitHub'dan okur ve şunları ister:
+
+- Bütün işler bitmiş, sonuçları yalnız başarı, iptal veya atlama.
+- En az bir iş iptal edilmiş.
+- `paketle` ve `yayinla` atlanmış, yani küme üretimi hiç başlamamış.
+
+Tek bir başarısız veya süresi dolmuş iş yinelemeyi kapatır. Tekrar
+üretilebilirlik, kurulum veya bellek hatası yeniden denenerek geçilemez;
+yeni kaynak ve yeni etiket gerekir. Paketleme başladıktan sonra da yeni
+küme üretilemez. Koşul mühürlemeden önce, P29 tesliminde ve her yayın
+aşamasında yeniden okunur; çalışmada ikinci bir `kabul-` artefaktı ret
+nedenidir. Etiket öncesi yetki yinelenmez: başlangıçtaki RC özeti
+mühürlemede baştan doğrulanan özetle karşılaştırılır.
+
+`kume.json` kendisini üreten denemeyi taşır. Yayın kararları 1'den
+başlar; yayın işinin yinelenmesi kümenin deneme numarasını değiştirmez.
+Sınır: iptalin nedeni GitHub kaydından ayırt edilemez. Yetkili sahibin
+elle iptal ettiği iş de yinelenebilir; bu durumda da bütün işler başarıyla
+bitmeden küme oluşmaz.
+
+Reddedilen seçenekler: etiketi silip yeniden atmak, denetimi kaldırmak
+ve başarısız işlerin de yinelenmesine izin vermek.
 
 ## K-509 · Bash 3.2'de hata çıkışı (17 Aralık 2026)
 

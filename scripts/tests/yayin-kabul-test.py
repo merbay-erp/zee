@@ -308,7 +308,7 @@ class Kabul(unittest.TestCase):
         depo = ISLEM["Depo"]()
         cevre = dict(self.env, GITHUB_EVENT_NAME="push", GITHUB_RUN_ID="55", GITHUB_ACTIONS="true",
                      GITHUB_REPOSITORY_ID="1425133154", GH_TOKEN="deneme", ON_RC=RC,
-                     KUME_SHA=self.kume_sha, ZEE_RC_ACIK_ANAHTAR="test",
+                     KUME_SHA=self.kume_sha, URETIM_DENEME="1", ZEE_RC_ACIK_ANAHTAR="test",
                      GITHUB_OUTPUT=str(self.kok.parent / "cikti"))
         yerel = dict(sha=TEST_SHA, tree=AGAC, clean=True)
         beyan = dict(master_sha256="7"*64, manifest_sha256="8"*64, imzaci={"islem": "etkinlestir"})
@@ -345,6 +345,25 @@ class Kabul(unittest.TestCase):
                      {"comment": self.etiket_izni["comment"].replace("ETIKET 55", "ETIKET 56")}):
             with patch.dict(self.etiket_izni, fark), self.assertRaises(ValueError):
                 adim("onay")
+        self.assertFalse(depo.yazma)
+
+    def test_yinelenen_uretimde_on_kapali_ve_muhur_gecmisi_denetler(self):
+        depo, cevre, adim = self.akis()
+        cevre["GITHUB_RUN_ATTEMPT"] = "2"
+        with self.assertRaisesRegex(ValueError, "yetkisi yinelenemez"):
+            adim("on")
+        isler = [dict(name=ad, run_id=55, status="completed", head_sha=TEST_SHA, head_branch=ETIKET, conclusion=sonuc)
+                 for ad, sonuc in (("uretim", "failure"), ("paketle", "skipped"), ("yayinla", "skipped"))]
+        self.yanitlar["/actions/runs/55/attempts/1/jobs?per_page=100"] = dict(total_count=3, jobs=isler)
+        (self.kok / "kume.json").unlink()
+        with self.assertRaisesRegex(ValueError, "başarısız üretim"):
+            adim("muhur")
+        self.assertFalse((self.kok / "kume.json").exists())
+        isler[0]["conclusion"] = "cancelled"
+        sonuc = adim("muhur")
+        kume = json.loads((self.kok / "kume.json").read_bytes())
+        self.assertEqual(kume, dict(self.kume, run_attempt="2"))
+        self.assertEqual(sonuc["kume"], OZET(KODLA(kume)))
         self.assertFalse(depo.yazma)
 
     def test_kabulden_makbuza_ayni_onay_ve_ayni_baytlar(self):

@@ -1,5 +1,32 @@
 # zee — V1 öncesi öncelikli mühendislik backlog'u
 
+## K-518 · 21 Aralık 2026 · İlk kararlı sürüm v1.0.3
+
+**Sahip kararı kaydedildi; yayın bekliyor.** `v1.0.2` paketleri GitHub'ın
+macOS makinesi vermemesi yüzünden tamamlanmadı; kaynakta kusur bulunmadı.
+İlk kararlı sürüm `v1.0.3`tür; K-494, K-499 ve K-503 aynı kapsamla
+geçerlidir. Riskler açık kalır; muafiyetler başarılı test sayılmaz.
+Kampanya, kapı, prova, etiket yetkisi, üç P29 raporu ve yayın onayı yeni
+kaynakta baştan alınır.
+
+## K-520 · 21 Aralık 2026 · Soket devri testinde 3 numaralı tanımlayıcı
+
+**Kapandı; yalnız test yardımcısı değişti.** Tam test koşusunda systemd
+soket devri vakası bir kez düştü. Dinleyici test sürecinde zaten 3 numaralı
+tanımlayıcı olduğunda `dup2(3, 3)` işlemsizdir ve `FD_CLOEXEC` kalır; soket
+yöneticiye geçmez. Yardımcı artık bayrağı açıkça temizler. Durumu zorlayan
+vaka düzeltmeden önce aynı iletiyle düşer. Ürün davranışı değişmedi;
+gerçek systemd devri bu yolu kullanmaz.
+
+## K-519 · 21 Aralık 2026 · Yarıda kesilen üretimin yinelenmesi
+
+**Kod ve testler tamam; canlı üretimde henüz denenmedi.** GitHub'ın makine
+vermediği iki iş yüzünden sağlam bir etiket yayınsız kaldı. Üretim artık
+yalnız iptal edilen iş için ve paketleme başlamadan yinelenebilir.
+Başarısız iş, başlamış paketleme, ikinci küme ve altıncı deneme reddedilir
+([ADR-156 K-519](../adr/156-yayin-kanali-ve-yayinci-anahtari.md)).
+Kanıt: `yayin-omru-test.py`, `yayin-kabul-test.py` ve `yayin_imzasi_testi`.
+
 ## K-517 · 21 Aralık 2026 · İlk kararlı sürüm v1.0.2
 
 **Sahip kararı kaydedildi; yayın bekliyor.** `v1.0.1` etiketinin üç

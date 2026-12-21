@@ -5,6 +5,15 @@
 Her sürüm: ne eklendi, ne değişti, neyin sözü verildi. Kırıcı değişiklik
 sessizce yapılamaz (master plan bölüm 23) — burada duyurulur.
 
+## 21 Aralık 2026 — İlk kararlı sürüm v1.0.3 olacak (geliştirme)
+
+`v1.0.2` etiketi yayımlanmadı: kaynakta kusur bulunmadı, ama GitHub macOS
+paketi için makine vermediğinden üretim tamamlanamadı. Kaynak ağacı 1.0.3'e
+geçti; dil davranışı 1.0.2 ile aynıdır. Benzer bir kesintide paket üretimi
+artık aynı etikette sürdürülebilir, başarısız bir denetim yine yeni etiket
+ister. Yayımlanana kadar indirilebilir son sürüm v1.0.0-rc.5'tir. Zee
+projelerinde değişiklik gerekmez.
+
 ## 21 Aralık 2026 — İlk kararlı sürüm v1.0.2 olacak (geliştirme)
 
 `v1.0.1` etiketi yayımlanmadı: paketlerinde kusur bulunmadı, ama
