@@ -24,7 +24,7 @@ toplam yaz
 
 ## Mevcut durum
 
-Kaynak ağacının sürümü **1.0.1**. Kararlı yayın hazırlanıyor.
+Kaynak ağacının sürümü **1.1.0-dev**. `v1.0.1` etiketlendi, yayın kabulü sürüyor.
 Etiketsiz derleme `beta` kanalında. Son yayımlanmış sürüm adayı
 **[v1.0.0-rc.5](https://github.com/merbay-erp/zee/releases/tag/v1.0.0-rc.5)**.
 Kararlı V1 için [kanıt durumu](docs/kararli-v1-kanitlari.md) ve
