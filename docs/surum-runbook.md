@@ -38,9 +38,10 @@ atlanmaz.
    **Yalnız v1.0.0 için 15 Aralık 2026 kararları**
 
    K-515 ile proje sahibi 20 Aralık 2026'da bu kararları aynı kapsamla
-   `v1.0.1` için, K-517 ile 21 Aralık 2026'da `v1.0.2` için onayladı.
-   `v1.0.0` ve `v1.0.1` etiketleri yayınsız kaldı; aşağıdaki maddeler
-   ilk kararlı sürüm `v1.0.2` için uygulanır.
+   `v1.0.1` için, K-517 ile 21 Aralık 2026'da `v1.0.2` için,
+   K-518 ile aynı gün `v1.0.3` için onayladı. `v1.0.0`, `v1.0.1` ve `v1.0.2`
+   etiketleri yayınsız kaldı; aşağıdaki maddeler ilk kararlı sürüm
+   `v1.0.3` için uygulanır.
 
    - K-502 ile asgari hedefler Ubuntu 24.04 x86_64, macOS 15 arm64
      ve Windows 10 22H2 x64 masaüstü istemcisidir. K-506 ile imzalı

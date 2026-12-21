@@ -1,5 +1,14 @@
 # zee — V1 öncesi öncelikli mühendislik backlog'u
 
+## K-518 · 21 Aralık 2026 · İlk kararlı sürüm v1.0.3
+
+**Sahip kararı kaydedildi; yayın bekliyor.** `v1.0.2` paketleri GitHub'ın
+macOS makinesi vermemesi yüzünden tamamlanmadı; kaynakta kusur bulunmadı.
+İlk kararlı sürüm `v1.0.3`tür; K-494, K-499 ve K-503 aynı kapsamla
+geçerlidir. Riskler açık kalır; muafiyetler başarılı test sayılmaz.
+Kampanya, kapı, prova, etiket yetkisi, üç P29 raporu ve yayın onayı yeni
+kaynakta baştan alınır.
+
 ## K-519 · 21 Aralık 2026 · Yarıda kesilen üretimin yinelenmesi
 
 **Kod ve testler tamam; canlı üretimde henüz denenmedi.** GitHub'ın makine
