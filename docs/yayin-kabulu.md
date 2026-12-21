@@ -192,7 +192,8 @@ tatbikat kayıtları ve `yayin/` altındaki üç arşiv ile dış özet listesi
 bulunur. Üzerine yazma kapalıdır. `kume.json` ham SHA-256 değeri iş
 özetinde görünür. Dosya, RC yetki zarfının özetini, kaynak SHA'sını,
 ağacı, etiketi, çalışmayı, denemeyi ve üç arşivin SHA-256 değerini
-taşır. Üretim yalnız deneme 1 için yapılır. Açık depodaki Actions
+taşır. Bir etiketten yalnız bir küme üretilir. Üretim yalnız işler iptal
+edildiyse ve `paketle` hiç başlamadıysa yinelenir ([K-519](#kesinti-saklama-ve-yeniden-kabul)). Açık depodaki Actions
 artefaktları [okuma erişimi bulunan kullanıcılara açıktır](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/download-workflow-artifacts).
 Gizli veri, özel anahtar veya kişisel kayıt ekleme.
 
@@ -211,7 +212,7 @@ Gizli veri, özel anahtar veya kişisel kayıt ekleme.
    İkisi de salt okunur kalmalıdır. Başta ve sonda arşiv içeriğiyle karşılaştırılır.
    Eski tekil cihaz raporu, Windows Server veya CI provası yeterli olmaz.
 3. Proje sahibi aynı etiket üzerinden [P29 teslimini](../.github/workflows/p29-teslim.yml)
-   başlatır. `uretim` ve `deneme` özgün çalışmayı belirtir. `raporlar` üç
+   başlatır. `uretim` çalışmayı, `deneme` kümeyi üreten denemeyi belirtir. `raporlar` üç
    platform adını ilgili rapor nesnesine eşleyen tek JSON nesnesidir.
    Teslim yeniden denetimden sonra tek bir `raporlar.json` saklar. Hata
    varsa yeni teslim yapılır. Teslimin kendi çalışma numarasını, küme
@@ -258,6 +259,15 @@ etiket ve içerik tekrar okunmadan başarı kaydedilmez.
 
 ## Kesinti, saklama ve yeniden kabul
 
+**Paketlemeden önceki kesinti (K-519).** GitHub makine vermediği için iptal
+edilen üretimde aynı çalışmada "Re-run failed jobs" seçilir; "Re-run all
+jobs" seçilmez, çünkü etiket yetkisi yinelenemez. En fazla beş deneme
+yapılır. Herhangi bir iş başarısız olduysa veya süresi dolduysa yineleme
+reddedilir: nedeni giderilir, yeni kaynak ve yeni etiketle baştan başlanır.
+`kabul-<run_id>-<deneme>` artefaktı oluştuktan sonra üretim yinelenemez.
+Kararlar kümeyi üreten denemeden sayılır; üretim ikinci denemede bitse de
+ilk yayın kararı `YAYIN 1` olur.
+
 1. Etiket çalışmaları ve toparlama aynı [depo kilidini](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency)
    paylaşır. Etkin iş otomatik iptal edilmez. Bekleyen bir işin yerini
    yenisi alabilir. P29 teslimi ayrı etiket kilidinde salt okunur çalışır.
@@ -275,8 +285,8 @@ etiket ve içerik tekrar okunmadan başarı kaydedilmez.
    ilk çalışmadan itibaren en çok 30 gün içinde yalnız başarısız
    `yayinla` işini aynı sahip yeniden başlatabilir. Üretim ve teslim
    tekrarlanmaz. Taslak henüz oluşmadıysa aynı kimlikten başlayabilir.
-   İlk karardaki `YAYIN 1 UTC` yerine `TOPARLA N UTC` yazılır. N yeni
-   denemedir, zaman önceki kesintiden sonra olmalıdır. Diğer tüm değerler
+   İlk karardaki `YAYIN 1 UTC` yerine `TOPARLA N UTC` yazılır. N, kümeyi
+   üreten denemeden 1 ile başlayan yayın denemesidir, zaman önceki kesintiden sonra olmalıdır. Diğer tüm değerler
    aynı kalır. Her denemenin ayrı onayını ve geçmiş başarısızlıkları
    okumak zorunludur. En fazla 50 deneme kabul edilir. Karar geçmişi
    korunmamışsa veya ilk kabul hiç oluşmamışsa işlem durur.

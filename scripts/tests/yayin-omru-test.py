@@ -98,6 +98,57 @@ class Omur(unittest.TestCase):
                                                 sahip=SAHIP["login"], sahip_id=SAHIP["id"],
                                                 ortam_id=ORTAM["id"], zaman=tarih(-52 + 20 * i)))
 
+    def yinelenen(self, uretim, yayin=1):
+        """Kümeyi `uretim` numaralı deneme üretir; öncekilerde yalnız iptal edilen iş vardır."""
+        self.hazirla(yayin)
+        toplam = uretim + yayin - 1
+        self.bag["run_attempt"] = str(uretim)
+        self.env["GITHUB_RUN_ATTEMPT"] = str(toplam)
+        self.uretim["run_attempt"] = toplam
+        self.kabul["name"] = f"kabul-55-{uretim}"
+        for no in range(yayin - 1, 0, -1):
+            kayit = self.yanitlar.pop(deneme_yolu(no))
+            kayit["jobs"][0]["run_attempt"] = no + uretim - 1
+            self.yanitlar[deneme_yolu(no + uretim - 1)] = kayit
+        for no in range(1, uretim):
+            isler = [dict(name=ad, run_id=55, run_attempt=no, status="completed", head_sha=SHA,
+                          head_branch=self.bag["etiket"], conclusion=sonuc)
+                     for ad, sonuc in (("yetki", "success"), ("uretim (macos-arm64)", "cancelled"),
+                                       ("paketle", "skipped"), ("yayinla", "skipped"))]
+            self.yanitlar[deneme_yolu(no)] = dict(total_count=len(isler), jobs=isler)
+
+    def test_yalniz_iptal_edilen_uretim_yinelenir_ve_karar_sirasi_korunur(self):
+        for uretim, yayin in ((2, 1), (2, 3), (3, 2), (5, 1)):
+            with self.subTest(uretim=uretim, yayin=yayin):
+                self.yinelenen(uretim, yayin)
+                kabul, _, kararlar = self.kararlar()
+                self.assertEqual(kabul["ad"], f"kabul-55-{uretim}")
+                self.assertEqual([k["deneme"] for k in kararlar], list(range(1, yayin + 1)))
+        self.yinelenen(6)
+        with self.assertRaisesRegex(ValueError, "üretim denemesi"):
+            self.kararlar()
+
+    def test_basarisiz_uretim_veya_baslayan_paketleme_yinelenemez(self):
+        self.yinelenen(3)
+        self.reddet(self.bag, *[dict(run_attempt=x) for x in ("0", "1", "2", "4", "03", "")])
+        self.reddet(self.env, dict(GITHUB_RUN_ATTEMPT="2"), dict(GITHUB_RUN_ATTEMPT="4"))
+        for no in (1, 2):
+            liste = self.yanitlar[deneme_yolu(no)]
+            yetki, uretim, paketle, yayinla = liste["jobs"]
+            self.reddet(uretim, *[dict(conclusion=x) for x in ("failure", "timed_out", "success", "neutral", None)],
+                        dict(status="in_progress"), dict(head_sha="f" * 40), dict(head_branch="master"),
+                        dict(run_id=56), dict(run_id="55"))
+            self.reddet(yetki, dict(conclusion="failure"))
+            for is_ in (paketle, yayinla):
+                self.reddet(is_, *[dict(conclusion=x) for x in ("success", "failure", "cancelled")],
+                            dict(name="baska"))
+            self.reddet(liste, dict(total_count=5), dict(total_count=True), dict(total_count=0, jobs=[]),
+                        dict(total_count=5, jobs=liste["jobs"] + [paketle]))
+        # Önceki denemeden kalan küme varsa hangisinin onaylandığı belirsizdir.
+        eski = dict(self.kabul, id=99, name="kabul-55-1")
+        self.reddet(self.yanitlar["/actions/runs/55/artifacts?per_page=100"],
+                    dict(total_count=2, artifacts=[eski, self.kabul]))
+
     def test_on_surum_p29_kararina_donusmez(self):
         self.reddet(self.onaylar[0], dict(comment=self.onaylar[0]["comment"].replace(P29, "ON-SURUM")))
         self.hazirla(2, etiket="v0.0.0-rc.9")

@@ -71,7 +71,7 @@ jobs:
     # Elle başlatılan derleme koruma anahtarı alamaz. Etikette yetki işi zorunlu.
     if: >-
       !cancelled() &&
-      ((github.event_name == 'push' && github.run_attempt == '1' && needs.yetki.result == 'success') ||
+      ((github.event_name == 'push' && needs.yetki.result == 'success') ||
        (github.event_name == 'workflow_dispatch' && github.ref_type == 'branch' && !inputs.yalniz_koruma && needs.yetki.result == 'skipped'))
     needs: yetki
     # K-317: üç platform; açık depoda GitHub'ın kendi makineleri (self-hosted yasak).
@@ -126,7 +126,7 @@ jobs:
   # K-484: aynı olay ve kaynağın üç işi geçmeden yayın izni verilmez.
   kurulum:
     needs: yetki
-    if: github.event_name == 'push' && github.run_attempt == '1' && github.event.created && startsWith(github.ref, 'refs/tags/v')
+    if: github.event_name == 'push' && github.event.created && startsWith(github.ref, 'refs/tags/v')
     permissions:
       contents: read
       actions: read
@@ -134,7 +134,7 @@ jobs:
 
   bellek:
     needs: yetki
-    if: github.event_name == 'push' && github.run_attempt == '1' && github.event.created && startsWith(github.ref, 'refs/tags/v')
+    if: github.event_name == 'push' && github.event.created && startsWith(github.ref, 'refs/tags/v')
     uses: ./.github/workflows/soak.yml
 
   paketle:
@@ -150,9 +150,9 @@ jobs:
       kume: ${{ steps.muhur.outputs.kume }}
       artefakt: ${{ steps.sakla.outputs.artifact-id }}
       ozet: ${{ steps.sakla.outputs.artifact-digest }}
+      # K-519: yayın işi yinelense de kümeyi üreten deneme değişmez.
+      deneme: ${{ github.run_attempt }}
     steps:
-      - name: Yalnız ilk üretim paketlenir
-        run: test "$GITHUB_RUN_ATTEMPT" = 1
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.sha }}
@@ -220,6 +220,7 @@ jobs:
     env:
       ON_RC: ${{ needs.yetki.outputs.rc }}
       KUME_SHA: ${{ needs.paketle.outputs.kume }}
+      URETIM_DENEME: ${{ needs.paketle.outputs.deneme }}
       KABUL_ID: ${{ needs.paketle.outputs.artefakt }}
       KABUL_SHA: ${{ needs.paketle.outputs.ozet }}
       ZEE_RC_ACIK_ANAHTAR: ${{ vars.ZEE_RC_ACIK_ANAHTAR }}

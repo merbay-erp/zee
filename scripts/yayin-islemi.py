@@ -96,7 +96,7 @@ def baglar(kume, kimlik, onaylar):
     iste(kimlik["rc_acik"] and kimlik["imzaci"]["islem"] == "etkinlestir", "RC kaydı")
     kume_sha = ozet(kodla(kume))
     kabul, p29 = kimlik["kabul"], kimlik["p29"]
-    iste(kume["sema"] == "zee-yayin-kumesi-1" and kume["run_attempt"] == "1"
+    iste(kume["sema"] == "zee-yayin-kumesi-1" and re.fullmatch("[1-5]", kume["run_attempt"])
          and kume["run_id"] == str(sayi(kabul["run_id"])), "özgün üretim")
     izin = kimlik["etiket_izni"]
     iste(sayi(izin["sahip_id"]) == KORUMA["SAHIP_ID"] and sayi(izin["ortam_id"])
@@ -261,7 +261,7 @@ def yayinla(kok, kume, kimlik, onaylar, son_kontrol, *, asama):
          and os.environ["GITHUB_REPOSITORY_ID"] == DEPO_ID and os.environ["GITHUB_EVENT_NAME"] == "push"
          and os.environ["GITHUB_REF"] == "refs/tags/" + etiket and os.environ["GITHUB_SHA"] == kume["sha"]
          and os.environ["GITHUB_RUN_ID"] == kume["run_id"]
-         and os.environ["GITHUB_RUN_ATTEMPT"] == str(onaylar[-1]["deneme"])
+         and os.environ["GITHUB_RUN_ATTEMPT"] == str(onaylar[-1]["deneme"] + int(kume["run_attempt"]) - 1)
          and os.getenv("GH_TOKEN") and not os.getenv("ZEE_KORUMA_TOKEN"), "yayın işi ve erişim")
     dosyalar = paketler(kume)
     dizin = kok / "yayin"

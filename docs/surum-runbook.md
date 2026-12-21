@@ -82,6 +82,9 @@ atlanmaz.
    LSP kimlik eşliği ve `didOpen` sonrasında aynı belge için tek `A001`
    tanısı aranır. Linux bellek deneyi 1.800 saniyedir. Başarısız işte
    neden giderilmeden yayın yoktur. Kaynak değişirse ikinci adıma dön.
+   GitHub bir üretim işine makine vermeyip iptal ederse yalnız iptal
+   edilen işler [K-519 koşullarıyla](yayin-kabulu.md#kesinti-saklama-ve-yeniden-kabul)
+   aynı çalışmada yinelenir. Başarısız iş bu yolla geçilemez.
 6. **Paket ve yayın.** `paketle` üç başarılı işin ardından [yayın kümesini](../scripts/yayin-kumesi.py)
    beş raporla karşılaştırır. Her platformun `dil` ve `dillsp` özetleri
    ilgili tatbikatlarla eşleşmelidir. Windows ikililerinin son eki

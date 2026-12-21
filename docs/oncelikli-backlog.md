@@ -1,5 +1,14 @@
 # zee — V1 öncesi öncelikli mühendislik backlog'u
 
+## K-519 · 21 Aralık 2026 · Yarıda kesilen üretimin yinelenmesi
+
+**Kod ve testler tamam; canlı üretimde henüz denenmedi.** GitHub'ın makine
+vermediği iki iş yüzünden sağlam bir etiket yayınsız kaldı. Üretim artık
+yalnız iptal edilen iş için ve paketleme başlamadan yinelenebilir.
+Başarısız iş, başlamış paketleme, ikinci küme ve altıncı deneme reddedilir
+([ADR-156 K-519](../adr/156-yayin-kanali-ve-yayinci-anahtari.md)).
+Kanıt: `yayin-omru-test.py`, `yayin-kabul-test.py` ve `yayin_imzasi_testi`.
+
 ## K-517 · 21 Aralık 2026 · İlk kararlı sürüm v1.0.2
 
 **Sahip kararı kaydedildi; yayın bekliyor.** `v1.0.1` etiketinin üç
