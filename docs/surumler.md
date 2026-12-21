@@ -5,6 +5,17 @@
 Her sürüm: ne eklendi, ne değişti, neyin sözü verildi. Kırıcı değişiklik
 sessizce yapılamaz (master plan bölüm 23) — burada duyurulur.
 
+## 21 Aralık 2026 — v1.0.1 etiketlendi, geliştirme hattı 1.1.0-dev (geliştirme)
+
+`v1.0.1` etiketi iki güvenlik düzeltmesini taşıyan kaynağa atıldı.
+Paketler üretildi; üç sistemdeki kurulum kabulü ve son yayın onayı
+bekleniyor. Yayımlanana kadar indirilebilir son sürüm v1.0.0-rc.5'tir.
+
+Etiketin ardından kaynak ağacı 1.1.0-dev serisine geçti. Sitedeki
+tarayıcı çalışma alanının derleyicisi ve dil referansı bu kaynakla
+yeniden üretildi; dil davranışı değişmedi. Yol haritası ve geliştirici
+araçları sayfası son etiketi ve son yayımlanan sürümü ayrı gösterir.
+
 ## 20 Aralık 2026 — İki güvenlik düzeltmesi ve 1.0.1 (geliştirme)
 
 İç incelemede bulunan iki çalışma zamanı kusuru giderildi. `v1.0.0`
@@ -25,9 +36,6 @@ Zee kaynağında değişiklik gerekmez; düzeltmeyi taşıyan derleyiciye
 geçmek yeterlidir. Herkese açık rotada `oturum` sözlüğüne göre karar
 veren programlar, geçişe kadar ilgili rotaya `oturum gerekli` yazarak
 korunur.
-
-Sitedeki tarayıcı çalışma alanının derleyicisi iki düzeltmeyi taşıyan
-1.0.1 kaynağıyla yeniden üretildi.
 
 ## 18 Aralık 2026 — TLS üzerinde büyük blok okuması (geliştirme)
 
