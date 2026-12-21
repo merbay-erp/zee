@@ -11,6 +11,16 @@ Kampanya, kapı, prova, etiket yetkisi, üç P29 raporu ve yayın onayı yeni
 kaynakta baştan alınır. Etiketten yayına kadar master'a birleştirme
 yapılmaz ([sürüm günü sırası](surum-runbook.md)).
 
+## K-516 · 21 Aralık 2026 · Yüzde kodlu NUL
+
+**Kapalı.** Ürün H'nin bayt fuzz'ı (GB-235): ham NUL reddedilirken `%00`
+çözümünden doğan U+0000 sorgu ve form alanına geçiyordu. İncelemede çok
+parçalı formun metin alanının ham NUL'u da geçirdiği görüldü.
+[ADR-054 eki](../adr/054-strict-form-url-kodlamasi.md) iki yolda da
+400 ister. `yuzde-kodlu-nul` [regresyon vakası](semantic-regresyon-korpusu.md)
+düzeltme öncesi düşer. JSON metnindeki `\u0000` kapsam dışıdır ve
+ölçülmedi. `v1.0.1` etiketinin kaynağı etkilenir.
+
 ## K-515 · 20 Aralık 2026 · İlk kararlı sürüm v1.0.1
 
 **Sahip kararı kaydedildi; yayın bekliyor.** `v1.0.0` etiketi

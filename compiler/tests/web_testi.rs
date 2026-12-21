@@ -298,6 +298,12 @@ fn bozuk_yuzde_kodlamasi_ve_utf8_formu_400_ile_reddedilir() {
         "GET /form?ad=%C3%28",
         "GET /form?ad=%FF",
         "POST /form\nad=%GG",
+        // K-516: yüzde çözümünden doğan NUL ham NUL gibi reddedilir.
+        "GET /form?ad=a%00b",
+        "GET /form?a%00d=deger",
+        "GET /form?ad=%00",
+        "POST /form\nad=a%00b",
+        "PUT /form\nad=a%00b",
     ] {
         let (durum, _) = istek_parcala(istek).expect_err("bozuk form kabul edilmemeli");
         assert_eq!(durum, 400, "{istek}");
@@ -314,6 +320,18 @@ GET \"/form\" adresine istek geldiğinde
         io.sunucu_yanitlari[0].1,
         "istek formunda geçersiz yüzde kodlaması"
     );
+
+    let io = sunucuyla(kaynak, vec!["GET /form?ad=a%00b"]);
+    assert_eq!(io.sunucu_durumlari, vec![400]);
+    assert_eq!(
+        io.sunucu_yanitlari[0].1,
+        "istek formu NUL karakteri taşıyamaz"
+    );
+    // `%2500` çözümü "%00" metnidir; ikinci kez çözülmez.
+    let (_, _, veriler) = istek_parcala("GET /form?ad=%2500").expect("yazılı kaçış geçerli");
+    assert!(veriler
+        .iter()
+        .any(|(ad, deger)| ad == "ad" && deger == "%00"));
 }
 
 #[test]

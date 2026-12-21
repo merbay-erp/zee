@@ -36,6 +36,23 @@ CSRF ve iş kuralı katmanları aynı girdiye ilişkin farklı anlam kurabilirdi
 - **Yalnız gerçek TCP parser'ında doğrulamak:** yüzde kodlama HTTP framing
   değil form semantiğidir; hermetik adaptör de aynı davranışı taşımalıdır.
 
+## Ek — K-516: çözülmüş NUL (21 Aralık 2026)
+
+HTTP katmanı ham NUL baytını reddediyordu, ama `%00` çözümünden doğan
+U+0000 sorgu ve form alanının adına ya da değerine geçiyordu. Çok
+parçalı formun metin alanı ham NUL'u da geçiriyordu. Rota bu metni
+veritabanına yazdığında PostgreSQL reddediyor ve her istek günlüğe bir
+hata satırı düşürüyordu; değeri yankılayan sayfa NUL'u yanıta taşıyordu.
+
+Sorgu ve form alanının adı ya da değeri yüzde çözümünden sonra U+0000
+taşıyorsa istek HTTP 400'dür. Çok parçalı formun metin alanı da aynı
+kurala uyar. Rota gövdesi çalışmaz. `%2500` çözümü `%00` metnidir ve
+geçerlidir; ikinci kez çözülmez. Dosya parçasının baytları etkilenmez.
+
+NUL'u silmek reddedildi: alanın anlamını sessizce değiştirir. Öbür
+denetim karakterleri kapsam dışıdır; satır sonu ve sekme metin alanında
+geçerlidir. JSON metnindeki `\u0000` bu kararla değişmez.
+
 ## Sonuçlar
 
 - Geçerli Türkçe UTF-8 yüzde kodlaması ve `+` davranışı değişmez.

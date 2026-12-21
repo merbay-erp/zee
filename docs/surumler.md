@@ -12,6 +12,16 @@ etiketten sonra ana dal ilerlediği için yayın denetimi tamamlanamıyor.
 Kaynak ağacı 1.0.2'ye geçti. Yayımlanana kadar indirilebilir son sürüm
 v1.0.0-rc.5'tir. Zee projelerinde değişiklik gerekmez.
 
+## 21 Aralık 2026 — Formda kodlanmış NUL reddedilir (geliştirme)
+
+Sorgu ya da form alanındaki `%00` artık HTTP 400 alır; rota gövdesi
+çalışmaz. Çok parçalı formun metin alanındaki NUL baytı da aynı yanıtı
+alır. Önceki sürümlerde bu karakter alanın değerine geçiyor, veritabanına
+yazılırken reddedilip günlüğe hata satırı düşürüyordu
+([ADR-054 eki](../adr/054-strict-form-url-kodlamasi.md)). v1.0.0-rc.5 ve
+önceki sürüm adayları etkilenir. Zee kaynağında değişiklik gerekmez;
+düzeltmeyi taşıyan derleyiciye geçmek yeterlidir.
+
 ## 21 Aralık 2026 — v1.0.1 etiketlendi, geliştirme hattı 1.1.0-dev (geliştirme)
 
 `v1.0.1` etiketi iki güvenlik düzeltmesini taşıyan kaynağa atıldı.
