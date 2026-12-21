@@ -34,6 +34,8 @@ jobs:
     timeout-minutes: 10
     outputs:
       rc: ${{ steps.kontrol.outputs.rc }}
+      # K-521: yeniden çalıştırılan denemede önceki onaylar okunamaz; izin buradan taşınır.
+      izin: ${{ steps.kontrol.outputs.izin }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -191,6 +193,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           ZEE_RC_ACIK_ANAHTAR: ${{ vars.ZEE_RC_ACIK_ANAHTAR }}
           ON_RC: ${{ needs.yetki.outputs.rc }}
+          ETIKET_IZNI: ${{ needs.yetki.outputs.izin }}
         run: python3 -I -B scripts/yayin-kabul.py muhur
       - name: Tek değişmez paket kümesini sakla
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -219,6 +222,7 @@ jobs:
       contents: write
     env:
       ON_RC: ${{ needs.yetki.outputs.rc }}
+      ETIKET_IZNI: ${{ needs.yetki.outputs.izin }}
       KUME_SHA: ${{ needs.paketle.outputs.kume }}
       URETIM_DENEME: ${{ needs.paketle.outputs.deneme }}
       KABUL_ID: ${{ needs.paketle.outputs.artefakt }}

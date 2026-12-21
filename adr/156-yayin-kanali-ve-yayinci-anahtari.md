@@ -177,12 +177,10 @@ işlemler durur. İmza ile kapı arasındaki güven sınırı yetkili yerel
 imzacı ve incelemeli kaynak geçmişidir.
 
 Bir etiketten yalnız bir küme üretilebilir (K-519). Depo genelinde
-tek bir etiket çalışması ilerler. İlk onay ve her toparlama kararı
-aynı SHA, küme, taşıma kimlikleri ve kararlı sürümde P29 raporlarına
-bağlıdır. Kararlar yalnız belirttikleri denemede kullanılabilir.
-Önceki başarısız yayın işi ve eksiksiz karar geçmişi doğrulanmadan
-toparlama yapılamaz. Ayrı üretim, geçmiş kararı kullanma, varlık
-silme ve üzerine yazma yolu yoktur.
+tek bir etiket çalışması ilerler. Yayın kararı aynı SHA, küme, taşıma
+kimlikleri ve kararlı sürümde P29 raporlarına bağlıdır. K-521 ile yayın
+işinin yinelenmesi (toparlama) kapatıldı. Ayrı üretim, geçmiş kararı
+kullanma, varlık silme ve üzerine yazma yolu yoktur.
 
 Görünürlükten önce üç arşiv, dış özet listesi, onaylar ve makbuz
 geri okunur. Makbuz dosyaları önceki denemeleri bağlar. Son makbuzun
@@ -227,6 +225,32 @@ bitmeden küme oluşmaz.
 
 Reddedilen seçenekler: etiketi silip yeniden atmak, denetimi kaldırmak
 ve başarısız işlerin de yinelenmesine izin vermek.
+
+## K-521 · 21 Aralık 2026 · Yinelenen denemede onay kaydı
+
+**Kabul edildi.** `v1.0.3` üretiminde GitHub macOS tatbikatına makine vermedi.
+K-519 ile yalnız o iş yinelendi ve bütün işler geçti. Ancak mühürleme
+"tek koruma izni" diyerek durdu: GitHub, yeniden çalıştırılan denemede önceki
+denemelerin ortam onaylarını onay geçmişi uç noktasında göstermiyor. Tek
+denemeli çalışmalarda aynı uç nokta onayı gösterir. K-519 testleri bu
+davranışı yanlış modellemişti; canlı kayıt düzeltmenin kaynağıdır.
+
+- Etiket iznini yalnız ilk denemedeki `yetki` işi GitHub'dan okur ve doğrular.
+  Doğrulanan izin kanonik JSON olarak iş çıktısına yazılır. GitHub başarılı
+  işin çıktısını yinelenen denemeye taşır (`v1.0.3` kaydında görüldü).
+- Mühürleme, P29 kararı ve yayın bu kaydı ister. Onay görünüyorsa kayıtla
+  birebir eşleşmelidir. Kayıt beklenen tek biçime (sahip, koruma ortamı,
+  `ETIKET` metni) eşit olmalıdır. Onay listesinin boş gelmesi yalnız
+  yinelenen üretimde kabul edilir.
+- Yayın kararı yalnız o denemede görünen tek `YAYIN 1` onayıdır. Önceki
+  yayın kararları okunamadığından toparlama zinciri doğrulanamaz; yayın işi
+  yinelenmez. Yinelenebilir yayın ayrı tasarım ve canlı prova ister.
+
+Güven sınırı: iş çıktısı yalnız etiketlenmiş iş akışının `yetki` adımınca
+yazılabilir. Bu, aynı iş akışına ve koda duyulan güvenle sınırlıdır.
+Reddedilen seçenek: izni sonraki denemede yeniden istemek; GitHub başarılı
+`yetki` işini yinelemez ve "hepsini yeniden çalıştır" etiket yetkisini
+yeniden doğuramaz.
 
 ## K-509 · Bash 3.2'de hata çıkışı (17 Aralık 2026)
 

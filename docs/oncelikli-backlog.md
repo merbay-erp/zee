@@ -9,6 +9,24 @@ geçerlidir. Riskler açık kalır; muafiyetler başarılı test sayılmaz.
 Kampanya, kapı, prova, etiket yetkisi, üç P29 raporu ve yayın onayı yeni
 kaynakta baştan alınır.
 
+## K-522 · 21 Aralık 2026 · İlk kararlı sürüm v1.0.4
+
+**Sahip kararı kaydedildi; yayın bekliyor.** `v1.0.3` paketleri üretildi ama
+mühürlenemedi (K-521); kaynakta kusur bulunmadı. İlk kararlı sürüm `v1.0.4`tür;
+K-494, K-499 ve K-503 aynı kapsamla geçerlidir. Riskler açık kalır. Kampanya,
+kapı, prova, etiket yetkisi, üç P29 raporu ve yayın onayı yeni kaynakta
+baştan alınır.
+
+## K-521 · 21 Aralık 2026 · Yinelenen denemede onay kaydı
+
+**Kod ve testler tamam; canlı üretimde henüz denenmedi.** `v1.0.3` üretimi
+macOS kesintisinden sonra yinelendi, bütün işler geçti, ama mühürleme
+GitHub'ın önceki denemenin onayını göstermemesi yüzünden durdu. Etiket izni
+artık ilk denemenin `yetki` işinden taşınır; yayın işinin yinelenmesi
+(`TOPARLA`) kapatıldı ([ADR-156 K-521](../adr/156-yayin-kanali-ve-yayinci-anahtari.md)).
+Yeni test eski kodda canlıdaki iletiyle düşer. **Açık:** yinelenebilir
+yayın için önceki kararı değişmez kayda bağlayan tasarım ve canlı prova.
+
 ## K-520 · 21 Aralık 2026 · Soket devri testinde 3 numaralı tanımlayıcı
 
 **Kapandı; yalnız test yardımcısı değişti.** Tam test koşusunda systemd

@@ -196,6 +196,10 @@ class Kabul(unittest.TestCase):
             return deepcopy(self.yanitlar[yol])
         return self.depo(yol)
 
+    def izin_kaydi(self, yorum=None):
+        return ARAC["OMUR"]["izin_kaydi"](dict(sahip_id=SAHIP["id"], ortam_id=30,
+                                               yorum=yorum or f"ETIKET 55 {ETIKET} {TEST_SHA} {RC}"))
+
     def yorum(self):
         return (f"YAYIN 1 {self.an:%Y-%m-%dT%H:%M:%SZ} {TEST_SHA} {self.kume_sha} 100 "
                 f"{'4'*64} P29 66 101 {'5'*64} {OZET(self.rapor.read_bytes())}")
@@ -309,6 +313,7 @@ class Kabul(unittest.TestCase):
         cevre = dict(self.env, GITHUB_EVENT_NAME="push", GITHUB_RUN_ID="55", GITHUB_ACTIONS="true",
                      GITHUB_REPOSITORY_ID="1425133154", GH_TOKEN="deneme", ON_RC=RC,
                      KUME_SHA=self.kume_sha, URETIM_DENEME="1", ZEE_RC_ACIK_ANAHTAR="test",
+                     ETIKET_IZNI=self.izin_kaydi(),
                      GITHUB_OUTPUT=str(self.kok.parent / "cikti"))
         yerel = dict(sha=TEST_SHA, tree=AGAC, clean=True)
         beyan = dict(master_sha256="7"*64, manifest_sha256="8"*64, imzaci={"islem": "etkinlestir"})
@@ -360,11 +365,30 @@ class Kabul(unittest.TestCase):
             adim("muhur")
         self.assertFalse((self.kok / "kume.json").exists())
         isler[0]["conclusion"] = "cancelled"
+        # GitHub yinelenen denemede önceki denemenin ortam onaylarını göstermez (K-521).
+        self.yanitlar["/actions/runs/55/approvals"].remove(self.etiket_izni)
+        for kayit in (None, "", self.izin_kaydi(f"ETIKET 56 {ETIKET} {TEST_SHA} {RC}"),
+                      self.izin_kaydi().replace("30", "31")):
+            with patch.dict(cevre, ETIKET_IZNI=kayit or ""), self.assertRaises(ValueError):
+                adim("muhur")
+        self.assertFalse((self.kok / "kume.json").exists())
         sonuc = adim("muhur")
         kume = json.loads((self.kok / "kume.json").read_bytes())
         self.assertEqual(kume, dict(self.kume, run_attempt="2"))
         self.assertEqual(sonuc["kume"], OZET(KODLA(kume)))
         self.assertFalse(depo.yazma)
+
+    def test_ilk_denemede_onay_kaydi_bos_olamaz(self):
+        """Boş onay geçmişi yalnız yinelenen üretimde olağandır; ilk denemede ret."""
+        _, cevre, adim = self.akis()
+        self.yanitlar["/actions/runs/55/approvals"].remove(self.etiket_izni)
+        for komut in ("muhur", "onay"):
+            with self.subTest(komut=komut), self.assertRaisesRegex(ValueError, "koruma izni"):
+                adim(komut)
+        self.yanitlar["/actions/runs/55/approvals"].append(self.etiket_izni)
+        with patch.dict(cevre, ETIKET_IZNI=self.izin_kaydi().replace("ETIKET 55", "ETIKET 56")), \
+                self.assertRaisesRegex(ValueError, "izni kaydı"):
+            adim("onay")
 
     def test_kabulden_makbuza_ayni_onay_ve_ayni_baytlar(self):
         depo, cevre, adim = self.akis()

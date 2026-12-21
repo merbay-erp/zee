@@ -140,7 +140,7 @@ def korumalari_denetle(okuyucu):
 def baglar(kok, env, bag):
     kume, kabul, p29, onaylar = son(kok, bag, env["KUME_SHA"], env, api=API)
     beyan = YETKI["etiket_beyani"](env, bag["rc_sha256"])
-    kimlik = dict(etiket_izni=OMUR["etiket_izni"](API, bag),
+    kimlik = dict(etiket_izni=OMUR["etiket_izni"](API, bag, env["ETIKET_IZNI"]),
                   etiket_nesnesi=YETKI["git"]("rev-parse", env["GITHUB_REF"]),
                   kabul=kabul, p29=p29, master_sha256=beyan["master_sha256"],
                   imzaci=beyan["imzaci"], manifest_sha256=beyan["manifest_sha256"],
@@ -213,11 +213,12 @@ def main(komut, env):
     if komut in ("on", "muhur"):
         iste(komut == "muhur" or uretim == "1", "etiket yetkisi yinelenemez")
         OMUR["uretim_denemesi"](API, bag)
-        OMUR["etiket_izni"](API, bag)
+        izin = OMUR["etiket_izni"](API, bag, None if komut == "on" else env["ETIKET_IZNI"])
     iste(kaynak["tree"] == bag["tree"], "ağaç kimliği")
     if komut == "on":
         korumalari_denetle(okuyucu)
         cikti(env, "rc", rc)
+        cikti(env, "izin", OMUR["izin_kaydi"](izin))
         return
     iste(env["ON_RC"] == rc, "etiket öncesi RC yetkisi farklı")
     if komut == "muhur":
@@ -228,7 +229,7 @@ def main(komut, env):
         with open(env["GITHUB_STEP_SUMMARY"], "a") as f:
             print(f"Yayın kümesi SHA-256 `{ozet(veri)}`\n\n```json\n{veri.decode()}\n```", file=f)
     elif komut == "onay":
-        OMUR["etiket_izni"](API, bag)
+        OMUR["etiket_izni"](API, bag, env["ETIKET_IZNI"])
         _, p29, _ = OMUR["kararlar"](API, bag, env["KUME_SHA"], env, islem_denetle)
         cikti(env, "teslim", p29["run_id"] if p29 else "")
         cikti(env, "rapor_id", p29["id"] if p29 else "")

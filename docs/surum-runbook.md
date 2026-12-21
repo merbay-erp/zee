@@ -39,9 +39,9 @@ atlanmaz.
 
    K-515 ile proje sahibi 20 Aralık 2026'da bu kararları aynı kapsamla
    `v1.0.1` için, K-517 ile 21 Aralık 2026'da `v1.0.2` için,
-   K-518 ile aynı gün `v1.0.3` için onayladı. `v1.0.0`, `v1.0.1` ve `v1.0.2`
-   etiketleri yayınsız kaldı; aşağıdaki maddeler ilk kararlı sürüm
-   `v1.0.3` için uygulanır.
+   K-518 ve K-522 ile aynı gün `v1.0.3` ve `v1.0.4` için onayladı.
+   `v1.0.0`–`v1.0.3` etiketleri yayınsız kaldı; aşağıdaki maddeler ilk
+   kararlı sürüm `v1.0.4` için uygulanır.
 
    - K-502 ile asgari hedefler Ubuntu 24.04 x86_64, macOS 15 arm64
      ve Windows 10 22H2 x64 masaüstü istemcisidir. K-506 ile imzalı
@@ -103,8 +103,7 @@ atlanmaz.
    rapor, arşiv, RC ve yetki eşliğini yeniden doğruladıktan sonra üç
    arşivi ve `ZEE-PAKETLERI.sha256` dosyasını yeniden üretmeden
    önce taslağa yükler. [K-508 karar biçimini ve kesinti sırasını](yayin-kabulu.md)
-   izle. Yalnız başarısız `yayinla` işi için yeni sahip onayıyla devam
-   edilebilir. Kayıp, çakışma veya süre aşımında dur. Aynı etiketi
+   izle. `yayinla` yinelenmez; başarısız yayın yeni sürüm ister (K-521). Kayıp, çakışma veya süre aşımında dur. Aynı etiketi
    değiştirme. [ADR-156](../adr/156-yayin-kanali-ve-yayinci-anahtari.md)
    gereği makbuz ve kabul tekrar doğrulanmadan görünürlük açılamaz.
 7. **Kayıt.** Yayın ve tatbikat kimliklerini, imza ve paket kanıtını S'ye

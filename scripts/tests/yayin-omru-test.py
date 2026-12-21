@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""K-508. Yalıtılmış GitHub yanıtlarıyla saklama, karar ve toparlama zincirini sına."""
+"""K-508, K-521. Yalıtılmış GitHub yanıtlarıyla saklama, karar ve yineleme sınırlarını sına."""
 from copy import deepcopy
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -82,21 +82,29 @@ class Omur(unittest.TestCase):
             with self.subTest(fark=fark), patch.dict(hedef, fark), self.assertRaises(ValueError):
                 self.kararlar()
 
-    def test_ilk_yayin_ve_kesintilerden_sonra_ayni_kume_ve_teslim(self):
-        for no in (1, 2, 3):
-            with self.subTest(deneme=no):
-                self.hazirla(no)
-                self.onaylar.reverse()  # REST sırası karar sırası olmayabilir.
-                kabul, teslim, kararlar = self.kararlar()
-                self.assertEqual(kabul, dict(id=100, ad="kabul-55-1", run_id=55, sha256=KABUL, boyut=4096,
-                                           olusturma=tarih(-180), bitis=tarih(90 * 1440 - 180)))
-                self.assertEqual(teslim, dict(id=200, ad="p29-66", run_id=66, sha256=TESLIM, boyut=4096,
-                                            olusturma=tarih(-120), bitis=tarih(90 * 1440 - 120), rapor_sha256=RAPOR))
-                self.assertEqual([k["deneme"] for k in kararlar], list(range(1, no + 1)))
-                for i, karar in enumerate(kararlar):
-                    self.assertEqual(karar, dict(deneme=i + 1, yorum=self.onaylar[-i - 1]["comment"],
-                                                sahip=SAHIP["login"], sahip_id=SAHIP["id"],
-                                                ortam_id=ORTAM["id"], zaman=tarih(-52 + 20 * i)))
+    def test_ilk_yayin_kararinin_kume_ve_teslimi(self):
+        self.onaylar.reverse()
+        kabul, teslim, kararlar = self.kararlar()
+        self.assertEqual(kabul, dict(id=100, ad="kabul-55-1", run_id=55, sha256=KABUL, boyut=4096,
+                                   olusturma=tarih(-180), bitis=tarih(90 * 1440 - 180)))
+        self.assertEqual(teslim, dict(id=200, ad="p29-66", run_id=66, sha256=TESLIM, boyut=4096,
+                                    olusturma=tarih(-120), bitis=tarih(90 * 1440 - 120), rapor_sha256=RAPOR))
+        self.assertEqual(kararlar, [dict(deneme=1, yorum=self.onaylar[0]["comment"], sahip=SAHIP["login"],
+                                         sahip_id=SAHIP["id"], ortam_id=ORTAM["id"], zaman=tarih(-52))])
+
+    def test_yayin_isi_yinelenemez(self):
+        """K-521: GitHub yinelenen denemede yalnız o denemenin onayını gösterir.
+
+        Önceki yayın kararı okunamadığından toparlama zinciri doğrulanamaz; her
+        biçimde yeni sürüm gerekir.
+        """
+        for no in (2, 3):
+            self.hazirla(no)
+            for gorunen in (self.onaylar[-1:], list(self.onaylar)):
+                with self.subTest(deneme=no, gorunen=len(gorunen)), \
+                        patch.dict(self.yanitlar, {ONAYLAR: gorunen}), \
+                        self.assertRaisesRegex(ValueError, "yayın işi yinelenemez"):
+                    self.kararlar()
 
     def yinelenen(self, uretim, yayin=1):
         """Kümeyi `uretim` numaralı deneme üretir; öncekilerde yalnız iptal edilen iş vardır."""
@@ -117,13 +125,19 @@ class Omur(unittest.TestCase):
                                        ("paketle", "skipped"), ("yayinla", "skipped"))]
             self.yanitlar[deneme_yolu(no)] = dict(total_count=len(isler), jobs=isler)
 
-    def test_yalniz_iptal_edilen_uretim_yinelenir_ve_karar_sirasi_korunur(self):
-        for uretim, yayin in ((2, 1), (2, 3), (3, 2), (5, 1)):
-            with self.subTest(uretim=uretim, yayin=yayin):
-                self.yinelenen(uretim, yayin)
+    def test_yalniz_iptal_edilen_uretim_yinelenir_ve_yayin_ayni_denemede(self):
+        for uretim in (2, 3, 5):
+            with self.subTest(uretim=uretim):
+                self.yinelenen(uretim)
                 kabul, _, kararlar = self.kararlar()
                 self.assertEqual(kabul["ad"], f"kabul-55-{uretim}")
-                self.assertEqual([k["deneme"] for k in kararlar], list(range(1, yayin + 1)))
+                self.assertEqual([k["deneme"] for k in kararlar], [1])
+        for uretim, yayin in ((2, 2), (3, 2)):
+            self.yinelenen(uretim, yayin)
+            with self.subTest(uretim=uretim, yayin=yayin), \
+                    patch.dict(self.yanitlar, {ONAYLAR: self.onaylar[-1:]}), \
+                    self.assertRaisesRegex(ValueError, "yayın işi yinelenemez"):
+                self.kararlar()
         self.yinelenen(6)
         with self.assertRaisesRegex(ValueError, "üretim denemesi"):
             self.kararlar()
@@ -151,7 +165,7 @@ class Omur(unittest.TestCase):
 
     def test_on_surum_p29_kararina_donusmez(self):
         self.reddet(self.onaylar[0], dict(comment=self.onaylar[0]["comment"].replace(P29, "ON-SURUM")))
-        self.hazirla(2, etiket="v0.0.0-rc.9")
+        self.hazirla(1, etiket="v0.0.0-rc.9")
         del self.yanitlar["/actions/runs/66"], self.yanitlar["/actions/runs/66/artifacts?per_page=100"]
         self.assertIsNone(self.kararlar()[1])
         for karar in self.onaylar:
@@ -159,32 +173,13 @@ class Omur(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "ön sürüm"):
             self.kararlar()
 
-    def test_toparlama_onay_gecmisini_atlayamaz_veya_tekrarlayamaz(self):
-        self.hazirla(3)
-        ilk, ikinci, son = self.onaylar
-        self.reddet(self.yanitlar, *[{ONAYLAR: liste} for liste in (
-            [], [son], [ilk, son], [ilk, ilk, son], [ilk, ikinci, ikinci], [ilk, ikinci, son, son])])
-        self.reddet(ilk, dict(comment=ilk["comment"].replace("YAYIN", "TOPARLA")))
-        self.reddet(son, *[dict(comment=son["comment"].replace("TOPARLA 3", yeni))
-                           for yeni in ("YAYIN 3", "TOPARLA 0", "TOPARLA 4", "TOPARLA 03")])
-        self.reddet(self.env, dict(GITHUB_RUN_ATTEMPT="1"), dict(GITHUB_RUN_ATTEMPT="51"))
-        self.reddet(self.bag, dict(run_attempt="3"), dict(sha="." * 40))
-
-    def test_toparlama_eksik_veya_basarili_isten_surdurulemez(self):
-        self.hazirla(3)
-        for no in (1, 2):
-            liste = self.yanitlar[deneme_yolu(no)]
-            islem = liste["jobs"][0]
-            for durum in ("cancelled", "timed_out"):
-                with patch.dict(islem, conclusion=durum):
-                    self.assertEqual(len(self.kararlar()[2]), 3)
-            self.reddet(liste, dict(total_count=2), dict(total_count=True), dict(total_count=0, jobs=[]),
-                        dict(total_count=2, jobs=[islem, islem]))
-            self.reddet(islem, dict(name="paketle"), dict(run_attempt=7), dict(run_attempt=True),
-                        dict(run_id=88), dict(run_id=55.0),
-                        dict(conclusion="success"), dict(conclusion="skipped"), dict(status="in_progress"),
-                        dict(head_sha="f" * 40), dict(head_branch="master"))
-        self.reddet(liste, dict(total_count=2, jobs=[islem, dict(islem, name="paketle")]))
+    def test_gorunen_karar_tek_ve_ilk_yayin_olmali(self):
+        ilk = self.onaylar[0]
+        self.reddet(self.yanitlar, *[{ONAYLAR: liste} for liste in ([], [ilk, ilk])])
+        self.reddet(ilk, *[dict(comment=ilk["comment"].replace("YAYIN 1", yeni))
+                           for yeni in ("TOPARLA 1", "YAYIN 2", "YAYIN 0", "YAYIN 01")])
+        self.reddet(self.env, dict(GITHUB_RUN_ATTEMPT="2"), dict(GITHUB_RUN_ATTEMPT="51"))
+        self.reddet(self.bag, dict(run_attempt="2"), dict(sha="." * 40))
 
     def test_karar_gecerlilik_penceresi_ve_deneme_sirasi(self):
         yorum = self.onaylar[0]["comment"]
@@ -193,13 +188,8 @@ class Omur(unittest.TestCase):
                 self.assertEqual(self.kararlar()[2][0]["zaman"], an)
         self.reddet(self.onaylar[0], *[dict(comment=yorum.replace(tarih(-52), an))
                     for an in (tarih(-60, -1), tarih(0, 1), "2026-02-29T00:00:00Z", "2026-02-01T11:08:00+00:00")])
-        self.hazirla(3)
-        ilk, ara, son = self.onaylar
-        self.reddet(ilk, dict(comment=ilk["comment"].replace(tarih(-52), tarih(-121))))
-        self.reddet(ara, dict(comment=ara["comment"].replace(tarih(-32), tarih(-45))))
-        self.reddet(son, dict(comment=son["comment"].replace(tarih(-12), tarih(-25))))
-        self.reddet(self.yanitlar[deneme_yolu(1)]["jobs"][0], dict(completed_at=tarih(-53)),
-                    dict(completed_at=tarih(1)), dict(completed_at="dun"))
+        # P29 tesliminden önceki karar geçmez.
+        self.reddet(self.onaylar[0], dict(comment=yorum.replace(tarih(-52), tarih(-121))))
 
     def test_ortam_sahip_ve_ozgun_karar_metni(self):
         karar = self.onaylar[0]
@@ -214,11 +204,7 @@ class Omur(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "küme"):
             self.kararlar("ozet")
 
-    def test_toparlamada_teslim_ve_rapor_ozeti_degismez(self):
-        self.hazirla(2)
-        ikinci = self.onaylar[1]
-        for eski, yeni in (("P29 66", "P29 67"), (" 200 ", " 201 "), (TESLIM, "d" * 64), (RAPOR, "e" * 64)):
-            self.reddet(ikinci, dict(comment=ikinci["comment"].replace(eski, yeni)))
+    def test_teslim_calismasi_ve_zamani(self):
         self.reddet(self.p29, dict(run_attempt=2), dict(status="waiting"), dict(conclusion="failure"),
                     dict(head_sha="a" * 40), dict(head_branch="v0.0.1"))
         self.reddet(self.teslim, dict(created_at=tarih(-181), expires_at=tarih(100)),
