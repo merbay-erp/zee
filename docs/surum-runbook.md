@@ -38,8 +38,9 @@ atlanmaz.
    **Yalnız v1.0.0 için 15 Aralık 2026 kararları**
 
    K-515 ile proje sahibi 20 Aralık 2026'da bu kararları aynı kapsamla
-   `v1.0.1` için onayladı. `v1.0.0` etiketi yayınsız kaldı; aşağıdaki
-   maddeler ilk kararlı sürüm `v1.0.1` için uygulanır.
+   `v1.0.1` için, K-517 ile 21 Aralık 2026'da `v1.0.2` için onayladı.
+   `v1.0.0` ve `v1.0.1` etiketleri yayınsız kaldı; aşağıdaki maddeler
+   ilk kararlı sürüm `v1.0.2` için uygulanır.
 
    - K-502 ile asgari hedefler Ubuntu 24.04 x86_64, macOS 15 arm64
      ve Windows 10 22H2 x64 masaüstü istemcisidir. K-506 ile imzalı
@@ -108,8 +109,8 @@ atlanmaz.
    `python3 -I -B scripts/yayin-islemi.py --yayin-id ID --makbuz-sha256 OZET`
    ile doğrula. Başarısızsa sonucu belirsiz kaydet, otomatik geri alma
    veya yeni yayın yapma. Yayımlanan sürümü tarihli başlıkla kaydet ve README'deki son
-   yayın bağlantısını güncelle. Kararlı etiketin ardından geliştirme
-   hattını [uyumluluk politikasına](uyumluluk-politikasi.md#sürüm-kesimi)
+   yayın bağlantısını güncelle. Yayın doğrulandıktan sonra, daha önce
+   değil, geliştirme hattını [uyumluluk politikasına](uyumluluk-politikasi.md#sürüm-kesimi)
    göre `X.(Y+1).0-dev` serisine geçir. Aşağıdaki adımları bu seri için
    tekrarla. Bu takip commit'i etiketin kaynağı olarak kaydedilmez.
 

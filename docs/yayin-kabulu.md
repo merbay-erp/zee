@@ -7,8 +7,12 @@ eklendi. Bu kaydı taşıyan master üzerinde CI, koruma provası,
 bağımsız kabul ve dış RC denetimi yeniden yapılır.
 
 K-515 ile `v1.0.0` etiketi yayınsız kaldı: paketleri üretildi, yayın onayı
-verilmedi. İlk kararlı sürüm `v1.0.1`dir ve bu belgedeki bütün aşamalar
-yeni kaynakta baştan yürütülür. Bekleyen `v1.0.0` çalışması onaylanmaz.
+verilmedi. K-517 ile `v1.0.1` de yayınsız kaldı: etiketten sonra master'a
+birleştirme yapıldığı için yayın işinin güncel master koşulu sağlanamaz.
+İlk kararlı sürüm `v1.0.2`dir ve bu belgedeki bütün aşamalar yeni
+kaynakta baştan yürütülür. Bekleyen `v1.0.1` çalışması onaylanmaz.
+Kararlı etiket gönderildikten sonra yayın doğrulanana kadar master'a
+hiçbir değişiklik birleştirilmez; sürüm geçişi ve site kaydı da bekler.
 
 Kararlı sürüm için GitHub'da bir etiket göndermek yayın izni vermez.
 [İş akışı](../.github/workflows/surum-adayi.yml) onaydan sonra yeni

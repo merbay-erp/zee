@@ -7,6 +7,18 @@ denemesi geçti. Proje sahibi P29 kapsamında bu rc.5 ortam kaydını kabul
 etti. P30 için nihai kaynak, paketler ve yayın onayı bekleniyor. Kararlı etiket
 oluşturulmadı. Son yayın [imzalı v1.0.0-rc.5 ön sürümü](https://github.com/merbay-erp/zee/releases/tag/v1.0.0-rc.5).
 
+## K-517 · İlk kararlı sürüm v1.0.2
+
+**21 Aralık 2026.** `v1.0.1` etiketi `5271d391` kaynağına gönderildi,
+paketleri üretildi ve üç sistemdeki kurulum denemesi geçti. Yayın işi
+master'ın etiket kaynağında kalmasını ister; etiketten sonra master'a
+birleştirme yapıldığı için bu koşul sağlanamaz ve etiket yayınsız kaldı.
+Proje sahibi ilk kararlı sürümün `v1.0.2` olmasına karar verdi; K-494,
+K-499 ve K-503 kararlarını aynı kapsamla `v1.0.2` için onayladı.
+K-515'te ve aşağıda `v1.0.1` ya da `v1.0.0` için yazılan kapsam artık
+`v1.0.2` olarak okunur. Bütün kabuller yeni kaynakta baştan alınır.
+Kararlı yayın için **NO-GO** sürüyor.
+
 ## K-515 · İlk kararlı sürüm v1.0.1
 
 **20 Aralık 2026.** `v1.0.0` etiketi `f56784c6` kaynağına gönderildi ve

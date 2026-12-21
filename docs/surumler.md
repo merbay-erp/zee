@@ -5,6 +5,13 @@
 Her sürüm: ne eklendi, ne değişti, neyin sözü verildi. Kırıcı değişiklik
 sessizce yapılamaz (master plan bölüm 23) — burada duyurulur.
 
+## 21 Aralık 2026 — İlk kararlı sürüm v1.0.2 olacak (geliştirme)
+
+`v1.0.1` etiketi yayımlanmadı: paketlerinde kusur bulunmadı, ama
+etiketten sonra ana dal ilerlediği için yayın denetimi tamamlanamıyor.
+Kaynak ağacı 1.0.2'ye geçti. Yayımlanana kadar indirilebilir son sürüm
+v1.0.0-rc.5'tir. Zee projelerinde değişiklik gerekmez.
+
 ## 21 Aralık 2026 — v1.0.1 etiketlendi, geliştirme hattı 1.1.0-dev (geliştirme)
 
 `v1.0.1` etiketi iki güvenlik düzeltmesini taşıyan kaynağa atıldı.

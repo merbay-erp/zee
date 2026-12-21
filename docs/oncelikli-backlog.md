@@ -1,5 +1,16 @@
 # zee — V1 öncesi öncelikli mühendislik backlog'u
 
+## K-517 · 21 Aralık 2026 · İlk kararlı sürüm v1.0.2
+
+**Sahip kararı kaydedildi; yayın bekliyor.** `v1.0.1` etiketinin üç
+sistem denemesi geçti, ama etiketten sonra master'a birleştirme yapıldığı
+için yayın işinin güncel master koşulu sağlanamaz. Etiket yayınsız kalır.
+İlk kararlı sürüm `v1.0.2`dir; K-494, K-499 ve K-503 aynı kapsamla
+geçerlidir. Riskler açık kalır; muafiyetler başarılı test sayılmaz.
+Kampanya, kapı, prova, etiket yetkisi, üç P29 raporu ve yayın onayı yeni
+kaynakta baştan alınır. Etiketten yayına kadar master'a birleştirme
+yapılmaz ([sürüm günü sırası](surum-runbook.md)).
+
 ## K-515 · 20 Aralık 2026 · İlk kararlı sürüm v1.0.1
 
 **Sahip kararı kaydedildi; yayın bekliyor.** `v1.0.0` etiketi

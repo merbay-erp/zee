@@ -24,7 +24,7 @@ toplam yaz
 
 ## Mevcut durum
 
-Kaynak ağacının sürümü **1.1.0-dev**. `v1.0.1` etiketlendi, yayın kabulü sürüyor.
+Kaynak ağacının sürümü **1.0.2**. `v1.0.0` ve `v1.0.1` etiketleri yayımlanmadı.
 Etiketsiz derleme `beta` kanalında. Son yayımlanmış sürüm adayı
 **[v1.0.0-rc.5](https://github.com/merbay-erp/zee/releases/tag/v1.0.0-rc.5)**.
 Kararlı V1 için [kanıt durumu](docs/kararli-v1-kanitlari.md) ve
@@ -37,7 +37,7 @@ Kararlı V1 için [kanıt durumu](docs/kararli-v1-kanitlari.md) ve
 | Çalıştırma | Derlenmiş `dil` ve `dillsp` için Rust kurulumu gerekmiyor; sistem kitaplığı gereksinimleri platforma bağlı. |
 | Asgari hedefler | Ubuntu 24.04 x86_64, macOS 15 arm64 ve Windows 10 22H2 x64 masaüstü. [Sistem denemeleri](docs/urunlesme-p29-cihaz-kabul.md) hangi sürümlerin sınandığını gösterir. |
 | Yayın hazırlığı | Proje sahibi [Windows 10 sanal makinesindeki rc.5 denemesini](docs/urunlesme-p29-cihaz-kabul.md) kabul etti. Düzeltilmiş `kur.ps1` ile kurulum, CLI, LSP ve kaldırma geçti. Etiket gönderilince paketler hazırlanır. [Yayın kabulü](docs/yayin-kabulu.md) için birleşen kaynağın bağımsız doğrulaması, etkin RC imzacısı, değişmez GitHub yayını, üç nihai paket denemesi ve sahibin son kararı gerekiyor. Kararlı yayın engelli. |
-| v1.0.1 kabul kapsamı | `v1.0.0` etiketi yayımlanmadı; ilk kararlı sürüm `v1.0.1` olacak (K-515). [K-494 ve K-503](docs/kararli-v1-kanitlari.md) yalnız bu sürüme uygulanır. Katılımcı oturumları, fiziksel Windows denemesi, bağımsız incelemeler, GB-109 ve GB-131'in kapanışı ile ürün ve sağlayıcı kabulleri yayını bekletmez. Riskler açık kalır. |
+| v1.0.2 kabul kapsamı | `v1.0.0` ve `v1.0.1` etiketleri yayımlanmadı; ilk kararlı sürüm `v1.0.2` olacak (K-517). [K-494 ve K-503](docs/kararli-v1-kanitlari.md) yalnız bu sürüme uygulanır. Katılımcı oturumları, fiziksel Windows denemesi, bağımsız incelemeler, GB-109 ve GB-131'in kapanışı ile ürün ve sağlayıcı kabulleri yayını bekletmez. Riskler açık kalır. |
 
 **Zee kaynaklarını doğrudan native/WASM koduna derleyen backend ve
 self-hosting henüz tamamlanmadı.** Mevcut playground, Rust derleyicisinin

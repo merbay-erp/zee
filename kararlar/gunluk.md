@@ -1,5 +1,13 @@
 # Syntax karar günlüğü
 
+## K-517 — İlk kararlı sürüm v1.0.2; etiketten yayına master sabit (21 Aralık 2026)
+
+`v1.0.1` etiketinden sonra master'a birleştirme yapıldı; yayın denetimi
+güncel master'ın etiket kaynağı olmasını istediği için bu etiket
+yayımlanamaz. Master'ı zorla geri almak ve denetimi gevşetmek
+reddedildi. Proje sahibi `v1.0.2`yi seçti ve K-494, K-499, K-503
+kapsamını aynen onayladı. Önceki kaynağın kanıtları taşınmaz.
+
 ## K-515 — İlk kararlı sürüm v1.0.1; v1.0.0 muafiyetleri taşınır (20 Aralık 2026)
 
 `v1.0.0` etiketi iki yüksek bulgudan önceki kaynağı gösterdiği için
