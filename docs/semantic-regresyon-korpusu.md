@@ -143,6 +143,9 @@ K-514 `web` kipinin istek başlığında `\n` iç zarfın satır sonudur;
 [`govdeyle-ic-oturum.dil`](../regression/security/govdeyle-ic-oturum.dil)
 gövdesi çerez satırı gibi başlayan oturumsuz isteği bu yolla kurar.
 
+K-516 [`yuzde-kodlu-nul.dil`](../regression/security/yuzde-kodlu-nul.dil)
+sorgudaki `%00` için 400 ister; düzeltme öncesi rota çalışır.
+
 ### İki STARTTLS testinin geçici alanı (K-476)
 
 K-428 ve K-397 aynı test sürecinde eşzamanlı çalışırsa PID ve saat değeri

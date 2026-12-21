@@ -325,6 +325,9 @@ impl Ayristirici {
             self.tampon.drain(..tuketilen);
             return Ok(false);
         };
+        if deger.contains(&0) {
+            return Err(Red::kotu("multipart metin alanı NUL karakteri taşıyamaz"));
+        }
         let metin = String::from_utf8(std::mem::take(deger))
             .map_err(|_| Red::kotu("multipart metin alanı geçerli UTF-8 değil"))?;
         let ad = std::mem::take(ad);
@@ -721,6 +724,7 @@ mod tests {
             ("yinelenen alan".into(), govde(&[("Content-Disposition: form-data; name=\"a\"", b"1"), ("Content-Disposition: form-data; name=\"a\"", b"2"), dosya])),
             ("ayrılmış ad".into(), govde(&[("Content-Disposition: form-data; name=\"yukleme_gecici_yolu\"", b"/etc/passwd"), dosya])),
             ("UTF-8 dışı alan".into(), govde(&[("Content-Disposition: form-data; name=\"a\"", b"\xff\xfe"), dosya])),
+            ("NUL taşıyan alan".into(), govde(&[("Content-Disposition: form-data; name=\"a\"", b"a\0b"), dosya])),
             ("filename* başka küme".into(), govde(&[("Content-Disposition: form-data; name=\"d\"; filename*=ISO-8859-9''a", b"x")])),
             ("sınır sonrası çöp".into(), {
                 let mut g = format!("--{S}XX\r\n").into_bytes();

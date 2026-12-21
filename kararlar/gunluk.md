@@ -1,5 +1,21 @@
 # Syntax karar günlüğü
 
+## K-517 — İlk kararlı sürüm v1.0.2; etiketten yayına master sabit (21 Aralık 2026)
+
+`v1.0.1` etiketinden sonra master'a birleştirme yapıldı; yayın denetimi
+güncel master'ın etiket kaynağı olmasını istediği için bu etiket
+yayımlanamaz. Master'ı zorla geri almak ve denetimi gevşetmek
+reddedildi. Proje sahibi `v1.0.2`yi seçti ve K-494, K-499, K-503
+kapsamını aynen onayladı. Önceki kaynağın kanıtları taşınmaz.
+
+## K-516 — Çözülmüş form alanı NUL taşıyamaz (21 Aralık 2026)
+
+[ADR-054 eki](../adr/054-strict-form-url-kodlamasi.md) uyarınca yüzde
+çözümünden sonra U+0000 taşıyan sorgu ya da form alanı ve NUL taşıyan
+çok parçalı metin alanı 400 alır. NUL'u silmek reddedildi: alanın
+anlamını sessizce değiştirir. Core freeze sınıfı `security`dir; yeni
+sözdizimi, tanı ya da API yoktur.
+
 ## K-515 — İlk kararlı sürüm v1.0.1; v1.0.0 muafiyetleri taşınır (20 Aralık 2026)
 
 `v1.0.0` etiketi iki yüksek bulgudan önceki kaynağı gösterdiği için

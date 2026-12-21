@@ -362,7 +362,8 @@ ile en çok 8 KiB katı UTF-8 `Metin` olarak okur.
 
 Sorgu ve form alan adları/değerleri strict URL-form kodlamasıyla çözülür. `+`
 boşluktur; `%` işaretini tam iki ASCII hexadecimal hane izler. Eksik/kuralsız
-yüzde kaçışı veya çözülmüş baytların geçersiz UTF-8 oluşturması 400'dür.
+yüzde kaçışı, çözülmüş baytların geçersiz UTF-8 oluşturması veya U+0000
+taşıması (K-516) 400'dür.
 Kayıplı UTF-8 dönüşümü ve kısmi kabul YASAKTIR; rota gövdesi bu red sonrasında
 çalıştırılmaz.
 

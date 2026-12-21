@@ -309,7 +309,8 @@ fn istek_govdesiyle(ilk_satir: &str, govde: &str) -> Result<IstekParcalari, Iste
     Ok((yontem, yol.to_string(), veriler))
 }
 
-/// Yüzde-kodlamayı ve formdaki artıyı strict UTF-8 olarak çözer.
+/// Yüzde-kodlamayı ve formdaki artıyı strict UTF-8 olarak çözer. Ham NUL HTTP
+/// katmanında reddedilir; `%00` çözümünden doğan NUL burada aynı 400'ü alır.
 fn url_coz(metin: &str) -> Result<String, (u16, &'static str)> {
     let mut baytlar: Vec<u8> = Vec::with_capacity(metin.len());
     let ham = metin.as_bytes();
@@ -334,6 +335,9 @@ fn url_coz(metin: &str) -> Result<String, (u16, &'static str)> {
             b => baytlar.push(b),
         }
         sira += 1;
+    }
+    if baytlar.contains(&0) {
+        return Err((400, "istek formu NUL karakteri taşıyamaz"));
     }
     String::from_utf8(baytlar).map_err(|_| (400, "istek formu geçerli UTF-8 olmalı"))
 }

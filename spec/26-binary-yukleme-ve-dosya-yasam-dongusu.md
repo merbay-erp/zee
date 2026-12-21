@@ -65,7 +65,7 @@ alanından önce) tek dosya yükleyebilir.
   `Content-Disposition: form-data; name=…[; filename=…|filename*=UTF-8''…]` ve
   isteğe bağlı `Content-Type` tanınır. `Content-Transfer-Encoding`, bilinmeyen
   başlık ya da parametre, başlık katlaması, yinelenen alan adı, `yukleme_` ile
-  başlayan alan adı, UTF-8 olmayan metin alanı, 1 KiB'ı aşan
+  başlayan alan adı, UTF-8 olmayan ya da NUL taşıyan (K-516) metin alanı, 1 KiB'ı aşan
   önsöz/sonsöz, sınırdan sonra CRLF/`--` dışı bayt, iki dosya ve
   kapanış sınırı olmadan biten gövde YASAKTIR (400). 16 MiB'ı aşan dosya 413.
 - K-391 ([ADR-168](../adr/168-istek-boyut-sinirlari-ve-govde-asimi.md)):

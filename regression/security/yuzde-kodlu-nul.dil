@@ -1,0 +1,7 @@
+# web-istegi: GET /form?ad=a%00b
+# K-516: yüzde çözümünden doğan NUL ham NUL gibi 400 alır; rota gövdesi çalışmaz.
+
+8080 kapısında sunucu başlat
+
+GET "/form" adresine istek geldiğinde
+    "rota çalıştı" yanıtını gönder

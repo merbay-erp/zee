@@ -372,3 +372,4 @@ aa52a0d055892356f6e02d5f109d9a2b493c389e	maintenance	-	K-144 kapsamında dokuz i
 7d8fc67bc14bcd79f2c71f686ea17bec28038216	semantic-bugfix	tls-blok-dilim-siniri	K-510. Dilim bütçesi dolduğu için duran blok okuması TLS katmanında hazır bekleyen baytları yeni soket olayı olmadan okur. ADR-165 eki.
 148f380946fba6bfb7faa6916d78ca849a8746f9	semantic-bugfix	govdeyle-ic-oturum	K-514. Çerez satırı boş kalan ve gövdesi çerez satırı gibi başlayan istekte boş çerez satırı açıkça yazılır; gövde iç oturum alanı taşıyamaz. RFC-0017 eki.
 e0c8a0ac794d45535c8048397c98b1dd2f7570a9	semantic-bugfix	satir-seli-sirasi	K-513. Satır ve bayt okuması soket beklemeden art arda 64 okumadan sonra bir tur sıra verir; öbür bağlantılar ve yeni kabuller ilerler. ADR-165 eki.
+92547dcb72d074ab2a78f2202da931d1a92ae72c	semantic-bugfix	yuzde-kodlu-nul	K-516. Yüzde çözümünden sonra U+0000 taşıyan sorgu ve form alanı ile NUL taşıyan çok parçalı metin alanı 400 alır; rota gövdesi çalışmaz. ADR-054 eki.
