@@ -9,6 +9,15 @@ geçerlidir. Riskler açık kalır; muafiyetler başarılı test sayılmaz.
 Kampanya, kapı, prova, etiket yetkisi, üç P29 raporu ve yayın onayı yeni
 kaynakta baştan alınır.
 
+## K-520 · 21 Aralık 2026 · Soket devri testinde 3 numaralı tanımlayıcı
+
+**Kapandı; yalnız test yardımcısı değişti.** Tam test koşusunda systemd
+soket devri vakası bir kez düştü. Dinleyici test sürecinde zaten 3 numaralı
+tanımlayıcı olduğunda `dup2(3, 3)` işlemsizdir ve `FD_CLOEXEC` kalır; soket
+yöneticiye geçmez. Yardımcı artık bayrağı açıkça temizler. Durumu zorlayan
+vaka düzeltmeden önce aynı iletiyle düşer. Ürün davranışı değişmedi;
+gerçek systemd devri bu yolu kullanmaz.
+
 ## K-519 · 21 Aralık 2026 · Yarıda kesilen üretimin yinelenmesi
 
 **Kod ve testler tamam; canlı üretimde henüz denenmedi.** GitHub'ın makine
