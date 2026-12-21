@@ -10,8 +10,9 @@ K-515 ile `v1.0.0` etiketi yayınsız kaldı: paketleri üretildi, yayın onayı
 verilmedi. K-517 ile `v1.0.1` de yayınsız kaldı: etiketten sonra master'a
 birleştirme yapıldığı için yayın işinin güncel master koşulu sağlanamaz.
 K-518 ile `v1.0.2` de yayınsız kaldı: GitHub macOS makinesi vermediği için
-paket kümesi oluşmadı. İlk kararlı sürüm `v1.0.3`tür ve bu belgedeki bütün
-aşamalar yeni kaynakta baştan yürütülür. Eski etiketlerin çalışmaları
+paket kümesi oluşmadı. K-522 ile `v1.0.3` de yayınsız kaldı: küme mühürlenemedi
+(K-521). İlk kararlı sürüm `v1.0.4`tür ve bu belgedeki bütün aşamalar yeni
+kaynakta baştan yürütülür. Eski etiketlerin çalışmaları
 onaylanmaz ve yeniden başlatılmaz.
 Kararlı etiket gönderildikten sonra yayın doğrulanana kadar master'a
 hiçbir değişiklik birleştirilmez; sürüm geçişi ve site kaydı da bekler.

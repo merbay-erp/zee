@@ -7,6 +7,18 @@ denemesi geçti. Proje sahibi P29 kapsamında bu rc.5 ortam kaydını kabul
 etti. P30 için nihai kaynak, paketler ve yayın onayı bekleniyor. Kararlı etiket
 oluşturulmadı. Son yayın [imzalı v1.0.0-rc.5 ön sürümü](https://github.com/merbay-erp/zee/releases/tag/v1.0.0-rc.5).
 
+## K-522 · İlk kararlı sürüm v1.0.4
+
+**21 Aralık 2026.** `v1.0.3` etiketi `f6bfdf23` kaynağına gönderildi. Fuzz
+kampanyası, güvenlik kapısı ve etiket yetkisi geçti. GitHub macOS tatbikatına
+makine vermeyince iş K-519 ile yinelendi ve üç platformun paketleri, imzaları
+ve tatbikatları geçti. Mühürleme, GitHub'ın yinelenen denemede önceki onayı
+göstermemesi yüzünden durdu ve küme oluşmadı ([K-521](../adr/156-yayin-kanali-ve-yayinci-anahtari.md)).
+Proje sahibi ilk kararlı sürümün `v1.0.4` olmasına karar verdi; K-494, K-499
+ve K-503 aynı kapsamla `v1.0.4` için geçerlidir. Aşağıda daha önceki
+etiketler için yazılan kapsam `v1.0.4` olarak okunur. Bütün kabuller yeni
+kaynakta baştan alınır. Kararlı yayın için **NO-GO** sürüyor.
+
 ## K-518 · İlk kararlı sürüm v1.0.3
 
 **21 Aralık 2026.** `v1.0.2` etiketi `13adb00e` kaynağına gönderildi. Kaynağın

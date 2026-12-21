@@ -9,6 +9,14 @@ geçerlidir. Riskler açık kalır; muafiyetler başarılı test sayılmaz.
 Kampanya, kapı, prova, etiket yetkisi, üç P29 raporu ve yayın onayı yeni
 kaynakta baştan alınır.
 
+## K-522 · 21 Aralık 2026 · İlk kararlı sürüm v1.0.4
+
+**Sahip kararı kaydedildi; yayın bekliyor.** `v1.0.3` paketleri üretildi ama
+mühürlenemedi (K-521); kaynakta kusur bulunmadı. İlk kararlı sürüm `v1.0.4`tür;
+K-494, K-499 ve K-503 aynı kapsamla geçerlidir. Riskler açık kalır. Kampanya,
+kapı, prova, etiket yetkisi, üç P29 raporu ve yayın onayı yeni kaynakta
+baştan alınır.
+
 ## K-521 · 21 Aralık 2026 · Yinelenen denemede onay kaydı
 
 **Kod ve testler tamam; canlı üretimde henüz denenmedi.** `v1.0.3` üretimi

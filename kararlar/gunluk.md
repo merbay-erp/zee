@@ -1,5 +1,11 @@
 # Syntax karar günlüğü
 
+## K-522 — İlk kararlı sürüm v1.0.4 (21 Aralık 2026)
+
+`v1.0.3` paketleri mühürlenemedi (K-521); etiket silinemez. Proje sahibi
+`v1.0.4`ü ve K-494, K-499, K-503 kapsamının aynen taşınmasını onayladı.
+Önceki kaynağın kanıtları taşınmaz.
+
 ## K-521 — Etiket izni ilk denemeden taşınır; yayın yinelenmez (21 Aralık 2026)
 
 GitHub yinelenen denemede önceki onayları göstermiyor; `v1.0.3` bu yüzden
