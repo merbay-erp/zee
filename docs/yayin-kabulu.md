@@ -270,6 +270,12 @@ reddedilir: nedeni giderilir, yeni kaynak ve yeni etiketle baştan başlanır.
 Kararlar kümeyi üreten denemeden sayılır; üretim ikinci denemede bitse de
 ilk yayın kararı `YAYIN 1` olur.
 
+**Yinelenen denemede onaylar (K-521).** GitHub yeniden çalıştırılan denemede
+önceki denemelerin ortam onaylarını göstermez. `v1.0.3` bu yüzden paketlenemedi.
+Etiket iznini yalnız ilk denemedeki `yetki` işi GitHub'dan okur ve iş çıktısına
+yazar. Sonraki işler bu kaydı taşır. Onay görünüyorsa kayıtla birebir aynı
+olmalıdır. İlk denemede onay görünmüyorsa iş durur.
+
 1. Etiket çalışmaları ve toparlama aynı [depo kilidini](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency)
    paylaşır. Etkin iş otomatik iptal edilmez. Bekleyen bir işin yerini
    yenisi alabilir. P29 teslimi ayrı etiket kilidinde salt okunur çalışır.
@@ -283,15 +289,13 @@ ilk yayın kararı `YAYIN 1` olur.
    Yabancı taslak, çift kayıt, `starter`, eksik geçmiş, ek dosya, değişen
    bayt veya okunamayan bilgi engeldir. Otomatik silme, düzeltme, geçersiz
    kararı değiştirme veya üzerine yazma yoktur.
-3. [GitHub'ın yeniden çalıştırma penceresinde](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/re-run-workflows-and-jobs)
-   ilk çalışmadan itibaren en çok 30 gün içinde yalnız başarısız
-   `yayinla` işini aynı sahip yeniden başlatabilir. Üretim ve teslim
-   tekrarlanmaz. Taslak henüz oluşmadıysa aynı kimlikten başlayabilir.
-   İlk karardaki `YAYIN 1 UTC` yerine `TOPARLA N UTC` yazılır. N, kümeyi
-   üreten denemeden 1 ile başlayan yayın denemesidir, zaman önceki kesintiden sonra olmalıdır. Diğer tüm değerler
-   aynı kalır. Her denemenin ayrı onayını ve geçmiş başarısızlıkları
-   okumak zorunludur. En fazla 50 deneme kabul edilir. Karar geçmişi
-   korunmamışsa veya ilk kabul hiç oluşmamışsa işlem durur.
+3. **`yayinla` yinelenmez (K-521).** Yayın kararı, kümeyi üreten denemede
+   tek `YAYIN 1` onayıyla verilir. Önceki yayın denemesinin kararı GitHub'dan
+   okunamadığı için `TOPARLA` zinciri doğrulanamaz ve kapalıdır. Yayın işi
+   başarısız olursa yeni kaynak ve yeni etiketle baştan başlanır. Taslak
+   oluştuysa 2. maddedeki salt okunur denetimle durum kaydedilir; silme yok.
+   Yinelenebilir yayın, önceki kararı değişmez bir kayda bağlayan ayrı bir
+   tasarım ve canlı prova ister (açık iş).
 4. Kabul ve P29 ZIP'leri en çok 90 gün saklanır. Gerçek bitiş
    `expires_at` ile sınırlıdır. İş özeti, ham ZIP'ler ve özetleri süre
    dolmadan sahip tarafından kayıt altına alınır. Harici kopya yayın

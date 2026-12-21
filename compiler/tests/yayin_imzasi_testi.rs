@@ -184,6 +184,10 @@ fn sabit_yayinci_anahtari_ve_yayin_akisi_tutarli() {
     assert!(paket.contains("scripts/yayin-kabul.py muhur\n"));
     assert!(paket.contains("      deneme: ${{ github.run_attempt }}\n"));
     assert!(yayin.contains("URETIM_DENEME: ${{ needs.paketle.outputs.deneme }}"));
+    // K-521: etiket izni ilk denemenin `yetki` çıktısından taşınır.
+    assert!(uretim.contains("      izin: ${{ steps.kontrol.outputs.izin }}\n"));
+    assert!(paket.contains("ETIKET_IZNI: ${{ needs.yetki.outputs.izin }}"));
+    assert!(yayin.contains("ETIKET_IZNI: ${{ needs.yetki.outputs.izin }}"));
     assert!(uretim.contains("github.ref_type == 'branch' && !inputs.yalniz_koruma"));
     assert_eq!(akis.matches("digest-mismatch: error").count(), 4);
     assert!(yayin.contains("KABUL_SHA: ${{ needs.paketle.outputs.ozet }}"));

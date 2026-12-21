@@ -1,5 +1,6 @@
 """K-508. Aynı etiket çalışmasında süre, artefakt kimliği ve sahip kararlarını doğrula."""
 from datetime import datetime, timedelta, timezone
+import json
 from pathlib import Path
 import re
 import runpy
@@ -84,28 +85,23 @@ def kabul_artefakti(api, bag):
     return kayit
 
 
-def deneme_denetle(api, run, deneme, sha, etiket, uretim=1):
-    # Tam akışın yinelenmesi veya yalnızca başarılı bir işin yeniden çağrılması toparlama değildir.
-    yol = f"/actions/runs/{run}/attempts/{deneme}"
-    sonuc = api(yol + "/jobs?per_page=100")
-    isler = sonuc["jobs"]
-    iste(type(sonuc["total_count"]) is int and sonuc["total_count"] == len(isler)
-         and len(isler) <= (100 if deneme == uretim else 1), "eksik veya farklı yayın denemesi")
-    secilen = [j for j in isler if j["name"] == "yayinla"]
-    iste(len(secilen) == 1 and type(secilen[0]["run_id"]) is int and secilen[0]["run_id"] == int(run)
-         and type(secilen[0]["run_attempt"]) is int and secilen[0]["run_attempt"] == deneme
-         and secilen[0]["status"] == "completed" and secilen[0]["head_sha"] == sha
-         and secilen[0]["head_branch"] == etiket
-         and secilen[0]["conclusion"] in ("failure", "cancelled", "timed_out"), "başarısız yayın işi gerekli")
-    return utc(secilen[0]["completed_at"])
-
-
 def etiket_yorumu(bag):
     return f"ETIKET {bag['run_id']} {bag['etiket']} {bag['sha']} {bag['rc_sha256']}"
 
 
-def etiket_izni(api, bag):
-    # Bu incelemede henüz nihai paket yok. İzin, bu kaynak ve RC zarfı ile sınırlıdır.
+def izin_kaydi(izin):
+    return json.dumps(izin, sort_keys=True, separators=(",", ":"))
+
+
+def etiket_izni(api, bag, kayit=None):
+    """Bu incelemede henüz nihai paket yok. İzin, bu kaynak ve RC zarfı ile sınırlıdır.
+
+    K-521: GitHub yeniden çalıştırılan denemede önceki denemelerin ortam onaylarını
+    göstermez. Bu yüzden izni yalnız ilk denemedeki `yetki` işi GitHub'dan okur ve
+    iş çıktısına yazar (`kayit=None`). Sonraki işler o kaydı taşır: görünen bir
+    koruma onayı varsa kayıtla birebir aynı olmalıdır, yoksa kayıt beklenen tek
+    biçime eşit olmalıdır.
+    """
     run = bag["run_id"]
     iste(re.fullmatch(SAYI, run), "çalışma kimliği")
     ortam = api("/environments/zee-koruma")
@@ -113,10 +109,16 @@ def etiket_izni(api, bag):
          and ortam["can_admins_bypass"] is False, "koruma ortamı")
     izinler = [a for a in api(f"/actions/runs/{run}/approvals")
                if any(e["id"] == ortam["id"] or e["name"] == "zee-koruma" for e in a["environments"])]
+    yorum = etiket_yorumu(bag)
+    beklenen = dict(sahip_id=KORUMA["SAHIP_ID"], ortam_id=ortam["id"], yorum=yorum)
+    if kayit is not None:
+        iste(type(kayit) is str and kayit == izin_kaydi(beklenen), "yetki işinin etiket izni kaydı")
+        # İlk denemede GitHub onayı gösterir; boş liste yalnız yinelenen üretimde olağandır.
+        if not izinler and bag["run_attempt"] != "1":
+            return beklenen
     iste(len(izinler) == 1 and len(izinler[0]["environments"]) == 1, "tek koruma izni")
     izin = izinler[0]
     e = izin["environments"][0]
-    yorum = etiket_yorumu(bag)
     iste(e["id"] == ortam["id"] and e["name"] == "zee-koruma" and e["can_admins_bypass"] is False
          and izin["state"] == "approved" and KORUMA["sahip_mi"](izin["user"])
          and izin["comment"] == yorum, "etiket çalışma, kaynak ve RC izni")
@@ -130,10 +132,11 @@ def kararlar(api, bag, kume_sha, env, islem_denetle):
     sira = env["GITHUB_RUN_ATTEMPT"]
     iste(re.fullmatch(SAYI, sira) and re.fullmatch(SAYI, bag["run_attempt"])
          and islem_denetle(api, run, tag, sha) == sira, "üretim denemesi farklı")
-    # Karar sırası, kümeyi üreten denemeden başlar.
-    uretim = int(bag["run_attempt"])
-    adet = int(sira) - uretim + 1
-    iste(1 <= adet <= 50, "yayın denemesi")
+    # K-521: GitHub yinelenen denemede önceki denemenin kararını göstermez; önceki
+    # kararlar doğrulanamayacağından yayın işi yinelenmez. Yayın, kümeyi üreten
+    # denemede tek kararla yapılır.
+    adet = 1
+    iste(sira == bag["run_attempt"], "yayın işi yinelenemez; yeni sürümle baştan başlayın")
     kabul = kabul_artefakti(api, bag)
     iste(str(kabul["id"]) == env["KABUL_ID"] and kabul["sha256"] == env["KABUL_SHA"],
          "üretim artefaktı farklı")
@@ -177,8 +180,5 @@ def kararlar(api, bag, kume_sha, env, islem_denetle):
     for karar in sonuc:
         zaman = utc(karar["zaman"])
         iste(alt <= zaman <= an, "karar zamanı")
-        if karar["deneme"] < adet:
-            alt = deneme_denetle(api, run, karar["deneme"] + uretim - 1, sha, tag, uretim)
-            iste(zaman <= alt, "geçmiş karar zamanı")
     iste(an - zaman <= timedelta(hours=1), "güncel sahip kararı gerekli")
     return kabul, p29, sonuc

@@ -103,8 +103,7 @@ atlanmaz.
    rapor, arşiv, RC ve yetki eşliğini yeniden doğruladıktan sonra üç
    arşivi ve `ZEE-PAKETLERI.sha256` dosyasını yeniden üretmeden
    önce taslağa yükler. [K-508 karar biçimini ve kesinti sırasını](yayin-kabulu.md)
-   izle. Yalnız başarısız `yayinla` işi için yeni sahip onayıyla devam
-   edilebilir. Kayıp, çakışma veya süre aşımında dur. Aynı etiketi
+   izle. `yayinla` yinelenmez; başarısız yayın yeni sürüm ister (K-521). Kayıp, çakışma veya süre aşımında dur. Aynı etiketi
    değiştirme. [ADR-156](../adr/156-yayin-kanali-ve-yayinci-anahtari.md)
    gereği makbuz ve kabul tekrar doğrulanmadan görünürlük açılamaz.
 7. **Kayıt.** Yayın ve tatbikat kimliklerini, imza ve paket kanıtını S'ye
