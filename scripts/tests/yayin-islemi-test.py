@@ -42,6 +42,11 @@ class Depo:
         self.nesne = NESNE
         self.agac = TREE
         self.zarf = ZARF
+        self.gecikme = 0   # yeni taslağın listede görünmediği okuma sayısı
+        self.varlik_gecikme = 0   # son yüklenen dosyanın listede görünmediği okuma sayısı
+        self.yok = 0     # yeni taslağın kendi adresinde bulunamadığı okuma sayısı
+        self.bayat = 0   # görünür kılınan yayının hâlâ taslak göründüğü okuma sayısı
+        self.sonradan = []  # taslak yazıldıktan sonra listede beliren yabancı kayıtlar
 
     def __call__(self, yol, yontem="GET", veri=None, *, sinir=None):
         if yontem == "GET":
@@ -52,10 +57,22 @@ class Depo:
             if yol == f"/git/commits/{SHA}":
                 return dict(sha=SHA, tree=dict(sha=self.agac))
             if yol == "/releases?per_page=100&page=1":
+                if self.gecikme > 0 and self.yayin:
+                    self.gecikme -= 1
+                    return deepcopy(self.ek)
                 return deepcopy(([self.yayin] if self.yayin else []) + self.ek)
             if yol == "/releases/33":
+                if self.yok > 0:
+                    self.yok -= 1
+                    raise ValueError("GitHub GET başarısız (404)")
+                if self.bayat > 0 and not self.yayin["draft"]:
+                    self.bayat -= 1
+                    return dict(deepcopy(self.yayin), draft=True, immutable=False, published_at=None)
                 return deepcopy(self.yayin)
             if yol == "/releases/33/assets?per_page=100&page=1":
+                if self.varlik_gecikme > 0 and self.varliklar:
+                    self.varlik_gecikme -= 1
+                    return deepcopy(self.varliklar[:-1])
                 return deepcopy(self.varliklar)
             if yol.startswith("/releases/assets/") and sinir:
                 return self.veri[int(yol.split("/")[-1])]
@@ -66,6 +83,7 @@ class Depo:
             self.yayin = dict(veri, id=33, author=deepcopy(BOT), published_at=None, immutable=False,
                               upload_url=ARAC["YUKLE"] + "/releases/33/assets{?name,label}")
             yanit = self.yayin
+            self.ek = self.ek + self.sonradan
         elif yontem == "POST" and yol.startswith("/releases/33/assets?name="):
             ad = yol.split("=")[-1]
             assert self.yayin["draft"] and ad not in {v["name"] for v in self.varliklar}
@@ -180,6 +198,93 @@ class Islem(unittest.TestCase):
                     self.assertEqual(OZET(onceki[104]), kayit["varliklar"]["ZEE-MAKBUZ-1.json"]["sha256"])
                     with self.assertRaises(ValueError):
                         DOGRULA(33, OZET(onceki[104]))
+
+    def test_yeni_taslak_listeye_gec_yansirsa_beklenir(self):
+        """K-523: v1.0.4 yayını, taslak listede henüz görünmediği için durdu."""
+        uyku = Mock()
+        with patch.dict(YAYINLA.__globals__, time=Mock(sleep=uyku)):
+            self.depo.gecikme = 3
+            sonuc = self.hazirla()
+            self.assertEqual(sonuc["yayin_id"], 33)
+            self.assertEqual(uyku.call_count, 3)
+            self.assertEqual(self.depo.yazma.count(("POST", "/releases")), 1)
+
+    def test_yuklenen_dosya_listeye_gec_yansirsa_beklenir_yabanci_dosyada_beklenmez(self):
+        uyku = Mock()
+        with patch.dict(YAYINLA.__globals__, time=Mock(sleep=uyku)):
+            self.depo.varlik_gecikme = 2
+            self.assertEqual(self.hazirla()["yayin_id"], 33)
+            self.assertEqual(uyku.call_count, 2)
+            self.assertEqual(len(self.depo.varliklar), 5)
+        self.setUp()
+        uyku = Mock()
+        yabanci = dict(name="starter.zip", id=900, uploader=deepcopy(BOT), size=1, state="uploaded",
+                       digest="sha256:" + "f" * 64)
+        ozgun = Depo.__call__
+
+        def araya_gir(depo, yol, yontem="GET", veri=None, *, sinir=None):
+            yanit = ozgun(depo, yol, yontem, veri, sinir=sinir)
+            if yontem == "POST" and "ZEE-PAKETLERI" in yol:
+                depo.varliklar.insert(0, yabanci)
+            return yanit
+
+        with patch.dict(YAYINLA.__globals__, time=Mock(sleep=uyku)), patch.object(Depo, "__call__", araya_gir):
+            with self.assertRaises((ValueError, AssertionError)):
+                self.hazirla()
+            self.assertEqual(uyku.call_count, 0)
+            self.assertFalse(any("MAKBUZ" in yol for _, yol in self.depo.yazma))
+
+    def test_yeni_yazi_kendi_adresine_gec_yansirsa_beklenir(self):
+        uyku = Mock()
+        with patch.dict(YAYINLA.__globals__, time=Mock(sleep=uyku)):
+            self.depo.yok = 2
+            self.assertEqual(self.hazirla()["yayin_id"], 33)
+            self.assertEqual(uyku.call_count, 2)
+            self.depo.bayat = 3
+            self.tamamla()
+            self.assertEqual(uyku.call_count, 5)
+            self.assertFalse(self.depo.yayin["draft"])
+            self.assertEqual([y for y, _ in self.depo.yazma].count("PATCH"), 1)
+
+    def test_kendi_adresinde_sure_dolarsa_veya_baska_hata_gelirse_durur(self):
+        uyku = Mock()
+        with patch.dict(YAYINLA.__globals__, time=Mock(sleep=uyku)):
+            self.depo.yok = 10 ** 6
+            with self.assertRaisesRegex(ValueError, "404"):
+                self.hazirla()
+            self.assertEqual(uyku.call_count, ARAC["LISTE_DENEMESI"] - 1)
+            self.assertEqual(self.depo.yazma, [("POST", "/releases")])
+        self.setUp()
+        uyku = Mock()
+        ozgun = Depo.__call__
+
+        def sunucu_hatasi(depo, yol, yontem="GET", veri=None, *, sinir=None):
+            if yontem == "GET" and yol == "/releases/33":
+                raise ValueError("GitHub GET başarısız (500)")
+            return ozgun(depo, yol, yontem, veri, sinir=sinir)
+
+        with patch.dict(YAYINLA.__globals__, time=Mock(sleep=uyku)), patch.object(Depo, "__call__", sunucu_hatasi):
+            with self.assertRaisesRegex(ValueError, "500"):
+                self.hazirla()
+            self.assertEqual(uyku.call_count, 0)
+
+    def test_liste_suresi_dolarsa_veya_yabanci_kayit_gorunurse_durur(self):
+        uyku = Mock()
+        with patch.dict(YAYINLA.__globals__, time=Mock(sleep=uyku)):
+            self.depo.gecikme = 10 ** 6
+            with self.assertRaisesRegex(ValueError, "tekil taslak"):
+                self.hazirla()
+            self.assertEqual(uyku.call_count, ARAC["LISTE_DENEMESI"] - 1)
+            # Yalnız taslak yazıldı; paket ve makbuz yüklenmedi.
+            self.assertEqual(self.depo.yazma, [("POST", "/releases")])
+        self.setUp()
+        uyku = Mock()
+        with patch.dict(YAYINLA.__globals__, time=Mock(sleep=uyku)):
+            self.depo.gecikme = 10 ** 6
+            self.depo.sonradan = [dict(id=44, tag_name=ETIKET)]
+            with self.assertRaisesRegex(ValueError, "tekil taslak"):
+                self.hazirla()
+            self.assertEqual(uyku.call_count, 0)
 
     def test_taslak_oncesi_kesintiden_sonra_yeni_onay_zorunlu(self):
         self.tekrar()

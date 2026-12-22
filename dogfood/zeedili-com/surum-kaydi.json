@@ -1,7 +1,7 @@
 {
   "schema": "zee-site-release-note-1",
-  "kayit": "21 Aralık 2026 — İlk kararlı sürüm v1.0.4 olacak (geliştirme)",
+  "kayit": "22 Aralık 2026 — İlk kararlı sürüm v1.0.5 olacak (geliştirme)",
   "sayfa": "/belge/surumler/",
-  "kaynak_sha256": "2f96bd8bc6a5728a35cfbb9c1de1be04f9f41bf7de4f55f2b3ce6cc47700b41e",
-  "surum_notlari_sha256": "6c7f13ca4c865158b2962a02b51689e3c13d39c714cc6f6fb2c4f337d178732f"
+  "kaynak_sha256": "3a3aa69dd92238d5aa26a0899714c45b94b2fcd541bb3f4812e192872f8cd108",
+  "surum_notlari_sha256": "c8c95b86007897a5bdc143b00838c62238c32c3e05f55e0e2b4f53d5fc77ff55"
 }

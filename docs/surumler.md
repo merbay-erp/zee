@@ -5,6 +5,15 @@
 Her sürüm: ne eklendi, ne değişti, neyin sözü verildi. Kırıcı değişiklik
 sessizce yapılamaz (master plan bölüm 23) — burada duyurulur.
 
+## 22 Aralık 2026 — İlk kararlı sürüm v1.0.5 olacak (geliştirme)
+
+`v1.0.4` etiketi yayımlanmadı. Paketleri üretildi, mühürlendi ve Ubuntu,
+Windows ve macOS'ta kurulum denemelerinden geçti. Yayın işi ise GitHub'da
+oluşturduğu taslağı listede hemen göremediği için durdu; hiçbir paket
+yüklenmedi. Yayın akışı bu gecikmeyi bekleyecek biçimde düzeltildi ve kaynak
+ağacı 1.0.5'e geçti; dil davranışı 1.0.2 ile aynıdır. Yayımlanana kadar
+indirilebilir son sürüm v1.0.0-rc.5'tir. Zee projelerinde değişiklik gerekmez.
+
 ## 21 Aralık 2026 — İlk kararlı sürüm v1.0.4 olacak (geliştirme)
 
 `v1.0.3` etiketi yayımlanmadı. Paketleri üç platformda üretildi ve imzalandı,

@@ -8,6 +8,7 @@ import re
 import runpy
 import subprocess
 import sys
+import time
 from urllib.error import HTTPError
 from urllib.parse import urlsplit
 from urllib.request import build_opener, HTTPRedirectHandler, Request
@@ -169,6 +170,28 @@ def liste(yol):
         raise ValueError("eksik yayın listesi") from hata
 
 
+LISTE_DENEMESI = 13
+LISTE_ARASI = 5
+
+
+def yayin_oku(no, gizli):
+    """Yeni yazılan yayını kendi adresinden oku; yazının okumaya geç yansımasını bekle.
+
+    Beklenen yalnız iki durumdur: kayıt henüz bulunamıyor (404) ya da görünür kılınan
+    yayın hâlâ taslak görünüyor. Başka her hata ve her farklı içerik beklenmeden döner.
+    """
+    for kalan in range(LISTE_DENEMESI, 0, -1):
+        try:
+            yayin = http(f"/releases/{no}")
+        except ValueError as hata:
+            if str(hata) != "GitHub GET başarısız (404)" or kalan == 1:
+                raise
+        else:
+            if gizli or yayin["draft"] is False or kalan == 1:
+                return yayin
+        time.sleep(LISTE_ARASI)
+
+
 def yayin_bul(etiket):
     # /releases/tags/... taslakları göstermez. Yazma erişimiyle bütün sayfaları oku.
     aday = [r for r in liste("/releases") if r["tag_name"].casefold() == etiket.casefold()]
@@ -201,6 +224,16 @@ def envanter(no):
     sonuc = {v["name"]: varlik(v) for v in varliklar}
     iste(len(varliklar) == len(sonuc) == len({v["id"] for v in varliklar}), "yinelenen yayın varlığı")
     return sonuc
+
+
+def envanter_esit(no, beklenen):
+    """Yüklenen dosyanın listeye geç yansımasını bekle; yabancı veya farklı kayıtta bekleme."""
+    for kalan in range(LISTE_DENEMESI, 0, -1):
+        gorunen = envanter(no)
+        eksik_var = len(gorunen) < len(beklenen) and all(beklenen.get(ad) == v for ad, v in gorunen.items())
+        if not eksik_var or kalan == 1:
+            return gorunen == beklenen
+        time.sleep(LISTE_ARASI)
 
 
 def indir(var):
@@ -282,7 +315,16 @@ def yayinla(kok, kume, kimlik, onaylar, son_kontrol, *, asama):
         yanit = http("/releases", "POST", dict(beklenen, target_commitish=kume["sha"], draft=True))
         no = sayi(yanit["id"])
         yayin_denetle(yanit, no, beklenen, True)
-        iste(yayin_bul(etiket) == no, "tekil taslak oluşmadı")
+        # K-523: GitHub yeni taslağı listeye gecikmeyle yansıtır (v1.0.4 burada durdu).
+        # Taslak önce kendi adresinden okunur, sonra liste sınırlı süre beklenir.
+        # Listede başka bir kayıt görünürse beklemeden durulur.
+        yayin_denetle(yayin_oku(no, True), no, beklenen, True)
+        for kalan in range(LISTE_DENEMESI, 0, -1):
+            gorunen = yayin_bul(etiket)
+            if gorunen is not None or kalan == 1:
+                break
+            time.sleep(LISTE_ARASI)
+        iste(gorunen == no, "tekil taslak oluşmadı")
     yol = f"/releases/{no}"
     yayin = http(yol)
     gizli = yayin["draft"]
@@ -297,11 +339,11 @@ def yayinla(kok, kume, kimlik, onaylar, son_kontrol, *, asama):
                 kayitlar[ad] = ekle(no, ad, veri)
         ad = makbuz_adi(onaylar[-1])
         if ad not in kayitlar:
-            iste(envanter(no) == kayitlar, "makbuz öncesi dosyalar değişti")
+            iste(envanter_esit(no, kayitlar), "makbuz öncesi dosyalar değişti")
             denetle(no, bag, onaylar, kayitlar)
             kayitlar[ad] = ekle(no, ad, makbuz(no, bag, onaylar, kayitlar))
         yayin_denetle(http(yol), no, beklenen, True)
-        iste(yayin_bul(etiket) == no and envanter(no) == kayitlar, "taslak değişti")
+        iste(yayin_bul(etiket) == no and envanter_esit(no, kayitlar), "taslak değişti")
         sonuc = denetle(no, bag, onaylar, kayitlar)
 
     iste(sonuc and (not gizli or sonuc["makbuz"] == makbuz_adi(onaylar[-1])), "son makbuz eksik")
@@ -311,10 +353,10 @@ def yayinla(kok, kume, kimlik, onaylar, son_kontrol, *, asama):
         if gizli:
             etiket_denetle(bag)
             yayin_denetle(http(yol), no, beklenen, True)
-            iste(yayin_bul(etiket) == no and envanter(no) == kayitlar, "son denetimde taslak değişti")
+            iste(yayin_bul(etiket) == no and envanter_esit(no, kayitlar), "son denetimde taslak değişti")
             yayin_denetle(http(yol, "PATCH", {"draft": False}), no, beklenen, False)
-            yayin_denetle(http(yol), no, beklenen, False)
-            iste(yayin_bul(etiket) == no and envanter(no) == kayitlar, "yayın kimliği veya dosyalar değişti")
+            yayin_denetle(yayin_oku(no, False), no, beklenen, False)
+            iste(yayin_bul(etiket) == no and envanter_esit(no, kayitlar), "yayın kimliği veya dosyalar değişti")
             etiket_denetle(bag)
             denetle(no, bag, onaylar, kayitlar)
     return sonuc
