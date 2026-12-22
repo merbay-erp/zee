@@ -238,6 +238,9 @@ canlıda ilk kez çalıştı.
 - Yeni taslak önce kendi adresinden okunur ve kimliği denetlenir. Ardından
   liste en çok 13 kez, 5 saniye arayla okunur.
 - Yüklemelerden sonraki dosya listesi denetimleri aynı kuralı kullanır.
+- Taslağın kendi adresinden ilk okunuşu yalnız "bulunamadı" yanıtında, görünür
+  kılma sonrasındaki okuma yalnız yayın hâlâ taslak görünürken aynı sınırla
+  beklenir. Başka hata kodunda beklenmez.
 - Bekleme yalnız eksik kayıt içindir. Listede yabancı, fazla ya da farklı bir
   kayıt görünürse beklenmeden durulur. Süre dolarsa da durulur.
 - Yazma istekleri yinelenmez; kural yalnız okumayı kapsar.

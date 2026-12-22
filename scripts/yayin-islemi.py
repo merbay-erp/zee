@@ -174,6 +174,24 @@ LISTE_DENEMESI = 13
 LISTE_ARASI = 5
 
 
+def yayin_oku(no, gizli):
+    """Yeni yazılan yayını kendi adresinden oku; yazının okumaya geç yansımasını bekle.
+
+    Beklenen yalnız iki durumdur: kayıt henüz bulunamıyor (404) ya da görünür kılınan
+    yayın hâlâ taslak görünüyor. Başka her hata ve her farklı içerik beklenmeden döner.
+    """
+    for kalan in range(LISTE_DENEMESI, 0, -1):
+        try:
+            yayin = http(f"/releases/{no}")
+        except ValueError as hata:
+            if str(hata) != "GitHub GET başarısız (404)" or kalan == 1:
+                raise
+        else:
+            if gizli or yayin["draft"] is False or kalan == 1:
+                return yayin
+        time.sleep(LISTE_ARASI)
+
+
 def yayin_bul(etiket):
     # /releases/tags/... taslakları göstermez. Yazma erişimiyle bütün sayfaları oku.
     aday = [r for r in liste("/releases") if r["tag_name"].casefold() == etiket.casefold()]
@@ -300,7 +318,7 @@ def yayinla(kok, kume, kimlik, onaylar, son_kontrol, *, asama):
         # K-523: GitHub yeni taslağı listeye gecikmeyle yansıtır (v1.0.4 burada durdu).
         # Taslak önce kendi adresinden okunur, sonra liste sınırlı süre beklenir.
         # Listede başka bir kayıt görünürse beklemeden durulur.
-        yayin_denetle(http(f"/releases/{no}"), no, beklenen, True)
+        yayin_denetle(yayin_oku(no, True), no, beklenen, True)
         for kalan in range(LISTE_DENEMESI, 0, -1):
             gorunen = yayin_bul(etiket)
             if gorunen is not None or kalan == 1:
@@ -337,7 +355,7 @@ def yayinla(kok, kume, kimlik, onaylar, son_kontrol, *, asama):
             yayin_denetle(http(yol), no, beklenen, True)
             iste(yayin_bul(etiket) == no and envanter_esit(no, kayitlar), "son denetimde taslak değişti")
             yayin_denetle(http(yol, "PATCH", {"draft": False}), no, beklenen, False)
-            yayin_denetle(http(yol), no, beklenen, False)
+            yayin_denetle(yayin_oku(no, False), no, beklenen, False)
             iste(yayin_bul(etiket) == no and envanter_esit(no, kayitlar), "yayın kimliği veya dosyalar değişti")
             etiket_denetle(bag)
             denetle(no, bag, onaylar, kayitlar)
