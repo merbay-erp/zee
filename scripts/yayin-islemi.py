@@ -174,11 +174,13 @@ LISTE_DENEMESI = 13
 LISTE_ARASI = 5
 
 
-def yayin_oku(no, gizli):
+def yayin_oku(no, gizli, beklenen=None):
     """Yeni yazılan yayını kendi adresinden oku; yazının okumaya geç yansımasını bekle.
 
     Beklenen yalnız iki durumdur: kayıt henüz bulunamıyor (404) ya da görünür kılınan
-    yayın hâlâ taslak görünüyor. Başka her hata ve her farklı içerik beklenmeden döner.
+    yayın henüz görünür ve değişmez okunmuyor. İkinci durumda yalnız kendi kaydımızın
+    eski görünümü beklenir: kimlik, yayıncı ve içerik her okumada denetlenir.
+    Başka her hata ve her farklı içerik beklenmeden döner.
     """
     for kalan in range(LISTE_DENEMESI, 0, -1):
         try:
@@ -187,8 +189,13 @@ def yayin_oku(no, gizli):
             if str(hata) != "GitHub GET başarısız (404)" or kalan == 1:
                 raise
         else:
-            if gizli or yayin["draft"] is False or kalan == 1:
+            if gizli or kalan == 1 or (yayin["draft"] is False and yayin["immutable"] is True
+                                       and yayin["published_at"]):
                 return yayin
+            bot(yayin["author"])
+            iste(sayi(yayin["id"]) == no and type(yayin["draft"]) is bool
+                 and kodla({k: yayin[k] for k in beklenen}) == kodla(beklenen),
+                 "yayın kimliği veya durum")
         time.sleep(LISTE_ARASI)
 
 
@@ -326,7 +333,8 @@ def yayinla(kok, kume, kimlik, onaylar, son_kontrol, *, asama):
             time.sleep(LISTE_ARASI)
         iste(gorunen == no, "tekil taslak oluşmadı")
     yol = f"/releases/{no}"
-    yayin = http(yol)
+    # Bir okumanın görmesi sonrakinin de göreceğini garanti etmez.
+    yayin = yayin_oku(no, True) if yeni else http(yol)
     gizli = yayin["draft"]
     iste(type(gizli) is bool, "yayın durumu")
     yayin_denetle(yayin, no, beklenen, gizli)
@@ -355,7 +363,7 @@ def yayinla(kok, kume, kimlik, onaylar, son_kontrol, *, asama):
             yayin_denetle(http(yol), no, beklenen, True)
             iste(yayin_bul(etiket) == no and envanter_esit(no, kayitlar), "son denetimde taslak değişti")
             yayin_denetle(http(yol, "PATCH", {"draft": False}), no, beklenen, False)
-            yayin_denetle(yayin_oku(no, False), no, beklenen, False)
+            yayin_denetle(yayin_oku(no, False, beklenen), no, beklenen, False)
             iste(yayin_bul(etiket) == no and envanter_esit(no, kayitlar), "yayın kimliği veya dosyalar değişti")
             etiket_denetle(bag)
             denetle(no, bag, onaylar, kayitlar)

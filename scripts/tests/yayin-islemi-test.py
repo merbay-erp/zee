@@ -46,6 +46,9 @@ class Depo:
         self.varlik_gecikme = 0   # son yüklenen dosyanın listede görünmediği okuma sayısı
         self.yok = 0     # yeni taslağın kendi adresinde bulunamadığı okuma sayısı
         self.bayat = 0   # görünür kılınan yayının hâlâ taslak göründüğü okuma sayısı
+        self.plan = []   # sıradaki doğrudan okumalar: "404" ya da None
+        self.ara = 0     # görünür ama henüz değişmez okunmayan yanıt sayısı
+        self.bayat_ek = {}   # bayat yanıta karışan yabancı alanlar
         self.sonradan = []  # taslak yazıldıktan sonra listede beliren yabancı kayıtlar
 
     def __call__(self, yol, yontem="GET", veri=None, *, sinir=None):
@@ -62,12 +65,16 @@ class Depo:
                     return deepcopy(self.ek)
                 return deepcopy(([self.yayin] if self.yayin else []) + self.ek)
             if yol == "/releases/33":
-                if self.yok > 0:
-                    self.yok -= 1
+                if self.yok > 0 or (self.plan and self.plan.pop(0) == "404"):
+                    self.yok = max(self.yok - 1, 0)
                     raise ValueError("GitHub GET başarısız (404)")
                 if self.bayat > 0 and not self.yayin["draft"]:
                     self.bayat -= 1
-                    return dict(deepcopy(self.yayin), draft=True, immutable=False, published_at=None)
+                    return {**deepcopy(self.yayin), "draft": True, "immutable": False,
+                            "published_at": None, **self.bayat_ek}
+                if self.ara > 0 and not self.yayin["draft"]:
+                    self.ara -= 1
+                    return dict(deepcopy(self.yayin), immutable=False, published_at=None)
                 return deepcopy(self.yayin)
             if yol == "/releases/33/assets?per_page=100&page=1":
                 if self.varlik_gecikme > 0 and self.varliklar:
@@ -245,6 +252,55 @@ class Islem(unittest.TestCase):
             self.assertEqual(uyku.call_count, 5)
             self.assertFalse(self.depo.yayin["draft"])
             self.assertEqual([y for y, _ in self.depo.yazma].count("PATCH"), 1)
+
+    def test_gorunen_okumadan_sonraki_okuma_yine_bulamazsa_beklenir(self):
+        uyku = Mock()
+        with patch.dict(YAYINLA.__globals__, time=Mock(sleep=uyku)):
+            self.depo.plan = [None, "404", "404"]
+            self.assertEqual(self.hazirla()["yayin_id"], 33)
+            self.assertEqual(uyku.call_count, 2)
+            self.assertEqual(self.depo.yazma.count(("POST", "/releases")), 1)
+
+    def test_gorunur_ama_henuz_degismez_okunmayan_yayin_beklenir(self):
+        uyku = Mock()
+        with patch.dict(YAYINLA.__globals__, time=Mock(sleep=uyku)):
+            self.hazirla()
+            self.depo.bayat, self.depo.ara = 1, 2
+            self.tamamla()
+            self.assertEqual(uyku.call_count, 3)
+            self.assertEqual([y for y, _ in self.depo.yazma].count("PATCH"), 1)
+
+    def test_bayat_yanit_yabanciysa_beklenmez_ve_sure_dolarsa_durur(self):
+        for ek in (dict(tag_name="v9.9.9"), dict(id=44), dict(draft="true"),
+                   dict(author=dict(login="yabanci", type="User", id=7))):
+            self.setUp()
+            uyku = Mock()
+            with patch.dict(YAYINLA.__globals__, time=Mock(sleep=uyku)):
+                self.hazirla()
+                self.depo.bayat, self.depo.bayat_ek = 10 ** 6, ek
+                with self.assertRaises(ValueError):
+                    self.tamamla()
+                self.assertEqual(uyku.call_count, 0, ek)
+        for alan in ("bayat", "ara"):
+            self.setUp()
+            uyku = Mock()
+            with patch.dict(YAYINLA.__globals__, time=Mock(sleep=uyku)):
+                self.hazirla()
+                setattr(self.depo, alan, 10 ** 6)
+                with self.assertRaisesRegex(ValueError, "yayın"):
+                    self.tamamla()
+                self.assertEqual(uyku.call_count, ARAC["LISTE_DENEMESI"] - 1)
+                self.assertEqual([y for y, _ in self.depo.yazma].count("PATCH"), 1)
+
+    def test_gercek_istemci_404_iletisi_bekleme_kosuluyla_ayni(self):
+        """Bekleme koşulu hata iletisine bağlıdır; ileti değişirse bu test kırılır."""
+        hata = HTTPError("https://api.github.com/x", 404, "yok", {}, BytesIO(b""))
+        ac = Mock(side_effect=hata)
+        with patch.dict(YAYINLA.__globals__, http=ARAC["http"],
+                        build_opener=Mock(return_value=Mock(open=ac))):
+            with self.assertRaises(ValueError) as yakalanan:
+                ARAC["http"]("/releases/33")
+        self.assertEqual(str(yakalanan.exception), "GitHub GET başarısız (404)")
 
     def test_kendi_adresinde_sure_dolarsa_veya_baska_hata_gelirse_durur(self):
         uyku = Mock()
