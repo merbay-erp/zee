@@ -2,10 +2,43 @@
 
 18 Aralık 2026 · K-477–K-509 · [39 işin kaydı](urunlesme-plan-v1.tsv) · [Sürüm kapıları](v1-surum-kapilari.md)
 
-**1.0.0 beta kanalında.** Windows 10 istemcisinde kurulum ve kaldırma
-denemesi geçti. Proje sahibi P29 kapsamında bu rc.5 ortam kaydını kabul
-etti. P30 için nihai kaynak, paketler ve yayın onayı bekleniyor. Kararlı etiket
-oluşturulmadı. Son yayın [imzalı v1.0.0-rc.5 ön sürümü](https://github.com/merbay-erp/zee/releases/tag/v1.0.0-rc.5).
+**İlk kararlı sürüm [v1.0.5](https://github.com/merbay-erp/zee/releases/tag/v1.0.5) 22 Aralık 2026'da yayımlandı (K-525).**
+Aşağıdaki kayıtlar bu yayına giden kararları ve önceki denemeleri tarih
+sırasıyla tutar; eski "NO-GO" cümleleri yazıldıkları günün durumudur.
+
+## K-525 · v1.0.5 yayımlandı
+
+**22 Aralık 2026.** Kaynak `3972f2bfbc5d9e5376b29ad6d1bdd41c94ec6f00`.
+
+- **RC kanıtı:** 13 ASan hedefi ve iki Miri grubu aynı kaynakta geçti; kanıt
+  paketi manifest özeti `524c102584e070f1219ae57082a4b9203ebea92135799aa184782d4982eae4da`.
+  Güvenlik kapısı `--surum-adayi` ile geçti. İlk kampanya denemesi, makinenin
+  uykuya geçmesi üç hedefte yavaş birim kaydı ürettiği için geçersiz sayıldı ve
+  baştan koşuldu.
+- **Prova ve kabul:** prova çalışması `51115501023`; master kabulü ve salt
+  okunur koruma denetimi geçti.
+- **Üretim:** çalışma `51118831285`. İlk denemede macOS tatbikat işi GitHub
+  makine vermediği için iptal edildi; başarısız iş yoktu. Yalnız iptal edilen iş
+  yinelendi (K-519) ve küme ikinci denemede mühürlendi (K-521 kaydı canlıda ilk
+  kez kullanıldı). Kabul artefaktı `17577055859`, küme özeti
+  `7265542ff8281e13a2342f8d00d261a69955f2a72f174a2298b5c6b8d9115600`.
+- **P29:** Ubuntu 24.04.5 x86_64, Windows 10 22H2 (19045.2006) ve macOS 15.6.1
+  arm64 sanal makinelerinde imza, kurulum, sürüm, program, dil sunucusu ve
+  kaldırma adımları geçti. Ubuntu ve Windows makinelerinde ağ bağdaştırıcısı
+  yoktu. Teslim çalışması `51135311949`, rapor özeti
+  `d1e4e16f0ca49c109c99fecb93ff104e072ea4504751e6dc1b72e7dc6a1f7045`.
+  Fiziksel cihaz kanıtı değildir.
+- **Yayın:** sahip `YAYIN 1` kararını verdi; yayın işi ilk denemede geçti
+  (K-523 beklemeleri canlıda ilk kez çalıştı). Yayın kimliği `493327704`,
+  `2026-12-22T18:28:03Z`, değişmez. Makbuz `ZEE-MAKBUZ-1.json`, özeti
+  `71d81cae0c9038a4d63c30f4fe164a0eacb8f6e6d3fc18379a1cfe98e4bd84b1`.
+- **Yayın sonrası:** üç arşiv oturum açmadan indirildi ve
+  `ZEE-PAKETLERI.sha256` ile eşleşti; `yayin-islemi.py --yayin-id` doğrulaması
+  çıkış 0 verdi.
+
+**Açık kalanlar:** katılımcı oturumları, fiziksel Windows denemesi, bağımsız
+güvenlik ve kriptografi incelemeleri, GB-109 ve GB-131, ürün ve sağlayıcı
+kabulleri (K-494, K-499, K-503 kapsamı). Yayın işi hâlâ yinelenemez.
 
 ## K-524 · İlk kararlı sürüm v1.0.5
 
@@ -17,7 +50,7 @@ ve durdu; paket yüklenmedi ([K-523](../adr/156-yayin-kanali-ve-yayinci-anahtari
 Boş taslak GitHub'da gizli durur. Proje sahibi ilk kararlı sürümün `v1.0.5`
 olmasına karar verdi; K-494, K-499 ve K-503 aynı kapsamla geçerlidir. Aşağıda
 önceki etiketler için yazılan kapsam `v1.0.5` olarak okunur. Bütün kabuller
-yeni kaynakta baştan alınır. Kararlı yayın için **NO-GO** sürüyor.
+yeni kaynakta baştan alınır. O gün kararlı yayın için **NO-GO** sürüyordu.
 
 ## K-522 · İlk kararlı sürüm v1.0.4
 

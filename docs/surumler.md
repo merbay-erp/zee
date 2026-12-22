@@ -5,6 +5,24 @@
 Her sürüm: ne eklendi, ne değişti, neyin sözü verildi. Kırıcı değişiklik
 sessizce yapılamaz (master plan bölüm 23) — burada duyurulur.
 
+## v1.0.5 — 22 Aralık 2026 (ilk kararlı sürüm)
+
+Zee'nin ilk kararlı sürümü [v1.0.5](https://github.com/merbay-erp/zee/releases/tag/v1.0.5) yayımlandı. Linux x86_64, macOS
+arm64 ve Windows x86_64 için imzalı paketler, özet dosyası ve yayın makbuzu
+aynı sayfadadır. Paketler Ubuntu 24.04, Windows 10 22H2 ve macOS 15 sanal
+makinelerinde kuruldu, çalıştırıldı ve kaldırıldı. `v1.0.0`–`v1.0.4`
+etiketleri yayımlanmadı; indirilecek kararlı sürüm budur. `dil sürüm` çıktısı
+`1.0.5` ve `stable` gösterir.
+
+Göç: v1.0.0-rc.5 ile yazılmış Zee projelerinde değişiklik gerekmez. Form
+verisinde kodlanmış NUL (`%00`) artık reddedilir; ayrıntı aşağıdaki 21 Aralık
+kaydındadır. Katılımcı oturumları, fiziksel Windows denemesi ve bağımsız
+güvenlik incelemeleri bu sürümden sonraya bırakıldı; riskler açık kalır.
+
+Yayın doğrulandıktan sonra geliştirme hattı `1.1.0-dev` serisine geçti:
+kaynaktan derlenen etiketsiz ikili `1.1.0-dev` ve `beta` gösterir. İndirilen
+`v1.0.5` paketleri etkilenmez.
+
 ## 22 Aralık 2026 — İlk kararlı sürüm v1.0.5 olacak (geliştirme)
 
 `v1.0.4` etiketi yayımlanmadı. Paketleri üretildi, mühürlendi ve Ubuntu,

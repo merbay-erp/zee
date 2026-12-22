@@ -1,6 +1,8 @@
 # K-508 · Yayın yaşam döngüsü ve kabulü
 
-**Kararlı etiket ve yayın için NO-GO.** 17 Aralık 2026'da değişmez
+**İlk kararlı sürüm [v1.0.5](https://github.com/merbay-erp/zee/releases/tag/v1.0.5) bu akışla 22 Aralık 2026'da yayımlandı
+(K-525).** Aşağıdaki açılış kaydı 17 Aralık durumudur: o gün kararlı etiket ve
+yayın için NO-GO vardı. 17 Aralık 2026'da değişmez
 yayınlar açıldı. [PR #224 kabulü](k508-master.md) yalnız `19e9e77f`
 kaynağını kapsar. İlk [RC imzacısı](rc-imzacilari-v1.json) için kayıt
 eklendi. Bu kaydı taşıyan master üzerinde CI, koruma provası,
@@ -12,8 +14,8 @@ birleştirme yapıldığı için yayın işinin güncel master koşulu sağlanam
 K-518 ile `v1.0.2` de yayınsız kaldı: GitHub macOS makinesi vermediği için
 paket kümesi oluşmadı. K-522 ile `v1.0.3` de yayınsız kaldı: küme mühürlenemedi
 (K-521). K-524 ile `v1.0.4` de yayınsız kaldı: yayın işi taslağı listede
-bulamadı (K-523). İlk kararlı sürüm `v1.0.5`tir ve bu belgedeki bütün aşamalar yeni
-kaynakta baştan yürütülür. Eski etiketlerin çalışmaları
+bulamadı (K-523). İlk kararlı sürüm `v1.0.5`tir; bu belgedeki bütün aşamalar yeni
+kaynakta baştan yürütüldü ve sürüm 22 Aralık 2026'da yayımlandı (K-525). Eski etiketlerin çalışmaları
 onaylanmaz ve yeniden başlatılmaz.
 Kararlı etiket gönderildikten sonra yayın doğrulanana kadar master'a
 hiçbir değişiklik birleştirilmez; sürüm geçişi ve site kaydı da bekler.
