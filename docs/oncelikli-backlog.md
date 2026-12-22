@@ -9,6 +9,21 @@ geçerlidir. Riskler açık kalır; muafiyetler başarılı test sayılmaz.
 Kampanya, kapı, prova, etiket yetkisi, üç P29 raporu ve yayın onayı yeni
 kaynakta baştan alınır.
 
+## K-524 · 22 Aralık 2026 · İlk kararlı sürüm v1.0.5
+
+**Sahip kararı kaydedildi; yayın bekliyor.** `v1.0.4` mühürlendi ve üç sistem
+raporu teslim edildi, ama yayın işi ilk adımında durdu (K-523); kaynakta kusur
+bulunmadı. İlk kararlı sürüm `v1.0.5`tir; K-494, K-499 ve K-503 aynı kapsamla
+geçerlidir. Bütün kabuller yeni kaynakta baştan alınır.
+
+## K-523 · 22 Aralık 2026 · Yayın listesi gecikmesi
+
+**Kod ve testler tamam; canlı yayında henüz denenmedi.** Yayın işi yeni
+taslağı ve yüklenen dosyaları listede sınırlı süre bekler; yabancı kayıtta
+beklemez ([ADR-156 K-523](../adr/156-yayin-kanali-ve-yayinci-anahtari.md)).
+**Açık:** yayın işinin güvenli yinelenmesi. Önceki kararları taşıyan kayıt ve
+makbuz zinciri tasarımı ile canlı prova ister; `v1.0.5` sonrasına bırakıldı.
+
 ## K-522 · 21 Aralık 2026 · İlk kararlı sürüm v1.0.4
 
 **Sahip kararı kaydedildi; yayın bekliyor.** `v1.0.3` paketleri üretildi ama

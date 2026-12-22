@@ -1,5 +1,16 @@
 # Syntax karar günlüğü
 
+## K-524 — İlk kararlı sürüm v1.0.5 (22 Aralık 2026)
+
+`v1.0.4` yayın işi ilk adımında durdu (K-523); etiket silinemez. Proje sahibi
+`v1.0.5`i ve K-494, K-499, K-503 kapsamının aynen taşınmasını onayladı.
+
+## K-523 — Yayın işi liste gecikmesini bekler (22 Aralık 2026)
+
+`v1.0.4` taslağı oluştu ama listede hemen görünmedi. Okuma sınırlı süre
+yinelenir, yazma yinelenmez. Yayın işinin yinelenmesi ölçüldü, tasarımı
+yayından sonraya bırakıldı: aceleyle değişen doğrulama zinciri riski büyütür.
+
 ## K-522 — İlk kararlı sürüm v1.0.4 (21 Aralık 2026)
 
 `v1.0.3` paketleri mühürlenemedi (K-521); etiket silinemez. Proje sahibi

@@ -226,6 +226,31 @@ bitmeden küme oluşmaz.
 Reddedilen seçenekler: etiketi silip yeniden atmak, denetimi kaldırmak
 ve başarısız işlerin de yinelenmesine izin vermek.
 
+## K-523 · 22 Aralık 2026 · Liste gecikmesi
+
+**Kabul edildi.** `v1.0.4` üretimi ilk denemede mühürlendi, üç sistem raporu
+teslim edildi ve sahip yayın kararını verdi. Yayın işi taslağı oluşturdu,
+ardından yayın listesinde aradı ve bulamadı: "tekil taslak oluşmadı". Paket
+yüklenmedi, hiçbir şey görünür olmadı. Taslak daha sonra listede göründü; en
+olası neden GitHub'ın yeni kaydı listeye gecikmeyle yansıtmasıdır. Bu yol
+canlıda ilk kez çalıştı.
+
+- Yeni taslak önce kendi adresinden okunur ve kimliği denetlenir. Ardından
+  liste en çok 13 kez, 5 saniye arayla okunur.
+- Yüklemelerden sonraki dosya listesi denetimleri aynı kuralı kullanır.
+- Bekleme yalnız eksik kayıt içindir. Listede yabancı, fazla ya da farklı bir
+  kayıt görünürse beklenmeden durulur. Süre dolarsa da durulur.
+- Yazma istekleri yinelenmez; kural yalnız okumayı kapsar.
+
+**Ölçüm.** Yayımlanamayan `v1.0.4` çalışmasında yayın işi yeniden başlatıldı
+ve sahip ortam onayını ölçüm amacıyla verdi. İş ilk adımda kendini reddetti,
+yazma yapılmadı. Görülenler: yinelenen denemede önceki onaylar listelenmez;
+o denemeye verilen onay listelenir; önceki denemenin iş sonuçları okunabilir.
+
+**Açık.** Yayın işi yinelenemez (K-521). Taslak ve makbuz zinciri ilk yayın
+kararına bağlıdır ve o karar sonraki denemede GitHub'dan okunamaz. Güvenli
+yineleme, önceki kararları ayrı bir kayıtla taşıyan yeni bir zincir ister.
+
 ## K-521 · 21 Aralık 2026 · Yinelenen denemede onay kaydı
 
 **Kabul edildi.** `v1.0.3` üretiminde GitHub macOS tatbikatına makine vermedi.
