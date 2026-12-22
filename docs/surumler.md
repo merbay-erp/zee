@@ -19,6 +19,10 @@ verisinde kodlanmış NUL (`%00`) artık reddedilir; ayrıntı aşağıdaki 21 A
 kaydındadır. Katılımcı oturumları, fiziksel Windows denemesi ve bağımsız
 güvenlik incelemeleri bu sürümden sonraya bırakıldı; riskler açık kalır.
 
+Yayın doğrulandıktan sonra geliştirme hattı `1.1.0-dev` serisine geçti:
+kaynaktan derlenen etiketsiz ikili `1.1.0-dev` ve `beta` gösterir. İndirilen
+`v1.0.5` paketleri etkilenmez.
+
 ## 22 Aralık 2026 — İlk kararlı sürüm v1.0.5 olacak (geliştirme)
 
 `v1.0.4` etiketi yayımlanmadı. Paketleri üretildi, mühürlendi ve Ubuntu,

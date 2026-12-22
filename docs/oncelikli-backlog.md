@@ -13,8 +13,8 @@ kaynakta baştan alınır.
 
 **Kapandı.** `v1.0.5` (`3972f2bf`) [yayımlandı](https://github.com/merbay-erp/zee/releases/tag/v1.0.5); yayın değişmezdir ve
 yayın sonrası doğrulama geçti. Kanıt [kararlı V1 kaydındadır](kararli-v1-kanitlari.md).
-Sırada: geliştirme hattının `1.1.0-dev` serisine geçmesi, RUSTSEC-2026-0486
-için rustix yükseltmesi ve yayın işinin güvenli yinelenmesi (K-523 açık maddesi).
+Geliştirme hattı aynı değişiklikte `1.1.0-dev` serisine geçti (ADR-064).
+Sırada: RUSTSEC-2026-0486 için rustix yükseltmesi ve yayın işinin güvenli yinelenmesi (K-523 açık maddesi).
 
 ## K-524 · 22 Aralık 2026 · İlk kararlı sürüm v1.0.5
 
