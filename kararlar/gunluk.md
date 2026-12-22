@@ -1,5 +1,11 @@
 # Syntax karar günlüğü
 
+## K-525 — v1.0.5 yayımlandı (22 Aralık 2026)
+
+İlk kararlı sürüm yayımlandı. Üretimde GitHub macOS makinesi vermedi; yalnız
+iptal edilen iş yinelendi (K-519) ve küme ikinci denemede mühürlendi. Yayın
+işi ilk denemede geçti (K-523). Dil yüzeyinde değişiklik yok.
+
 ## K-524 — İlk kararlı sürüm v1.0.5 (22 Aralık 2026)
 
 `v1.0.4` yayın işi ilk adımında durdu (K-523); etiket silinemez. Proje sahibi

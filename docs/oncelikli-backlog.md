@@ -2,23 +2,30 @@
 
 ## K-518 · 21 Aralık 2026 · İlk kararlı sürüm v1.0.3
 
-**Sahip kararı kaydedildi; yayın bekliyor.** `v1.0.2` paketleri GitHub'ın
+**Yayımlanmadı; yerini sonraki sürüm kararı aldı.** `v1.0.2` paketleri GitHub'ın
 macOS makinesi vermemesi yüzünden tamamlanmadı; kaynakta kusur bulunmadı.
 İlk kararlı sürüm `v1.0.3`tür; K-494, K-499 ve K-503 aynı kapsamla
 geçerlidir. Riskler açık kalır; muafiyetler başarılı test sayılmaz.
 Kampanya, kapı, prova, etiket yetkisi, üç P29 raporu ve yayın onayı yeni
 kaynakta baştan alınır.
 
+## K-525 · 22 Aralık 2026 · v1.0.5 yayımlandı
+
+**Kapandı.** `v1.0.5` (`3972f2bf`) [yayımlandı](https://github.com/merbay-erp/zee/releases/tag/v1.0.5); yayın değişmezdir ve
+yayın sonrası doğrulama geçti. Kanıt [kararlı V1 kaydındadır](kararli-v1-kanitlari.md).
+Sırada: geliştirme hattının `1.1.0-dev` serisine geçmesi, RUSTSEC-2026-0486
+için rustix yükseltmesi ve yayın işinin güvenli yinelenmesi (K-523 açık maddesi).
+
 ## K-524 · 22 Aralık 2026 · İlk kararlı sürüm v1.0.5
 
-**Sahip kararı kaydedildi; yayın bekliyor.** `v1.0.4` mühürlendi ve üç sistem
+**Kapandı (K-525).** Sahip kararı uygulandı. `v1.0.4` mühürlendi ve üç sistem
 raporu teslim edildi, ama yayın işi ilk adımında durdu (K-523); kaynakta kusur
 bulunmadı. İlk kararlı sürüm `v1.0.5`tir; K-494, K-499 ve K-503 aynı kapsamla
 geçerlidir. Bütün kabuller yeni kaynakta baştan alınır.
 
 ## K-523 · 22 Aralık 2026 · Yayın listesi gecikmesi
 
-**Kod ve testler tamam; canlı yayında henüz denenmedi.** Yayın işi yeni
+**Canlı yayında çalıştı (K-525).** Yayın işi yeni
 taslağı ve yüklenen dosyaları listede sınırlı süre bekler; yabancı kayıtta
 beklemez ([ADR-156 K-523](../adr/156-yayin-kanali-ve-yayinci-anahtari.md)).
 **Açık:** yayın işinin güvenli yinelenmesi. Önceki kararları taşıyan kayıt ve
@@ -26,7 +33,7 @@ makbuz zinciri tasarımı ile canlı prova ister; `v1.0.5` sonrasına bırakıld
 
 ## K-522 · 21 Aralık 2026 · İlk kararlı sürüm v1.0.4
 
-**Sahip kararı kaydedildi; yayın bekliyor.** `v1.0.3` paketleri üretildi ama
+**Yayımlanmadı; yerini sonraki sürüm kararı aldı.** `v1.0.3` paketleri üretildi ama
 mühürlenemedi (K-521); kaynakta kusur bulunmadı. İlk kararlı sürüm `v1.0.4`tür;
 K-494, K-499 ve K-503 aynı kapsamla geçerlidir. Riskler açık kalır. Kampanya,
 kapı, prova, etiket yetkisi, üç P29 raporu ve yayın onayı yeni kaynakta
@@ -62,7 +69,7 @@ Kanıt: `yayin-omru-test.py`, `yayin-kabul-test.py` ve `yayin_imzasi_testi`.
 
 ## K-517 · 21 Aralık 2026 · İlk kararlı sürüm v1.0.2
 
-**Sahip kararı kaydedildi; yayın bekliyor.** `v1.0.1` etiketinin üç
+**Yayımlanmadı; yerini sonraki sürüm kararı aldı.** `v1.0.1` etiketinin üç
 sistem denemesi geçti, ama etiketten sonra master'a birleştirme yapıldığı
 için yayın işinin güncel master koşulu sağlanamaz. Etiket yayınsız kalır.
 İlk kararlı sürüm `v1.0.2`dir; K-494, K-499 ve K-503 aynı kapsamla
@@ -83,7 +90,7 @@ düzeltme öncesi düşer. JSON metnindeki `\u0000` kapsam dışıdır ve
 
 ## K-515 · 20 Aralık 2026 · İlk kararlı sürüm v1.0.1
 
-**Sahip kararı kaydedildi; yayın bekliyor.** `v1.0.0` etiketi
+**Yayımlanmadı; yerini sonraki sürüm kararı aldı.** `v1.0.0` etiketi
 `f56784c6` kaynağına gönderildi, paketleri üretildi ve yayın onayı
 verilmedi: aynı gün gelen iç inceleme iki yüksek bulgu (GB-233, GB-234)
 gösterdi. Etiket değiştirilemez ve silinemez; yayınsız kalır. İlk

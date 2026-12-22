@@ -226,6 +226,14 @@ bitmeden küme oluşmaz.
 Reddedilen seçenekler: etiketi silip yeniden atmak, denetimi kaldırmak
 ve başarısız işlerin de yinelenmesine izin vermek.
 
+## K-525 · 22 Aralık 2026 · İlk canlı yayın
+
+`v1.0.5` bu zincirle yayımlandı. Üretimde yalnız kapasite yüzünden iptal
+edilen iş yinelendi ve küme ikinci denemede mühürlendi; etiket izni ilk
+denemedeki kayıttan taşındı (K-521). Yayın işi ilk denemede taslağı, dosyaları
+ve görünür kılmayı tamamladı (K-523). Tek bir yayında beklemelerin kaç kez
+devreye girdiği ölçülmedi. Yayın işinin yinelenmesi açık kalır.
+
 ## K-523 · 22 Aralık 2026 · Liste gecikmesi
 
 **Kabul edildi.** `v1.0.4` üretimi ilk denemede mühürlendi, üç sistem raporu

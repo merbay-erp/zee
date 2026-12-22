@@ -24,9 +24,9 @@ toplam yaz
 
 ## Mevcut durum
 
-Kaynak ağacının sürümü **1.0.5**. `v1.0.0`–`v1.0.4` etiketleri yayımlanmadı.
-Etiketsiz derleme `beta` kanalında. Son yayımlanmış sürüm adayı
-**[v1.0.0-rc.5](https://github.com/merbay-erp/zee/releases/tag/v1.0.0-rc.5)**.
+İlk kararlı sürüm **[v1.0.5](https://github.com/merbay-erp/zee/releases/tag/v1.0.5)** 22 Aralık 2026'da yayımlandı.
+Kaynak ağacının sürümü **1.0.5**. Etiketsiz derleme `beta` kanalında.
+`v1.0.0`–`v1.0.4` etiketleri yayımlanmadı.
 Kararlı V1 için [kanıt durumu](docs/kararli-v1-kanitlari.md) ve
 [sürüm kapıları](docs/v1-surum-kapilari.md) ayrı izlenir.
 
@@ -36,8 +36,8 @@ Kararlı V1 için [kanıt durumu](docs/kararli-v1-kanitlari.md) ve
 | Derleme | Bootstrap derleyici Rust ile yazılıyor; araç zinciri Rust **1.93.1** sürümüne sabit. |
 | Çalıştırma | Derlenmiş `dil` ve `dillsp` için Rust kurulumu gerekmiyor; sistem kitaplığı gereksinimleri platforma bağlı. |
 | Asgari hedefler | Ubuntu 24.04 x86_64, macOS 15 arm64 ve Windows 10 22H2 x64 masaüstü. [Sistem denemeleri](docs/urunlesme-p29-cihaz-kabul.md) hangi sürümlerin sınandığını gösterir. |
-| Yayın hazırlığı | Proje sahibi [Windows 10 sanal makinesindeki rc.5 denemesini](docs/urunlesme-p29-cihaz-kabul.md) kabul etti. Düzeltilmiş `kur.ps1` ile kurulum, CLI, LSP ve kaldırma geçti. Etiket gönderilince paketler hazırlanır. [Yayın kabulü](docs/yayin-kabulu.md) için birleşen kaynağın bağımsız doğrulaması, etkin RC imzacısı, değişmez GitHub yayını, üç nihai paket denemesi ve sahibin son kararı gerekiyor. Kararlı yayın engelli. |
-| v1.0.5 kabul kapsamı | `v1.0.0`–`v1.0.4` etiketleri yayımlanmadı; ilk kararlı sürüm `v1.0.5` olacak (K-524). [K-494 ve K-503](docs/kararli-v1-kanitlari.md) yalnız bu sürüme uygulanır. Katılımcı oturumları, fiziksel Windows denemesi, bağımsız incelemeler, GB-109 ve GB-131'in kapanışı ile ürün ve sağlayıcı kabulleri yayını bekletmez. Riskler açık kalır. |
+| Yayın hazırlığı | Proje sahibi [Windows 10 sanal makinesindeki rc.5 denemesini](docs/urunlesme-p29-cihaz-kabul.md) kabul etti. Düzeltilmiş `kur.ps1` ile kurulum, CLI, LSP ve kaldırma geçti. `v1.0.5` için [yayın kabulü](docs/yayin-kabulu.md) tamamlandı: birleşen kaynağın bağımsız doğrulaması, RC imzası, üç nihai paket denemesi, sahibin son kararı ve değişmez GitHub yayını. |
+| v1.0.5 kabul kapsamı | `v1.0.0`–`v1.0.4` etiketleri yayımlanmadı; ilk kararlı sürüm `v1.0.5` oldu (K-524, K-525). [K-494 ve K-503](docs/kararli-v1-kanitlari.md) yalnız bu sürüme uygulanır. Katılımcı oturumları, fiziksel Windows denemesi, bağımsız incelemeler, GB-109 ve GB-131'in kapanışı ile ürün ve sağlayıcı kabulleri yayını bekletmedi. Riskler açık kalır. |
 
 **Zee kaynaklarını doğrudan native/WASM koduna derleyen backend ve
 self-hosting henüz tamamlanmadı.** Mevcut playground, Rust derleyicisinin
