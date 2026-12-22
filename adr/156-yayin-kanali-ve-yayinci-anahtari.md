@@ -241,6 +241,17 @@ canlıda ilk kez çalıştı.
 - Taslağın kendi adresinden ilk okunuşu yalnız "bulunamadı" yanıtında, görünür
   kılma sonrasındaki okuma yalnız yayın hâlâ taslak görünürken aynı sınırla
   beklenir. Başka hata kodunda beklenmez.
+- Görünür kılma sonrasında beklenen yanıt, yayının görünür **ve** değişmez
+  okunmasıdır. Aradaki her yanıtta kimlik, yayıncı ve içerik denetlenir;
+  yalnız kendi kaydımızın eski görünümü beklenir, yabancı yanıtta durulur.
+- Taslak oluştuktan sonraki ikinci doğrudan okuma da aynı sınırla bekler: bir
+  okumanın görmesi sonrakinin de göreceğini garanti etmez.
+- Bekleme koşulu istemcinin "bulunamadı" iletisine bağlıdır; bir test gerçek
+  istemcinin bu iletiyi ürettiğini sabitler.
+
+**Açık.** Bekleme deneme sayısıyla sınırlıdır, toplam süreyle değil; her
+istek 90 saniyeye kadar sürebilir. GitHub'ın görünürlük ve değişmezlik
+alanlarını aynı anda yansıtıp yansıtmadığı ölçülmedi.
 - Bekleme yalnız eksik kayıt içindir. Listede yabancı, fazla ya da farklı bir
   kayıt görünürse beklenmeden durulur. Süre dolarsa da durulur.
 - Yazma istekleri yinelenmez; kural yalnız okumayı kapsar.
