@@ -26,6 +26,11 @@ ve release runbook tatbikatı istedi.
    Ani güç kaybı/SIGKILL için crash-recovery veya tüm dizinin tek atomik
    değişimi vaat edilmez; normal hata geri alma bu dilimin sözüdür. Manifest
    iki platformda UTF-8/BOM'suz/LF yazılır; Windows kaldırma açık UTF-8 okur.
+   K-542 (23 Aralık 2026) Unix betiğine kesilme sonrası uzlaştırmayı ekler:
+   kurulum `kurulum-v1.yarim` günlüğüyle çerçevelenir, `kur.sh --uzlastir`
+   yarım kalanı yalnız günlükteki özeti tutan dosyaları silerek geri alır ya
+   da tamamlanmış kurulumun artıklarını temizler. Tüm dizinin tek atomik
+   değişimi, yerinde yükseltme ve Windows eşdeğeri hâlâ vaat edilmez.
    PowerShell kaynakları 5.x Türkçe literal desteği için UTF-8 BOM taşır.
 2. **Manifestli sahiplik.** Kurulum `kurulum-v1.tsv` manifesti yazar: kurulu
    dosya yolu, SHA-256 ve kaynak Git SHA. Var olan dosyanın üzerine yazılmaz;

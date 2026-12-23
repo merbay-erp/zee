@@ -26,6 +26,7 @@ fn kurulum_betikleri_ve_tatbikat_workflowu_sozlesmeyi_tasir() {
         assert!(metin.contains("sha256"), "{betik}");
     }
     assert!(oku("scripts/kur.sh").contains("zaten var; kaldırmadan üzerine yazılmaz"));
+    assert!(oku("scripts/kur.sh").contains("zee-kurulum-gunlugu-1"));
     assert!(oku("scripts/kaldir.sh").contains("kurulumdan sonra değişmiş; hiçbir dosya silinmedi"));
     for betik in ["scripts/kur.ps1", "scripts/kaldir.ps1"] {
         let metin = oku(betik);
@@ -55,6 +56,7 @@ fn kurulum_betikleri_ve_tatbikat_workflowu_sozlesmeyi_tasir() {
         "name: calisma-ortami-${{ github.sha }}-${{ matrix.os }}",
         "bash scripts/surum-artefakti.sh --cikti",
         "bash scripts/kur.sh --artefakt",
+        "bash scripts/kur.sh --uzlastir",
         "bash scripts/kaldir.sh --veri",
         "powershell -File scripts/kur.ps1",
         "powershell -File scripts/kaldir.ps1",
@@ -205,6 +207,224 @@ fn eksik_sistem_kitapligi_kurulumdan_once_adiyla_reddedilir() {
         assert!(hedef.join("dil").is_file());
         assert!(veri.join("kurulum-v1.tsv").is_file());
     }
+    std::fs::remove_dir_all(&gecici).unwrap();
+}
+
+/// K-542 (AUD-007): kurulum gerçek SIGKILL ile her yazım adımında kesilir; her
+/// kesitte durum bellidir (kurulu sürüm yok ya da yeni sürüm tam) ve
+/// `--uzlastir` yarım kalanı yalnız kendi dosyalarını silerek geri alır.
+#[cfg(unix)]
+#[test]
+fn yarida_kesilen_kurulum_her_kesitte_uzlastirilir() {
+    use std::os::unix::fs::PermissionsExt;
+    let gecici = std::env::temp_dir().join(format!("zee-uzlastir-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&gecici);
+    let artefakt = gecici.join("artefakt");
+    let arac = gecici.join("arac");
+    std::fs::create_dir_all(&artefakt).unwrap();
+    std::fs::create_dir_all(&arac).unwrap();
+    std::fs::write(artefakt.join("dil"), b"sahte derleyici").unwrap();
+    std::fs::write(artefakt.join("dillsp"), b"sahte dil sunucusu").unwrap();
+    std::fs::write(
+        artefakt.join("SHA256SUMS"),
+        format!(
+            "{}  dil\n{}  dillsp\n",
+            sha256_hex(&artefakt.join("dil")),
+            sha256_hex(&artefakt.join("dillsp"))
+        ),
+    )
+    .unwrap();
+    // Gerçek aracın önüne geçen sahte: ZEE_TEST_KES="<araç>:<N>" ise N'inci
+    // çağrıda kurulum kabuğunu SIGKILL ile öldürür; aksi halde gerçeğini çağırır.
+    for ad in ["install", "ln", "rm"] {
+        let gercek = ["/bin", "/usr/bin"]
+            .iter()
+            .map(|d| Path::new(d).join(ad))
+            .find(|y| y.is_file())
+            .expect("gerçek araç bulunmalı");
+        let yol = arac.join(ad);
+        std::fs::write(
+            &yol,
+            format!(
+                "#!/bin/sh\nif [ \"${{ZEE_TEST_KES%%:*}}\" = {ad} ]; then\n  n=$(cat \"$ZEE_TEST_SAYAC\" 2>/dev/null || echo 0); n=$((n + 1)); echo \"$n\" > \"$ZEE_TEST_SAYAC\"\n  if [ \"$n\" = \"${{ZEE_TEST_KES##*:}}\" ]; then kill -9 \"$PPID\"; exit 137; fi\nfi\nexec {} \"$@\"\n",
+                gercek.display()
+            ),
+        )
+        .unwrap();
+        std::fs::set_permissions(&yol, std::fs::Permissions::from_mode(0o755)).unwrap();
+    }
+    let kos = |argumanlar: &[&str], hedef: &Path, veri: &Path, kes: &str| {
+        let sayac = gecici.join("sayac");
+        let _ = std::fs::remove_file(&sayac);
+        let cikti = Command::new("bash")
+            .arg(depo().join("scripts/kur.sh"))
+            .args(argumanlar)
+            .args(["--hedef", hedef.to_str().unwrap()])
+            .args(["--veri", veri.to_str().unwrap()])
+            .env(
+                "PATH",
+                format!("{}:{}", arac.display(), std::env::var("PATH").unwrap()),
+            )
+            .env("ZEE_TEST_KES", kes)
+            .env("ZEE_TEST_SAYAC", &sayac)
+            .output()
+            .expect("kur.sh çalışmalı");
+        (
+            cikti.status,
+            format!(
+                "{}{}",
+                String::from_utf8_lossy(&cikti.stdout),
+                String::from_utf8_lossy(&cikti.stderr)
+            ),
+        )
+    };
+    let kur = ["--artefakt", artefakt.to_str().unwrap()];
+    let adlar = |klasor: &Path| {
+        let mut adlar: Vec<String> = std::fs::read_dir(klasor)
+            .map(|g| {
+                g.map(|g| g.unwrap().file_name().to_string_lossy().into_owned())
+                    .collect()
+            })
+            .unwrap_or_default();
+        adlar.sort();
+        adlar
+    };
+
+    // (kesim, kesimden sonra hedefte görünen ikililer, kurulum tamam mı)
+    let kesimler: [(&str, &[&str], bool); 5] = [
+        ("install:1", &[], false),
+        ("ln:1", &[], false),
+        ("ln:2", &["dil"], false),
+        ("ln:3", &["dil", "dillsp"], false),
+        ("rm:1", &["dil", "dillsp"], true),
+    ];
+    for (sira, (kesim, gorunen, tamam)) in kesimler.iter().enumerate() {
+        let (hedef, veri) = (
+            gecici.join(format!("bin-{sira}")),
+            gecici.join(format!("veri-{sira}")),
+        );
+        let (durum, cikti) = kos(&kur, &hedef, &veri, kesim);
+        {
+            use std::os::unix::process::ExitStatusExt;
+            assert_eq!(durum.signal(), Some(9), "{kesim}: öldürülmeliydi: {cikti}");
+        }
+        assert!(
+            veri.join("kurulum-v1.yarim").is_file(),
+            "{kesim}: günlük kalmalı"
+        );
+        assert_eq!(veri.join("kurulum-v1.tsv").is_file(), *tamam, "{kesim}");
+        for ad in ["dil", "dillsp"] {
+            assert_eq!(
+                hedef.join(ad).is_file(),
+                gorunen.contains(&ad),
+                "{kesim}: {ad}"
+            );
+        }
+
+        // Yarım durumda yeni kurulum başlamaz ve hiçbir şeyi değiştirmez.
+        let once = (adlar(&hedef), adlar(&veri));
+        let (durum, cikti) = kos(&kur, &hedef, &veri, "");
+        assert_eq!(durum.code(), Some(1), "{kesim}: {cikti}");
+        assert!(
+            cikti.contains(if *tamam {
+                "Önce var olan kurulumu kaldır"
+            } else {
+                "Önce uzlaştır: scripts/kur.sh --uzlastir"
+            }),
+            "{kesim}: {cikti}"
+        );
+        assert_eq!((adlar(&hedef), adlar(&veri)), once, "{kesim}");
+
+        let (durum, cikti) = kos(&["--uzlastir"], &hedef, &veri, "");
+        assert_eq!(durum.code(), Some(0), "{kesim}: {cikti}");
+        if *tamam {
+            assert!(cikti.contains("kurulum tamamlanmıştı"), "{kesim}: {cikti}");
+            assert_eq!(adlar(&hedef), ["dil", "dillsp"], "{kesim}");
+            assert_eq!(adlar(&veri), ["kurulum-v1.tsv"], "{kesim}");
+            let kaldir = Command::new("bash")
+                .arg(depo().join("scripts/kaldir.sh"))
+                .args(["--veri", veri.to_str().unwrap()])
+                .output()
+                .unwrap();
+            assert!(kaldir.status.success(), "{kesim}");
+        } else {
+            assert!(
+                cikti.contains(&format!(
+                    "yarım kurulum geri alındı ({} ikili silindi); kurulu sürüm yok",
+                    gorunen.len()
+                )),
+                "{kesim}: {cikti}"
+            );
+        }
+        assert!(adlar(&hedef).is_empty(), "{kesim}: {:?}", adlar(&hedef));
+        assert!(!veri.exists(), "{kesim}: {:?}", adlar(&veri));
+
+        // Uzlaştırmadan sonra aynı yere temiz kurulum yapılabilir.
+        let (durum, cikti) = kos(&kur, &hedef, &veri, "");
+        assert!(durum.success(), "{kesim}: {cikti}");
+        assert_eq!(adlar(&hedef), ["dil", "dillsp"], "{kesim}");
+        assert_eq!(adlar(&veri), ["kurulum-v1.tsv"], "{kesim}");
+    }
+
+    // Özeti tutmayan dosya bu kurulumun değildir: silinmez, kullanıcıya söylenir.
+    let (hedef, veri) = (gecici.join("bin-yabanci"), gecici.join("veri-yabanci"));
+    let (durum, _) = kos(&kur, &hedef, &veri, "ln:3");
+    assert!(!durum.success());
+    std::fs::remove_file(hedef.join("dillsp")).unwrap();
+    std::fs::write(hedef.join("dillsp"), b"kullanicinin dosyasi").unwrap();
+    let (durum, cikti) = kos(&["--uzlastir"], &hedef, &veri, "");
+    assert_eq!(durum.code(), Some(0), "{cikti}");
+    assert!(
+        cikti.contains("bu kurulumun dosyası değil; dokunulmadı"),
+        "{cikti}"
+    );
+    assert!(cikti.contains("(1 ikili silindi)"), "{cikti}");
+    assert_eq!(adlar(&hedef), ["dillsp"]);
+    assert_eq!(
+        std::fs::read(hedef.join("dillsp")).unwrap(),
+        b"kullanicinin dosyasi"
+    );
+
+    // Günlüğün süreci yaşıyorsa ya da hedef başka ise uzlaştırma hiçbir şeye dokunmaz.
+    let (hedef, veri) = (gecici.join("bin-suren"), gecici.join("veri-suren"));
+    let (durum, _) = kos(&kur, &hedef, &veri, "ln:2");
+    assert!(!durum.success());
+    let gunluk = veri.join("kurulum-v1.yarim");
+    let asil = std::fs::read_to_string(&gunluk).unwrap();
+    let once = (adlar(&hedef), adlar(&veri));
+    let baska = gecici.join("bin-baska");
+    std::fs::create_dir_all(&baska).unwrap();
+    let (durum, cikti) = kos(&["--uzlastir"], &baska, &veri, "");
+    assert_eq!(durum.code(), Some(1), "{cikti}");
+    assert!(cikti.contains("Günlük başka hedef için"), "{cikti}");
+    let suren: String = asil
+        .lines()
+        .map(|satir| {
+            if satir.starts_with("surec\t") {
+                format!("surec\t{}\n", std::process::id())
+            } else {
+                format!("{satir}\n")
+            }
+        })
+        .collect();
+    std::fs::write(&gunluk, suren).unwrap();
+    let (durum, cikti) = kos(&["--uzlastir"], &hedef, &veri, "");
+    assert_eq!(durum.code(), Some(1), "{cikti}");
+    assert!(cikti.contains("hâlâ çalışıyor görünüyor"), "{cikti}");
+    assert_eq!((adlar(&hedef), adlar(&veri)), once);
+    std::fs::write(&gunluk, asil).unwrap();
+    let (durum, cikti) = kos(&["--uzlastir"], &hedef, &veri, "");
+    assert_eq!(durum.code(), Some(0), "{cikti}");
+
+    // Günlük yoksa uzlaştırma zararsızdır; artefaktla birlikte verilemez.
+    let (durum, cikti) = kos(&["--uzlastir"], &hedef, &veri, "");
+    assert_eq!(durum.code(), Some(0), "{cikti}");
+    assert!(
+        cikti.contains("Uzlaştırılacak yarım kurulum yok"),
+        "{cikti}"
+    );
+    let (durum, cikti) = kos(&["--uzlastir", kur[0], kur[1]], &hedef, &veri, "");
+    assert_eq!(durum.code(), Some(2), "{cikti}");
     std::fs::remove_dir_all(&gecici).unwrap();
 }
 

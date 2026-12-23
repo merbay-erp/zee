@@ -248,9 +248,39 @@ Manifest UTF-8/BOM'suz/LF'tir; PowerShell kaldırma açık UTF-8 okur, Türkçe
 karakterli hedef/veri yolları gerçek ikili testindedir. Windows PowerShell
 5.x kaynak kodlamasının gerekçesi [Microsoft kodlama belgesindedir](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_character_encoding).
 Unix dosya sistemi hard-link desteklemelidir; Windows File.Move var olan
-hedefi ezmez. Güç kaybı/SIGKILL sonrası otomatik uzlaştırma bu sözleşmede yoktur.
+hedefi ezmez. Güç kaybı/SIGKILL sonrası uzlaştırma Unix'te K-542 ile gelir
+(aşağıda); Windows `kur.ps1` için yoktur.
 `kurulum_testi` artık Windows'ta da gerçek ikililerle ret/kur/kaldır akışını
 çalıştırır; platform sonuçları [backlog](oncelikli-backlog.md) durumuyla izlenir.
+
+### K-542 — yarıda kesilen kurulumun uzlaştırılması (Unix)
+
+`kur.sh` her şeyden önce veri klasöründe `kurulum-v1.yarim` günlüğünü açar,
+yayımlayacağı ikilileri adları ve özetleriyle oraya yazar ve günlüğü en son
+siler. Süreç öldürülür ya da güç kesilirse günlük kalır. Günlük varken yeni
+kurulum başlamaz ve şunu ister:
+
+```bash
+bash scripts/kur.sh --uzlastir                 # --hedef/--veri kurulumdakiyle aynı
+```
+
+| Kesildiği an | Kesimden sonra | Uzlaştırma sonucu |
+|---|---|---|
+| Hazırlık ve doğrulama sırasında | hedefte ikili yok | artıklar silinir; kurulu sürüm yok |
+| İkililer yayımlanırken | ikililerin bir kısmı ya da tamamı var, manifest yok | günlükteki özeti tutan ikililer silinir; kurulu sürüm yok |
+| Manifest yayımlandıktan sonra | ikililer ve manifest tam | yalnız artıklar silinir; yeni sürüm kurulu |
+
+Uzlaştırma yalnız günlükte adı ve özeti kayıtlı ikilileri siler; özeti
+tutmayan ya da sembolik bağ olan dosyaya dokunmaz ve bunu söyler. Günlükteki
+süreç hâlâ yaşıyorsa ya da `--hedef` günlüktekinden farklıysa hiçbir şeye
+dokunmadan durur. Kanıt: `kurulum_testi::yarida_kesilen_kurulum_her_kesitte_uzlastirilir`
+(gerçek SIGKILL, beş kesim noktası). **Sınırlar:** betik var olan kurulumun
+üzerine yazmadığı için yerinde yükseltme ve "eski sürüme dönüş" bu sözleşmede
+yoktur; sürüm değiştirmek kaldırıp yeniden kurmaktır. Günlük ve ikililer
+`fsync` ile diske zorlanmaz; gerçek güç kesintisinde dosya sisteminin kendi
+garantisi geçerlidir ve bu durum denenmedi. Süreç numarası başka bir sürece
+yeniden verilmişse uzlaştırma "hâlâ çalışıyor" diyerek durur; o süreç bitince
+yeniden denenir. Ürünlerin veri ve veritabanı geri dönüşü bu betiğin işi değildir.
 
 GB-032/K-194: `GIT_SHA` varsa exact 40 küçük hex olmak zorundadır; eksik
 legacy metadata yalnız `-` kaydı üretir. Hedef/veri yollarında TAB/CR/LF

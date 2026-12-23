@@ -59,6 +59,10 @@ Bağımsız incelemenin iki bulgusu kapandı. Dil davranışı değişmez.
 - `scripts/vsix-uret.py` eklendi: VS Code eklentisinin tekrarlanabilir VSIX
   paketini npm olmadan üretir. Eklenti 0.2.0, `dillsp` 1.0.5 ile denendi;
   uyum tablosu `editors/vscode/README.md` içindedir.
+- `scripts/kur.sh` yarıda kesilen kurulumu artık tanır. Süreç öldürülürse
+  ya da güç kesilirse bir günlük kalır; sonraki kurulum bunu söyler ve
+  `scripts/kur.sh --uzlastir` yarım kalanı geri alır. Yalnız kendi yazdığı,
+  özeti tutan dosyaları siler. Windows `kur.ps1` için eşdeğeri yoktur.
 
 Göç: gerekmez. Eklentiyi elle bağladıysan klasör adındaki sürümü `0.2.0` yap.
 
