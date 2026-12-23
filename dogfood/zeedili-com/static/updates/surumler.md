@@ -17,8 +17,14 @@ Bağımsız incelemenin iki bulgusu kapandı. Dil davranışı değişmez.
   döndürürse artık durmaz; yayını sınırlı süre kendi adresinden okur ve tam
   denetimi o okumada yapar. İstek yinelenmez. Bu davranış sahte sunucuyla
   sınandı; gerçek GitHub'ın böyle yanıt verdiği gözlenmedi.
+- VS Code eklentisi 0.2.0: dil sunucusu kapanınca bekleyen istekler artık
+  askıda kalmaz; sunucu sınırlı sayıda yeniden başlatılır ve açık belgeler
+  yeniden gönderilir. Uyarılar kırmızı hata yerine uyarı olarak görünür.
+  "Belgeyi biçimlendir" çalışır. Güvenilmeyen çalışma alanı, çalıştırılacak dil
+  sunucusunu seçemez. Sahte süreçle ve gerçek `dillsp` ile sınandı; gerçek VS
+  Code içinde denenmedi.
 
-Göç: gerekmez.
+Göç: gerekmez. Eklentiyi elle bağladıysan klasör adındaki sürümü `0.2.0` yap.
 
 ## v1.0.5 — 22 Aralık 2026 (ilk kararlı sürüm)
 
