@@ -56,7 +56,7 @@ Kaynak: `docs/spec-madde-kaniti-v1.tsv`
 | --- | --- | --- | --- | --- | --- |
 | spec/01-sozcukleme.md | 8 | 0 | 0 | 8 | 100 |
 | spec/02-dizim.md | 7 | 0 | 0 | 7 | 100 |
-| spec/03-adlar-ve-kapsam.md | 11 | 0 | 1 | 12 | 91 |
+| spec/03-adlar-ve-kapsam.md | 12 | 0 | 1 | 13 | 92 |
 | spec/04-turler.md | 16 | 0 | 0 | 16 | 100 |
 | spec/05-degerlendirme.md | 10 | 0 | 0 | 10 | 100 |
 | spec/06-hata-modeli.md | 7 | 0 | 0 | 7 | 100 |
@@ -80,12 +80,12 @@ Kaynak: `docs/spec-madde-kaniti-v1.tsv`
 | spec/24-kaynak-guvenlik-profili.md | 12 | 0 | 0 | 12 | 100 |
 | spec/25-postgresql-veri-erisimi.md | 13 | 0 | 1 | 14 | 92 |
 | spec/26-binary-yukleme-ve-dosya-yasam-dongusu.md | 74 | 4 | 6 | 84 | 88 |
-| spec/27-uyumluluk-ve-surumleme.md | 11 | 1 | 1 | 13 | 84 |
+| spec/27-uyumluluk-ve-surumleme.md | 11 | 2 | 1 | 14 | 78 |
 | spec/28-gorunum-blogu.md | 2 | 0 | 0 | 2 | 100 |
 | spec/29-test-kapsami.md | 5 | 0 | 0 | 5 | 100 |
 | spec/30-editor-analizi-ve-lint.md | 12 | 0 | 1 | 13 | 92 |
 | spec/31-dns-ve-posta-kimlik-dogrulama.md | 42 | 0 | 3 | 45 | 93 |
-| **Toplam** | 550 | 11 | 29 | 590 | 93 |
+| **Toplam** | 551 | 12 | 29 | 592 | 93 |
 
 ## Dogfood ürünleri ve korpusu
 

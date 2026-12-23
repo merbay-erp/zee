@@ -38,6 +38,14 @@ Bağımsız incelemenin iki bulgusu kapandı. Dil davranışı değişmez.
   İstemci ne kadar bekleyeceğini yanıttan okur; durum ve gövde değişmedi.
 - Site, playground motorunu ve WASM dosyasını yeni önbellek anahtarıyla sunar;
   tarayıcıda eski ve yeni dosyanın karışması önlenir.
+- Git olmadan kaynaktan derlenen ikili artık `dirty=true` bildirir. Önceden
+  kaynak özeti `unknown` iken `dirty=false` yazıyordu; doğrulanmamış kaynak
+  temiz görünüyordu.
+- `kur.sh`, Linux'ta eksik sistem kitaplığını kurulumdan önce adıyla söyler ve
+  hiçbir dosya kurmaz. Gereken kitaplıklar sürüm runbook'unda listelendi.
+- Ad çözümlemede "önce yazıldığı gibi ad, sonra ek ayıklama" sırası spec'e
+  açıkça yazıldı. Davranış değişmedi.
+- `CITATION.cff` ve İngilizce hızlı başlangıç sayfası eklendi.
 
 Göç: gerekmez. Eklentiyi elle bağladıysan klasör adındaki sürümü `0.2.0` yap.
 

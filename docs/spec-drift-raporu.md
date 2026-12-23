@@ -8,7 +8,7 @@ Bu rapor K-171/ADR-065 kapısının güncel görünümüdür. Madde; `spec/` alt
 |---|---:|---:|---:|---:|
 | `spec/01-sozcukleme.md` | 8 | 8 | 0 | 0 |
 | `spec/02-dizim.md` | 7 | 7 | 0 | 0 |
-| `spec/03-adlar-ve-kapsam.md` | 12 | 11 | 0 | 1 |
+| `spec/03-adlar-ve-kapsam.md` | 13 | 12 | 0 | 1 |
 | `spec/04-turler.md` | 16 | 16 | 0 | 0 |
 | `spec/05-degerlendirme.md` | 10 | 10 | 0 | 0 |
 | `spec/06-hata-modeli.md` | 7 | 7 | 0 | 0 |
@@ -32,12 +32,12 @@ Bu rapor K-171/ADR-065 kapısının güncel görünümüdür. Madde; `spec/` alt
 | `spec/24-kaynak-guvenlik-profili.md` | 12 | 12 | 0 | 0 |
 | `spec/25-postgresql-veri-erisimi.md` | 14 | 13 | 0 | 1 |
 | `spec/26-binary-yukleme-ve-dosya-yasam-dongusu.md` | 84 | 74 | 4 | 6 |
-| `spec/27-uyumluluk-ve-surumleme.md` | 13 | 11 | 1 | 1 |
+| `spec/27-uyumluluk-ve-surumleme.md` | 14 | 11 | 2 | 1 |
 | `spec/28-gorunum-blogu.md` | 2 | 2 | 0 | 0 |
 | `spec/29-test-kapsami.md` | 5 | 5 | 0 | 0 |
 | `spec/30-editor-analizi-ve-lint.md` | 13 | 12 | 0 | 1 |
 | `spec/31-dns-ve-posta-kimlik-dogrulama.md` | 45 | 42 | 0 | 3 |
-| **Toplam** | **590** | **550** | **11** | **29** |
+| **Toplam** | **592** | **551** | **12** | **29** |
 
 ## Kısmi kanıtlı maddeler
 
@@ -51,6 +51,7 @@ Bu rapor K-171/ADR-065 kapısının güncel görünümüdür. Madde; `spec/` alt
 - `spec/26-binary-yukleme-ve-dosya-yasam-dongusu.md#4fab39a5b2274cea` — ZORUNLU (K-460): İki `Sır`ın eşitliği sabit zamanlıdır ve içerikle boya … — K-460/ADR-190: sonuç doğruluğu, Baytlar ile eşitlik ve büyüklük T001, Baytlar özellikleri T014 sınanır. Sürenin içerikten bağımsızlığı ölçülmez; söz ADR-188 ile aynı denetlenmiş karşılaştırmaya dayanır.
 - `spec/26-binary-yukleme-ve-dosya-yasam-dongusu.md#10b83fd042017608` — ZORUNLU (K-460): `Sır`ın tamponu düşerken sıfırlanır; her kopya ayrı tam… — K-460/ADR-190: kopyanın ayrı tampon olduğu ve sıfırlama çağrısının tamponu boşalttığı sınanır. Serbest bırakılan belleğin içeriği güvenli Rust'ta okunamadığı için düşüş anındaki sıfırlama gözlenmez; söz denetlenmiş pakete ve Drop uygulamasına dayanır.
 - `spec/26-binary-yukleme-ve-dosya-yasam-dongusu.md#3e483d9320c8c17d` — TANIMLI (K-460): Anahtar anlaşması, türetme ve sır dilimi saftır: IO izi… — K-460/ADR-191: ize olay yazılmaması, yetkinlik kaydı ve hata verisinin yalnız tür taşıması kanıtlı; playground C028 kolu yalnız WASM derleme denetimiyle (cargo check) korunur, çalıştırılarak sınanmaz.
+- `spec/27-uyumluluk-ve-surumleme.md#73679cd4ede675fe` — ZORUNLU (K-534): `dirty=false` yalnız çalışma ağacı durumu okunmuş ve bo… — K-534: kural build.rs ile paylaşılan işlevde sınanır; Git'siz gerçek derleme CI'da koşulmaz.
 - `spec/27-uyumluluk-ve-surumleme.md#15d606bdb76e4dc1` — - Kaldırılan biçim sessizce kabul edilmez: derleyici tanı üretir ve öner… — Henüz kaldırılmış bir kullanıcı yüzeyi yok; tanı+öneri kanıtı ilk DEP kaldırmasında regresyon korpusuna eklenecek.
 
 ## Açık maddeler

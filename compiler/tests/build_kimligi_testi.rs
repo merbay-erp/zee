@@ -2,6 +2,23 @@
 use serde_json::Value;
 use std::process::Command;
 
+include!("../build_kimligi.rs");
+
+/// K-534: durum okunamayan (Git'siz) derleme temiz sayılmaz.
+#[test]
+fn okunamayan_kaynak_durumu_temiz_sayilmaz() {
+    assert!(kaynak_kirli_mi(None), "git ya da depo yoksa doğrulanmamış");
+    assert!(kaynak_kirli_mi(Some(" M compiler/src/main.rs")));
+    assert!(kaynak_kirli_mi(Some("?? yeni.dil")));
+    assert!(!kaynak_kirli_mi(Some("")), "okunmuş ve boş durum temizdir");
+    let betik = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/build.rs")).unwrap();
+    assert!(betik.contains("let dirty = kaynak_kirli_mi(status.as_deref());"));
+    // Bu ikili bir Git deposundan derlendi; kimliği o kuralla tutarlıdır.
+    if dil::surum::KAYNAK_SHA == "unknown" {
+        assert_eq!(dil::surum::KIRLI, "true");
+    }
+}
+
 #[test]
 fn cli_json_lsp_ve_sbom_ayni_kaynak_kimligini_tasir() {
     let cli = Command::new(env!("CARGO_BIN_EXE_dil"))

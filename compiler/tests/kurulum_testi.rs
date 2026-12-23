@@ -122,6 +122,92 @@ fn betik(ad: &str, argumanlar: &[&str]) -> std::process::Output {
     komut.output().expect("betik çalışmalı")
 }
 
+/// K-535: eksik sistem kitaplığı kurulumdan önce adıyla bildirilir ve hiçbir
+/// dosya yayımlanmaz; kitaplıklar tamsa aynı artefakt kurulur.
+#[cfg(unix)]
+#[test]
+fn eksik_sistem_kitapligi_kurulumdan_once_adiyla_reddedilir() {
+    use std::os::unix::fs::PermissionsExt;
+    let gecici = std::env::temp_dir().join(format!("zee-kitaplik-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&gecici);
+    let artefakt = gecici.join("artefakt");
+    let arac = gecici.join("arac");
+    std::fs::create_dir_all(&artefakt).unwrap();
+    std::fs::create_dir_all(&arac).unwrap();
+    std::fs::copy(env!("CARGO_BIN_EXE_dil"), artefakt.join("dil")).unwrap();
+    std::fs::write(
+        artefakt.join("SHA256SUMS"),
+        format!("{}  dil\n", sha256_hex(&artefakt.join("dil"))),
+    )
+    .unwrap();
+    let ldd_yaz = |govde: &str| {
+        let yol = arac.join("ldd");
+        std::fs::write(&yol, format!("#!/bin/sh\n{govde}\n")).unwrap();
+        std::fs::set_permissions(&yol, std::fs::Permissions::from_mode(0o755)).unwrap();
+    };
+    let kur = |hedef: &Path, veri: &Path| {
+        Command::new("bash")
+            .arg(depo().join("scripts/kur.sh"))
+            .args(["--artefakt", artefakt.to_str().unwrap()])
+            .args(["--hedef", hedef.to_str().unwrap()])
+            .args(["--veri", veri.to_str().unwrap()])
+            .env(
+                "PATH",
+                format!("{}:{}", arac.display(), std::env::var("PATH").unwrap()),
+            )
+            .output()
+            .expect("kur.sh çalışmalı")
+    };
+
+    ldd_yaz(
+        "printf '\\tlibc.so.6 => /lib/libc.so.6 (0x1)\\n\\tlibssl.so.3 => not found\\n\\tlibcrypto.so.3 => not found\\n'",
+    );
+    let (hedef, veri) = (gecici.join("bin-red"), gecici.join("veri-red"));
+    let cikti = kur(&hedef, &veri);
+    let hata = String::from_utf8_lossy(&cikti.stderr);
+    assert_eq!(cikti.status.code(), Some(1), "{hata}");
+    assert!(
+        hata.contains("eksik sistem kitaplığı: libcrypto.so.3 libssl.so.3"),
+        "{hata}"
+    );
+    assert!(
+        !hata.contains("libc.so.6"),
+        "bulunan kitaplık sayılmaz: {hata}"
+    );
+    assert!(!hedef.join("dil").exists(), "ikili yayımlanmamalı");
+    assert!(
+        !veri.join("kurulum-v1.tsv").exists(),
+        "manifest yazılmamalı"
+    );
+    let artik: Vec<_> = std::fs::read_dir(&hedef)
+        .unwrap()
+        .map(|g| g.unwrap().file_name())
+        .collect();
+    assert!(artik.is_empty(), "hazırlık klasörü kalmamalı: {artik:?}");
+
+    // Olumlu kontrol: kitaplıklar tam; dinamik olmayan dosyada ldd hata verir.
+    for govde in [
+        "printf '\\tlibssl.so.3 => /lib/libssl.so.3 (0x1)\\n'",
+        "echo 'not a dynamic executable' >&2; exit 1",
+    ] {
+        ldd_yaz(govde);
+        let ad = sha256_hex(&arac.join("ldd"));
+        let (hedef, veri) = (
+            gecici.join(format!("bin-{ad}")),
+            gecici.join(format!("veri-{ad}")),
+        );
+        let cikti = kur(&hedef, &veri);
+        assert!(
+            cikti.status.success(),
+            "{}",
+            String::from_utf8_lossy(&cikti.stderr)
+        );
+        assert!(hedef.join("dil").is_file());
+        assert!(veri.join("kurulum-v1.tsv").is_file());
+    }
+    std::fs::remove_dir_all(&gecici).unwrap();
+}
+
 #[cfg(any(unix, windows))]
 #[test]
 fn gercek_ikililer_kurulur_calisir_kaldirilir_ve_oynanmis_artefakt_reddedilir() {

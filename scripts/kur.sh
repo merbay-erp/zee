@@ -22,6 +22,20 @@ ozet_hesapla() {
     if command -v sha256sum >/dev/null 2>&1; then sha256sum "$1" | awk '{print $1}'; else shasum -a 256 "$1" | awk '{print $1}'; fi
 }
 
+# K-535: ikili Rust istemez ama sistem kitaplıklarına dinamik bağlıdır. Eksik
+# kitaplık, kurulumdan önce ve adıyla söylenir. Yalnız SHA-256'sı doğrulanmış
+# kopya incelenir; `ldd` yoksa ya da dosya dinamik ikili değilse denetim atlanır.
+kitaplik_denetle() {
+    local eksik
+    command -v ldd >/dev/null 2>&1 || return 0
+    eksik="$(ldd "$1" 2>/dev/null | awk '$2 == "=>" && $3 == "not" && $4 == "found" {print $1}' | sort -u | tr '\n' ' ' || true)"
+    eksik="${eksik% }"
+    [[ -n "$eksik" ]] || return 0
+    echo "$2 bu sistemde çalışamaz; eksik sistem kitaplığı: $eksik" >&2
+    echo "Gereken kitaplıklar: docs/surum-runbook.md, \"Sistem gereksinimleri\". Kurulum iptal." >&2
+    return 1
+}
+
 manifest_yolu_denetle() {
     local yol
     for yol in "$@"; do
@@ -96,6 +110,7 @@ while IFS= read -r satir || [[ -n "$satir" ]]; do
     if [[ "$(uname -s)" == Darwin ]] && command -v xattr >/dev/null 2>&1; then
         xattr -d com.apple.quarantine "$hazirlik/$ad" 2>/dev/null || true
     fi
+    kitaplik_denetle "$hazirlik/$ad" "$ad"
     kurulacak_adlar+=("$ad")
     printf '%s\t%s\t%s\n' "$hedef/$ad" "$bulunan" "$git_sha" >> "$gecici_manifest"
 done < "$artefakt/SHA256SUMS"

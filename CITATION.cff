@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "Zee'yi bir çalışmada kullandıysan bu kaydı ve kullandığın sürümün commit özetini birlikte an. / If you use Zee in your work, cite this record together with the commit of the release you used."
+title: "Zee: Türkçe programlama dili"
+type: software
+authors:
+  - family-names: Erbay
+    given-names: Mustafa
+license: MIT
+repository-code: "https://github.com/merbay-erp/zee"
+url: "https://zeedili.com"
+version: "1.0.5"
+date-released: "2026-12-22"
+commit: "3972f2bfbc5d9e5376b29ad6d1bdd41c94ec6f00"
+keywords:
+  - programming language
+  - Turkish
+  - education
+  - compiler

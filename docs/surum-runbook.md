@@ -172,6 +172,28 @@ Windows: `powershell -File scripts/kur.ps1 -Artefakt <klasör>` ve
 ikililerini kurar, var olan dosyanın üzerine yazmaz ve yalnız kendi
 manifestindeki dosyaları kaldırır. Editör bağı için `editors/README.md`.
 
+### Sistem gereksinimleri
+
+İkililer Rust istemez ama işletim sisteminin kitaplıklarına dinamik bağlıdır.
+"Rust gerekmez", "her dağıtımda tek başına çalışır" demek değildir.
+
+| Platform | Sınanan asgari sistem | Linux'ta gereken kitaplıklar |
+|---|---|---|
+| Linux x86_64 | Ubuntu 24.04 (glibc 2.39) | `dil`: `libc.so.6` (glibc ≥ 2.39), `libm.so.6`, `libgcc_s.so.1`, `libssl.so.3`, `libcrypto.so.3` (OpenSSL 3). `dillsp`: `libc.so.6`, `libm.so.6`, `libgcc_s.so.1`. |
+| macOS arm64 | macOS 15 | - |
+| Windows x64 | Windows 10 22H2 | - |
+
+Tablodaki Linux satırı `v1.0.5` paketinin ikililerinden okunmuştur. Ubuntu
+24.04'te bu kitaplıklar `libc6`, `libgcc-s1` ve `libssl3t64` paketleriyle
+gelir. Daha eski glibc taşıyan dağıtımlar (örneğin Debian 12, Ubuntu 22.04)
+bu paketin `dil` ikilisini çalıştıramaz; orada kaynaktan derle. Bu hedeflerin
+dışındaki sistemler denenmemiştir.
+
+`kur.sh`, SHA-256 özeti doğrulanmış ikilinin kitaplıklarını `ldd` ile
+denetler. Eksik kitaplık varsa hiçbir dosya kurmadan adını yazar ve durur
+(K-535). `ldd` yoksa denetim atlanır. Denetim yalnız bulunamayan kitaplığı
+yakalar; kitaplık var ama glibc sürümü eskiyse hata ilk çalıştırmada görülür.
+
 ### K-506 — Windows'ta salt okunur kurulum ortamı
 
 İmzalı rc.5 paketi Windows 10'da ISO'dan kurulduğunda ikililerin
