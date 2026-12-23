@@ -72,7 +72,7 @@ işlem sayfaAciklamasiniHazirla
         "Zee'nin V1'e giden yolu: core freeze, gerçek ürün dogfood'u, insan kanıtı ve sürüm adayı kapıları." döndür
     yol "/topluluk/" e eşitse
         "Zee'ye katkı verin: hata bildirimi, örnek, kullanılabilirlik oturumu ve dogfood projeleriyle dili birlikte büyütün." döndür
-    "Linux, macOS ve Windows için imzalı Zee sürüm adayını kurun veya geliştirme sürümünü kaynaktan derleyin." döndür
+    "Linux, macOS ve Windows için imzalı kararlı Zee sürümünü kurun veya geliştirme sürümünü kaynaktan derleyin." döndür
 
 işlem sayfayiHazirla
     adı Metin olarak al
