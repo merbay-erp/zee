@@ -77,6 +77,7 @@
     const required = [
       'memory', 'dil_abi_surumu', 'dil_bellek_ayir', 'dil_bellek_birak',
       'dil_calistir', 'dil_sonuc_tamponu_uzunlugu',
+      'dil_sonuc_durumu', 'dil_sonuc_tani_baslangici',
       'dil_playground_kaynak_bayti', 'dil_playground_girdi_bayti',
       'dil_playground_girdi_satiri'
     ];
@@ -115,6 +116,9 @@
     let resultPointer = 0;
     let resultTotal = 0;
     let text = '';
+    let output = '';
+    let diagnostic = '';
+    let status = 0;
     try {
       [sourcePointer, sourceLength] = writeMemory(source, 'Kaynak', limits.sourceBytes);
       [inputPointer, inputLength] = writeMemory(input, 'Soru girdisi', limits.inputBytes, limits.inputLines);
@@ -128,8 +132,18 @@
       }
       const length = new DataView(wasm.memory.buffer).getUint32(resultPointer, true);
       if (length !== resultTotal - 4) throw new Error('WASM sonuç başlığı uyuşmuyor.');
-      const bytes = new Uint8Array(wasm.memory.buffer, resultPointer + 4, length);
-      text = new TextDecoder('utf-8', {fatal: true}).decode(bytes);
+      // Hata durumu derleyicinin bildirdiği koddan okunur; çıktı metninden çıkarılmaz (K-531).
+      status = wasm.dil_sonuc_durumu(resultPointer) >>> 0;
+      const diagnosticStart = wasm.dil_sonuc_tani_baslangici(resultPointer) >>> 0;
+      if (status > 3 || diagnosticStart > length || (status === 0 && diagnosticStart !== length)) {
+        throw new Error('WASM sonuç durumu tamponla uyuşmuyor.');
+      }
+      const decoder = new TextDecoder('utf-8', {fatal: true});
+      output = decoder.decode(new Uint8Array(wasm.memory.buffer, resultPointer + 4, diagnosticStart));
+      diagnostic = decoder.decode(
+        new Uint8Array(wasm.memory.buffer, resultPointer + 4 + diagnosticStart, length - diagnosticStart)
+      );
+      text = output + diagnostic;
     } finally {
       const sourceReleased = !sourcePointer || wasm.dil_bellek_birak(sourcePointer, sourceLength) === 1;
       const inputReleased = !inputPointer || wasm.dil_bellek_birak(inputPointer, inputLength) === 1;
@@ -138,8 +152,10 @@
         throw new Error('WASM tampon sahipliği doğrulanamadı.');
       }
     }
-    const error = /(^|\n)(HATA |WASM ABI HATASI:|PLAYGROUND SINIR HATASI:)/.test(text);
-    return {text, error, ms: Math.max(1, Math.round(performance.now() - started))};
+    return {
+      text, output, diagnostic, status, error: status !== 0,
+      ms: Math.max(1, Math.round(performance.now() - started))
+    };
   }
 
   /* ---------- Sözdizimi vurgusu ---------- */
@@ -227,9 +243,17 @@
 
   /* ---------- Tanı çıktısı ---------- */
 
-  function formatOutput(text) {
+  // `output` programın kendi çıktısıdır ve olduğu gibi gösterilir; tanı biçimi
+  // yalnız derleyicinin tanı olarak bildirdiği `diagnostic` bölümüne uygulanır.
+  function formatOutput(output, diagnostic = '') {
     const fragment = document.createDocumentFragment();
-    text.split('\n').forEach((line, index) => {
+    output.split('\n').forEach((line, index) => {
+      if (index) fragment.append('\n');
+      if (/^✓ /.test(line)) fragment.append(span('tani-oneri', line));
+      else fragment.append(line);
+    });
+    if (!diagnostic) return fragment;
+    diagnostic.split('\n').forEach((line, index) => {
       if (index) fragment.append('\n');
       let gutter;
       if (/^HATA [A-Z]+\d+/.test(line) || /^(WASM ABI HATASI|PLAYGROUND SINIR HATASI):/.test(line)) {

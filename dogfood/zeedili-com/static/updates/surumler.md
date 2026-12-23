@@ -23,6 +23,12 @@ Bağımsız incelemenin iki bulgusu kapandı. Dil davranışı değişmez.
   "Belgeyi biçimlendir" çalışır. Güvenilmeyen çalışma alanı, çalıştırılacak dil
   sunucusunu seçemez. Sahte süreçle ve gerçek `dillsp` ile sınandı; gerçek VS
   Code içinde denenmedi.
+- Playground artık tanıya benzeyen olağan çıktıyı hata gibi göstermez. Örnek:
+  `"HATA değil, örnek metin" yaz` çıktısı eskiden kırmızıydı. Hata durumu
+  derleyicinin bildirdiği koddan okunur; program çıktısı ile tanı ayrı
+  gösterilir. WASM ABI v3'e iki dışa aktarım eklendi (`dil_sonuc_durumu`,
+  `dil_sonuc_tani_baslangici`); sürüm `3` kaldı. Kendi hostunu yazdıysan eski
+  yol çalışmaya devam eder.
 
 Göç: gerekmez. Eklentiyi elle bağladıysan klasör adındaki sürümü `0.2.0` yap.
 

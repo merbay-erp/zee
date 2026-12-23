@@ -162,6 +162,88 @@ hepsini bekle
     );
 }
 
+/// K-531: host hata durumunu metinden çıkarmaz; ABI durum kodu ve tanı
+/// başlangıcı verir. Dönen üçlü: (durum, tanı başlangıcı, metin).
+fn abi_calistir_durumlu(kaynak: &str) -> (u32, usize, String) {
+    let (ptr, uzunluk) = abi_girdisi(kaynak.as_bytes());
+    let sonuc = dil::wasm_api::dil_calistir(ptr, uzunluk, std::ptr::null(), 0, 5);
+    let durum = dil::wasm_api::dil_sonuc_durumu(sonuc);
+    let tani = dil::wasm_api::dil_sonuc_tani_baslangici(sonuc);
+    let metin = abi_sonucunu_oku_ve_birak(sonuc);
+    assert_eq!(
+        dil::wasm_api::dil_sonuc_durumu(sonuc),
+        dil::wasm_api::DIL_SONUC_BILINMIYOR,
+        "bırakılan tamponun durumu okunamaz"
+    );
+    assert_eq!(dil::wasm_api::dil_sonuc_tani_baslangici(sonuc), 0);
+    assert_eq!(
+        dil::wasm_api::dil_bellek_birak(ptr, uzunluk),
+        dil::wasm_api::DIL_ABI_BASARILI
+    );
+    (durum, tani, metin)
+}
+
+#[test]
+fn cabi_sonuc_durumu_metinden_bagimsizdir() {
+    let _kilit = abi_test_kilidi();
+    // Program çıktısı tanıya benzese de koşu başarılıdır.
+    let (durum, tani, metin) = abi_calistir_durumlu("\"HATA değil, örnek metin\" yaz\n");
+    assert_eq!(durum, dil::wasm_api::DIL_SONUC_BASARILI);
+    assert_eq!(metin, "HATA değil, örnek metin");
+    assert_eq!(tani, metin.len(), "tanı yoksa başlangıç gövde sonudur");
+
+    // Derleme tanısı: gövdenin tamamı tanıdır.
+    let (durum, tani, metin) = abi_calistir_durumlu("bilinmeyeni yaz\n");
+    assert_eq!(durum, dil::wasm_api::DIL_SONUC_TANI);
+    assert_eq!(tani, 0);
+    assert!(metin.starts_with("HATA A001"), "{metin}");
+
+    // Çalışma zamanı tanısı: önceki program çıktısı tanıdan ayrılır.
+    let bolme = include_str!("../../regression/runtime/sifira-bolme.dil");
+    let (durum, tani, metin) =
+        abi_calistir_durumlu(&format!("\"HATA A001 gibi görünen çıktı\" yaz\n{bolme}"));
+    assert_eq!(durum, dil::wasm_api::DIL_SONUC_TANI);
+    assert_eq!(&metin[..tani], "HATA A001 gibi görünen çıktı\n");
+    assert!(metin[tani..].starts_with("HATA C003"), "{metin}");
+
+    // ABI reddi ve girdi tamponu.
+    let asiri = dil::wasm_api::dil_playground_kaynak_bayti() + 1;
+    let ptr = dil::wasm_api::dil_bellek_ayir(asiri);
+    assert!(!ptr.is_null());
+    let sonuc = dil::wasm_api::dil_calistir(ptr, asiri, std::ptr::null(), 0, 5);
+    assert_eq!(
+        dil::wasm_api::dil_sonuc_durumu(sonuc),
+        dil::wasm_api::DIL_SONUC_ABI_HATASI
+    );
+    assert_eq!(dil::wasm_api::dil_sonuc_tani_baslangici(sonuc), 0);
+    assert_eq!(
+        dil::wasm_api::dil_sonuc_durumu(ptr),
+        dil::wasm_api::DIL_SONUC_BILINMIYOR,
+        "girdi tamponu sonuç durumu taşımaz"
+    );
+    assert!(abi_sonucunu_oku_ve_birak(sonuc).starts_with("WASM ABI HATASI:"));
+    assert_eq!(
+        dil::wasm_api::dil_bellek_birak(ptr, asiri),
+        dil::wasm_api::DIL_ABI_BASARILI
+    );
+    assert_eq!(
+        dil::wasm_api::dil_sonuc_durumu(std::ptr::null()),
+        dil::wasm_api::DIL_SONUC_BILINMIYOR
+    );
+
+    // Hostlar durumu koddan okur; çıktı metninde "HATA" aramaz.
+    for yol in [
+        "playground/sablon.html",
+        "dogfood/zeedili-com/static/zee-motor.js",
+    ] {
+        let host = depo_metni(yol);
+        assert!(host.contains("dil_sonuc_durumu"), "{yol}");
+        assert!(host.contains("dil_sonuc_tani_baslangici"), "{yol}");
+        assert!(!host.contains("includes(\"HATA \")"), "{yol}");
+        assert!(!host.contains("(HATA |WASM ABI HATASI:"), "{yol}");
+    }
+}
+
 #[test]
 fn cabi_katmani_gidis_donus() {
     let _kilit = abi_test_kilidi();
@@ -553,7 +635,7 @@ fn cevrimdisi_playground_gomulu_wasmi_gecerli_ve_site_abisiyle_uyumlu() {
         .filter(|ad| !ad.is_empty())
         .collect();
     assert!(
-        gerekli.len() >= 9,
+        gerekli.len() >= 11,
         "gerekli export listesi eksik: {gerekli:?}"
     );
     for ad in &gerekli {

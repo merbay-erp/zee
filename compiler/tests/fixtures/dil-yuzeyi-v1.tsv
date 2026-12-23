@@ -1,6 +1,8 @@
 # zee-dil-yuzeyi-1
 # yuzey	oge	durum	giris	kaynak	kayit
 abi	wasm	aktif	0.8.0-dev	compiler/src/wasm_api/abi.rs	pub const DIL_ABI_SURUMU: u32 = 3;
+abi	wasm.sonuc_durumu	aktif	1.1.0-dev	compiler/src/wasm_api/sonuc_durumu.rs	pub extern "C" fn dil_sonuc_durumu(ptr: *const u8) -> u32 {
+abi	wasm.sonuc_tani_baslangici	aktif	1.1.0-dev	compiler/src/wasm_api/sonuc_durumu.rs	pub extern "C" fn dil_sonuc_tani_baslangici(ptr: *const u8) -> usize {
 api	ag.baglanti_base64_aktar	aktif	1.0.0-dev	compiler/src/intrinsic.rs	pub const BAGLANTI_BASE64_AKTAR: &str = "ag.baglanti_base64_aktar";
 api	ag.baglanti_base64_aralik_aktar	aktif	1.0.0-dev	compiler/src/intrinsic.rs	pub const BAGLANTI_BASE64_ARALIK_AKTAR: &str = "ag.baglanti_base64_aralik_aktar";
 api	ag.baglanti_bayt_blogu	aktif	1.0.0-dev	compiler/src/intrinsic.rs	pub const BAGLANTI_BAYT_BLOGU: &str = "ag.baglanti_bayt_blogu";
