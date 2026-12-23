@@ -27,7 +27,7 @@ class OrtamOnkosuluTest(unittest.TestCase):
 
     def kos(self, *argumanlar):
         sonuc = subprocess.run([sys.executable, "-I", "-B", str(ARAC), *argumanlar],
-                               capture_output=True, text=True, check=False)
+                               capture_output=True, text=True, encoding="utf-8", check=False)
         return sonuc.returncode, json.loads(sonuc.stdout), sonuc.stderr
 
     def test_koruma_acik_uygundur(self):
@@ -78,7 +78,7 @@ class OrtamOnkosuluTest(unittest.TestCase):
         self.assertEqual(json.loads(hedef.read_text(encoding="utf-8")), rapor)
         ikinci = subprocess.run([sys.executable, "-I", "-B", str(ARAC), "--platform", "linux",
                                  "--proc", str(kok), "--rapor", str(hedef)],
-                                capture_output=True, text=True, check=False)
+                                capture_output=True, text=True, encoding="utf-8", check=False)
         self.assertNotEqual(ikinci.returncode, 0)
         self.assertEqual(json.loads(hedef.read_text(encoding="utf-8")), rapor)
 
