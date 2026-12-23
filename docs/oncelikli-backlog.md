@@ -20,8 +20,8 @@ söyler; düzeltmenin kanıtı değildir.
 | Kimlik | Sınıf | Konu | Doğrulandı | İş | Durum |
 |---|---|---|---|---|---|
 | AUD-005 | D/K | Sitede başlık rozeti, yapısal veri ve kurulum metni eski sürümü gösteriyor | evet | K-527 | bu değişiklikte |
-| AUD-001 | M | Yayın yazısı kabul edilip yanıt eski durumu dönerse iş kırmızı bitiyor | evet | K-528 | açık |
-| AUD-004 | D | İmza doğrulama `xxd` yokken ön denetimsiz düşüyor | evet | K-529 | açık |
+| AUD-001 | M | Yayın yazısı kabul edilip yanıt eski durumu dönerse iş kırmızı bitiyor | evet | K-528 | kapandı |
+| AUD-004 | D | İmza doğrulama `xxd` yokken ön denetimsiz düşüyor | evet | K-529 | kapandı |
 | AUD-003 | M | VS Code eklentisi süreç çıkışında bekleyen istekleri kapatmıyor | evet | K-530 | açık |
 | AUD-008 | M | Eklenti her tanıyı hata şiddetiyle gösteriyor | evet | K-530 | açık |
 | AUD-009 | M/K | Eklenti biçimleme sağlayıcısı kaydetmiyor; tamamlama türü hep anahtar sözcük | evet | K-530 | açık |
@@ -49,6 +49,22 @@ söyler; düzeltmenin kanıtı değildir.
 
 Sıra: K-527, K-528 ve K-529, K-530, K-531, K-532. İş kimliği olmayan satırlar
 sıraya alınmadı.
+
+## K-528 · 23 Aralık 2026 · Yayın yazısı okumayla uzlaşır (AUD-001)
+
+**Kapandı; canlı prova açık.** Görünür kılma yazısının yanıtında yalnız kendi
+kaydımız olduğu denetlenir; görünürlük ve değişmezlik sınırlı okumadan
+beklenir ([ADR-156 K-528](../adr/156-yayin-kanali-ve-yayinci-anahtari.md)).
+Kısmi yanıt, tümüyle eski yanıt, yabancı yanıt ve süre aşımı
+`scripts/tests/yayin-islemi-test.py` içinde sınanır; her senaryoda yazı bir
+kez gönderilir. **Açık:** atılabilir depoda gerçek değişmez yayın provası ve
+yayın işinin güvenli yinelenmesi (K-523).
+
+## K-529 · 23 Aralık 2026 · İmza doğrulama ek araç istemez (AUD-004)
+
+**Kapandı.** Betik `xxd` kullanmaz; Bash ve OpenSSL 3 yeterlidir. Olumlu ve
+olumsuz imza testleri `yayin_imzasi_testi` içinde koşar. **Açık:** Windows'ta uçtan uca
+indirme ve doğrulama kabulü.
 
 ## K-527 · 23 Aralık 2026 · Site kararlı sürümü gösterir (AUD-005)
 
