@@ -11,7 +11,14 @@
   uyumla yeniden giydirilir, çok kelimeli işlem adı birlikte değişir
   (`sayaç`→`puan` ⇒ `sayacı`→`puanı`; K-072); başka dosyadaki tanım için
   eksik tek-dosya düzenlemesi üretmez,
-- **tamamlama** (kalıp kelimeleri).
+- **tamamlama** (kalıp kelimeleri),
+- **belgeyi biçimlendir** (`dillsp` biçimleyicisi; kaydederken biçimleme VS
+  Code'un kendi `editor.formatOnSave` ayarıyla açılır).
+
+Uyarılar uyarı, hatalar hata olarak görünür. Dil sunucusu beklenmedik biçimde
+kapanırsa eklenti sınırlı sayıda yeniden başlatır, açık belgeleri yeniden
+gönderir ve bekleyen istekleri kapatır; ayrıntı "dil" çıktı kanalındadır.
+Güvenilmeyen çalışma alanında `dil.lspYolu` yalnız kullanıcı ayarından okunur.
 
 LSP istemcisi elle yazılmıştır ([extension.js](extension.js)) — npm
 bağımlılığı YOKTUR; protokol birlikte-çalışması gerçek `dillsp` ikilisine
@@ -37,7 +44,7 @@ kopyalama gerekmez. Eksik/bozuk seçimi başka bir compiler ile değiştirme.
 2. Eklentiyi bağla (bu klasörün içinde):
 
 ```bash
-ln -s "$(pwd)" ~/.vscode/extensions/zee-dil.dil-vscode-0.1.0
+ln -s "$(pwd)" ~/.vscode/extensions/zee-dil.dil-vscode-0.2.0
 ```
 
 VS Code'u yeniden başlat; `.dil` dosyası aç.
@@ -49,5 +56,9 @@ VS Code'u yeniden başlat; `.dil` dosyası aç.
   güncellenmelidir (kaynak: `compiler/src/ayristirici.rs`).
 - Belge eşitleme tam metindir (textDocumentSync: 1) — dosyalar küçükken
   (eğitim ölçeği) doğru ve basit olan bu.
-- Yeniden adlandırma mevcut semantic sözleşmeyle sunulur. LSP biçimleme/lint ve
-  incremental cache bu istemciye eklenmiş sayılmaz.
+- Yeniden adlandırma mevcut semantic sözleşmeyle sunulur. Artımlı eşitleme bu
+  istemciye eklenmiş sayılmaz.
+- Testler: `node editors/vscode/test/eklenti-test.js` sahte süreç ve sahte
+  `vscode` modülüyle; `node editors/vscode/test/gercek-sunucu-test.js <dillsp>`
+  gerçek ikiliyle koşar. Gerçek VS Code Extension Host kabulü yapılmadı; hazır
+  VSIX paketi yoktur.

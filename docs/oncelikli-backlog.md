@@ -22,10 +22,10 @@ söyler; düzeltmenin kanıtı değildir.
 | AUD-005 | D/K | Sitede başlık rozeti, yapısal veri ve kurulum metni eski sürümü gösteriyor | evet | K-527 | bu değişiklikte |
 | AUD-001 | M | Yayın yazısı kabul edilip yanıt eski durumu dönerse iş kırmızı bitiyor | evet | K-528 | kapandı |
 | AUD-004 | D | İmza doğrulama `xxd` yokken ön denetimsiz düşüyor | evet | K-529 | kapandı |
-| AUD-003 | M | VS Code eklentisi süreç çıkışında bekleyen istekleri kapatmıyor | evet | K-530 | açık |
-| AUD-008 | M | Eklenti her tanıyı hata şiddetiyle gösteriyor | evet | K-530 | açık |
-| AUD-009 | M/K | Eklenti biçimleme sağlayıcısı kaydetmiyor; tamamlama türü hep anahtar sözcük | evet | K-530 | açık |
-| AUD-010 | K | Eklenti güvenilmeyen çalışma alanında `dil.lspYolu` ayarını kullanıyor | evet | K-530 | açık |
+| AUD-003 | M | VS Code eklentisi süreç çıkışında bekleyen istekleri kapatmıyor | evet | K-530 | kapandı |
+| AUD-008 | M | Eklenti her tanıyı hata şiddetiyle gösteriyor | evet | K-530 | kapandı |
+| AUD-009 | M/K | Eklenti biçimleme sağlayıcısı kaydetmiyor; tamamlama türü hep anahtar sözcük | evet | K-530 | kapandı |
+| AUD-010 | K | Eklenti güvenilmeyen çalışma alanında `dil.lspYolu` ayarını kullanıyor | evet | K-530 | kapandı |
 | AUD-019 | K | Eklenti 0.1.0; hazır VSIX ve sürüm uyum matrisi yok | hayır | K-530 | açık |
 | AUD-011 | M | Playground hata durumunu çıktı metninden çıkarıyor | evet | K-531 | açık |
 | AUD-002 | D | Testsiz dosya ve bağlı olmayan test başarı kodu veriyor (K-443 sözleşmesi) | hayır | K-532 | açık; isteğe bağlı sıkı kip |
@@ -49,6 +49,19 @@ söyler; düzeltmenin kanıtı değildir.
 
 Sıra: K-527, K-528 ve K-529, K-530, K-531, K-532. İş kimliği olmayan satırlar
 sıraya alınmadı.
+
+## K-530 · 23 Aralık 2026 · VS Code eklentisi (AUD-003, 008, 009, 010)
+
+**Kapandı; gerçek editör kabulü ve paket açık.** Süreç yaşam döngüsü ayrı bir
+istemciye taşındı (`editors/vscode/istemci.js`): `initialize` yanıtından önce
+belge gönderilmez, her bekleyen istek yanıt, süre aşımı, iptal ya da süreç
+bitişiyle tam bir kez kapanır, beklenmeyen çıkışta sınırlı yeniden başlatma ve
+belge yeniden gönderimi vardır, `exit` yalnız `shutdown` yanıtından sonra
+gider. Tanı şiddeti ve tamamlama türü sunucunun değerinden eşlenir; biçimleme
+sağlayıcısı kayıtlıdır. Güvenilmeyen çalışma alanında `dil.lspYolu` yalnız
+kullanıcı ayarından okunur. On altı sahte süreç testi ve gerçek `dillsp` ile
+bir uçtan uca test CI'da koşar. **Açık (AUD-019):** gerçek VS Code Extension
+Host kabulü, VSIX paketi ve sürüm uyum matrisi.
 
 ## K-528 · 23 Aralık 2026 · Yayın yazısı okumayla uzlaşır (AUD-001)
 
