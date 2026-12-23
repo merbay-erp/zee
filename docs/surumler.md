@@ -5,6 +5,21 @@
 Her sürüm: ne eklendi, ne değişti, neyin sözü verildi. Kırıcı değişiklik
 sessizce yapılamaz (master plan bölüm 23) — burada duyurulur.
 
+## 23 Aralık 2026 — Yayın hattı düzeltmeleri (geliştirme)
+
+Bağımsız incelemenin iki bulgusu kapandı. Dil davranışı değişmez.
+
+- İmza doğrulama betiği (`scripts/imza-dogrula.sh`) artık yalnız Bash ve
+  OpenSSL 3 ister. Önceden `xxd` de gerekiyordu ve yoksa betik anlaşılmaz bir
+  hatayla duruyordu; paket bozuk sanılabiliyordu. `v1.0.5` etiketindeki betik
+  eski hâlindedir: o kaynakla doğrularken `xxd` kurulu olmalıdır.
+- Yayın işi, GitHub görünür kılma isteğini kabul edip yanıtında eski durumu
+  döndürürse artık durmaz; yayını sınırlı süre kendi adresinden okur ve tam
+  denetimi o okumada yapar. İstek yinelenmez. Bu davranış sahte sunucuyla
+  sınandı; gerçek GitHub'ın böyle yanıt verdiği gözlenmedi.
+
+Göç: gerekmez.
+
 ## v1.0.5 — 22 Aralık 2026 (ilk kararlı sürüm)
 
 Zee'nin ilk kararlı sürümü [v1.0.5](https://github.com/merbay-erp/zee/releases/tag/v1.0.5) yayımlandı. Linux x86_64, macOS
@@ -18,6 +33,9 @@ Göç: v1.0.0-rc.5 ile yazılmış Zee projelerinde değişiklik gerekmez. Form
 verisinde kodlanmış NUL (`%00`) artık reddedilir; ayrıntı aşağıdaki 21 Aralık
 kaydındadır. Katılımcı oturumları, fiziksel Windows denemesi ve bağımsız
 güvenlik incelemeleri bu sürümden sonraya bırakıldı; riskler açık kalır.
+
+23 Aralık 2026: site başlığındaki sürüm rozeti ve arama motorlarına verilen
+sürüm bilgisi de `v1.0.5` oldu; ilk dağıtımda `v1.0.0-rc.5` kalmıştı. Kurulum sayfasındaki "sürüm adayı" ve "V1 öncesi" ifadeleri kararlı sürüme göre düzeltildi.
 
 Yayın doğrulandıktan sonra geliştirme hattı `1.1.0-dev` serisine geçti:
 kaynaktan derlenen etiketsiz ikili `1.1.0-dev` ve `beta` gösterir. İndirilen
