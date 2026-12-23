@@ -81,3 +81,4 @@ canlı dağıtım ve otomatik parola göçü bu işte yapılmaz.
 | RFC-0052 | [Hata sınıfları: yakalanabilir hatalarda ortak karar alanı](0052-hata-siniflari.md) | **kabul** (K-462, ADR-194; `hatanın sınıfı` gerçeklendi; kod düzeyinde kaba kalan sınıflar spec/15 §3a'da açık) |
 | RFC-0053 | [Bağlantı ve dosyada sınırlı Baytlar G/Ç](0053-sinirli-bayt-gc.md) | **kabul edildi ve uygulandı** (K-473, RFC-0050 Dilim D, ürün H, ADR-165/167 ve GB-221). Doğrudan ağ ve dosya G/Ç. |
 | RFC-0054 | [Adla devralınmış UDP datagramları](0054-adli-udp-datagramlari.md) | **kabul, uygulandı** (K-376 UDP eki, ürün J F010, ADR-162, GB-226). Gönderenle sınırlı tek yanıt. DTLS açık. |
+| RFC-0055 | [Sayısal altyapı: ikilik kayan nokta, tipli diziler ve sayısal ilkeller](0055-sayisal-altyapi.md) | **taslak** (23 Aralık 2026; ADR-029 madde 2 daraltması, `Kayan32`/`Kayan64`, tipli diziler, matematik işlevleri, üreteç, küçük uçlu G/Ç, bütçe; kabul ve freeze yolu proje sahibinin kararı) |
