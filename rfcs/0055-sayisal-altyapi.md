@@ -125,6 +125,7 @@ yedektir.
 | `Ondalık` → `Kayan64` | `değerin kayan64 yaklaşığı` | `Kayan64` | kayıplı; en yakına yuvarlar, taşarsa sonsuz |
 | `Ondalık` → `Kayan32` | `değerin kayan32 yaklaşığı` | `Kayan32` | kayıplı |
 | `TamSayı` → `Kayan64` | `sayının kayan64 yaklaşığı` | `Kayan64` | 2⁵³ üstünde kayıplı |
+| `TamSayı` → `Kayan32` | `sayının kayan32 yaklaşığı` | `Kayan32` | 2²⁴ üstünde kayıplı; tek yuvarlama |
 | `Kayan32` → `Kayan64` | `değerin genişletilmişi` | `Kayan64` | kayıpsız |
 | `Kayan64` → `Kayan32` | `değerin kayan32 yaklaşığı` | `Kayan32` | kayıplı |
 | `Kayan` → `Ondalık` | `değerin ondalığını almayı dene` | `Sonuç<Ondalık>` | kesin; sonlu değilse hata |
@@ -139,6 +140,15 @@ yedektir.
   bunu söylemelidir (ad açık karardır).
 - Sonlu olmayan değerin `Ondalık`a çevrilmesi sessizce dönmez; ADR-029
   madde 4 uyarınca `Sonuç` hatasıdır.
+
+### İşaret ve büyüklük ilkelleri
+
+`0 − x` eksi sıfırı doğru üretmez (`+0`dan `+0` çıkar). Bu yüzden üç işlem
+bit düzeyinde tanımlı ilkel olarak önerilir: `değerin eksilisi` (işaret
+bitini çevirir), `değerin mutlak değeri` (işaret bitini siler) ve iki değerin
+`küçüğü` / `büyüğü`. Son ikisinde `sayı değil` ve işaretli sıfır davranışı
+IEEE 754-2019 `minimum`/`maximum` tanımıyla yazılır. Görüş veren ürün bunları
+şart saymadı; doğruluk gerekçesiyle öneride tutuluyor.
 
 ## 4. IEEE 754 davranışı
 
@@ -206,11 +216,46 @@ n ağırlıkların öğe sayısı olsun                 # TamSayı
   bir görünümdür; kopyalamaz. Görünüm üzerinden yazma sahibine yazar. Sahip
   yaşadıkça geçerlidir; ömür kuralı gerçeklemede `Liste` ve değer semantiğiyle
   birlikte netleştirilir (açık soru).
-- **Kopya:** `dizinin kopyası` açık işlemdir. Atama ve işleme geçirme
-  kopyalamaz mı kopyalar mı sorusu `Liste`nin bugünkü davranışıyla aynı
-  olmalıdır; bu taslakta doğrulanmadı.
-- `Baytlar` kısıtlarının benzeri: dizi sözlük değeri ya da `göre` konusu
-  olamaz. Yapı alanı olup olamayacağı açık sorudur.
+- **Kopya:** `dizinin kopyası` açık işlemdir. Atama ve işleme geçirmenin
+  semantiği aşağıda "Bileşim ve değer semantiği"ndedir.
+- Dizi sözlük anahtarı ya da `göre` konusu olamaz.
+
+### Bileşim ve değer semantiği
+
+Görüş veren ürünün bu bölümdeki ihtiyaçları, önem sırasıyla:
+
+1. Dizi **yapı alanı** olabilmeli. Tensör "veri dizisi + şekil"dir; alan
+   olamazsa her işleme parçalar ayrı ayrı geçer ve türev düğümü temsil
+   edilemez. Ürün bunu şart sayıyor.
+2. Dizi **liste öğesi** olabilmeli (katman parametreleri gezilir).
+3. Kullanıcı işlemi **`dizi sonucu`** döndürebilmeli; boyutu tutmayan işlem
+   boş diziyle değil açık hatayla reddedilmeli.
+4. İşleme geçirme kopyalamamalı; işlem aldığı diziye yerinde yazabilmeli ve
+   çağıran bunu görmeli (ağırlık güncellemesi).
+5. Geçersiz kalmış dilime erişim sessiz yanlış değer değil, hata olmalı.
+
+Dördüncü madde bugünkü dille çelişir. spec/05 şunu söyler: "Bütün kullanıcı
+değerleri iç içe bileşenleriyle bağımsız değer kopyalarıdır; gizli paylaşılan
+nesne kimliği yoktur." Tipli dizi bu kurala uyarsa her atama ve her çağrı
+bütün depoyu kopyalar; uymazsa dile ilk kez paylaşılan, değişebilir bir değer
+girer. Üç yol var:
+
+| Yol | Açıklama | Bedel |
+|---|---|---|
+| A. Değer semantiği | Dizi de kopyadır; yerinde yazma yalnız sahibinde görünür | her çağrıda kopya; ürünün 4. ihtiyacı karşılanmaz |
+| B. Açık ödünç | İşlem parametresi "yerinde değiştirilecek" diye işaretlenir; çağrı boyunca kopyasız, dönüşte sahibine yazılmış sayılır (liste gezmesindeki değer-sonuç imlecinin genellemesi) | yeni bildirim biçimi; örtüşen iki ödünç yasaklanmalı |
+| C. Başvuru türü | Dizi paylaşılan kimlik taşır; kopya açıktır | spec/05'in temel sözü bu tür için kalkar; eşzamanlı görevlerde yarış kuralları gerekir |
+
+**Öneri: B.** Gözlenen davranış değer semantiğiyle tutarlı kalır (çağrı
+bitince sonuç sahibinde görünür), kopya yapılmaz, paylaşılan kimlik doğmaz.
+Salt okunur geçirmede kopya hiçbir yolda gerekmez; gerçekleme bunu
+gözlenemeyen bir iyileştirme olarak yapabilir. Bu karar yapı alanı, liste
+öğesi ve dilim ömrü sorularını da belirler; hepsi birlikte tasarlanmalıdır ve
+bu taslağın en az olgun bölümüdür.
+
+`Liste`den diziye tek adımda dönüşüm (`listenin Kayan64 dizisi`) test verisi
+kurmak için istenmiştir; temsil dönüşümü olduğu için ilkel sayılabilir. Şart
+değildir.
 
 Toplu işlem yoktur. İki dizinin toplamı, iç çarpımı ya da bir dizinin toplamı
 Zee döngüsüyle yazılır. Tek istisna 9. bölümdeki bayt dönüşümüdür; o bir
@@ -236,7 +281,10 @@ verilir. Böylece sonuç bütün desteklenen platformlarda bit düzeyinde aynıd
 Platform kitaplıkları aynı girdi için farklı son bit verebilir; bu, tohumdan
 yeniden üretilebilir eğitim sözünü bozar.
 
-- Algoritma ve kaynağı spec'te adıyla yazılır.
+- Algoritma ve kaynağı spec'te adıyla yazılır. Gerçekleme bir **sürüm
+  kimliği** taşır (örnek: `zee-mat-1`) ve yapı kimliğinde görünür. İşlevlerden
+  birinin sonucu herhangi bir girdide değişirse kimlik değişir; kaydedilmiş
+  bir hesabın yeniden üretilemeyeceği buradan anlaşılır.
 - 1 ULP hedeftir, ölçülmedi. Gerçek sınır kabulde ölçülüp belgelenir; hedef
   tutmazsa belgelenen değer ölçülendir.
 - Özel girdiler (`sayı değil`, sonsuz, sıfır, tanım kümesi dışı) işlev başına
@@ -267,7 +315,10 @@ n üretecin 1 ile 6 arası sonraki sayısı olsun  # uçlar dahil
 - `Kayan64` eşlemesi: çıktının üst 53 biti × 2⁻⁵³. `Kayan32`: üst 24 bit × 2⁻²⁴.
   Sonuç 1'e eşit olamaz.
 - Aralıklı tam sayı çekimi spec/22'deki reddetme eşiğini kullanır.
-- Durum okunup yazılabilir (dört `TamSayı`); kontrol noktası için gereklidir.
+- Durum okunup yazılabilir; kontrol noktası için gereklidir. Dört durum
+  sözcüğü işaretli i64 olarak, tam aralıkta ve kayıpsız taşınır (bit deseni
+  korunur). `TamSayı` i64'tür; `Ondalık`tan daraltmadaki sınırlar bu yolu
+  etkilemez.
 - Üreteç kriptografik DEĞİLDİR. Güvenlik değerleri için var olan CSPRNG
   yüzeyi kullanılır.
 - Conformance vektörleri spec'e girer.
@@ -309,6 +360,20 @@ dizi hamın Kayan64 dizisini almayı dene olsun                  # Sonuç
 - Uzunluk öğe boyunun katı değilse okuma hatadır.
 - Dosyaya yazma ve dosyadan okuma RFC-0053 yüzeyiyle yapılır; yeni dosya
   yüzeyi açılmaz.
+
+Bugünkü yüzeyin bu iş için bilinen sınırları (spec/26):
+
+- Tek `Baytlar` değeri 16 MiB'ı aşamaz: yaklaşık 2 milyon `Kayan64` ya da
+  4 milyon `Kayan32`.
+- Dosyaya tek yazma en çok 1 MiB'dır ve atomiktir, ama yalnız **yeni** dosyaya
+  yazar; hedef varsa C013 döner ve içerik korunur.
+- `Baytlar` eşitliği ve `ile` birleştirmesi vardır.
+
+Yarıda kesilen yazma eski dosyayı bozmaz; bu, kontrol noktasının güvenliği
+için yeterlidir. Buna karşılık 1 MiB sınırı büyük ağırlık dosyasını parçalara
+böler ve var olan dosyanın yerine yazma yoktur (yeni ad + ürün tarafında
+işaretçi gerekir). Bu sınırların yükseltilmesi ayrı bir karardır; bu RFC
+yalnız kaydeder.
 
 Sürümlü başlık, tür ve şekil bilgisi, bütünlük özeti gibi **dosya biçimi**
 dilin değil ürünün işidir; yukarıdaki ilkeller ve var olan SHA-256 ile Zee'de
@@ -371,6 +436,23 @@ A seçeneğinde:
   açıkça belirtir.
 - Sunucu kiplerinde (`--web-*`, bağlantı işleyicileri) geçersizdir.
 
+Ölçek notu (görüş veren ürünün kaba hesabı, ölçüm değil): birkaç on
+ağırlıklı ilk ağ büyük olasılıkla bugünkü 10.000.000 adıma sığar. 100.000
+parametreli küçük bir modelin 1000 adımlık eğitimi 10¹⁰–10¹¹ cümle ister;
+bu, bugünkü bütçenin 1000–10.000 katıdır ve ölçülen yorumlayıcı hızıyla
+saatler ya da günler sürer. Sonuç: "birkaç kat" yükseltme bu ölçeğe yetmez.
+Ya bildirimde yazılan sayı çok yüksek bir tavana kadar kabul edilir, ya da
+parçalı koşu (C) kalıcı çalışma biçimi olur; ikisi birlikte de olabilir.
+
+**Kalan bütçe sorgusu.** Program kalan adım bütçesini okuyabilirse bütçe
+bitmeden kontrol noktası alabilir: `kalan adım bütçesi` (`TamSayı`). Ucuz bir
+ilkeldir ve C seçeneğini güvenilir kılar. Belirlenimi bozmaz (aynı program
+aynı adımda aynı değeri görür); yine de programın bütçeye göre dallanmasına
+izin verdiği için karar gerektirir.
+
+`dil dene` içinde bütçenin test başına mı koşu başına mı sayıldığı bu taslakta
+doğrulanmadı; spec/24'e açıkça yazılmalıdır.
+
 Tipli diziler için ayrıca:
 
 - Öğe sınırı (1.000.000) `Liste` ve sözlük içindir; tipli diziye uygulanmaz.
@@ -415,8 +497,15 @@ vektörleri ve fuzz kâhiniyle gelir.
 - Üreteç conformance vektörleri; durum kaydet/yükle sonrası dizi sürer.
 - `f32le`/`f64le` gidiş-dönüşü, `sayı değil` kanonikleştirmesi, eksik ve
   hizasız girdide hata.
-- Talep sahibinin `Ondalık` hakemleri (matris çarpımı, türev, regresyon,
-  küçük ağ) `Kayan64` ile belgeli tolerans içinde aynı sonucu verir.
+- Kabul yalnız ilkel düzeyindedir: her matematik işlevinin `Kayan64` sonucu
+  kesin olarak `Ondalık`a çevrilir ve bağımsız bir yüksek hassasiyetli
+  değerle karşılaştırılır. Tolerans ürünün seçtiği bir eşik değil, bu RFC'nin
+  ölçüp belgelediği ULP sınırından türetilir.
+- Talep sahibinin bileşik hakemleri (matris çarpımı, türev, regresyon, küçük
+  ağ) dilin kabul koşulu DEĞİLDİR; ürünün kendi kabulüdür. Reproducer olarak
+  kullanılabilirler.
+- Ürünün işlev hakemi yalnız belgeli aralıkta 28 hane doğrudur. Aralık dışı
+  ve özel girdiler için ayrı bir kâhin gerekir (açık iş).
 - Subnormal ve bütçe ölçümleri performans tarihçesi kurallarına göre alınır.
 
 ## Freeze yolu
@@ -447,10 +536,13 @@ Karar proje sahibinindir. Karar verilmeden A dilimi başlamaz.
 | 4 | Kısa onluk gösterimin adı | karar bekliyor |
 | 5 | Matematik işlevleri: taşınabilir gerçekleme | evet |
 | 6 | Üreteç algoritması | xoshiro256++ ve SplitMix64 |
-| 7 | Dizi atama ve dilim ömrü semantiği | `Liste` ile aynı; doğrulanacak |
-| 8 | Tipli dizi yapı alanı olabilir mi | karar bekliyor |
+| 7 | Dizi geçirme semantiği (spec/05 ile çelişki) | B: açık ödünç |
+| 8 | Dizi yapı alanı, liste öğesi ve `Sonuç` değeri olabilir mi | evet; 7 ile birlikte tasarlanır |
 | 9 | Bütçe yolu ve üst sınır değerleri | A; değerler ölçümle |
 | 10 | Freeze yolu | karar bekliyor |
+| 11 | Kalan adım bütçesi sorgusu | evet |
+| 12 | İşaret, mutlak değer, küçüğü/büyüğü ilkelleri | evet |
+| 13 | Matematik gerçeklemesinin sürüm kimliği | evet |
 
 ## Elenenler
 
