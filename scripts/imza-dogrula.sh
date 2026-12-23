@@ -31,9 +31,16 @@ beklenen_acik="$(sed -n 's/^acik //p' "$anahtar_dosyasi")"
 [[ "$(alan anahtar_kimligi)" == "$beklenen_kimlik" && "$(alan acik_anahtar)" == "$beklenen_acik" ]] || {
   echo "RET: imza resmî yayıncı anahtarıyla atılmamış ($(alan anahtar_kimligi))" >&2; exit 1; }
 gecici="$(mktemp -d)"; trap 'rm -rf "$gecici"' EXIT
+# Onaltılık → ikili dönüşüm Bash ile yapılır; ek araç istemez (K-529).
+ikili() {
+  local onalti="$1" i
+  [[ "$onalti" =~ ^([0-9a-fA-F]{2})+$ ]] || return 1
+  for ((i = 0; i < ${#onalti}; i += 2)); do printf '%b' "\\x${onalti:i:2}"; done
+}
 # Açık anahtar → DER (RFC 8410 SubjectPublicKeyInfo önek + 32 bayt), imza hex → ikili.
-{ printf '302a300506032b6570032100'; printf '%s' "$beklenen_acik"; } | xxd -r -p > "$gecici/acik.der"
-printf '%s' "$(alan ed25519)" | xxd -r -p > "$gecici/imza.bin"
+ikili "302a300506032b6570032100$beklenen_acik" > "$gecici/acik.der" || {
+  echo "RET: yayıncı anahtarı onaltılık değil" >&2; exit 1; }
+ikili "$(alan ed25519)" > "$gecici/imza.bin" || { echo "RET: imza alanı onaltılık değil" >&2; exit 1; }
 { printf 'zee-surum-v1\0'; cat "$toplam"; } > "$gecici/girdi"
 "$openssl_bin" pkeyutl -verify -pubin -inkey "$gecici/acik.der" -keyform DER -rawin \
   -in "$gecici/girdi" -sigfile "$gecici/imza.bin" >/dev/null 2>&1 || { echo "RET: Ed25519 imzası geçersiz" >&2; exit 1; }
