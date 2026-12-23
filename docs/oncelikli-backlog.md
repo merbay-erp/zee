@@ -28,7 +28,7 @@ söyler; düzeltmenin kanıtı değildir.
 | AUD-010 | K | Eklenti güvenilmeyen çalışma alanında `dil.lspYolu` ayarını kullanıyor | evet | K-530 | kapandı |
 | AUD-019 | K | Eklenti 0.1.0; hazır VSIX ve sürüm uyum matrisi yok | hayır | K-530 | açık |
 | AUD-011 | M | Playground hata durumunu çıktı metninden çıkarıyor | evet | K-531 | kapandı |
-| AUD-002 | D | Testsiz dosya ve bağlı olmayan test başarı kodu veriyor (K-443 sözleşmesi) | hayır | K-532 | açık; isteğe bağlı sıkı kip |
+| AUD-002 | D | Testsiz dosya ve bağlı olmayan test başarı kodu veriyor (K-443 sözleşmesi) | evet | K-532 | kapandı; isteğe bağlı sıkı kip |
 | AUD-027 | D/K | Linux güvenlik önkoşulu eksikken test raporu ortam ile ürün hatasını ayırmıyor | hayır | - | açık |
 | AUD-006 | K | Dosya yetkinliği, kimlik izi ve yayın atomikliği için bağımsız inceleme | hayır | - | açık; insan işi |
 | AUD-007 | K | Kurulumda güç kaybı sonrası uzlaştırma ve geri dönüş kabulü | hayır | - | açık |
@@ -49,6 +49,16 @@ söyler; düzeltmenin kanıtı değildir.
 
 Sıra: K-527, K-528 ve K-529, K-530, K-531, K-532. İş kimliği olmayan satırlar
 sıraya alınmadı.
+
+## K-532 · 23 Aralık 2026 · İsteğe bağlı sıkı test kipi (AUD-002)
+
+**Kapandı; makine okunur test sonucu açık.** `dil dene --sıkı`, hiç test
+koşmadıysa ya da projede koşulmayan test kaldıysa çıkış kodu 1 verir
+([spec/07](../spec/07-birimler.md)). Varsayılan kip K-443 sözleşmesini
+korur. Sahip kararıyla core freeze altında `correctness` sınıfında alındı:
+yeni kalıp, tür ya da tanı kodu yoktur. **Açık:** keşfedilen, koşulan,
+atlanan ve ulaşılmayan testleri kimlik bazında veren JSON sonuç ve beklenen
+test manifesti; `--kapsam` raporu testsiz koşuda hâlâ `complete=true` yazar.
 
 ## K-531 · 23 Aralık 2026 · Playground hata durumu (AUD-011)
 

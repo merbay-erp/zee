@@ -29,6 +29,10 @@ Bağımsız incelemenin iki bulgusu kapandı. Dil davranışı değişmez.
   gösterilir. WASM ABI v3'e iki dışa aktarım eklendi (`dil_sonuc_durumu`,
   `dil_sonuc_tani_baslangici`); sürüm `3` kaldı. Kendi hostunu yazdıysan eski
   yol çalışmaya devam eder.
+- `dil dene --sıkı` eklendi. CI için isteğe bağlı kiptir: hiç test koşmazsa
+  ya da projede girişe bağlı olmayan dosyalarda test kalırsa koşu çıkış kodu 1
+  ile biter. Seçenek verilmezse davranış değişmez; testsiz koşu ve koşulmayan
+  test uyarısı yine başarılı sayılır. `--kapsam` raporunun alanları değişmedi.
 
 Göç: gerekmez. Eklentiyi elle bağladıysan klasör adındaki sürümü `0.2.0` yap.
 
