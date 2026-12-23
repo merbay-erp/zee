@@ -41,13 +41,31 @@ sonrası `compiler/target/release/dillsp` mutlak yolu da seçilebilir; bu kanoni
 iki temiz klon teslim/kurulum kabulü yerine geçmez. Global PATH veya ayrıcalıklı
 kopyalama gerekmez. Eksik/bozuk seçimi başka bir compiler ile değiştirme.
 
-2. Eklentiyi bağla (bu klasörün içinde):
+2. Paketi üret ve kur (depo kökünde; yalnız Python 3 ister, npm gerekmez):
 
 ```bash
-ln -s "$(pwd)" ~/.vscode/extensions/zee-dil.dil-vscode-0.2.0
+python3 scripts/vsix-uret.py --cikti /tmp/zee-vsix
+code --install-extension /tmp/zee-vsix/zee-dil.dil-vscode-0.2.0.vsix
 ```
 
+Üretim tekrarlanabilirdir: aynı kaynak her koşuda bayt bayt aynı arşivi verir
+ve yanına `.sha256` dosyası yazılır. Paket imzalı değildir; kimliği bu özet ve
+üretildiği kaynak commit'idir. Geliştirirken klasörü doğrudan da
+bağlayabilirsin: `ln -s "$(pwd)" ~/.vscode/extensions/zee-dil.dil-vscode-0.2.0`.
+
 VS Code'u yeniden başlat; `.dil` dosyası aç.
+
+## Sürüm uyumu
+
+| Eklenti | `dillsp` | Kanıt |
+|---|---|---|
+| 0.2.0 | 1.0.5 (macOS arm64 yayın ikilisi) | `test/gercek-sunucu-test.js`, 23 Aralık 2026, elle |
+| 0.2.0 | geliştirme (`master`) | aynı test, her CI koşusunda (Linux) |
+
+Eklenti yalnız LSP'nin başlatma, tam metin eşitleme, tanı, hover, tanıma git,
+yeniden adlandırma, tamamlama ve biçimleme iletilerini kullanır; `dil` CLI'ına
+doğrudan bağlı değildir. Tabloda olmayan eşleşme denenmemiştir. Daha eski
+`dillsp` sürümleri ve Linux/Windows yayın ikilileri bu tabloya girmedi.
 
 ## Kapsam notları
 
@@ -60,5 +78,7 @@ VS Code'u yeniden başlat; `.dil` dosyası aç.
   istemciye eklenmiş sayılmaz.
 - Testler: `node editors/vscode/test/eklenti-test.js` sahte süreç ve sahte
   `vscode` modülüyle; `node editors/vscode/test/gercek-sunucu-test.js <dillsp>`
-  gerçek ikiliyle koşar. Gerçek VS Code Extension Host kabulü yapılmadı; hazır
-  VSIX paketi yoktur.
+  gerçek ikiliyle koşar; `python3 scripts/tests/vsix-uret-test.py` paketin
+  içeriğini ve tekrarlanabilirliğini denetler. Gerçek VS Code Extension Host
+  kabulü ve ikinci bir LSP istemcisiyle deneme yapılmadı; paket Marketplace'te
+  yayımlı değildir ve sürüm arşivlerine girmez.

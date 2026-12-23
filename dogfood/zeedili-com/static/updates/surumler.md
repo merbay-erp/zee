@@ -52,6 +52,13 @@ Bağımsız incelemenin iki bulgusu kapandı. Dil davranışı değişmez.
   değiştirmez.
 - `docs/bagimlilik-envanteri-v1.tsv` eklendi: her Rust bağımlılığının Linux,
   macOS ve Windows paketine girip girmediği, kaynağı ve lisansı.
+- `scripts/surum-dogrula.py` eklendi: indirilen sürüm klasöründe imzayı,
+  ikili özetlerini, kaynak kimliğini, SBOM'u ve provenance kaydını tek
+  komutla denetler. İmza yalnız `SHA256SUMS` dosyasını kapsar; araç bunu
+  çıktısında söyler.
+- `scripts/vsix-uret.py` eklendi: VS Code eklentisinin tekrarlanabilir VSIX
+  paketini npm olmadan üretir. Eklenti 0.2.0, `dillsp` 1.0.5 ile denendi;
+  uyum tablosu `editors/vscode/README.md` içindedir.
 
 Göç: gerekmez. Eklentiyi elle bağladıysan klasör adındaki sürümü `0.2.0` yap.
 
