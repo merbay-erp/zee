@@ -1,5 +1,13 @@
 # Syntax karar günlüğü
 
+## K-526 — v1.0.5 bağımsız inceleme iş listesi (23 Aralık 2026)
+
+Sahip kararı: bağımsız incelemenin bulguları AUD kimlikleriyle backlog'a yazılır
+ve şu sırayla ele alınır: site metinleri (K-527), yayın hattı (K-528, K-529),
+editör eklentisi (K-530), playground (K-531), isteğe bağlı sıkı test kipi
+(K-532). Bulgular kanıt sınıfıyla kaydedilir; kaynakta okunmamış satır
+"doğrulandı" sayılmaz.
+
 ## K-525 — v1.0.5 yayımlandı (22 Aralık 2026)
 
 İlk kararlı sürüm yayımlandı. Üretimde GitHub macOS makinesi vermedi; yalnız

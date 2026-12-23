@@ -9,6 +9,54 @@ geçerlidir. Riskler açık kalır; muafiyetler başarılı test sayılmaz.
 Kampanya, kapı, prova, etiket yetkisi, üç P29 raporu ve yayın onayı yeni
 kaynakta baştan alınır.
 
+## K-526 · 23 Aralık 2026 · v1.0.5 bağımsız inceleme iş listesi
+
+**Açık.** `v1.0.5` kaynağı (`3972f2bf`) bağımsız incelendi. Yeni kritik açık
+bildirilmedi; bulgular bir sonraki yayın için önceliktir. Kanıt sınıfı
+incelemenin kendi beyanıdır: D doğrudan deney, M yalıtılmış sahte ortam, K kaynak
+ya da belge gözlemi, Ö öneri. "Doğrulandı" sütunu bu depoda kaynağın okunduğunu
+söyler; düzeltmenin kanıtı değildir.
+
+| Kimlik | Sınıf | Konu | Doğrulandı | İş | Durum |
+|---|---|---|---|---|---|
+| AUD-005 | D/K | Sitede başlık rozeti, yapısal veri ve kurulum metni eski sürümü gösteriyor | evet | K-527 | bu değişiklikte |
+| AUD-001 | M | Yayın yazısı kabul edilip yanıt eski durumu dönerse iş kırmızı bitiyor | evet | K-528 | açık |
+| AUD-004 | D | İmza doğrulama `xxd` yokken ön denetimsiz düşüyor | evet | K-529 | açık |
+| AUD-003 | M | VS Code eklentisi süreç çıkışında bekleyen istekleri kapatmıyor | evet | K-530 | açık |
+| AUD-008 | M | Eklenti her tanıyı hata şiddetiyle gösteriyor | evet | K-530 | açık |
+| AUD-009 | M/K | Eklenti biçimleme sağlayıcısı kaydetmiyor; tamamlama türü hep anahtar sözcük | evet | K-530 | açık |
+| AUD-010 | K | Eklenti güvenilmeyen çalışma alanında `dil.lspYolu` ayarını kullanıyor | evet | K-530 | açık |
+| AUD-019 | K | Eklenti 0.1.0; hazır VSIX ve sürüm uyum matrisi yok | hayır | K-530 | açık |
+| AUD-011 | M | Playground hata durumunu çıktı metninden çıkarıyor | evet | K-531 | açık |
+| AUD-002 | D | Testsiz dosya ve bağlı olmayan test başarı kodu veriyor (K-443 sözleşmesi) | hayır | K-532 | açık; isteğe bağlı sıkı kip |
+| AUD-027 | D/K | Linux güvenlik önkoşulu eksikken test raporu ortam ile ürün hatasını ayırmıyor | hayır | - | açık |
+| AUD-006 | K | Dosya yetkinliği, kimlik izi ve yayın atomikliği için bağımsız inceleme | hayır | - | açık; insan işi |
+| AUD-007 | K | Kurulumda güç kaybı sonrası uzlaştırma ve geri dönüş kabulü | hayır | - | açık |
+| AUD-012 | D | Git'siz kaynaktan derlemede köken `unknown` ile `dirty=false` birlikte | hayır | - | açık |
+| AUD-013 | K | İmza yalnız iki ikiliyi kapsıyor; tek adımlı dış doğrulama yok | hayır | - | açık |
+| AUD-014 | K | `main.rs` çok büyük | hayır | - | açık; kusur değil |
+| AUD-015 | K | Bağımlılık ve yama zincirinin hedef başına envanteri | hayır | - | açık |
+| AUD-016 | K | Linux paketi sistem kitaplıklarına dinamik bağlı; asgari dağıtım belgesi | hayır | - | açık |
+| AUD-017 | K | Gerçek kullanıcı oturumları | hayır | - | açık; insan işi, simüle edilmez |
+| AUD-018 | K | Açık paket kayıt sunucusu yok | hayır | - | açık |
+| AUD-020 | K | Ad çözümlemede önce birebir eşleşme kuralı spec'te örtük | hayır | - | açık |
+| AUD-021 | K | Atıf dosyası ve İngilizce hızlı başlangıç yok | hayır | - | açık |
+| AUD-022 | Ö | Hata ayıklayıcı ve profil aracı | hayır | - | açık |
+| AUD-023 | Ö | Sayısal kabiliyet | - | - | ayrı tasarım taslağında |
+| AUD-024 | Ö | Native/WASM backend ve self-hosting | - | - | K-193 sırası değişmez |
+| AUD-025 | Ö | Tür parametresi ya da protokol arayüzü | - | - | core freeze altında |
+| AUD-026 | Ö | Ürünlerde sistem düzeyi kabul seti | - | - | ürün tarafında |
+
+Sıra: K-527, K-528 ve K-529, K-530, K-531, K-532. İş kimliği olmayan satırlar
+sıraya alınmadı.
+
+## K-527 · 23 Aralık 2026 · Site kararlı sürümü gösterir (AUD-005)
+
+**Kapandı.** Başlık rozeti, yapısal verideki sürüm ve indirme adresi `v1.0.5`
+oldu. Kurulum sayfasındaki "sürüm adayı", "V1 öncesi not" ve "1.0.0 için"
+ifadeleri kararlı sürüme göre yazıldı; açıklama metni de öyle. Tarihsel haber
+kayıtları değişmedi. Site testleri yeni değerleri kilitler.
+
 ## K-525 · 22 Aralık 2026 · v1.0.5 yayımlandı
 
 **Kapandı.** `v1.0.5` (`3972f2bf`) [yayımlandı](https://github.com/merbay-erp/zee/releases/tag/v1.0.5); yayın değişmezdir ve
