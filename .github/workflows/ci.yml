@@ -95,6 +95,13 @@ jobs:
         if: matrix.os == 'ubuntu-24.04'
         shell: bash
         run: python3 -I scripts/tests/zeedili-dagitim-test.py
+      # K-538: önkoşul karşılanmıyorsa testlerin düşmesi ürün hatası değildir;
+      # koşu burada, ortam uyumsuzluğu olarak ve çıkış kodu 3 ile durur.
+      - name: Ortam güvenlik önkoşulu test koşusundan önce ölçülür (K-538)
+        shell: bash
+        run: |
+          python3 -I -B scripts/tests/ortam-onkosulu-test.py
+          python3 -I -B scripts/ortam-onkosulu.py
       - name: Faza özgü test matrisi
         working-directory: compiler
         shell: bash
@@ -205,6 +212,9 @@ jobs:
         run: |
           cargo run --locked -- çalıştır ../dogfood/kanit-ozeti/kaynak/ana.dil
           git diff --exit-code -- ../docs/kanit-ozeti.md
+      - name: Hedef başına bağımlılık envanteri Cargo.lock ile güncel (K-539)
+        if: matrix.os == 'ubuntu-24.04'
+        run: python3 -I -B scripts/bagimlilik-envanteri.py --denetle
       - name: Makine okunur dil referansı kaynakla güncel (K-442)
         if: matrix.os == 'ubuntu-24.04'
         run: python3 -I -B scripts/dil-referansi.py --denetle

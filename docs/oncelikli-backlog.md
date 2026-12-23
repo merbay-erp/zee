@@ -29,13 +29,13 @@ söyler; düzeltmenin kanıtı değildir.
 | AUD-019 | K | Eklenti 0.1.0; hazır VSIX ve sürüm uyum matrisi yok | hayır | K-537 | sırada (dalga 3) |
 | AUD-011 | M | Playground hata durumunu çıktı metninden çıkarıyor | evet | K-531 | kapandı |
 | AUD-002 | D | Testsiz dosya ve bağlı olmayan test başarı kodu veriyor (K-443 sözleşmesi) | evet | K-532 | kapandı; isteğe bağlı sıkı kip |
-| AUD-027 | D/K | Linux güvenlik önkoşulu eksikken test raporu ortam ile ürün hatasını ayırmıyor | hayır | K-537 | sırada (dalga 2) |
+| AUD-027 | D/K | Linux güvenlik önkoşulu eksikken test raporu ortam ile ürün hatasını ayırmıyor | evet | K-538 | kapandı; bağımsız Linux kabulü açık |
 | AUD-006 | K | Dosya yetkinliği, kimlik izi ve yayın atomikliği için bağımsız inceleme | hayır | - | açık; insan işi |
 | AUD-007 | K | Kurulumda güç kaybı sonrası uzlaştırma ve geri dönüş kabulü | hayır | K-537 | sırada (dalga 4) |
 | AUD-012 | D | Git'siz kaynaktan derlemede köken `unknown` ile `dirty=false` birlikte | evet | K-534 | kapandı |
 | AUD-013 | K | İmza yalnız iki ikiliyi kapsıyor; tek adımlı dış doğrulama yok | hayır | K-537 | sırada (dalga 3) |
 | AUD-014 | K | `main.rs` çok büyük | hayır | K-537 | sıra dışı; kusur değil, ayrı bakım işi |
-| AUD-015 | K | Bağımlılık ve yama zincirinin hedef başına envanteri | hayır | K-537 | sırada (dalga 2) |
+| AUD-015 | K | Bağımlılık ve yama zincirinin hedef başına envanteri | hayır | K-539 | kısmen; envanter var, advisory anlık görüntüsü ve OS paketleri açık |
 | AUD-016 | K | Linux paketi sistem kitaplıklarına dinamik bağlı; asgari dağıtım belgesi | evet | K-535 | kapandı |
 | AUD-017 | K | Gerçek kullanıcı oturumları | hayır | - | açık; insan işi, simüle edilmez |
 | AUD-018 | K | Açık paket kayıt sunucusu yok | hayır | K-537 | sıra dışı; yeni ürün yüzeyi, tasarım kararı ister |
@@ -50,6 +50,31 @@ söyler; düzeltmenin kanıtı değildir.
 Sıra: K-527, K-528 ve K-529, K-530, K-531, K-532. İş kimliği olmayan satırlar
 sıraya alınmadı.
 
+## K-539 · 23 Aralık 2026 · Hedef başına bağımlılık envanteri (AUD-015)
+
+**Kısmen kapandı.** `scripts/bagimlilik-envanteri.py`, `Cargo.lock` çözümünü
+üç yayın hedefi için ayrı okur ve
+[docs/bagimlilik-envanteri-v1.tsv](bagimlilik-envanteri-v1.tsv) dosyasını
+üretir: paket, sürüm, kaynak (crates.io ya da yerel yama), lisans ve hedef
+başına çalışma zamanı ya da yalnız derleme. CI bayat envanteri reddeder.
+İşletim sistemi kitaplıkları [sürüm runbook'unda](surum-runbook.md#sistem-gereksinimleri).
+**Açık:** advisory veritabanının özet ve zaman damgalı anlık görüntüsü; yamalı
+bağımlılık için bağımsız fuzz/oracle; işletim sistemi paket sürümlerinin
+makinece envanteri; eski sürüm güvenlik politikası. Proc-macro paketleri
+normal kenarla geldiği için çalışma zamanı sütunu üst sınırdır.
+
+## K-538 · 23 Aralık 2026 · Ortam önkoşulu ürün hatasından ayrı raporlanır (AUD-027)
+
+**Kapandı; bağımsız Linux kabulü açık.** `scripts/ortam-onkosulu.py` Linux'ta
+`fs.protected_hardlinks` değerini ürünün kuralıyla aynı tabloyla
+sınıflandırır (sağlandı, sağlanmadı, bilinmiyor) ve JSON rapor yazar.
+Sağlanmadıysa "ORTAM UYUMSUZLUĞU (ürün hatası değil)" iletisi ve çıkış kodu 3
+ile durur; CI bu adımı test matrisinden önce koşar. Araç ayar değiştirmez,
+test atlamaz. Kanıt: `scripts/tests/ortam-onkosulu-test.py`. **Açık:**
+koruması kapalı gerçek bir Linux ortamında uçtan uca deneme yapılmadı;
+inceleme raporundaki dokuz test o ortamda yine düşer, yalnız nedeni koşunun
+başında ayrı söylenir.
+
 ## K-537 · 23 Aralık 2026 · İnceleme listesinin kalanı: iş sırası
 
 **Açık.** K-526 tablosunda kalan maddeler dört dalgada işlenir; her dalga tek
@@ -57,7 +82,7 @@ değişiklikte kod, test ve belgesiyle kapanır.
 
 1. Dalga 1 (kapandı): AUD-012 ve AUD-020 (K-534), AUD-016 (K-535), AUD-021
    (K-536).
-2. Dalga 2: AUD-027 ortam önkoşulu ile ürün hatasını ayıran test raporu;
+2. Dalga 2 (kapandı; K-538, K-539): AUD-027 ortam önkoşulu ile ürün hatasını ayıran test raporu;
    AUD-015 hedef başına bağımlılık envanteri.
 3. Dalga 3: AUD-019 VSIX üretimi ve sürüm uyum matrisi; AUD-013 tek adımlı dış
    doğrulama.
