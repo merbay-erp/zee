@@ -3,15 +3,18 @@
 
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
+use std::process::ExitCode;
+use std::sync::atomic::{AtomicBool, Ordering};
 
-/// Projede test taşıyan ama yüklenmeyen kaynakları stderr'e yazar. Çıkış kodu
-/// değişmez: ulaşılmayan dosya örnek ya da ayrı program da olabilir.
-pub(super) fn uyar(kok: &Path, yuklenenler: &BTreeSet<PathBuf>) {
+/// Projede test taşıyan ama yüklenmeyen kaynakları stderr'e yazar ve koşulmayan
+/// test sayısını döndürür. Varsayılan kipte çıkış kodu değişmez: ulaşılmayan
+/// dosya örnek ya da ayrı program da olabilir.
+pub(super) fn uyar(kok: &Path, yuklenenler: &BTreeSet<PathBuf>) -> usize {
     const GOSTERILEN: usize = 10;
     let bulunan = bul(kok, yuklenenler);
     let toplam: usize = bulunan.iter().map(|(_, adet)| adet).sum();
     if toplam == 0 {
-        return;
+        return 0;
     }
     let mut dosyalar: Vec<String> = bulunan
         .iter()
@@ -26,6 +29,38 @@ pub(super) fn uyar(kok: &Path, yuklenenler: &BTreeSet<PathBuf>) {
          Girişte birimi kullan ya da `dil dene <dosya>` ile ayrıca koş.",
         dosyalar.join(", ")
     );
+    toplam
+}
+
+/// K-532: sıkı kip süreç başına bir kez, seçenekler ayıklanırken belirlenir.
+static SIKI_KIP: AtomicBool = AtomicBool::new(false);
+
+/// K-532: `dil dene --sıkı` seçeneğini komuttan hemen sonra arar ve ayıklar.
+/// Başka komutta dokunmaz.
+pub(super) fn siki_kipi_ayikla(argumanlar: &mut Vec<String>) {
+    let dene = argumanlar.first().is_some_and(|komut| komut == "dene");
+    let secenek = matches!(
+        argumanlar.get(1).map(String::as_str),
+        Some("--sıkı" | "--siki")
+    );
+    if dene && secenek {
+        argumanlar.remove(1);
+        SIKI_KIP.store(true, Ordering::Relaxed);
+    }
+}
+
+/// K-532: sıkı kipte hiç test koşmadıysa ya da projede koşulmayan test
+/// kaldıysa koşu başarısızdır. Varsayılan kipte sonuç değişmez (K-443).
+pub(super) fn siki_sonuc(kosulan: usize, kosulmayan: usize, basarili: bool) -> ExitCode {
+    let siki = SIKI_KIP.load(Ordering::Relaxed);
+    if siki && kosulan == 0 {
+        eprintln!("SIKI KİP: koşulan test yok; koşu başarısız sayıldı.");
+    } else if siki && basarili && kosulmayan > 0 {
+        eprintln!("SIKI KİP: {kosulmayan} test koşulmadı; koşu başarısız sayıldı.");
+    } else if basarili {
+        return ExitCode::SUCCESS;
+    }
+    ExitCode::FAILURE
 }
 
 fn bul(kok: &Path, yuklenenler: &BTreeSet<PathBuf>) -> Vec<(PathBuf, usize)> {

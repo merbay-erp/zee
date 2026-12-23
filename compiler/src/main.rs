@@ -440,11 +440,12 @@ type AracPlanlari = (
     Option<web_isci_grubu::Ayar>,
 );
 
-/// Test aracı, kapsam ve (K-336) web işçi grubu seçenekleri.
+/// Test aracı, kapsam, (K-336) web işçi grubu ve (K-532) sıkı `dene` seçenekleri.
 fn test_araclarini_ayikla(argumanlar: &mut Vec<String>) -> Result<AracPlanlari, String> {
     let isci_grubu = web_isci_grubu::hazirla(argumanlar)?;
     let native_test = dil_web_test::ayikla(argumanlar)?;
     let kapsam = dil_kapsam::ayikla(argumanlar)?;
+    kosulmayan_testler::siki_kipi_ayikla(argumanlar);
     Ok((native_test, kapsam, isci_grubu))
 }
 
@@ -686,6 +687,7 @@ fn kullanim() {
     eprintln!("  dil denetle <dosya|proje>  çalıştırmadan denetler (--json: makine çıktısı)");
     eprintln!("  dil dene <dosya|proje>     test bloklarını koşar");
     eprintln!("      dene/çalıştır: --kapsam /abs/fresh.json kaynak dal sonuçlarını izler");
+    eprintln!("      dene --sıkı: test yoksa ya da koşulmayan test varsa başarısız biter");
     eprintln!("  dil biçimle [--denetle] <dosya|proje> biçimler; --denetle yazmadan biçim farkını denetler");
     eprintln!("  dil ekle <yerel-yol|ad@X.Y.Z> [proje] paketi doğrulayıp ekler ve kilitler");
     eprintln!("      ilk uzak paket: --registry https://... --kök 1@sha256:<özet>");
@@ -6150,9 +6152,9 @@ fn dene_komutu(girdi: &KaynakGirdisi) -> ExitCode {
                 return ExitCode::FAILURE;
             }
         };
-    if let Some(proje) = &girdi.proje {
-        kosulmayan_testler::uyar(proje.ana_kok(), &yuklenenler);
-    }
+    let kosulmayan = girdi.proje.as_ref().map_or(0, |proje| {
+        kosulmayan_testler::uyar(proje.ana_kok(), &yuklenenler)
+    });
     // `dene` toplayan IO ile koşar, gerçek ağa çıkmaz (K-387 öncesi profil).
     if let Err(tani) =
         dil::cozumleyici::yetkinlikleri_denetle(&program, &girdi.yan_etkisiz_politika())
@@ -6183,7 +6185,7 @@ fn dene_komutu(girdi: &KaynakGirdisi) -> ExitCode {
     }
     if sonuclar.is_empty() {
         println!("Bu dosyada test yok. Test eklemek için: test \"açıklama\"");
-        return ExitCode::SUCCESS;
+        return kosulmayan_testler::siki_sonuc(0, kosulmayan, true);
     }
     let mut gecen = 0usize;
     for sonuc in &sonuclar {
@@ -6205,11 +6207,7 @@ fn dene_komutu(girdi: &KaynakGirdisi) -> ExitCode {
         gecen,
         kalan
     );
-    if kalan == 0 {
-        ExitCode::SUCCESS
-    } else {
-        ExitCode::FAILURE
-    }
+    kosulmayan_testler::siki_sonuc(sonuclar.len(), kosulmayan, kalan == 0)
 }
 
 /// K-384/K-396: dosyadan bağlantıya aktarımın Zee yolu ve (base64 ise)

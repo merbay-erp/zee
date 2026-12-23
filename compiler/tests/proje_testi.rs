@@ -742,6 +742,91 @@ fn dene_ulasilmayan_birimdeki_testi_bildirir() {
     assert!(hata.contains("D001") && !hata.contains("UYARI"), "{hata}");
 }
 
+/// K-532: `--sıkı` kipinde testsiz koşu ve koşulmayan test başarısızdır;
+/// varsayılan kip K-443 sözleşmesini korur.
+#[test]
+fn dene_siki_kipte_testsiz_ve_kosulmayan_testi_reddeder() {
+    let gecici = GeciciKlasor::yeni();
+    let ikili = env!("CARGO_BIN_EXE_dil");
+    let yeni = Command::new(ikili)
+        .current_dir(gecici.yol())
+        .args(["yeni", "paket"])
+        .output()
+        .expect("yeni");
+    assert!(yeni.status.success());
+    let proje = gecici.yol().join("paket");
+    let dene = |secenekler: &[&str], hedef: &std::path::Path| {
+        let cikti = Command::new(ikili)
+            .arg("dene")
+            .args(secenekler)
+            .arg(hedef)
+            .output()
+            .expect("dene");
+        (
+            cikti.status.code(),
+            String::from_utf8_lossy(&cikti.stdout).into_owned(),
+            String::from_utf8_lossy(&cikti.stderr).into_owned(),
+        )
+    };
+    let gecen = "test \"doğru\"\n    1 1 e eşit olmalı\n";
+    let kalan = "test \"yanlış\"\n    1 2 ye eşit olmalı\n";
+
+    // 1. Testsiz dosya: varsayılan kip başarılı, sıkı kip başarısız.
+    let testsiz = gecici.yol().join("testsiz.dil");
+    std::fs::write(&testsiz, "\"merhaba\" yaz\n").expect("testsiz");
+    let (kod, cikti, _) = dene(&[], &testsiz);
+    assert_eq!(kod, Some(0), "{cikti}");
+    for secenek in ["--sıkı", "--siki"] {
+        let (kod, cikti, hata) = dene(&[secenek], &testsiz);
+        assert_eq!(kod, Some(1), "{secenek}: {cikti}{hata}");
+        assert!(cikti.contains("Bu dosyada test yok"), "{cikti}");
+        assert!(hata.contains("SIKI KİP: koşulan test yok"), "{hata}");
+    }
+
+    // 2. Projede girişe bağlı olmayan test: varsayılan kip uyarır, sıkı kip reddeder.
+    std::fs::write(proje.join("program.dil"), gecen).expect("giriş");
+    std::fs::write(proje.join("yan.dil"), kalan).expect("yan");
+    let (kod, _, hata) = dene(&[], &proje);
+    assert_eq!(kod, Some(0), "{hata}");
+    assert!(
+        hata.contains("UYARI") && !hata.contains("SIKI KİP"),
+        "{hata}"
+    );
+    let (kod, cikti, hata) = dene(&["--sıkı"], &proje);
+    assert_eq!(kod, Some(1), "{cikti}{hata}");
+    assert!(cikti.contains("1 test: 1 geçti, 0 kaldı"), "{cikti}");
+    assert!(hata.contains("SIKI KİP: 1 test koşulmadı"), "{hata}");
+
+    // 3. Yalnız koşulmayan test varken giriş testsizse iki neden de başarısızlıktır.
+    std::fs::write(proje.join("program.dil"), "\"merhaba\" yaz\n").expect("giriş");
+    let (kod, _, hata) = dene(&["--sıkı"], &proje);
+    assert_eq!(kod, Some(1), "{hata}");
+    assert!(hata.contains("SIKI KİP: koşulan test yok"), "{hata}");
+
+    // 4. Olumlu kontrol: bütün testler girişten ulaşılır ve geçer.
+    std::fs::write(proje.join("yan.dil"), gecen).expect("yan");
+    std::fs::write(
+        proje.join("program.dil"),
+        format!("yan birimini kullan\n\n{gecen}"),
+    )
+    .expect("giriş");
+    let (kod, cikti, hata) = dene(&["--sıkı"], &proje);
+    assert_eq!(kod, Some(0), "{cikti}{hata}");
+    assert!(
+        !hata.contains("SIKI KİP") && !hata.contains("UYARI"),
+        "{hata}"
+    );
+
+    // 5. Sıkı kip kalan testi gizlemez; başka komutta seçenek ayıklanmaz.
+    std::fs::write(proje.join("yan.dil"), kalan).expect("yan");
+    let (kod, _, hata) = dene(&["--sıkı"], &proje);
+    assert_eq!(kod, Some(1), "{hata}");
+    assert!(
+        hata.contains("D001") && !hata.contains("SIKI KİP"),
+        "{hata}"
+    );
+}
+
 #[test]
 fn surum_komutu_etkin_morfoloji_profilini_gosterir() {
     let cikti = Command::new(env!("CARGO_BIN_EXE_dil"))

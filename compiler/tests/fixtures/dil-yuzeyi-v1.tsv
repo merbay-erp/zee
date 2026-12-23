@@ -443,6 +443,7 @@ profil	baglanti-ayarlari-v1	aktif	1.0.0-dev	compiler/src/proje/baglanti.rs	"bağ
 profil	cli-ag-izni	aktif	1.0.0-dev	compiler/src/cli/ag_izni.rs	pub(crate) const IZIN_BAYRAGI: &str = "--izin";
 profil	cli-ayar-semasi	aktif	0.8.0-dev	compiler/src/main.rs	"--ayar-semasi"
 profil	cli-bicim-denetle	aktif	0.8.0-dev	compiler/src/main.rs	"--denetle"
+profil	cli-dene-siki-kip	aktif	1.1.0-dev	compiler/src/cli/kosulmayan_testler.rs	Some("--sıkı" | "--siki")
 profil	cli-goc-durum	aktif	0.8.0-dev	compiler/src/main.rs	"--durum"
 profil	cli-goc-ileri-kayit	aktif	1.0.0-dev	compiler/src/main.rs	"--ileri-kayitlara-izin"
 profil	cli-goc-kuru	aktif	0.8.0-dev	compiler/src/main.rs	"--kuru"
