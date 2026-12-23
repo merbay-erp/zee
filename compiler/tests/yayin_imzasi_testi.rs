@@ -328,4 +328,8 @@ fn sabit_yayinci_anahtari_ve_yayin_akisi_tutarli() {
         betik.contains("LibreSSL Ed25519 doğrulamaz") && betik.contains("openssl@3"),
         "macOS LibreSSL araç eksikliği imza reddi gibi raporlanmamalı"
     );
+    assert!(
+        !betik.contains("xxd"),
+        "K-529: doğrulama Bash ve OpenSSL dışında araç istememeli"
+    );
 }
