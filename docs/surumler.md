@@ -19,6 +19,9 @@ verisinde kodlanmış NUL (`%00`) artık reddedilir; ayrıntı aşağıdaki 21 A
 kaydındadır. Katılımcı oturumları, fiziksel Windows denemesi ve bağımsız
 güvenlik incelemeleri bu sürümden sonraya bırakıldı; riskler açık kalır.
 
+23 Aralık 2026: site başlığındaki sürüm rozeti ve arama motorlarına verilen
+sürüm bilgisi de `v1.0.5` oldu; ilk dağıtımda `v1.0.0-rc.5` kalmıştı. Kurulum sayfasındaki "sürüm adayı" ve "V1 öncesi" ifadeleri kararlı sürüme göre düzeltildi.
+
 Yayın doğrulandıktan sonra geliştirme hattı `1.1.0-dev` serisine geçti:
 kaynaktan derlenen etiketsiz ikili `1.1.0-dev` ve `beta` gösterir. İndirilen
 `v1.0.5` paketleri etkilenmez.
