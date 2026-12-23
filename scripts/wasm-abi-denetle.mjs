@@ -15,6 +15,8 @@ for (const ad of [
   "dil_bellek_birak",
   "dil_calistir",
   "dil_sonuc_tamponu_uzunlugu",
+  "dil_sonuc_durumu",
+  "dil_sonuc_tani_baslangici",
   "dil_playground_kaynak_bayti",
   "dil_playground_girdi_bayti",
   "dil_playground_girdi_satiri",
@@ -39,6 +41,24 @@ function girdiAyir(baytlar) {
   assert.ok(ptr + baytlar.length <= wasm.memory.buffer.byteLength);
   new Uint8Array(wasm.memory.buffer, ptr, baytlar.length).set(baytlar);
   return [ptr, baytlar.length];
+}
+
+// K-531: durum ve tanı başlangıcı tampon bırakılmadan önce okunur.
+function durumuOkuVeBirak(ptr) {
+  ptr >>>= 0;
+  const durum = wasm.dil_sonuc_durumu(ptr) >>> 0;
+  const tani = wasm.dil_sonuc_tani_baslangici(ptr) >>> 0;
+  const metin = sonucuOkuVeBirak(ptr);
+  assert.equal(wasm.dil_sonuc_durumu(ptr) >>> 0, 0xffffffff);
+  assert.equal(wasm.dil_sonuc_tani_baslangici(ptr) >>> 0, 0);
+  return { durum, tani, metin, tani_bayti: kodlayici.encode(metin).length - tani };
+}
+
+function calistir(kaynak) {
+  const [ptr, uzunluk] = girdiAyir(kodlayici.encode(kaynak));
+  const sonuc = durumuOkuVeBirak(wasm.dil_calistir(ptr, uzunluk, 0, 0, 7n));
+  assert.equal(wasm.dil_bellek_birak(ptr, uzunluk), 1);
+  return sonuc;
 }
 
 function sonucuOkuVeBirak(ptr) {
@@ -114,4 +134,26 @@ for (const ptr of canliTamponlar) {
   assert.equal(wasm.dil_bellek_birak(ptr, 1), 1);
 }
 
-console.log("WASM ABI v3 doğrulandı: pointer/boy, UTF-8, sahiplik ve girdi bütçeleri.");
+// K-531: hata durumu metinden değil derleyicinin kodundan okunur.
+const duz = calistir('"HATA değil, örnek metin" yaz\n');
+assert.deepEqual([duz.durum, duz.tani_bayti, duz.metin], [0, 0, "HATA değil, örnek metin"]);
+const derleme = calistir("bilinmeyeni yaz\n");
+assert.equal(derleme.durum, 1);
+assert.equal(derleme.tani, 0);
+assert.match(derleme.metin, /^HATA A001/);
+const calisma = calistir('"HATA A001 gibi görünen çıktı" yaz\n' + "sonuç 10 un 0 a bölümü olsun\nsonuç yaz" + "\n");
+assert.equal(calisma.durum, 1);
+assert.equal(calisma.tani, kodlayici.encode('"HATA A001 gibi görünen çıktı"\n').length - 2);
+assert.match(calisma.metin.slice('HATA A001 gibi görünen çıktı\n'.length), /^HATA C003/);
+{
+  const ptr = wasm.dil_bellek_ayir(kaynakSiniri + 1) >>> 0;
+  const sinir = durumuOkuVeBirak(wasm.dil_calistir(ptr, kaynakSiniri + 1, 0, 0, 7n));
+  assert.deepEqual([sinir.durum, sinir.tani], [3, 0]);
+  assert.equal(wasm.dil_bellek_birak(ptr, kaynakSiniri + 1), 1);
+  const girdi = wasm.dil_bellek_ayir(1) >>> 0;
+  assert.equal(wasm.dil_sonuc_durumu(girdi) >>> 0, 0xffffffff);
+  assert.equal(wasm.dil_bellek_birak(girdi, 1), 1);
+  assert.equal(wasm.dil_sonuc_durumu(0) >>> 0, 0xffffffff);
+}
+
+console.log("WASM ABI v3 doğrulandı: pointer/boy, UTF-8, sahiplik, girdi bütçeleri ve sonuç durumu.");

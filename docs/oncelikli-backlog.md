@@ -27,7 +27,7 @@ söyler; düzeltmenin kanıtı değildir.
 | AUD-009 | M/K | Eklenti biçimleme sağlayıcısı kaydetmiyor; tamamlama türü hep anahtar sözcük | evet | K-530 | kapandı |
 | AUD-010 | K | Eklenti güvenilmeyen çalışma alanında `dil.lspYolu` ayarını kullanıyor | evet | K-530 | kapandı |
 | AUD-019 | K | Eklenti 0.1.0; hazır VSIX ve sürüm uyum matrisi yok | hayır | K-530 | açık |
-| AUD-011 | M | Playground hata durumunu çıktı metninden çıkarıyor | evet | K-531 | açık |
+| AUD-011 | M | Playground hata durumunu çıktı metninden çıkarıyor | evet | K-531 | kapandı |
 | AUD-002 | D | Testsiz dosya ve bağlı olmayan test başarı kodu veriyor (K-443 sözleşmesi) | hayır | K-532 | açık; isteğe bağlı sıkı kip |
 | AUD-027 | D/K | Linux güvenlik önkoşulu eksikken test raporu ortam ile ürün hatasını ayırmıyor | hayır | - | açık |
 | AUD-006 | K | Dosya yetkinliği, kimlik izi ve yayın atomikliği için bağımsız inceleme | hayır | - | açık; insan işi |
@@ -49,6 +49,17 @@ söyler; düzeltmenin kanıtı değildir.
 
 Sıra: K-527, K-528 ve K-529, K-530, K-531, K-532. İş kimliği olmayan satırlar
 sıraya alınmadı.
+
+## K-531 · 23 Aralık 2026 · Playground hata durumu (AUD-011)
+
+**Kapandı; fiziksel tarayıcı kabulü açık.** Çevrimdışı playground ve site
+motoru hata durumunu artık çıktı metninden çıkarmaz; derleyicinin bildirdiği
+durum kodunu ve tanı başlangıcını okur
+([ADR-039 K-531](../adr/039-hasim-hosta-karsi-wasm-c-abi.md),
+[host sözleşmesi](wasm-c-abi.md)). ABI v3'e iki dışa aktarım eklendi; sürüm ve
+sonuç biçimi değişmedi. `playground_testi` ve `scripts/wasm-abi-denetle.mjs`
+tanıya benzeyen olağan çıktıyı, derleme tanısını, çıktıdan sonra gelen çalışma
+tanısını ve ABI reddini sınar.
 
 ## K-530 · 23 Aralık 2026 · VS Code eklentisi (AUD-003, 008, 009, 010)
 
