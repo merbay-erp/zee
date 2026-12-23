@@ -48,6 +48,7 @@ class BuildIdentityTests(unittest.TestCase):
         compiler = cls.seed / "compiler"
         (compiler / "src").mkdir(parents=True)
         shutil.copyfile(ROOT / "compiler/build.rs", compiler / "build.rs")
+        shutil.copyfile(ROOT / "compiler/build_kimligi.rs", compiler / "build_kimligi.rs")
         shutil.copyfile(ROOT / "compiler/src/surum.rs", compiler / "src/surum.rs")
         (compiler / "Cargo.toml").write_text(
             '[package]\nname = "zee-build-fixture"\nversion = "' + cls.version +
@@ -217,7 +218,8 @@ class BuildIdentityTests(unittest.TestCase):
         self.assertEqual(record["source_sha"], "unknown")
         self.assertEqual(record["source_date"], "unknown")
         self.assertIn("unknown", text)
-        self.assertFalse(record["dirty"])
+        # K-534: okunamayan kaynak durumu temiz sayılmaz.
+        self.assertTrue(record["dirty"])
         self.assertNotEqual(record["source_date"], datetime.now(timezone.utc).date().isoformat())
 
     def test_archive_explicit_epoch_calendar_boundaries(self):
