@@ -3,8 +3,7 @@ message: "Zee'yi bir çalışmada kullandıysan bu kaydı ve kullandığın sür
 title: "Zee: Türkçe programlama dili"
 type: software
 authors:
-  - family-names: Erbay
-    given-names: Mustafa
+  - name: "Zee katkıcıları"
 license: MIT
 repository-code: "https://github.com/merbay-erp/zee"
 url: "https://zeedili.com"
