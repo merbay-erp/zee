@@ -20,7 +20,9 @@ toplam yaz
 [Örneklerle dil turu](docs/dil-turu.md) ·
 [Örnek projeler](projeler/) ·
 [Sürüm notları](docs/surumler.md) ·
-[Lisans: MIT](LICENSE)
+[Lisans: MIT](LICENSE) ·
+[Atıf](CITATION.cff) ·
+[English quickstart](docs/quickstart-en.md)
 
 ## Mevcut durum
 
@@ -34,7 +36,7 @@ Kararlı V1 için [kanıt durumu](docs/kararli-v1-kanitlari.md) ve
 |---|---|
 | Dil ve araçlar | Lexer, parser, tür denetimi, yorumlayıcı, proje/paket araçları ve LSP çalışıyor. |
 | Derleme | Bootstrap derleyici Rust ile yazılıyor; araç zinciri Rust **1.93.1** sürümüne sabit. |
-| Çalıştırma | Derlenmiş `dil` ve `dillsp` için Rust kurulumu gerekmiyor; sistem kitaplığı gereksinimleri platforma bağlı. |
+| Çalıştırma | Derlenmiş `dil` ve `dillsp` için Rust kurulumu gerekmiyor; sistem kitaplığı gereksinimleri [platforma bağlı](docs/surum-runbook.md#sistem-gereksinimleri). |
 | Asgari hedefler | Ubuntu 24.04 x86_64, macOS 15 arm64 ve Windows 10 22H2 x64 masaüstü. [Sistem denemeleri](docs/urunlesme-p29-cihaz-kabul.md) hangi sürümlerin sınandığını gösterir. |
 | Yayın hazırlığı | Proje sahibi [Windows 10 sanal makinesindeki rc.5 denemesini](docs/urunlesme-p29-cihaz-kabul.md) kabul etti. Düzeltilmiş `kur.ps1` ile kurulum, CLI, LSP ve kaldırma geçti. `v1.0.5` için [yayın kabulü](docs/yayin-kabulu.md) tamamlandı: birleşen kaynağın bağımsız doğrulaması, RC imzası, üç nihai paket denemesi, sahibin son kararı ve değişmez GitHub yayını. |
 | v1.0.5 kabul kapsamı | `v1.0.0`–`v1.0.4` etiketleri yayımlanmadı; ilk kararlı sürüm `v1.0.5` oldu (K-524, K-525). [K-494 ve K-503](docs/kararli-v1-kanitlari.md) yalnız bu sürüme uygulanır. Katılımcı oturumları, fiziksel Windows denemesi, bağımsız incelemeler, GB-109 ve GB-131'in kapanışı ile ürün ve sağlayıcı kabulleri yayını bekletmedi. Riskler açık kalır. |
@@ -163,7 +165,7 @@ Katkıya başlarken [katkı rehberini](KATKI.md) oku. Değişikliğe özel test,
 | Ölçüm | Tek kaynaklı değer |
 |---|---:|
 | Golden program | **34/34** |
-| Rust + doctest vakası | **1920** |
+| Rust + doctest vakası | **1923** |
 | Tanı kimliği | **198 etkin + 3 ayrılmış** |
 | RFC | **54** (17 kabul, 30 geçici kabul, 7 taslak) |
 | ADR | **188** (188 kabul) |

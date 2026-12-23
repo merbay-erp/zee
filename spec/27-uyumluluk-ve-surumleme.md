@@ -20,6 +20,8 @@ Source tarihi commit UTC günüdür; duvar saati gömmek YASAKTIR. Kirli veya
 unknown kaynak kimliği exact temiz release kabulü değildir. Bu kayıt yalnız
 build kimliğini içerir; genel health/readiness rotası bu maddeyle eklenmez.
 
+ZORUNLU (K-534): `dirty=false` yalnız çalışma ağacı durumu okunmuş ve boş çıkmışsa yazılır. Durum okunamıyorsa (derleme ortamında `git` ya da depo yok) kayıt `dirty=true` taşır; `source_sha=unknown` ile `dirty=false` birlikte görülmez. Kayıt şeması ve alan kümesi değişmez.
+
 CLI seçenek bölgesindeki bilinmeyen `--` argümanı kaynak yolu olarak
 okunmadan seçenek adı, etkin sürüm ve exit 2 ile reddedilmek ZORUNDADIR.
 `çalıştır` kaynak yolundan sonraki ve `iz kaydet` program argümanları

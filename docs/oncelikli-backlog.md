@@ -26,22 +26,22 @@ söyler; düzeltmenin kanıtı değildir.
 | AUD-008 | M | Eklenti her tanıyı hata şiddetiyle gösteriyor | evet | K-530 | kapandı |
 | AUD-009 | M/K | Eklenti biçimleme sağlayıcısı kaydetmiyor; tamamlama türü hep anahtar sözcük | evet | K-530 | kapandı |
 | AUD-010 | K | Eklenti güvenilmeyen çalışma alanında `dil.lspYolu` ayarını kullanıyor | evet | K-530 | kapandı |
-| AUD-019 | K | Eklenti 0.1.0; hazır VSIX ve sürüm uyum matrisi yok | hayır | K-530 | açık |
+| AUD-019 | K | Eklenti 0.1.0; hazır VSIX ve sürüm uyum matrisi yok | hayır | K-537 | sırada (dalga 3) |
 | AUD-011 | M | Playground hata durumunu çıktı metninden çıkarıyor | evet | K-531 | kapandı |
 | AUD-002 | D | Testsiz dosya ve bağlı olmayan test başarı kodu veriyor (K-443 sözleşmesi) | evet | K-532 | kapandı; isteğe bağlı sıkı kip |
-| AUD-027 | D/K | Linux güvenlik önkoşulu eksikken test raporu ortam ile ürün hatasını ayırmıyor | hayır | - | açık |
+| AUD-027 | D/K | Linux güvenlik önkoşulu eksikken test raporu ortam ile ürün hatasını ayırmıyor | hayır | K-537 | sırada (dalga 2) |
 | AUD-006 | K | Dosya yetkinliği, kimlik izi ve yayın atomikliği için bağımsız inceleme | hayır | - | açık; insan işi |
-| AUD-007 | K | Kurulumda güç kaybı sonrası uzlaştırma ve geri dönüş kabulü | hayır | - | açık |
-| AUD-012 | D | Git'siz kaynaktan derlemede köken `unknown` ile `dirty=false` birlikte | hayır | - | açık |
-| AUD-013 | K | İmza yalnız iki ikiliyi kapsıyor; tek adımlı dış doğrulama yok | hayır | - | açık |
-| AUD-014 | K | `main.rs` çok büyük | hayır | - | açık; kusur değil |
-| AUD-015 | K | Bağımlılık ve yama zincirinin hedef başına envanteri | hayır | - | açık |
-| AUD-016 | K | Linux paketi sistem kitaplıklarına dinamik bağlı; asgari dağıtım belgesi | hayır | - | açık |
+| AUD-007 | K | Kurulumda güç kaybı sonrası uzlaştırma ve geri dönüş kabulü | hayır | K-537 | sırada (dalga 4) |
+| AUD-012 | D | Git'siz kaynaktan derlemede köken `unknown` ile `dirty=false` birlikte | evet | K-534 | kapandı |
+| AUD-013 | K | İmza yalnız iki ikiliyi kapsıyor; tek adımlı dış doğrulama yok | hayır | K-537 | sırada (dalga 3) |
+| AUD-014 | K | `main.rs` çok büyük | hayır | K-537 | sıra dışı; kusur değil, ayrı bakım işi |
+| AUD-015 | K | Bağımlılık ve yama zincirinin hedef başına envanteri | hayır | K-537 | sırada (dalga 2) |
+| AUD-016 | K | Linux paketi sistem kitaplıklarına dinamik bağlı; asgari dağıtım belgesi | evet | K-535 | kapandı |
 | AUD-017 | K | Gerçek kullanıcı oturumları | hayır | - | açık; insan işi, simüle edilmez |
-| AUD-018 | K | Açık paket kayıt sunucusu yok | hayır | - | açık |
-| AUD-020 | K | Ad çözümlemede önce birebir eşleşme kuralı spec'te örtük | hayır | - | açık |
-| AUD-021 | K | Atıf dosyası ve İngilizce hızlı başlangıç yok | hayır | - | açık |
-| AUD-022 | Ö | Hata ayıklayıcı ve profil aracı | hayır | - | açık |
+| AUD-018 | K | Açık paket kayıt sunucusu yok | hayır | K-537 | sıra dışı; yeni ürün yüzeyi, tasarım kararı ister |
+| AUD-020 | K | Ad çözümlemede önce birebir eşleşme kuralı spec'te örtük | evet | K-534 | kapandı |
+| AUD-021 | K | Atıf dosyası ve İngilizce hızlı başlangıç yok | evet | K-536 | kapandı; DOI ve rapor dizini açık |
+| AUD-022 | Ö | Hata ayıklayıcı ve profil aracı | hayır | K-537 | sıra dışı; core freeze altında yeni özellik |
 | AUD-023 | Ö | Sayısal kabiliyet | - | - | ayrı tasarım taslağında |
 | AUD-024 | Ö | Native/WASM backend ve self-hosting | - | - | K-193 sırası değişmez |
 | AUD-025 | Ö | Tür parametresi ya da protokol arayüzü | - | - | core freeze altında |
@@ -49,6 +49,51 @@ söyler; düzeltmenin kanıtı değildir.
 
 Sıra: K-527, K-528 ve K-529, K-530, K-531, K-532. İş kimliği olmayan satırlar
 sıraya alınmadı.
+
+## K-537 · 23 Aralık 2026 · İnceleme listesinin kalanı: iş sırası
+
+**Açık.** K-526 tablosunda kalan maddeler dört dalgada işlenir; her dalga tek
+değişiklikte kod, test ve belgesiyle kapanır.
+
+1. Dalga 1 (kapandı): AUD-012 ve AUD-020 (K-534), AUD-016 (K-535), AUD-021
+   (K-536).
+2. Dalga 2: AUD-027 ortam önkoşulu ile ürün hatasını ayıran test raporu;
+   AUD-015 hedef başına bağımlılık envanteri.
+3. Dalga 3: AUD-019 VSIX üretimi ve sürüm uyum matrisi; AUD-013 tek adımlı dış
+   doğrulama.
+4. Dalga 4: AUD-007 kurulumda yarıda kesilme sonrası uzlaştırma.
+
+Sıraya alınmayanlar: AUD-006 ve AUD-017 insan işidir ve simüle edilmez.
+AUD-014 kusur değil, ayrı bakım işidir. AUD-018 ve AUD-022 yeni ürün
+yüzeyidir; core freeze altında tasarım kararı olmadan başlanmaz. AUD-023–026
+K-526 tablosundaki kararlarla izlenir.
+
+## K-536 · 23 Aralık 2026 · Atıf dosyası ve İngilizce hızlı başlangıç (AUD-021)
+
+**Kapandı; DOI ve dış rapor dizini açık.** Kökte `CITATION.cff` (sürüm, tarih
+ve commit özetiyle) ve [docs/quickstart-en.md](quickstart-en.md) eklendi; ana
+rehber Türkçe kalır. **Açık:** kalıcı tanımlayıcı (DOI) alınmadı; dış inceleme
+raporları için köken dizini yazılmadı.
+
+## K-535 · 23 Aralık 2026 · Linux sistem gereksinimleri ve eksik kitaplık tanısı (AUD-016)
+
+**Kapandı; glibc sürüm denetimi açık.** `v1.0.5` Linux ikililerinin gerçek
+kitaplık bağımlılıkları [sürüm runbook'una](surum-runbook.md#sistem-gereksinimleri)
+yazıldı (`dil` için glibc ≥ 2.39 ve OpenSSL 3). `kur.sh` eksik kitaplığı
+kurulumdan önce adıyla bildirir ve hiçbir dosya yayımlamaz; kanıt
+`kurulum_testi::eksik_sistem_kitapligi_kurulumdan_once_adiyla_reddedilir`.
+**Açık:** kitaplık var ama glibc eskiyse hata ilk çalıştırmada görülür;
+kurulum bunu önceden ölçmez. Temiz eski dağıtımda deneme yapılmadı.
+
+## K-534 · 23 Aralık 2026 · Doğrulanmamış kaynak temiz sayılmaz; birebir ad kuralı (AUD-012, AUD-020)
+
+**Kapandı.** Çalışma ağacı durumu okunamayan derleme `dirty=true` taşır
+([spec/27](../spec/27-uyumluluk-ve-surumleme.md)); kayıt şeması değişmedi.
+Ad çözümlemede önce birebir ad, sonra ek ayıklama sırası
+[spec/03](../spec/03-adlar-ve-kapsam.md)'e açık yazıldı; davranış değişmedi.
+Kanıt: `build_kimligi_testi::okunamayan_kaynak_durumu_temiz_sayilmaz`,
+`golden_testi::birebir_ad_ek_ayiklamadan_once_cozulur`. Git'siz gerçek derleme
+bu değişiklikte yeniden koşulmadı; kural birim düzeyinde sınandı.
 
 ## K-533 · 23 Aralık 2026 · Giriş kovası 429 yanıtında Retry-After
 
