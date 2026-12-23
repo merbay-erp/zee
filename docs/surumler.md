@@ -46,6 +46,12 @@ Bağımsız incelemenin iki bulgusu kapandı. Dil davranışı değişmez.
 - Ad çözümlemede "önce yazıldığı gibi ad, sonra ek ayıklama" sırası spec'e
   açıkça yazıldı. Davranış değişmedi.
 - `CITATION.cff` ve İngilizce hızlı başlangıç sayfası eklendi.
+- `scripts/ortam-onkosulu.py` eklendi. Linux'ta veri kökünün gerektirdiği
+  çekirdek korumasını test koşusundan önce ölçer; karşılanmıyorsa "ortam
+  uyumsuzluğu, ürün hatası değil" diyerek çıkış kodu 3 ile durur. Hiçbir ayarı
+  değiştirmez.
+- `docs/bagimlilik-envanteri-v1.tsv` eklendi: her Rust bağımlılığının Linux,
+  macOS ve Windows paketine girip girmediği, kaynağı ve lisansı.
 
 Göç: gerekmez. Eklentiyi elle bağladıysan klasör adındaki sürümü `0.2.0` yap.
 
