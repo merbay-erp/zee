@@ -172,6 +172,20 @@ Windows: `powershell -File scripts/kur.ps1 -Artefakt <klasör>` ve
 ikililerini kurar, var olan dosyanın üzerine yazmaz ve yalnız kendi
 manifestindeki dosyaları kaldırır. Editör bağı için `editors/README.md`.
 
+İmzanın yanında kaynak kimliğini, SBOM'u ve provenance kaydını da tek adımda
+denetlemek için (K-540; Python 3 ve OpenSSL 3+):
+
+```bash
+python3 scripts/surum-dogrula.py ~/İndirilenler/zee-surum --beklenen-surum 1.0.5
+```
+
+Araç önce `imza-dogrula.sh` ile imzayı ve ikili özetlerini, sonra `GIT_SHA`,
+`provenance.intoto.json` ve `sbom.spdx.json` kayıtlarının imzalı özetlerle ve
+birbirleriyle tutarlılığını denetler. **Sınır:** imza yalnız `SHA256SUMS`
+dosyasını kapsar. SBOM, provenance ve kaynak kimliği imzalı değildir; araç
+bunların imzalı ikililere bağlandığını gösterir, ikilinin o commit'ten
+derlendiğini kanıtlamaz. Çıkış kodu 0 geçti, 1 ret, 2 doğrulama aracı eksik.
+
 ### Sistem gereksinimleri
 
 İkililer Rust istemez ama işletim sisteminin kitaplıklarına dinamik bağlıdır.

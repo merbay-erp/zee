@@ -26,14 +26,14 @@ söyler; düzeltmenin kanıtı değildir.
 | AUD-008 | M | Eklenti her tanıyı hata şiddetiyle gösteriyor | evet | K-530 | kapandı |
 | AUD-009 | M/K | Eklenti biçimleme sağlayıcısı kaydetmiyor; tamamlama türü hep anahtar sözcük | evet | K-530 | kapandı |
 | AUD-010 | K | Eklenti güvenilmeyen çalışma alanında `dil.lspYolu` ayarını kullanıyor | evet | K-530 | kapandı |
-| AUD-019 | K | Eklenti 0.1.0; hazır VSIX ve sürüm uyum matrisi yok | hayır | K-537 | sırada (dalga 3) |
+| AUD-019 | K | Eklenti 0.1.0; hazır VSIX ve sürüm uyum matrisi yok | hayır | K-541 | kısmen; VSIX ve matris var, gerçek VS Code kabulü açık |
 | AUD-011 | M | Playground hata durumunu çıktı metninden çıkarıyor | evet | K-531 | kapandı |
 | AUD-002 | D | Testsiz dosya ve bağlı olmayan test başarı kodu veriyor (K-443 sözleşmesi) | evet | K-532 | kapandı; isteğe bağlı sıkı kip |
 | AUD-027 | D/K | Linux güvenlik önkoşulu eksikken test raporu ortam ile ürün hatasını ayırmıyor | evet | K-538 | kapandı; bağımsız Linux kabulü açık |
 | AUD-006 | K | Dosya yetkinliği, kimlik izi ve yayın atomikliği için bağımsız inceleme | hayır | - | açık; insan işi |
 | AUD-007 | K | Kurulumda güç kaybı sonrası uzlaştırma ve geri dönüş kabulü | hayır | K-537 | sırada (dalga 4) |
 | AUD-012 | D | Git'siz kaynaktan derlemede köken `unknown` ile `dirty=false` birlikte | evet | K-534 | kapandı |
-| AUD-013 | K | İmza yalnız iki ikiliyi kapsıyor; tek adımlı dış doğrulama yok | hayır | K-537 | sırada (dalga 3) |
+| AUD-013 | K | İmza yalnız iki ikiliyi kapsıyor; tek adımlı dış doğrulama yok | hayır | K-540 | kısmen; tek adım var, imza kapsamı değişmedi |
 | AUD-014 | K | `main.rs` çok büyük | hayır | K-537 | sıra dışı; kusur değil, ayrı bakım işi |
 | AUD-015 | K | Bağımlılık ve yama zincirinin hedef başına envanteri | hayır | K-539 | kısmen; envanter var, advisory anlık görüntüsü ve OS paketleri açık |
 | AUD-016 | K | Linux paketi sistem kitaplıklarına dinamik bağlı; asgari dağıtım belgesi | evet | K-535 | kapandı |
@@ -49,6 +49,33 @@ söyler; düzeltmenin kanıtı değildir.
 
 Sıra: K-527, K-528 ve K-529, K-530, K-531, K-532. İş kimliği olmayan satırlar
 sıraya alınmadı.
+
+## K-541 · 23 Aralık 2026 · Tekrarlanabilir VSIX ve sürüm uyum tablosu (AUD-019)
+
+**Kısmen kapandı.** `scripts/vsix-uret.py` eklentinin VSIX paketini yalnız
+Python standart kitaplığıyla, kapalı dosya listesinden ve bayt bayt
+tekrarlanabilir üretir; yanına SHA-256 dosyası yazar.
+`scripts/tests/vsix-uret-test.py` iki üretimin eşitliğini, içeriğin kaynakla
+aynı olduğunu, manifest kimliğini ve çalışma zamanı dosyalarının pakette
+bulunduğunu CI'da denetler. Uyum tablosu
+[editors/vscode/README.md](../editors/vscode/README.md#sürüm-uyumu): eklenti
+0.2.0, `dillsp` 1.0.5 macOS yayın ikilisi ve `master` ile denendi. **Açık:**
+paket gerçek VS Code'a kurulup denenmedi (bu makinede VS Code yok); ikinci bir
+LSP istemcisi denenmedi; paket imzalı değil, sürüm arşivlerine girmiyor ve
+Marketplace'te yayımlı değil. Yayın kararı sahibindir.
+
+## K-540 · 23 Aralık 2026 · Tek adımlı sürüm doğrulaması (AUD-013)
+
+**Kısmen kapandı.** `scripts/surum-dogrula.py` indirilen sürüm klasöründe önce
+sabit yayıncı anahtarının imzasını ve ikili özetlerini, sonra `GIT_SHA`,
+provenance ve SBOM kayıtlarının imzalı özetlerle ve birbirleriyle
+tutarlılığını denetler; her kopuk bağ ayrı nedenle reddedilir. Gerçek
+`v1.0.5` Linux klasöründe geçti. Kanıt:
+`yayin_imzasi_testi::tek_adimli_dogrulama_sbom_ve_provenance_bagini_denetler`
+(bir olumlu, dokuz olumsuz vaka). **Açık:** imza hâlâ yalnız `SHA256SUMS`
+dosyasını, o da yalnız iki ikiliyi kapsar; SBOM, provenance ve kaynak arşivi
+imzalı değildir. İmza kapsamını genişletmek yayın hattını ve artefakt
+sözleşmesini değiştirir, ayrı karardır. Windows için PowerShell eşdeğeri yok.
 
 ## K-539 · 23 Aralık 2026 · Hedef başına bağımlılık envanteri (AUD-015)
 
@@ -84,7 +111,7 @@ değişiklikte kod, test ve belgesiyle kapanır.
    (K-536).
 2. Dalga 2 (kapandı; K-538, K-539): AUD-027 ortam önkoşulu ile ürün hatasını ayıran test raporu;
    AUD-015 hedef başına bağımlılık envanteri.
-3. Dalga 3: AUD-019 VSIX üretimi ve sürüm uyum matrisi; AUD-013 tek adımlı dış
+3. Dalga 3 (kapandı; K-540, K-541): AUD-019 VSIX üretimi ve sürüm uyum matrisi; AUD-013 tek adımlı dış
    doğrulama.
 4. Dalga 4: AUD-007 kurulumda yarıda kesilme sonrası uzlaştırma.
 
@@ -166,7 +193,7 @@ gider. Tanı şiddeti ve tamamlama türü sunucunun değerinden eşlenir; biçim
 sağlayıcısı kayıtlıdır. Güvenilmeyen çalışma alanında `dil.lspYolu` yalnız
 kullanıcı ayarından okunur. On altı sahte süreç testi ve gerçek `dillsp` ile
 bir uçtan uca test CI'da koşar. **Açık (AUD-019):** gerçek VS Code Extension
-Host kabulü, VSIX paketi ve sürüm uyum matrisi.
+Host kabulü. VSIX paketi ve sürüm uyum matrisi K-541 ile geldi.
 
 ## K-528 · 23 Aralık 2026 · Yayın yazısı okumayla uzlaşır (AUD-001)
 
