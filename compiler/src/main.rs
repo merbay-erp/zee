@@ -2086,6 +2086,8 @@ struct GercekIo {
     /// Sonraki yanıtla gönderilecek Set-Cookie başlıkları (K-052).
     bekleyen_cerezler: Vec<BekleyenCerez>,
     bekleyen_silinen_cerezler: Vec<String>,
+    /// K-533: bu istekte giriş kovası reddinin `Retry-After` saniyesi.
+    giris_reddi_saniye: Option<i64>,
     /// Göreli dosya yollarının kökü: giriş kaynağının klasörü (K-076).
     kok: std::path::PathBuf,
     rastgele: dil::yorumlayici::SurumluRastgele,
@@ -2295,6 +2297,7 @@ impl GercekIo {
         GercekIo {
             bekleyen_cerezler: Vec::new(),
             bekleyen_silinen_cerezler: Vec::new(),
+            giris_reddi_saniye: None,
             kok: kok.to_path_buf(),
             rastgele: dil::yorumlayici::SurumluRastgele::yeni(tohum),
             argumanlar,
@@ -2695,7 +2698,8 @@ impl GercekIo {
             WebYanitTaslagi::Ozel(durum, ek, govde) => self.ozel_basligi(durum, &ek, govde),
             WebYanitTaslagi::Durum(204, _) => (self.bos_204_basligi(), String::new()),
             WebYanitTaslagi::Durum(durum, govde) => {
-                let guvenlik_basliklari = self.guvenlik_basliklari();
+                let guvenlik_basliklari =
+                    self.giris_reddi_basligi(durum, &govde) + &self.guvenlik_basliklari();
                 self.durum_cerezlerini_at();
                 // Gövde `<` ile başlıyorsa HTML hata sayfasıdır (200 yanıtıyla aynı kural, K-210 eki).
                 let tur = if govde.trim_start().starts_with('<') {
@@ -2958,6 +2962,24 @@ impl GercekIo {
     }
     /// Rota yanıt taslağını bırakır: istek transaction'ı açıksa ilk taslak
     /// kazanır (commit/geri alma sonra yazar), değilse hemen yazılır.
+    /// K-533: giriş kovası reddinde kalan pencere süresi; 429 yanıtı
+    /// `Retry-After` ile yazılır. Parola doğrulama, özet üretimi ve TOTP ortak.
+    fn giris_reddini_kaydet(&mut self, saniye: i64) {
+        if let Some(sink) = &self.metrik {
+            sink.rate_reject();
+        }
+        self.giris_reddi_saniye = Some(saniye.max(1));
+    }
+    /// Kayıt her yanıtta tüketilir; yalnız giriş kovasının sabit 429 gövdesi
+    /// başlığı alır, başka durum ya da gövde eski süreyi taşımaz.
+    fn giris_reddi_basligi(&mut self, durum: u16, govde: &str) -> String {
+        match self.giris_reddi_saniye.take() {
+            Some(saniye) if durum == 429 && govde == dil::web_guvenligi::GIRIS_ORAN_ASIMI => {
+                format!("Retry-After: {saniye}\r\n")
+            }
+            _ => String::new(),
+        }
+    }
     fn web_taslagini_birak(&mut self, taslak: WebYanitTaslagi) {
         if self.web_istek_yedegi.is_some() {
             if self.bekleyen_web_yaniti.is_none() {
@@ -3057,6 +3079,7 @@ impl GercekIo {
             bekleyen_cerezler: self.bekleyen_cerezler.clone(),
             bekleyen_silinen_cerezler: self.bekleyen_silinen_cerezler.clone(),
         });
+        self.giris_reddi_saniye = None;
         self.bekleyen_web_yaniti = None;
         let baslatma = self
             .web_guvenligi
@@ -5764,10 +5787,8 @@ impl dil::yorumlayici::GirdiCikti for GercekIo {
             );
             match karar {
                 Ok(karar) if karar.izinli => {}
-                Ok(_) => {
-                    if let Some(sink) = &self.metrik {
-                        sink.rate_reject();
-                    }
+                Ok(karar) => {
+                    self.giris_reddini_kaydet(karar.yeniden_dene_saniye);
                     return Err(dil::web_guvenligi::GIRIS_ORAN_ASIMI.into());
                 }
                 Err(_) => return Err(dil::web_guvenligi::GIRIS_ORAN_DEPOSU_YOK.into()),
@@ -5791,10 +5812,8 @@ impl dil::yorumlayici::GirdiCikti for GercekIo {
             );
             match karar {
                 Ok(karar) if karar.izinli => {}
-                Ok(_) => {
-                    if let Some(sink) = &self.metrik {
-                        sink.rate_reject();
-                    }
+                Ok(karar) => {
+                    self.giris_reddini_kaydet(karar.yeniden_dene_saniye);
                     return Err(dil::web_guvenligi::GIRIS_ORAN_ASIMI.into());
                 }
                 Err(_) => return Err(dil::web_guvenligi::GIRIS_ORAN_DEPOSU_YOK.into()),
@@ -5819,10 +5838,8 @@ impl dil::yorumlayici::GirdiCikti for GercekIo {
         );
         match karar {
             Ok(karar) if karar.izinli => dil::guvenlik::parola_dogrula(parola, ozet),
-            Ok(_) => {
-                if let Some(sink) = &self.metrik {
-                    sink.rate_reject();
-                }
+            Ok(karar) => {
+                self.giris_reddini_kaydet(karar.yeniden_dene_saniye);
                 self.durum_yaniti_gonder(429, dil::web_guvenligi::GIRIS_ORAN_ASIMI);
                 false
             }
