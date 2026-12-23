@@ -603,6 +603,94 @@ fn deneysel_web_systemd_soket_devrini_cikis_2_ile_reddeder() {
     }
 }
 
+fn yeniden_dene(yanit: &str) -> Option<u64> {
+    let basliklar = yanit.split("\r\n\r\n").next().unwrap_or("");
+    let degerler: Vec<&str> = basliklar
+        .lines()
+        .filter_map(|satir| satir.split_once(':'))
+        .filter(|(ad, _)| ad.eq_ignore_ascii_case("retry-after"))
+        .map(|(_, deger)| deger.trim())
+        .collect();
+    assert!(degerler.len() <= 1, "tek Retry-After olmalı: {yanit}");
+    degerler
+        .first()
+        .map(|deger| deger.parse().expect("Retry-After saniye olmalı"))
+}
+
+/// K-533: giriş kovası reddi (parola özeti üretimi, parola doğrulama, TOTP) 429
+/// yanıtında kalan pencereyi `Retry-After` ile bildirir; başka yanıt taşımaz.
+#[test]
+fn giris_kovasi_reddi_retry_after_tasir() {
+    let gecici = GeciciKlasor::yeni();
+    let kaynak = gecici.0.join("ozet.dil");
+    std::fs::write(
+        &kaynak,
+        "\
+8080 kapısında sunucu başlat
+
+GET \"/ozet\" adresine istek geldiğinde
+    parola \"uzun bir deneme parolası\" olsun
+    özet parolanın argon2 özeti olsun
+    \"üretildi\" yanıtını gönder
+
+GET \"/dogrula\" adresine istek geldiğinde
+    \"x\" \"bozuk\" ile doğrulanıyorsa
+        \"olmamalı\" yanıtını gönder
+    \"yanlış\" yanıtını gönder
+
+GET \"/totp\" adresine istek geldiğinde
+    \"000000\" \"JBSWY3DPEHPK3PXP\" anahtarıyla doğrulanıyorsa
+        \"doğru\" yanıtını gönder
+    \"hatalı\" yanıtını gönder
+
+GET \"/saglik\" adresine istek geldiğinde
+    \"iyi\" yanıtını gönder
+",
+    )
+    .unwrap();
+    let kapi = bos_kapi();
+    let _sunucu = sunucuyu_baslat_oranla(&kaynak, kapi, true);
+    let al = |kimlik: &str, yol: &str| istek(kapi, kimlik, "GET", yol, None, "");
+
+    // Özet üretimi: beş istek geçer, altıncı 429 + Retry-After.
+    for _ in 0..5 {
+        let yanit = al("198.51.100.21", "/ozet");
+        assert_eq!(durum(&yanit), 200, "{yanit}");
+        assert_eq!(yeniden_dene(&yanit), None, "{yanit}");
+    }
+    let red = al("198.51.100.21", "/ozet");
+    assert_eq!(durum(&red), 429, "{red}");
+    assert!(red.ends_with("çok fazla giriş denemesi"), "{red}");
+    let saniye = yeniden_dene(&red).expect("özet reddi Retry-After taşımalı");
+    assert!((1..=300).contains(&saniye), "{saniye}");
+
+    // Aynı kova doğrulamayla ortaktır; doğrulama reddi de başlığı taşır.
+    let red = al("198.51.100.21", "/dogrula");
+    assert_eq!(durum(&red), 429, "{red}");
+    let saniye = yeniden_dene(&red).expect("doğrulama reddi Retry-After taşımalı");
+    assert!((1..=300).contains(&saniye), "{saniye}");
+
+    // TOTP kovası ayrıdır; onun reddi de başlığı taşır.
+    for _ in 0..5 {
+        let yanit = al("198.51.100.21", "/totp");
+        assert_eq!(durum(&yanit), 200, "{yanit}");
+        assert_eq!(yeniden_dene(&yanit), None, "{yanit}");
+    }
+    let red = al("198.51.100.21", "/totp");
+    assert_eq!(durum(&red), 429, "{red}");
+    let saniye = yeniden_dene(&red).expect("TOTP reddi Retry-After taşımalı");
+    assert!((1..=300).contains(&saniye), "{saniye}");
+
+    // Olumsuz kontrol: reddedilen istemcinin sonraki normal yanıtı ve başka
+    // istemcinin yanıtı eski süreyi taşımaz.
+    let saglik = al("198.51.100.21", "/saglik");
+    assert_eq!(durum(&saglik), 200, "{saglik}");
+    assert_eq!(yeniden_dene(&saglik), None, "{saglik}");
+    let baska = al("198.51.100.22", "/ozet");
+    assert_eq!(durum(&baska), 200, "{baska}");
+    assert_eq!(yeniden_dene(&baska), None, "{baska}");
+}
+
 #[test]
 fn ayarli_bellek_worker_kapasiteyi_asinca_hizmet_eder_ve_kotayi_uygular() {
     let gecici = GeciciKlasor::yeni();

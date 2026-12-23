@@ -50,6 +50,20 @@ söyler; düzeltmenin kanıtı değildir.
 Sıra: K-527, K-528 ve K-529, K-530, K-531, K-532. İş kimliği olmayan satırlar
 sıraya alınmadı.
 
+## K-533 · 23 Aralık 2026 · Giriş kovası 429 yanıtında Retry-After
+
+**Kapandı; ayrı özet sınırı açık.** Kaynak: ürün H'nin toplu hesap açma
+işi. Giriş kovası aşımının 429 yanıtı (parola doğrulama, parola özeti üretimi,
+TOTP) kalan pencereyi `Retry-After` ile bildirir
+([spec/12](../spec/12-web-guvenlik-profili.md)); kanıt gerçek sunucuyla
+`web_cok_surec_testi::giris_kovasi_reddi_retry_after_tasir`.
+
+**Açık (sahip kararı):** parola özeti *üretimi* giriş doğrulamasıyla aynı
+kovayı paylaşır (istemci başına 300 saniyede 5). Toplu hesap açma bu yüzden
+yavaştır ve aynı adresten web girişini de reddettirir. Üretim için ayrı ve
+daha geniş bir sınır ya da kimliği doğrulanmış makine ucu için ayrı profil
+güvenlik sınırını değiştirir; karar verilmeden uygulanmaz.
+
 ## K-532 · 23 Aralık 2026 · İsteğe bağlı sıkı test kipi (AUD-002)
 
 **Kapandı; makine okunur test sonucu açık.** `dil dene --sıkı`, hiç test
