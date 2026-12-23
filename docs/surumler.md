@@ -36,6 +36,8 @@ Bağımsız incelemenin iki bulgusu kapandı. Dil davranışı değişmez.
 - Web sunucusunda giriş denemesi sınırı aşıldığında dönen 429 yanıtı artık
   `Retry-After` başlığı taşır (parola doğrulama, parola özeti üretimi ve TOTP).
   İstemci ne kadar bekleyeceğini yanıttan okur; durum ve gövde değişmedi.
+- Site, playground motorunu ve WASM dosyasını yeni önbellek anahtarıyla sunar;
+  tarayıcıda eski ve yeni dosyanın karışması önlenir.
 
 Göç: gerekmez. Eklentiyi elle bağladıysan klasör adındaki sürümü `0.2.0` yap.
 
