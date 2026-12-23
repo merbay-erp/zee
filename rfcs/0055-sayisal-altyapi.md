@@ -253,6 +253,24 @@ gözlenemeyen bir iyileştirme olarak yapabilir. Bu karar yapı alanı, liste
 öğesi ve dilim ömrü sorularını da belirler; hepsi birlikte tasarlanmalıdır ve
 bu taslağın en az olgun bölümüdür.
 
+Görüş veren ürün B yolunu yeterli buldu: paylaşılan dizi yerine tek bir
+değer deposu, tek bir gradyan deposu ve konum numaraları tutan bir işlem
+bandı kullanacak; aynı değerin birden çok kullanımı aynı konum numarasının
+yinelenmesidir. Bu tasarımın ödünç kuralından beklediği:
+
+| # | Beklenti | Ürün için |
+|---|---|---|
+| 1 | Yeniden ödünç: ödünç alınmış parametre başka bir işleme yine yerinde değiştirilecek olarak geçirilebilir | şart |
+| 2 | Aynı çağrıda birden çok ayrı dizi ödünç verilebilir | şart |
+| 3 | Dizi alanları taşıyan yapı bütün olarak ödünç verilebilir ve alanlarına yerinde yazılabilir | güçlü istek |
+| 4 | Aynı dizinin örtüşmeyen iki dilimi aynı anda ödünç verilebilir | istek |
+| 5 | Ödünç geçirme dizinin boyundan bağımsız, sabit sürelidir | şart |
+
+Tek bir ödünç dizinin bir konumunu okuyup başka konumuna yazmak aynı işlem
+içinde serbesttir. Bu yanıtla ürünün şart listesi daralır: "liste öğesi
+olabilme" şart olmaktan çıkar, "yapı alanı olabilme" 3. satırdaki isteğe iner;
+`dizi sonucu` döndürme ile kopyasız ve yerinde geçirme şart kalır.
+
 `Liste`den diziye tek adımda dönüşüm (`listenin Kayan64 dizisi`) test verisi
 kurmak için istenmiştir; temsil dönüşümü olduğu için ilkel sayılabilir. Şart
 değildir.
@@ -450,8 +468,10 @@ ilkeldir ve C seçeneğini güvenilir kılar. Belirlenimi bozmaz (aynı program
 aynı adımda aynı değeri görür); yine de programın bütçeye göre dallanmasına
 izin verdiği için karar gerektirir.
 
-`dil dene` içinde bütçenin test başına mı koşu başına mı sayıldığı bu taslakta
-doğrulanmadı; spec/24'e açıkça yazılmalıdır.
+`dil dene` içinde bütçe test başına sayılıyor görünüyor: ürünün ölçümünde
+(dil 1.0.0-dev, yerel) her biri 3.000.000 turluk dört test tek koşuda geçti,
+aynı döngü tek testte 12.000.000 turla C023 verdi. Bu depoda yinelenmedi;
+spec/24'e açıkça yazılmalıdır.
 
 Tipli diziler için ayrıca:
 
@@ -537,7 +557,7 @@ Karar proje sahibinindir. Karar verilmeden A dilimi başlamaz.
 | 5 | Matematik işlevleri: taşınabilir gerçekleme | evet |
 | 6 | Üreteç algoritması | xoshiro256++ ve SplitMix64 |
 | 7 | Dizi geçirme semantiği (spec/05 ile çelişki) | B: açık ödünç |
-| 8 | Dizi yapı alanı, liste öğesi ve `Sonuç` değeri olabilir mi | evet; 7 ile birlikte tasarlanır |
+| 8 | Dizi `Sonuç` değeri ve yapı alanı olabilir mi; liste öğesi olabilir mi | `Sonuç` evet; yapı alanı ödünçle birlikte; liste öğesi ertelenebilir |
 | 9 | Bütçe yolu ve üst sınır değerleri | A; değerler ölçümle |
 | 10 | Freeze yolu | karar bekliyor |
 | 11 | Kalan adım bütçesi sorgusu | evet |
