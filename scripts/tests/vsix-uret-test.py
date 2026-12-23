@@ -28,7 +28,7 @@ class VsixTest(unittest.TestCase):
     def uret(self, ad):
         hedef = self.kok / ad
         sonuc = subprocess.run([sys.executable, "-I", "-B", str(ARAC), "--cikti", str(hedef)],
-                               capture_output=True, text=True, check=False)
+                               capture_output=True, text=True, encoding="utf-8", check=False)
         return sonuc, hedef
 
     def test_iki_uretim_bayt_bayt_aynidir_ve_ozet_dosyasi_dogrudur(self):
@@ -37,8 +37,8 @@ class VsixTest(unittest.TestCase):
         veri = (a / self.ad).read_bytes()
         self.assertEqual(veri, (b / self.ad).read_bytes())
         ozet = hashlib.sha256(veri).hexdigest()
-        self.assertEqual((a / (self.ad + ".sha256")).read_text(encoding="utf-8"),
-                         f"{ozet}  {self.ad}\n")
+        self.assertEqual((a / (self.ad + ".sha256")).read_bytes(),
+                         f"{ozet}  {self.ad}\n".encode("utf-8"))
         self.assertEqual(ilk.stdout, f"{self.ad} sha256:{ozet}\n")
 
     def test_icerik_kapali_listedir_ve_kaynakla_aynidir(self):

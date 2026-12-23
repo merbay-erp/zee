@@ -97,7 +97,7 @@ def uret(cikti):
             bilgi.external_attr = 0o100644 << 16
             arsiv.writestr(bilgi, kayitlar[yol], compresslevel=9)
     ozet = hashlib.sha256(hedef.read_bytes()).hexdigest()
-    (cikti / (ad + ".sha256")).write_text(f"{ozet}  {ad}\n", encoding="utf-8")
+    (cikti / (ad + ".sha256")).write_bytes(f"{ozet}  {ad}\n".encode("utf-8"))
     return hedef, ozet
 
 

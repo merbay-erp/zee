@@ -55,10 +55,13 @@ def main():
     ayristirici.add_argument("--platform", default=sys.platform, help="sys.platform değeri")
     ayristirici.add_argument("--rapor", help="JSON raporun yazılacağı yeni dosya")
     secenekler = ayristirici.parse_args()
+    # Çıktı Türkçe taşır; Windows'un varsayılan kod sayfasına bırakılmaz.
+    for akis in (sys.stdout, sys.stderr):
+        akis.reconfigure(encoding="utf-8", newline="\n")
     rapor = olc(secenekler.platform, secenekler.proc)
     metin = json.dumps(rapor, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
     if secenekler.rapor:
-        with open(secenekler.rapor, "x", encoding="utf-8") as dosya:
+        with open(secenekler.rapor, "x", encoding="utf-8", newline="\n") as dosya:
             dosya.write(metin)
     sys.stdout.write(metin)
     if rapor["sonuc"] == "uyumsuz":
