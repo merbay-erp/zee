@@ -100,7 +100,7 @@
     setEngineStatus('Çalıştırılıyor', 'loading');
     try {
       const result = motor.run(editor.get(), input.value, seed.value);
-      output.replaceChildren(result.text ? motor.formatOutput(result.text) : '(çıktı yok)');
+      output.replaceChildren(result.text ? motor.formatOutput(result.output, result.diagnostic) : '(çıktı yok)');
       timing.textContent = `${result.ms} ms`;
       setEngineStatus(result.error ? 'Tanı üretildi' : 'Çalıştı', result.error ? 'error' : 'ready');
     } catch (error) {

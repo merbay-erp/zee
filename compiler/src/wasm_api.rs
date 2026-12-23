@@ -10,12 +10,36 @@
 use crate::yorumlayici::{GirdiCikti, SurumluRastgele, ToplayanIo};
 
 mod abi;
+mod sonuc_durumu;
 
 pub use abi::{
     dil_abi_surumu, dil_bellek_ayir, dil_bellek_birak, dil_calistir, dil_playground_girdi_bayti,
     dil_playground_girdi_satiri, dil_playground_kaynak_bayti, dil_sonuc_tamponu_uzunlugu,
     DIL_ABI_BASARILI, DIL_ABI_SURUMU,
 };
+pub use sonuc_durumu::{
+    dil_sonuc_durumu, dil_sonuc_tani_baslangici, DIL_SONUC_ABI_HATASI, DIL_SONUC_BASARILI,
+    DIL_SONUC_BILINMIYOR, DIL_SONUC_SINIR_HATASI, DIL_SONUC_TANI,
+};
+
+/// Koşunun sonucu: host hata durumunu metinden ÇIKARMAZ (K-531).
+/// `tani_baslangici`, `metin` içinde tanının başladığı bayt konumudur; öncesi
+/// programın kendi çıktısıdır. Tanı yoksa `metin.len()` olur.
+struct PlaygroundSonucu {
+    durum: u32,
+    metin: String,
+    tani_baslangici: usize,
+}
+
+impl PlaygroundSonucu {
+    fn yalniz_tani(durum: u32, metin: String) -> Self {
+        Self {
+            durum,
+            metin,
+            tani_baslangici: 0,
+        }
+    }
+}
 
 /// Tarayıcı IO'su: ToplayanIo'nun determinizmi + tohumlu rastgelelik.
 /// Dosya sistemi RAM'dedir (sayfa yenilenince uçar — playground sözleşmesi).
@@ -92,13 +116,20 @@ impl GirdiCikti for PlaygroundIo {
 /// Kaynağı verilen girdi satırları ve tohumla koşturur; çıktı metnini üretir.
 /// (Saf çekirdek — hem wasm dışa aktarımı hem doğal testler bunu kullanır.)
 pub fn playgroundda_calistir(kaynak: &str, girdiler: &str, tohum: u64) -> String {
+    playgroundda_calistir_durumlu(kaynak, girdiler, tohum).metin
+}
+
+fn playgroundda_calistir_durumlu(kaynak: &str, girdiler: &str, tohum: u64) -> PlaygroundSonucu {
     let girdi_satiri = match playground_girdilerini_denetle(kaynak, girdiler) {
         Ok(satir) => satir,
-        Err(hata) => return hata,
+        Err(hata) => return PlaygroundSonucu::yalniz_tani(DIL_SONUC_SINIR_HATASI, hata),
     };
     let mut girdi_listesi = Vec::new();
     if girdi_listesi.try_reserve_exact(girdi_satiri).is_err() {
-        return "PLAYGROUND SINIR HATASI: soru girdisi satır tablosu ayrılamadı.".into();
+        return PlaygroundSonucu::yalniz_tani(
+            DIL_SONUC_SINIR_HATASI,
+            "PLAYGROUND SINIR HATASI: soru girdisi satır tablosu ayrılamadı.".into(),
+        );
     }
     girdi_listesi.extend(girdiler.lines().map(str::to_string));
     let mut io = PlaygroundIo {
@@ -118,7 +149,9 @@ pub fn playgroundda_calistir(kaynak: &str, girdiler: &str, tohum: u64) -> String
     };
     let program = match crate::kaynagi_derle_birimlerle(kaynak, &mut yukleyici) {
         Ok(program) => program,
-        Err(tani) => return tani.raporla(kaynak),
+        Err(tani) => {
+            return PlaygroundSonucu::yalniz_tani(DIL_SONUC_TANI, tani.raporla(kaynak));
+        }
     };
     match crate::yorumlayici::calistir_io(&program, &mut io) {
         Ok(()) => {
@@ -145,15 +178,24 @@ pub fn playgroundda_calistir(kaynak: &str, girdiler: &str, tohum: u64) -> String
                     cikti.push_str(&format!("\n✗ {}", sonuc.ad));
                 }
             }
-            cikti
+            PlaygroundSonucu {
+                durum: DIL_SONUC_BASARILI,
+                tani_baslangici: cikti.len(),
+                metin: cikti,
+            }
         }
         Err(tani) => {
             let mut cikti = io.ic.cikti.join("\n");
             if !cikti.is_empty() {
                 cikti.push('\n');
             }
+            let tani_baslangici = cikti.len();
             cikti.push_str(&tani.raporla(kaynak));
-            cikti
+            PlaygroundSonucu {
+                durum: DIL_SONUC_TANI,
+                metin: cikti,
+                tani_baslangici,
+            }
         }
     }
 }

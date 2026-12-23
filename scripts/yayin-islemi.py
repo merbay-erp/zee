@@ -217,6 +217,17 @@ def yayin_denetle(yayin, no, beklenen, gizli):
         iste(yayin["immutable"] is True and yayin["published_at"], "yayın değişmez değil")
 
 
+def yazi_kabul(yayin, no, beklenen):
+    """Görünür kılma yazısının yanıtı: yalnız kendi kaydımız olduğu denetlenir.
+
+    Yanıt yazının sonucunu geç gösterebilir (K-528). Görünürlük ve değişmezlik bu
+    yanıttan değil, ardından gelen sınırlı okumadan ve tam denetimden beklenir.
+    """
+    bot(yayin["author"])
+    iste(sayi(yayin["id"]) == no and type(yayin["draft"]) is bool
+         and kodla({k: yayin[k] for k in beklenen}) == kodla(beklenen), "yayın kimliği veya durum")
+
+
 def varlik(kayit):
     bot(kayit["uploader"])
     ad = kayit["name"]
@@ -362,7 +373,7 @@ def yayinla(kok, kume, kimlik, onaylar, son_kontrol, *, asama):
             etiket_denetle(bag)
             yayin_denetle(http(yol), no, beklenen, True)
             iste(yayin_bul(etiket) == no and envanter_esit(no, kayitlar), "son denetimde taslak değişti")
-            yayin_denetle(http(yol, "PATCH", {"draft": False}), no, beklenen, False)
+            yazi_kabul(http(yol, "PATCH", {"draft": False}), no, beklenen)
             yayin_denetle(yayin_oku(no, False, beklenen), no, beklenen, False)
             iste(yayin_bul(etiket) == no and envanter_esit(no, kayitlar), "yayın kimliği veya dosyalar değişti")
             etiket_denetle(bag)

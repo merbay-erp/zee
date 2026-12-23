@@ -5,6 +5,33 @@
 Her sürüm: ne eklendi, ne değişti, neyin sözü verildi. Kırıcı değişiklik
 sessizce yapılamaz (master plan bölüm 23) — burada duyurulur.
 
+## 23 Aralık 2026 — Yayın hattı düzeltmeleri (geliştirme)
+
+Bağımsız incelemenin iki bulgusu kapandı. Dil davranışı değişmez.
+
+- İmza doğrulama betiği (`scripts/imza-dogrula.sh`) artık yalnız Bash ve
+  OpenSSL 3 ister. Önceden `xxd` de gerekiyordu ve yoksa betik anlaşılmaz bir
+  hatayla duruyordu; paket bozuk sanılabiliyordu. `v1.0.5` etiketindeki betik
+  eski hâlindedir: o kaynakla doğrularken `xxd` kurulu olmalıdır.
+- Yayın işi, GitHub görünür kılma isteğini kabul edip yanıtında eski durumu
+  döndürürse artık durmaz; yayını sınırlı süre kendi adresinden okur ve tam
+  denetimi o okumada yapar. İstek yinelenmez. Bu davranış sahte sunucuyla
+  sınandı; gerçek GitHub'ın böyle yanıt verdiği gözlenmedi.
+- VS Code eklentisi 0.2.0: dil sunucusu kapanınca bekleyen istekler artık
+  askıda kalmaz; sunucu sınırlı sayıda yeniden başlatılır ve açık belgeler
+  yeniden gönderilir. Uyarılar kırmızı hata yerine uyarı olarak görünür.
+  "Belgeyi biçimlendir" çalışır. Güvenilmeyen çalışma alanı, çalıştırılacak dil
+  sunucusunu seçemez. Sahte süreçle ve gerçek `dillsp` ile sınandı; gerçek VS
+  Code içinde denenmedi.
+- Playground artık tanıya benzeyen olağan çıktıyı hata gibi göstermez. Örnek:
+  `"HATA değil, örnek metin" yaz` çıktısı eskiden kırmızıydı. Hata durumu
+  derleyicinin bildirdiği koddan okunur; program çıktısı ile tanı ayrı
+  gösterilir. WASM ABI v3'e iki dışa aktarım eklendi (`dil_sonuc_durumu`,
+  `dil_sonuc_tani_baslangici`); sürüm `3` kaldı. Kendi hostunu yazdıysan eski
+  yol çalışmaya devam eder.
+
+Göç: gerekmez. Eklentiyi elle bağladıysan klasör adındaki sürümü `0.2.0` yap.
+
 ## v1.0.5 — 22 Aralık 2026 (ilk kararlı sürüm)
 
 Zee'nin ilk kararlı sürümü [v1.0.5](https://github.com/merbay-erp/zee/releases/tag/v1.0.5) yayımlandı. Linux x86_64, macOS
@@ -20,7 +47,7 @@ kaydındadır. Katılımcı oturumları, fiziksel Windows denemesi ve bağımsı
 güvenlik incelemeleri bu sürümden sonraya bırakıldı; riskler açık kalır.
 
 23 Aralık 2026: site başlığındaki sürüm rozeti ve arama motorlarına verilen
-sürüm bilgisi de `v1.0.5` oldu; ilk dağıtımda `v1.0.0-rc.5` kalmıştı.
+sürüm bilgisi de `v1.0.5` oldu; ilk dağıtımda `v1.0.0-rc.5` kalmıştı. Kurulum sayfasındaki "sürüm adayı" ve "V1 öncesi" ifadeleri kararlı sürüme göre düzeltildi.
 
 Yayın doğrulandıktan sonra geliştirme hattı `1.1.0-dev` serisine geçti:
 kaynaktan derlenen etiketsiz ikili `1.1.0-dev` ve `beta` gösterir. İndirilen
