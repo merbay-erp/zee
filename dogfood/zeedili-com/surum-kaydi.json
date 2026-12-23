@@ -2,6 +2,6 @@
   "schema": "zee-site-release-note-1",
   "kayit": "v1.0.5 — 22 Aralık 2026 (ilk kararlı sürüm)",
   "sayfa": "/belge/surumler/",
-  "kaynak_sha256": "cb0225bb94f3cf1feb7a0a225fb699c318f4f86088154593872eb27fd93f24c6",
-  "surum_notlari_sha256": "7ffcb08437fcc6f4a0a26cd79e0755b787aac115287053974bf65b9fbde0ef1b"
+  "kaynak_sha256": "7bee13a9613ee490f376e68f9b81fbeaf2e840dbcd421b2993d71607b4f151a2",
+  "surum_notlari_sha256": "561b284b0a22ff7158128f1f9551b804a7461140cbabec7981de732547ea476d"
 }
