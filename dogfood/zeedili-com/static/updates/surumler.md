@@ -5,6 +5,114 @@
 Her sürüm: ne eklendi, ne değişti, neyin sözü verildi. Kırıcı değişiklik
 sessizce yapılamaz (master plan bölüm 23) — burada duyurulur.
 
+## v1.0.5 — 22 Aralık 2026 (ilk kararlı sürüm)
+
+Zee'nin ilk kararlı sürümü [v1.0.5](https://github.com/merbay-erp/zee/releases/tag/v1.0.5) yayımlandı. Linux x86_64, macOS
+arm64 ve Windows x86_64 için imzalı paketler, özet dosyası ve yayın makbuzu
+aynı sayfadadır. Paketler Ubuntu 24.04, Windows 10 22H2 ve macOS 15 sanal
+makinelerinde kuruldu, çalıştırıldı ve kaldırıldı. `v1.0.0`–`v1.0.4`
+etiketleri yayımlanmadı; indirilecek kararlı sürüm budur. `dil sürüm` çıktısı
+`1.0.5` ve `stable` gösterir.
+
+Göç: v1.0.0-rc.5 ile yazılmış Zee projelerinde değişiklik gerekmez. Form
+verisinde kodlanmış NUL (`%00`) artık reddedilir; ayrıntı aşağıdaki 21 Aralık
+kaydındadır. Katılımcı oturumları, fiziksel Windows denemesi ve bağımsız
+güvenlik incelemeleri bu sürümden sonraya bırakıldı; riskler açık kalır.
+
+23 Aralık 2026: site başlığındaki sürüm rozeti ve arama motorlarına verilen
+sürüm bilgisi de `v1.0.5` oldu; ilk dağıtımda `v1.0.0-rc.5` kalmıştı.
+
+Yayın doğrulandıktan sonra geliştirme hattı `1.1.0-dev` serisine geçti:
+kaynaktan derlenen etiketsiz ikili `1.1.0-dev` ve `beta` gösterir. İndirilen
+`v1.0.5` paketleri etkilenmez.
+
+## 22 Aralık 2026 — İlk kararlı sürüm v1.0.5 olacak (geliştirme)
+
+`v1.0.4` etiketi yayımlanmadı. Paketleri üretildi, mühürlendi ve Ubuntu,
+Windows ve macOS'ta kurulum denemelerinden geçti. Yayın işi ise GitHub'da
+oluşturduğu taslağı listede hemen göremediği için durdu; hiçbir paket
+yüklenmedi. Yayın akışı bu gecikmeyi bekleyecek biçimde düzeltildi ve kaynak
+ağacı 1.0.5'e geçti; dil davranışı 1.0.2 ile aynıdır. Yayımlanana kadar
+indirilebilir son sürüm v1.0.0-rc.5'tir. Zee projelerinde değişiklik gerekmez.
+
+## 21 Aralık 2026 — İlk kararlı sürüm v1.0.4 olacak (geliştirme)
+
+`v1.0.3` etiketi yayımlanmadı. Paketleri üç platformda üretildi ve imzalandı,
+ama GitHub'ın kesintiden sonra yinelenen işte önceki onay kaydını
+göstermemesi yüzünden paket kümesi mühürlenemedi. Yayın akışı bu duruma
+göre düzeltildi ve kaynak ağacı 1.0.4'e geçti; dil davranışı 1.0.2 ile
+aynıdır. Yayımlanana kadar indirilebilir son sürüm v1.0.0-rc.5'tir. Zee
+projelerinde değişiklik gerekmez.
+
+## 21 Aralık 2026 — İlk kararlı sürüm v1.0.3 olacak (geliştirme)
+
+`v1.0.2` etiketi yayımlanmadı: kaynakta kusur bulunmadı, ama GitHub macOS
+paketi için makine vermediğinden üretim tamamlanamadı. Kaynak ağacı 1.0.3'e
+geçti; dil davranışı 1.0.2 ile aynıdır. Benzer bir kesintide paket üretimi
+artık aynı etikette sürdürülebilir, başarısız bir denetim yine yeni etiket
+ister. Yayımlanana kadar indirilebilir son sürüm v1.0.0-rc.5'tir. Zee
+projelerinde değişiklik gerekmez.
+
+## 21 Aralık 2026 — İlk kararlı sürüm v1.0.2 olacak (geliştirme)
+
+`v1.0.1` etiketi yayımlanmadı: paketlerinde kusur bulunmadı, ama
+etiketten sonra ana dal ilerlediği için yayın denetimi tamamlanamıyor.
+Kaynak ağacı 1.0.2'ye geçti. Yayımlanana kadar indirilebilir son sürüm
+v1.0.0-rc.5'tir. Zee projelerinde değişiklik gerekmez.
+
+## 21 Aralık 2026 — Formda kodlanmış NUL reddedilir (geliştirme)
+
+Sorgu ya da form alanındaki `%00` artık HTTP 400 alır; rota gövdesi
+çalışmaz. Çok parçalı formun metin alanındaki NUL baytı da aynı yanıtı
+alır. Önceki sürümlerde bu karakter alanın değerine geçiyor, veritabanına
+yazılırken reddedilip günlüğe hata satırı düşürüyordu
+([ADR-054 eki](../adr/054-strict-form-url-kodlamasi.md)). v1.0.0-rc.5 ve
+önceki sürüm adayları etkilenir. Zee kaynağında değişiklik gerekmez;
+düzeltmeyi taşıyan derleyiciye geçmek yeterlidir.
+
+## 21 Aralık 2026 — v1.0.1 etiketlendi, geliştirme hattı 1.1.0-dev (geliştirme)
+
+`v1.0.1` etiketi iki güvenlik düzeltmesini taşıyan kaynağa atıldı.
+Paketler üretildi; üç sistemdeki kurulum kabulü ve son yayın onayı
+bekleniyor. Yayımlanana kadar indirilebilir son sürüm v1.0.0-rc.5'tir.
+
+Etiketin ardından kaynak ağacı 1.1.0-dev serisine geçti. Sitedeki
+tarayıcı çalışma alanının derleyicisi ve dil referansı bu kaynakla
+yeniden üretildi; dil davranışı değişmedi. Yol haritası ve geliştirici
+araçları sayfası son etiketi ve son yayımlanan sürümü ayrı gösterir.
+
+## 20 Aralık 2026 — İki güvenlik düzeltmesi ve 1.0.1 (geliştirme)
+
+İç incelemede bulunan iki çalışma zamanı kusuru giderildi. `v1.0.0`
+etiketi bu düzeltmelerden önceki kaynağı gösterir ve yayımlanmadı;
+kararlı sürüm `v1.0.1` olarak hazırlanıyor. v1.0.0-rc.5 ve önceki sürüm
+adayları etkilenir.
+
+- **Bağlantı dinleyicisinde adil sıra.** Satırları kesintisiz gönderen
+  tek bağlantı, aynı süreçteki öbür bağlantıları ve yeni kabulleri
+  durdurabiliyordu. Bir bağlantı artık art arda en çok 64 okumadan sonra
+  sıra verir ([ADR-165 eki](../adr/165-ag-dinleyici-baglanti-yuzeyi.md)).
+- **Web oturumu.** `Cookie` başlığı olmayan istekte gövde, herkese açık
+  rotanın gördüğü `oturum` sözlüğünü doldurabiliyordu. `oturum gerekli`
+  ve rol politikalı rotalar etkilenmiyordu. Gövde artık oturum bilgisi
+  taşıyamaz ([RFC-0017 eki](../rfcs/0017-web-oturum-ve-csrf.md)).
+
+Zee kaynağında değişiklik gerekmez; düzeltmeyi taşıyan derleyiciye
+geçmek yeterlidir. Herkese açık rotada `oturum` sözlüğüne göre karar
+veren programlar, geçişe kadar ilgili rotaya `oturum gerekli` yazarak
+korunur.
+
+## 18 Aralık 2026 — TLS üzerinde büyük blok okuması (geliştirme)
+
+TLS bağlantıda `bağlantıdan nokta bloğunu dosyaya almayı dene` ve aynı
+yolu kullanan blok okumaları, boyu 256 KiB'in bir katını birkaç KiB'a
+kadar aşan blokta yanıt vermeden bekleyebiliyordu. Karşı taraf
+vazgeçip kapattıktan sonra blok yine de tamamlandığı için aynı ileti
+yeniden denemede ikinci kez kabul edilebiliyordu. Blok artık yeni soket
+olayı beklemeden tamamlanır ([ADR-165 eki](../adr/165-ag-dinleyici-baglanti-yuzeyi.md)).
+v1.0.0-rc.5 ve önceki sürüm adayları etkilenir. Zee kaynağında
+değişiklik gerekmez; düzeltmeyi taşıyan derleyiciye geçmek yeterlidir.
+
 ## 18 Aralık 2026 — Unix kurulum tatbikatında hata mesajları (geliştirme)
 
 Elle başlatılan `signed-unix` tatbikatı geçersiz etiket veya kaynak
