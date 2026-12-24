@@ -108,6 +108,10 @@ ve tek başına derlenmediği yazılır.
 seçenekleri, ders sırası ve hata kültürü. Rehberde ayrı bir ölçme bölümü
 yoktur.
 
+Öğretmen rehberi (`docs/ogretmen-rehberi.md`) bilgisayara kurulumu hazır
+paketle anlatır; "tek dosya kopyalanır" ifadesi kalktı, sistem gereksinimlerine
+bağlantı eklendi. Kurulumsuz seçenek sitedeki playground'u da anar.
+
 ## 24 Aralık 2026 — v1.1.0 hazırlanıyor (geliştirme)
 
 Kaynak ağacı 1.1.0'a geçti. `v1.1.0`, `v1.0.5`ten sonra birleşen düzeltmeleri
