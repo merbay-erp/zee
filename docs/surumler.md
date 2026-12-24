@@ -68,6 +68,13 @@ komutların kurulum klasörünün PATH içinde olduğunu varsaydığını söyle
 Ana sayfanın sondaki çağrısı hazır paketin hangi sistemler için bulunduğunu
 da söyler: Linux x86_64, macOS arm64 ve Windows x64.
 
+`v1.1.0` yayımlandıktan sonra site bu sürüme çevrildi: sürüm rozeti, indirme
+bağlantıları, kurulum komutları ve örnek çıktı `v1.1.0` gösterir. Ana sayfaya
+sürüm haberi eklendi; `v1.0.5` ilk kararlı sürüm olarak anılmaya devam eder.
+Platform notları `v1.1.0` paketlerinin 24 Aralık 2026'daki sanal makine
+denemelerini anlatır. İmza betiği için `xxd` uyarısı kaldırıldı; `v1.1.0`
+kaynağındaki betik yalnız Bash ve OpenSSL 3 ister.
+
 ## 24 Aralık 2026 — v1.1.0 hazırlanıyor (geliştirme)
 
 Kaynak ağacı 1.1.0'a geçti. `v1.1.0`, `v1.0.5`ten sonra birleşen düzeltmeleri
