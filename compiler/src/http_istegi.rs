@@ -135,6 +135,37 @@ impl<'a> HttpIstegi<'a> {
     }
 }
 
+/// spec/26: bu önekle başlayan alan adlarını yalnız çalışma zamanı yazar.
+pub const AYRILMIS_ALAN_ONEKI: &str = "yukleme_";
+
+/// İstemcinin verdiği alan adı ayrılmış önekle mi başlıyor.
+pub fn ayrilmis_alan_adi(ad: &str) -> bool {
+    ad.starts_with(AYRILMIS_ALAN_ONEKI)
+}
+
+/// İstemcinin URL-form dizgisi (sorgu ya da gövde) ayrılmış adlı alan taşıyor
+/// mu. Ad, yorumlayıcıdaki gibi `+` ve yüzde çözümünden sonra karşılaştırılır.
+pub fn formda_ayrilmis_alan(form: &str) -> bool {
+    form.trim().split('&').any(|cift| {
+        let ad = cift.split_once('=').map_or(cift, |(ad, _)| ad).as_bytes();
+        let (mut cozuk, mut sira) = (Vec::with_capacity(ad.len()), 0);
+        while let Some(&bayt) = ad.get(sira) {
+            let onalti = |i: usize| ad.get(i).and_then(|b| (*b as char).to_digit(16));
+            cozuk.push(match (bayt, onalti(sira + 1), onalti(sira + 2)) {
+                (b'+', ..) => b' ',
+                (b'%', Some(yuksek), Some(dusuk)) => {
+                    sira += 2;
+                    (yuksek * 16 + dusuk) as u8
+                }
+                (b'%', ..) => return false,
+                _ => bayt,
+            });
+            sira += 1;
+        }
+        cozuk.starts_with(AYRILMIS_ALAN_ONEKI.as_bytes())
+    })
+}
+
 pub fn govde_metni(baytlar: &[u8]) -> Result<&str, HttpIstekHatasi> {
     if baytlar.contains(&0) {
         return Err(HttpIstekHatasi::yeni("HTTP gövdesi NUL baytı taşıyamaz"));

@@ -1,5 +1,15 @@
 # Syntax karar günlüğü
 
+## K-561 — Ayrılmış yükleme alanları istemciden gelemez (24 Aralık 2026)
+
+[spec/26](../spec/26-binary-yukleme-ve-dosya-yasam-dongusu.md) uyarınca
+`yukleme_` önekli alan adı taşıyan sorgu ya da metin gövdesi rotaya
+ulaşmadan 400 alır. Alanı sessizce düşürmek reddedildi: çok parçalı yol
+zaten reddediyordu ve iki yol aynı davranmalıdır. Rota sözlüğünü yalnız
+form türündeki gövdeden kurmak ertelendi: yorumlayıcı davranışını
+değiştirir. Core freeze sınıfı `security`dir; yeni sözdizimi, tanı ya da
+API yoktur.
+
 ## K-555 — v1.1.0 yayımlandı (24 Aralık 2026)
 
 İkinci kararlı sürüm yayımlandı. Üretimde GitHub üç kez macOS makinesi

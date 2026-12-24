@@ -285,7 +285,7 @@ impl Ayristirici {
             .to_string();
         self.tampon.drain(..son + 4);
         let parca = basliklari_ayristir(&blok)?;
-        if parca.ad.starts_with("yukleme_") {
+        if dil::http_istegi::ayrilmis_alan_adi(&parca.ad) {
             return Err(Red::kotu("multipart alan adı `yukleme_` ile başlayamaz"));
         }
         if !self.adlar.insert(parca.ad.clone()) {

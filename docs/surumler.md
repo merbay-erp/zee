@@ -5,6 +5,21 @@
 Her sürüm: ne eklendi, ne değişti, neyin sözü verildi. Kırıcı değişiklik
 sessizce yapılamaz (master plan bölüm 23) — burada duyurulur.
 
+## 24 Aralık 2026 — Yükleme alanları yalnız çalışma zamanından gelir (geliştirme)
+
+`yukleme_` ile başlayan alanları (`yukleme_gecici_yolu`, `yukleme_sha256`,
+`yukleme_bayti`, `yukleme_dosya_adi`, `yukleme_bildirilen_tur`) artık yalnız
+çalışma zamanı yazar. Adresin sorgusunda ya da form, JSON ve düz metin
+gövdesinde bu önekle başlayan bir alan gönderen istek 400 alır ve rota
+çalışmaz. Önceden bu denetim yalnız çok parçalı formun metin alanlarında
+vardı; öbür yollarda istemcinin verdiği değer rotaya ulaşabiliyordu
+(güvenlik düzeltmesi, GB-241).
+
+Göç: dosya yükleyen rotalarda değişiklik gerekmez. Kendi formunuzda ya da
+adresinizde `yukleme_` ile başlayan bir alan adı kullandıysanız adını
+değiştirin. JSON ya da DAV gövdesinde `&` işaretinden hemen sonra `yukleme_`
+geçen metin de reddedilir.
+
 ## 24 Aralık 2026 — E-posta testleri kendi sınama sertifikasına güvenebilir (geliştirme)
 
 `proje.dil` içine `e_posta_test_güven_kökü "smtp://localhost:2525 test/ca.pem"`

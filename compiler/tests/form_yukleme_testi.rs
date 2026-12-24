@@ -412,3 +412,202 @@ fn bildirimsiz_projede_multipart_davranisi_degismez() {
     let (durum, _) = gonder(kapi, Some(&cerez), &mp_tur(), &buyuk, "");
     assert_eq!(durum, 413);
 }
+
+fn ham_istek(
+    kapi: u16,
+    yontem: &str,
+    yol: &str,
+    cerez: &str,
+    tur: &str,
+    govde: &[u8],
+    ek: &str,
+) -> (u16, String) {
+    let mut akis = baglan(kapi);
+    let mut ham = format!(
+        "{yontem} {yol} HTTP/1.1\r\nHost: panel.example\r\nForwarded: for=203.0.113.5;proto=https;host=panel.example\r\nOrigin: https://panel.example\r\nConnection: close\r\nContent-Type: {tur}\r\nContent-Length: {}\r\n{ek}Cookie: __Host-zee-oturum={cerez}\r\n\r\n",
+        govde.len()
+    )
+    .into_bytes();
+    ham.extend_from_slice(govde);
+    let _ = akis.write_all(&ham);
+    yanit_oku(akis)
+}
+
+#[test]
+fn ayrilmis_alan_adi_cozulmus_adla_karsilastirilir() {
+    use dil::http_istegi::formda_ayrilmis_alan as ayrilmis;
+    for form in [
+        "yukleme_bayti=1",
+        "a=1&yukleme_x",
+        "a=1&yukleme%5Fx=2",
+        "%79ukleme_x=2",
+        "  yukleme_x=2  ",
+    ] {
+        assert!(ayrilmis(form), "{form}");
+    }
+    for form in [
+        "",
+        "a=yukleme_x",
+        "Yukleme_x=1",
+        "yukleme=1",
+        "a_yukleme_x=1",
+        "a=1&&b=2",
+        "yukleme%5=1",
+        "yukleme%zz=1",
+    ] {
+        assert!(!ayrilmis(form), "{form}");
+    }
+}
+
+/// Vaka adı, yöntem, hedef, içerik türü, gövde, ek başlık, beklenen ret metni.
+type Vaka<'a> = (
+    &'a str,
+    &'a str,
+    &'a str,
+    &'a str,
+    &'a [u8],
+    &'a str,
+    &'a str,
+);
+
+/// spec/26: `yukleme_` önekli alanları yalnız çalışma zamanı yazar. İstemci
+/// bu adları hiçbir giriş yolundan rota sözlüğüne koyamaz.
+#[test]
+fn ayrilmis_yukleme_alanlari_istemci_girdisinden_ayrilir() {
+    const FORM: &str = "application/x-www-form-urlencoded";
+    const IKILI: &str = "application/octet-stream";
+    const ALANLAR: &str = "yukleme_gecici_yolu=korunan.txt&yukleme_bayti=7&yukleme_sha256=ozet";
+    const RED: &str = "istek alan adı `yukleme_` ile başlayamaz";
+    let proje = Proje::yeni(true);
+    std::fs::write(proje.0.join("korunan.txt"), b"korunan").unwrap();
+    let kapi = kopma::bos_kapi();
+    let _sunucu = baslat(&proje.0, kapi);
+    let (cerez, csrf) = form_al(kapi);
+    let sorgulu = format!("/yukle?{ALANLAR}");
+    let govdeli = format!("_csrf={csrf}&{ALANLAR}");
+    let kodlu = format!("_csrf={csrf}&yukleme%5Fgecici_yolu=korunan.txt&yukleme_bayti=7");
+    let csrf_basligi = format!("X-Zee-CSRF: {csrf}\r\n");
+    let mut dosyali = alan("_csrf", csrf.as_bytes());
+    dosyali.extend(dosya_basi("a.txt", "text/plain"));
+    dosyali.extend_from_slice(b"icerik");
+    dosyali.extend(kapanis());
+    let mut metin_alanli = alan("_csrf", csrf.as_bytes());
+    metin_alanli.extend(alan("yukleme_gecici_yolu", b"korunan.txt"));
+    metin_alanli.extend(kapanis());
+    let mp = mp_tur();
+    let csrf_govdesi = format!("_csrf={csrf}");
+    let vakalar: [Vaka<'_>; 9] = [
+        (
+            "form gövdesi",
+            "POST",
+            "/yukle",
+            FORM,
+            govdeli.as_bytes(),
+            "",
+            RED,
+        ),
+        (
+            "yüzde kodlu ad",
+            "POST",
+            "/yukle",
+            FORM,
+            kodlu.as_bytes(),
+            "",
+            RED,
+        ),
+        (
+            "JSON türü",
+            "POST",
+            "/yukle",
+            "application/json",
+            govdeli.as_bytes(),
+            "",
+            RED,
+        ),
+        (
+            "düz metin türü",
+            "POST",
+            "/yukle",
+            "text/plain",
+            govdeli.as_bytes(),
+            "",
+            RED,
+        ),
+        (
+            "sorgu",
+            "POST",
+            &sorgulu,
+            FORM,
+            csrf_govdesi.as_bytes(),
+            "",
+            RED,
+        ),
+        (
+            "gövdesiz sorgu",
+            "GET",
+            "/form?yukleme_bayti=1",
+            FORM,
+            b"",
+            "",
+            RED,
+        ),
+        (
+            "ikili yükleme ve sorgu",
+            "POST",
+            &sorgulu,
+            IKILI,
+            b"icerik",
+            &csrf_basligi,
+            RED,
+        ),
+        (
+            "dosyalı multipart ve sorgu",
+            "POST",
+            &sorgulu,
+            &mp,
+            &dosyali,
+            "",
+            RED,
+        ),
+        (
+            "multipart metin alanı",
+            "POST",
+            "/yukle",
+            &mp,
+            &metin_alanli,
+            "",
+            "multipart alan adı `yukleme_` ile başlayamaz",
+        ),
+    ];
+    for (vaka, yontem, yol, tur, govde, ek, mesaj) in vakalar {
+        let (durum, yanit) = ham_istek(kapi, yontem, yol, &cerez, tur, govde, ek);
+        assert_eq!((durum, yanit.trim()), (400, mesaj), "{vaka}");
+        assert!(
+            proje.0.join("korunan.txt").exists(),
+            "{vaka}: dosya taşındı"
+        );
+        assert_eq!(proje.parcalar(), 0, "{vaka}: parça kaldı");
+    }
+    // CSRF başlığı form dizgisine kodlanarak girer; başlıkla alan eklenemez.
+    let ekli = format!("X-Zee-CSRF: {csrf}&not=baslik&yukleme_dosya_adi=baslik\r\n");
+    let (durum, yanit) = ham_istek(kapi, "POST", "/yukle", &cerez, IKILI, b"icerik", &ekli);
+    assert_eq!(durum, 403, "{yanit}");
+    assert_eq!(proje.parcalar(), 0);
+    // Olumlu: ayrılmış olmayan alanlar ve çalışma zamanının yazdığı değerler değişmez.
+    let ozet = sha256_hex(b"icerik");
+    let (durum, yanit) = ham_istek(
+        kapi,
+        "POST",
+        "/yukle?not=sorgudan&yuklemeci=1",
+        &cerez,
+        IKILI,
+        b"icerik",
+        &csrf_basligi,
+    );
+    assert_eq!((durum, yanit), (200, format!("||6|{ozet}|sorgudan")));
+    assert_eq!(
+        std::fs::read(proje.0.join("depo").join(&ozet)).unwrap(),
+        b"icerik"
+    );
+    assert!(proje.0.join("korunan.txt").exists());
+}

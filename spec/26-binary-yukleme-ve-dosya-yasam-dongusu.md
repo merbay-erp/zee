@@ -15,6 +15,10 @@ rota isteği şu alanları görür:
 - `yukleme_sha256`: küçük harfli 64 haneli SHA-256;
 - `yukleme_bayti`: onluk byte sayısı.
 
+ZORUNLU (K-561): `yukleme_` ile başlayan alan adları çalışma zamanına ayrılmıştır; rota bu adları yalnız çalışma zamanının o istekte yazdığı değerlerle görür. İstemcinin sorgu dizgisi ya da metin gövdesi, `Content-Type` ne olursa olsun, `+` ve yüzde çözümünden sonra bu önekle başlayan bir alan adı taşıyorsa istek rota gövdesi çalışmadan 400 ile reddedilir ve `.parca` bırakmaz; karşılaştırma harf duyarlıdır. Kural web, makine ve DAV uçlarında, her yöntemde ve binary ya da multipart yüklemenin sorgusunda aynıdır. Binary yüklemede `X-Zee-CSRF` değeri iç forma kodlanarak yazılır; başlık değeri alan ekleyemez.
+
+K-561 kanıtı `form_yukleme_testi` içindeki `ayrilmis_` önekli iki testtir: form gövdesi, yüzde kodlu ad, JSON ve düz metin türü, sorgu, gövdesiz sorgu, binary ve multipart yüklemenin sorgusu ve multipart metin alanı 400 alır, korunan dosya yerinde kalır; ayrılmış olmayan sorgu alanıyla binary yükleme değişmeden çalışır. Bilinen sınır: form olmayan metin gövdesi (JSON, DAV) `&` ayracından hemen sonra bu öneki taşıyorsa o da reddedilir, çünkü rota sözlüğü her metin gövdesinden kurulur.
+
 Unsafe rota CSRF belirtecini tek `X-Zee-CSRF` başlığından alır. Birden çok
 `Content-Type`, sınırı aşan `Content-Length`, kısa/fazla gövde ve okuma son
 tarihi mevcut fail-closed HTTP reddini korur.

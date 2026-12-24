@@ -45,6 +45,18 @@ pub fn yetim_parcalari_supur(kok: &Path, simdi: SystemTime, yas: Duration) -> us
     yetim_parcalari_supur_dizinde(kok, YUKLEME_DIZINI, simdi, yas)
 }
 
+/// spec/26: istemci sorgusu ya da gövdesi ayrılmış adlı alan taşıyorsa istek
+/// rotaya ulaşmadan 400 ile reddedilir (multipart alan adı reddiyle aynı).
+pub(crate) fn ayrilmis_alan_reddi(
+    akis: &mut impl crate::WebTasima,
+    head: bool,
+    https: bool,
+) -> crate::GovdeReddi {
+    let mesaj = "istek alan adı `yukleme_` ile başlayamaz";
+    crate::ham_http_hatasi_gonder(akis, 400, mesaj, head, https);
+    crate::GovdeReddi::Gonderildi
+}
+
 /// Web yüklemelerinin geçici dizini (spec/26).
 pub const YUKLEME_DIZINI: &str = ".zee/yuklemeler";
 /// K-384: bağlantı bloklarının geçici dizini (RFC-0039 A2c). Ayrı dizin,

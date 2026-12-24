@@ -1,5 +1,31 @@
 # zee — V1 öncesi öncelikli mühendislik backlog'u
 
+## K-561 · 24 Aralık 2026 · Ayrılmış yükleme alanları her giriş yolunda
+
+**KAPANDI (yerel dal).** İç inceleme bulgusu (GB-241): ayrılmış yükleme
+alanları çok parçalı olmayan gövdelerde ve sorguda istemci girdisinden
+ayrılmıyordu; denetim yalnız çok parçalı formun metin alanlarındaydı.
+`v1.0.5` ve `v1.1.0` kaynağı aynı davranışı taşır.
+
+[spec/26](../spec/26-binary-yukleme-ve-dosya-yasam-dongusu.md) kuralı
+sabitler: `yukleme_` önekli adları yalnız çalışma zamanı yazar. Denetim tek
+ortak işlevdedir (`http_istegi::formda_ayrilmis_alan`,
+`ayrilmis_alan_adi`); sorgu her gövde türünde ortak zarf denetiminde, metin
+gövdesi okunduktan sonra, çok parçalı metin alanı ayrıştırıcıda aynı işleve
+sorulur. İhlal rotaya ulaşmadan 400 alır. Binary yüklemede CSRF başlığı iç
+forma kodlanarak yazılır. Web, makine ve DAV uçları aynı okuyucuyu kullanır.
+Yeni kalıp, tanı kodu ya da bağımlılık yoktur.
+
+Kanıt: `form_yukleme_testi` (`ayrilmis_` önekli iki test, gerçek ikili,
+dokuz ret vakası ve olumlu yükleme) ve `ayrilmis-yukleme-alani`
+[regresyon vakası](semantic-regresyon-korpusu.md); ikisi de düzeltme öncesi
+düşer. Var olan yükleme testleri değişmeden geçer.
+
+Açık: form olmayan metin gövdesi (JSON, DAV) `&` ayracından hemen sonra bu
+öneki taşıyorsa o da reddedilir; rota sözlüğünü yalnız form türünden kurmak
+ayrı karardır. Yayımlanmış sürümlere düzeltme sürümü kararı sahiptedir.
+Yalnız macOS'ta koşuldu.
+
 ## K-555 · 24 Aralık 2026 · v1.1.0 yayımlandı
 
 **Kapandı.** `v1.1.0` (`f90941df`) [yayımlandı](https://github.com/merbay-erp/zee/releases/tag/v1.1.0); yayın değişmezdir ve
