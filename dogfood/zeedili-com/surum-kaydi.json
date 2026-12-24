@@ -2,6 +2,6 @@
   "schema": "zee-site-release-note-1",
   "kayit": "24 Aralık 2026 — Kurulum sayfası hazır paketle başlıyor (site)",
   "sayfa": "/belge/surumler/",
-  "kaynak_sha256": "e99aeda5da59ec0ace1ae428a11bfb6315c411770fa7ccd11612733ae54fa84e",
-  "surum_notlari_sha256": "78fd4c59e9eeb56ef50d83fed962239408329b3efa567f82e3a9ebf3649000a6"
+  "kaynak_sha256": "eb922083fd72a2e373c6a9a302b476d1f1dbd676eb5624b05b91abac6c58903a",
+  "surum_notlari_sha256": "84f6d6fa8b39a958ff83a888f0698c0ea9530224d4bbbca6b96398fb342475f9"
 }

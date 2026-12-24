@@ -146,7 +146,7 @@ işlem ogrenSayfasiGovdesiniHazirla
     k1 "terminal" ve t1 ile terminaliHazirla olsun
     k2 "terminal" ve t2 ile terminaliHazirla olsun
     k3 "terminal" ve t3 ile terminaliHazirla olsun
-    hizli "<section id='hizli'><h2>Beş dakikada başla</h2><ol class='adimlar'><li><div><b>Kurulumsuz dene</b><p>En hızlı yol tarayıcı: <a href='/playground/'>çalışma alanı</a> gerçek derleyiciyi WebAssembly olarak çalıştırır.</p></div></li><li><div><b>Hazır paketi kur</b><p>Rust, git ya da derleyici gerekmez: arşivi indir, doğrula ve kur. Bütün adımlar: <a href='/indir/'>Kurulum</a>.</p>" ile k1 ile "</div></li><li><div><b>İlk projeyi oluştur</b><p><code>proje.dil</code>, <code>program.dil</code> ve kilit dosyası hazır gelir.</p>" ile k2 ile "</div></li><li><div><b>Çalıştır ve test et</b>" ile k3 ile "</div></li></ol></section>" olsun
+    hizli "<section id='hizli'><h2>Beş dakikada başla</h2><ol class='adimlar'><li><div><b>Kurulumsuz dene</b><p>En hızlı yol tarayıcı: <a href='/playground/'>çalışma alanı</a> gerçek derleyiciyi WebAssembly olarak çalıştırır.</p></div></li><li><div><b>Hazır paketi kur</b><p>Rust, git ya da derleyici gerekmez: arşivi indir, doğrula ve kur. Bütün adımlar: <a href='/indir/'>Kurulum</a>. Sonraki komutlar kurulum klasörünün PATH içinde olduğunu varsayar.</p>" ile k1 ile "</div></li><li><div><b>İlk projeyi oluştur</b><p><code>proje.dil</code>, <code>program.dil</code> ve kilit dosyası hazır gelir.</p>" ile k2 ile "</div></li><li><div><b>Çalıştır ve test et</b>" ile k3 ile "</div></li></ol></section>" olsun
     ilk_blogu "program.dil" ve merhaba_kodu ile calisanKoduHazirla olsun
     ilk "<section id='ilk-program'><h2>İlk programı oku</h2><p>Bir Zee programı yukarıdan aşağı Türkçe cümleler gibi okunur:</p>" ile ilk_blogu ile "<ul class='tikli'><li><code>işlem selamla</code> yeni bir işlem tanımlar; gövdesi girintiyle başlar.</li><li><code>adı Metin olarak al</code> bir parametredir; <code>Metin döndürür</code> dönüş türünü söyler.</li><li><code>\"Merhaba \" ile adı döndür</code> iki metni birleştirip sonucu döndürür.</li><li><code>mesaj \"Zeynep\" için selamla olsun</code> işlemi çağırır ve sonucu bir ada bağlar.</li><li><code>mesaj yaz</code> sonucu ekrana yazar. Yüklem hep sondadır.</li></ul></section>" olsun
     yollar "<section id='yollar'><h2>Öğrenme yolları</h2><div class='kartlar uc'><div class='kart'><span class='etiket'>Başlangıç</span><h3>Oyna, değiştir, gör</h3><p>Değişken, koşul, döngü ve işlem; hikâye, quiz ve zar oyunu projeleriyle. <code>dil çalıştır --güvenli</code> ağı kapatır.</p><a class='kart-alt' href='/ornekler/'>Başlangıç örnekleri →</a></div><div class='kart'><span class='etiket'>Gelişim</span><h3>Fikri projeye dönüştür</h3><p>Listeler, sözlükler, yapılar, birimler, testler, CSV/JSON ve küçük bir web sunucusu.</p><a class='kart-alt' href='/dil/'>Dil turu →</a></div><div class='kart'><span class='etiket'>Profesyonel</span><h3>Sınırları olan sistemler</h3><p>Tür sözleşmeleri, yapılandırılmış hata, PostgreSQL ve migration, oturum ve CSRF, imzalı paketler.</p><a class='kart-alt' href='/belgeler/'>Belgeler →</a></div></div><div class='not-kutusu'><b>Öğretmenler için:</b> sınıf içi akış, ölçme önerileri ve proje sırası <a href='/belge/ogretmen-rehberi/' rel='noreferrer'>öğretmen rehberinde</a>.</div></section>" olsun
@@ -451,6 +451,14 @@ test "kurulum sayfası imzalı sürümü ve Rust'sız kurulumu anlatır"
     gövde "Paket ağsız Windows 10 22H2 sanal makinesinde kuruldu, çalıştı, kaldırıldı. Fiziksel cihaz denemesi açık." içermeli
     gövde "Paket glibc 2.39 ve OpenSSL 3 ister; eskisinde <a href='#kaynak'>kaynaktan derle</a>." içermeli
     gövde "self-hosting henüz tamamlanmadı" içermeli
+
+test "öğren sayfası hazır paketle başlar"
+    gövde ogrenSayfasiGovdesiniHazirla olsun
+    gövde "<b>Hazır paketi kur</b><p>Rust, git ya da derleyici gerekmez" içermeli
+    gövde "Sonraki komutlar kurulum klasörünün PATH içinde olduğunu varsayar." içermeli
+    gövde "bash scripts/kur.sh --artefakt ./zee-surum" içermeli
+    gövde "Oluşturuldu: merhaba/\nBaşlamak için: dil çalıştır merhaba" içermeli
+    gövde "1 test: 1 geçti, 0 kaldı" içermeli
 
 test "belge merkezi bağlantıları sitedeki belge sayfalarına gider"
     gövde belgelerSayfasiGovdesiniHazirla olsun

@@ -61,6 +61,10 @@ uyumludur. Üç açıklama eklendi: Windows betiği engellerse yürütme ilkesi
 notuna bakılır, `Get-FileHash` özeti büyük harfle verir, imza denetimi için
 macOS'un kendi openssl'i yetmez ve Windows için ayrı betik yoktur.
 
+Öğren sayfasındaki "Beş dakikada başla" adımları `v1.0.5` kaynağındaki
+`dil yeni` şablonuyla karşılaştırıldı; çıktılar aynıdır. Adımlar artık
+komutların kurulum klasörünün PATH içinde olduğunu varsaydığını söyler.
+
 ## 24 Aralık 2026 — v1.1.0 hazırlanıyor (geliştirme)
 
 Kaynak ağacı 1.1.0'a geçti. `v1.1.0`, `v1.0.5`ten sonra birleşen düzeltmeleri
