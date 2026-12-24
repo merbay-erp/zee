@@ -116,7 +116,9 @@ Dil turu belgesinde (`docs/dil-turu.md`) CSV örneği derlenmiyordu: hücreyi
 okuyup sayıya çevirmek tek cümlede yazılmıştı. Örnek iki cümleye ayrıldı.
 Hata örneği derleyicinin gerçek çıktısıyla değiştirildi. Araç kutusu
 tablosuna `dil dene --sıkı`, `dil biçimle --denetle`, `dil göçür --durum` ve
-`--kuru`, `dil kilitle`, `dil paketler` ve `dil sürüm` eklendi.
+`--kuru`, `dil kilitle`, `dil paketler` ve `dil sürüm` eklendi. Test örneğinde
+tanımsız kalan `çıktı` adı ile giriş örneğinde tanımsız kalan `verilen` ve
+`parola_özeti` adları tanımlandı; iki örnek artık bağlamıyla derlenir.
 
 ## 24 Aralık 2026 — v1.1.0 hazırlanıyor (geliştirme)
 

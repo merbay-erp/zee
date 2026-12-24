@@ -444,6 +444,7 @@ test "kare doğru hesaplanır"
     kare 4 için karesini hesapla olsun
     kare 16 ya eşit olmalı
     kare 17 ye eşit olmamalı        # olumsuz doğrulama (K-071)
+    çıktı "Sonuç: " ile kare olsun
     çıktı "16" içermeli             # metin içerme doğrulaması
 ```
 
@@ -750,6 +751,8 @@ GET "/giris" adresine istek geldiğinde
 POST "/giris-yap" adresine istek geldiğinde
     herkese açık
     "parola" alanı gerekli
+    verilen isteğin "parola" değeri olsun
+    parola_özeti "$argon2id$..." olsun     # kayıtlı Argon2id PHC özeti; gerçekte veriden okunur
     verilen parola_özeti ile doğrulanıyorsa
         "Zeynep" kullanıcısını "yönetici" rolüyle oturuma al
 
