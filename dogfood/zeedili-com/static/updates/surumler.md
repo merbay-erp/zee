@@ -120,6 +120,10 @@ tablosuna `dil dene --sıkı`, `dil biçimle --denetle`, `dil göçür --durum` 
 tanımsız kalan `çıktı` adı ile giriş örneğinde tanımsız kalan `verilen` ve
 `parola_özeti` adları tanımlandı; iki örnek artık bağlamıyla derlenir.
 
+Sürüm runbook'unun "Kullanıcı kurulumu" bölümü indirme ve açma adımları için
+başlangıç rehberine ve kurulum sayfasına bağlanır, Windows yürütme ilkesini
+anar; doğrulama örneği `1.1.0` bekler.
+
 ## 24 Aralık 2026 — v1.1.0 hazırlanıyor (geliştirme)
 
 Kaynak ağacı 1.1.0'a geçti. `v1.1.0`, `v1.0.5`ten sonra birleşen düzeltmeleri

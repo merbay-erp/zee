@@ -161,6 +161,11 @@ bash dogfood/zeedili-com/scripts/playground-uret.sh
 
 ## Kullanıcı kurulumu
 
+Hazır paketi indirme ve açma adımları [başlangıç rehberinde](baslangic.md#1-kur-bir-kez),
+güncel sürümün kopyalanabilir komutları [kurulum sayfasındadır](https://zeedili.com/indir/).
+Aşağıdaki komutlar kaynak arşivinin kökünden çalışır; `~/İndirilenler/zee-surum`
+platform arşivinin açıldığı klasördür.
+
 ```bash
 bash scripts/imza-dogrula.sh ~/İndirilenler/zee-surum      # önce imza (OpenSSL 3+; macOS: brew install openssl@3)
 bash scripts/kur.sh --artefakt ~/İndirilenler/zee-surum      # ~/.local/bin
@@ -171,13 +176,15 @@ bash scripts/kaldir.sh
 Windows: `powershell -File scripts/kur.ps1 -Artefakt <klasör>` ve
 `scripts/kaldir.ps1`. Betikler yalnız `SHA256SUMS` ile doğrulanan `dil`/`dillsp`
 ikililerini kurar, var olan dosyanın üzerine yazmaz ve yalnız kendi
-manifestindeki dosyaları kaldırır. Editör bağı için `editors/README.md`.
+manifestindeki dosyaları kaldırır. Windows'un varsayılan `Restricted` yürütme
+ilkesi betikleri çalıştırmaz; ayrıntı [K-506 kaydındadır](#k-506--windowsta-salt-okunur-kurulum-ortamı).
+Editör bağı için `editors/README.md`.
 
 İmzanın yanında kaynak kimliğini, SBOM'u ve provenance kaydını da tek adımda
 denetlemek için (K-540; Python 3 ve OpenSSL 3+):
 
 ```bash
-python3 scripts/surum-dogrula.py ~/İndirilenler/zee-surum --beklenen-surum 1.0.5
+python3 scripts/surum-dogrula.py ~/İndirilenler/zee-surum --beklenen-surum 1.1.0
 ```
 
 Araç önce `imza-dogrula.sh` ile imzayı ve ikili özetlerini, sonra `GIT_SHA`,
