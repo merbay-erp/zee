@@ -49,6 +49,12 @@ yayıncı imzası ikililerin özet listesini kapsar ve SBOM ile provenance
 kayıtları imzalı değildir. Not uyumluluk politikasına ve kararlı sürüm
 kanıtlarına bağlanır.
 
+Kaynaktan derleme bölümündeki `git clone` komutu artık `--branch v1.0.5` ile
+kararlı etiketin kaynağını alır; önceki komut geliştirme dalını getiriyordu.
+Bölüm Linux'ta OpenSSL geliştirme dosyaları ile pkg-config gerektiğini ve
+yayın paketi dışındaki derlemenin sürüm bilgisinde `beta` kanalını
+gösterdiğini de söyler.
+
 ## 24 Aralık 2026 — v1.1.0 hazırlanıyor (geliştirme)
 
 Kaynak ağacı 1.1.0'a geçti. `v1.1.0`, `v1.0.5`ten sonra birleşen düzeltmeleri
