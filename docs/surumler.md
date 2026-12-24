@@ -104,6 +104,10 @@ olduğu ifadesi "henüz tamamlanmadı" oldu; yol haritası sayfasında böyle bi
 adım yoktur. Oturum yönetimi örneğinin bir işleyiciden alınmış parça olduğu
 ve tek başına derlenmediği yazılır.
 
+Öğren sayfasındaki öğretmen notu rehberin gerçek başlıklarını sayar: kurulum
+seçenekleri, ders sırası ve hata kültürü. Rehberde ayrı bir ölçme bölümü
+yoktur.
+
 ## 24 Aralık 2026 — v1.1.0 hazırlanıyor (geliştirme)
 
 Kaynak ağacı 1.1.0'a geçti. `v1.1.0`, `v1.0.5`ten sonra birleşen düzeltmeleri
