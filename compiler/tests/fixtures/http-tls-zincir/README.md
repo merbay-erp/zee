@@ -38,11 +38,24 @@ sınanır (`compiler/src/ag_istemcisi/tasima_testleri.rs`).
 
 ## Windows
 
-Windows'ta sınama sunucusu kimlik dosyasındaki ara sertifikayı istemciye
-göndermez. Bu yüzden zincirin tam gönderildiği iki vaka (`tam.p12` ile 200,
-`yanlis-ad.p12` ile `ad_uyuşmuyor`) Windows'ta yok sayılır; ikisi Linux ve
-macOS'ta koşar. Öteki vakalar üç platformda da koşar. Kısıt sınama
-sunucusundadır; istemcinin doğrulaması platforma göre değişmez.
+Zincirin tam gönderildiği iki vaka Windows'ta yok sayılır:
+`zincir_tam_gonderilince_denetimli_get_200_alir` (`tam.p12`, 200) ve
+`zincir_yanlis_ad_ad_uyusmuyordur` (`yanlis-ad.p12`, `ad_uyuşmuyor`). İkisi
+Linux ve macOS'ta koşar; öteki beş `zincir_` vakası üç platformda koşar.
+
+Kaynaktan okunan: sınama sunucusu `native-tls` ile kurulur ve Windows'ta
+Schannel kullanır. `native-tls` 0.2.18 `src/imp/schannel.rs` içinde
+`from_pkcs12` (satır 66–94) kimlik dosyasından yalnız özel anahtarı olan
+tek sertifikayı alır; `accept` (satır 353–361) yalnız o sertifikayı verir
+ve zincirin eksik olabileceğini kendi notunda söyler. İstemci ise üç
+platformda aynı koddur (rustls).
+
+CI'da ölçülen: Windows'ta bu iki vaka `bilinmeyen_yayıncı` verdi; kökün
+yaprağı doğrudan imzaladığı `gercek_cli_bildirilen_ca_ve_dogru_adla_baglanir`
+aynı koşuda geçti, yani sınama kökü Windows'ta uygulanıyor.
+
+Çıkarım, Windows'ta doğrulanmadı: sunucu ara sertifikayı göndermediği için
+istemci zinciri köke bağlayamıyor. Kısıt sınama sunucusundadır.
 
 ## Yenileme
 

@@ -520,15 +520,9 @@ fn gonder_ic(
         .ok_or("SMTP son tarihi doldu")?;
     let tcp = TcpStream::connect_timeout(&adres, kalan).map_err(|_| "SMTP bağlantısı başarısız")?;
     // K-552: bağlayıcı çözülen adrese göre kurulur; sınama kökü loopback dışında yok sayılır.
-    let kurulan;
-    let tls = match tls {
-        Some(tls) => tls,
-        None => {
-            kurulan = super::test_koku::baglayici(ayar, adres.ip())
-                .map_err(|_| "SMTP MIME TLS hazırlanamadı")?;
-            &kurulan
-        }
-    };
+    let mut kurulan = None;
+    let tls = super::test_koku::sec(tls, &mut kurulan, ayar, adres.ip())
+        .map_err(|_| "SMTP MIME TLS hazırlanamadı")?;
     let tcp = SonTarihliTcp { tcp, son };
     let mut oturum = if ayar.implicit_tls {
         durum.asama("tls");

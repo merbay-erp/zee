@@ -299,10 +299,7 @@ pub fn bildirimi_oku(kaynak: &str) -> Result<ProjeBildirimi, Tani> {
             ));
         }
     }
-    let http_test_guven_koku =
-        http_guven_koku::al(&mut alanlar, &ag_hedefleri, &http_guven_koku::HTTP)?;
-    let eposta_test_guven_koku =
-        http_guven_koku::al(&mut alanlar, &ag_hedefleri, &http_guven_koku::EPOSTA)?;
+    let kokler = http_guven_koku::ikisini_al(&mut alanlar, &ag_hedefleri)?;
     if yetkinlikler.contains(&Yetkinlik::YerelAg) && !yetkinlikler.contains(&Yetkinlik::Ag) {
         return Err(proje_hatasi(
             "P015",
@@ -399,8 +396,8 @@ pub fn bildirimi_oku(kaynak: &str) -> Result<ProjeBildirimi, Tani> {
         eposta_baglanti_degiskeni,
         gizli_anahtar_degiskeni,
         http_gizli_degiskenleri,
-        http_test_guven_koku,
-        eposta_test_guven_koku,
+        http_test_guven_koku: kokler.0,
+        eposta_test_guven_koku: kokler.1,
         web_oturumu,
         dinleyiciler,
         baglanti,

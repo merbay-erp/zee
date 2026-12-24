@@ -69,6 +69,19 @@ pub(super) fn baglayici(
     kurucu.build()
 }
 
+/// Hazır bağlayıcı yoksa çözülen adrese göre kurar ve `yuva` içinde tutar.
+pub(super) fn sec<'a>(
+    hazir: Option<&'a native_tls::TlsConnector>,
+    yuva: &'a mut Option<native_tls::TlsConnector>,
+    ayar: &super::EpostaAyari,
+    ip: IpAddr,
+) -> Result<&'a native_tls::TlsConnector, native_tls::Error> {
+    match hazir {
+        Some(hazir) => Ok(hazir),
+        None => Ok(yuva.insert(baglayici(ayar, ip)?)),
+    }
+}
+
 #[cfg(test)]
 mod testler {
     use super::*;

@@ -25,8 +25,19 @@ pub(super) const HTTP: Alan = Alan("http_test_güven_kökü", "HTTPS origin'i", 
 /// K-552: `smtp://` ya da `smtps://` şemalı loopback hedefi.
 pub(super) const EPOSTA: Alan = Alan("e_posta_test_güven_kökü", "SMTP hedefi", &[AgSemasi::Smtp, AgSemasi::Smtps], "Örnek: e_posta_test_güven_kökü \"smtp://localhost:2525 test/ca.pem\" olsun; aynı hedefi `ağ_hedefleri` listesine yaz.");
 
+/// HTTP ve SMTP sınama köklerini sırayla okur.
+pub(super) fn ikisini_al(
+    alanlar: &mut HashMap<String, (Ifade, usize)>,
+    hedefler: &BTreeSet<AgHedefi>,
+) -> Result<(Option<HttpTestGuvenKoku>, Option<EpostaTestGuvenKoku>), Tani> {
+    Ok((
+        al(alanlar, hedefler, &HTTP)?,
+        al(alanlar, hedefler, &EPOSTA)?,
+    ))
+}
+
 /// Hedef `ağ_hedefleri` içinde de açıkça bildirilmiş olmalıdır.
-pub(super) fn al(
+fn al(
     alanlar: &mut HashMap<String, (Ifade, usize)>,
     hedefler: &BTreeSet<AgHedefi>,
     Alan(alan, hedef_adi, semalar, ornek): &Alan,

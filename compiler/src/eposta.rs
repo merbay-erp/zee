@@ -387,8 +387,7 @@ fn gonder_ic(
         .map_err(|hata| format!("SMTP sunucusuna bağlanılamadı: {hata}"))?;
     let tcp = SonTarihliTcp { tcp, son };
     let loopback = adres.ip().is_loopback();
-    let tls =
-        || test_koku::baglayici(ayar, adres.ip()).map_err(|hata| format!("TLS kurulamadı: {hata}"));
+    let tls = || test_koku::baglayici(ayar, adres.ip()).map_err(|h| format!("TLS kurulamadı: {h}"));
     let mut oturum = if ayar.implicit_tls {
         durum.asama("tls");
         let akis = tls()?

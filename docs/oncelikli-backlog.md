@@ -47,6 +47,12 @@ sertifika; üç ileti kalıbı; şifresiz kanalda yalnız `EHLO`/`STARTTLS`
 görülür), `eposta` birim testleri (ayrıştırma, başarılı yükseltme).
 Süresi dolmuş sertifikayla uçtan uca vaka K-552 ile eklendi.
 
+Güvenilmeyen sertifika vakasında istemcinin reddi Windows'ta ölçülmedi,
+kaynak okumasına dayanır: Windows istemcisi sertifikayı el sıkışma
+bittikten sonra doğrular ve bağlantıyı o noktada keser. Test bu yüzden
+sunucu tarafında el sıkışmanın başarısızlığını değil, şifreli kanaldan tek
+bayt gelmediğini sınar; istemcinin tanısı üç platformda aynı beklenir.
+
 ## K-547 · 24 Aralık 2026 · Ürün L'nin açık kalan istekleri
 
 **AÇIK; sahip kararı bekler.** Ürün L'nin görev belgesindeki dört başlıktan
@@ -86,6 +92,14 @@ için iptal uçtan uca sınanamaz; eşleme birim düzeyindedir. Küme 1 Aralık
 K-552 ile eklendi. Sunucunun
 göndermediği ara sertifikayı tamamlamak (AIA ya da platform doğrulayıcısı)
 kapsam dışıdır ve ayrı güvenlik kararı ister.
+
+**Açık (Windows kapsamı).** HTTPS sınama sunucusu Windows'ta zincir
+göndermiyor; iki zincir vakası (tam zincirde 200, yanlış adda
+`ad_uyuşmuyor`) Windows'ta yok sayılıyor, Linux ve macOS'ta koşuyor. Öteki
+beş `zincir_` vakası üç platformda koşar. İstemci kodu platformdan
+bağımsızdır; eksik olan yalnız Windows'taki ölçümdür. Kapatma yolu sınama
+sunucusunu zincir gönderebilen bir arka uca taşımaktır. Gerekçe ve kaynak
+satırları `compiler/tests/fixtures/http-tls-zincir/README.md` içindedir.
 
 ## K-545 · 24 Aralık 2026 · SMTP teslim sonucu (ürün L)
 

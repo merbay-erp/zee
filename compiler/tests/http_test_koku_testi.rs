@@ -320,8 +320,10 @@ fn zincir_sonucu(p12: &'static [u8], kok_dosyasi: Option<&str>) -> Vec<String> {
 const ZINCIR: Option<&str> = Some("zincir-koku.pem");
 
 #[test]
-// Windows sınama sunucusu (Schannel) kimlik dosyasındaki ara sertifikayı göndermez.
-#[cfg_attr(windows, ignore = "sınama sunucusu ara sertifikayı göndermez")]
+#[cfg_attr(
+    windows,
+    ignore = "sınama sunucusu (native-tls/Schannel) ara sertifikayı göndermez; istemci kodu platformdan bağımsız"
+)]
 fn zincir_tam_gonderilince_denetimli_get_200_alir() {
     assert_eq!(zincir_sonucu(TAM, ZINCIR), ["200"]);
 }
@@ -336,8 +338,10 @@ fn zincir_ara_sertifika_gonderilmezse_bilinmeyen_yayincidir() {
 }
 
 #[test]
-// Windows sınama sunucusu (Schannel) kimlik dosyasındaki ara sertifikayı göndermez.
-#[cfg_attr(windows, ignore = "sınama sunucusu ara sertifikayı göndermez")]
+#[cfg_attr(
+    windows,
+    ignore = "sınama sunucusu (native-tls/Schannel) ara sertifikayı göndermez; istemci kodu platformdan bağımsız"
+)]
 fn zincir_yanlis_ad_ad_uyusmuyordur() {
     assert_eq!(
         zincir_sonucu(YANLIS_AD, ZINCIR),

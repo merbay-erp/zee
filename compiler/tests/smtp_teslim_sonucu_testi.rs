@@ -424,13 +424,17 @@ fn starttls_sunucusu(kip: Yukseltme) -> (u16, std::thread::JoinHandle<Vec<String
                     let kabul = native_tls::TlsAcceptor::new(kimlik).unwrap();
                     // İstemci fixture kökünü tanımaz. Sertifikayı el sıkışma içinde
                     // (macOS, Linux) ya da hemen ardından (Windows) reddeder; iki
-                    // durumda da şifreli kanaldan tek bayt gelmemelidir.
-                    if let Ok(mut kanal) = kabul.accept(oku.into_inner()) {
+                    // durumda da şifreli kanaldan tek bayt gelmemelidir. Kanal kapanır
+                    // (0), hata verir ya da süre dolar; gelen bayt kayda geçer ve
+                    // test istemci tanısını yazdıktan sonra komut listesinde düşer.
+                    let tcp = oku.into_inner();
+                    tcp.set_read_timeout(Some(std::time::Duration::from_secs(3)))
+                        .unwrap();
+                    if let Ok(mut kanal) = kabul.accept(tcp) {
                         let mut bayt = [0u8; 1];
-                        assert!(!matches!(
-                            std::io::Read::read(&mut kanal, &mut bayt),
-                            Ok(1..)
-                        ));
+                        if let Ok(1..) = std::io::Read::read(&mut kanal, &mut bayt) {
+                            komutlar.push("ŞİFRELİ-KANALDA-BAYT".into());
+                        }
                     }
                     return komutlar;
                 }
@@ -466,6 +470,14 @@ fn zorunlu_starttls_loopbackte_sifresiz_devam_etmez() {
                 cikti.contains("\"aşama\":\"tls\""),
                 "{kalip:?} {kip:?}: {cikti}"
             );
+            if matches!(kip, Yukseltme::GuvenilmezSertifika) {
+                // İstemcinin tanısı platformdan bağımsızdır: sertifika reddi.
+                assert_eq!(
+                    mesajsiz(&cikti),
+                    beklenen("güvenlik", "tls", "tls", None),
+                    "{kalip:?}"
+                );
+            }
             // Kimlik, zarf ve ileti şifresiz kanala hiç çıkmaz; şifresiz tekrar yoktur.
             let beklenen: &[&str] = match kip {
                 Yukseltme::Duyurmaz => &["EHLO"],
@@ -476,7 +488,7 @@ fn zorunlu_starttls_loopbackte_sifresiz_devam_etmez() {
                 .map(String::as_str)
                 .filter(|komut| *komut != "QUIT")
                 .collect();
-            assert_eq!(gorulen, beklenen, "{kalip:?} {kip:?}");
+            assert_eq!(gorulen, beklenen, "{kalip:?} {kip:?}: {cikti}");
         }
     }
 }
