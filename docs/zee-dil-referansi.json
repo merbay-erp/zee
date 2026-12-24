@@ -1,6 +1,6 @@
 {
  "sema": "zee-dil-referansi-1",
- "dil_surumu": "1.1.0",
+ "dil_surumu": "1.2.0-dev",
  "kurallar": [
   "Cümlenin türünü son kelimesi belirler: `\"Merhaba\" yaz`, `yaş 10 olsun`.",
   "Parantez, noktalı virgül ve sembolik işleç yoktur; işlemler kelimeyle yazılır.",

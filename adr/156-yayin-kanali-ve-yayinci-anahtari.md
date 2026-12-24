@@ -249,6 +249,14 @@ edilmiyordu (AUD-004). Dönüşüm artık Bash içinde yapılır. Önkoşul Bash
 OpenSSL 3'tür; onaltılık olmayan alan açık `RET` iletisiyle reddedilir.
 Windows'ta uçtan uca doğrulama bu değişiklikte sınanmadı.
 
+## K-555 · 24 Aralık 2026 · İkinci canlı yayın
+
+`v1.1.0` aynı zincirle yayımlandı. Üretimde macOS makinesi üç denemede
+verilmedi; yalnız iptal edilen işler yinelendi ve küme dördüncü denemede
+mühürlendi. Etiket izni ilk denemedeki kayıttan taşındı (K-521). Beş deneme
+sınırı (K-519) bu yayında bir deneme payıyla yetti; sınırın yeterliliği tek
+ölçümle kanıtlanmış sayılmaz. Yayın işinin yinelenmesi açık kalır.
+
 ## K-525 · 22 Aralık 2026 · İlk canlı yayın
 
 `v1.0.5` bu zincirle yayımlandı. Üretimde yalnız kapasite yüzünden iptal

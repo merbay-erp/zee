@@ -1,5 +1,12 @@
 # Syntax karar günlüğü
 
+## K-555 — v1.1.0 yayımlandı (24 Aralık 2026)
+
+İkinci kararlı sürüm yayımlandı. Üretimde GitHub üç kez macOS makinesi
+vermedi; her seferinde yalnız iptal edilen işler yinelendi (K-519) ve küme
+dördüncü denemede mühürlendi. Yayın işi ilk denemede geçti. Kaynak ağacı
+`1.2.0-dev` serisine geçti. Dil yüzeyinde değişiklik yok.
+
 ## K-552 — SMTP için sınama güven kökü (24 Aralık 2026)
 
 Sahip kararı: ayrı iş olarak açıldı ve aynı gün uygulandı. Yeni sözdizimi
