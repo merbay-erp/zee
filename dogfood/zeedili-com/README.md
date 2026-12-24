@@ -146,7 +146,7 @@ Betik, ürettiği belge ve dizin sayfalarının toplamını son satırda bildiri
 | `/manifesto/` | Zee'nin kökeni ve değişmez ilkeleri |
 | `/yol-haritasi/` | V1'e giden kanıt kapıları ve dürüst sınırlar |
 | `/topluluk/` | Katkı, öğretim ve kanıt üretme çağrısı |
-| `/indir/` | V1 öncesi kaynak kurulum yolu |
+| `/indir/` | Hazır paketten kurulum, doğrulama ve kaldırma; sonda kaynaktan derleme |
 | `/belge/`, `/belge/<ad>/` | Depo belgeleri: Zee ile Markdown’dan üretilmiş statik sayfalar |
 | `/canli`, `/hazir` | Worker liveness/readiness uçları |
 

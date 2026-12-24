@@ -5,6 +5,16 @@
 Her sürüm: ne eklendi, ne değişti, neyin sözü verildi. Kırıcı değişiklik
 sessizce yapılamaz (master plan bölüm 23) — burada duyurulur.
 
+## 24 Aralık 2026 — Kurulum sayfası hazır paketle başlıyor (site)
+
+zeedili.com [kurulum sayfasının](https://zeedili.com/indir/) ilk bölümü artık
+hazır paketten kurulumdur: arşivi indir, aç, `kur.sh` ya da `kur.ps1` ile kur,
+`dil sürüm` ile dene. Bu yol Rust, git ya da derleyici istemez. Arşiv özeti,
+yayıncı imzası ve kaldırma ikinci bölümdedir. Kaynaktan derleme sayfanın sonuna
+indi; katkı verenler ve hazır paketi olmayan platformlar içindir. Öğren
+sayfasındaki "Beş dakikada başla" adımları da hazır paketi gösterir. Kurulum
+betikleri ve dil davranışı değişmedi; sayfa `v1.0.5` paketlerini gösterir.
+
 ## 24 Aralık 2026 — v1.1.0 hazırlanıyor (geliştirme)
 
 Kaynak ağacı 1.1.0'a geçti. `v1.1.0`, `v1.0.5`ten sonra birleşen düzeltmeleri
