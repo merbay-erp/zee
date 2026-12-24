@@ -6,7 +6,7 @@ SMTP teslim sonucunun depo içi kanıt aynasıdır. Köken: [KOKEN.md](KOKEN.md)
 | Sürtünme | Kanıt | Karar |
 |---|---|---|
 | F001: posta işçisi gönderim hatasında geçici reddi, kalıcı reddi ve yanıtsız kopmayı ayıramıyor; üçünü de yetkili incelemesine bırakıyor ve otomatik tekrar yapamıyor | `korpus/l001-teslim-durumu-elle.dil`, çözüm `korpus/l001-teslim-durumu.dil`, `compiler/tests/smtp_teslim_sonucu_testi.rs` | RFC-0056 Dilim A (K-545, uygulandı) |
-| F003: kur işçisi resmî bülten adresindeki HTTPS reddinin nedenini ayıramıyor; yalnız `tls` görüyor | `compiler/tests/http_test_koku_testi.rs` | K-546 (uygulandı); sunucu zinciri aynı gün tamamlandı |
+| F003: kur işçisi resmî bülten adresindeki HTTPS reddinin nedenini ayıramıyor; yalnız `tls` görüyor | `compiler/tests/http_test_koku_testi.rs` (zincir retleri depo içi testle kanıtlı: eksik ara sertifika, yanlış ad, süresi dolmuş, henüz geçerli değil, güvenilmeyen kök; küme `compiler/tests/fixtures/http-tls-zincir/`) | K-546 (uygulandı); sunucu zinciri aynı gün tamamlandı. Açık: iptal uçtan uca sınanamaz; SMTP tarafında sertifika nedeni vakası yok |
 | F002: aynı kuyruk kaydı yeniden gönderilince ileti kimliği değişiyor; alıcı sunucusu yinelemeyi tanıyamıyor | ürün deneyi (beş gönderimde beş kimlik) | RFC-0056 Dilim B (açık) |
 
 Korpus vakaları `dogfood/korpus-v1.tsv` içindedir. K-164 kataloğundaki

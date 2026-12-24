@@ -51,7 +51,7 @@ class FalsePositiveTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "wrong.tsv"
             original = TLS_RECORD.read_text().splitlines()
-            for row in [2, 3]:
+            for row in range(2, len(original)):
                 for index, value in [(0, "compiler/tests/fixtures/.*"), (1, "generic-api-key"),
                                      (2, "0" * 64), (3, "0" * 40), (4, "docs/anything.md")]:
                     lines = original.copy()
@@ -89,12 +89,13 @@ class FalsePositiveTests(unittest.TestCase):
             path.write_text("\n".join(original[:-1]) + "\n")
             with self.assertRaisesRegex(ValueError, "sayısı"):
                 TLS_CHECK(path, None)
-            duplicate = original[:3] + [original[2]]
+            # Sayı aynı kalır; son kaydın yerine ilk kayıt ikinci kez yazılır.
+            duplicate = original[:-1] + [original[2]]
             path.write_text("\n".join(duplicate) + "\n")
             with self.assertRaisesRegex(ValueError, "exact"):
                 TLS_CHECK(path, None)
             for row in [original[3] + "\textra", "\t".join(original[3].split("\t")[:-1])]:
-                path.write_text("\n".join(original[:3] + [row]) + "\n")
+                path.write_text("\n".join(original[:3] + [row] + original[4:]) + "\n")
                 with self.assertRaisesRegex(ValueError, "altı"):
                     TLS_CHECK(path, None)
 

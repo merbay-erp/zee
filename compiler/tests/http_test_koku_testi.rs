@@ -93,13 +93,15 @@ fn kok(origin: &str, dosya: &str) -> String {
 
 /// Tek bağlantılık TLS sunucusu; sertifika `localhost` ve `127.0.0.1` içindir.
 fn sunucu(ip: IpAddr, yanit: &'static str, bekle_ms: u64) -> u16 {
+    let kimlik = include_bytes!("fixtures/http-post-tls/server.p12");
+    kimlikli_sunucu(ip, kimlik, yanit, bekle_ms)
+}
+
+/// Verilen PKCS12 kimliğini sunar; pakette ara sertifika varsa onu da gönderir.
+fn kimlikli_sunucu(ip: IpAddr, p12: &'static [u8], yanit: &'static str, bekle_ms: u64) -> u16 {
     let dinleyici = TcpListener::bind((ip, 0)).expect("dinleyici");
     let kapi = dinleyici.local_addr().expect("adres").port();
-    let kimlik = native_tls::Identity::from_pkcs12(
-        include_bytes!("fixtures/http-post-tls/server.p12"),
-        "zee-fixture",
-    )
-    .expect("kimlik");
+    let kimlik = native_tls::Identity::from_pkcs12(p12, "zee-fixture").expect("kimlik");
     let kabul = native_tls::TlsAcceptor::new(kimlik).expect("TLS");
     std::thread::spawn(move || {
         let Ok((akis, _)) = dinleyici.accept() else {
@@ -111,7 +113,10 @@ fn sunucu(ip: IpAddr, yanit: &'static str, bekle_ms: u64) -> u16 {
         };
         let mut gelen = Vec::new();
         let mut parca = [0; 2048];
-        while !gelen.ends_with(format!("\r\n\r\n{SIR}").as_bytes()) {
+        // POST gövdesi işaretle, gövdesiz GET başlık sonuyla biter.
+        while !(gelen.ends_with(format!("\r\n\r\n{SIR}").as_bytes())
+            || gelen.starts_with(b"GET ") && gelen.ends_with(b"\r\n\r\n"))
+        {
             match akis.read(&mut parca) {
                 Ok(n) if n > 0 => gelen.extend_from_slice(&parca[..n]),
                 _ => return,
@@ -269,4 +274,109 @@ fn bildirim_loopback_disini_bildirilmemis_hedefi_ve_bozuk_dosyayi_reddeder() {
             "{dosya}: {hata}"
         );
     }
+}
+
+// K-546 zincir vakaları: `fixtures/http-tls-zincir/` kümesi (kök → ara → yaprak).
+const ZINCIR_KOKU: &str = include_str!("fixtures/http-tls-zincir/kok.pem");
+const TAM: &[u8] = include_bytes!("fixtures/http-tls-zincir/tam.p12");
+const EKSIK_ARA: &[u8] = include_bytes!("fixtures/http-tls-zincir/eksik-ara.p12");
+const YANLIS_AD: &[u8] = include_bytes!("fixtures/http-tls-zincir/yanlis-ad.p12");
+const SURESI_DOLMUS: &[u8] = include_bytes!("fixtures/http-tls-zincir/suresi-dolmus.p12");
+const HENUZ_GECERLI_DEGIL: &[u8] =
+    include_bytes!("fixtures/http-tls-zincir/henuz-gecerli-degil.p12");
+
+const DENETIMLI_GET: &str = r#"başlıklar boş sözlük olsun
+sonuç "ORIGIN/" "GET" başlıklar "" 5000 ile HTTP isteğini dene olsun
+sonuç başarılıysa
+    yanıt sonucun değeri olsun
+    yanıtın "durum" değeri yaz
+değilse
+    hata sonucun hatası olsun
+    hatanın kodu yaz
+    hatanın sınıfı yaz
+    veri hatanın verisi olsun
+    verinin "tür" değeri yaz
+    veride "neden" varsa
+        verinin "neden" değeri yaz
+"#;
+const KLASIK_GET: &str = "cevap \"ORIGIN/\" adresinden gelen yanıt olsun\ncevabın durum kodu yaz\n";
+
+/// Zincir kümesinden bir kimliği sunan loopback hedefi ve ona GET atan proje.
+/// `kok` verilirse `test/` altındaki o dosya hedefin test kökü olarak bildirilir.
+fn zincir_projesi(p12: &'static [u8], kok_dosyasi: Option<&str>, kaynak: &str) -> Proje {
+    let origin = format!("https://127.0.0.1:{}", kimlikli_sunucu(V4, p12, TAMAM, 0));
+    let bildirim = kok_dosyasi.map_or(String::new(), |dosya| kok(&origin, dosya));
+    let proje = Proje::yeni(&origin, &bildirim, 5000);
+    std::fs::write(proje.0.join("test/zincir-koku.pem"), ZINCIR_KOKU).expect("kök");
+    std::fs::write(proje.0.join("ana.dil"), kaynak.replace("ORIGIN", &origin)).expect("ana.dil");
+    proje
+}
+
+/// Denetimli GET'in tam çıktısı: başarıda durum; hatada kod, sınıf, tür, neden.
+fn zincir_sonucu(p12: &'static [u8], kok_dosyasi: Option<&str>) -> Vec<String> {
+    zincir_projesi(p12, kok_dosyasi, DENETIMLI_GET).satirlar()
+}
+
+const ZINCIR: Option<&str> = Some("zincir-koku.pem");
+
+#[test]
+fn zincir_tam_gonderilince_denetimli_get_200_alir() {
+    assert_eq!(zincir_sonucu(TAM, ZINCIR), ["200"]);
+}
+
+#[test]
+fn zincir_ara_sertifika_gonderilmezse_bilinmeyen_yayincidir() {
+    // Yaprak ve kök tam vakadakiyle aynıdır; eksik olan yalnız ara sertifikadır.
+    assert_eq!(
+        zincir_sonucu(EKSIK_ARA, ZINCIR),
+        ["C018", "güvenlik", "tls", "bilinmeyen_yayıncı"]
+    );
+}
+
+#[test]
+fn zincir_yanlis_ad_ad_uyusmuyordur() {
+    assert_eq!(
+        zincir_sonucu(YANLIS_AD, ZINCIR),
+        ["C018", "güvenlik", "tls", "ad_uyuşmuyor"]
+    );
+}
+
+#[test]
+fn zincir_suresi_dolmus_sertifika_suresi_dolmustur() {
+    assert_eq!(
+        zincir_sonucu(SURESI_DOLMUS, ZINCIR),
+        ["C018", "güvenlik", "tls", "süresi_dolmuş"]
+    );
+}
+
+#[test]
+fn zincir_henuz_gecerli_olmayan_sertifika_henuz_gecerli_degildir() {
+    assert_eq!(
+        zincir_sonucu(HENUZ_GECERLI_DEGIL, ZINCIR),
+        ["C018", "güvenlik", "tls", "henüz_geçerli_değil"]
+    );
+}
+
+#[test]
+fn zincir_guvenilmeyen_kok_bilinmeyen_yayincidir() {
+    // Sunucu tam zinciri gönderir; istemci kökü tanımaz ya da başka köke güvenir.
+    for kok_dosyasi in [None, Some("yabanci.pem"), Some("ca.pem")] {
+        assert_eq!(
+            zincir_sonucu(TAM, kok_dosyasi),
+            ["C018", "güvenlik", "tls", "bilinmeyen_yayıncı"],
+            "{kok_dosyasi:?}"
+        );
+    }
+}
+
+/// Test kökü yalnız `HTTP isteğini dene` içindir: aynı proje, aynı bildirim ve
+/// aynı tam zincirle klasik GET kökü kullanmaz ve reddeder.
+#[test]
+fn zincir_klasik_get_test_kokunu_kullanmaz() {
+    let cikti = zincir_projesi(TAM, ZINCIR, KLASIK_GET).calistir();
+    assert!(!cikti.status.success());
+    assert!(cikti.stdout.is_empty(), "{cikti:?}");
+    let hata = String::from_utf8_lossy(&cikti.stderr);
+    assert!(hata.contains("C018"), "{hata}");
+    assert!(hata.contains("[tls: bilinmeyen_yayıncı]"), "{hata}");
 }

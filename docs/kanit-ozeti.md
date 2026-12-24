@@ -43,10 +43,10 @@ Kaynak: `docs/guvenlik-bulgulari-v1.tsv`
 | kritik | 1 | 0 | 0 | 1 |
 | yuksek | 22 | 0 | 0 | 22 |
 | orta | 80 | 19 | 2 | 101 |
-| dusuk | 83 | 30 | 1 | 114 |
+| dusuk | 84 | 30 | 1 | 115 |
 
 Kapı: açık kritik/yüksek bulgu 0 → **GEÇTİ** (ADR-066 sürekli kapı koşulu).
-Toplam bulgu: 238.
+Toplam bulgu: 239.
 
 ## Spec maddeleri
 

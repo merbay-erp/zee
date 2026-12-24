@@ -13,6 +13,15 @@ TLS_FIXTURES = {
     TLS_FIXTURE: TLS_PROOF,
     "compiler/tests/fixtures/smtp-mime/server.p12": "compiler/tests/fixtures/smtp-mime/README.md",
 }
+# K-546 (GB-239): HTTPS ret nedeni sınama zinciri; her dosya tam yoluyla, tek tek.
+ZINCIR_PROOF = "compiler/tests/fixtures/http-tls-zincir/README.md"
+TLS_FIXTURES.update({
+    "compiler/tests/fixtures/http-tls-zincir/tam.p12": ZINCIR_PROOF,
+    "compiler/tests/fixtures/http-tls-zincir/eksik-ara.p12": ZINCIR_PROOF,
+    "compiler/tests/fixtures/http-tls-zincir/yanlis-ad.p12": ZINCIR_PROOF,
+    "compiler/tests/fixtures/http-tls-zincir/suresi-dolmus.p12": ZINCIR_PROOF,
+    "compiler/tests/fixtures/http-tls-zincir/henuz-gecerli-degil.p12": ZINCIR_PROOF,
+})
 
 
 def tls_fixture_dogrula(path, tree, root=ROOT):

@@ -23,7 +23,7 @@ K-545 ve K-546 dışında kalanlar. Hiçbiri bu dalda uygulanmadı.
 | Güvenilir kökten statik dosya (JS, CSS, SVG, WOFF2) | Türlü metin yanıtı bu türlerde `S037` verir | İçerik türü kaydı betik ve SVG'yi bilinçli dışlar (ADR-163); önbellek, ETag, sıkıştırma ve kök sınırı ayrı RFC ister |
 | Yerel oran sınırı tanısı | Giriş kovası 429 yanıtı `Retry-After` taşır (K-533) | K-544; ADR-089 değişikliği sahip kararı |
 | Yerleşik zamanlayıcı ve XML okuyucu | Ürün işletim sistemi zamanlayıcısı ve PostgreSQL `XMLTABLE` kullanıyor | Ürün belgesi bunları isteğe bağlı sayıyor; kanıtlı sürtünme yok |
-| Sunucunun göndermediği ara sertifika | Ret doğru; `neden` `bilinmeyen_yayıncı` (K-546) | AIA ile getirme ya da platform doğrulayıcısı güvenlik kararı ve yeni bağımlılık |
+| Sunucunun göndermediği ara sertifika | Ret doğru; `neden` `bilinmeyen_yayıncı` (K-546, depo içi testle kanıtlı) | AIA ile getirme ya da platform doğrulayıcısı güvenlik kararı ve yeni bağımlılık |
 
 ## K-546 · 24 Aralık 2026 · HTTPS reddinin alt nedeni (ürün L)
 
@@ -39,8 +39,16 @@ gönderiyor. Aynı gün hem bu dal hem eski kurulu sürüm iki GET yolundan 200
 aldı. Dilde değişiklik gerekmeden çözüldü; ürünün yedek yolu kaldırılabilir.
 
 Kanıt: `http_test_koku_testi` (bilinmeyen yayıncı, ad uyuşmazlığı, klasik
-GET metni), `ag_istemcisi` birim testi. Süresi dolmuş ve iptal edilmiş
-sertifika uçtan uca sınanmadı; eşleme birim düzeyindedir. Sunucunun
+GET metni), `ag_istemcisi` birim testi. Zincir retleri depo içi testle
+kanıtlı: `compiler/tests/fixtures/http-tls-zincir/` kümesiyle (kök, ara,
+yaprak) gerçek ikili tam zincirde 200, gönderilmeyen ara sertifikada ve
+güvenilmeyen kökte `bilinmeyen_yayıncı`, yanlış adda `ad_uyuşmuyor`, süresi
+dolmuşta `süresi_dolmuş`, başlamamışta `henüz_geçerli_değil` alır; klasik GET
+test kökünü kullanmaz (yedi `zincir_` testi). İstemci CRL/OCSP sorgulamadığı
+için iptal uçtan uca sınanamaz; eşleme birim düzeyindedir. Küme 1 Aralık
+2046'da yenilenmelidir; sır tarayıcısı kaydı beş dosyayla genişledi
+(GB-239). SMTP tarafında test kökü kancası yoktur; yanlış adlı ya da süresi
+dolmuş sertifikayla STARTTLS vakası bu yüzden yazılmadı. Sunucunun
 göndermediği ara sertifikayı tamamlamak (AIA ya da platform doğrulayıcısı)
 kapsam dışıdır ve ayrı güvenlik kararı ister.
 

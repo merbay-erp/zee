@@ -134,6 +134,8 @@ ZORUNLU (K-450, RFC-0049 D): Ana proje `http_test_güven_kökü "<origin> <PEM y
 
 HTTP kabulündeki sentetik TLS kimliği yalnız localhost testlerinde kullanılır. Kaynak ve scanner kopyası immutable fixture blob’u ile aynı SHA-256 değerindeyken tek pkcs12-file directory fingerprint’i verilir; bu üretim TLS güven deposu veya sır kabul politikası değildir (ADR-091/GB-054).
 
+K-546 ret nedenlerinin kanıtı `compiler/tests/fixtures/http-tls-zincir/` kümesidir (kök, ara yayıncı, yaprak): tam zincir 200; gönderilmeyen ara sertifika ve güvenilmeyen kök `bilinmeyen_yayıncı`; yanlış ad `ad_uyuşmuyor`; süresi dolmuş sertifika `süresi_dolmuş`; geçerliliği başlamamış sertifika `henüz_geçerli_değil`. Her vaka gerçek `dil çalıştır` süreci ve loopback HTTPS sunucusuyla koşar (`http_test_koku_testi`, `zincir_` önekli testler); hata sınıfı `güvenlik`tir. İstemci iptal listesi ya da OCSP sorgulamadığı için `iptal` uçtan uca üretilemez, eşlemesi birim düzeyindedir. Kümenin geçerli sertifikaları 1 Aralık 2046'da biter. Beş PKCS12 dosyası fixture kaydında tam yoluyla tek tek yer alır; dizin ya da joker istisnası yoktur (GB-239).
+
 ## Ekli SMTP e-posta (TANIMLI — K-232)
 
 `alici konu duz html yanit ekler baglanti ile ekli ileti göndermeyi dene`

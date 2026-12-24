@@ -12,6 +12,11 @@ kalıp ya da tanı yok; yalnız bağlantı adresi ayrıştırıcısı ve iki gö
 ile reddedildi ve neden ayırt edilemedi. `neden` alanı kapalı kümeyle eklendi;
 doğrulama gevşetilmedi.
 
+Sahip kararı (24 Aralık 2026): sınama sertifikaları depoya alındı. Zincir
+retleri depo içi testle kanıtlı (`http_test_koku_testi`, `zincir_` testleri);
+sır tarayıcısı kaydı beş tam yolla genişledi (GB-239). İptal vakası yok:
+istemci CRL/OCSP sorgulamıyor. Yeni sözdizimi ya da kaynak değişikliği yok.
+
 ## K-545 — SMTP teslim sonucu (24 Aralık 2026)
 
 Sahip kararı: ürün L dogfood ürünü olarak kaydedildi; ilk iş SMTP teslim
