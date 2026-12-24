@@ -155,7 +155,7 @@ Kaynak: `docs/compiler-degisiklik-beyanlari-v1.tsv + docs/core-freeze-beyanlari-
 | Değişiklik sınıfı | Beyan |
 | --- | --- |
 | maintenance | 196 |
-| semantic-bugfix | 63 |
+| semantic-bugfix | 64 |
 | semantic-change | 122 |
 
 | Freeze sınıfı | Beyan |
@@ -164,6 +164,6 @@ Kaynak: `docs/compiler-degisiklik-beyanlari-v1.tsv + docs/core-freeze-beyanlari-
 | correctness | 56 |
 | dogfood-change | 86 |
 | maintenance | 193 |
-| security | 32 |
+| security | 33 |
 
-Toplam: 381 compiler değişiklik beyanı, 377 core freeze beyanı.
+Toplam: 382 compiler değişiklik beyanı, 378 core freeze beyanı.
