@@ -94,6 +94,10 @@ Belgeler sayfasına uyumluluk politikası ile kararlı sürüm kanıtları eklen
 Editör ve kurulum bağlantılarının açıklamaları belgelerin güncel kapsamını
 söyler.
 
+Başlangıç rehberi (`docs/baslangic.md`) kurulumu artık hazır paketle
+başlatır; kaynaktan derleme ikinci sıradadır ve katkı verenler ile hazır
+paketi olmayan platformlar için olduğu söylenir.
+
 ## 24 Aralık 2026 — v1.1.0 hazırlanıyor (geliştirme)
 
 Kaynak ağacı 1.1.0'a geçti. `v1.1.0`, `v1.0.5`ten sonra birleşen düzeltmeleri
