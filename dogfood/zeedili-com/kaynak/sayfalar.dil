@@ -336,7 +336,7 @@ işlem manifestoSayfasiniHazirla
 işlem yolHaritasiSayfasiniHazirla
     Metin döndürür
     gövde yolHaritasiGovdesiniHazirla olsun
-    sayfa "V1 yol haritası" ve "/yol-haritasi/" ve gövde ile sayfayiHazirla olsun
+    sayfa "Yol haritası" ve "/yol-haritasi/" ve gövde ile sayfayiHazirla olsun
     sayfayı döndür
 
 işlem toplulukSayfasiniHazirla

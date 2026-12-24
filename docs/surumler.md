@@ -83,7 +83,7 @@ oldu; çapa değişmedi.
 
 Yol haritası sayfasının alt başlığı artık "V1'e" doğru gidildiğini söylemez;
 ilk kararlı sürümün çıktığını söyler. "Kararlı sürümler" adımı tamamlanmış
-olarak işaretlenir. Sayfanın arama açıklaması da aynı biçimde güncellendi.
+olarak işaretlenir. Sayfanın arama açıklaması ve sekme başlığı da aynı biçimde güncellendi.
 
 Topluluk sayfası katkı rehberine bağlanır ve çekirdeğin dondurulduğunu söyler.
 Hata bildiriminde `dil sürüm` çıktısı ile işletim sistemi istenir. Güvenlik
