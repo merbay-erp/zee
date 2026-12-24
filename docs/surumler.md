@@ -96,7 +96,8 @@ söyler.
 
 Başlangıç rehberi (`docs/baslangic.md`) kurulumu artık hazır paketle
 başlatır; kaynaktan derleme ikinci sıradadır ve katkı verenler ile hazır
-paketi olmayan platformlar için olduğu söylenir.
+paketi olmayan platformlar için olduğu söylenir. Kurulumsuz yol bölümü önce sitedeki
+playground'u, sonra depodaki çevrimdışı dosyayı gösterir.
 
 ## 24 Aralık 2026 — v1.1.0 hazırlanıyor (geliştirme)
 

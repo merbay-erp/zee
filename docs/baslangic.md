@@ -2,9 +2,14 @@
 
 ## 0. Kurulumsuz yol: playground
 
-Hiçbir şey kurmadan denemek istersen: `playground/zee-playground.html`
-dosyasını çift tıkla — derleyici sayfanın içinde, tarayıcıda yaz-çalıştır.
-(Dosya depoda yoksa `playground/olustur.sh` ile bir kez üret.)
+Hiçbir şey kurmadan denemek istersen [zeedili.com/playground](https://zeedili.com/playground/)
+adresini aç: "30 dakikada Zee" dersleri ve çalışma alanı tarayıcıda çalışır.
+Derleyici sayfanın içindedir; ağ ve dosya yetkinliği vermez. Sitedeki derleme
+sitenin kendi kaynağından üretilir; indirdiğin paketle aynı sürüm olmayabilir.
+
+Depoyu indirdiysen çevrimdışı da deneyebilirsin: `playground/zee-playground.html`
+dosyasını çift tıkla. (Dosya depoda yoksa `playground/olustur.sh` ile bir kez
+üret.)
 
 ## 1. Kur (bir kez)
 
