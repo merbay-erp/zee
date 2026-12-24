@@ -26,22 +26,25 @@ karşı test edilmiştir.
 
 ## Kurulum (marketplace'e çıkmadan)
 
-1. [Kanonik teslim/kurulum](../../docs/surum-runbook.md) ile sahipli prefix'e
-   kurulan `dillsp` ikilisinin mutlak yolunu VS Code ayarlarına açıkça ver:
+1. `dillsp` hazır pakette gelir; [kurulum adımları](../../docs/baslangic.md#1-kur-bir-kez)
+   onu `dil` ile aynı klasöre kurar (Unix'te varsayılan `~/.local/bin`,
+   Windows'ta `%LOCALAPPDATA%\zee\bin`). Bu klasör PATH içindeyse ayar
+   gerekmez: `dil.lspYolu` varsayılanı `dillsp`'tir. Değilse ikilinin mutlak
+   yolunu VS Code kullanıcı ayarlarına yaz:
 
 ```json
 {
-  "dil.lspYolu": "/absolute/owned/prefix/bin/dillsp"
+  "dil.lspYolu": "/home/kullanici/.local/bin/dillsp"
 }
 ```
 
-Örnekteki yolu kendi doğrulanmış kurulumuna göre değiştir. Geliştirme için ayrı
-owned checkout'ta `cd compiler && cargo build --locked --release --bin dillsp`
-sonrası `compiler/target/release/dillsp` mutlak yolu da seçilebilir; bu kanonik
-iki temiz klon teslim/kurulum kabulü yerine geçmez. Global PATH veya ayrıcalıklı
-kopyalama gerekmez. Eksik/bozuk seçimi başka bir compiler ile değiştirme.
+Örnekteki yolu kendi kurulumuna göre değiştir. Kaynaktan derlediysen
+(`cd compiler && cargo build --locked --release --bin dillsp`)
+`compiler/target/release/dillsp` dosyasının mutlak yolu da verilebilir.
+İkili bulunamazsa eklenti başka bir derleyici aramaz; uyarı gösterir.
 
-2. Paketi üret ve kur (depo kökünde; yalnız Python 3 ister, npm gerekmez):
+2. Paketi üret ve kur (kaynak arşivinin kökünde; yalnız Python 3 ister, npm
+   gerekmez; çıktı klasörü önceden var olmamalıdır):
 
 ```bash
 python3 scripts/vsix-uret.py --cikti /tmp/zee-vsix
