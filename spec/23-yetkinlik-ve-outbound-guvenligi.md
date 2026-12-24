@@ -128,6 +128,8 @@ TANIMLI: `metin HTTP JSON sözlüğünü okumayı dene` native HTTP profilinde b
 
 TANIMLI (K-450, RFC-0049 E): `HTTP isteğini dene` taşıma hatasının `verisi` sabit bir `tür` taşır: `istek_reddi` (biçim, sınır, yetkinlik, hedef ya da DNS sonrası IP reddi), `kaynak_sınırı` (bağlantı bütçesi), `ad_çözümleme`, `bağlantı` (yarım kalan yanıt dahil), `tls` (sertifika, ad ya da el sıkışma), `zaman_aşımı`, `yanıt_boyutu`, `geçersiz_yanıt` (HTTP ya da UTF-8 biçimi). Kod C018 ve sabit ileti değişmez; URL, başlık, gövde ve alt katman iletisi hataya girmez. Yanıtta tek ve geçerli bir `Retry-After` başlığı varsa başarı sözlüğü `yeniden_dene_saniye` anahtarını Metin olarak taşır: en çok dokuz haneli saniye ya da aynı yanıtın `Date` başlığına göre çözülen IMF-fixdate (geçmiş tarih `0`). Başka her değer ve yinelenen başlık yok sayılır, anahtar eklenmez. Başka yanıt başlığı Zee'ye verilmez.
 
+TANIMLI (K-546): `tür` `tls` olduğunda `verisi` ayrıca `neden` taşır: `bilinmeyen_yayıncı` (zincir güvenilen bir köke bağlanamadı), `ad_uyuşmuyor`, `süresi_dolmuş`, `henüz_geçerli_değil`, `iptal`, `geçersiz_sertifika` (öteki sertifika retleri) ya da `el_sıkışma` (sertifika dışı TLS hatası). Öteki `tür` değerlerinde `neden` yoktur. Sertifikanın adı, yayıncısı, içeriği ve alt katman iletisi hataya girmez. Klasik `adresinden gelen yanıt` kalıbının C018 metni korunur ve TLS reddinde sonuna `[tls: <neden>]` eklenir. Doğrulama hiçbir nedenle gevşetilmez; sunucunun göndermediği ara sertifika ağdan getirilmez.
+
 ZORUNLU (K-450, RFC-0049 D): Ana proje `http_test_güven_kökü "<origin> <PEM yolu>"` bildirebilir. Origin `localhost` ya da loopback IP taşıyan, `ağ_hedefleri` içinde de yazılı tek HTTPS hedefidir; yol proje köküne görelidir (aksi P015). `dil çalıştır` dosyayı kaynak yürütülmeden okur: en çok 64 KiB, 1–8 PEM sertifikası, özel anahtar yok, canonical yol proje içinde; aksi çıkış 2. Bu kök yalnız o origin'e giden `HTTP isteğini dene` çağrısında ve varsayılan köklerin YERİNE kullanılır; çözülen her adres loopback olmak ZORUNDADIR. Ad, süre ve zincir doğrulaması kapatılamaz. Sistem güven deposu, öteki hedefler, eski GET kalıbı, SMTP, PostgreSQL ve bağımlı paketler etkilenmez.
 
 HTTP kabulündeki sentetik TLS kimliği yalnız localhost testlerinde kullanılır. Kaynak ve scanner kopyası immutable fixture blob’u ile aynı SHA-256 değerindeyken tek pkcs12-file directory fingerprint’i verilir; bu üretim TLS güven deposu veya sır kabul politikası değildir (ADR-091/GB-054).
@@ -169,6 +171,8 @@ SMTPS/STARTTLS sertifika+hostname doğrulaması ZORUNLUDUR; TLS downgrade/plain
 fallback YASAKTIR, STARTTLS'siz plaintext yalnız loopback'te TANIMLIDIR.
 Sistem DNS çözümüne ve bloklayan düzenli filesystem read'ine zorla iptal
 ile sert wall-time garantisi AÇIKTIR; sonrasında dolan bütçeyle SMTP başlamaz.
+
+TANIMLI (K-548): `e_posta_bağlantı_değişkeni` değerindeki `smtp://` adresi `starttls=required` sorgu alanını taşıyabilir. Alan verildiğinde loopback istisnası kalkar: sunucu STARTTLS duyurmazsa, komutu reddederse, yanıt vermeden kapanırsa ya da sertifika doğrulanamazsa bağlantı kapanır, kimlik bilgisi, zarf adresleri ve ileti gönderilmez, şifresiz yeniden deneme yapılmaz; hata `aşama` `tls` taşır. Alanın başka değeri ve `smtps://` ile kullanımı geçersiz ayardır. Alan verilmezse davranış değişmez.
 
 MIME çağrısının IO iz kaydında yürütülmesi, export'u ve replay başarısı
 YASAKTIR; serialized sır/ek olayı eklenmez. WASM/playground unsupported
@@ -220,7 +224,7 @@ bütçesi bu düzeltmenin kapsamı değildir; yanıt bütçesi K-237'ye aittir.
 
 ZORUNLU (K-545, RFC-0056): Düz metin, bağlantılı ve ekli ileti kalıplarının C029 hatası `verisi` içinde `tür` ve `aşama` taşır. `tür` şu kapalı kümedendir: `geçici_ret`, `kalıcı_ret`, `teslim_belirsiz`, `bağlantı`, `tls`, `protokol`, `geçersiz`, `ek_reddi`, `sınır`. `aşama` şu kapalı kümedendir: `hazırlık`, `bağlantı`, `tls`, `kimlik`, `gönderen`, `alıcı`, `veri`, `kabul`. Hata metni K-232 ve K-236 ile aynıdır.
 
-ZORUNLU (K-545): Sunucu 4xx yanıt verdiyse `tür` `geçici_ret`, 5xx verdiyse `kalıcı_ret` olur ve `kod` o yanıtın 400–599 arasındaki tam sayısıdır. Öteki `tür` değerlerinde `kod` yoktur. İleti sonu yazılmaya başlandıktan sonra kesin 4xx ya da 5xx gelmeyen her başarısızlık (yanıtsız kopma, süre aşımı, beklenmeyen kod) `teslim_belirsiz`dir.
+ZORUNLU (K-545): Sunucu 4xx yanıt verdiyse `tür` `geçici_ret`, 5xx verdiyse `kalıcı_ret` olur ve `kod` o yanıtın 400–599 arasındaki üç basamaklı kodudur ve `verisi` Metin sözlüğü olduğundan Metin olarak taşınır. Öteki `tür` değerlerinde `kod` yoktur. İleti sonu yazılmaya başlandıktan sonra kesin 4xx ya da 5xx gelmeyen her başarısızlık (yanıtsız kopma, süre aşımı, beklenmeyen kod) `teslim_belirsiz`dir.
 
 YASAK (K-545): Sunucunun yanıt metni, hedef adres, alıcı, konu, gövde, kullanıcı adı ve parola `verisi` alanlarına ya da hata metnine girmez. Çalışma zamanı hiçbir `tür` için kendiliğinden yeniden göndermez.
 

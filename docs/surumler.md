@@ -5,6 +5,21 @@
 Her sürüm: ne eklendi, ne değişti, neyin sözü verildi. Kırıcı değişiklik
 sessizce yapılamaz (master plan bölüm 23) — burada duyurulur.
 
+## 24 Aralık 2026 — E-postada şifresiz bağlantı tümüyle kapatılabilir (geliştirme)
+
+`smtp://` adresine `?starttls=required` eklenirse, sunucu aynı makinede olsa
+bile şifreli bağlantı kurulmadan parola, adres ya da ileti gönderilmez.
+Alan eklenmezse hiçbir şey değişmez; göç adımı yoktur.
+
+## 24 Aralık 2026 — HTTPS reddi nedenini söylüyor (geliştirme)
+
+`HTTP isteğini dene` hatasında `tür` `tls` ise `verisi` artık `neden` de
+taşır: `bilinmeyen_yayıncı`, `ad_uyuşmuyor`, `süresi_dolmuş`,
+`henüz_geçerli_değil`, `iptal`, `geçersiz_sertifika` ya da `el_sıkışma`.
+Klasik `adresinden gelen yanıt` kalıbı aynı nedeni hata metninin sonuna
+`[tls: …]` biçiminde ekler. Sertifika doğrulaması değişmedi. Göç gerekmez.
+`v1.1.0` kapsamında değildir; sonraki sürümle gelir.
+
 ## 24 Aralık 2026 — E-posta hatası artık nedenini söylüyor (geliştirme)
 
 `ileti göndermeyi dene` ve `ekli ileti göndermeyi dene` başarısız olduğunda

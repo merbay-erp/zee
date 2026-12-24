@@ -17,6 +17,8 @@ pub(super) use crate::kodlama::base64_kodla as base64;
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct EpostaAyari {
     pub implicit_tls: bool,
+    /// K-548: `?starttls=required`; loopback dahil şifresiz devam edilmez.
+    pub starttls_zorunlu: bool,
     pub konak: String,
     pub kapi: u16,
     pub kullanici: String,
@@ -83,11 +85,16 @@ impl EpostaAyari {
         }
         let mut gonderen = String::new();
         let mut gonderen_adi = String::new();
+        let mut starttls_zorunlu = false;
         for cift in sorgu.split('&').filter(|c| !c.is_empty()) {
             let (ad, deger) = cift.split_once('=').unwrap_or((cift, ""));
             match ad {
                 "from" => gonderen = yuzde_coz(deger)?,
                 "name" => gonderen_adi = yuzde_coz(&deger.replace('+', " "))?,
+                "starttls" if deger == "required" && !implicit_tls => starttls_zorunlu = true,
+                "starttls" => {
+                    return Err("starttls yalnız smtp:// ile ve required değeriyle".into())
+                }
                 _ => return Err(format!("e-posta bağlantısında bilinmeyen alan: {ad}")),
             }
         }
@@ -96,6 +103,7 @@ impl EpostaAyari {
         }
         Ok(Self {
             implicit_tls,
+            starttls_zorunlu,
             konak,
             kapi,
             kullanici: yuzde_coz(kullanici)?,
@@ -420,7 +428,7 @@ fn gonder_ic(
                 durum: durum.clone(),
             };
             oturum.komut("EHLO zee.invalid", &[250])?;
-        } else if !loopback {
+        } else if !loopback || ayar.starttls_zorunlu {
             durum.asama("tls");
             return Err(
                 "SMTP sunucusu STARTTLS sunmuyor; düz metin yalnız loopback hedefte kabul edilir"

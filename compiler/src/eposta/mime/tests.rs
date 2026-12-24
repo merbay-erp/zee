@@ -624,6 +624,7 @@ fn starttls_yeniden_ehlo_ve_auth_oncesinde_gercek_tls_kullanir() {
     let tls = builder.build().unwrap();
     let mut ayar = ayar();
     ayar.kapi = port;
+    ayar.starttls_zorunlu = true; // K-548: seçenek başarılı yükseltmeyi bozmaz
     let wire = ileti_kur(
         &ayar,
         &ileti(),

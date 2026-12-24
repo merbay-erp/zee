@@ -18,7 +18,11 @@ const KARAR: &str = "sonuc başarılıysa\n    \"ok\" yaz\ndeğilse\n    hata so
 enum Kalip {
     Duz,
     Ekli,
+    /// HTML gövdeli ve PDF ekli ileti.
+    PdfEkli,
 }
+
+const KALIPLAR: [Kalip; 3] = [Kalip::Duz, Kalip::Ekli, Kalip::PdfEkli];
 
 fn kaynak(kalip: Kalip) -> String {
     match kalip {
@@ -27,6 +31,9 @@ fn kaynak(kalip: Kalip) -> String {
         ),
         Kalip::Ekli => format!(
             "ekler boş liste olsun\nsonuc \"{ALICI}\" \"Konu\" \"Gövde\" \"<p>Gövde</p>\" \"\" ekler \"\" ile ekli ileti göndermeyi dene olsun\n{KARAR}"
+        ),
+        Kalip::PdfEkli => format!(
+            "ekler \"rapor.pdf\" listesi olsun\nsonuc \"{ALICI}\" \"Konu\" \"Gövde\" \"<p>Gövde</p>\" \"\" ekler \"\" ile ekli ileti göndermeyi dene olsun\n{KARAR}"
         ),
     }
 }
@@ -119,10 +126,11 @@ impl Proje {
         ));
         std::fs::create_dir(&yol).unwrap();
         std::fs::write(yol.join("ana.dil"), kaynak(kalip)).unwrap();
+        std::fs::write(yol.join("rapor.pdf"), b"%PDF-1.7\n%fixture\n%%EOF\n").unwrap();
         std::fs::write(
             yol.join("proje.dil"),
             format!(
-                "proje \"teslim-sonucu\" olsun\nsürüm \"0.1.0\" olsun\ngiriş \"ana.dil\" olsun\nyetkinlikler \"ağ\", \"yerel-ağ\" listesi olsun\nağ_hedefleri \"smtp://127.0.0.1:{kapi}\" listesi olsun\ne_posta_bağlantı_değişkeni \"ZEE_K545_SMTP\" olsun\n"
+                "proje \"teslim-sonucu\" olsun\nsürüm \"0.1.0\" olsun\ngiriş \"ana.dil\" olsun\nyetkinlikler \"ağ\", \"dosya-okuma\", \"yerel-ağ\" listesi olsun\nağ_hedefleri \"smtp://127.0.0.1:{kapi}\" listesi olsun\ne_posta_bağlantı_değişkeni \"ZEE_K545_SMTP\" olsun\n"
             ),
         )
         .unwrap();
@@ -174,7 +182,7 @@ fn kos(kalip: Kalip, betik: Betik, kimlikli: bool) -> String {
 }
 
 fn beklenen(sinif: &str, tur: &str, asama: &str, kod: Option<u16>) -> String {
-    let kod = kod.map_or(String::new(), |k| format!(",\"kod\":{k}"));
+    let kod = kod.map_or(String::new(), |k| format!(",\"kod\":\"{k}\""));
     format!("{sinif}\n{{\"kod\":\"C029\",\"mesaj\":\"MESAJ\",\"neden\":null,\"veri\":{{\"tür\":\"{tur}\",\"aşama\":\"{asama}\"{kod}}}}}\n")
 }
 
@@ -197,7 +205,7 @@ fn her_kalipta(
     asama: &str,
     kod: Option<u16>,
 ) {
-    for kalip in [Kalip::Duz, Kalip::Ekli] {
+    for kalip in KALIPLAR {
         assert_eq!(
             mesajsiz(&kos(kalip, betik, kimlikli)),
             beklenen(sinif, tur, asama, kod),
@@ -208,7 +216,7 @@ fn her_kalipta(
 
 #[test]
 fn kabul_edilen_ileti_basarilidir() {
-    for kalip in [Kalip::Duz, Kalip::Ekli] {
+    for kalip in KALIPLAR {
         assert_eq!(kos(kalip, OLAGAN, false), "ok\n", "{kalip:?}");
     }
 }
@@ -301,7 +309,7 @@ fn dinlemeyen_kapi_baglanti_hatasidir() {
         let dinleyici = TcpListener::bind("127.0.0.1:0").unwrap();
         dinleyici.local_addr().unwrap().port()
     };
-    for kalip in [Kalip::Duz, Kalip::Ekli] {
+    for kalip in KALIPLAR {
         let proje = Proje::yeni(kalip, kapi);
         assert_eq!(
             mesajsiz(&proje.calistir(&url(kapi, false))),
@@ -313,7 +321,7 @@ fn dinlemeyen_kapi_baglanti_hatasidir() {
 
 #[test]
 fn gecersiz_ayar_aga_cikmadan_reddedilir() {
-    for kalip in [Kalip::Duz, Kalip::Ekli] {
+    for kalip in KALIPLAR {
         let proje = Proje::yeni(kalip, 9);
         assert_eq!(
             mesajsiz(&proje.calistir("http://gecersiz.invalid/")),
@@ -359,4 +367,118 @@ fn kodlama_kapali_kume_disindaki_degeri_cozmez() {
     }
     let kodsuz = PostaHatasi::yeni("teslim_belirsiz", "kabul", None).kodla("");
     assert!(PostaHatasi::coz(&kodsuz.replace("|-", "|450")).is_none());
+}
+
+/// K-548: `?starttls=required` sunucusunun yükseltme anındaki davranışı.
+#[derive(Clone, Copy, Debug)]
+enum Yukseltme {
+    Duyurmaz,
+    Ret454,
+    Kopar,
+    GuvenilmezSertifika,
+}
+
+/// STARTTLS taklidi; şifresiz kanalda gördüğü komut adlarını döndürür.
+fn starttls_sunucusu(kip: Yukseltme) -> (u16, std::thread::JoinHandle<Vec<String>>) {
+    let dinleyici = TcpListener::bind("127.0.0.1:0").unwrap();
+    let kapi = dinleyici.local_addr().unwrap().port();
+    let is = std::thread::spawn(move || {
+        let (baglanti, _) = dinleyici.accept().unwrap();
+        baglanti
+            .set_read_timeout(Some(std::time::Duration::from_secs(10)))
+            .unwrap();
+        let mut yaz = baglanti.try_clone().unwrap();
+        let mut oku = BufReader::new(baglanti);
+        let mut komutlar = Vec::new();
+        let _ = yaz.write_all(b"220 fixture\r\n");
+        let mut satir = String::new();
+        loop {
+            satir.clear();
+            if oku.read_line(&mut satir).unwrap_or(0) == 0 {
+                return komutlar;
+            }
+            let komut = satir
+                .split_whitespace()
+                .next()
+                .unwrap_or("")
+                .to_ascii_uppercase();
+            komutlar.push(komut.clone());
+            match (komut.as_str(), kip) {
+                ("EHLO", Yukseltme::Duyurmaz) => {
+                    let _ = yaz.write_all(b"250-fixture\r\n250 AUTH PLAIN\r\n");
+                }
+                ("EHLO", _) => {
+                    let _ = yaz.write_all(b"250-STARTTLS\r\n250 AUTH PLAIN\r\n");
+                }
+                ("STARTTLS", Yukseltme::Ret454) => {
+                    let _ = yaz.write_all(b"454 fixture\r\n");
+                }
+                ("STARTTLS", Yukseltme::Kopar) => return komutlar,
+                ("STARTTLS", Yukseltme::GuvenilmezSertifika) => {
+                    let _ = yaz.write_all(b"220 fixture\r\n");
+                    let kimlik = native_tls::Identity::from_pkcs12(
+                        include_bytes!("fixtures/smtp-mime/server.p12"),
+                        "zee-fixture",
+                    )
+                    .unwrap();
+                    let kabul = native_tls::TlsAcceptor::new(kimlik).unwrap();
+                    // İstemci fixture kökünü tanımaz; el sıkışma kurulmamalıdır.
+                    assert!(kabul.accept(oku.into_inner()).is_err());
+                    return komutlar;
+                }
+                // Şifresiz kanalda başka komut gelirse yanıtla ki sızıntı kayda geçsin.
+                _ => {
+                    let _ = yaz.write_all(b"250 fixture\r\n");
+                }
+            }
+        }
+    });
+    (kapi, is)
+}
+
+fn zorunlu_starttls_kos(kalip: Kalip, kip: Yukseltme, secenek: &str) -> (String, Vec<String>) {
+    let (kapi, is) = starttls_sunucusu(kip);
+    let proje = Proje::yeni(kalip, kapi);
+    let cikti = proje.calistir(&format!("{}{secenek}", url(kapi, true)));
+    (cikti, is.join().unwrap())
+}
+
+#[test]
+fn zorunlu_starttls_loopbackte_sifresiz_devam_etmez() {
+    for kalip in KALIPLAR {
+        for kip in [
+            Yukseltme::Duyurmaz,
+            Yukseltme::Ret454,
+            Yukseltme::Kopar,
+            Yukseltme::GuvenilmezSertifika,
+        ] {
+            let (cikti, komutlar) = zorunlu_starttls_kos(kalip, kip, "&starttls=required");
+            assert!(!cikti.starts_with("ok"), "{kalip:?} {kip:?}: {cikti}");
+            assert!(
+                cikti.contains("\"aşama\":\"tls\""),
+                "{kalip:?} {kip:?}: {cikti}"
+            );
+            // Kimlik, zarf ve ileti şifresiz kanala hiç çıkmaz; şifresiz tekrar yoktur.
+            let beklenen: &[&str] = match kip {
+                Yukseltme::Duyurmaz => &["EHLO"],
+                _ => &["EHLO", "STARTTLS"],
+            };
+            let gorulen: Vec<&str> = komutlar
+                .iter()
+                .map(String::as_str)
+                .filter(|komut| *komut != "QUIT")
+                .collect();
+            assert_eq!(gorulen, beklenen, "{kalip:?} {kip:?}");
+        }
+    }
+}
+
+#[test]
+fn starttls_secenegi_verilmezse_loopback_istisnasi_surer() {
+    // Geriye uyumluluk: seçenek yokken loopback'te duyurusuz sunucu eskisi gibi çalışır.
+    let (cikti, komutlar) = zorunlu_starttls_kos(Kalip::Duz, Yukseltme::Duyurmaz, "");
+    assert!(
+        komutlar.iter().any(|komut| komut == "AUTH"),
+        "{cikti} {komutlar:?}"
+    );
 }

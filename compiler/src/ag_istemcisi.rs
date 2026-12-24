@@ -113,7 +113,7 @@ pub fn getir_bayt(
     let mut yanit = agent
         .get(url)
         .call()
-        .map_err(|hata| format!("HTTP isteği başarısız: {}", hata))?;
+        .map_err(|hata| tasima::klasik_metin(&hata))?;
     let durum = i64::from(yanit.status().as_u16());
     let govde = govdeyi_sinirli_oku(yanit.body_mut(), azami_govde_bayti)?;
     Ok((durum, govde))

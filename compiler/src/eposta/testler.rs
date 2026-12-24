@@ -14,6 +14,16 @@ fn baglanti_urlsi_cozulur() {
     let duz = EpostaAyari::ayristir("smtp://u:p@127.0.0.1:2525?from=a@b.c").unwrap();
     assert!(!duz.implicit_tls);
     assert_eq!(duz.kapi, 2525);
+    assert!(!duz.starttls_zorunlu, "seçenek verilmedikçe eski davranış");
+    let zorunlu = "smtp://u:p@127.0.0.1:2525?from=a@b.c&starttls=required";
+    assert!(EpostaAyari::ayristir(zorunlu).unwrap().starttls_zorunlu);
+    for bozuk in [
+        "smtp://u:p@x?from=a@b.c&starttls=optional",
+        "smtp://u:p@x?from=a@b.c&starttls=",
+        "smtps://u:p@x?from=a@b.c&starttls=required",
+    ] {
+        assert!(EpostaAyari::ayristir(bozuk).is_err(), "{bozuk}");
+    }
     assert!(EpostaAyari::ayristir("http://u:p@x?from=a@b.c").is_err());
     assert!(
         EpostaAyari::ayristir("smtps://u:p@x").is_err(),

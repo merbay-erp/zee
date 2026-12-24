@@ -193,7 +193,8 @@ fn eposta_sonucu(sonuc: Result<i64, String>, maske: impl Fn(&str) -> String) -> 
                     ("aşama".to_string(), Deger::Metin(hata.asama.into())),
                 ];
                 if let Some(kod) = hata.kod {
-                    veri.push(("kod".to_string(), Deger::TamSayi(i64::from(kod))));
+                    // `verisi` Metin sözlüğüdür (spec/15); kod da Metin taşınır.
+                    veri.push(("kod".to_string(), Deger::Metin(kod.to_string())));
                 }
                 Deger::hatali_sonuc("C029", maske(gorunen), veri)
             }

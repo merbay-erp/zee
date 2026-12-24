@@ -28,7 +28,7 @@ Bu rapor K-171/ADR-065 kapısının güncel görünümüdür. Madde; `spec/` alt
 | `spec/20-ifade-grameri.md` | 9 | 9 | 0 | 0 |
 | `spec/21-deterministik-io-izi.md` | 6 | 6 | 0 | 0 |
 | `spec/22-deterministik-io-profili.md` | 5 | 4 | 1 | 0 |
-| `spec/23-yetkinlik-ve-outbound-guvenligi.md` | 62 | 56 | 3 | 3 |
+| `spec/23-yetkinlik-ve-outbound-guvenligi.md` | 64 | 57 | 4 | 3 |
 | `spec/24-kaynak-guvenlik-profili.md` | 12 | 12 | 0 | 0 |
 | `spec/25-postgresql-veri-erisimi.md` | 14 | 13 | 0 | 1 |
 | `spec/26-binary-yukleme-ve-dosya-yasam-dongusu.md` | 84 | 74 | 4 | 6 |
@@ -37,7 +37,7 @@ Bu rapor K-171/ADR-065 kapısının güncel görünümüdür. Madde; `spec/` alt
 | `spec/29-test-kapsami.md` | 5 | 5 | 0 | 0 |
 | `spec/30-editor-analizi-ve-lint.md` | 13 | 12 | 0 | 1 |
 | `spec/31-dns-ve-posta-kimlik-dogrulama.md` | 45 | 42 | 0 | 3 |
-| **Toplam** | **597** | **553** | **14** | **30** |
+| **Toplam** | **599** | **554** | **15** | **30** |
 
 ## Kısmi kanıtlı maddeler
 
@@ -46,6 +46,7 @@ Bu rapor K-171/ADR-065 kapısının güncel görünümüdür. Madde; `spec/` alt
 - `spec/15-yapilandirilmis-hata-degeri.md#30fd5391835c896c` — TANIMLI (K-462): PostgreSQL hatası (C025) `hata_sinifi` taşıyorsa `db.re… — K-462 ve K-472. C025 ve SQLSTATE sınıfları birim testinde, programın C025 üretmesi dil testinde sınanır. Canlı PostgreSQL kanıtı açık.
 - `spec/18-paket-yayini.md#2af407978947e1d4` — Üretici dört dosyayı yazmadan önce bütün kümeyi tüketici doğrulayıcıyla … — Yazmadan önce tam doğrulama ve yarım küme reddi kanıtlı; süreç çökmesi ortasında yarım küme senaryosu enjekte edilmiyor (söz de verilmiyor).
 - `spec/22-deterministik-io-profili.md#d68db0760744fd45` — Profilin bu gözlemlerinden birini kıran değişiklik yeni profil kimliği, … — Snapshot gözlem değişikliğini yakalar; yeni profil kimliği/RFC zorunluluğu süreç kuralıdır, makinece yalnız snapshot farkıyla görünür.
+- `spec/23-yetkinlik-ve-outbound-guvenligi.md#71e173dd906a6963` — TANIMLI (K-546): `tür` `tls` olduğunda `verisi` ayrıca `neden` taşır: `b… — Bilinmeyen yayıncı ve ad uyuşmazlığı gerçek ikili ve loopback TLS sunucusuyla; süre, iptal ve el sıkışma eşlemesi yalnız birim düzeyinde.
 - `spec/23-yetkinlik-ve-outbound-guvenligi.md#efdf4171bca6c987` — ZORUNLU (K-545, RFC-0056): Düz metin, bağlantılı ve ekli ileti kalıpları… — Bağlantılı kalıp aynı adaptör yolunu kullanır ama ayrı vakası yok; `tls`, `ek_reddi` ve `sınır` türleri ile `tls` aşaması uçtan uca sınanmadı.
 - `spec/23-yetkinlik-ve-outbound-guvenligi.md#ceaccb06a348ecd4` — YASAK (K-545): Sunucunun yanıt metni, hedef adres, alıcı, konu, gövde, k… — Her vakada sunucu metni, parola, alıcı ve hedef adres çıktıda aranır. Yeniden gönderimin olmadığı ayrı bir vakayla ölçülmedi; taşıyıcıda tekrar döngüsü yoktur.
 - `spec/23-yetkinlik-ve-outbound-guvenligi.md#591e270023c9b87c` — ZORUNLU: Bağlanma `min(Zee son tarihi, 30 sn)` ile sınırlıdır. Görev baş… — K-397: görev başına tek bağlantı, dinleyicide ret, eşzamanlı görev kapatma kanıtlı; 30 sn bağlanma tavanı ve 16 bağlantı sınırı kod sabitidir (ag_satiri), ayrı zaman/sınır testi yok.

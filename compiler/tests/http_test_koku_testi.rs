@@ -47,6 +47,8 @@ değilse
     hatanın kodu yaz
     veri hatanın verisi olsun
     verinin "tür" değeri yaz
+    veride "neden" varsa
+        verinin "neden" değeri yaz
     hata yaz
 "#
             ),
@@ -136,20 +138,41 @@ fn gercek_cli_bildirilen_ca_ve_dogru_adla_baglanir() {
 
 #[test]
 fn bildirimsiz_yabanci_ca_ve_yanlis_ad_tls_hatasidir() {
-    let bekle = |origin: &str, kok: &str| {
+    // K-546: neden kapalı kümedendir; sertifika içeriği çıktıya girmez.
+    let bekle = |origin: &str, kok: &str, neden: &str| {
         let satirlar = Proje::yeni(origin, kok, 5000).satirlar();
-        assert_eq!(satirlar[..2], ["C018", "tls"], "{kok}: {satirlar:?}");
+        assert_eq!(satirlar[..3], ["C018", "tls", neden], "{kok}: {satirlar:?}");
+        assert!(!satirlar.join("\n").contains("zee-fixture"), "{satirlar:?}");
     };
     let origin = format!("https://127.0.0.1:{}", sunucu(V4, TAMAM, 0));
-    bekle(&origin, "");
+    bekle(&origin, "", "bilinmeyen_yayıncı");
     let origin = format!("https://127.0.0.1:{}", sunucu(V4, TAMAM, 0));
-    bekle(&origin, &kok(&origin, "yabanci.pem"));
+    bekle(&origin, &kok(&origin, "yabanci.pem"), "bilinmeyen_yayıncı");
     // Sertifika ::1 adını taşımaz; doğru CA yanlış adı kurtarmaz.
     if TcpListener::bind((Ipv6Addr::LOCALHOST, 0)).is_ok() {
         let kapi = sunucu(IpAddr::V6(Ipv6Addr::LOCALHOST), TAMAM, 0);
         let origin = format!("https://[::1]:{kapi}");
-        bekle(&origin, &kok(&origin, "ca.pem"));
+        bekle(&origin, &kok(&origin, "ca.pem"), "ad_uyuşmuyor");
     }
+}
+
+/// K-546: klasik GET yakalanamayan C018 verir; eski metin korunur, sonuna
+/// kapalı kümeden neden eklenir.
+#[test]
+fn klasik_get_tls_reddinde_nedeni_metnin_sonuna_ekler() {
+    let origin = format!("https://127.0.0.1:{}", sunucu(V4, TAMAM, 0));
+    let proje = Proje::yeni(&origin, "", 5000);
+    std::fs::write(
+        proje.0.join("ana.dil"),
+        format!("cevap \"{origin}/\" adresinden gelen yanıt olsun\ncevabın durum kodu yaz\n"),
+    )
+    .expect("ana.dil");
+    let cikti = proje.calistir();
+    assert!(!cikti.status.success());
+    let hata = String::from_utf8_lossy(&cikti.stderr);
+    assert!(hata.contains("C018"), "{hata}");
+    assert!(hata.contains("HTTP isteği başarısız: "), "{hata}");
+    assert!(hata.contains("[tls: bilinmeyen_yayıncı]"), "{hata}");
 }
 
 /// Kök yalnız bildirilen origin'indir: aynı makinedeki öteki kapı ona güvenmez.

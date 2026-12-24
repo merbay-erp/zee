@@ -56,7 +56,7 @@ sonuç başarısızsa
 `aşama` gönderimin durduğu adımdır: `hazırlık`, `bağlantı`, `tls`, `kimlik`,
 `gönderen`, `alıcı`, `veri`, `kabul`. `kod` yalnız `geçici_ret` ve
 `kalıcı_ret` için bulunur ve sunucunun 400–599 arasındaki üç basamaklı
-yanıt kodudur.
+yanıt kodudur. `verisi` Metin sözlüğü olduğundan Metin olarak taşınır.
 
 Kurallar:
 
@@ -71,6 +71,12 @@ Kurallar:
 
 `tür` taşımayan C029 (sınıflandırmayan adaptör) artık `geçici` değil
 `belirsiz`dir. Yerel adaptör her hatayı sınıflandırır.
+
+## K-548 eki — zorunlu yükseltme
+
+`smtp://` adresi `starttls=required` alanını taşırsa loopback istisnası
+kalkar; yükseltme kurulamazsa hata `aşama` `tls` ile döner ve şifresiz kanala
+`EHLO` ile `STARTTLS` dışında komut çıkmaz (spec/23).
 
 ## Dilim B — kararlı ileti kimliği (açık)
 

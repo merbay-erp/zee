@@ -562,7 +562,7 @@ fn gonder_ic(
                 durum: durum.clone(),
             };
             oturum.komut("EHLO zee.invalid", &[250])?;
-        } else if !adres.ip().is_loopback() {
+        } else if ayar.starttls_zorunlu || !adres.ip().is_loopback() {
             durum.asama("tls");
             return Err("STARTTLS zorunlu".into());
         }

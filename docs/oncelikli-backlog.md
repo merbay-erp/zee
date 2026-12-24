@@ -1,5 +1,49 @@
 # zee — V1 öncesi öncelikli mühendislik backlog'u
 
+## K-548 · 24 Aralık 2026 · Zorunlu STARTTLS seçeneği (ürün L)
+
+**KAPANDI (yerel dal).** Ürün L'nin yerel denemesinde `smtp://` adresi,
+STARTTLS duyurmayan loopback sunucusunda şifresiz devam etti; bu spec/23'teki
+loopback istisnasıdır, loopback dışında yükseltme zaten zorunludur (yerel ağ
+adresinde ölçüldü: sunucu yalnız `EHLO` aldı). İstisnayı kapatmak isteyen
+program için `?starttls=required` eklendi; verilmezse davranış aynıdır.
+Kanıt: `smtp_teslim_sonucu_testi` (duyuru yok, 454, kopma, güvenilmeyen
+sertifika; üç ileti kalıbı; şifresiz kanalda yalnız `EHLO`/`STARTTLS`
+görülür), `eposta` birim testleri (ayrıştırma, başarılı yükseltme).
+Açık: süresi dolmuş sertifikayla uçtan uca vaka yok.
+
+## K-547 · 24 Aralık 2026 · Ürün L'nin açık kalan istekleri
+
+**AÇIK; sahip kararı bekler.** Ürün L'nin görev belgesindeki dört başlıktan
+K-545 ve K-546 dışında kalanlar. Hiçbiri bu dalda uygulanmadı.
+
+| İstek | Bugünkü durum | Neden açık |
+|---|---|---|
+| Kararlı ileti kimliği | Her gönderim yeni `Message-ID` üretir | Yeni kalıp ister (RFC-0056 Dilim B); freeze altında dilbilgisi eşiği |
+| Güvenilir kökten statik dosya (JS, CSS, SVG, WOFF2) | Türlü metin yanıtı bu türlerde `S037` verir | İçerik türü kaydı betik ve SVG'yi bilinçli dışlar (ADR-163); önbellek, ETag, sıkıştırma ve kök sınırı ayrı RFC ister |
+| Yerel oran sınırı tanısı | Giriş kovası 429 yanıtı `Retry-After` taşır (K-533) | K-544; ADR-089 değişikliği sahip kararı |
+| Yerleşik zamanlayıcı ve XML okuyucu | Ürün işletim sistemi zamanlayıcısı ve PostgreSQL `XMLTABLE` kullanıyor | Ürün belgesi bunları isteğe bağlı sayıyor; kanıtlı sürtünme yok |
+| Sunucunun göndermediği ara sertifika | Ret doğru; `neden` `bilinmeyen_yayıncı` (K-546) | AIA ile getirme ya da platform doğrulayıcısı güvenlik kararı ve yeni bağımlılık |
+
+## K-546 · 24 Aralık 2026 · HTTPS reddinin alt nedeni (ürün L)
+
+**Kapandı; sunucu zinciri konusu ürün tarafında kapandı.** Ürün L'nin kur
+işçisi resmî bülten adresinde yalnız `tls` görüyor, nedenini ayıramıyordu.
+`HTTP isteğini dene` hatası `tür` `tls` iken kapalı kümeden `neden` taşır;
+klasik GET aynı nedeni C018 metninin sonuna ekler (spec/23, RFC-0049 eki).
+Doğrulama, güven kökleri ve bağımlılıklar değişmedi.
+
+Ölçüm (24 Aralık 2026): bülten sunucusu sabah yalnız yaprak sertifikayı
+gönderiyordu ve ret doğruydu; öğleden itibaren üç sertifikalık tam zinciri
+gönderiyor. Aynı gün hem bu dal hem eski kurulu sürüm iki GET yolundan 200
+aldı. Dilde değişiklik gerekmeden çözüldü; ürünün yedek yolu kaldırılabilir.
+
+Kanıt: `http_test_koku_testi` (bilinmeyen yayıncı, ad uyuşmazlığı, klasik
+GET metni), `ag_istemcisi` birim testi. Süresi dolmuş ve iptal edilmiş
+sertifika uçtan uca sınanmadı; eşleme birim düzeyindedir. Sunucunun
+göndermediği ara sertifikayı tamamlamak (AIA ya da platform doğrulayıcısı)
+kapsam dışıdır ve ayrı güvenlik kararı ister.
+
 ## K-545 · 24 Aralık 2026 · SMTP teslim sonucu (ürün L)
 
 **Dilim A kapandı; Dilim B açık.** Ürün L dogfood kayıt defterine alındı

@@ -1,5 +1,17 @@
 # Syntax karar günlüğü
 
+## K-548 — Zorunlu STARTTLS seçeneği (24 Aralık 2026)
+
+Ürün L `smtp://` adresinin loopback'te şifresiz devam ettiğini bildirdi. Bu
+tanımlı istisnaydı; geriye uyumlu `?starttls=required` alanı eklendi. Yeni
+kalıp ya da tanı yok; yalnız bağlantı adresi ayrıştırıcısı ve iki gönderici.
+
+## K-546 — HTTPS reddinin alt nedeni (24 Aralık 2026)
+
+Ürün L'nin kur indirmesi sunucunun eksik zincir gönderdiği saatlerde `tür=tls`
+ile reddedildi ve neden ayırt edilemedi. `neden` alanı kapalı kümeyle eklendi;
+doğrulama gevşetilmedi.
+
 ## K-545 — SMTP teslim sonucu (24 Aralık 2026)
 
 Sahip kararı: ürün L dogfood ürünü olarak kaydedildi; ilk iş SMTP teslim
