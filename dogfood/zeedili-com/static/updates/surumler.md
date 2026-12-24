@@ -65,6 +65,9 @@ macOS'un kendi openssl'i yetmez ve Windows için ayrı betik yoktur.
 `dil yeni` şablonuyla karşılaştırıldı; çıktılar aynıdır. Adımlar artık
 komutların kurulum klasörünün PATH içinde olduğunu varsaydığını söyler.
 
+Ana sayfanın sondaki çağrısı hazır paketin hangi sistemler için bulunduğunu
+da söyler: Linux x86_64, macOS arm64 ve Windows x64.
+
 ## 24 Aralık 2026 — v1.1.0 hazırlanıyor (geliştirme)
 
 Kaynak ağacı 1.1.0'a geçti. `v1.1.0`, `v1.0.5`ten sonra birleşen düzeltmeleri
