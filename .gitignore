@@ -39,6 +39,13 @@ dogfood/kelime-avi/kaynak/skorlar.txt
 # K-232: exact public-password localhost SMTP test identity only.
 !compiler/tests/fixtures/smtp-mime/server.p12
 
+# K-546: herkesçe bilinen parolalı loopback HTTPS zincir sınama kimlikleri; tam yol.
+!compiler/tests/fixtures/http-tls-zincir/tam.p12
+!compiler/tests/fixtures/http-tls-zincir/eksik-ara.p12
+!compiler/tests/fixtures/http-tls-zincir/yanlis-ad.p12
+!compiler/tests/fixtures/http-tls-zincir/suresi-dolmus.p12
+!compiler/tests/fixtures/http-tls-zincir/henuz-gecerli-degil.p12
+
 # K-267: Python çalışma zamanı önbellekleri kaynak/kanıt değildir.
 __pycache__/
 *.pyc
