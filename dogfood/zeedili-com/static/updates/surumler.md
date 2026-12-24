@@ -37,6 +37,12 @@ kanıtı olmadığını söyler. Varsayılan `Restricted` yürütme ilkesinin be
 Bölümün giriş cümlesi de beta denemeleri yerine `v1.0.5` paketlerinin üç
 sistemde sınandığını ve daha eski sistemlerin denenmediğini söyler.
 
+Editör bölümü `dillsp` ikilisinin hazır paketle geldiğini, VS Code
+eklentisinin ise pakette ve Marketplace'te bulunmadığını söyler; eklenti
+0.2.0 macOS arm64 `dillsp` 1.0.5 ikilisiyle sınandı, gerçek VS Code içinde
+denenmedi. Kurulumsuz bölümü tarayıcıdaki derleyicinin sitenin kaynağından
+üretildiğini ve indirilen paketle aynı sürüm olmayabileceğini ekler.
+
 ## 24 Aralık 2026 — v1.1.0 hazırlanıyor (geliştirme)
 
 Kaynak ağacı 1.1.0'a geçti. `v1.1.0`, `v1.0.5`ten sonra birleşen düzeltmeleri
