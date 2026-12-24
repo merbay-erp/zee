@@ -46,6 +46,11 @@ dogfood/kelime-avi/kaynak/skorlar.txt
 !compiler/tests/fixtures/http-tls-zincir/suresi-dolmus.p12
 !compiler/tests/fixtures/http-tls-zincir/henuz-gecerli-degil.p12
 
+# K-552: herkesçe bilinen parolalı loopback SMTP sınama kimlikleri; tam yol.
+!compiler/tests/fixtures/smtp-test-koku/gecerli.p12
+!compiler/tests/fixtures/smtp-test-koku/yanlis-ad.p12
+!compiler/tests/fixtures/smtp-test-koku/suresi-dolmus.p12
+
 # K-267: Python çalışma zamanı önbellekleri kaynak/kanıt değildir.
 __pycache__/
 *.pyc
