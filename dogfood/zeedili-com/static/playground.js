@@ -124,7 +124,7 @@
       await navigator.clipboard.writeText(url.href);
       setEngineStatus('Bağlantı kopyalandı', 'ready');
     } catch (_) {
-      setEngineStatus('Bağlantı adres çubuğunda', 'ready');
+      setEngineStatus('Pano kullanılamadı; bağlantı adres çubuğunda', 'error');
     }
   }
 
@@ -136,6 +136,17 @@
     link.download = `${downloadName}.dil`;
     link.click();
     URL.revokeObjectURL(url);
+    setEngineStatus(`${link.download} indirildi`, 'ready');
+  }
+
+  // Adres çubuğunda #ders-N elle değişince de o ders açılır. Geçersiz ya da
+  // aralık dışı çapa açık dersi değiştirmez; #kod=… yalnız açılışta okunur.
+  function lessonFromHash() {
+    const match = /^#ders-(\d+)$/.exec(location.hash);
+    if (!match) return;
+    const index = Number(match[1]) - 1;
+    if (index < 0 || index >= lessons.length || index === current) return;
+    showLesson(index, {updateHash: false});
   }
 
   path.replaceChildren(...lessons.map((lesson, index) => {
@@ -160,11 +171,12 @@
       setEngineStatus('Kod kopyalandı', 'ready');
     } catch (_) {
       editor.textarea.select();
-      setEngineStatus('Kod seçildi; kopyalayabilirsin', 'ready');
+      setEngineStatus('Pano kullanılamadı; kod seçildi, elle kopyala', 'error');
     }
   });
   $('#zee-download').addEventListener('click', download);
   $('#zee-share').addEventListener('click', share);
+  window.addEventListener('hashchange', lessonFromHash);
   document.addEventListener('keydown', event => {
     if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
       event.preventDefault();

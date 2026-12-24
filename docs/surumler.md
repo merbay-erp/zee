@@ -152,6 +152,13 @@ hazır paketin kurduğu klasörü ve varsayılan `dil.lspYolu` değerini anlatı
 JetBrains şablonu belgesi, kabul kayıtlarının Ekim 2026 kaynaklarına ait
 olduğunu ve kararlı sürüm ikilileriyle IDE denemesi yapılmadığını söyler.
 
+Deneme sayfasında (`/playground/`) üç düzeltme yapıldı. Adres çubuğundaki
+`#ders-N` çapası elle değişince o ders açılır; geçersiz ya da aralık dışı çapa
+açık dersi değiştirmez. Ders noktalarının dokunma alanı en az 44 CSS pikseline
+çıktı; görünen yıldız aynı boyda kaldı. Kopyala, Paylaş ve `.dil indir`
+sonucu durum satırına yazar ve ekran okuyucuya duyurulur; pano
+kullanılamazsa durum satırı bunu hata olarak söyler.
+
 ## 24 Aralık 2026 — v1.1.0 hazırlanıyor (geliştirme)
 
 Kaynak ağacı 1.1.0'a geçti. `v1.1.0`, `v1.0.5`ten sonra birleşen düzeltmeleri
