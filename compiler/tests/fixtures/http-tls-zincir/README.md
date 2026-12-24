@@ -36,6 +36,14 @@ gelir.
 bu kümede iptal edilmiş sertifika yoktur. Eşleme yalnız birim düzeyinde
 sınanır (`compiler/src/ag_istemcisi/tasima_testleri.rs`).
 
+## Windows
+
+Windows'ta sınama sunucusu kimlik dosyasındaki ara sertifikayı istemciye
+göndermez. Bu yüzden zincirin tam gönderildiği iki vaka (`tam.p12` ile 200,
+`yanlis-ad.p12` ile `ad_uyuşmuyor`) Windows'ta yok sayılır; ikisi Linux ve
+macOS'ta koşar. Öteki vakalar üç platformda da koşar. Kısıt sınama
+sunucusundadır; istemcinin doğrulaması platforma göre değişmez.
+
 ## Yenileme
 
 `bash uret.sh <boş klasör>` kümeyi OpenSSL 3.4 ya da yenisiyle yeniden

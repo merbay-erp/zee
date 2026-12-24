@@ -422,8 +422,16 @@ fn starttls_sunucusu(kip: Yukseltme) -> (u16, std::thread::JoinHandle<Vec<String
                     )
                     .unwrap();
                     let kabul = native_tls::TlsAcceptor::new(kimlik).unwrap();
-                    // İstemci fixture kökünü tanımaz; el sıkışma kurulmamalıdır.
-                    assert!(kabul.accept(oku.into_inner()).is_err());
+                    // İstemci fixture kökünü tanımaz. Sertifikayı el sıkışma içinde
+                    // (macOS, Linux) ya da hemen ardından (Windows) reddeder; iki
+                    // durumda da şifreli kanaldan tek bayt gelmemelidir.
+                    if let Ok(mut kanal) = kabul.accept(oku.into_inner()) {
+                        let mut bayt = [0u8; 1];
+                        assert!(!matches!(
+                            std::io::Read::read(&mut kanal, &mut bayt),
+                            Ok(1..)
+                        ));
+                    }
                     return komutlar;
                 }
                 // Şifresiz kanalda başka komut gelirse yanıtla ki sızıntı kayda geçsin.
