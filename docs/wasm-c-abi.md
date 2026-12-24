@@ -16,6 +16,8 @@ compiler'ın tarayıcıdaki tek güvenli giriş/çıkış yüzeyidir.
 | `dil_bellek_ayir(n)` | pointer | `n > 0` kayıtlı girdi tamponu; reddedilirse null. |
 | `dil_calistir(kp, kn, gp, gn, tohum)` | pointer | Kayıtlı girdileri kopyalar; uzunluk-önekli sahipli sonuç veya tahsis edilemezse null. |
 | `dil_sonuc_tamponu_uzunlugu(p)` | byte sayısı | Yalnız canlı sonuç kaydının başlık dahil exact boyu; diğer her şeyde `0`. |
+| `dil_sonuc_durumu(p)` | `u32` | Canlı sonuç kaydının durumu: `0` başarılı, `1` derleme ya da çalışma tanısı, `2` playground sınır hatası, `3` ABI reddi. Diğer her pointer için `4294967295`. (K-531) |
+| `dil_sonuc_tani_baslangici(p)` | byte sayısı | Sonuç gövdesinde tanının başladığı konum; öncesi programın kendi çıktısıdır. Tanı yoksa gövde boyuna eşittir; canlı sonuç kaydı olmayan pointer için `0`. (K-531) |
 | `dil_bellek_birak(p, n)` | `u32` | Exact canlı kayıt bırakıldıysa `1`, reddedildiyse `0`; `(null, 0)` başarılı no-op. |
 
 WASM32'de pointer ve `usize` i32, tohum i64'tür. JavaScript i64 için `BigInt`
@@ -35,6 +37,12 @@ memory ofsetine çevirir.
 4. Sonuç null değilse kayıtlı toplamı sorgula. Toplam en az dört ve linear
    memory içinde olmalıdır. İlk dört little-endian byte `toplam - 4` olmalı;
    kalan byte'lar strict UTF-8 çözülmelidir.
+   Sonucu bırakmadan önce `dil_sonuc_durumu` ve `dil_sonuc_tani_baslangici`
+   okunur. Host hata durumunu YALNIZ bu koddan belirler; gövde metninde
+   "HATA" gibi bir dizgi aramaz. Durum `0` iken tanı başlangıcı gövde boyuna
+   eşit olmalı, hiçbir durumda gövde boyunu aşmamalıdır; aksi sözleşme
+   ihlalidir. Gövdenin tanı başlangıcından önceki bölümü program çıktısı,
+   sonrası tanı olarak ayrı gösterilir.
 5. Kaynak, girdi ve sonuç tamponlarının her birini kendi exact boyuyla bir kez
    bırak. `0` sonucu host/ABI sözleşme ihlalidir; sessizce geçilmez.
 

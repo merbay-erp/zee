@@ -444,6 +444,7 @@ test "kare doğru hesaplanır"
     kare 4 için karesini hesapla olsun
     kare 16 ya eşit olmalı
     kare 17 ye eşit olmamalı        # olumsuz doğrulama (K-071)
+    çıktı "Sonuç: " ile kare olsun
     çıktı "16" içermeli             # metin içerme doğrulaması
 ```
 
@@ -460,8 +461,10 @@ satırlar "siir.txt" dosyasının satırları olsun
 "günlük.txt" dosyasına "Yarın da güzel olsun" ekle
 
 tablo "notlar.csv" dosyasından okunan tablo olsun
+toplam 0 olsun
 tablodaki her satır için                       # hücreler METİN (K-062)
-    puan satırın "not" değerinin sayısı olsun  # sayıya bilinçli çevir
+    hücre satırın "not" değeri olsun
+    puan hücrenin sayısı olsun                 # sayıya bilinçli çevir
     toplamı puanla artır
 
 kişi "kisi.json" dosyasından okunan veri olsun
@@ -748,6 +751,8 @@ GET "/giris" adresine istek geldiğinde
 POST "/giris-yap" adresine istek geldiğinde
     herkese açık
     "parola" alanı gerekli
+    verilen isteğin "parola" değeri olsun
+    parola_özeti "$argon2id$..." olsun     # kayıtlı Argon2id PHC özeti; gerçekte veriden okunur
     verilen parola_özeti ile doğrulanıyorsa
         "Zeynep" kullanıcısını "yönetici" rolüyle oturuma al
 
@@ -939,10 +944,17 @@ her argüman için
 
 Her tanı: **kod + Türkçe açıklama + konum + öneri**. Örnek:
 
-```
+```text
 HATA T036
+
 "deneme" başarısız olabilir: değeri ancak "başarılıysa" dalında alınır.
-Öneri: Önce kontrol et: deneme başarılıysa
+
+3 | denemenin değeri yaz
+    ^^^^^^^^^^^^^^^^
+
+Öneri:
+Önce kontrol et: deneme başarılıysa
+
 Ayrıntı için: dil hata T036
 ```
 
@@ -962,13 +974,16 @@ cinsindedir.
 | `dil çalıştır --güvenli <dosya\|proje>` | çocuk modu: ağ kapalı, dosyalar klasörle sınırlı |
 | `dil iz kaydet <iz> <program> [argümanlar]` | gerçek koşunun bütün runtime IO protokolünü atomik kaydeder |
 | `dil iz oynat <iz> <program>` | kaydı dış etki uygulamadan birebir yeniden oynatır |
-| `dil dene <dosya\|proje>` | testleri koşar |
-| `dil biçimle <dosya\|proje>` | tek kaynağı veya bütün projeyi resmi biçime getirir |
+| `dil dene <dosya\|proje>` | testleri koşar; `--sıkı` test yoksa ya da koşulmayan test varsa başarısız biter |
+| `dil biçimle [--denetle] <dosya\|proje>` | tek kaynağı veya bütün projeyi resmi biçime getirir; `--denetle` yazmadan biçim farkını bulur |
 | `dil denetle <dosya\|proje>` | çalıştırmadan bütün hataları listeler (`--json`) |
-| `dil göçür [proje]` | bildirilmiş yerel PostgreSQL migration'larını uygular |
+| `dil göçür [--durum\|--kuru] [proje]` | bildirilmiş yerel PostgreSQL migration'larını uygular; `--durum` geçmişi, `--kuru` bekleyen planı veritabanına yazmadan gösterir |
+| `dil kilitle [proje]` | bütün bağımlılıkları sürüm ve içerik özetiyle sabitler |
+| `dil paketler [proje]` | doğrudan ve geçişli paket grafiğini gösterir |
 | `dil hata <kod>` | hata kodunu açıklar |
 | `dil belge <birim>` | birimin işlemlerini listeler |
 | `dil morfoloji [kelime\|--uyumluluk]` | sürümlü ek tablosunu, bütün kök+ek çözümlerini veya immutable semantic kaydı gösterir |
+| `dil sürüm [--json]` | sürümü, kaynak kimliğini, tarihi ve kanalı gösterir |
 
 IO izi kullanıcı girdisi, dosya/ağ gövdesi, argüman, çerez veya token
 taşıyabilir; hex alanları şifreli değildir. `*.zee-io-izi` Git dışında tutulur

@@ -40,9 +40,10 @@ atlanmaz.
    K-515 ile proje sahibi 20 Aralık 2026'da bu kararları aynı kapsamla
    `v1.0.1` için, K-517 ile 21 Aralık 2026'da `v1.0.2` için,
    K-518 ve K-522 ile aynı gün `v1.0.3` ve `v1.0.4` için, K-524 ile
-   22 Aralık 2026'da `v1.0.5` için onayladı.
+   22 Aralık 2026'da `v1.0.5` için, K-543 ile 24 Aralık 2026'da
+   `v1.1.0` için onayladı.
    `v1.0.0`–`v1.0.4` etiketleri yayınsız kaldı; aşağıdaki maddeler ilk
-   kararlı sürüm `v1.0.5` için uygulanır.
+   kararlı sürüm `v1.0.5` ve ardından `v1.1.0` için uygulanır.
 
    - K-502 ile asgari hedefler Ubuntu 24.04 x86_64, macOS 15 arm64
      ve Windows 10 22H2 x64 masaüstü istemcisidir. K-506 ile imzalı
@@ -160,6 +161,11 @@ bash dogfood/zeedili-com/scripts/playground-uret.sh
 
 ## Kullanıcı kurulumu
 
+Hazır paketi indirme ve açma adımları [başlangıç rehberinde](baslangic.md#1-kur-bir-kez),
+güncel sürümün kopyalanabilir komutları [kurulum sayfasındadır](https://zeedili.com/indir/).
+Aşağıdaki komutlar kaynak arşivinin kökünden çalışır; `~/İndirilenler/zee-surum`
+platform arşivinin açıldığı klasördür.
+
 ```bash
 bash scripts/imza-dogrula.sh ~/İndirilenler/zee-surum      # önce imza (OpenSSL 3+; macOS: brew install openssl@3)
 bash scripts/kur.sh --artefakt ~/İndirilenler/zee-surum      # ~/.local/bin
@@ -170,7 +176,45 @@ bash scripts/kaldir.sh
 Windows: `powershell -File scripts/kur.ps1 -Artefakt <klasör>` ve
 `scripts/kaldir.ps1`. Betikler yalnız `SHA256SUMS` ile doğrulanan `dil`/`dillsp`
 ikililerini kurar, var olan dosyanın üzerine yazmaz ve yalnız kendi
-manifestindeki dosyaları kaldırır. Editör bağı için `editors/README.md`.
+manifestindeki dosyaları kaldırır. Windows'un varsayılan `Restricted` yürütme
+ilkesi betikleri çalıştırmaz; ayrıntı [K-506 kaydındadır](#k-506--windowsta-salt-okunur-kurulum-ortamı).
+Editör bağı için `editors/README.md`.
+
+İmzanın yanında kaynak kimliğini, SBOM'u ve provenance kaydını da tek adımda
+denetlemek için (K-540; Python 3 ve OpenSSL 3+):
+
+```bash
+python3 scripts/surum-dogrula.py ~/İndirilenler/zee-surum --beklenen-surum 1.1.0
+```
+
+Araç önce `imza-dogrula.sh` ile imzayı ve ikili özetlerini, sonra `GIT_SHA`,
+`provenance.intoto.json` ve `sbom.spdx.json` kayıtlarının imzalı özetlerle ve
+birbirleriyle tutarlılığını denetler. **Sınır:** imza yalnız `SHA256SUMS`
+dosyasını kapsar. SBOM, provenance ve kaynak kimliği imzalı değildir; araç
+bunların imzalı ikililere bağlandığını gösterir, ikilinin o commit'ten
+derlendiğini kanıtlamaz. Çıkış kodu 0 geçti, 1 ret, 2 doğrulama aracı eksik.
+
+### Sistem gereksinimleri
+
+İkililer Rust istemez ama işletim sisteminin kitaplıklarına dinamik bağlıdır.
+"Rust gerekmez", "her dağıtımda tek başına çalışır" demek değildir.
+
+| Platform | Sınanan asgari sistem | Linux'ta gereken kitaplıklar |
+|---|---|---|
+| Linux x86_64 | Ubuntu 24.04 (glibc 2.39) | `dil`: `libc.so.6` (glibc ≥ 2.39), `libm.so.6`, `libgcc_s.so.1`, `libssl.so.3`, `libcrypto.so.3` (OpenSSL 3). `dillsp`: `libc.so.6`, `libm.so.6`, `libgcc_s.so.1`. |
+| macOS arm64 | macOS 15 | - |
+| Windows x64 | Windows 10 22H2 | - |
+
+Tablodaki Linux satırı `v1.0.5` paketinin ikililerinden okunmuştur. Ubuntu
+24.04'te bu kitaplıklar `libc6`, `libgcc-s1` ve `libssl3t64` paketleriyle
+gelir. Daha eski glibc taşıyan dağıtımlar (örneğin Debian 12, Ubuntu 22.04)
+bu paketin `dil` ikilisini çalıştıramaz; orada kaynaktan derle. Bu hedeflerin
+dışındaki sistemler denenmemiştir.
+
+`kur.sh`, SHA-256 özeti doğrulanmış ikilinin kitaplıklarını `ldd` ile
+denetler. Eksik kitaplık varsa hiçbir dosya kurmadan adını yazar ve durur
+(K-535). `ldd` yoksa denetim atlanır. Denetim yalnız bulunamayan kitaplığı
+yakalar; kitaplık var ama glibc sürümü eskiyse hata ilk çalıştırmada görülür.
 
 ### K-506 — Windows'ta salt okunur kurulum ortamı
 
@@ -212,9 +256,39 @@ Manifest UTF-8/BOM'suz/LF'tir; PowerShell kaldırma açık UTF-8 okur, Türkçe
 karakterli hedef/veri yolları gerçek ikili testindedir. Windows PowerShell
 5.x kaynak kodlamasının gerekçesi [Microsoft kodlama belgesindedir](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_character_encoding).
 Unix dosya sistemi hard-link desteklemelidir; Windows File.Move var olan
-hedefi ezmez. Güç kaybı/SIGKILL sonrası otomatik uzlaştırma bu sözleşmede yoktur.
+hedefi ezmez. Güç kaybı/SIGKILL sonrası uzlaştırma Unix'te K-542 ile gelir
+(aşağıda); Windows `kur.ps1` için yoktur.
 `kurulum_testi` artık Windows'ta da gerçek ikililerle ret/kur/kaldır akışını
 çalıştırır; platform sonuçları [backlog](oncelikli-backlog.md) durumuyla izlenir.
+
+### K-542 — yarıda kesilen kurulumun uzlaştırılması (Unix)
+
+`kur.sh` her şeyden önce veri klasöründe `kurulum-v1.yarim` günlüğünü açar,
+yayımlayacağı ikilileri adları ve özetleriyle oraya yazar ve günlüğü en son
+siler. Süreç öldürülür ya da güç kesilirse günlük kalır. Günlük varken yeni
+kurulum başlamaz ve şunu ister:
+
+```bash
+bash scripts/kur.sh --uzlastir                 # --hedef/--veri kurulumdakiyle aynı
+```
+
+| Kesildiği an | Kesimden sonra | Uzlaştırma sonucu |
+|---|---|---|
+| Hazırlık ve doğrulama sırasında | hedefte ikili yok | artıklar silinir; kurulu sürüm yok |
+| İkililer yayımlanırken | ikililerin bir kısmı ya da tamamı var, manifest yok | günlükteki özeti tutan ikililer silinir; kurulu sürüm yok |
+| Manifest yayımlandıktan sonra | ikililer ve manifest tam | yalnız artıklar silinir; yeni sürüm kurulu |
+
+Uzlaştırma yalnız günlükte adı ve özeti kayıtlı ikilileri siler; özeti
+tutmayan ya da sembolik bağ olan dosyaya dokunmaz ve bunu söyler. Günlükteki
+süreç hâlâ yaşıyorsa ya da `--hedef` günlüktekinden farklıysa hiçbir şeye
+dokunmadan durur. Kanıt: `kurulum_testi::yarida_kesilen_kurulum_her_kesitte_uzlastirilir`
+(gerçek SIGKILL, beş kesim noktası). **Sınırlar:** betik var olan kurulumun
+üzerine yazmadığı için yerinde yükseltme ve "eski sürüme dönüş" bu sözleşmede
+yoktur; sürüm değiştirmek kaldırıp yeniden kurmaktır. Günlük ve ikililer
+`fsync` ile diske zorlanmaz; gerçek güç kesintisinde dosya sisteminin kendi
+garantisi geçerlidir ve bu durum denenmedi. Süreç numarası başka bir sürece
+yeniden verilmişse uzlaştırma "hâlâ çalışıyor" diyerek durur; o süreç bitince
+yeniden denenir. Ürünlerin veri ve veritabanı geri dönüşü bu betiğin işi değildir.
 
 GB-032/K-194: `GIT_SHA` varsa exact 40 küçük hex olmak zorundadır; eksik
 legacy metadata yalnız `-` kaydı üretir. Hedef/veri yollarında TAB/CR/LF

@@ -29,7 +29,7 @@ pub(super) fn degerlendir(
             let sure = kalan.map_or(*sure, |kalan| (*sure).min(kalan));
             io.http_istek(url, yontem, &basliklar_metin, govde, sure)
                 .map(yanit_sozlugu)
-                .map_err(|hata| Some(hata.yazimi()))
+                .map_err(|hata| Some((hata.yazimi(), hata.nedeni())))
         }
         _ => return Err(ic_hata(satir)),
     };
@@ -43,8 +43,12 @@ pub(super) fn degerlendir(
             "C018",
             "HTTP işlemi başarısız; sır içeren ayrıntılar gizlendi",
             // K-450: Yalnız sabit sınıf adı taşınır.
-            tur.map(|tur: &str| ("tür".into(), Deger::Metin(tur.into())))
-                .into_iter()
+            // K-546: `tls` türünde kapalı kümeden `neden` eklenir.
+            tur.into_iter()
+                .flat_map(|(tur, neden): (&str, Option<&str>)| {
+                    std::iter::once(("tür", tur)).chain(neden.map(|neden| ("neden", neden)))
+                })
+                .map(|(ad, deger)| (ad.into(), Deger::Metin(deger.into())))
                 .collect(),
         ),
     })

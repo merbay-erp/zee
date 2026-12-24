@@ -112,6 +112,11 @@ güvenmesini sağlar. Taşıma hatası C018 kalır, `hatanın verisi` artık sab
 `tür` verir; 429 ve 503 yanıtındaki geçerli `Retry-After`
 `yeniden_dene_saniye` olur. Tekrar politikası ve kullanıcı iletisi üründedir.
 
+K-546 (ürün L, 24 Aralık 2026): `tür` `tls` iken `verisi` kapalı kümeden bir
+`neden` de taşır (spec/23). Ürün L'nin kur işçisi sertifika reddinin sunucu
+zincirinden mi, addan mı, süreden mi geldiğini ayıramıyordu. Klasik GET aynı
+nedeni C018 metninin sonuna ekler. Doğrulama ve güven kökleri değişmedi.
+
 **Elenen:** üretimde de geçerli özel CA, doğrulamayı kapatan bayrak ve bütün
 yanıt başlıklarının sözlükle verilmesi (`Set-Cookie` ve benzeri sır taşır).
 

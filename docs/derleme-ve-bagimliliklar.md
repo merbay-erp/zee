@@ -5,6 +5,11 @@ manifest `compiler/Cargo.toml`, çözüm `compiler/Cargo.lock`, araç zinciri
 `compiler/rust-toolchain.toml`. Bu sayfa mevcut kapasiteyi ve sonraki işleri
 ayırır; native backend veya self-hosting tamamlanmış değildir.
 
+Güncel, makinece üretilen hedef başına Rust bağımlılık listesi
+[bagimlilik-envanteri-v1.tsv](bagimlilik-envanteri-v1.tsv) dosyasındadır
+(K-539; `python3 scripts/bagimlilik-envanteri.py --denetle`). Kurulu ikilinin
+işletim sistemi kitaplıkları [sürüm runbook'unda](surum-runbook.md#sistem-gereksinimleri).
+
 ## Üç ayrı bağımlılık sınırı
 
 | İş | Mevcut gereksinim | Açık sınır |

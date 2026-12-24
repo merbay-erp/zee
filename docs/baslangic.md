@@ -2,14 +2,53 @@
 
 ## 0. Kurulumsuz yol: playground
 
-Hiçbir şey kurmadan denemek istersen: `playground/zee-playground.html`
-dosyasını çift tıkla — derleyici sayfanın içinde, tarayıcıda yaz-çalıştır.
-(Dosya depoda yoksa `playground/olustur.sh` ile bir kez üret.)
+Hiçbir şey kurmadan denemek istersen [zeedili.com/playground](https://zeedili.com/playground/)
+adresini aç: "30 dakikada Zee" dersleri ve çalışma alanı tarayıcıda çalışır.
+Derleyici sayfanın içindedir; ağ ve dosya yetkinliği vermez. Sitedeki derleme
+sitenin kendi kaynağından üretilir; indirdiğin paketle aynı sürüm olmayabilir.
+
+Depoyu indirdiysen çevrimdışı da deneyebilirsin: `playground/zee-playground.html`
+dosyasını çift tıkla. (Dosya depoda yoksa `playground/olustur.sh` ile bir kez
+üret.)
 
 ## 1. Kur (bir kez)
 
-Kaynaktan derlemek için Git, rustup ve platformunun C/linker araçları gerekir.
-Rust sürümü `compiler/rust-toolchain.toml` ile sabitlenir.
+### Hazır paketten
+
+Rust, Git ya da derleyici gerekmez. Paket Linux x86_64, macOS arm64 ve
+Windows x64 için yayımlanır; sınanan sistemler ve Linux'ta gereken kitaplıklar
+[sürüm runbook'undadır](surum-runbook.md#sistem-gereksinimleri).
+
+1. [Yayın sayfasından](https://github.com/merbay-erp/zee/releases) güncel
+   kararlı sürümün platform arşivini (`zee-v<sürüm>-<platform>.tar.gz`) ve
+   kaynak arşivini indir. Kurulum betikleri kaynak arşivindedir.
+2. Kaynak arşivini aç, içinde `zee-surum` adlı bir klasör oluştur ve platform
+   arşivini o klasöre aç.
+3. Kaynak klasörünün kökünden kur:
+
+```bash
+bash scripts/kur.sh --artefakt ./zee-surum
+```
+
+Windows PowerShell:
+
+```powershell
+powershell -File scripts\kur.ps1 -Artefakt zee-surum
+```
+
+Varsayılan hedef Linux/macOS'ta `~/.local/bin`, Windows'ta
+`%LOCALAPPDATA%\zee\bin` klasörüdür. Betik özetleri denetler; uyuşmazlıkta
+hiçbir şey kurmaz. Sonraki adımlarda `dil` komutunun PATH'te olduğu varsayılır.
+Güncel sürümün kopyalanabilir komutları [kurulum sayfasında](https://zeedili.com/indir/),
+imza doğrulaması ve kaldırma adımları
+[sürüm runbook'undadır](surum-runbook.md#kullanıcı-kurulumu).
+
+### Kaynaktan derleme
+
+Bu yol katkı verenler ve hazır paketi olmayan platformlar içindir. Git, rustup
+ve platformunun C/linker araçları gerekir; Linux'ta OpenSSL geliştirme
+dosyaları ve pkg-config de. Rust sürümü `compiler/rust-toolchain.toml` ile
+sabitlenir.
 
 ```bash
 git clone https://github.com/merbay-erp/zee.git
@@ -17,21 +56,11 @@ cd zee/compiler
 cargo build --locked --release --bin dil --bin dillsp
 ```
 
-Linux/macOS'ta `./target/release/dil`, Windows PowerShell'de
-`.\target\release\dil.exe` ile çalıştır. Rust araç zinciri derleme içindir;
-çıkan ikililerin sistem kitaplığı gereksinimleri
+Bu komut geliştirme dalını alır; kararlı sürümün kaynağı için
+`git clone --branch v<sürüm>` kullan. Linux/macOS'ta `./target/release/dil`,
+Windows PowerShell'de `.\target\release\dil.exe` ile çalıştır. Çıkan
+ikililerin sistem kitaplığı gereksinimleri
 [derleme ve bağımlılık rehberinde](derleme-ve-bagimliliklar.md) açıklanır.
-
-Doğrulanmış sürüm artefaktın varsa manifestli kurulum kullan:
-
-```bash
-bash scripts/kur.sh --artefakt ~/İndirilenler/zee-surum
-```
-
-Bu komut depo kökünden çalışır; varsayılan hedef `~/.local/bin` dizinidir.
-Sonraki adımlarda `dil` komutunun PATH'te olduğu varsayılır. Windows kurulumu,
-checksum doğrulaması ve kaldırma adımları
-[sürüm runbook'unda](surum-runbook.md#kullanıcı-kurulumu).
 
 ## 2. İlk projen
 

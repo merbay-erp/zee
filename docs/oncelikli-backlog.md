@@ -1,5 +1,137 @@
 # zee — V1 öncesi öncelikli mühendislik backlog'u
 
+## K-555 · 24 Aralık 2026 · v1.1.0 yayımlandı
+
+**Kapandı.** `v1.1.0` (`f90941df`) [yayımlandı](https://github.com/merbay-erp/zee/releases/tag/v1.1.0); yayın değişmezdir ve
+yayın sonrası doğrulama geçti. Kanıt [kararlı V1 kaydındadır](kararli-v1-kanitlari.md).
+Geliştirme hattı aynı değişiklikte `1.2.0-dev` serisine geçti (ADR-064).
+Üretim koşusu macOS makinesi verilmediği için dört deneme sürdü; kaynakta
+kusur bulunmadı.
+
+## K-552 · 24 Aralık 2026 · SMTP için sınama güven kökü (ürün L)
+
+**KAPANDI (yerel dal).** Sahip kararı (24 Aralık 2026): ayrı iş olarak açıldı
+ve aynı gün uygulandı. K-546 HTTPS ret nedenlerini gerçek ikiliyle kanıtladı;
+SMTP tarafında aynı kanıt yazılamıyordu, çünkü gönderici yalnız işletim
+sistemi köklerine güveniyor ve her sınama sertifikasını aynı nedenle
+reddediyordu.
+
+`proje.dil` alanı `e_posta_test_güven_kökü "<SMTP hedefi> <PEM yolu>"` tek
+loopback hedefinde işletim sistemi köklerinin yerine geçer (spec/23, RFC-0056
+eki). Kök yalnız şeması, adı ve kapısı bildirimle aynı olan ve loopback adrese
+çözülen bağlantıda kullanılır; başka her hedefte yok sayılır. Doğrulama
+kapatılmaz; HTTP ve PostgreSQL etkilenmez. Yeni kalıp, tanı kodu ya da
+bağımlılık yoktur.
+
+Kanıt: `smtp_teslim_sonucu_testi` (beş `sinama_koku_` testi, gerçek ikili,
+üç ileti kalıbı): bildirilen kökle ileti gönderilir; yanlış adlı ve süresi
+dolmuş yaprak, bildirilmemiş ya da ilgisiz kök ve başka şema, ad ya da kapıya
+bildirilmiş kök `aşama` `tls` ile reddedilir; loopback dışı, bildirilmemiş
+hedef ve özel anahtar taşıyan dosya süreci başlatmaz. `eposta::test_koku`
+birim testleri: loopback dışına çözülen adreste kök yok sayılır.
+
+Açık: e-posta hatası sertifika nedenini taşımaz; K-546'daki kapalı `neden`
+kümesinin C029'a açılması ayrı karardır. Sınama kümesinin geçerli yaprakları
+31 Aralık 2027'de biter (macOS 397 günden uzun ömürlü yaprağı reddeder) ve
+yenilenmelidir. Yalnız macOS'ta koşuldu.
+
+## K-548 · 24 Aralık 2026 · Zorunlu STARTTLS seçeneği (ürün L)
+
+**KAPANDI (yerel dal).** Ürün L'nin yerel denemesinde `smtp://` adresi,
+STARTTLS duyurmayan loopback sunucusunda şifresiz devam etti; bu spec/23'teki
+loopback istisnasıdır, loopback dışında yükseltme zaten zorunludur (yerel ağ
+adresinde ölçüldü: sunucu yalnız `EHLO` aldı). İstisnayı kapatmak isteyen
+program için `?starttls=required` eklendi; verilmezse davranış aynıdır.
+Kanıt: `smtp_teslim_sonucu_testi` (duyuru yok, 454, kopma, güvenilmeyen
+sertifika; üç ileti kalıbı; şifresiz kanalda yalnız `EHLO`/`STARTTLS`
+görülür), `eposta` birim testleri (ayrıştırma, başarılı yükseltme).
+Süresi dolmuş sertifikayla uçtan uca vaka K-552 ile eklendi.
+
+Güvenilmeyen sertifika vakasında Windows'ta istemci reddi CI koşusuyla
+ölçüldü (PR #252, commit 0a1b3a91, Windows işi yeşil): istemci tanısı tam
+eşitlikle `güvenlik`, tür `tls`, aşama `tls`. Windows istemcisi sertifikayı
+el sıkışma bittikten sonra doğrular ve bağlantıyı o noktada keser. Test bu
+yüzden sunucu tarafında el sıkışmanın başarısızlığını değil, şifreli
+kanaldan tek bayt gelmediğini sınar.
+
+## K-547 · 24 Aralık 2026 · Ürün L'nin açık kalan istekleri
+
+**AÇIK; sahip kararı bekler.** Ürün L'nin görev belgesindeki dört başlıktan
+K-545 ve K-546 dışında kalanlar. Hiçbiri bu dalda uygulanmadı.
+
+| İstek | Bugünkü durum | Neden açık |
+|---|---|---|
+| Kararlı ileti kimliği | Her gönderim yeni `Message-ID` üretir | Yeni kalıp ister (RFC-0056 Dilim B); freeze altında dilbilgisi eşiği |
+| Güvenilir kökten statik dosya (JS, CSS, SVG, WOFF2) | Türlü metin yanıtı bu türlerde `S037` verir | İçerik türü kaydı betik ve SVG'yi bilinçli dışlar (ADR-163); önbellek, ETag, sıkıştırma ve kök sınırı ayrı RFC ister |
+| Yerel oran sınırı tanısı | Giriş kovası 429 yanıtı `Retry-After` taşır (K-533) | K-544; ADR-089 değişikliği sahip kararı |
+| Yerleşik zamanlayıcı ve XML okuyucu | Ürün işletim sistemi zamanlayıcısı ve PostgreSQL `XMLTABLE` kullanıyor | Ürün belgesi bunları isteğe bağlı sayıyor; kanıtlı sürtünme yok |
+| Sunucunun göndermediği ara sertifika | Ret doğru; `neden` `bilinmeyen_yayıncı` (K-546, depo içi testle kanıtlı) | AIA ile getirme ya da platform doğrulayıcısı güvenlik kararı ve yeni bağımlılık |
+
+## K-546 · 24 Aralık 2026 · HTTPS reddinin alt nedeni (ürün L)
+
+**Kapandı; sunucu zinciri konusu ürün tarafında kapandı.** Ürün L'nin kur
+işçisi resmî bülten adresinde yalnız `tls` görüyor, nedenini ayıramıyordu.
+`HTTP isteğini dene` hatası `tür` `tls` iken kapalı kümeden `neden` taşır;
+klasik GET aynı nedeni C018 metninin sonuna ekler (spec/23, RFC-0049 eki).
+Doğrulama, güven kökleri ve bağımlılıklar değişmedi.
+
+Ölçüm (24 Aralık 2026): bülten sunucusu sabah yalnız yaprak sertifikayı
+gönderiyordu ve ret doğruydu; öğleden itibaren üç sertifikalık tam zinciri
+gönderiyor. Aynı gün hem bu dal hem eski kurulu sürüm iki GET yolundan 200
+aldı. Dilde değişiklik gerekmeden çözüldü; ürünün yedek yolu kaldırılabilir.
+
+Kanıt: `http_test_koku_testi` (bilinmeyen yayıncı, ad uyuşmazlığı, klasik
+GET metni), `ag_istemcisi` birim testi. Zincir retleri depo içi testle
+kanıtlı: `compiler/tests/fixtures/http-tls-zincir/` kümesiyle (kök, ara,
+yaprak) gerçek ikili tam zincirde 200, gönderilmeyen ara sertifikada ve
+güvenilmeyen kökte `bilinmeyen_yayıncı`, yanlış adda `ad_uyuşmuyor`, süresi
+dolmuşta `süresi_dolmuş`, başlamamışta `henüz_geçerli_değil` alır; klasik GET
+test kökünü kullanmaz (yedi `zincir_` testi). İstemci CRL/OCSP sorgulamadığı
+için iptal uçtan uca sınanamaz; eşleme birim düzeyindedir. Küme 1 Aralık
+2046'da yenilenmelidir; sır tarayıcısı kaydı beş dosyayla genişledi
+(GB-239). SMTP tarafındaki yanlış adlı ve süresi dolmuş sertifika vakaları
+K-552 ile eklendi. Sunucunun
+göndermediği ara sertifikayı tamamlamak (AIA ya da platform doğrulayıcısı)
+kapsam dışıdır ve ayrı güvenlik kararı ister.
+
+**Açık (Windows kapsamı).** HTTPS sınama sunucusu Windows'ta zincir
+göndermiyor; iki zincir vakası (tam zincirde 200, yanlış adda
+`ad_uyuşmuyor`) Windows'ta yok sayılıyor, Linux ve macOS'ta koşuyor. Öteki
+beş `zincir_` vakası üç platformda koşar. İstemci kodu platformdan
+bağımsızdır; eksik olan yalnız Windows'taki ölçümdür. Kapatma yolu sınama
+sunucusunu zincir gönderebilen bir arka uca taşımaktır. Gerekçe ve kaynak
+satırları `compiler/tests/fixtures/http-tls-zincir/README.md` içindedir.
+
+## K-545 · 24 Aralık 2026 · SMTP teslim sonucu (ürün L)
+
+**Dilim A kapandı; Dilim B açık.** Ürün L dogfood kayıt defterine alındı
+([köken](../dogfood/urun-l/KOKEN.md)). Posta işçisi geçici reddi, kalıcı
+reddi ve yanıtsız kopmayı ayıramıyordu ([RFC-0056](../rfcs/0056-smtp-teslim-sonucu.md)).
+C029 hatası artık `tür`, `aşama` ve kesin retlerde `kod` taşır; hata metni
+değişmedi. `hatanın sınıfı` kalıcı reddi `kalıcı`, belirsiz teslimi
+`belirsiz` verir (önceden hepsi `geçici`ydi).
+
+Kanıt: `smtp_teslim_sonucu_testi` (13 vaka, gerçek ikili ve loopback
+sunucu), `smtp_hata_maskelemesi_testi`, `dogfood/urun-l/korpus/`.
+
+Açık: kararlı ileti kimliği (Dilim B, yeni kalıp); ağa çıkmadan verilen
+retlerin tek `geçersiz` türünde kalması; ürünün işçisini yeni alanlara
+uyarlaması ve kendi deposundaki kabulü. Gerçek bir posta sağlayıcısıyla
+deneme yapılmadı. Bu sürümle `v1.1.0` kapsamına girmez.
+
+## K-543 · 24 Aralık 2026 · v1.1.0 hazırlığı
+
+**Kapandı (K-555).** Sahip kararıyla sıradaki kararlı sürüm `v1.1.0`dır. `v1.0.5`ten
+sonra üç yüzey eklendi (`dil dene --sıkı`, `dil_sonuc_durumu`,
+`dil_sonuc_tani_baslangici`); [public API politikası](public-api-politikasi.md)
+gereği sürüm yama değil küçük sürümdür. Bu değişiklik yalnız kaynak ağacını
+1.1.0'a çeker; dil davranışı değişmez. Kalan adımlar yeni kaynakta baştan
+alınır: RC kampanyası ve kapı, prova, etiket yetkisi, üç sistem raporu ve
+yayın onayı. Etiket ve yayın onayı sahibindir.
+
+Sahip 24 Aralık 2026'da K-494, K-499 ve K-503 kapsamını `v1.1.0` için aynen
+onayladı. Riskler açık kalır; muafiyetler başarılı test sayılmaz.
+
 ## K-518 · 21 Aralık 2026 · İlk kararlı sürüm v1.0.3
 
 **Yayımlanmadı; yerini sonraki sürüm kararı aldı.** `v1.0.2` paketleri GitHub'ın
@@ -8,6 +140,231 @@ macOS makinesi vermemesi yüzünden tamamlanmadı; kaynakta kusur bulunmadı.
 geçerlidir. Riskler açık kalır; muafiyetler başarılı test sayılmaz.
 Kampanya, kapı, prova, etiket yetkisi, üç P29 raporu ve yayın onayı yeni
 kaynakta baştan alınır.
+
+## K-526 · 23 Aralık 2026 · v1.0.5 bağımsız inceleme iş listesi
+
+**Açık.** `v1.0.5` kaynağı (`3972f2bf`) bağımsız incelendi. Yeni kritik açık
+bildirilmedi; bulgular bir sonraki yayın için önceliktir. Kanıt sınıfı
+incelemenin kendi beyanıdır: D doğrudan deney, M yalıtılmış sahte ortam, K kaynak
+ya da belge gözlemi, Ö öneri. "Doğrulandı" sütunu bu depoda kaynağın okunduğunu
+söyler; düzeltmenin kanıtı değildir.
+
+| Kimlik | Sınıf | Konu | Doğrulandı | İş | Durum |
+|---|---|---|---|---|---|
+| AUD-005 | D/K | Sitede başlık rozeti, yapısal veri ve kurulum metni eski sürümü gösteriyor | evet | K-527 | bu değişiklikte |
+| AUD-001 | M | Yayın yazısı kabul edilip yanıt eski durumu dönerse iş kırmızı bitiyor | evet | K-528 | kapandı |
+| AUD-004 | D | İmza doğrulama `xxd` yokken ön denetimsiz düşüyor | evet | K-529 | kapandı |
+| AUD-003 | M | VS Code eklentisi süreç çıkışında bekleyen istekleri kapatmıyor | evet | K-530 | kapandı |
+| AUD-008 | M | Eklenti her tanıyı hata şiddetiyle gösteriyor | evet | K-530 | kapandı |
+| AUD-009 | M/K | Eklenti biçimleme sağlayıcısı kaydetmiyor; tamamlama türü hep anahtar sözcük | evet | K-530 | kapandı |
+| AUD-010 | K | Eklenti güvenilmeyen çalışma alanında `dil.lspYolu` ayarını kullanıyor | evet | K-530 | kapandı |
+| AUD-019 | K | Eklenti 0.1.0; hazır VSIX ve sürüm uyum matrisi yok | hayır | K-541 | kısmen; VSIX ve matris var, gerçek VS Code kabulü açık |
+| AUD-011 | M | Playground hata durumunu çıktı metninden çıkarıyor | evet | K-531 | kapandı |
+| AUD-002 | D | Testsiz dosya ve bağlı olmayan test başarı kodu veriyor (K-443 sözleşmesi) | evet | K-532 | kapandı; isteğe bağlı sıkı kip |
+| AUD-027 | D/K | Linux güvenlik önkoşulu eksikken test raporu ortam ile ürün hatasını ayırmıyor | evet | K-538 | kapandı; bağımsız Linux kabulü açık |
+| AUD-006 | K | Dosya yetkinliği, kimlik izi ve yayın atomikliği için bağımsız inceleme | hayır | - | açık; insan işi |
+| AUD-007 | K | Kurulumda güç kaybı sonrası uzlaştırma ve geri dönüş kabulü | hayır | K-542 | kısmen; Unix uzlaştırması var, yükseltme/geri dönüş ve Windows açık |
+| AUD-012 | D | Git'siz kaynaktan derlemede köken `unknown` ile `dirty=false` birlikte | evet | K-534 | kapandı |
+| AUD-013 | K | İmza yalnız iki ikiliyi kapsıyor; tek adımlı dış doğrulama yok | hayır | K-540 | kısmen; tek adım var, imza kapsamı değişmedi |
+| AUD-014 | K | `main.rs` çok büyük | hayır | K-537 | sıra dışı; kusur değil, ayrı bakım işi |
+| AUD-015 | K | Bağımlılık ve yama zincirinin hedef başına envanteri | hayır | K-539 | kısmen; envanter var, advisory anlık görüntüsü ve OS paketleri açık |
+| AUD-016 | K | Linux paketi sistem kitaplıklarına dinamik bağlı; asgari dağıtım belgesi | evet | K-535 | kapandı |
+| AUD-017 | K | Gerçek kullanıcı oturumları | hayır | - | açık; insan işi, simüle edilmez |
+| AUD-018 | K | Açık paket kayıt sunucusu yok | hayır | K-537 | sıra dışı; yeni ürün yüzeyi, tasarım kararı ister |
+| AUD-020 | K | Ad çözümlemede önce birebir eşleşme kuralı spec'te örtük | evet | K-534 | kapandı |
+| AUD-021 | K | Atıf dosyası ve İngilizce hızlı başlangıç yok | evet | K-536 | kapandı; DOI ve rapor dizini açık |
+| AUD-022 | Ö | Hata ayıklayıcı ve profil aracı | hayır | K-537 | sıra dışı; core freeze altında yeni özellik |
+| AUD-023 | Ö | Sayısal kabiliyet | - | - | ayrı tasarım taslağında |
+| AUD-024 | Ö | Native/WASM backend ve self-hosting | - | - | K-193 sırası değişmez |
+| AUD-025 | Ö | Tür parametresi ya da protokol arayüzü | - | - | core freeze altında |
+| AUD-026 | Ö | Ürünlerde sistem düzeyi kabul seti | - | - | ürün tarafında |
+
+Sıra: K-527, K-528 ve K-529, K-530, K-531, K-532. İş kimliği olmayan satırlar
+sıraya alınmadı.
+
+## K-542 · 23 Aralık 2026 · Yarıda kesilen kurulumun uzlaştırılması (AUD-007)
+
+**Kısmen kapandı.** `scripts/kur.sh` kurulumu `kurulum-v1.yarim` günlüğüyle
+çerçeveler; günlük ilk açılır, son silinir ve yayımlanacak ikilileri
+özetleriyle taşır. Kesilen kurulumdan sonra yeni kurulum başlamaz;
+`kur.sh --uzlastir` yarım kalanı yalnız özeti tutan kendi dosyalarını silerek
+geri alır ya da tamamlanmış kurulumun artıklarını temizler. Her kesitte durum
+bellidir: kurulu sürüm yok ya da yeni sürüm tam. Kanıt:
+`kurulum_testi::yarida_kesilen_kurulum_her_kesitte_uzlastirilir` gerçek
+SIGKILL ile beş kesim noktasını, yabancı dosyayı, yaşayan süreci ve yanlış
+hedefi dener; sözleşme [sürüm runbook'unda](surum-runbook.md). **Açık:**
+yerinde yükseltme ve eski sürüme dönüş (betik üzerine yazmaz; tek etkin sürüm
+göstergesi yoktur); Windows `kur.ps1` eşdeğeri; gerçek güç kesintisi ve
+`fsync` dayanıklılığı; ürün verisi ve veritabanı geri dönüşünün ayrı kabulü.
+Bunlar kurulum düzenini değiştirir ya da gerçek makine denemesi ister.
+
+## K-541 · 23 Aralık 2026 · Tekrarlanabilir VSIX ve sürüm uyum tablosu (AUD-019)
+
+**Kısmen kapandı.** `scripts/vsix-uret.py` eklentinin VSIX paketini yalnız
+Python standart kitaplığıyla, kapalı dosya listesinden ve bayt bayt
+tekrarlanabilir üretir; yanına SHA-256 dosyası yazar.
+`scripts/tests/vsix-uret-test.py` iki üretimin eşitliğini, içeriğin kaynakla
+aynı olduğunu, manifest kimliğini ve çalışma zamanı dosyalarının pakette
+bulunduğunu CI'da denetler. Uyum tablosu
+[editors/vscode/README.md](../editors/vscode/README.md#sürüm-uyumu): eklenti
+0.2.0, `dillsp` 1.0.5 macOS yayın ikilisi ve `master` ile denendi. **Açık:**
+paket gerçek VS Code'a kurulup denenmedi (bu makinede VS Code yok); ikinci bir
+LSP istemcisi denenmedi; paket imzalı değil, sürüm arşivlerine girmiyor ve
+Marketplace'te yayımlı değil. Yayın kararı sahibindir.
+
+## K-540 · 23 Aralık 2026 · Tek adımlı sürüm doğrulaması (AUD-013)
+
+**Kısmen kapandı.** `scripts/surum-dogrula.py` indirilen sürüm klasöründe önce
+sabit yayıncı anahtarının imzasını ve ikili özetlerini, sonra `GIT_SHA`,
+provenance ve SBOM kayıtlarının imzalı özetlerle ve birbirleriyle
+tutarlılığını denetler; her kopuk bağ ayrı nedenle reddedilir. Gerçek
+`v1.0.5` Linux klasöründe geçti. Kanıt:
+`yayin_imzasi_testi::tek_adimli_dogrulama_sbom_ve_provenance_bagini_denetler`
+(bir olumlu, dokuz olumsuz vaka). **Açık:** imza hâlâ yalnız `SHA256SUMS`
+dosyasını, o da yalnız iki ikiliyi kapsar; SBOM, provenance ve kaynak arşivi
+imzalı değildir. İmza kapsamını genişletmek yayın hattını ve artefakt
+sözleşmesini değiştirir, ayrı karardır. Windows için PowerShell eşdeğeri yok.
+
+## K-539 · 23 Aralık 2026 · Hedef başına bağımlılık envanteri (AUD-015)
+
+**Kısmen kapandı.** `scripts/bagimlilik-envanteri.py`, `Cargo.lock` çözümünü
+üç yayın hedefi için ayrı okur ve
+[docs/bagimlilik-envanteri-v1.tsv](bagimlilik-envanteri-v1.tsv) dosyasını
+üretir: paket, sürüm, kaynak (crates.io ya da yerel yama), lisans ve hedef
+başına çalışma zamanı ya da yalnız derleme. CI bayat envanteri reddeder.
+İşletim sistemi kitaplıkları [sürüm runbook'unda](surum-runbook.md#sistem-gereksinimleri).
+**Açık:** advisory veritabanının özet ve zaman damgalı anlık görüntüsü; yamalı
+bağımlılık için bağımsız fuzz/oracle; işletim sistemi paket sürümlerinin
+makinece envanteri; eski sürüm güvenlik politikası. Proc-macro paketleri
+normal kenarla geldiği için çalışma zamanı sütunu üst sınırdır.
+
+## K-538 · 23 Aralık 2026 · Ortam önkoşulu ürün hatasından ayrı raporlanır (AUD-027)
+
+**Kapandı; bağımsız Linux kabulü açık.** `scripts/ortam-onkosulu.py` Linux'ta
+`fs.protected_hardlinks` değerini ürünün kuralıyla aynı tabloyla
+sınıflandırır (sağlandı, sağlanmadı, bilinmiyor) ve JSON rapor yazar.
+Sağlanmadıysa "ORTAM UYUMSUZLUĞU (ürün hatası değil)" iletisi ve çıkış kodu 3
+ile durur; CI bu adımı test matrisinden önce koşar. Araç ayar değiştirmez,
+test atlamaz. Kanıt: `scripts/tests/ortam-onkosulu-test.py`. **Açık:**
+koruması kapalı gerçek bir Linux ortamında uçtan uca deneme yapılmadı;
+inceleme raporundaki dokuz test o ortamda yine düşer, yalnız nedeni koşunun
+başında ayrı söylenir.
+
+## K-537 · 23 Aralık 2026 · İnceleme listesinin kalanı: iş sırası
+
+**Açık.** K-526 tablosunda kalan maddeler dört dalgada işlenir; her dalga tek
+değişiklikte kod, test ve belgesiyle kapanır.
+
+1. Dalga 1 (kapandı): AUD-012 ve AUD-020 (K-534), AUD-016 (K-535), AUD-021
+   (K-536).
+2. Dalga 2 (kapandı; K-538, K-539): AUD-027 ortam önkoşulu ile ürün hatasını ayıran test raporu;
+   AUD-015 hedef başına bağımlılık envanteri.
+3. Dalga 3 (kapandı; K-540, K-541): AUD-019 VSIX üretimi ve sürüm uyum matrisi; AUD-013 tek adımlı dış
+   doğrulama.
+4. Dalga 4 (kapandı; K-542): AUD-007 kurulumda yarıda kesilme sonrası uzlaştırma.
+
+Sıraya alınmayanlar: AUD-006 ve AUD-017 insan işidir ve simüle edilmez.
+AUD-014 kusur değil, ayrı bakım işidir. AUD-018 ve AUD-022 yeni ürün
+yüzeyidir; core freeze altında tasarım kararı olmadan başlanmaz. AUD-023–026
+K-526 tablosundaki kararlarla izlenir.
+
+## K-536 · 23 Aralık 2026 · Atıf dosyası ve İngilizce hızlı başlangıç (AUD-021)
+
+**Kapandı; DOI ve dış rapor dizini açık.** Kökte `CITATION.cff` (sürüm, tarih
+ve commit özetiyle) ve [docs/quickstart-en.md](quickstart-en.md) eklendi; ana
+rehber Türkçe kalır. **Açık:** kalıcı tanımlayıcı (DOI) alınmadı; dış inceleme
+raporları için köken dizini yazılmadı.
+
+## K-535 · 23 Aralık 2026 · Linux sistem gereksinimleri ve eksik kitaplık tanısı (AUD-016)
+
+**Kapandı; glibc sürüm denetimi açık.** `v1.0.5` Linux ikililerinin gerçek
+kitaplık bağımlılıkları [sürüm runbook'una](surum-runbook.md#sistem-gereksinimleri)
+yazıldı (`dil` için glibc ≥ 2.39 ve OpenSSL 3). `kur.sh` eksik kitaplığı
+kurulumdan önce adıyla bildirir ve hiçbir dosya yayımlamaz; kanıt
+`kurulum_testi::eksik_sistem_kitapligi_kurulumdan_once_adiyla_reddedilir`.
+**Açık:** kitaplık var ama glibc eskiyse hata ilk çalıştırmada görülür;
+kurulum bunu önceden ölçmez. Temiz eski dağıtımda deneme yapılmadı.
+
+## K-534 · 23 Aralık 2026 · Doğrulanmamış kaynak temiz sayılmaz; birebir ad kuralı (AUD-012, AUD-020)
+
+**Kapandı.** Çalışma ağacı durumu okunamayan derleme `dirty=true` taşır
+([spec/27](../spec/27-uyumluluk-ve-surumleme.md)); kayıt şeması değişmedi.
+Ad çözümlemede önce birebir ad, sonra ek ayıklama sırası
+[spec/03](../spec/03-adlar-ve-kapsam.md)'e açık yazıldı; davranış değişmedi.
+Kanıt: `build_kimligi_testi::okunamayan_kaynak_durumu_temiz_sayilmaz`,
+`golden_testi::birebir_ad_ek_ayiklamadan_once_cozulur`. Git'siz gerçek derleme
+bu değişiklikte yeniden koşulmadı; kural birim düzeyinde sınandı.
+
+## K-533 · 23 Aralık 2026 · Giriş kovası 429 yanıtında Retry-After
+
+**Kapandı; ayrı özet sınırı açık.** Kaynak: ürün H'nin toplu hesap açma
+işi. Giriş kovası aşımının 429 yanıtı (parola doğrulama, parola özeti üretimi,
+TOTP) kalan pencereyi `Retry-After` ile bildirir
+([spec/12](../spec/12-web-guvenlik-profili.md)); kanıt gerçek sunucuyla
+`web_cok_surec_testi::giris_kovasi_reddi_retry_after_tasir`.
+
+**Açık (sahip kararı):** parola özeti *üretimi* giriş doğrulamasıyla aynı
+kovayı paylaşır (istemci başına 300 saniyede 5). Toplu hesap açma bu yüzden
+yavaştır ve aynı adresten web girişini de reddettirir. Üretim için ayrı ve
+daha geniş bir sınır ya da kimliği doğrulanmış makine ucu için ayrı profil
+güvenlik sınırını değiştirir; karar verilmeden uygulanmaz.
+
+## K-532 · 23 Aralık 2026 · İsteğe bağlı sıkı test kipi (AUD-002)
+
+**Kapandı; makine okunur test sonucu açık.** `dil dene --sıkı`, hiç test
+koşmadıysa ya da projede koşulmayan test kaldıysa çıkış kodu 1 verir
+([spec/07](../spec/07-birimler.md)). Varsayılan kip K-443 sözleşmesini
+korur. Sahip kararıyla core freeze altında `correctness` sınıfında alındı:
+yeni kalıp, tür ya da tanı kodu yoktur. **Açık:** keşfedilen, koşulan,
+atlanan ve ulaşılmayan testleri kimlik bazında veren JSON sonuç ve beklenen
+test manifesti; `--kapsam` raporu testsiz koşuda hâlâ `complete=true` yazar.
+
+## K-531 · 23 Aralık 2026 · Playground hata durumu (AUD-011)
+
+**Kapandı; fiziksel tarayıcı kabulü açık.** Çevrimdışı playground ve site
+motoru hata durumunu artık çıktı metninden çıkarmaz; derleyicinin bildirdiği
+durum kodunu ve tanı başlangıcını okur
+([ADR-039 K-531](../adr/039-hasim-hosta-karsi-wasm-c-abi.md),
+[host sözleşmesi](wasm-c-abi.md)). ABI v3'e iki dışa aktarım eklendi; sürüm ve
+sonuç biçimi değişmedi. `playground_testi` ve `scripts/wasm-abi-denetle.mjs`
+tanıya benzeyen olağan çıktıyı, derleme tanısını, çıktıdan sonra gelen çalışma
+tanısını ve ABI reddini sınar.
+
+## K-530 · 23 Aralık 2026 · VS Code eklentisi (AUD-003, 008, 009, 010)
+
+**Kapandı; gerçek editör kabulü ve paket açık.** Süreç yaşam döngüsü ayrı bir
+istemciye taşındı (`editors/vscode/istemci.js`): `initialize` yanıtından önce
+belge gönderilmez, her bekleyen istek yanıt, süre aşımı, iptal ya da süreç
+bitişiyle tam bir kez kapanır, beklenmeyen çıkışta sınırlı yeniden başlatma ve
+belge yeniden gönderimi vardır, `exit` yalnız `shutdown` yanıtından sonra
+gider. Tanı şiddeti ve tamamlama türü sunucunun değerinden eşlenir; biçimleme
+sağlayıcısı kayıtlıdır. Güvenilmeyen çalışma alanında `dil.lspYolu` yalnız
+kullanıcı ayarından okunur. On altı sahte süreç testi ve gerçek `dillsp` ile
+bir uçtan uca test CI'da koşar. **Açık (AUD-019):** gerçek VS Code Extension
+Host kabulü. VSIX paketi ve sürüm uyum matrisi K-541 ile geldi.
+
+## K-528 · 23 Aralık 2026 · Yayın yazısı okumayla uzlaşır (AUD-001)
+
+**Kapandı; canlı prova açık.** Görünür kılma yazısının yanıtında yalnız kendi
+kaydımız olduğu denetlenir; görünürlük ve değişmezlik sınırlı okumadan
+beklenir ([ADR-156 K-528](../adr/156-yayin-kanali-ve-yayinci-anahtari.md)).
+Kısmi yanıt, tümüyle eski yanıt, yabancı yanıt ve süre aşımı
+`scripts/tests/yayin-islemi-test.py` içinde sınanır; her senaryoda yazı bir
+kez gönderilir. **Açık:** atılabilir depoda gerçek değişmez yayın provası ve
+yayın işinin güvenli yinelenmesi (K-523).
+
+## K-529 · 23 Aralık 2026 · İmza doğrulama ek araç istemez (AUD-004)
+
+**Kapandı.** Betik `xxd` kullanmaz; Bash ve OpenSSL 3 yeterlidir. Olumlu ve
+olumsuz imza testleri `yayin_imzasi_testi` içinde koşar. **Açık:** Windows'ta uçtan uca
+indirme ve doğrulama kabulü.
+
+## K-527 · 23 Aralık 2026 · Site kararlı sürümü gösterir (AUD-005)
+
+**Kapandı.** Başlık rozeti, yapısal verideki sürüm ve indirme adresi `v1.0.5`
+oldu. Kurulum sayfasındaki "sürüm adayı", "V1 öncesi not" ve "1.0.0 için"
+ifadeleri kararlı sürüme göre yazıldı; açıklama metni de öyle. Tarihsel haber
+kayıtları değişmedi. Site testleri yeni değerleri kilitler.
 
 ## K-525 · 22 Aralık 2026 · v1.0.5 yayımlandı
 

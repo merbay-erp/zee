@@ -669,6 +669,7 @@ a.kart:hover { border-color: var(--altin); transform: translateY(-2px); color: i
   .komut code { font-size: 1.05rem; }
   .durum-listesi li { padding: .7rem 0; }
   @media (max-height: 700px) { .durum-listesi li { padding: .45rem 0; } .durum-listesi span { font-size: .82rem; } }
+  @media (max-height: 700px) { #platformlar .kart { padding: 1.1rem 1.25rem; } #platformlar .kart h3 { margin-top: .75rem; } }
   .durum-listesi span { font-size: .88rem; line-height: 1.45; }
   .gelismeler > div:last-child > h2 { margin-bottom: 1rem; }
   .ornek-izi .ornek h2 { font-size: 1.3rem; margin-top: .25rem; }

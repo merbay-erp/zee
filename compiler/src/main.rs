@@ -440,11 +440,12 @@ type AracPlanlari = (
     Option<web_isci_grubu::Ayar>,
 );
 
-/// Test aracı, kapsam ve (K-336) web işçi grubu seçenekleri.
+/// Test aracı, kapsam, (K-336) web işçi grubu ve (K-532) sıkı `dene` seçenekleri.
 fn test_araclarini_ayikla(argumanlar: &mut Vec<String>) -> Result<AracPlanlari, String> {
     let isci_grubu = web_isci_grubu::hazirla(argumanlar)?;
     let native_test = dil_web_test::ayikla(argumanlar)?;
     let kapsam = dil_kapsam::ayikla(argumanlar)?;
+    kosulmayan_testler::siki_kipi_ayikla(argumanlar);
     Ok((native_test, kapsam, isci_grubu))
 }
 
@@ -686,6 +687,7 @@ fn kullanim() {
     eprintln!("  dil denetle <dosya|proje>  çalıştırmadan denetler (--json: makine çıktısı)");
     eprintln!("  dil dene <dosya|proje>     test bloklarını koşar");
     eprintln!("      dene/çalıştır: --kapsam /abs/fresh.json kaynak dal sonuçlarını izler");
+    eprintln!("      dene --sıkı: test yoksa ya da koşulmayan test varsa başarısız biter");
     eprintln!("  dil biçimle [--denetle] <dosya|proje> biçimler; --denetle yazmadan biçim farkını denetler");
     eprintln!("  dil ekle <yerel-yol|ad@X.Y.Z> [proje] paketi doğrulayıp ekler ve kilitler");
     eprintln!("      ilk uzak paket: --registry https://... --kök 1@sha256:<özet>");
@@ -2084,6 +2086,8 @@ struct GercekIo {
     /// Sonraki yanıtla gönderilecek Set-Cookie başlıkları (K-052).
     bekleyen_cerezler: Vec<BekleyenCerez>,
     bekleyen_silinen_cerezler: Vec<String>,
+    /// K-533: bu istekte giriş kovası reddinin `Retry-After` saniyesi.
+    giris_reddi_saniye: Option<i64>,
     /// Göreli dosya yollarının kökü: giriş kaynağının klasörü (K-076).
     kok: std::path::PathBuf,
     rastgele: dil::yorumlayici::SurumluRastgele,
@@ -2133,6 +2137,7 @@ struct GercekIo {
     gizli_anahtar_degiskeni: Option<String>,
     http_gizli_degiskenleri: Vec<String>,
     http_test_guven_koku: Option<dil::ag_istemcisi::TestGuvenKoku>,
+    eposta_test_koku: Option<dil::eposta::test_koku::SmtpTestKoku>,
     /// RFC-0047 E: `uygulama_parolası_anahtarları`; ilki etkin (ADR-182).
     uygulama_parolasi_anahtarlari: Vec<dil::proje::UygulamaParolasiAnahtari>,
     /// K-378: proje `çok_parçalı_yükleme doğru olsun` bildirimi.
@@ -2293,6 +2298,7 @@ impl GercekIo {
         GercekIo {
             bekleyen_cerezler: Vec::new(),
             bekleyen_silinen_cerezler: Vec::new(),
+            giris_reddi_saniye: None,
             kok: kok.to_path_buf(),
             rastgele: dil::yorumlayici::SurumluRastgele::yeni(tohum),
             argumanlar,
@@ -2338,6 +2344,7 @@ impl GercekIo {
             gizli_anahtar_degiskeni,
             http_gizli_degiskenleri: Vec::new(),
             http_test_guven_koku: None,
+            eposta_test_koku: None,
             uygulama_parolasi_anahtarlari: Vec::new(),
             cok_parcali_yukleme: false,
             govde_siniri: Default::default(),
@@ -2693,7 +2700,8 @@ impl GercekIo {
             WebYanitTaslagi::Ozel(durum, ek, govde) => self.ozel_basligi(durum, &ek, govde),
             WebYanitTaslagi::Durum(204, _) => (self.bos_204_basligi(), String::new()),
             WebYanitTaslagi::Durum(durum, govde) => {
-                let guvenlik_basliklari = self.guvenlik_basliklari();
+                let guvenlik_basliklari =
+                    self.giris_reddi_basligi(durum, &govde) + &self.guvenlik_basliklari();
                 self.durum_cerezlerini_at();
                 // Gövde `<` ile başlıyorsa HTML hata sayfasıdır (200 yanıtıyla aynı kural, K-210 eki).
                 let tur = if govde.trim_start().starts_with('<') {
@@ -2956,6 +2964,24 @@ impl GercekIo {
     }
     /// Rota yanıt taslağını bırakır: istek transaction'ı açıksa ilk taslak
     /// kazanır (commit/geri alma sonra yazar), değilse hemen yazılır.
+    /// K-533: giriş kovası reddinde kalan pencere süresi; 429 yanıtı
+    /// `Retry-After` ile yazılır. Parola doğrulama, özet üretimi ve TOTP ortak.
+    fn giris_reddini_kaydet(&mut self, saniye: i64) {
+        if let Some(sink) = &self.metrik {
+            sink.rate_reject();
+        }
+        self.giris_reddi_saniye = Some(saniye.max(1));
+    }
+    /// Kayıt her yanıtta tüketilir; yalnız giriş kovasının sabit 429 gövdesi
+    /// başlığı alır, başka durum ya da gövde eski süreyi taşımaz.
+    fn giris_reddi_basligi(&mut self, durum: u16, govde: &str) -> String {
+        match self.giris_reddi_saniye.take() {
+            Some(saniye) if durum == 429 && govde == dil::web_guvenligi::GIRIS_ORAN_ASIMI => {
+                format!("Retry-After: {saniye}\r\n")
+            }
+            _ => String::new(),
+        }
+    }
     fn web_taslagini_birak(&mut self, taslak: WebYanitTaslagi) {
         if self.web_istek_yedegi.is_some() {
             if self.bekleyen_web_yaniti.is_none() {
@@ -3055,6 +3081,7 @@ impl GercekIo {
             bekleyen_cerezler: self.bekleyen_cerezler.clone(),
             bekleyen_silinen_cerezler: self.bekleyen_silinen_cerezler.clone(),
         });
+        self.giris_reddi_saniye = None;
         self.bekleyen_web_yaniti = None;
         let baslatma = self
             .web_guvenligi
@@ -5762,10 +5789,8 @@ impl dil::yorumlayici::GirdiCikti for GercekIo {
             );
             match karar {
                 Ok(karar) if karar.izinli => {}
-                Ok(_) => {
-                    if let Some(sink) = &self.metrik {
-                        sink.rate_reject();
-                    }
+                Ok(karar) => {
+                    self.giris_reddini_kaydet(karar.yeniden_dene_saniye);
                     return Err(dil::web_guvenligi::GIRIS_ORAN_ASIMI.into());
                 }
                 Err(_) => return Err(dil::web_guvenligi::GIRIS_ORAN_DEPOSU_YOK.into()),
@@ -5789,10 +5814,8 @@ impl dil::yorumlayici::GirdiCikti for GercekIo {
             );
             match karar {
                 Ok(karar) if karar.izinli => {}
-                Ok(_) => {
-                    if let Some(sink) = &self.metrik {
-                        sink.rate_reject();
-                    }
+                Ok(karar) => {
+                    self.giris_reddini_kaydet(karar.yeniden_dene_saniye);
                     return Err(dil::web_guvenligi::GIRIS_ORAN_ASIMI.into());
                 }
                 Err(_) => return Err(dil::web_guvenligi::GIRIS_ORAN_DEPOSU_YOK.into()),
@@ -5817,10 +5840,8 @@ impl dil::yorumlayici::GirdiCikti for GercekIo {
         );
         match karar {
             Ok(karar) if karar.izinli => dil::guvenlik::parola_dogrula(parola, ozet),
-            Ok(_) => {
-                if let Some(sink) = &self.metrik {
-                    sink.rate_reject();
-                }
+            Ok(karar) => {
+                self.giris_reddini_kaydet(karar.yeniden_dene_saniye);
                 self.durum_yaniti_gonder(429, dil::web_guvenligi::GIRIS_ORAN_ASIMI);
                 false
             }
@@ -5979,7 +6000,9 @@ fn calistir_gercek_io_ile(
         eprintln!("{hata}");
         return ExitCode::from(2);
     }
-    let test_koku = match http_guven_koku::yukle(girdi) {
+    let kokler = http_guven_koku::yukle(girdi)
+        .and_then(|http| Ok((http, http_guven_koku::eposta_yukle(girdi)?)));
+    let (test_koku, eposta_test_koku) = match kokler {
         Ok(kok) => kok,
         Err(hata) => {
             eprintln!("{hata}");
@@ -5989,6 +6012,7 @@ fn calistir_gercek_io_ile(
     let mut taban = girdi.gercek_io(web_modu, program_argumanlari(), politika.clone());
     taban.metrik = metrik;
     taban.http_test_guven_koku = test_koku;
+    taban.eposta_test_koku = eposta_test_koku;
     let guvenilir_betikler = taban.guvenilir_betikler.clone();
     let mut io = dil::yorumlayici::PolitikaliIo::politikali(taban, politika.clone());
     calistir_io_ile(girdi, &politika, &mut io, Some(&guvenilir_betikler))
@@ -6150,9 +6174,9 @@ fn dene_komutu(girdi: &KaynakGirdisi) -> ExitCode {
                 return ExitCode::FAILURE;
             }
         };
-    if let Some(proje) = &girdi.proje {
-        kosulmayan_testler::uyar(proje.ana_kok(), &yuklenenler);
-    }
+    let kosulmayan = girdi.proje.as_ref().map_or(0, |proje| {
+        kosulmayan_testler::uyar(proje.ana_kok(), &yuklenenler)
+    });
     // `dene` toplayan IO ile koşar, gerçek ağa çıkmaz (K-387 öncesi profil).
     if let Err(tani) =
         dil::cozumleyici::yetkinlikleri_denetle(&program, &girdi.yan_etkisiz_politika())
@@ -6183,7 +6207,7 @@ fn dene_komutu(girdi: &KaynakGirdisi) -> ExitCode {
     }
     if sonuclar.is_empty() {
         println!("Bu dosyada test yok. Test eklemek için: test \"açıklama\"");
-        return ExitCode::SUCCESS;
+        return kosulmayan_testler::siki_sonuc(0, kosulmayan, true);
     }
     let mut gecen = 0usize;
     for sonuc in &sonuclar {
@@ -6205,11 +6229,7 @@ fn dene_komutu(girdi: &KaynakGirdisi) -> ExitCode {
         gecen,
         kalan
     );
-    if kalan == 0 {
-        ExitCode::SUCCESS
-    } else {
-        ExitCode::FAILURE
-    }
+    kosulmayan_testler::siki_sonuc(sonuclar.len(), kosulmayan, kalan == 0)
 }
 
 /// K-384/K-396: dosyadan bağlantıya aktarımın Zee yolu ve (base64 ise)

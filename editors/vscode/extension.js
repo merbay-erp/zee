@@ -1,99 +1,35 @@
 // dillsp için elle yazılmış LSP istemcisi — npm bağımlılığı YOKTUR
 // (proje felsefesi: ADR-001'in ruhu editör katmanında da sürer).
-// Kapsam: tanılar, hover, tanıma git, tamamlama. Belge eşitleme: tam metin.
+// Kapsam: tanılar, hover, tanıma git, yeniden adlandırma, tamamlama, biçimleme.
+// Belge eşitleme: tam metin. Süreç yaşam döngüsü `istemci.js` içindedir (K-530).
 
 const vscode = require("vscode");
 const { spawn } = require("child_process");
+const { istemci_olustur } = require("./istemci");
 
-let surec = null;
+let istemci = null;
 let tanilar = null;
-let siradaki_kimlik = 1;
-const bekleyenler = new Map(); // kimlik -> resolve
+let kanal = null;
 
-function baslat(baglam) {
-  const ayar = vscode.workspace.getConfiguration("dil");
-  const yol = ayar.get("lspYolu", "dillsp");
-
-  try {
-    surec = spawn(yol, [], { stdio: ["pipe", "pipe", "pipe"] });
-  } catch (hata) {
-    vscode.window.showWarningMessage(`dillsp başlatılamadı: ${hata}`);
-    return false;
+// LSP DiagnosticSeverity (1–4) → VS Code. Bilinmeyen değer hata sayılır.
+function siddet_cevir(siddet) {
+  switch (siddet) {
+    case 2:
+      return vscode.DiagnosticSeverity.Warning;
+    case 3:
+      return vscode.DiagnosticSeverity.Information;
+    case 4:
+      return vscode.DiagnosticSeverity.Hint;
+    default:
+      return vscode.DiagnosticSeverity.Error;
   }
-  surec.on("error", () => {
-    vscode.window.showWarningMessage(
-      "dillsp bulunamadı. compiler/ içinde `cargo build --release` çalıştırıp " +
-        "dillsp'yi PATH'e ekle ya da `dil.lspYolu` ayarını ver."
-    );
-    surec = null;
-  });
-
-  // Gelen akış: Content-Length çerçeveleri.
-  let tampon = Buffer.alloc(0);
-  surec.stdout.on("data", (parca) => {
-    tampon = Buffer.concat([tampon, parca]);
-    for (;;) {
-      const ayrac = tampon.indexOf("\r\n\r\n");
-      if (ayrac < 0) return;
-      const baslik = tampon.slice(0, ayrac).toString("utf8");
-      const eslesme = /Content-Length: (\d+)/i.exec(baslik);
-      if (!eslesme) {
-        tampon = tampon.slice(ayrac + 4);
-        continue;
-      }
-      const uzunluk = parseInt(eslesme[1], 10);
-      if (tampon.length < ayrac + 4 + uzunluk) return;
-      const govde = tampon.slice(ayrac + 4, ayrac + 4 + uzunluk).toString("utf8");
-      tampon = tampon.slice(ayrac + 4 + uzunluk);
-      mesaj_isle(JSON.parse(govde));
-    }
-  });
-
-  gonder({ jsonrpc: "2.0", id: kimlik_al(), method: "initialize", params: {} });
-  return true;
 }
 
-function kimlik_al() {
-  return siradaki_kimlik++;
-}
-
-function gonder(mesaj) {
-  if (!surec) return;
-  const govde = JSON.stringify(mesaj);
-  surec.stdin.write(`Content-Length: ${Buffer.byteLength(govde, "utf8")}\r\n\r\n${govde}`);
-}
-
-function iste(method, params) {
-  return new Promise((resolve) => {
-    if (!surec) return resolve(null);
-    const id = kimlik_al();
-    bekleyenler.set(id, resolve);
-    gonder({ jsonrpc: "2.0", id, method, params });
-  });
-}
-
-function mesaj_isle(mesaj) {
-  if (mesaj.id !== undefined && bekleyenler.has(mesaj.id)) {
-    bekleyenler.get(mesaj.id)(mesaj.result ?? null);
-    bekleyenler.delete(mesaj.id);
-    return;
-  }
-  if (mesaj.method === "textDocument/publishDiagnostics") {
-    const { uri, diagnostics } = mesaj.params;
-    tanilar.set(
-      vscode.Uri.parse(uri),
-      diagnostics.map((t) => {
-        const tani = new vscode.Diagnostic(
-          alan_cevir(t.range),
-          t.message,
-          vscode.DiagnosticSeverity.Error
-        );
-        tani.code = t.code;
-        tani.source = "dil";
-        return tani;
-      })
-    );
-  }
+// LSP CompletionItemKind 1 tabanlı, VS Code 0 tabanlıdır.
+function tamamlama_turu(tur) {
+  return Number.isInteger(tur) && tur >= 1 && tur <= 25
+    ? tur - 1
+    : vscode.CompletionItemKind.Text;
 }
 
 function alan_cevir(alan) {
@@ -105,13 +41,49 @@ function alan_cevir(alan) {
   );
 }
 
-function belge_bildir(method, belge, tamMetin) {
+// Güvenilmeyen çalışma alanı çalıştırılacak ikiliyi seçemez: yalnız kullanıcı
+// düzeyindeki değer ya da varsayılan kullanılır.
+function lsp_yolu() {
+  const ayar = vscode.workspace.getConfiguration("dil");
+  if (vscode.workspace.isTrusted !== false) return ayar.get("lspYolu", "dillsp");
+  const ayrinti = ayar.inspect("lspYolu") || {};
+  return ayrinti.globalValue || ayrinti.defaultValue || "dillsp";
+}
+
+const dil_mi = (belge) => belge.languageId === "dil";
+
+function belge_bildir(method, belge) {
   const params = { textDocument: { uri: belge.uri.toString() } };
-  if (tamMetin) params.textDocument.text = belge.getText();
+  if (method === "textDocument/didOpen") {
+    params.textDocument.languageId = "dil";
+    params.textDocument.version = belge.version;
+    params.textDocument.text = belge.getText();
+  }
   if (method === "textDocument/didChange") {
+    params.textDocument.version = belge.version;
     params.contentChanges = [{ text: belge.getText() }];
   }
-  gonder({ jsonrpc: "2.0", method, params });
+  istemci.bildir(method, params);
+}
+
+function acik_belgeleri_gonder() {
+  for (const belge of vscode.workspace.textDocuments) {
+    if (dil_mi(belge)) belge_bildir("textDocument/didOpen", belge);
+  }
+}
+
+function bildirim_isle(method, params) {
+  if (method !== "textDocument/publishDiagnostics" || !params) return;
+  const { uri, diagnostics } = params;
+  tanilar.set(
+    vscode.Uri.parse(uri),
+    (diagnostics || []).map((t) => {
+      const tani = new vscode.Diagnostic(alan_cevir(t.range), t.message, siddet_cevir(t.severity));
+      tani.code = t.code;
+      tani.source = "dil";
+      return tani;
+    })
+  );
 }
 
 function konum_params(belge, konum) {
@@ -121,19 +93,46 @@ function konum_params(belge, konum) {
   };
 }
 
+function istemciyi_kur() {
+  let uyarildi = false;
+  istemci = istemci_olustur({
+    spawn,
+    yol: lsp_yolu(),
+    gunluk: (metin) => kanal.appendLine(metin),
+    bildirim: bildirim_isle,
+    hazir: acik_belgeleri_gonder,
+    bitti: ({ baslatilamadi, yeniden }) => {
+      tanilar.clear();
+      if (yeniden || uyarildi) return;
+      uyarildi = true;
+      vscode.window.showWarningMessage(
+        baslatilamadi
+          ? "dillsp bulunamadı. `dil.lspYolu` ayarına doğrulanmış kurulumun mutlak yolunu ver."
+          : "dillsp art arda sona erdi; yeniden başlatılmıyor. Ayrıntı \"dil\" çıktı kanalında."
+      );
+    },
+  });
+  istemci.baslat();
+}
+
 function activate(baglam) {
   tanilar = vscode.languages.createDiagnosticCollection("dil");
-  baglam.subscriptions.push(tanilar);
-  if (!baslat(baglam)) return;
+  kanal = vscode.window.createOutputChannel("dil");
+  baglam.subscriptions.push(tanilar, kanal);
+  istemciyi_kur();
 
-  const dil_mi = (belge) => belge.languageId === "dil";
-
-  for (const belge of vscode.workspace.textDocuments) {
-    if (dil_mi(belge)) belge_bildir("textDocument/didOpen", belge, true);
+  if (typeof vscode.workspace.onDidGrantWorkspaceTrust === "function") {
+    baglam.subscriptions.push(
+      vscode.workspace.onDidGrantWorkspaceTrust(async () => {
+        await istemci.durdur();
+        istemciyi_kur();
+      })
+    );
   }
+
   baglam.subscriptions.push(
     vscode.workspace.onDidOpenTextDocument((belge) => {
-      if (dil_mi(belge)) belge_bildir("textDocument/didOpen", belge, true);
+      if (dil_mi(belge)) belge_bildir("textDocument/didOpen", belge);
     }),
     vscode.workspace.onDidChangeTextDocument((olay) => {
       if (dil_mi(olay.document)) belge_bildir("textDocument/didChange", olay.document);
@@ -145,24 +144,24 @@ function activate(baglam) {
       }
     }),
     vscode.languages.registerHoverProvider("dil", {
-      async provideHover(belge, konum) {
-        const sonuc = await iste("textDocument/hover", konum_params(belge, konum));
+      async provideHover(belge, konum, iptal) {
+        const sonuc = await istemci.iste("textDocument/hover", konum_params(belge, konum), { iptal });
         if (!sonuc || !sonuc.contents) return null;
         return new vscode.Hover(new vscode.MarkdownString(sonuc.contents.value));
       },
     }),
     vscode.languages.registerDefinitionProvider("dil", {
-      async provideDefinition(belge, konum) {
-        const sonuc = await iste("textDocument/definition", konum_params(belge, konum));
+      async provideDefinition(belge, konum, iptal) {
+        const sonuc = await istemci.iste("textDocument/definition", konum_params(belge, konum), { iptal });
         if (!sonuc || !sonuc.uri) return null;
         return new vscode.Location(vscode.Uri.parse(sonuc.uri), alan_cevir(sonuc.range));
       },
     }),
     vscode.languages.registerRenameProvider("dil", {
-      async provideRenameEdits(belge, konum, yeniAd) {
+      async provideRenameEdits(belge, konum, yeniAd, iptal) {
         const params = konum_params(belge, konum);
         params.newName = yeniAd;
-        const sonuc = await iste("textDocument/rename", params);
+        const sonuc = await istemci.iste("textDocument/rename", params, { iptal });
         if (!sonuc || !sonuc.changes) return null;
         const duzenleme = new vscode.WorkspaceEdit();
         for (const [uri, degisiklikler] of Object.entries(sonuc.changes)) {
@@ -174,23 +173,39 @@ function activate(baglam) {
       },
     }),
     vscode.languages.registerCompletionItemProvider("dil", {
-      async provideCompletionItems(belge, konum) {
-        const sonuc = await iste("textDocument/completion", konum_params(belge, konum));
-        if (!Array.isArray(sonuc)) return null;
-        return sonuc.map(
-          (oge) => new vscode.CompletionItem(oge.label, vscode.CompletionItemKind.Keyword)
+      async provideCompletionItems(belge, konum, iptal) {
+        const sonuc = await istemci.iste("textDocument/completion", konum_params(belge, konum), { iptal });
+        const ogeler = Array.isArray(sonuc) ? sonuc : sonuc && Array.isArray(sonuc.items) ? sonuc.items : null;
+        if (!ogeler) return null;
+        return ogeler.map((oge) => {
+          const tamamlama = new vscode.CompletionItem(oge.label, tamamlama_turu(oge.kind));
+          if (typeof oge.detail === "string") tamamlama.detail = oge.detail;
+          return tamamlama;
+        });
+      },
+    }),
+    vscode.languages.registerDocumentFormattingEditProvider("dil", {
+      async provideDocumentFormattingEdits(belge, secenekler, iptal) {
+        const sonuc = await istemci.iste(
+          "textDocument/formatting",
+          {
+            textDocument: { uri: belge.uri.toString() },
+            options: {
+              tabSize: (secenekler && secenekler.tabSize) || 4,
+              insertSpaces: !secenekler || secenekler.insertSpaces !== false,
+            },
+          },
+          { iptal }
         );
+        if (!Array.isArray(sonuc)) return null;
+        return sonuc.map((d) => vscode.TextEdit.replace(alan_cevir(d.range), d.newText));
       },
     })
   );
 }
 
 function deactivate() {
-  if (surec) {
-    gonder({ jsonrpc: "2.0", id: kimlik_al(), method: "shutdown" });
-    gonder({ jsonrpc: "2.0", method: "exit" });
-    surec = null;
-  }
+  return istemci ? istemci.durdur() : undefined;
 }
 
-module.exports = { activate, deactivate };
+module.exports = { activate, deactivate, siddet_cevir, tamamlama_turu, lsp_yolu };

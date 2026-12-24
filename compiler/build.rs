@@ -3,6 +3,8 @@ use std::env;
 use std::path::Path;
 use std::process::Command;
 
+include!("build_kimligi.rs");
+
 fn git(kok: &Path, args: &[&str]) -> Option<String> {
     let cikti = Command::new("git")
         .args(args)
@@ -38,6 +40,7 @@ fn main() {
         "build.rs",
         "Cargo.toml",
         "Cargo.lock",
+        "build_kimligi.rs",
         "third_party",
         "../kitaplik",
         "../docs/hata-katalogu.md",
@@ -125,7 +128,7 @@ fn main() {
             "stable channel requires a clean checkout at the matching release tag"
         );
     }
-    let dirty = status.is_some_and(|s| !s.is_empty());
+    let dirty = kaynak_kirli_mi(status.as_deref());
     println!(
         "cargo:rustc-env=ZEE_BUILD_SHA={}",
         sha.unwrap_or_else(|| "unknown".into())

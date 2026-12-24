@@ -2,7 +2,11 @@
 
 ## dillsp — LSP sunucusu
 
-Derle: `cargo build --release` → `compiler/target/release/dillsp`.
+Hazır pakette gelir: `kur.sh` ve `kur.ps1`, `dil` ile birlikte `dillsp`
+ikilisini de aynı klasöre kurar (Unix'te varsayılan `~/.local/bin`). Kurulum
+adımları [başlangıç rehberindedir](../docs/baslangic.md#1-kur-bir-kez).
+Kaynaktan derlemek istersen: `cd compiler && cargo build --locked --release`
+→ `compiler/target/release/dillsp`.
 Sunduğu yetenekler: canlı Türkçe tanılar (çoklu, RFC-0010), kalıp kelime
 tamamlama, **hover**, **tanıma git** ve **YENİDEN ADLANDIRMA**. Definition ve
 F2, K-120'den beri başarılı checker'ın `SymbolId`/`IslemId`/`YapiId` HIR

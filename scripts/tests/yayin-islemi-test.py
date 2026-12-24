@@ -49,6 +49,7 @@ class Depo:
         self.plan = []   # sıradaki doğrudan okumalar: "404" ya da None
         self.ara = 0     # görünür ama henüz değişmez okunmayan yanıt sayısı
         self.bayat_ek = {}   # bayat yanıta karışan yabancı alanlar
+        self.yazi_ek = None  # görünür kılma yazısının yanıtına karışan alanlar
         self.sonradan = []  # taslak yazıldıktan sonra listede beliren yabancı kayıtlar
 
     def __call__(self, yol, yontem="GET", veri=None, *, sinir=None):
@@ -102,7 +103,7 @@ class Depo:
         elif yontem == "PATCH" and yol == "/releases/33":
             assert self.yayin["draft"] and veri == {"draft": False} and len(self.varliklar) >= 5
             self.yayin.update(draft=False, immutable=True, published_at="2026-01-01T10:00:10Z")
-            yanit = self.yayin
+            yanit = self.yayin if self.yazi_ek is None else {**self.yayin, **self.yazi_ek}
         else:
             raise AssertionError(f"yasak yazma {yontem} {yol}")
         if self.kes == len(self.yazma):
@@ -268,6 +269,45 @@ class Islem(unittest.TestCase):
             self.depo.bayat, self.depo.ara = 1, 2
             self.tamamla()
             self.assertEqual(uyku.call_count, 3)
+            self.assertEqual([y for y, _ in self.depo.yazma].count("PATCH"), 1)
+
+    def test_yazi_yaniti_eski_durumu_donerse_okumayla_uzlasir(self):
+        # K-528: yazı kabul edildi, yanıtı sonucu geç gösteriyor. Yeniden yazılmaz.
+        for ek in (dict(immutable=False), dict(immutable=False, published_at=None),
+                   dict(draft=True, immutable=False, published_at=None)):
+            self.setUp()
+            uyku = Mock()
+            with patch.dict(YAYINLA.__globals__, time=Mock(sleep=uyku)):
+                self.hazirla()
+                self.depo.yazi_ek, self.depo.ara = ek, 2
+                sonuc = self.tamamla()
+                self.assertEqual(uyku.call_count, 2, ek)
+                self.assertTrue(self.depo.yayin["immutable"])
+                self.assertEqual([y for y, _ in self.depo.yazma].count("PATCH"), 1)
+                self.tekrar()
+                self.assertEqual(sonuc, self.tamamla())
+                self.assertEqual([y for y, _ in self.depo.yazma].count("PATCH"), 1)
+
+    def test_yazi_yaniti_yabanciysa_veya_okuma_uzlasmazsa_durur(self):
+        for ek in (dict(id=44), dict(tag_name="v9.9.9"), dict(draft="false"),
+                   dict(author=dict(login="yabanci", type="User", id=7))):
+            self.setUp()
+            uyku = Mock()
+            with patch.dict(YAYINLA.__globals__, time=Mock(sleep=uyku)):
+                self.hazirla()
+                self.depo.yazi_ek = ek
+                with self.assertRaises(ValueError):
+                    self.tamamla()
+                self.assertEqual(uyku.call_count, 0, ek)
+                self.assertEqual([y for y, _ in self.depo.yazma].count("PATCH"), 1)
+        self.setUp()
+        uyku = Mock()
+        with patch.dict(YAYINLA.__globals__, time=Mock(sleep=uyku)):
+            self.hazirla()
+            self.depo.yazi_ek, self.depo.ara = dict(immutable=False), 10 ** 6
+            with self.assertRaisesRegex(ValueError, "yayın değişmez değil"):
+                self.tamamla()
+            self.assertEqual(uyku.call_count, ARAC["LISTE_DENEMESI"] - 1)
             self.assertEqual([y for y, _ in self.depo.yazma].count("PATCH"), 1)
 
     def test_bayat_yanit_yabanciysa_beklenmez_ve_sure_dolarsa_durur(self):

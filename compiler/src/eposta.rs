@@ -17,12 +17,16 @@ pub(super) use crate::kodlama::base64_kodla as base64;
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct EpostaAyari {
     pub implicit_tls: bool,
+    /// K-548: `?starttls=required`; loopback dahil şifresiz devam edilmez.
+    pub starttls_zorunlu: bool,
     pub konak: String,
     pub kapi: u16,
     pub kullanici: String,
     pub parola: String,
     pub gonderen: String,
     pub gonderen_adi: String,
+    /// K-552: yalnız bildirilen loopback hedefinde geçerli sınama kökü.
+    pub test_koku: Option<test_koku::SmtpTestKoku>,
 }
 
 fn yuzde_coz(metin: &str) -> Result<String, String> {
@@ -83,11 +87,16 @@ impl EpostaAyari {
         }
         let mut gonderen = String::new();
         let mut gonderen_adi = String::new();
+        let mut starttls_zorunlu = false;
         for cift in sorgu.split('&').filter(|c| !c.is_empty()) {
             let (ad, deger) = cift.split_once('=').unwrap_or((cift, ""));
             match ad {
                 "from" => gonderen = yuzde_coz(deger)?,
                 "name" => gonderen_adi = yuzde_coz(&deger.replace('+', " "))?,
+                "starttls" if deger == "required" && !implicit_tls => starttls_zorunlu = true,
+                "starttls" => {
+                    return Err("starttls yalnız smtp:// ile ve required değeriyle".into())
+                }
                 _ => return Err(format!("e-posta bağlantısında bilinmeyen alan: {ad}")),
             }
         }
@@ -96,12 +105,14 @@ impl EpostaAyari {
         }
         Ok(Self {
             implicit_tls,
+            starttls_zorunlu,
             konak,
             kapi,
             kullanici: yuzde_coz(kullanici)?,
             parola: yuzde_coz(parola)?,
             gonderen,
             gonderen_adi,
+            test_koku: None,
         })
     }
 }
@@ -251,6 +262,7 @@ impl<T: Read + Write> Akis for T {}
 
 struct Oturum {
     okuyucu: BufReader<Box<dyn Akis>>,
+    durum: std::rc::Rc<sonuc::GonderimDurumu>,
 }
 
 impl Oturum {
@@ -290,6 +302,7 @@ impl Oturum {
             .map_err(|hata| format!("SMTP komutu gönderilemedi: {hata}"))?;
         let (kod, metin) = self.yanit()?;
         if !beklenen.contains(&kod) {
+            self.durum.kod.set(Some(kod));
             let gizli = komut.split_whitespace().next().unwrap_or("?");
             return Err(format!(
                 "SMTP {gizli} {kod}: {}",
@@ -328,7 +341,9 @@ pub fn gonder(
     zaman_asimi: Duration,
     ip_denetimi: &dyn Fn(IpAddr) -> Result<(), String>,
 ) -> Result<(), String> {
-    gonder_ic(ayar, ileti, zaman_asimi, ip_denetimi).map_err(|_| GONDERIM_HATASI.into())
+    let durum = sonuc::GonderimDurumu::yeni();
+    gonder_ic(ayar, ileti, zaman_asimi, ip_denetimi, &durum)
+        .map_err(|_| durum.hata().kodla(GONDERIM_HATASI))
 }
 
 /// K-236: server echo, URL/credential ve adaptör ayrıntısı dışarı çıkmaz.
@@ -344,6 +359,7 @@ fn gonder_ic(
     ileti: &Ileti<'_>,
     zaman_asimi: Duration,
     ip_denetimi: &dyn Fn(IpAddr) -> Result<(), String>,
+    durum: &std::rc::Rc<sonuc::GonderimDurumu>,
 ) -> Result<(), String> {
     if zaman_asimi.is_zero() {
         return Err("SMTP bütçesi sıfır".into());
@@ -361,6 +377,7 @@ fn gonder_ic(
     if govde.len() > 512 * 1024 {
         return Err("e-posta gövdesi 512 KiB sınırını aşıyor".into());
     }
+    durum.asama("bağlantı");
     let adres = adres_coz(&ayar.konak, ayar.kapi, ip_denetimi)?;
     let kalan = son
         .checked_duration_since(Instant::now())
@@ -370,33 +387,34 @@ fn gonder_ic(
         .map_err(|hata| format!("SMTP sunucusuna bağlanılamadı: {hata}"))?;
     let tcp = SonTarihliTcp { tcp, son };
     let loopback = adres.ip().is_loopback();
-    let tls = || {
-        native_tls::TlsConnector::builder()
-            .min_protocol_version(Some(native_tls::Protocol::Tlsv12))
-            .build()
-            .map_err(|hata| format!("TLS kurulamadı: {hata}"))
-    };
+    let tls = || test_koku::baglayici(ayar, adres.ip()).map_err(|h| format!("TLS kurulamadı: {h}"));
     let mut oturum = if ayar.implicit_tls {
+        durum.asama("tls");
         let akis = tls()?
             .connect(&ayar.konak, tcp)
             .map_err(|hata| format!("SMTPS TLS el sıkışması başarısız: {hata}"))?;
+        durum.asama("bağlantı");
         Oturum {
             okuyucu: BufReader::new(Box::new(akis)),
+            durum: durum.clone(),
         }
     } else {
         Oturum {
             okuyucu: BufReader::new(Box::new(tcp)),
+            durum: durum.clone(),
         }
     };
     let (kod, _) = oturum.yanit()?;
     if kod != 220 {
+        durum.kod.set(Some(kod));
         return Err(format!("SMTP karşılama {kod}"));
     }
     let ehlo = oturum.komut("EHLO zee.invalid", &[250])?;
     if !ayar.implicit_tls {
         if ehlo.to_ascii_uppercase().contains("STARTTLS") {
+            durum.asama("tls");
             oturum.komut("STARTTLS", &[220])?;
-            let Oturum { okuyucu } = oturum;
+            let Oturum { okuyucu, .. } = oturum;
             let ic = okuyucu.into_inner();
             // Box<dyn Akis> içindeki TcpStream'i geri alamayız; STARTTLS için
             // yeni bağlantı yerine ham akışı sarmalayacak yapı gerekir.
@@ -405,9 +423,11 @@ fn gonder_ic(
                 .map_err(|hata| format!("STARTTLS el sıkışması başarısız: {hata}"))?;
             oturum = Oturum {
                 okuyucu: BufReader::new(Box::new(akis)),
+                durum: durum.clone(),
             };
             oturum.komut("EHLO zee.invalid", &[250])?;
-        } else if !loopback {
+        } else if !loopback || ayar.starttls_zorunlu {
+            durum.asama("tls");
             return Err(
                 "SMTP sunucusu STARTTLS sunmuyor; düz metin yalnız loopback hedefte kabul edilir"
                     .into(),
@@ -415,11 +435,15 @@ fn gonder_ic(
         }
     }
     if !ayar.kullanici.is_empty() {
+        durum.asama("kimlik");
         let plain = base64(format!("\0{}\0{}", ayar.kullanici, ayar.parola).as_bytes());
         oturum.komut(&format!("AUTH PLAIN {plain}"), &[235])?;
     }
+    durum.asama("gönderen");
     oturum.komut(&format!("MAIL FROM:<{}>", ayar.gonderen), &[250])?;
+    durum.asama("alıcı");
     oturum.komut(&format!("RCPT TO:<{alici}>"), &[250, 251])?;
+    durum.asama("veri");
     oturum.komut("DATA", &[354])?;
     let ileti_metni = ileti_kur(ayar, ileti);
     let mut veri = String::with_capacity(ileti_metni.len() + 8);
@@ -431,6 +455,7 @@ fn gonder_ic(
         veri.push_str("\r\n");
     }
     veri.push('.');
+    durum.bitis_basladi();
     oturum.komut(&veri, &[250])?;
     oturum.komut("QUIT", &[221]).ok();
     Ok(())
@@ -456,6 +481,11 @@ impl Write for HamAkis {
         self.0.flush()
     }
 }
+
+#[path = "eposta/sonuc.rs"]
+pub mod sonuc;
+#[path = "eposta/test_koku.rs"]
+pub mod test_koku;
 
 #[cfg(test)]
 #[path = "eposta/testler.rs"]

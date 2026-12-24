@@ -115,6 +115,13 @@ taşır). İleti programın
 verdiği göreli yolu taşır, mutlak yol taşımaz. Yokluk dışındaki çözüm
 hataları `dosya yolu güvenle çözülemedi` olarak kalır.
 
+TANIMLI (K-532): `dil dene --sıkı <dosya|proje>` koşuyu, hiç test koşmadıysa
+ya da projede girişten ulaşılmayan dosyalarda test kaldıysa çıkış kodu 1 ile
+bitirir ve nedeni stderr'de `SIKI KİP:` ile yazar. Seçenek komuttan hemen
+sonra gelir; `--siki` aynı seçenektir. Kalan test varsa sonuç zaten
+başarısızdır ve sıkı kip ek ileti yazmaz. Seçenek verilmediğinde K-443
+davranışı değişmez: testsiz koşu ve koşulmayan test uyarısı çıkış kodu 0'dır.
+
 TANIMLI: `dil dene` hermetik adaptörü dosya tablosunu programın verdiği yol
 metniyle anahtarlar; disk kökü kavramı yoktur.
 

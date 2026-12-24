@@ -68,3 +68,13 @@ bir yüzey yoktu.
 - Pointer başarılı bırakmadan sonra geçersizdir. Genel allocator'larda olduğu
   gibi, daha sonra aynı sayısal adres yeni tahsise verilirse eski sayının
   nesne kimliği olduğunu iddia etmeyiz; host yaşam süresi sözleşmesine uyar.
+
+## K-531 · 23 Aralık 2026 · Sonuç durumu metinden ayrıldı
+
+Bağımsız inceleme (AUD-011) iki hostun da hata durumunu sonuç metninde "HATA "
+arayarak belirlediğini gösterdi; tanıya benzeyen olağan program çıktısı hata
+gibi görünüyordu. ABI v3'e iki dışa aktarım eklendi: `dil_sonuc_durumu` ve
+`dil_sonuc_tani_baslangici`. Ekleme geriye uyumludur: sonuç tamponunun biçimi
+ve var olan dışa aktarımlar değişmedi, sürüm `3` kaldı. Depodaki iki host yeni
+dışa aktarımları zorunlu sayar; eski bir WASM ile açılmaz. Dil semantiği, tanı
+metinleri ve `playgroundda_calistir` işlevinin sonucu aynıdır.

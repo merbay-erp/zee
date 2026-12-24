@@ -1,0 +1,17 @@
+# K-545 (RFC-0056) — ürün L posta işçisinin eski kararı. Gönderim hatası
+# ayrım taşımadığından geçici ret, kalıcı ret ve yanıtsız kopma aynı duruma
+# düşer; kayıt yetkili incelemesini bekler. Ağ çağrısı yoktur.
+
+işlem teslim_durumu
+    iletiyi Metin olarak al
+    Metin döndürür
+    ileti "ok" eşitse
+        "gönderildi" döndür
+    "bilinmiyor" döndür
+
+maske "MIME e-posta gönderilemedi; sır içeren ayrıntılar gizlendi; otomatik tekrar yok" olsun
+"ok" ile teslim_durumu yaz
+# 450, 550 ve yanıtsız kopma: üçünün hata metni aynıdır.
+maske ile teslim_durumu yaz
+maske ile teslim_durumu yaz
+maske ile teslim_durumu yaz

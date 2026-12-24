@@ -1,0 +1,40 @@
+# K-545 (RFC-0056) — aynı karar hata `verisi` içindeki `tür` ile verilir.
+# Yalnız kesin geçici ret sınırlı tekrara girer; kalıcı ret kapanır; teslim
+# belirsizliği kendiliğinden yinelenmez. Sözlükler `ekli ileti göndermeyi
+# dene` hatasının `verisi` biçimindedir; ağ çağrısı yoktur.
+
+işlem teslim_durumu
+    bilgiyi Metin sözlüğü olarak al
+    Metin döndürür
+    bilgide "tür" varsa
+        tür bilginin "tür" değeri olsun
+        geçici "geçici_ret" olsun
+        tür geçiciye eşitse
+            "yeniden_dene" döndür
+        kalıcı "kalıcı_ret" olsun
+        tür kalıcıya eşitse
+            "reddedildi" döndür
+        belirsiz "teslim_belirsiz" olsun
+        tür belirsize eşitse
+            "incele" döndür
+        "gönderilmedi" döndür
+    "incele" döndür
+
+gecikme boş sözlük olsun
+gecikmenin "tür" değeri "geçici_ret" olsun
+gecikmenin "aşama" değeri "kabul" olsun
+gecikmenin "kod" değeri "450" olsun
+gecikme ile teslim_durumu yaz
+ret boş sözlük olsun
+retin "tür" değeri "kalıcı_ret" olsun
+retin "aşama" değeri "kabul" olsun
+retin "kod" değeri "550" olsun
+ret ile teslim_durumu yaz
+kopma boş sözlük olsun
+kopmanın "tür" değeri "teslim_belirsiz" olsun
+kopmanın "aşama" değeri "kabul" olsun
+kopma ile teslim_durumu yaz
+ayar boş sözlük olsun
+ayarın "tür" değeri "geçersiz" olsun
+ayarın "aşama" değeri "hazırlık" olsun
+ayar ile teslim_durumu yaz

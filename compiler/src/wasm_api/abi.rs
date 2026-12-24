@@ -4,7 +4,8 @@
 use std::collections::HashMap;
 use std::sync::{Mutex, MutexGuard, OnceLock};
 
-use super::playgroundda_calistir;
+use super::sonuc_durumu::DIL_SONUC_ABI_HATASI;
+use super::{playgroundda_calistir_durumlu, PlaygroundSonucu};
 use crate::kaynak_sinirlari::VARSAYILAN_KAYNAK_SINIRLARI;
 
 pub const DIL_ABI_SURUMU: u32 = 3;
@@ -18,7 +19,11 @@ const AZAMI_CANLI_TAMPON_BAYTI: usize = 64 * 1024 * 1024;
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum TamponTuru {
     Girdi,
-    Sonuc,
+    /// Koşunun durum kodu ve gövdede tanının başladığı bayt konumu (K-531).
+    Sonuc {
+        durum: u32,
+        tani_baslangici: usize,
+    },
 }
 
 struct Tampon {
@@ -107,8 +112,8 @@ fn giris_baytlarini_kopyala(
     Ok(tampon.baytlar.to_vec())
 }
 
-fn sonuc_tamponu(metin: &str) -> *mut u8 {
-    let govde = metin.as_bytes();
+fn sonuc_tamponu(sonuc: &PlaygroundSonucu) -> *mut u8 {
+    let govde = sonuc.metin.as_bytes();
     let Ok(govde_uzunlugu) = u32::try_from(govde.len()) else {
         return std::ptr::null_mut();
     };
@@ -120,11 +125,27 @@ fn sonuc_tamponu(metin: &str) -> *mut u8 {
     };
     tampon[..UZUNLUK_ONEKI].copy_from_slice(&govde_uzunlugu.to_le_bytes());
     tampon[UZUNLUK_ONEKI..].copy_from_slice(govde);
-    tamponu_kaydet(tampon, TamponTuru::Sonuc)
+    let tur = TamponTuru::Sonuc {
+        durum: sonuc.durum,
+        tani_baslangici: sonuc.tani_baslangici.min(govde.len()),
+    };
+    tamponu_kaydet(tampon, tur)
+}
+
+/// Canlı sonuç tamponunun (durum, tanı başlangıcı) kaydı; başka pointer için `None`.
+pub(super) fn sonuc_kaydi(ptr: *const u8) -> Option<(u32, usize)> {
+    match kayitlar().tamponlar.get(&(ptr as usize))?.tur {
+        TamponTuru::Sonuc {
+            durum,
+            tani_baslangici,
+        } => Some((durum, tani_baslangici)),
+        TamponTuru::Girdi => None,
+    }
 }
 
 fn abi_hatasi(neden: &str) -> *mut u8 {
-    sonuc_tamponu(&format!("WASM ABI HATASI: {neden}"))
+    let metin = format!("WASM ABI HATASI: {neden}");
+    sonuc_tamponu(&PlaygroundSonucu::yalniz_tani(DIL_SONUC_ABI_HATASI, metin))
 }
 
 /// Hostun bağlanması gereken exact ABI sürümünü döndürür.
@@ -198,7 +219,7 @@ pub extern "C" fn dil_sonuc_tamponu_uzunlugu(ptr: *const u8) -> usize {
     kayitlar
         .tamponlar
         .get(&(ptr as usize))
-        .filter(|tampon| tampon.tur == TamponTuru::Sonuc)
+        .filter(|tampon| matches!(tampon.tur, TamponTuru::Sonuc { .. }))
         .map_or(0, |tampon| tampon.baytlar.len())
 }
 
@@ -232,5 +253,5 @@ pub extern "C" fn dil_calistir(
         Ok(girdiler) => girdiler,
         Err(_) => return abi_hatasi("girdi geçerli UTF-8 değil"),
     };
-    sonuc_tamponu(&playgroundda_calistir(&kaynak, &girdiler, tohum))
+    sonuc_tamponu(&playgroundda_calistir_durumlu(&kaynak, &girdiler, tohum))
 }

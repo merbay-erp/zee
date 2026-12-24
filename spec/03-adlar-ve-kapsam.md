@@ -28,6 +28,8 @@ Kurallar (TANIMLI):
 - Sözlük YOKTUR: çözüm yalnız kapsam adlarına bakar; bir kelimenin
   "Türkçede kelime olması" gerekmez.
 
+TANIMLI (K-534): Sıra iki adımdır. Önce kelimenin kendisi aranır; kapsamda yazıldığı gibi bir ad varsa çözüm odur ve ek ayıklama adayları belirsizlik üretmez (`kitap` ve `kitabı` ikisi de tanımlıyken `kitabı` ikincisine çözülür). Birebir ad yoksa ek ayıklama ve geri çevrim adayları birlikte değerlendirilir; farklı köklere denk gelen birden çok aday A002'dir, adaylar arasında öncelik yoktur.
+
 ## Parametre bağlama adı (TANIMLI — K-398)
 
 `<ad> al` ve `<ad> <Tür> olarak al` satırında parametre, belirtme ekinin

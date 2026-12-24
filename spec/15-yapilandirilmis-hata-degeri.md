@@ -92,7 +92,7 @@ birinin sınıfı ayrı okunur (K-472).
 | C035 | | `uzunluk` | | `doğrulama`, `zayıf_anahtar` | |
 | C013, C022, `DOSYA_OKUMA`, `SAYI_BICIMI`, `ONDALIK_BICIMI`, `SIRA_DISI` | | hepsi | | | |
 | C028 | | | | hepsi | |
-| C029 | hepsi | | | | |
+| C029 | `geçici_ret`, `bağlantı` | `kalıcı_ret`, `geçersiz`, `ek_reddi`, `protokol` | `sınır` | `tls` | |
 
 TANIMLI (K-462): PostgreSQL hatası (C025) `hata_sinifi` taşıyorsa
 `db.response_frame_limit` `sınır`, öteki değerler `kalıcı`dır. Taşımıyorsa
@@ -102,8 +102,10 @@ SQLSTATE de yoksa (bağlantı düzeyi hata) `geçici`dir.
 
 AÇIK (K-462): sınıf kod düzeyinde kaba kalan yerler ayrışmaz: C030 `kapandı`
 olağan kapanışı da kopmayı da kapsar; C033 `ağ` çözücüye ulaşılamamayı da
-eksik `dns_çözücü` bildirimini de kapsar; C029 her e-posta hatasını `geçici`
-sayar. Ayrım yeni `tür` ister ve ürün kanıtına bağlıdır. İşletim sistemi
+eksik `dns_çözücü` bildirimini de kapsar. Ayrım yeni `tür` ister ve ürün
+kanıtına bağlıdır. C029 K-545 ile ayrıştı (spec/23 "SMTP teslim sonucu"):
+`teslim_belirsiz` ve `tür` taşımayan C029 tabloda yoktur, sınıfları
+`belirsiz`dir. İşletim sistemi
 düzeyi ayrımlar, hata sayaçları ve yeni koşul yüklemi yoktur.
 
 ## 4. Yerleşik kodlar

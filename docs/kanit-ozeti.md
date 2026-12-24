@@ -43,10 +43,10 @@ Kaynak: `docs/guvenlik-bulgulari-v1.tsv`
 | kritik | 1 | 0 | 0 | 1 |
 | yuksek | 22 | 0 | 0 | 22 |
 | orta | 80 | 19 | 2 | 101 |
-| dusuk | 80 | 30 | 1 | 111 |
+| dusuk | 85 | 30 | 1 | 116 |
 
 Kapı: açık kritik/yüksek bulgu 0 → **GEÇTİ** (ADR-066 sürekli kapı koşulu).
-Toplam bulgu: 235.
+Toplam bulgu: 240.
 
 ## Spec maddeleri
 
@@ -56,16 +56,16 @@ Kaynak: `docs/spec-madde-kaniti-v1.tsv`
 | --- | --- | --- | --- | --- | --- |
 | spec/01-sozcukleme.md | 8 | 0 | 0 | 8 | 100 |
 | spec/02-dizim.md | 7 | 0 | 0 | 7 | 100 |
-| spec/03-adlar-ve-kapsam.md | 11 | 0 | 1 | 12 | 91 |
+| spec/03-adlar-ve-kapsam.md | 12 | 0 | 1 | 13 | 92 |
 | spec/04-turler.md | 16 | 0 | 0 | 16 | 100 |
 | spec/05-degerlendirme.md | 10 | 0 | 0 | 10 | 100 |
 | spec/06-hata-modeli.md | 7 | 0 | 0 | 7 | 100 |
-| spec/07-birimler.md | 22 | 1 | 2 | 25 | 88 |
+| spec/07-birimler.md | 23 | 1 | 2 | 26 | 88 |
 | spec/08-kalici-dosya.md | 9 | 1 | 0 | 10 | 90 |
 | spec/09-son-tarih-ve-iptal.md | 1 | 0 | 0 | 1 | 100 |
 | spec/10-disari-acik-islem-sozlesmesi.md | 4 | 0 | 0 | 4 | 100 |
 | spec/11-uygulama-eylemleri-ve-web-adaptoru.md | 48 | 0 | 0 | 48 | 100 |
-| spec/12-web-guvenlik-profili.md | 110 | 0 | 10 | 120 | 91 |
+| spec/12-web-guvenlik-profili.md | 111 | 0 | 10 | 121 | 91 |
 | spec/13-surumlu-morfoloji-profili.md | 8 | 0 | 1 | 9 | 88 |
 | spec/14-yapilandirilmis-eszamanlilik.md | 2 | 0 | 0 | 2 | 100 |
 | spec/15-yapilandirilmis-hata-degeri.md | 5 | 1 | 1 | 7 | 71 |
@@ -76,16 +76,16 @@ Kaynak: `docs/spec-madde-kaniti-v1.tsv`
 | spec/20-ifade-grameri.md | 9 | 0 | 0 | 9 | 100 |
 | spec/21-deterministik-io-izi.md | 6 | 0 | 0 | 6 | 100 |
 | spec/22-deterministik-io-profili.md | 4 | 1 | 0 | 5 | 80 |
-| spec/23-yetkinlik-ve-outbound-guvenligi.md | 54 | 1 | 2 | 57 | 94 |
+| spec/23-yetkinlik-ve-outbound-guvenligi.md | 58 | 4 | 3 | 65 | 89 |
 | spec/24-kaynak-guvenlik-profili.md | 12 | 0 | 0 | 12 | 100 |
 | spec/25-postgresql-veri-erisimi.md | 13 | 0 | 1 | 14 | 92 |
 | spec/26-binary-yukleme-ve-dosya-yasam-dongusu.md | 74 | 4 | 6 | 84 | 88 |
-| spec/27-uyumluluk-ve-surumleme.md | 11 | 1 | 1 | 13 | 84 |
+| spec/27-uyumluluk-ve-surumleme.md | 11 | 2 | 1 | 14 | 78 |
 | spec/28-gorunum-blogu.md | 2 | 0 | 0 | 2 | 100 |
 | spec/29-test-kapsami.md | 5 | 0 | 0 | 5 | 100 |
 | spec/30-editor-analizi-ve-lint.md | 12 | 0 | 1 | 13 | 92 |
 | spec/31-dns-ve-posta-kimlik-dogrulama.md | 42 | 0 | 3 | 45 | 93 |
-| **Toplam** | 548 | 11 | 29 | 588 | 93 |
+| **Toplam** | 555 | 15 | 30 | 600 | 92 |
 
 ## Dogfood ürünleri ve korpusu
 
@@ -104,6 +104,7 @@ Kaynak: `docs/dogfood-projeleri-v1.tsv + dogfood/korpus-v1.tsv`
 | urun-h (active) | dogfood/urun-h |
 | urun-i (active) | dogfood/urun-i |
 | urun-j (active) | dogfood/urun-j |
+| urun-l (active) | dogfood/urun-l |
 
 | Ürün | denetle | calistir | proje | basarili | basarisiz | Toplam |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -115,11 +116,12 @@ Kaynak: `docs/dogfood-projeleri-v1.tsv + dogfood/korpus-v1.tsv`
 | urun-h | 41 | 9 | 3 | 40 | 13 | 53 |
 | urun-i | 2 | 0 | 0 | 2 | 0 | 2 |
 | urun-j | 4 | 14 | 0 | 17 | 1 | 18 |
+| urun-l | 0 | 2 | 0 | 2 | 0 | 2 |
 | zeedili-com | 0 | 0 | 1 | 1 | 0 | 1 |
 | zee-cekirdek | 16 | 1 | 5 | 22 | 0 | 22 |
 | zee-erp | 2 | 0 | 0 | 2 | 0 | 2 |
 
-Toplam korpus vakası: 138.
+Toplam korpus vakası: 140.
 
 ## Deprecation kayıtları
 
@@ -152,16 +154,16 @@ Kaynak: `docs/compiler-degisiklik-beyanlari-v1.tsv + docs/core-freeze-beyanlari-
 
 | Değişiklik sınıfı | Beyan |
 | --- | --- |
-| maintenance | 194 |
+| maintenance | 196 |
 | semantic-bugfix | 62 |
-| semantic-change | 116 |
+| semantic-change | 122 |
 
 | Freeze sınıfı | Beyan |
 | --- | --- |
 | bugfix | 10 |
-| correctness | 53 |
-| dogfood-change | 83 |
-| maintenance | 191 |
+| correctness | 56 |
+| dogfood-change | 86 |
+| maintenance | 193 |
 | security | 31 |
 
-Toplam: 372 compiler değişiklik beyanı, 368 core freeze beyanı.
+Toplam: 380 compiler değişiklik beyanı, 376 core freeze beyanı.

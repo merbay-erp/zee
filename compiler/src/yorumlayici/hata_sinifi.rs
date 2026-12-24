@@ -88,6 +88,16 @@ const TUR_TABLOSU: &[(&str, &str, &str)] = &[
     ("C034", "geçersiz", KALICI),
     ("C034", "dosya", KALICI),
     ("C034", "desteklenmiyor", KALICI),
+    // C029 — SMTP teslim sonucu (K-545)
+    ("C029", "geçici_ret", GECICI),
+    ("C029", "bağlantı", GECICI),
+    ("C029", "kalıcı_ret", KALICI),
+    ("C029", "geçersiz", KALICI),
+    ("C029", "ek_reddi", KALICI),
+    ("C029", "protokol", KALICI),
+    ("C029", "sınır", SINIR),
+    ("C029", "tls", GUVENLIK),
+    // `teslim_belirsiz` bilerek tabloda yok: sınıfı `belirsiz`dir.
     // C035 — kripto ilkelleri
     ("C035", "doğrulama", GUVENLIK),
     ("C035", "zayıf_anahtar", GUVENLIK),
@@ -101,7 +111,6 @@ const KOD_TABLOSU: &[(&str, &str)] = &[
     ("C018", KALICI),
     ("C022", KALICI),
     ("C028", GUVENLIK),
-    ("C029", GECICI),
     ("DOSYA_OKUMA", KALICI),
     ("SAYI_BICIMI", KALICI),
     ("ONDALIK_BICIMI", KALICI),

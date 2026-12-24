@@ -5,6 +5,264 @@
 Her sürüm: ne eklendi, ne değişti, neyin sözü verildi. Kırıcı değişiklik
 sessizce yapılamaz (master plan bölüm 23) — burada duyurulur.
 
+## 24 Aralık 2026 — E-posta testleri kendi sınama sertifikasına güvenebilir (geliştirme)
+
+`proje.dil` içine `e_posta_test_güven_kökü "smtp://localhost:2525 test/ca.pem"`
+yazılırsa, o yerel SMTP sunucusunun sınama sertifikası kabul edilir. Bildirim
+yalnız aynı makinedeki tek hedefte geçerlidir; hedef `ağ_hedefleri` içinde de
+yazılı olmalıdır. Gerçek sunuculara giden gönderimde hiçbir şey değişmez ve
+sertifika denetimi kapatılamaz. Göç adımı yoktur.
+
+## 24 Aralık 2026 — E-postada şifresiz bağlantı tümüyle kapatılabilir (geliştirme)
+
+`smtp://` adresine `?starttls=required` eklenirse, sunucu aynı makinede olsa
+bile şifreli bağlantı kurulmadan parola, adres ya da ileti gönderilmez.
+Alan eklenmezse hiçbir şey değişmez; göç adımı yoktur.
+
+## 24 Aralık 2026 — HTTPS reddi nedenini söylüyor (geliştirme)
+
+`HTTP isteğini dene` hatasında `tür` `tls` ise `verisi` artık `neden` de
+taşır: `bilinmeyen_yayıncı`, `ad_uyuşmuyor`, `süresi_dolmuş`,
+`henüz_geçerli_değil`, `iptal`, `geçersiz_sertifika` ya da `el_sıkışma`.
+Klasik `adresinden gelen yanıt` kalıbı aynı nedeni hata metninin sonuna
+`[tls: …]` biçiminde ekler. Sertifika doğrulaması değişmedi. Göç gerekmez.
+`v1.1.0` kapsamında değildir; sonraki sürümle gelir.
+
+## 24 Aralık 2026 — E-posta hatası artık nedenini söylüyor (geliştirme)
+
+`ileti göndermeyi dene` ve `ekli ileti göndermeyi dene` başarısız olduğunda
+hata `verisi` üç alan taşır: `tür`, `aşama` ve kesin retlerde `kod`. Hata
+metni aynıdır; eski programlar değişmeden çalışır. `v1.1.0` kapsamında
+değildir; sonraki sürümle gelir.
+
+- Sunucu iletiyi 4xx ile reddettiyse `tür` `geçici_ret`, 5xx ile reddettiyse
+  `kalıcı_ret` olur; `kod` sunucunun yanıt kodudur.
+- İleti gönderildikten sonra yanıt alınamadıysa `tür` `teslim_belirsiz`
+  olur. İleti ulaşmış olabilir; yeniden göndermek alıcıya iki kez ulaştırabilir.
+- `hatanın sınıfı` artık kalıcı ret için `kalıcı`, belirsiz teslim için
+  `belirsiz` verir. Önceden her e-posta hatası `geçici` idi. **Göç:**
+  programın `hatanın sınıfı` `geçici` ise yeniden gönderiyorsa davranışı
+  değişir: kalıcı ret ve belirsiz teslim artık yeniden gönderilmez.
+- Sunucunun yanıt metni, adresler ve kimlik bilgisi hata değerine girmez.
+  Çalışma zamanı kendiliğinden yeniden göndermez.
+
+## 24 Aralık 2026 — v1.1.0 yayımlandı (yayın)
+
+[v1.1.0](https://github.com/merbay-erp/zee/releases/tag/v1.1.0) yayımlandı. Linux x86_64, macOS arm64 ve Windows x86_64 için
+imzalı paketler, özet dosyası ve yayın makbuzu aynı sayfadadır. Paketler
+Ubuntu 24.04, Windows 10 22H2 ve macOS 15 sanal makinelerinde kuruldu,
+çalıştırıldı ve kaldırıldı; fiziksel cihaz kanıtı yoktur. `dil sürüm` çıktısı
+`1.1.0` ve `stable` gösterir. `v1.0.5` yayında kalır.
+
+`v1.0.5`e göre üç ekleme var: `dil dene --sıkı` ile WASM ABI v3'teki
+`dil_sonuc_durumu` ve `dil_sonuc_tani_baslangici` dışa aktarımları. Aradaki
+düzeltmeler aşağıdaki 22–24 Aralık kayıtlarındadır. İmza doğrulama betiği bu
+etiketten itibaren `xxd` istemez.
+
+Göç: `v1.0.5` ile yazılmış Zee projelerinde değişiklik gerekmez; kırıcı
+değişiklik yok. Katılımcı oturumları, fiziksel Windows denemesi ve bağımsız
+güvenlik incelemeleri açık kalır.
+
+Yayın doğrulandıktan sonra geliştirme hattı `1.2.0-dev` serisine geçti:
+kaynaktan derlenen etiketsiz ikili `1.2.0-dev` ve `beta` gösterir. İndirilen
+`v1.1.0` paketleri değişmez.
+
+## 24 Aralık 2026 — Kurulum sayfası hazır paketle başlıyor (site)
+
+zeedili.com [kurulum sayfasının](https://zeedili.com/indir/) ilk bölümü artık
+hazır paketten kurulumdur: arşivi indir, aç, `kur.sh` ya da `kur.ps1` ile kur,
+`dil sürüm` ile dene. Bu yol Rust, git ya da derleyici istemez. Arşiv özeti,
+yayıncı imzası ve kaldırma ikinci bölümdedir. Kaynaktan derleme sayfanın sonuna
+indi; katkı verenler ve hazır paketi olmayan platformlar içindir. Öğren
+sayfasındaki "Beş dakikada başla" adımları da hazır paketi gösterir. Kurulum
+betikleri ve dil davranışı değişmedi; sayfa `v1.0.5` paketlerini gösterir.
+
+Platformlar bölümündeki Linux kartı düzeltildi: kart eski bir derlemenin
+Debian 12 ve AlmaLinux 9.8 (glibc 2.34) sonucunu anıyordu. `v1.0.5` Linux
+paketi glibc 2.39 ve OpenSSL 3 ister; kart artık bunu söyler ve daha eski
+dağıtımları kaynaktan derlemeye yönlendirir. Aynı bölüm kısa ekranlarda
+(1366×657) bir ekrandan 17 piksel uzundu; kart iç boşlukları daraltıldı.
+
+Windows kartı da aynı pakete göre yazıldı. Kart Server Core ve Nano Server
+provalarını anıyordu; bunlar daha eski ikililerle yapılmıştı. `v1.0.5` paketi
+ağ bağlantısı olmayan Windows 10 22H2 sanal makinesinde kuruldu, çalıştı ve
+kaldırıldı; fiziksel cihaz denemesi açıktır. Statik C çalışma zamanı bilgisi
+değişmedi. macOS kartı da paketin macOS 15 arm64 sanal makinesinde kurulup
+çalıştığını, kaldırıldığını ve Intel paketi bulunmadığını söyler.
+
+Aynı bölümdeki Windows 10 notu rc.5 denemesini ayrıntısıyla anlatıyor,
+`v1.0.5` paketini tek cümleyle geçiyordu. Not artık `v1.0.5` paketinin
+22 Aralık 2026 sanal makine doğrulamasıyla başlar ve bunun fiziksel cihaz
+kanıtı olmadığını söyler. Varsayılan `Restricted` yürütme ilkesinin betikleri
+çalıştırmadığı, rc.5 denemesinde geçici `RemoteSigned` kullanıldığı ve
+`Restricted` altında kurulumun kabul kapsamında olmadığı açıkça yazılır.
+Bölümün giriş cümlesi de beta denemeleri yerine `v1.0.5` paketlerinin üç
+sistemde sınandığını ve daha eski sistemlerin denenmediğini söyler.
+
+Editör bölümü `dillsp` ikilisinin hazır paketle geldiğini, VS Code
+eklentisinin ise pakette ve Marketplace'te bulunmadığını söyler; eklenti
+0.2.0 macOS arm64 `dillsp` 1.0.5 ikilisiyle sınandı, gerçek VS Code içinde
+denenmedi. Kurulumsuz bölümü tarayıcıdaki derleyicinin sitenin kaynağından
+üretildiğini ve indirilen paketle aynı sürüm olmayabileceğini ekler.
+
+Kapsam notu `v1.0.5` için açık kalanları da sayar: bağımsız güvenlik ve
+kriptografi incelemesi yapılmadı, paketler yalnız sanal makinelerde sınandı,
+yayıncı imzası ikililerin özet listesini kapsar ve SBOM ile provenance
+kayıtları imzalı değildir. Not uyumluluk politikasına ve kararlı sürüm
+kanıtlarına bağlanır.
+
+Kaynaktan derleme bölümündeki `git clone` komutu artık `--branch v1.0.5` ile
+kararlı etiketin kaynağını alır; önceki komut geliştirme dalını getiriyordu.
+Bölüm Linux'ta OpenSSL geliştirme dosyaları ile pkg-config gerektiğini ve
+yayın paketi dışındaki derlemenin sürüm bilgisinde `beta` kanalını
+gösterdiğini de söyler.
+
+Kurulum ve doğrulama adımları `v1.0.5` etiketindeki betiklerle karşılaştırıldı;
+komutlar etiketteki `kur.sh`, `kur.ps1`, `kaldir.sh` ve `kaldir.ps1` ile
+uyumludur. Üç açıklama eklendi: Windows betiği engellerse yürütme ilkesi
+notuna bakılır, `Get-FileHash` özeti büyük harfle verir, imza denetimi için
+macOS'un kendi openssl'i yetmez ve Windows için ayrı betik yoktur.
+
+Öğren sayfasındaki "Beş dakikada başla" adımları `v1.0.5` kaynağındaki
+`dil yeni` şablonuyla karşılaştırıldı; çıktılar aynıdır. Adımlar artık
+komutların kurulum klasörünün PATH içinde olduğunu varsaydığını söyler.
+
+Ana sayfanın sondaki çağrısı hazır paketin hangi sistemler için bulunduğunu
+da söyler: Linux x86_64, macOS arm64 ve Windows x64.
+
+`v1.1.0` yayımlandıktan sonra site bu sürüme çevrildi: sürüm rozeti, indirme
+bağlantıları, kurulum komutları ve örnek çıktı `v1.1.0` gösterir. Ana sayfaya
+sürüm haberi eklendi; `v1.0.5` ilk kararlı sürüm olarak anılmaya devam eder.
+Platform notları `v1.1.0` paketlerinin 24 Aralık 2026'daki sanal makine
+denemelerini anlatır. İmza betiği için `xxd` uyarısı kaldırıldı; `v1.1.0`
+kaynağındaki betik yalnız Bash ve OpenSSL 3 ister.
+
+Dil sayfasındaki "Yeni geliştirici araçları" bölümü, sayılan komutların artık
+geliştirme hattında değil `v1.0.5` ve `v1.1.0` paketlerinde bulunduğunu
+söyler. Şablonların ve derleyici seçicinin pakette değil kaynak arşivinde
+olduğu yazılır. Bölümün ve yan menü bağlantısının adı "Geliştirici araçları"
+oldu; çapa değişmedi.
+
+Yol haritası sayfasının alt başlığı artık "V1'e" doğru gidildiğini söylemez;
+ilk kararlı sürümün çıktığını söyler. "Kararlı sürümler" adımı tamamlanmış
+olarak işaretlenir. Sayfanın arama açıklaması ve sekme başlığı da aynı biçimde güncellendi.
+
+Topluluk sayfası katkı rehberine bağlanır ve çekirdeğin dondurulduğunu söyler.
+Hata bildiriminde `dil sürüm` çıktısı ile işletim sistemi istenir. Güvenlik
+açığının konu olarak açılmaması, özel güvenlik bildirimi formunun kullanılması
+gerektiği yazılır.
+
+Belgeler sayfasına uyumluluk politikası ile kararlı sürüm kanıtları eklendi.
+Editör ve kurulum bağlantılarının açıklamaları belgelerin güncel kapsamını
+söyler.
+
+Başlangıç rehberi (`docs/baslangic.md`) kurulumu artık hazır paketle
+başlatır; kaynaktan derleme ikinci sıradadır ve katkı verenler ile hazır
+paketi olmayan platformlar için olduğu söylenir. Kurulumsuz yol bölümü önce sitedeki
+playground'u, sonra depodaki çevrimdışı dosyayı gösterir.
+
+Dil turu sayfasında yerel arka ucun ve self-hosting'in "yol haritasında"
+olduğu ifadesi "henüz tamamlanmadı" oldu; yol haritası sayfasında böyle bir
+adım yoktur. Oturum yönetimi örneğinin bir işleyiciden alınmış parça olduğu
+ve tek başına derlenmediği yazılır.
+
+Öğren sayfasındaki öğretmen notu rehberin gerçek başlıklarını sayar: kurulum
+seçenekleri, ders sırası ve hata kültürü. Rehberde ayrı bir ölçme bölümü
+yoktur.
+
+Öğretmen rehberi (`docs/ogretmen-rehberi.md`) bilgisayara kurulumu hazır
+paketle anlatır; "tek dosya kopyalanır" ifadesi kalktı, sistem gereksinimlerine
+bağlantı eklendi. Kurulumsuz seçenek sitedeki playground'u da anar.
+
+Dil turu belgesinde (`docs/dil-turu.md`) CSV örneği derlenmiyordu: hücreyi
+okuyup sayıya çevirmek tek cümlede yazılmıştı. Örnek iki cümleye ayrıldı.
+Hata örneği derleyicinin gerçek çıktısıyla değiştirildi. Araç kutusu
+tablosuna `dil dene --sıkı`, `dil biçimle --denetle`, `dil göçür --durum` ve
+`--kuru`, `dil kilitle`, `dil paketler` ve `dil sürüm` eklendi. Test örneğinde
+tanımsız kalan `çıktı` adı ile giriş örneğinde tanımsız kalan `verilen` ve
+`parola_özeti` adları tanımlandı; iki örnek artık bağlamıyla derlenir.
+
+Sürüm runbook'unun "Kullanıcı kurulumu" bölümü indirme ve açma adımları için
+başlangıç rehberine ve kurulum sayfasına bağlanır, Windows yürütme ilkesini
+anar; doğrulama örneği `1.1.0` bekler.
+
+Editör belgesi `dillsp` için önce hazır paketi gösterir; kaynaktan derleme
+ikinci yoldur. VS Code eklentisinin sürüm uyumu notu, 1.1.0 yayın ikilisinin
+henüz sınanmadığını açıkça söyler. Eklentinin kurulum adımı `dillsp` için
+hazır paketin kurduğu klasörü ve varsayılan `dil.lspYolu` değerini anlatır.
+JetBrains şablonu belgesi, kabul kayıtlarının Ekim 2026 kaynaklarına ait
+olduğunu ve kararlı sürüm ikilileriyle IDE denemesi yapılmadığını söyler.
+
+## 24 Aralık 2026 — v1.1.0 hazırlanıyor (geliştirme)
+
+Kaynak ağacı 1.1.0'a geçti. `v1.1.0`, `v1.0.5`ten sonra birleşen düzeltmeleri
+ve üç eklemeyi taşıyacak: `dil dene --sıkı` ile WASM ABI v3'teki
+`dil_sonuc_durumu` ve `dil_sonuc_tani_baslangici` dışa aktarımları. Ekleme
+olduğu için yama değil küçük sürümdür. Kırıcı değişiklik yok; Zee projelerinde
+değişiklik gerekmez. Ayrıntı aşağıdaki 23 Aralık kaydındadır. Etiket henüz
+atılmadı; yayımlanana kadar indirilebilir son sürüm v1.0.5'tir.
+
+## 23 Aralık 2026 — Yayın hattı düzeltmeleri (geliştirme)
+
+Bağımsız incelemenin iki bulgusu kapandı. Dil davranışı değişmez.
+
+- İmza doğrulama betiği (`scripts/imza-dogrula.sh`) artık yalnız Bash ve
+  OpenSSL 3 ister. Önceden `xxd` de gerekiyordu ve yoksa betik anlaşılmaz bir
+  hatayla duruyordu; paket bozuk sanılabiliyordu. `v1.0.5` etiketindeki betik
+  eski hâlindedir: o kaynakla doğrularken `xxd` kurulu olmalıdır.
+- Yayın işi, GitHub görünür kılma isteğini kabul edip yanıtında eski durumu
+  döndürürse artık durmaz; yayını sınırlı süre kendi adresinden okur ve tam
+  denetimi o okumada yapar. İstek yinelenmez. Bu davranış sahte sunucuyla
+  sınandı; gerçek GitHub'ın böyle yanıt verdiği gözlenmedi.
+- VS Code eklentisi 0.2.0: dil sunucusu kapanınca bekleyen istekler artık
+  askıda kalmaz; sunucu sınırlı sayıda yeniden başlatılır ve açık belgeler
+  yeniden gönderilir. Uyarılar kırmızı hata yerine uyarı olarak görünür.
+  "Belgeyi biçimlendir" çalışır. Güvenilmeyen çalışma alanı, çalıştırılacak dil
+  sunucusunu seçemez. Sahte süreçle ve gerçek `dillsp` ile sınandı; gerçek VS
+  Code içinde denenmedi.
+- Playground artık tanıya benzeyen olağan çıktıyı hata gibi göstermez. Örnek:
+  `"HATA değil, örnek metin" yaz` çıktısı eskiden kırmızıydı. Hata durumu
+  derleyicinin bildirdiği koddan okunur; program çıktısı ile tanı ayrı
+  gösterilir. WASM ABI v3'e iki dışa aktarım eklendi (`dil_sonuc_durumu`,
+  `dil_sonuc_tani_baslangici`); sürüm `3` kaldı. Kendi hostunu yazdıysan eski
+  yol çalışmaya devam eder.
+- `dil dene --sıkı` eklendi. CI için isteğe bağlı kiptir: hiç test koşmazsa
+  ya da projede girişe bağlı olmayan dosyalarda test kalırsa koşu çıkış kodu 1
+  ile biter. Seçenek verilmezse davranış değişmez; testsiz koşu ve koşulmayan
+  test uyarısı yine başarılı sayılır. `--kapsam` raporunun alanları değişmedi.
+- Web sunucusunda giriş denemesi sınırı aşıldığında dönen 429 yanıtı artık
+  `Retry-After` başlığı taşır (parola doğrulama, parola özeti üretimi ve TOTP).
+  İstemci ne kadar bekleyeceğini yanıttan okur; durum ve gövde değişmedi.
+- Site, playground motorunu ve WASM dosyasını yeni önbellek anahtarıyla sunar;
+  tarayıcıda eski ve yeni dosyanın karışması önlenir.
+- Git olmadan kaynaktan derlenen ikili artık `dirty=true` bildirir. Önceden
+  kaynak özeti `unknown` iken `dirty=false` yazıyordu; doğrulanmamış kaynak
+  temiz görünüyordu.
+- `kur.sh`, Linux'ta eksik sistem kitaplığını kurulumdan önce adıyla söyler ve
+  hiçbir dosya kurmaz. Gereken kitaplıklar sürüm runbook'unda listelendi.
+- Ad çözümlemede "önce yazıldığı gibi ad, sonra ek ayıklama" sırası spec'e
+  açıkça yazıldı. Davranış değişmedi.
+- `CITATION.cff` ve İngilizce hızlı başlangıç sayfası eklendi.
+- `scripts/ortam-onkosulu.py` eklendi. Linux'ta veri kökünün gerektirdiği
+  çekirdek korumasını test koşusundan önce ölçer; karşılanmıyorsa "ortam
+  uyumsuzluğu, ürün hatası değil" diyerek çıkış kodu 3 ile durur. Hiçbir ayarı
+  değiştirmez.
+- `docs/bagimlilik-envanteri-v1.tsv` eklendi: her Rust bağımlılığının Linux,
+  macOS ve Windows paketine girip girmediği, kaynağı ve lisansı.
+- `scripts/surum-dogrula.py` eklendi: indirilen sürüm klasöründe imzayı,
+  ikili özetlerini, kaynak kimliğini, SBOM'u ve provenance kaydını tek
+  komutla denetler. İmza yalnız `SHA256SUMS` dosyasını kapsar; araç bunu
+  çıktısında söyler.
+- `scripts/vsix-uret.py` eklendi: VS Code eklentisinin tekrarlanabilir VSIX
+  paketini npm olmadan üretir. Eklenti 0.2.0, `dillsp` 1.0.5 ile denendi;
+  uyum tablosu `editors/vscode/README.md` içindedir.
+- `scripts/kur.sh` yarıda kesilen kurulumu artık tanır. Süreç öldürülürse
+  ya da güç kesilirse bir günlük kalır; sonraki kurulum bunu söyler ve
+  `scripts/kur.sh --uzlastir` yarım kalanı geri alır. Yalnız kendi yazdığı,
+  özeti tutan dosyaları siler. Windows `kur.ps1` için eşdeğeri yoktur.
+
+Göç: gerekmez. Eklentiyi elle bağladıysan klasör adındaki sürümü `0.2.0` yap.
+
 ## v1.0.5 — 22 Aralık 2026 (ilk kararlı sürüm)
 
 Zee'nin ilk kararlı sürümü [v1.0.5](https://github.com/merbay-erp/zee/releases/tag/v1.0.5) yayımlandı. Linux x86_64, macOS
@@ -18,6 +276,9 @@ Göç: v1.0.0-rc.5 ile yazılmış Zee projelerinde değişiklik gerekmez. Form
 verisinde kodlanmış NUL (`%00`) artık reddedilir; ayrıntı aşağıdaki 21 Aralık
 kaydındadır. Katılımcı oturumları, fiziksel Windows denemesi ve bağımsız
 güvenlik incelemeleri bu sürümden sonraya bırakıldı; riskler açık kalır.
+
+23 Aralık 2026: site başlığındaki sürüm rozeti ve arama motorlarına verilen
+sürüm bilgisi de `v1.0.5` oldu; ilk dağıtımda `v1.0.0-rc.5` kalmıştı. Kurulum sayfasındaki "sürüm adayı" ve "V1 öncesi" ifadeleri kararlı sürüme göre düzeltildi.
 
 Yayın doğrulandıktan sonra geliştirme hattı `1.1.0-dev` serisine geçti:
 kaynaktan derlenen etiketsiz ikili `1.1.0-dev` ve `beta` gösterir. İndirilen

@@ -96,7 +96,15 @@ fn native_legacy_auth535_echo_sirri_ve_base64_credentiali_gizler() {
     )
     .unwrap_err();
     let auth = server.join().unwrap();
-    assert_eq!(hata, MASK);
+    // K-545: taşıyıcı sınıfı kodlar; görünen metin eski maskedir. Doğrulanmış
+    // üç basamaklı kod sınıfta kalır, sunucu metni ve kimlik bilgisi kalmaz.
+    let (sinif, gorunen) = dil::posta_ailesi::PostaHatasi::coz(&hata).unwrap();
+    assert_eq!(gorunen, MASK);
+    assert_eq!(
+        (sinif.tur, sinif.asama, sinif.kod),
+        ("kalıcı_ret", "kimlik", Some(535))
+    );
+    let hata = hata.replace("|535\0", "|\0");
     for gizli in [
         "SENTINEL_PASSWORD",
         "sentinel",

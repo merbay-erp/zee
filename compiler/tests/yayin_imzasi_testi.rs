@@ -135,6 +135,171 @@ fn resmi_imza_dogrulanir_degisiklik_ve_yabanci_anahtar_reddedilir() {
     );
 }
 
+/// K-540 (AUD-013): tek adımlı doğrulama imzalı özetleri kaynak kimliği, SBOM
+/// ve provenance ile bağlar; her kopuk bağ ayrı nedenle reddedilir.
+#[cfg(unix)]
+#[test]
+fn tek_adimli_dogrulama_sbom_ve_provenance_bagini_denetler() {
+    let kok = std::env::temp_dir().join(format!("zee-surum-dogrula-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&kok);
+    let klasor = kok.join("surum");
+    std::fs::create_dir_all(&klasor).unwrap();
+    let ozet = |veri: &[u8]| {
+        use sha2::{Digest, Sha256};
+        Sha256::digest(veri)
+            .iter()
+            .map(|b| format!("{b:02x}"))
+            .collect::<String>()
+    };
+    let (dil, dillsp) = (ozet(b"derleyici"), ozet(b"dil sunucusu"));
+    std::fs::write(klasor.join("dil"), b"derleyici").unwrap();
+    std::fs::write(klasor.join("dillsp"), b"dil sunucusu").unwrap();
+    std::fs::write(
+        klasor.join("SHA256SUMS"),
+        format!("{dil}  dil\n{dillsp}  dillsp\n"),
+    )
+    .unwrap();
+    let sha = "0123456789abcdef0123456789abcdef01234567";
+    let provenance = |dil: &str, kaynak: &str| {
+        serde_json::json!({
+            "_type": "https://in-toto.io/Statement/v1",
+            "predicateType": "https://slsa.dev/provenance/v1",
+            "subject": [
+                {"name": "dil", "digest": {"sha256": dil}},
+                {"name": "dillsp", "digest": {"sha256": dillsp}}
+            ],
+            "predicate": {"buildDefinition": {
+                "externalParameters": {"gitCommit": kaynak},
+                "resolvedDependencies": [{"uri": "git+https://example.invalid/zee", "digest": {"gitCommit": kaynak}}]
+            }}
+        })
+        .to_string()
+    };
+    let sbom = |dil: &str, kaynak: &str| {
+        let kayit = |ad: &str, ozet: &str| {
+            serde_json::json!([
+                {"type": "software_File", "name": ad,
+                 "verifiedUsing": [{"type": "Hash", "algorithm": "sha256", "hashValue": ozet}]},
+                {"type": "software_Package", "name": ad, "software_packageVersion": "9.9.9",
+                 "software_downloadLocation": format!("git+https://example.invalid/zee@{kaynak}")}
+            ])
+        };
+        let mut cizge = kayit("dil", dil).as_array().unwrap().clone();
+        cizge.extend(kayit("dillsp", &dillsp).as_array().unwrap().clone());
+        serde_json::json!({"@context": "https://spdx.org/rdf/3.0.1/spdx-context.jsonld", "@graph": cizge})
+            .to_string()
+    };
+    let yaz = |ad: &str, metin: String| std::fs::write(klasor.join(ad), metin).unwrap();
+    let temiz = || {
+        yaz("GIT_SHA", format!("{sha}\n"));
+        yaz("provenance.intoto.json", provenance(&dil, sha));
+        yaz("sbom.spdx.json", sbom(&dil, sha));
+    };
+    let anahtar = kok.join("yayinci.zee-anahtar");
+    anahtar_uret(&anahtar);
+    let (kimlik, acik) = anahtar_alanlari(&anahtar);
+    let sabit = kok.join("yayinci-anahtari.txt");
+    std::fs::write(&sabit, format!("# test\nkimlik {kimlik}\nacik {acik}\n")).unwrap();
+    imzala(&klasor, &anahtar);
+    let dogrula = |ek: &[&str]| {
+        let cikti = Command::new("python3")
+            .args(["-I", "-B"])
+            .arg(depo().join("scripts/surum-dogrula.py"))
+            .arg(&klasor)
+            .arg("--anahtar-dosyasi")
+            .arg(&sabit)
+            .args(ek)
+            .output()
+            .expect("python3 çalışmalı");
+        (
+            cikti.status.code(),
+            format!(
+                "{}{}",
+                String::from_utf8_lossy(&cikti.stdout),
+                String::from_utf8_lossy(&cikti.stderr)
+            ),
+        )
+    };
+
+    temiz();
+    let (kod, cikti) = dogrula(&["--beklenen-sha", sha, "--beklenen-surum", "9.9.9"]);
+    assert_eq!(kod, Some(0), "{cikti}");
+    assert!(
+        cikti.contains("SBOM ve provenance imzalı özetlerle tutarlı"),
+        "{cikti}"
+    );
+    assert!(cikti.contains("imza yalnız SHA256SUMS'u kapsar"), "{cikti}");
+
+    let baska = "f".repeat(40);
+    let sahte = "0".repeat(64);
+    let ek_kaynak = ["--beklenen-sha", baska.as_str()];
+    type Bozma<'a> = (&'a str, Box<dyn Fn() + 'a>, &'a [&'a str], &'a str);
+    let vakalar: Vec<Bozma> = vec![
+        ("beklenen kaynak", Box::new(|| {}), &ek_kaynak, "GIT_SHA"),
+        (
+            "beklenen sürüm",
+            Box::new(|| {}),
+            &["--beklenen-surum", "1.0.0"],
+            "SBOM sürümü 9.9.9",
+        ),
+        (
+            "değişmiş GIT_SHA",
+            Box::new(|| yaz("GIT_SHA", format!("{baska}\n"))),
+            &[],
+            "provenance kaynak commit'i GIT_SHA ile aynı değil",
+        ),
+        (
+            "provenance başka ikili",
+            Box::new(|| yaz("provenance.intoto.json", provenance(&sahte, sha))),
+            &[],
+            "provenance konuları imzalı SHA256SUMS ile aynı değil",
+        ),
+        (
+            "SBOM başka ikili",
+            Box::new(|| yaz("sbom.spdx.json", sbom(&sahte, sha))),
+            &[],
+            "SBOM'daki dil özeti imzalı özetle aynı değil",
+        ),
+        (
+            "SBOM başka kaynak",
+            Box::new(|| yaz("sbom.spdx.json", sbom(&dil, &baska))),
+            &[],
+            "kaynak konumu GIT_SHA ile bitmiyor",
+        ),
+        (
+            "SBOM yok",
+            Box::new(|| std::fs::remove_file(klasor.join("sbom.spdx.json")).unwrap()),
+            &[],
+            "sbom.spdx.json yok",
+        ),
+        (
+            "bozuk provenance",
+            Box::new(|| yaz("provenance.intoto.json", "{".into())),
+            &[],
+            "geçerli UTF-8 JSON değil",
+        ),
+    ];
+    for (ad, boz, ek, beklenen) in vakalar {
+        temiz();
+        boz();
+        let (kod, cikti) = dogrula(ek);
+        assert_eq!(kod, Some(1), "{ad}: {cikti}");
+        assert!(
+            cikti.contains("RET: ") && cikti.contains(beklenen),
+            "{ad}: {cikti}"
+        );
+        assert!(!cikti.contains("tutarlı."), "{ad}: {cikti}");
+    }
+
+    // İmza katmanı önce gelir: değişmiş ikili SBOM'a bakılmadan reddedilir.
+    temiz();
+    std::fs::write(klasor.join("dil"), b"degismis").unwrap();
+    let (kod, cikti) = dogrula(&[]);
+    assert_eq!(kod, Some(1), "{cikti}");
+    assert!(cikti.contains("özeti uyuşmuyor"), "{cikti}");
+    std::fs::remove_dir_all(&kok).unwrap();
+}
+
 #[test]
 fn sabit_yayinci_anahtari_ve_yayin_akisi_tutarli() {
     let sabit = std::fs::read_to_string(depo().join("docs/yayinci-anahtari-v1.txt")).unwrap();
@@ -327,5 +492,9 @@ fn sabit_yayinci_anahtari_ve_yayin_akisi_tutarli() {
     assert!(
         betik.contains("LibreSSL Ed25519 doğrulamaz") && betik.contains("openssl@3"),
         "macOS LibreSSL araç eksikliği imza reddi gibi raporlanmamalı"
+    );
+    assert!(
+        !betik.contains("xxd"),
+        "K-529: doğrulama Bash ve OpenSSL dışında araç istememeli"
     );
 }

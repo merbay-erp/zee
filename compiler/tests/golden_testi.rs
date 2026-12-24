@@ -651,6 +651,21 @@ fn ek_ayiklama_unsuz_yumusamasi() {
     assert_eq!(cikti, vec!["5"]);
 }
 
+/// K-534 (spec/03): birebir ad ek ayıklamadan önce çözülür ve belirsizlik
+/// üretmez; birebir ad yokken aynı adaylar A002'dir.
+#[test]
+fn birebir_ad_ek_ayiklamadan_once_cozulur() {
+    let birebir = "kitap 1 olsun\nkitabı 2 olsun\nkitabı yaz\nkitap yaz\n";
+    assert_eq!(kaynagi_calistir(birebir).expect("birebir ad"), ["2", "1"]);
+    // Birebir ad kalkınca ek ayıklama tek köke gider.
+    let ekli = "kitap 1 olsun\nkitabı yaz\n";
+    assert_eq!(kaynagi_calistir(ekli).expect("ek ayıklama"), ["1"]);
+    // Birebir ad yok, iki farklı kök aday: öncelik yok, A002.
+    let belirsiz = "kitap 1 olsun\nkitab 2 olsun\nkitabı yaz\n";
+    let hata = kaynagi_calistir(belirsiz).expect_err("belirsizlik hata olmalı");
+    assert_eq!(hata.kod, "A002");
+}
+
 #[test]
 fn belirsiz_ad_reddedilir() {
     // Hem "sayı" hem "sayıyı" tanımlıysa "sayıyı" doğrudan eşleşir (belirsizlik yok);

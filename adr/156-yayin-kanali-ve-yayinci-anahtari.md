@@ -226,6 +226,37 @@ bitmeden küme oluşmaz.
 Reddedilen seçenekler: etiketi silip yeniden atmak, denetimi kaldırmak
 ve başarısız işlerin de yinelenmesine izin vermek.
 
+## K-528 · 23 Aralık 2026 · Görünür kılma yazısının yanıtı
+
+**Kabul edildi.** Bağımsız inceleme (AUD-001) şu yolu sahte sunucuyla
+gösterdi: görünür kılma isteği kabul ediliyor, yanıtı yayını henüz değişmez
+göstermiyor; iş "yayın değişmez değil" ile duruyor, oysa yayın görünür olmuş
+oluyor. Gerçek GitHub'da gözlenmedi.
+
+- Yazının yanıtında yalnız kendi kaydımız olduğu denetlenir: kimlik, yayıncı
+  ve içerik. Farklı kimlik ya da içerik beklenmeden durdurur.
+- Görünürlük ve değişmezlik, K-523'ün sınırlı okumasından beklenir. Süre
+  dolarsa iş yine durur; tam denetim gevşemez.
+- Yazı en çok bir kez gönderilir. Belirsiz yanıtta yeniden yazılmaz.
+
+Canlı prova yapılmadı; bir sonraki etiket deneme ortamı olarak kullanılmaz.
+
+## K-529 · 23 Aralık 2026 · İmza doğrulamanın araç önkoşulu
+
+**Kabul edildi.** `scripts/imza-dogrula.sh` onaltılık alanları `xxd` ile
+çeviriyordu; araç yoksa betik 127 ile çıkıyor, bu imza reddinden ayırt
+edilmiyordu (AUD-004). Dönüşüm artık Bash içinde yapılır. Önkoşul Bash ve
+OpenSSL 3'tür; onaltılık olmayan alan açık `RET` iletisiyle reddedilir.
+Windows'ta uçtan uca doğrulama bu değişiklikte sınanmadı.
+
+## K-555 · 24 Aralık 2026 · İkinci canlı yayın
+
+`v1.1.0` aynı zincirle yayımlandı. Üretimde macOS makinesi üç denemede
+verilmedi; yalnız iptal edilen işler yinelendi ve küme dördüncü denemede
+mühürlendi. Etiket izni ilk denemedeki kayıttan taşındı (K-521). Beş deneme
+sınırı (K-519) bu yayında bir deneme payıyla yetti; sınırın yeterliliği tek
+ölçümle kanıtlanmış sayılmaz. Yayın işinin yinelenmesi açık kalır.
+
 ## K-525 · 22 Aralık 2026 · İlk canlı yayın
 
 `v1.0.5` bu zincirle yayımlandı. Üretimde yalnız kapasite yüzünden iptal

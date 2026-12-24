@@ -1,5 +1,56 @@
 # Syntax karar günlüğü
 
+## K-555 — v1.1.0 yayımlandı (24 Aralık 2026)
+
+İkinci kararlı sürüm yayımlandı. Üretimde GitHub üç kez macOS makinesi
+vermedi; her seferinde yalnız iptal edilen işler yinelendi (K-519) ve küme
+dördüncü denemede mühürlendi. Yayın işi ilk denemede geçti. Kaynak ağacı
+`1.2.0-dev` serisine geçti. Dil yüzeyinde değişiklik yok.
+
+## K-552 — SMTP için sınama güven kökü (24 Aralık 2026)
+
+Sahip kararı: ayrı iş olarak açıldı ve aynı gün uygulandı. Yeni sözdizimi
+yok; `proje.dil` alanı `e_posta_test_güven_kökü` eklendi ve yalnız tek
+loopback SMTP hedefinde geçerlidir (spec/23). Doğrulama kapatılamaz.
+
+## K-548 — Zorunlu STARTTLS seçeneği (24 Aralık 2026)
+
+Ürün L `smtp://` adresinin loopback'te şifresiz devam ettiğini bildirdi. Bu
+tanımlı istisnaydı; geriye uyumlu `?starttls=required` alanı eklendi. Yeni
+kalıp ya da tanı yok; yalnız bağlantı adresi ayrıştırıcısı ve iki gönderici.
+
+## K-546 — HTTPS reddinin alt nedeni (24 Aralık 2026)
+
+Ürün L'nin kur indirmesi sunucunun eksik zincir gönderdiği saatlerde `tür=tls`
+ile reddedildi ve neden ayırt edilemedi. `neden` alanı kapalı kümeyle eklendi;
+doğrulama gevşetilmedi.
+
+Sahip kararı (24 Aralık 2026): sınama sertifikaları depoya alındı. Zincir
+retleri depo içi testle kanıtlı (`http_test_koku_testi`, `zincir_` testleri);
+sır tarayıcısı kaydı beş tam yolla genişledi (GB-239). İptal vakası yok:
+istemci CRL/OCSP sorgulamıyor. Yeni sözdizimi ya da kaynak değişikliği yok.
+
+## K-545 — SMTP teslim sonucu (24 Aralık 2026)
+
+Sahip kararı: ürün L dogfood ürünü olarak kaydedildi; ilk iş SMTP teslim
+sonucu, ardından HTTPS hata alt nedenidir. Yeni sözdizimi yok: C029 hatası
+`verisi` içinde `tür`, `aşama` ve kesin retlerde `kod` taşır (RFC-0056
+Dilim A). Kararlı ileti kimliği yeni kalıp ister ve ayrı dilimdir.
+
+## K-543 — v1.1.0 hazırlığı (24 Aralık 2026)
+
+Sahip kararı: sıradaki kararlı sürüm `v1.1.0`dır; `v1.0.5`ten sonra eklenen üç
+yüzey nedeniyle yama sürümü seçilmedi. K-494, K-499 ve K-503 kapsamı `v1.1.0`
+için aynen taşınır. Dil yüzeyinde yeni sözdizimi yok.
+
+## K-526 — v1.0.5 bağımsız inceleme iş listesi (23 Aralık 2026)
+
+Sahip kararı: bağımsız incelemenin bulguları AUD kimlikleriyle backlog'a yazılır
+ve şu sırayla ele alınır: site metinleri (K-527), yayın hattı (K-528, K-529),
+editör eklentisi (K-530), playground (K-531), isteğe bağlı sıkı test kipi
+(K-532). Bulgular kanıt sınıfıyla kaydedilir; kaynakta okunmamış satır
+"doğrulandı" sayılmaz.
+
 ## K-525 — v1.0.5 yayımlandı (22 Aralık 2026)
 
 İlk kararlı sürüm yayımlandı. Üretimde GitHub macOS makinesi vermedi; yalnız
