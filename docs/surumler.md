@@ -55,6 +55,12 @@ Bölüm Linux'ta OpenSSL geliştirme dosyaları ile pkg-config gerektiğini ve
 yayın paketi dışındaki derlemenin sürüm bilgisinde `beta` kanalını
 gösterdiğini de söyler.
 
+Kurulum ve doğrulama adımları `v1.0.5` etiketindeki betiklerle karşılaştırıldı;
+komutlar etiketteki `kur.sh`, `kur.ps1`, `kaldir.sh` ve `kaldir.ps1` ile
+uyumludur. Üç açıklama eklendi: Windows betiği engellerse yürütme ilkesi
+notuna bakılır, `Get-FileHash` özeti büyük harfle verir, imza denetimi için
+macOS'un kendi openssl'i yetmez ve Windows için ayrı betik yoktur.
+
 ## 24 Aralık 2026 — v1.1.0 hazırlanıyor (geliştirme)
 
 Kaynak ağacı 1.1.0'a geçti. `v1.1.0`, `v1.0.5`ten sonra birleşen düzeltmeleri
