@@ -25,7 +25,8 @@ Windows kartı da aynı pakete göre yazıldı. Kart Server Core ve Nano Server
 provalarını anıyordu; bunlar daha eski ikililerle yapılmıştı. `v1.0.5` paketi
 ağ bağlantısı olmayan Windows 10 22H2 sanal makinesinde kuruldu, çalıştı ve
 kaldırıldı; fiziksel cihaz denemesi açıktır. Statik C çalışma zamanı bilgisi
-değişmedi.
+değişmedi. macOS kartı da paketin macOS 15 arm64 sanal makinesinde kurulup
+çalıştığını, kaldırıldığını ve Intel paketi bulunmadığını söyler.
 
 ## 24 Aralık 2026 — v1.1.0 hazırlanıyor (geliştirme)
 
