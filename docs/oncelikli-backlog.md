@@ -8,23 +8,35 @@ ayrılmıyordu; denetim yalnız çok parçalı formun metin alanlarındaydı.
 `v1.0.5` ve `v1.1.0` kaynağı aynı davranışı taşır.
 
 [spec/26](../spec/26-binary-yukleme-ve-dosya-yasam-dongusu.md) kuralı
-sabitler: `yukleme_` önekli adları yalnız çalışma zamanı yazar. Denetim tek
-ortak işlevdedir (`http_istegi::formda_ayrilmis_alan`,
-`ayrilmis_alan_adi`); sorgu her gövde türünde ortak zarf denetiminde, metin
-gövdesi okunduktan sonra, çok parçalı metin alanı ayrıştırıcıda aynı işleve
-sorulur. İhlal rotaya ulaşmadan 400 alır. Binary yüklemede CSRF başlığı iç
-forma kodlanarak yazılır. Web, makine ve DAV uçları aynı okuyucuyu kullanır.
-Yeni kalıp, tanı kodu ya da bağımlılık yoktur.
+sabitler: `yukleme_` önekli adları yalnız çalışma zamanı yazar. Denetim
+ayrıştırılmış addadır: rota sözlüğünü kuran ayırıcı (`form_ciftleri` ve
+`url_coz`) ile aynı kod çifti böler ve adı çözer
+(`yorumlayici::istek_formunda_ayrilmis_alan`); ham metin aranmaz. Sorgu her
+uçta, gövde yalnız form olarak açıldığı web yolunda, çok parçalı metin alanı
+ayrıştırıcıda aynı ada sorulur. Makine ve DAV gövdesi form olarak açılmadığı
+için denetlenmez. İhlal rotaya ulaşmadan 400 alır.
 
-Kanıt: `form_yukleme_testi` (`ayrilmis_` önekli iki test, gerçek ikili,
-dokuz ret vakası ve olumlu yükleme) ve `ayrilmis-yukleme-alani`
-[regresyon vakası](semantic-regresyon-korpusu.md); ikisi de düzeltme öncesi
-düşer. Var olan yükleme testleri değişmeden geçer.
+Binary yüklemede CSRF başlığı iç forma kodlanarak yazılır. Gerekçe: başlık
+değeri iç form dizgisine olduğu gibi ekleniyordu, bu yüzden `&` taşıyan bir
+değer çalışma zamanının yazdığı gövdeye yeni alan ekleyebiliyordu. Değişen
+davranış: değer artık tek bir `_csrf` alanında kalır ve belirteçle eşleşmediği
+için 403 alır. Kodlanan değer sözlük kurulurken aynı metne çözülür; doğru
+belirteci gönderen istemci etkilenmez.
 
-Açık: form olmayan metin gövdesi (JSON, DAV) `&` ayracından hemen sonra bu
-öneki taşıyorsa o da reddedilir; rota sözlüğünü yalnız form türünden kurmak
-ayrı karardır. Yayımlanmış sürümlere düzeltme sürümü kararı sahiptedir.
-Yalnız macOS'ta koşuldu.
+Kanıt: `form_yukleme_testi` (`ayrilmis_` önekli iki test, gerçek ikili, on
+bir ret vakası, harf duyarlılığı, değer tarafı ve olumlu yükleme),
+`makine_anahtari_testi` (gerçek ikili, makine gövdesi ve sorgusu),
+`web_testi` (DAV gövdesi) ve `ayrilmis-yukleme-alani`
+[regresyon vakası](semantic-regresyon-korpusu.md). Vaka düzeltme öncesi
+kaynaktan derlenen ikiliyle ölçüldü: `200 form-govdesi`, `503 sorgu`,
+`korunan taşındı`; beklenen `400`, `400`, `korunan yerinde`. Var olan
+yükleme testleri değişmeden geçer. Yeni kalıp, tanı kodu ya da bağımlılık
+yoktur.
+
+Açık: web rotasının metin gövdesi bildirilen tür ne olursa olsun form
+olarak açılır; rota sözlüğünü yalnız form türünden kurmak ayrı karardır.
+DAV ucu gerçek ikiliyle değil yorumlayıcı düzeyinde sınandı. Yayımlanmış
+sürümlere düzeltme sürümü kararı sahiptedir. Yalnız macOS'ta koşuldu.
 
 ## K-555 · 24 Aralık 2026 · v1.1.0 yayımlandı
 

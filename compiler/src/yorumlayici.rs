@@ -296,8 +296,7 @@ fn istek_govdesiyle(ilk_satir: &str, govde: &str) -> Result<IstekParcalari, Iste
     veriler.push(("yöntem".into(), yontem.clone()));
     let govde_kullanilir = matches!(yontem.as_str(), "POST" | "PUT" | "PATCH" | "DELETE");
     for kaynak in [sorgu, if govde_kullanilir { govde.trim() } else { "" }] {
-        for cift in kaynak.split('&').filter(|p| !p.is_empty()) {
-            let (ad, deger) = cift.split_once('=').unwrap_or((cift, ""));
+        for (ad, deger) in form_ciftleri(kaynak) {
             let ad = url_coz(ad)?;
             let deger = url_coz(deger)?;
             match veriler.iter_mut().find(|(v_ad, _)| *v_ad == ad) {
@@ -307,6 +306,22 @@ fn istek_govdesiyle(ilk_satir: &str, govde: &str) -> Result<IstekParcalari, Iste
         }
     }
     Ok((yontem, yol.to_string(), veriler))
+}
+
+/// Form dizgisinin (sorgu ya da gövde) ham ad/değer çiftleri; rota sözlüğü
+/// yalnız bu ayırıcıdan kurulur.
+fn form_ciftleri(kaynak: &str) -> impl Iterator<Item = (&str, &str)> {
+    let dolu = kaynak.split('&').filter(|cift| !cift.is_empty());
+    dolu.map(|cift| cift.split_once('=').unwrap_or((cift, "")))
+}
+
+/// spec/26 (K-561): form dizgisi, rota sözlüğüne yazılacağı biçimde çözülmüş
+/// adı ayrılmış önekle başlayan bir alan taşıyor mu. Çözülemeyen ad burada
+/// sayılmaz; aynı dizgi sözlük kurulurken 400 alır.
+pub fn istek_formunda_ayrilmis_alan(kaynak: &str) -> bool {
+    form_ciftleri(kaynak.trim())
+        .filter_map(|(ad, _)| url_coz(ad).ok())
+        .any(|ad| crate::http_istegi::ayrilmis_alan_adi(&ad))
 }
 
 /// Yüzde-kodlamayı ve formdaki artıyı strict UTF-8 olarak çözer. Ham NUL HTTP

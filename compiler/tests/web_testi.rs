@@ -1871,6 +1871,33 @@ fn dav_istemci_rotasi_kimlik_kapsam_ve_secenekler_hermetik() {
     assert!(io.yazilan_cerezler.is_empty());
 }
 
+/// spec/26 (K-561): DAV gövdesi form olarak açılmaz; içinde ayrılmış alan adı
+/// biçiminde metin geçen gövde rotaya bütün gelir ve sözlükte o ad oluşmaz.
+#[test]
+fn dav_govdesi_form_olarak_acilmaz_ayrilmis_ad_olusmaz() {
+    let (mut kaynak, yazar, _) = dav_programi();
+    kaynak.push_str(
+        "
+POST \"/dav/\" önekli adrese istek geldiğinde
+    dav istemcisi gerekli
+    alan \"yok\" olsun
+    istekte \"yukleme_gecici_yolu\" varsa
+        alan \"var\" olsun
+    yanıt alan ile \"|\" ile isteğin ham gövdesi olsun
+    yanıt metnini \"text/plain\" türünde 200 durumuyla gönder
+",
+    );
+    let program = dil::kaynagi_derle(&kaynak).expect("derlenmeli");
+    let govde = "BEGIN:VCALENDAR&yukleme_gecici_yolu=korunan.txt&yukleme_bayti=7";
+    let mut io = ToplayanIo::yeni(Vec::new());
+    io.dav_kimlik_cozucusu = Some("kimlik_coz".into());
+    io.istekler = [format!("POST /dav/takvim/gelen\nçerez \n{govde}")].into();
+    io.dav_basic = [Some(format!("ali@ornek.test:{yazar}"))].into();
+    calistir_io(&program, &mut io).expect("çalışmalı");
+    assert_eq!(io.sunucu_durumlari, [200], "{:?}", io.sunucu_yanitlari);
+    assert_eq!(io.sunucu_yanitlari[0].1, format!("yok|{govde}"));
+}
+
 /// K-364 / ZM-ZEE-04. Aynı ürün girdisi normal ve gerçek adaptörde çalışır.
 #[test]
 fn dav_koleksiyon_ve_zamanlama_kimlik_sahip_kapsam_ve_govde() {

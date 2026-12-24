@@ -149,7 +149,8 @@ sorgudaki `%00` için 400 ister; düzeltme öncesi rota çalışır.
 K-561 [`ayrilmis-yukleme-alani.dil`](../regression/security/ayrilmis-yukleme-alani.dil)
 `native-web-yukleme` kipinde `# ayrilmis-yukleme-alani` işaretiyle koşar:
 ayrılmış alan adını form gövdesinde ve sorguda taşıyan iki istek 400 alır,
-korunan dosya yerinde kalır; düzeltme öncesi iki istek de rotaya ulaşır.
+korunan dosya yerinde kalır. Düzeltme öncesi kaynaktan derlenen ikiliyle
+ölçülen çıktı `200 form-govdesi`, `503 sorgu`, `korunan taşındı` idi.
 
 ### İki STARTTLS testinin geçici alanı (K-476)
 

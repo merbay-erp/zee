@@ -435,7 +435,7 @@ fn ham_istek(
 
 #[test]
 fn ayrilmis_alan_adi_cozulmus_adla_karsilastirilir() {
-    use dil::http_istegi::formda_ayrilmis_alan as ayrilmis;
+    use dil::yorumlayici::istek_formunda_ayrilmis_alan as ayrilmis;
     for form in [
         "yukleme_bayti=1",
         "a=1&yukleme_x",
@@ -486,6 +486,8 @@ fn ayrilmis_yukleme_alanlari_istemci_girdisinden_ayrilir() {
     let sorgulu = format!("/yukle?{ALANLAR}");
     let govdeli = format!("_csrf={csrf}&{ALANLAR}");
     let kodlu = format!("_csrf={csrf}&yukleme%5Fgecici_yolu=korunan.txt&yukleme_bayti=7");
+    let kodlu_ilk = format!("_csrf={csrf}&%79ukleme_gecici_yolu=korunan.txt");
+    let kodlu_orta = format!("_csrf={csrf}&yuklem%65%5fgecici_yolu=korunan.txt");
     let csrf_basligi = format!("X-Zee-CSRF: {csrf}\r\n");
     let mut dosyali = alan("_csrf", csrf.as_bytes());
     dosyali.extend(dosya_basi("a.txt", "text/plain"));
@@ -496,7 +498,7 @@ fn ayrilmis_yukleme_alanlari_istemci_girdisinden_ayrilir() {
     metin_alanli.extend(kapanis());
     let mp = mp_tur();
     let csrf_govdesi = format!("_csrf={csrf}");
-    let vakalar: [Vaka<'_>; 9] = [
+    let vakalar: [Vaka<'_>; 11] = [
         (
             "form gövdesi",
             "POST",
@@ -512,6 +514,24 @@ fn ayrilmis_yukleme_alanlari_istemci_girdisinden_ayrilir() {
             "/yukle",
             FORM,
             kodlu.as_bytes(),
+            "",
+            RED,
+        ),
+        (
+            "ilk harfi kodlu ad",
+            "POST",
+            "/yukle",
+            FORM,
+            kodlu_ilk.as_bytes(),
+            "",
+            RED,
+        ),
+        (
+            "iki baytı kodlu ad",
+            "POST",
+            "/yukle",
+            FORM,
+            kodlu_orta.as_bytes(),
             "",
             RED,
         ),
@@ -593,8 +613,41 @@ fn ayrilmis_yukleme_alanlari_istemci_girdisinden_ayrilir() {
     let (durum, yanit) = ham_istek(kapi, "POST", "/yukle", &cerez, IKILI, b"icerik", &ekli);
     assert_eq!(durum, 403, "{yanit}");
     assert_eq!(proje.parcalar(), 0);
-    // Olumlu: ayrılmış olmayan alanlar ve çalışma zamanının yazdığı değerler değişmez.
+    // Ad karşılaştırması harf duyarlıdır: büyük harfli ad ayrılmış sayılmaz,
+    // rotanın istediği ayrılmış alanın yerine de geçmez.
+    for ad in ["Yukleme_gecici_yolu", "YUKLEME_GECICI_YOLU"] {
+        let govde = format!("_csrf={csrf}&{ad}=korunan.txt");
+        let (durum, yanit) = ham_istek(kapi, "POST", "/yukle", &cerez, FORM, govde.as_bytes(), "");
+        assert_eq!(
+            (durum, yanit.trim()),
+            (
+                400,
+                "zorunlu istek alanı eksik ya da boş: yukleme_gecici_yolu"
+            ),
+            "{ad}"
+        );
+        assert!(proje.0.join("korunan.txt").exists(), "{ad}");
+    }
+    // Değer tarafındaki önek ad değildir; kodlu `&` ve `=` de değerde kalır.
     let ozet = sha256_hex(b"icerik");
+    for (sorgu, beklenen) in [
+        ("not=yukleme_gecici_yolu", "yukleme_gecici_yolu"),
+        (
+            "not=a%26yukleme_gecici_yolu%3Dkorunan.txt",
+            "a&yukleme_gecici_yolu=korunan.txt",
+        ),
+    ] {
+        let yol = format!("/yukle?{sorgu}");
+        let (durum, yanit) = ham_istek(kapi, "POST", &yol, &cerez, IKILI, b"icerik", &csrf_basligi);
+        assert_eq!(
+            (durum, yanit),
+            (200, format!("||6|{ozet}|{beklenen}")),
+            "{sorgu}"
+        );
+        assert!(proje.0.join("korunan.txt").exists(), "{sorgu}");
+        std::fs::remove_file(proje.0.join("depo").join(&ozet)).expect("taşınan dosya");
+    }
+    // Olumlu: ayrılmış olmayan alanlar ve çalışma zamanının yazdığı değerler değişmez.
     let (durum, yanit) = ham_istek(
         kapi,
         "POST",

@@ -304,3 +304,60 @@ fn gercek_worker_bearer_ve_json_yanitini_vekil_donusumu_olmadan_verir() {
     let gunluk = std::fs::read_to_string(&gunluk).expect("günlük");
     assert!(!gunluk.contains(ANAHTAR) && !gunluk.contains(YANLIS));
 }
+
+/// spec/26 (K-561): makine gövdesi form olarak açılmaz. İçinde ayrılmış alan
+/// adı biçiminde metin geçen JSON reddedilmez ve rota sözlüğünde o ad oluşmaz;
+/// sorgu ise her uçta form olarak açılır ve ayrılmış adı taşıyamaz.
+#[cfg(unix)]
+#[test]
+fn gercek_worker_makine_govdesini_form_olarak_acmaz() {
+    let ortam = Ortam::yeni("ayrilmis");
+    let ana = program_kaynagi()
+        + r#"
+POST "/yanki" adresine istek geldiğinde
+    makine anahtarı gerekli
+    alan "yok" olsun
+    istekte "yukleme_gecici_yolu" varsa
+        alan "var" olsun
+    yanıt alan ile "|" ile isteğin ham gövdesi olsun
+    yanıt yanıtını gönder
+"#;
+    ortam.yaz(BILDIRIM, &ana);
+    let kapi = kopma::bos_kapi();
+    let mut surec = kopma::worker_baslat(&ortam.klasor, kapi, std::process::Stdio::null);
+    let gonder = |hedef: &str, govde: &str| {
+        let mut akis = std::net::TcpStream::connect(("127.0.0.1", kapi)).expect("bağlantı");
+        akis.set_read_timeout(Some(std::time::Duration::from_secs(30)))
+            .expect("süre");
+        write!(
+            akis,
+            "POST {hedef} HTTP/1.1\r\nHost: panel.example\r\nForwarded: for=203.0.113.7;proto=https;host=panel.example\r\nContent-Type: application/json\r\nConnection: close\r\nAuthorization: Bearer {ANAHTAR}\r\nContent-Length: {}\r\n\r\n{govde}",
+            govde.len()
+        )
+        .expect("istek");
+        let mut yanit = String::new();
+        akis.read_to_string(&mut yanit).expect("yanıt");
+        let (bas, govde) = yanit.split_once("\r\n\r\n").expect("başlık sonu");
+        (bas[9..12].to_string(), govde.trim().to_string())
+    };
+    let govde = r#"{"not":"a&yukleme_gecici_yolu=korunan.txt&yukleme_bayti=7"}"#;
+    let duz = "yukleme_gecici_yolu=korunan.txt";
+    let yanitlar = [
+        gonder("/yanki", govde),
+        gonder("/yanki", duz),
+        gonder("/yanki?yukleme_gecici_yolu=korunan.txt", govde),
+        gonder("/yanki?yukleme%5Fbayti=7", "{}"),
+    ];
+    let _ = surec.kill();
+    let _ = surec.wait();
+    let red = "istek alan adı `yukleme_` ile başlayamaz".to_string();
+    assert_eq!(
+        yanitlar,
+        [
+            ("200".to_string(), format!("yok|{govde}")),
+            ("200".to_string(), format!("yok|{duz}")),
+            ("400".to_string(), red.clone()),
+            ("400".to_string(), red),
+        ]
+    );
+}

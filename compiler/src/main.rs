@@ -2811,7 +2811,7 @@ impl GercekIo {
                     form_butcesi,
                 )
             } else {
-                istek_govdesini_oku(
+                web_yukleme::web_govdesini_oku(
                     akis,
                     &self.kok,
                     baslik,
@@ -3849,7 +3849,7 @@ fn govde_zarfini_denetle(
     let head = baslik.yontem().eq_ignore_ascii_case("HEAD");
     // spec/26: her gövde türünde sorgu da istemci girdisidir.
     let sorgu = baslik.hedef().split_once('?').map_or("", |ikili| ikili.1);
-    if dil::http_istegi::formda_ayrilmis_alan(sorgu) {
+    if dil::yorumlayici::istek_formunda_ayrilmis_alan(sorgu) {
         return Err(web_yukleme::ayrilmis_alan_reddi(akis, head, https));
     }
     let icerik_turleri = baslik.baslik_degerleri("Content-Type");
@@ -4269,9 +4269,6 @@ fn istek_govdesini_oku(
             }
         },
         None => match govde_metni(&govde_baytlari) {
-            Ok(govde) if dil::http_istegi::formda_ayrilmis_alan(govde) => {
-                Err(web_yukleme::ayrilmis_alan_reddi(akis, head, https))
-            }
             Ok(govde) => Ok((govde.to_string(), None)),
             Err(hata) => {
                 ham_http_hatasi_gonder(akis, 400, &hata.to_string(), head, https);

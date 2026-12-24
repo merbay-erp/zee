@@ -9,16 +9,18 @@ sessizce yapılamaz (master plan bölüm 23) — burada duyurulur.
 
 `yukleme_` ile başlayan alanları (`yukleme_gecici_yolu`, `yukleme_sha256`,
 `yukleme_bayti`, `yukleme_dosya_adi`, `yukleme_bildirilen_tur`) artık yalnız
-çalışma zamanı yazar. Adresin sorgusunda ya da form, JSON ve düz metin
-gövdesinde bu önekle başlayan bir alan gönderen istek 400 alır ve rota
+çalışma zamanı yazar. Adresin sorgusunda ya da web rotasına gelen form
+gövdesinde adı bu önekle başlayan bir alan gönderen istek 400 alır ve rota
 çalışmaz. Önceden bu denetim yalnız çok parçalı formun metin alanlarında
 vardı; öbür yollarda istemcinin verdiği değer rotaya ulaşabiliyordu
 (güvenlik düzeltmesi, GB-241).
 
 Göç: dosya yükleyen rotalarda değişiklik gerekmez. Kendi formunuzda ya da
 adresinizde `yukleme_` ile başlayan bir alan adı kullandıysanız adını
-değiştirin. JSON ya da DAV gövdesinde `&` işaretinden hemen sonra `yukleme_`
-geçen metin de reddedilir.
+değiştirin. Alanın değerinde bu metnin geçmesi sorun değildir. Makine ve DAV
+rotalarının gövdesi etkilenmez. İkili yüklemede `X-Zee-CSRF` başlığı artık
+kodlanarak iletilir ve rota tarafında aynı değere çözülür; doğru belirteci
+gönderen istemcide hiçbir şey değişmez.
 
 ## 24 Aralık 2026 — E-posta testleri kendi sınama sertifikasına güvenebilir (geliştirme)
 
