@@ -15,6 +15,11 @@ indi; katkı verenler ve hazır paketi olmayan platformlar içindir. Öğren
 sayfasındaki "Beş dakikada başla" adımları da hazır paketi gösterir. Kurulum
 betikleri ve dil davranışı değişmedi; sayfa `v1.0.5` paketlerini gösterir.
 
+Platformlar bölümündeki Linux kartı düzeltildi: kart eski bir derlemenin
+Debian 12 ve AlmaLinux 9.8 (glibc 2.34) sonucunu anıyordu. `v1.0.5` Linux
+paketi glibc 2.39 ve OpenSSL 3 ister; kart artık bunu söyler ve daha eski
+dağıtımları kaynaktan derlemeye yönlendirir.
+
 ## 24 Aralık 2026 — v1.1.0 hazırlanıyor (geliştirme)
 
 Kaynak ağacı 1.1.0'a geçti. `v1.1.0`, `v1.0.5`ten sonra birleşen düzeltmeleri
