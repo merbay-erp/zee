@@ -61,7 +61,7 @@ neden ayrıca ele alınması gerektiğini gösterir.
 - Otomatik türev, tensör türü, GPU, iş parçacığı ya da SIMD yüzeyi.
 - Native backend. Tasarım yorumlayıcı içindir; backend planı bu RFC'nin
   konusu değildir.
-- C ABI köprüsü. ADR-029'un FFI maddeleri yürürlükte kalır.
+- C ABI bağı. ADR-029'un FFI maddeleri yürürlükte kalır.
 - Karmaşık sayı, yarı hassasiyet (binary16), dörtlü hassasiyet (binary128).
 - `Ondalık` için "belirli basamağa yuvarla" yerleşiği. Ayrı bir istektir.
 
@@ -73,9 +73,9 @@ ADR-029'un altı maddesinden yalnız ikincisi değişir.
 |---|---|
 | 1. `Ondalık` için C ABI'de örtük float eşlemesi yasak | aynen |
 | 2. İkilik kayan nokta kullanıcı tür envanterine girmez | **daraltılır** |
-| 3. Köprü görünür biçimde kayıplı işaretlenir | aynen; dil içi dönüşüme de uygulanır |
+| 3. FFI bağı görünür biçimde kayıplı işaretlenir | aynen; dil içi dönüşüme de uygulanır |
 | 4. Dönüşüm `Sonuç` sözleşmesine girer | aynen; dil içi dönüşüme de uygulanır |
-| 5. IEEE ayrıntıları RFC ile tanımlanmadan köprü gerçeklenemez | bu RFC tanımlar |
+| 5. IEEE ayrıntıları RFC ile tanımlanmadan FFI bağı gerçeklenemez | bu RFC tanımlar |
 | 6. FFI tür listesi | aynen |
 
 Yeni metin önerisi: "İkilik kayan nokta, `Ondalık`tan kesin ayrı iki kullanıcı
@@ -85,7 +85,7 @@ arasında örtük dönüşüm YASAKTIR."
 Kabulde yeni bir ADR yazılır, ADR-029 "kısmen değiştirildi" notu alır,
 spec/16'nın "FFI ve binary float sınırı" bölümü güncellenir.
 `ffi_sinir_testi.rs` içindeki "envanterde binary float yok" beklentisi "örtük
-köprü yok" beklentisine çevrilir; onluk aritmetiğin kesin kaldığını sınayan
+FFI bağı yok" beklentisine çevrilir; onluk aritmetiğin kesin kaldığını sınayan
 kısım değişmez.
 
 ## 2. Tür adları ve sabit yazımı
