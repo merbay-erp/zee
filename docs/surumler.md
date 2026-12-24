@@ -21,6 +21,12 @@ paketi glibc 2.39 ve OpenSSL 3 ister; kart artık bunu söyler ve daha eski
 dağıtımları kaynaktan derlemeye yönlendirir. Aynı bölüm kısa ekranlarda
 (1366×657) bir ekrandan 17 piksel uzundu; kart iç boşlukları daraltıldı.
 
+Windows kartı da aynı pakete göre yazıldı. Kart Server Core ve Nano Server
+provalarını anıyordu; bunlar daha eski ikililerle yapılmıştı. `v1.0.5` paketi
+ağ bağlantısı olmayan Windows 10 22H2 sanal makinesinde kuruldu, çalıştı ve
+kaldırıldı; fiziksel cihaz denemesi açıktır. Statik C çalışma zamanı bilgisi
+değişmedi.
+
 ## 24 Aralık 2026 — v1.1.0 hazırlanıyor (geliştirme)
 
 Kaynak ağacı 1.1.0'a geçti. `v1.1.0`, `v1.0.5`ten sonra birleşen düzeltmeleri
