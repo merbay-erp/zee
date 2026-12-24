@@ -43,6 +43,12 @@ eklentisinin ise pakette ve Marketplace'te bulunmadığını söyler; eklenti
 denenmedi. Kurulumsuz bölümü tarayıcıdaki derleyicinin sitenin kaynağından
 üretildiğini ve indirilen paketle aynı sürüm olmayabileceğini ekler.
 
+Kapsam notu `v1.0.5` için açık kalanları da sayar: bağımsız güvenlik ve
+kriptografi incelemesi yapılmadı, paketler yalnız sanal makinelerde sınandı,
+yayıncı imzası ikililerin özet listesini kapsar ve SBOM ile provenance
+kayıtları imzalı değildir. Not uyumluluk politikasına ve kararlı sürüm
+kanıtlarına bağlanır.
+
 ## 24 Aralık 2026 — v1.1.0 hazırlanıyor (geliştirme)
 
 Kaynak ağacı 1.1.0'a geçti. `v1.1.0`, `v1.0.5`ten sonra birleşen düzeltmeleri
