@@ -128,6 +128,8 @@ Editör belgesi `dillsp` için önce hazır paketi gösterir; kaynaktan derleme
 ikinci yoldur. VS Code eklentisinin sürüm uyumu notu, 1.1.0 yayın ikilisinin
 henüz sınanmadığını açıkça söyler. Eklentinin kurulum adımı `dillsp` için
 hazır paketin kurduğu klasörü ve varsayılan `dil.lspYolu` değerini anlatır.
+JetBrains şablonu belgesi, kabul kayıtlarının Ekim 2026 kaynaklarına ait
+olduğunu ve kararlı sürüm ikilileriyle IDE denemesi yapılmadığını söyler.
 
 ## 24 Aralık 2026 — v1.1.0 hazırlanıyor (geliştirme)
 
