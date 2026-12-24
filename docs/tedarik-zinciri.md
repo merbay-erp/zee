@@ -292,7 +292,7 @@ geçmez; ilgili sürüm runbook kapıları ayrıca korunur. [ADR-088](../adr/088
 
 ## K-220 — Exact sentetik TLS test kimliği
 
-[Fixture kaydı](sentetik-tls-fixture-v1.tsv) ve ADR-091/GB-054: directory taramasındaki pkcs12-file eşleşmesi yalnız bilinen localhost test kimliğidir. scripts/sir-yanlis-pozitif-denetle.py tek sabit dosya/kuralı, immutable Git blob’u ve kaynak/kopya SHA-256 eşitliğini doğrular; yalnız o geçici kopyanın exact fingerprint’i eklenir. Geniş yol, kural kapatma veya başka key dosyası istisnası yoktur. Yedi olumsuz/olumlu dedektör testi kurulu Gitleaks ile çalışır; başka PKCS12 ve API anahtarı hâlâ reddedilir. Action pinleri, Rust/Cargo graph’ı ve native TLS doğrulaması değişmez.
+[Fixture kaydı](sentetik-tls-fixture-v1.tsv) ve ADR-091/GB-054: directory taramasındaki pkcs12-file eşleşmesi yalnız bilinen localhost test kimliğidir. scripts/sir-yanlis-pozitif-denetle.py tek sabit dosya/kuralı, immutable Git blob’u ve kaynak/kopya SHA-256 eşitliğini doğrular; yalnız o geçici kopyanın exact fingerprint’i eklenir. Geniş yol, kural kapatma veya başka key dosyası istisnası yoktur. Yedi olumsuz/olumlu dedektör testi kurulu Gitleaks ile çalışır; başka PKCS12 ve API anahtarı hâlâ reddedilir. Action pinleri, Rust/Cargo graph’ı ve native TLS doğrulaması değişmez. K-546/GB-239: HTTPS ret nedeni sınama zincirinin beş PKCS12 dosyası aynı kayda tam yoluyla tek tek eklendi; dizin ya da joker istisnası yoktur. K-552/GB-240: SMTP sınama kökü kümesinin üç PKCS12 dosyası aynı kuralla eklendi; kayıt on tam yol taşır.
 
 ## K-238 — Güncel rustls advisory yaması
 

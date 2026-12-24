@@ -292,7 +292,10 @@ mod tests {
         let (url, server) = sunucu(200, "TEST_SENTINEL", 0);
         let p = politika(&url);
         let e = istek(&url, "POST", &[], "TEST_SENTINEL", 2000, &p, None).unwrap_err();
-        assert_eq!(e, HttpHatasi::Tls);
+        assert_eq!(
+            e,
+            HttpHatasi::Tls(crate::http_sonucu::TlsNedeni::BilinmeyenYayinci)
+        );
         server.join().unwrap();
         let (url, server) = sunucu(200, "TEST_SENTINEL", 300);
         let p = politika(&url);

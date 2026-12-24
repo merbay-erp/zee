@@ -2137,6 +2137,7 @@ struct GercekIo {
     gizli_anahtar_degiskeni: Option<String>,
     http_gizli_degiskenleri: Vec<String>,
     http_test_guven_koku: Option<dil::ag_istemcisi::TestGuvenKoku>,
+    eposta_test_koku: Option<dil::eposta::test_koku::SmtpTestKoku>,
     /// RFC-0047 E: `uygulama_parolası_anahtarları`; ilki etkin (ADR-182).
     uygulama_parolasi_anahtarlari: Vec<dil::proje::UygulamaParolasiAnahtari>,
     /// K-378: proje `çok_parçalı_yükleme doğru olsun` bildirimi.
@@ -2343,6 +2344,7 @@ impl GercekIo {
             gizli_anahtar_degiskeni,
             http_gizli_degiskenleri: Vec::new(),
             http_test_guven_koku: None,
+            eposta_test_koku: None,
             uygulama_parolasi_anahtarlari: Vec::new(),
             cok_parcali_yukleme: false,
             govde_siniri: Default::default(),
@@ -5998,7 +6000,9 @@ fn calistir_gercek_io_ile(
         eprintln!("{hata}");
         return ExitCode::from(2);
     }
-    let test_koku = match http_guven_koku::yukle(girdi) {
+    let kokler = http_guven_koku::yukle(girdi)
+        .and_then(|http| Ok((http, http_guven_koku::eposta_yukle(girdi)?)));
+    let (test_koku, eposta_test_koku) = match kokler {
         Ok(kok) => kok,
         Err(hata) => {
             eprintln!("{hata}");
@@ -6008,6 +6012,7 @@ fn calistir_gercek_io_ile(
     let mut taban = girdi.gercek_io(web_modu, program_argumanlari(), politika.clone());
     taban.metrik = metrik;
     taban.http_test_guven_koku = test_koku;
+    taban.eposta_test_koku = eposta_test_koku;
     let guvenilir_betikler = taban.guvenilir_betikler.clone();
     let mut io = dil::yorumlayici::PolitikaliIo::politikali(taban, politika.clone());
     calistir_io_ile(girdi, &politika, &mut io, Some(&guvenilir_betikler))

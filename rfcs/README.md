@@ -81,3 +81,4 @@ canlı dağıtım ve otomatik parola göçü bu işte yapılmaz.
 | RFC-0052 | [Hata sınıfları: yakalanabilir hatalarda ortak karar alanı](0052-hata-siniflari.md) | **kabul** (K-462, ADR-194; `hatanın sınıfı` gerçeklendi; kod düzeyinde kaba kalan sınıflar spec/15 §3a'da açık) |
 | RFC-0053 | [Bağlantı ve dosyada sınırlı Baytlar G/Ç](0053-sinirli-bayt-gc.md) | **kabul edildi ve uygulandı** (K-473, RFC-0050 Dilim D, ürün H, ADR-165/167 ve GB-221). Doğrudan ağ ve dosya G/Ç. |
 | RFC-0054 | [Adla devralınmış UDP datagramları](0054-adli-udp-datagramlari.md) | **kabul, uygulandı** (K-376 UDP eki, ürün J F010, ADR-162, GB-226). Gönderenle sınırlı tek yanıt. DTLS açık. |
+| RFC-0056 | [SMTP teslim sonucu: kesin ret ile belirsiz teslimin ayrımı](0056-smtp-teslim-sonucu.md) | **Dilim A kabul, uygulandı** (K-545, ürün L F001). C029 `tür`, `aşama`, `kod` taşır. Kararlı ileti kimliği (Dilim B) açık. |

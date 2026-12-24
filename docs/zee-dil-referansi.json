@@ -1465,7 +1465,7 @@
   {
    "kod": "C018",
    "ne_oldu": "Ağ isteği başarısız",
-   "cozum": "HTTPS adresini, proje yetkinliğini, tam origin allowlist'ini, DNS sonucunu ve zaman aşımını denetle; düz HTTP yalnız açık `yerel-ağ` içindir. `HTTP isteğini dene` hatasında `hatanın verisi` `tür` taşır (K-450): `istek_reddi`, `kaynak_sınırı`, `ad_çözümleme`, `bağlantı`, `tls`, `zaman_aşımı`, `yanıt_boyutu`, `geçersiz_yanıt`"
+   "cozum": "HTTPS adresini, proje yetkinliğini, tam origin allowlist'ini, DNS sonucunu ve zaman aşımını denetle; düz HTTP yalnız açık `yerel-ağ` içindir. `HTTP isteğini dene` hatasında `hatanın verisi` `tür` taşır (K-450): `istek_reddi`, `kaynak_sınırı`, `ad_çözümleme`, `bağlantı`, `tls`, `zaman_aşımı`, `yanıt_boyutu`, `geçersiz_yanıt`. `tls` türünde `neden` de vardır (K-546): `bilinmeyen_yayıncı` (sunucu ara sertifikayı göndermiyor ya da kök tanınmıyor; `openssl s_client` ile sunulan zinciri say), `ad_uyuşmuyor`, `süresi_dolmuş`, `henüz_geçerli_değil`, `iptal`, `geçersiz_sertifika`, `el_sıkışma`; klasik GET aynı nedeni metnin sonunda `[tls: …]` ile verir"
   },
   {
    "kod": "C019",
@@ -1520,7 +1520,7 @@
   {
    "kod": "C029",
    "ne_oldu": "E-posta gönderimi başarısız veya teslim sonucu belirsiz; SMTP/host ayrıntıları maskelenir",
-   "cozum": "`e_posta_bağlantı_değişkeni`, exact `ağ_hedefleri`, alıcı ve ekli iletide readonly dosya/başlık sınırlarını denetle; başarısız `dene` sonucu teslim edilmedi garantisi değildir, otomatik tekrar yapma"
+   "cozum": "`e_posta_bağlantı_değişkeni`, exact `ağ_hedefleri`, alıcı ve ekli iletide readonly dosya/başlık sınırlarını denetle; başarısız `dene` sonucu teslim edilmedi garantisi değildir, otomatik tekrar yapma. K-545: Hata verisinin `tür` değerine bak. `geçici_ret` (4xx) ve `kalıcı_ret` (5xx) kesin rettir ve `kod` taşır; `teslim_belirsiz` ileti sonundan sonra yanıt alınamadığını söyler, yineleme alıcıya aynı iletiyi iki kez ulaştırabilir; `bağlantı`, `tls`, `protokol`, `geçersiz`, `ek_reddi` ve `sınır` iletinin sunucuya teslim edilmediği durumlardır. `aşama` gönderimin durduğu adımı verir"
   },
   {
    "kod": "C030",

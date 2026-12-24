@@ -1,5 +1,5 @@
 //! K-450 (RFC-0049 D/E): teste özel güven kökü ve taşıma hatası sınıfı.
-use crate::http_sonucu::HttpHatasi;
+use crate::http_sonucu::{HttpHatasi, TlsNedeni};
 use crate::yetkinlik::AgHedefi;
 
 /// K-450 (RFC-0049 D): projenin `http_test_güven_kökü` bildirimi. Yalnız bu
@@ -34,22 +34,50 @@ impl TestGuvenKoku {
 pub(super) fn siniflandir(hata: &ureq::Error) -> HttpHatasi {
     match hata {
         ureq::Error::Timeout(_) | ureq::Error::BodyStalled => HttpHatasi::ZamanAsimi,
-        ureq::Error::Tls(_) | ureq::Error::Rustls(_) | ureq::Error::Pem(_) => HttpHatasi::Tls,
+        ureq::Error::Rustls(ic) => HttpHatasi::Tls(tls_nedeni(ic)),
+        ureq::Error::Tls(_) | ureq::Error::Pem(_) => HttpHatasi::Tls(TlsNedeni::ElSikisma),
         ureq::Error::HostNotFound => HttpHatasi::AdCozumleme,
         ureq::Error::BodyExceedsLimit(_) | ureq::Error::LargeResponseHeader(..) => {
             HttpHatasi::YanitBoyutu
         }
         ureq::Error::Protocol(_) | ureq::Error::Http(_) => HttpHatasi::GecersizYanit,
         ureq::Error::Io(io) => match io.get_ref() {
-            Some(ic) if ic.is::<rustls::Error>() => HttpHatasi::Tls,
-            Some(ic) => match ic.downcast_ref::<ureq::Error>() {
-                Some(ic) => siniflandir(ic),
-                None => io_sinifi(io.kind()),
+            Some(ic) => match ic.downcast_ref::<rustls::Error>() {
+                Some(tls) => HttpHatasi::Tls(tls_nedeni(tls)),
+                None => match ic.downcast_ref::<ureq::Error>() {
+                    Some(ic) => siniflandir(ic),
+                    None => io_sinifi(io.kind()),
+                },
             },
             None => io_sinifi(io.kind()),
         },
         ureq::Error::BadUri(_) | ureq::Error::RequireHttpsOnly(_) => HttpHatasi::IstekReddi,
         _ => HttpHatasi::Baglanti,
+    }
+}
+
+/// K-546: klasik GET metni korunur; TLS reddinde kapalı kümeden neden sona eklenir.
+pub(super) fn klasik_metin(hata: &ureq::Error) -> String {
+    match siniflandir(hata).nedeni() {
+        Some(neden) => format!("HTTP isteği başarısız: {hata} [tls: {neden}]"),
+        None => format!("HTTP isteği başarısız: {hata}"),
+    }
+}
+
+/// K-546: doğrulama reddini kapalı kümeye indirger; hata içeriği okunmaz.
+/// Bağlı bağlantı yolundaki (`cli/ag_tls.rs`) adlarla aynıdır.
+fn tls_nedeni(hata: &rustls::Error) -> TlsNedeni {
+    use rustls::CertificateError as S;
+    match hata {
+        rustls::Error::InvalidCertificate(neden) => match neden {
+            S::UnknownIssuer => TlsNedeni::BilinmeyenYayinci,
+            S::NotValidForName | S::NotValidForNameContext { .. } => TlsNedeni::AdUyusmuyor,
+            S::Expired | S::ExpiredContext { .. } => TlsNedeni::SuresiDolmus,
+            S::NotValidYet | S::NotValidYetContext { .. } => TlsNedeni::HenuzGecerliDegil,
+            S::Revoked => TlsNedeni::Iptal,
+            _ => TlsNedeni::GecersizSertifika,
+        },
+        _ => TlsNedeni::ElSikisma,
     }
 }
 
@@ -61,3 +89,7 @@ fn io_sinifi(tur: std::io::ErrorKind) -> HttpHatasi {
         _ => HttpHatasi::Baglanti,
     }
 }
+
+#[cfg(test)]
+#[path = "tasima_testleri.rs"]
+mod tests;

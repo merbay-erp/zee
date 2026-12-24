@@ -49,6 +49,18 @@ tablo aramaları çalışma zamanı hatalarına uygulanır.
 ayrı kökenler taşıyabilir. Eşitlik dört açık alana bağlı kalır. JSON ve
 `verisi` sözlüğüne iç işaret eklenmez. Uygulama sınıfı saklamaz.
 
+### K-545 eki (24 Aralık 2026)
+
+C029 kod düzeyinde `geçici` idi. Ürün L'nin posta işçisi kalıcı reddi ve
+ileti sonundan sonra yanıtsız kalan gönderimi ayıramadığı için
+([RFC-0056](../rfcs/0056-smtp-teslim-sonucu.md)) C029 `tür` tablosuna
+taşındı. Kod düzeyi satırı kaldırıldı: `tür` taşımayan C029 ve
+`teslim_belirsiz` `belirsiz` döner. Bu, "bilinmeyeni `geçici` sayma"
+kararının e-postaya uygulanmasıdır; sınıfa göre yeniden gönderen program
+için davranış değişikliğidir ve sürüm notunda göç adımıyla yazılıdır.
+Taşıyıcı sınıfı kapalı kümeden ve doğrulanmış sayısal koddan kurar; sunucu
+metni hiçbir alana girmez.
+
 ### Diğer sonuçlar
 
 - Dondurulmuş yüzeye bir kalıp kelimesi girer: `sınıfı`
