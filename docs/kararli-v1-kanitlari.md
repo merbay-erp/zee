@@ -6,12 +6,47 @@
 Aşağıdaki kayıtlar bu yayına giden kararları ve önceki denemeleri tarih
 sırasıyla tutar; eski "NO-GO" cümleleri yazıldıkları günün durumudur.
 
+## K-555 · v1.1.0 yayımlandı
+
+**24 Aralık 2026.** Kaynak `f90941df0e15465001902a7849d4232700639b9b`.
+[v1.1.0](https://github.com/merbay-erp/zee/releases/tag/v1.1.0) ikinci kararlı sürümdür.
+
+- **RC kanıtı:** ASan hedefleri ve iki Miri grubu aynı kaynakta geçti; kanıt
+  paketi manifest özeti `4661ead1a1c6912d489c4717a126912499d3d9aca2ddede85bbe3e85b39f19fb`.
+  Güvenlik kapısı `--surum-adayi` ile geçti.
+- **Prova ve kabul:** prova çalışması `51562335287`; master kabulü ve salt
+  okunur koruma denetimi geçti.
+- **Üretim:** çalışma `51565475178`. GitHub üç denemede macOS makinesi
+  vermediği için işler iptal edildi; başarısız iş yoktu. Her seferinde yalnız
+  iptal edilen işler yinelendi (K-519) ve küme dördüncü denemede mühürlendi.
+  Kabul artefaktı `17765783604`, küme özeti
+  `5933dfde4efc8e4a2888f4ef88d2bfbfeb3df0d82cf8ae744dc3aece81e7b76d`.
+- **P29:** Ubuntu 24.04.5 x86_64, Windows 10 22H2 (19045.2006) ve macOS 15.6.1
+  arm64 sanal makinelerinde imza, kurulum, sürüm, program, dil sunucusu ve
+  kaldırma adımları geçti. Ubuntu ve Windows makinelerinde ağ bağdaştırıcısı
+  yoktu. Windows'ta betikler yine yalnız `CurrentUser` kapsamında geçici
+  `RemoteSigned` ilkesiyle çalıştı; ilke deneme sonunda geri alındı. Teslim
+  çalışması `51589146053`, rapor özeti
+  `f129a3693ede09048dabdad812cc170ab5f6aff771391b1ce3cbfa6e354ce9be`.
+  Fiziksel cihaz kanıtı değildir.
+- **Yayın:** sahip `YAYIN 1` kararını verdi; yayın işi ilk denemede geçti.
+  Yayın kimliği `496116764`, `2026-12-24T12:58:57Z`, değişmez. Makbuz
+  `ZEE-MAKBUZ-1.json`, özeti
+  `8553b0f8ffa94b0c3a4b1bc8b3fc1c604c89534d69a8419de6d6b536b9a915c2`.
+- **Yayın sonrası:** yayındaki özet listesi kabul paketindekiyle bayt bayt
+  aynıdır; `yayin-islemi.py --yayin-id` doğrulaması çıkış 0 verdi.
+
+**Açık kalanlar:** katılımcı oturumları, fiziksel Windows denemesi, bağımsız
+güvenlik ve kriptografi incelemeleri, GB-109 ve GB-131, ürün ve sağlayıcı
+kabulleri (K-494, K-499, K-503 kapsamı). Yayın işi hâlâ yinelenemez. Windows
+varsayılan yürütme ilkesiyle kurulum kabul kapsamında değildir.
+
 ## K-543 · v1.1.0 hazırlığı
 
 **24 Aralık 2026.** Proje sahibi sıradaki kararlı sürümün `v1.1.0` olmasına
 karar verdi ve K-494, K-499, K-503 kapsamını bu sürüm için aynen onayladı.
 Aşağıda önceki sürümler için yazılan kapsam `v1.1.0` için de okunur. Riskler
-açık kalır. Bütün kabuller yeni kaynakta baştan alınır; henüz hiçbiri alınmadı.
+açık kalır. Bütün kabuller yeni kaynakta baştan alındı ve sürüm aynı gün yayımlandı (K-555).
 
 ## K-525 · v1.0.5 yayımlandı
 

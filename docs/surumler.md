@@ -5,6 +5,27 @@
 Her sürüm: ne eklendi, ne değişti, neyin sözü verildi. Kırıcı değişiklik
 sessizce yapılamaz (master plan bölüm 23) — burada duyurulur.
 
+## 24 Aralık 2026 — v1.1.0 yayımlandı (yayın)
+
+[v1.1.0](https://github.com/merbay-erp/zee/releases/tag/v1.1.0) yayımlandı. Linux x86_64, macOS arm64 ve Windows x86_64 için
+imzalı paketler, özet dosyası ve yayın makbuzu aynı sayfadadır. Paketler
+Ubuntu 24.04, Windows 10 22H2 ve macOS 15 sanal makinelerinde kuruldu,
+çalıştırıldı ve kaldırıldı; fiziksel cihaz kanıtı yoktur. `dil sürüm` çıktısı
+`1.1.0` ve `stable` gösterir. `v1.0.5` yayında kalır.
+
+`v1.0.5`e göre üç ekleme var: `dil dene --sıkı` ile WASM ABI v3'teki
+`dil_sonuc_durumu` ve `dil_sonuc_tani_baslangici` dışa aktarımları. Aradaki
+düzeltmeler aşağıdaki 22–24 Aralık kayıtlarındadır. İmza doğrulama betiği bu
+etiketten itibaren `xxd` istemez.
+
+Göç: `v1.0.5` ile yazılmış Zee projelerinde değişiklik gerekmez; kırıcı
+değişiklik yok. Katılımcı oturumları, fiziksel Windows denemesi ve bağımsız
+güvenlik incelemeleri açık kalır.
+
+Yayın doğrulandıktan sonra geliştirme hattı `1.2.0-dev` serisine geçti:
+kaynaktan derlenen etiketsiz ikili `1.2.0-dev` ve `beta` gösterir. İndirilen
+`v1.1.0` paketleri değişmez.
+
 ## 24 Aralık 2026 — Kurulum sayfası hazır paketle başlıyor (site)
 
 zeedili.com [kurulum sayfasının](https://zeedili.com/indir/) ilk bölümü artık

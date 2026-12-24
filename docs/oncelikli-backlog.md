@@ -1,8 +1,16 @@
 # zee — V1 öncesi öncelikli mühendislik backlog'u
 
+## K-555 · 24 Aralık 2026 · v1.1.0 yayımlandı
+
+**Kapandı.** `v1.1.0` (`f90941df`) [yayımlandı](https://github.com/merbay-erp/zee/releases/tag/v1.1.0); yayın değişmezdir ve
+yayın sonrası doğrulama geçti. Kanıt [kararlı V1 kaydındadır](kararli-v1-kanitlari.md).
+Geliştirme hattı aynı değişiklikte `1.2.0-dev` serisine geçti (ADR-064).
+Üretim koşusu macOS makinesi verilmediği için dört deneme sürdü; kaynakta
+kusur bulunmadı.
+
 ## K-543 · 24 Aralık 2026 · v1.1.0 hazırlığı
 
-**Açık.** Sahip kararıyla sıradaki kararlı sürüm `v1.1.0`dır. `v1.0.5`ten
+**Kapandı (K-555).** Sahip kararıyla sıradaki kararlı sürüm `v1.1.0`dır. `v1.0.5`ten
 sonra üç yüzey eklendi (`dil dene --sıkı`, `dil_sonuc_durumu`,
 `dil_sonuc_tani_baslangici`); [public API politikası](public-api-politikasi.md)
 gereği sürüm yama değil küçük sürümdür. Bu değişiklik yalnız kaynak ağacını
