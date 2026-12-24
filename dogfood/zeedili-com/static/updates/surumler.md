@@ -28,6 +28,13 @@ kaldırıldı; fiziksel cihaz denemesi açıktır. Statik C çalışma zamanı b
 değişmedi. macOS kartı da paketin macOS 15 arm64 sanal makinesinde kurulup
 çalıştığını, kaldırıldığını ve Intel paketi bulunmadığını söyler.
 
+Aynı bölümdeki Windows 10 notu rc.5 denemesini ayrıntısıyla anlatıyor,
+`v1.0.5` paketini tek cümleyle geçiyordu. Not artık `v1.0.5` paketinin
+22 Aralık 2026 sanal makine doğrulamasıyla başlar ve bunun fiziksel cihaz
+kanıtı olmadığını söyler. Varsayılan `Restricted` yürütme ilkesinin betikleri
+çalıştırmadığı, rc.5 denemesinde geçici `RemoteSigned` kullanıldığı ve
+`Restricted` altında kurulumun kabul kapsamında olmadığı açıkça yazılır.
+
 ## 24 Aralık 2026 — v1.1.0 hazırlanıyor (geliştirme)
 
 Kaynak ağacı 1.1.0'a geçti. `v1.1.0`, `v1.0.5`ten sonra birleşen düzeltmeleri
