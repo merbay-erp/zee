@@ -2,26 +2,30 @@
 
 ## K-552 · 24 Aralık 2026 · SMTP için sınama güven kökü (ürün L)
 
-**AÇIK; uygulanmadı.** Sahip kararı (24 Aralık 2026): ayrı iş olarak açıldı.
-K-546 HTTPS ret nedenlerini gerçek ikiliyle kanıtladı; SMTP tarafında aynı
-kanıt yazılamıyor. Gönderici (`compiler/src/eposta.rs`,
-`compiler/src/eposta/mime.rs`) TLS bağlayıcısını ek kök almadan kurar ve
-`http_test_güven_kökü` SMTP'yi bilinçli olarak etkilemez (spec/23). Gerçek
-ikili bu yüzden her sınama sertifikasını güvenilmeyen sayar; yanlış ad ile
-süresi dolmuş sertifika STARTTLS'te ayırt edilemez.
+**KAPANDI (yerel dal).** Sahip kararı (24 Aralık 2026): ayrı iş olarak açıldı
+ve aynı gün uygulandı. K-546 HTTPS ret nedenlerini gerçek ikiliyle kanıtladı;
+SMTP tarafında aynı kanıt yazılamıyordu, çünkü gönderici yalnız işletim
+sistemi köklerine güveniyor ve her sınama sertifikasını aynı nedenle
+reddediyordu.
 
-Kapsam: yalnız loopback SMTP hedefine bağlı, varsayılan köklerin yerine
-geçen, özel anahtar taşımayan bir sınama kökü bildirimi ve bağlayıcıya
-eklenmesi; ardından yanlış adlı ve süresi dolmuş sertifikayla STARTTLS
-vakaları (`smtp_teslim_sonucu_testi`). Doğrulama kapatılmaz; loopback dışı
-hedef, HTTP ve PostgreSQL etkilenmez.
+`proje.dil` alanı `e_posta_test_güven_kökü "<SMTP hedefi> <PEM yolu>"` tek
+loopback hedefinde işletim sistemi köklerinin yerine geçer (spec/23, RFC-0056
+eki). Kök yalnız şeması, adı ve kapısı bildirimle aynı olan ve loopback adrese
+çözülen bağlantıda kullanılır; başka her hedefte yok sayılır. Doğrulama
+kapatılmaz; HTTP ve PostgreSQL etkilenmez. Yeni kalıp, tanı kodu ya da
+bağımlılık yoktur.
 
-Kabul öncesi açık sorular: bildirim yeni bir `proje.dil` alanıdır ve freeze
-altında dogfood gerekçesi, spec/23 maddesi ve freeze beyanı ister; SMTP
-hatası bugün sertifika nedenini taşımaz, K-546'daki kapalı `neden` kümesinin
-C029'a açılması ayrı karardır; macOS'ta yaprak sertifika 397 günden uzun
-olamaz (`compiler/tests/fixtures/smtp-mime/README.md`), sınama kümesi bu
-yüzden düzenli yenileme ister.
+Kanıt: `smtp_teslim_sonucu_testi` (beş `sinama_koku_` testi, gerçek ikili,
+üç ileti kalıbı): bildirilen kökle ileti gönderilir; yanlış adlı ve süresi
+dolmuş yaprak, bildirilmemiş ya da ilgisiz kök ve başka şema, ad ya da kapıya
+bildirilmiş kök `aşama` `tls` ile reddedilir; loopback dışı, bildirilmemiş
+hedef ve özel anahtar taşıyan dosya süreci başlatmaz. `eposta::test_koku`
+birim testleri: loopback dışına çözülen adreste kök yok sayılır.
+
+Açık: e-posta hatası sertifika nedenini taşımaz; K-546'daki kapalı `neden`
+kümesinin C029'a açılması ayrı karardır. Sınama kümesinin geçerli yaprakları
+31 Aralık 2027'de biter (macOS 397 günden uzun ömürlü yaprağı reddeder) ve
+yenilenmelidir. Yalnız macOS'ta koşuldu.
 
 ## K-548 · 24 Aralık 2026 · Zorunlu STARTTLS seçeneği (ürün L)
 
@@ -33,7 +37,7 @@ program için `?starttls=required` eklendi; verilmezse davranış aynıdır.
 Kanıt: `smtp_teslim_sonucu_testi` (duyuru yok, 454, kopma, güvenilmeyen
 sertifika; üç ileti kalıbı; şifresiz kanalda yalnız `EHLO`/`STARTTLS`
 görülür), `eposta` birim testleri (ayrıştırma, başarılı yükseltme).
-Açık: süresi dolmuş sertifikayla uçtan uca vaka yok (K-552).
+Süresi dolmuş sertifikayla uçtan uca vaka K-552 ile eklendi.
 
 ## K-547 · 24 Aralık 2026 · Ürün L'nin açık kalan istekleri
 
@@ -70,8 +74,8 @@ dolmuşta `süresi_dolmuş`, başlamamışta `henüz_geçerli_değil` alır; kla
 test kökünü kullanmaz (yedi `zincir_` testi). İstemci CRL/OCSP sorgulamadığı
 için iptal uçtan uca sınanamaz; eşleme birim düzeyindedir. Küme 1 Aralık
 2046'da yenilenmelidir; sır tarayıcısı kaydı beş dosyayla genişledi
-(GB-239). SMTP tarafında test kökü kancası yoktur; yanlış adlı ya da süresi
-dolmuş sertifikayla STARTTLS vakası bu yüzden yazılmadı (K-552). Sunucunun
+(GB-239). SMTP tarafındaki yanlış adlı ve süresi dolmuş sertifika vakaları
+K-552 ile eklendi. Sunucunun
 göndermediği ara sertifikayı tamamlamak (AIA ya da platform doğrulayıcısı)
 kapsam dışıdır ve ayrı güvenlik kararı ister.
 

@@ -78,6 +78,17 @@ Kurallar:
 kalkar; yükseltme kurulamazsa hata `aşama` `tls` ile döner ve şifresiz kanala
 `EHLO` ile `STARTTLS` dışında komut çıkmaz (spec/23).
 
+## K-552 eki — sınama güven kökü
+
+Yanlış adlı ya da süresi dolmuş sertifikayla STARTTLS reddi gerçek ikiliyle
+sınanamıyordu: gönderici yalnız işletim sistemi köklerine güvenir ve her
+sınama sertifikasını aynı nedenle reddeder. `proje.dil` içindeki
+`e_posta_test_güven_kökü "<SMTP hedefi> <PEM yolu>"` bildirimi tek loopback
+hedefinde işletim sistemi köklerinin yerine geçer (spec/23). Loopback
+dışındaki hedefte yok sayılır; ad, süre ve zincir doğrulaması açık kalır.
+Hata değeri değişmez: sertifika nedeni C029'a taşınmaz, ret `tür` `tls` ve
+`aşama` `tls` olarak görünür. Nedenin ayrılması ayrı karardır.
+
 ## Dilim B — kararlı ileti kimliği (açık)
 
 Her gönderim yeni bir `Message-ID` üretir. Uygulama aynı kuyruk kaydını

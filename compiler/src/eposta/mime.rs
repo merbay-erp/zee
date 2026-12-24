@@ -486,14 +486,10 @@ pub fn gonder(
     let durum = GonderimDurumu::yeni();
     (|| {
         let wire = ileti_kur(ayar, ileti, secenek)?;
-        let tls = native_tls::TlsConnector::builder()
-            .min_protocol_version(Some(native_tls::Protocol::Tlsv12))
-            .build()
-            .map_err(|_| "SMTP MIME TLS hazırlanamadı")?;
         let kalan = butce
             .checked_sub(baslangic.elapsed())
             .ok_or("SMTP MIME son tarihi doldu")?;
-        gonder_ic(ayar, ileti.alici, &wire, kalan, ip_denetimi, &tls, &durum)
+        gonder_ic(ayar, ileti.alici, &wire, kalan, ip_denetimi, None, &durum)
     })()
     .map_err(|_: String| durum.hata().kodla(MASKE))
 }
@@ -504,7 +500,7 @@ fn gonder_ic(
     wire: &str,
     butce: Duration,
     ip_denetimi: &dyn Fn(IpAddr) -> Result<(), String>,
-    tls: &native_tls::TlsConnector,
+    tls: Option<&native_tls::TlsConnector>,
     durum: &std::rc::Rc<GonderimDurumu>,
 ) -> Result<(), String> {
     if butce.is_zero() {
@@ -523,6 +519,16 @@ fn gonder_ic(
         .filter(|sure| !sure.is_zero())
         .ok_or("SMTP son tarihi doldu")?;
     let tcp = TcpStream::connect_timeout(&adres, kalan).map_err(|_| "SMTP bağlantısı başarısız")?;
+    // K-552: bağlayıcı çözülen adrese göre kurulur; sınama kökü loopback dışında yok sayılır.
+    let kurulan;
+    let tls = match tls {
+        Some(tls) => tls,
+        None => {
+            kurulan = super::test_koku::baglayici(ayar, adres.ip())
+                .map_err(|_| "SMTP MIME TLS hazırlanamadı")?;
+            &kurulan
+        }
+    };
     let tcp = SonTarihliTcp { tcp, son };
     let mut oturum = if ayar.implicit_tls {
         durum.asama("tls");

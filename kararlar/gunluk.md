@@ -2,8 +2,9 @@
 
 ## K-552 — SMTP için sınama güven kökü (24 Aralık 2026)
 
-Sahip kararı: ayrı iş olarak açıldı, uygulanmadı. Yeni `proje.dil` alanı
-gerektirdiği için freeze altında dogfood gerekçesi ve spec maddesi ister.
+Sahip kararı: ayrı iş olarak açıldı ve aynı gün uygulandı. Yeni sözdizimi
+yok; `proje.dil` alanı `e_posta_test_güven_kökü` eklendi ve yalnız tek
+loopback SMTP hedefinde geçerlidir (spec/23). Doğrulama kapatılamaz.
 
 ## K-548 — Zorunlu STARTTLS seçeneği (24 Aralık 2026)
 

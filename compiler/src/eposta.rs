@@ -25,6 +25,8 @@ pub struct EpostaAyari {
     pub parola: String,
     pub gonderen: String,
     pub gonderen_adi: String,
+    /// K-552: yalnız bildirilen loopback hedefinde geçerli sınama kökü.
+    pub test_koku: Option<test_koku::SmtpTestKoku>,
 }
 
 fn yuzde_coz(metin: &str) -> Result<String, String> {
@@ -110,6 +112,7 @@ impl EpostaAyari {
             parola: yuzde_coz(parola)?,
             gonderen,
             gonderen_adi,
+            test_koku: None,
         })
     }
 }
@@ -384,12 +387,8 @@ fn gonder_ic(
         .map_err(|hata| format!("SMTP sunucusuna bağlanılamadı: {hata}"))?;
     let tcp = SonTarihliTcp { tcp, son };
     let loopback = adres.ip().is_loopback();
-    let tls = || {
-        native_tls::TlsConnector::builder()
-            .min_protocol_version(Some(native_tls::Protocol::Tlsv12))
-            .build()
-            .map_err(|hata| format!("TLS kurulamadı: {hata}"))
-    };
+    let tls =
+        || test_koku::baglayici(ayar, adres.ip()).map_err(|hata| format!("TLS kurulamadı: {hata}"));
     let mut oturum = if ayar.implicit_tls {
         durum.asama("tls");
         let akis = tls()?
@@ -486,6 +485,8 @@ impl Write for HamAkis {
 
 #[path = "eposta/sonuc.rs"]
 pub mod sonuc;
+#[path = "eposta/test_koku.rs"]
+pub mod test_koku;
 
 #[cfg(test)]
 #[path = "eposta/testler.rs"]

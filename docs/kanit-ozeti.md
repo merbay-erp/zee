@@ -43,10 +43,10 @@ Kaynak: `docs/guvenlik-bulgulari-v1.tsv`
 | kritik | 1 | 0 | 0 | 1 |
 | yuksek | 22 | 0 | 0 | 22 |
 | orta | 80 | 19 | 2 | 101 |
-| dusuk | 84 | 30 | 1 | 115 |
+| dusuk | 85 | 30 | 1 | 116 |
 
 Kapı: açık kritik/yüksek bulgu 0 → **GEÇTİ** (ADR-066 sürekli kapı koşulu).
-Toplam bulgu: 239.
+Toplam bulgu: 240.
 
 ## Spec maddeleri
 
@@ -76,7 +76,7 @@ Kaynak: `docs/spec-madde-kaniti-v1.tsv`
 | spec/20-ifade-grameri.md | 9 | 0 | 0 | 9 | 100 |
 | spec/21-deterministik-io-izi.md | 6 | 0 | 0 | 6 | 100 |
 | spec/22-deterministik-io-profili.md | 4 | 1 | 0 | 5 | 80 |
-| spec/23-yetkinlik-ve-outbound-guvenligi.md | 57 | 4 | 3 | 64 | 89 |
+| spec/23-yetkinlik-ve-outbound-guvenligi.md | 58 | 4 | 3 | 65 | 89 |
 | spec/24-kaynak-guvenlik-profili.md | 12 | 0 | 0 | 12 | 100 |
 | spec/25-postgresql-veri-erisimi.md | 13 | 0 | 1 | 14 | 92 |
 | spec/26-binary-yukleme-ve-dosya-yasam-dongusu.md | 74 | 4 | 6 | 84 | 88 |
@@ -85,7 +85,7 @@ Kaynak: `docs/spec-madde-kaniti-v1.tsv`
 | spec/29-test-kapsami.md | 5 | 0 | 0 | 5 | 100 |
 | spec/30-editor-analizi-ve-lint.md | 12 | 0 | 1 | 13 | 92 |
 | spec/31-dns-ve-posta-kimlik-dogrulama.md | 42 | 0 | 3 | 45 | 93 |
-| **Toplam** | 554 | 15 | 30 | 599 | 92 |
+| **Toplam** | 555 | 15 | 30 | 600 | 92 |
 
 ## Dogfood ürünleri ve korpusu
 

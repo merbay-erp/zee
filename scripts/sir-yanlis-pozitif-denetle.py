@@ -22,6 +22,13 @@ TLS_FIXTURES.update({
     "compiler/tests/fixtures/http-tls-zincir/suresi-dolmus.p12": ZINCIR_PROOF,
     "compiler/tests/fixtures/http-tls-zincir/henuz-gecerli-degil.p12": ZINCIR_PROOF,
 })
+# K-552 (GB-240): SMTP sınama kökü kümesi; her dosya tam yoluyla, tek tek.
+SMTP_KOK_PROOF = "compiler/tests/fixtures/smtp-test-koku/README.md"
+TLS_FIXTURES.update({
+    "compiler/tests/fixtures/smtp-test-koku/gecerli.p12": SMTP_KOK_PROOF,
+    "compiler/tests/fixtures/smtp-test-koku/yanlis-ad.p12": SMTP_KOK_PROOF,
+    "compiler/tests/fixtures/smtp-test-koku/suresi-dolmus.p12": SMTP_KOK_PROOF,
+})
 
 
 def tls_fixture_dogrula(path, tree, root=ROOT):

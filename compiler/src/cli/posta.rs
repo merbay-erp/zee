@@ -90,7 +90,8 @@ impl PostaIo for GercekIo {
                         .map_err(|h| sir_hatasi(h, &degisken, "SMTP bağlantı URL'sini taşımıyor"))?
                 }
             };
-            let ayar = dil::eposta::EpostaAyari::ayristir(&url)?;
+            let mut ayar = dil::eposta::EpostaAyari::ayristir(&url)?;
+            ayar.test_koku = self.eposta_test_koku.clone();
             let sema = if ayar.implicit_tls { "smtps" } else { "smtp" };
             let hedef = self
                 .politika
@@ -172,7 +173,8 @@ impl PostaIo for GercekIo {
                     })?
                 }
             };
-            let ayar = dil::eposta::EpostaAyari::ayristir(&url)?;
+            let mut ayar = dil::eposta::EpostaAyari::ayristir(&url)?;
+            ayar.test_koku = self.eposta_test_koku.clone();
             let sema = if ayar.implicit_tls { "smtps" } else { "smtp" };
             self.politika
                 .ag_istegini_denetle(&format!("{sema}://{}:{}", ayar.konak, ayar.kapi))?;

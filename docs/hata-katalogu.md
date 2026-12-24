@@ -269,6 +269,8 @@ Argon2id aynı Metin imzasını kullanır; bozuk hash/yanlış parola tanı
 
 K-330: `oturum_ömrü_saniye` 300–2592000 sn aralığı dışında ya da `web-oturumu` yetkinliği olmadan `oturum_ömrü_saniye`/`oturum_kayar` kullanımı P015, Sayı olmayan ömür ve Mantıksal olmayan `oturum_kayar` P001 verir; yeni tanı kodu yoktur. [Karar](../adr/158-proje-basina-oturum-omru-ve-kayar-yenileme.md).
 
+K-552: `e_posta_test_güven_kökü` loopback dışı ya da `smtp://`/`smtps://` dışı hedef, `ağ_hedefleri` içinde bildirilmemiş hedef ve proje dışına çıkan yol için mevcut P015'i verir; okunamayan, özel anahtar taşıyan ya da sınırı aşan dosya süreci çıkış 2 ile başlatmaz. Yeni tanı kodu yoktur; sertifika reddi mevcut C029'dur (`tür` `tls`). [Sözleşme](../spec/23-yetkinlik-ve-outbound-guvenligi.md).
+
 K-220: yeni HTTP/ortam/JSON işlemlerinin beklenen hatası C018 kodlu Sonuç değeridir; adaptör ayrıntısı gizlenir. T034 argüman türü, T048 eylemde geri alınamaz istek ve P015 proje ortam listesi tanıları mevcut kodları korur. Üst program deadline C020 kalır. [Sözleşme](../adr/091-http-post-baslik-ve-gizli-ortam.md).
 
 K-378: `çok_parçalı_yükleme` bildirimi mantıksal değilse P001, `web-oturumu`

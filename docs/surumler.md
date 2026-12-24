@@ -5,6 +5,14 @@
 Her sürüm: ne eklendi, ne değişti, neyin sözü verildi. Kırıcı değişiklik
 sessizce yapılamaz (master plan bölüm 23) — burada duyurulur.
 
+## 24 Aralık 2026 — E-posta testleri kendi sınama sertifikasına güvenebilir (geliştirme)
+
+`proje.dil` içine `e_posta_test_güven_kökü "smtp://localhost:2525 test/ca.pem"`
+yazılırsa, o yerel SMTP sunucusunun sınama sertifikası kabul edilir. Bildirim
+yalnız aynı makinedeki tek hedefte geçerlidir; hedef `ağ_hedefleri` içinde de
+yazılı olmalıdır. Gerçek sunuculara giden gönderimde hiçbir şey değişmez ve
+sertifika denetimi kapatılamaz. Göç adımı yoktur.
+
 ## 24 Aralık 2026 — E-postada şifresiz bağlantı tümüyle kapatılabilir (geliştirme)
 
 `smtp://` adresine `?starttls=required` eklenirse, sunucu aynı makinede olsa

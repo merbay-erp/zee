@@ -482,3 +482,220 @@ fn starttls_secenegi_verilmezse_loopback_istisnasi_surer() {
         "{cikti} {komutlar:?}"
     );
 }
+
+// K-552: `e_posta_test_güven_kökü`. Kimlikler `fixtures/smtp-test-koku/`
+// kümesindendir; ilgisiz kök K-546 zincirinin köküdür.
+const SMTP_KOKU: &str = include_str!("fixtures/smtp-test-koku/kok.pem");
+const SMTP_KIMLIGI: &[u8] = include_bytes!("fixtures/smtp-test-koku/gecerli.p12");
+const YANLIS_AD: &[u8] = include_bytes!("fixtures/smtp-test-koku/yanlis-ad.p12");
+const SURESI_DOLMUS: &[u8] = include_bytes!("fixtures/smtp-test-koku/suresi-dolmus.p12");
+const ILGISIZ_KOK: &str = include_str!("fixtures/http-tls-zincir/kok.pem");
+
+/// STARTTLS'i verilen kimlikle kuran sunucu. `true`: ileti TLS içinde kabul
+/// edildi; `false`: el sıkışma kurulmadı ya da ileti gelmedi.
+fn tls_sunucusu(p12: &'static [u8]) -> (u16, std::thread::JoinHandle<bool>) {
+    let dinleyici = TcpListener::bind("127.0.0.1:0").unwrap();
+    let kapi = dinleyici.local_addr().unwrap().port();
+    let is = std::thread::spawn(move || {
+        let (mut baglanti, _) = dinleyici.accept().unwrap();
+        baglanti
+            .set_read_timeout(Some(std::time::Duration::from_secs(10)))
+            .unwrap();
+        // Şifresiz bölüm bayt bayt okunur; TLS'e ait bayt tampona alınmaz.
+        let satir_oku = |akis: &mut std::net::TcpStream| {
+            let mut satir = Vec::new();
+            let mut bayt = [0u8; 1];
+            while !satir.ends_with(b"\r\n") {
+                if std::io::Read::read(akis, &mut bayt).unwrap_or(0) == 0 {
+                    break;
+                }
+                satir.push(bayt[0]);
+            }
+            String::from_utf8_lossy(&satir).to_ascii_uppercase()
+        };
+        let _ = baglanti.write_all(b"220 fixture\r\n");
+        if !satir_oku(&mut baglanti).starts_with("EHLO") {
+            return false;
+        }
+        let _ = baglanti.write_all(b"250-fixture\r\n250 STARTTLS\r\n");
+        if !satir_oku(&mut baglanti).starts_with("STARTTLS") {
+            return false;
+        }
+        let _ = baglanti.write_all(b"220 fixture\r\n");
+        let kimlik = native_tls::Identity::from_pkcs12(p12, "zee-fixture").unwrap();
+        let kabul = native_tls::TlsAcceptor::new(kimlik).unwrap();
+        let Ok(akis) = kabul.accept(baglanti) else {
+            return false;
+        };
+        let mut oku = BufReader::new(akis);
+        let mut satir = String::new();
+        let mut kabul_edildi = false;
+        loop {
+            satir.clear();
+            if oku.read_line(&mut satir).unwrap_or(0) == 0 {
+                return kabul_edildi;
+            }
+            let komut = satir.to_ascii_uppercase();
+            let yanit: &[u8] = if komut.starts_with("AUTH") {
+                b"235 fixture\r\n"
+            } else if komut.starts_with("DATA") {
+                let _ = oku.get_mut().write_all(b"354 fixture\r\n");
+                loop {
+                    satir.clear();
+                    if oku.read_line(&mut satir).unwrap_or(0) == 0 {
+                        return false;
+                    }
+                    if satir == ".\r\n" {
+                        break;
+                    }
+                }
+                kabul_edildi = true;
+                b"250 fixture\r\n"
+            } else if komut.starts_with("QUIT") {
+                let _ = oku.get_mut().write_all(b"221 fixture\r\n");
+                return kabul_edildi;
+            } else {
+                b"250 fixture\r\n"
+            };
+            let _ = oku.get_mut().write_all(yanit);
+        }
+    });
+    (kapi, is)
+}
+
+/// Sunucunun kapısına giden proje; `bildirim` `KAPI` yerine o kapıyı alır ve
+/// `proje.dil` sonuna eklenir. İki kök `test/` altında hazırdır.
+fn koklu_proje(kalip: Kalip, kapi: u16, bildirim: &str) -> Proje {
+    let proje = Proje::yeni(kalip, kapi);
+    std::fs::create_dir(proje.0.join("test")).unwrap();
+    std::fs::write(proje.0.join("test/smtp.pem"), SMTP_KOKU).unwrap();
+    std::fs::write(proje.0.join("test/ilgisiz.pem"), ILGISIZ_KOK).unwrap();
+    let yol = proje.0.join("proje.dil");
+    let mut metin = std::fs::read_to_string(&yol).unwrap();
+    metin.push_str(&bildirim.replace("KAPI", &kapi.to_string()));
+    std::fs::write(&yol, metin).unwrap();
+    proje
+}
+
+/// Çıktı ve sunucunun iletiyi TLS içinde kabul edip etmediği.
+fn koklu_kos(kalip: Kalip, p12: &'static [u8], bildirim: &str) -> (String, bool) {
+    let (kapi, is) = tls_sunucusu(p12);
+    let proje = koklu_proje(kalip, kapi, bildirim);
+    let cikti = proje.calistir(&format!("{}&starttls=required", url(kapi, true)));
+    (cikti, is.join().unwrap())
+}
+
+const SMTP_KOK_BILDIRIMI: &str =
+    "e_posta_test_güven_kökü \"smtp://127.0.0.1:KAPI test/smtp.pem\" olsun\n";
+const ILGISIZ_KOK_BILDIRIMI: &str =
+    "e_posta_test_güven_kökü \"smtp://127.0.0.1:KAPI test/ilgisiz.pem\" olsun\n";
+
+fn tls_reddi_bekle(p12: &'static [u8], bildirim: &str, vaka: &str) {
+    for kalip in KALIPLAR {
+        let (cikti, kabul_edildi) = koklu_kos(kalip, p12, bildirim);
+        assert!(!kabul_edildi, "{vaka} {kalip:?}: ileti gönderildi");
+        assert_eq!(
+            mesajsiz(&cikti),
+            beklenen("güvenlik", "tls", "tls", None),
+            "{vaka} {kalip:?}"
+        );
+    }
+}
+
+#[test]
+fn sinama_koku_bildirilen_loopback_hedefinde_starttls_kurar() {
+    for kalip in KALIPLAR {
+        let (cikti, kabul_edildi) = koklu_kos(kalip, SMTP_KIMLIGI, SMTP_KOK_BILDIRIMI);
+        assert_eq!(cikti, "ok\n", "{kalip:?}");
+        assert!(kabul_edildi, "{kalip:?}");
+    }
+}
+
+#[test]
+fn sinama_koku_bildirilmezse_ya_da_baska_kokse_sertifika_reddedilir() {
+    tls_reddi_bekle(SMTP_KIMLIGI, "", "bildirim yok");
+    tls_reddi_bekle(SMTP_KIMLIGI, ILGISIZ_KOK_BILDIRIMI, "ilgisiz kök");
+}
+
+/// Kök yalnız bildirilen hedefindir: aynı makinedeki öteki kapı ona güvenmez.
+#[test]
+fn sinama_koku_baska_hedefe_tasinmaz() {
+    let bildirim = "ağ_hedefleri \"smtp://127.0.0.1:KAPI\", \"smtp://127.0.0.1:1\", \"smtps://127.0.0.1:KAPI\", \"smtp://localhost:KAPI\" listesi olsun\n";
+    for hedef in [
+        "smtp://127.0.0.1:1",
+        "smtps://127.0.0.1:KAPI",
+        "smtp://localhost:KAPI",
+    ] {
+        let (kapi, is) = tls_sunucusu(SMTP_KIMLIGI);
+        let proje = koklu_proje(Kalip::Duz, kapi, "");
+        let yol = proje.0.join("proje.dil");
+        let metin = std::fs::read_to_string(&yol).unwrap();
+        let ilk = metin
+            .lines()
+            .filter(|satir| !satir.starts_with("ağ_hedefleri"))
+            .collect::<Vec<_>>()
+            .join("\n");
+        let kok = format!("e_posta_test_güven_kökü \"{hedef} test/smtp.pem\" olsun\n");
+        std::fs::write(
+            &yol,
+            format!("{ilk}\n{bildirim}{kok}").replace("KAPI", &kapi.to_string()),
+        )
+        .unwrap();
+        let cikti = proje.calistir(&format!("{}&starttls=required", url(kapi, true)));
+        assert!(!is.join().unwrap(), "{hedef}: ileti gönderildi");
+        assert_eq!(
+            mesajsiz(&cikti),
+            beklenen("güvenlik", "tls", "tls", None),
+            "{hedef}"
+        );
+    }
+}
+
+/// Kök güveni değiştirir, doğrulamayı değil: aynı kökün doğru adlı ve
+/// geçerli yaprağı kabul edilirken yanlış adlı ve süresi dolmuş yaprak reddedilir.
+#[test]
+fn sinama_koku_ad_ve_sure_denetimini_kapatmaz() {
+    tls_reddi_bekle(YANLIS_AD, SMTP_KOK_BILDIRIMI, "yanlış ad");
+    tls_reddi_bekle(SURESI_DOLMUS, SMTP_KOK_BILDIRIMI, "süresi dolmuş");
+}
+
+#[test]
+fn sinama_koku_bildirimi_loopback_disini_ve_bozuk_dosyayi_reddeder() {
+    let kos = |bildirim: &str| {
+        let proje = koklu_proje(Kalip::Duz, 2525, bildirim);
+        let etiket = ["PRIVATE", "KEY"].join(" ");
+        std::fs::write(
+            proje.0.join("test/anahtar.pem"),
+            format!("{SMTP_KOKU}-----BEGIN {etiket}-----\nMAA=\n-----END {etiket}-----\n"),
+        )
+        .unwrap();
+        let cikti = Command::new(env!("CARGO_BIN_EXE_dil"))
+            .current_dir(&proje.0)
+            .args(["çalıştır", "."])
+            .env("ZEE_K545_SMTP", url(2525, true))
+            .output()
+            .unwrap();
+        assert!(!cikti.status.success(), "{bildirim}");
+        assert!(cikti.stdout.is_empty(), "{bildirim}");
+        String::from_utf8_lossy(&cikti.stderr).into_owned()
+    };
+    for hedef in [
+        "smtp://example.invalid:2525 test/smtp.pem",
+        "https://127.0.0.1:2525 test/smtp.pem",
+        "smtp://127.0.0.1:2526 test/smtp.pem",
+        "smtp://127.0.0.1:2525 ../smtp.pem",
+        "smtp://127.0.0.1:2525",
+    ] {
+        let hata = kos(&format!("e_posta_test_güven_kökü \"{hedef}\" olsun\n"));
+        assert!(hata.contains("P015"), "{hedef}: {hata}");
+    }
+    for (dosya, neden) in [
+        ("yok.pem", "okunamadı"),
+        ("anahtar.pem", "özel anahtar koyma"),
+    ] {
+        let hata = kos(&format!(
+            "e_posta_test_güven_kökü \"smtp://127.0.0.1:2525 test/{dosya}\" olsun\n"
+        ));
+        assert!(hata.contains(neden), "{dosya}: {hata}");
+    }
+}
