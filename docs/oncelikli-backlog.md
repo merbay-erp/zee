@@ -10,6 +10,9 @@ gereği sürüm yama değil küçük sürümdür. Bu değişiklik yalnız kaynak
 alınır: RC kampanyası ve kapı, prova, etiket yetkisi, üç sistem raporu ve
 yayın onayı. Etiket ve yayın onayı sahibindir.
 
+Sahip 24 Aralık 2026'da K-494, K-499 ve K-503 kapsamını `v1.1.0` için aynen
+onayladı. Riskler açık kalır; muafiyetler başarılı test sayılmaz.
+
 ## K-518 · 21 Aralık 2026 · İlk kararlı sürüm v1.0.3
 
 **Yayımlanmadı; yerini sonraki sürüm kararı aldı.** `v1.0.2` paketleri GitHub'ın
