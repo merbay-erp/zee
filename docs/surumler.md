@@ -78,7 +78,8 @@ kaynağındaki betik yalnız Bash ve OpenSSL 3 ister.
 Dil sayfasındaki "Yeni geliştirici araçları" bölümü, sayılan komutların artık
 geliştirme hattında değil `v1.0.5` ve `v1.1.0` paketlerinde bulunduğunu
 söyler. Şablonların ve derleyici seçicinin pakette değil kaynak arşivinde
-olduğu yazılır.
+olduğu yazılır. Bölümün ve yan menü bağlantısının adı "Geliştirici araçları"
+oldu; çapa değişmedi.
 
 ## 24 Aralık 2026 — v1.1.0 hazırlanıyor (geliştirme)
 
