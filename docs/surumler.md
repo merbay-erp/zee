@@ -81,6 +81,10 @@ söyler. Şablonların ve derleyici seçicinin pakette değil kaynak arşivinde
 olduğu yazılır. Bölümün ve yan menü bağlantısının adı "Geliştirici araçları"
 oldu; çapa değişmedi.
 
+Yol haritası sayfasının alt başlığı artık "V1'e" doğru gidildiğini söylemez;
+ilk kararlı sürümün çıktığını söyler. "Kararlı sürümler" adımı tamamlanmış
+olarak işaretlenir. Sayfanın arama açıklaması da aynı biçimde güncellendi.
+
 ## 24 Aralık 2026 — v1.1.0 hazırlanıyor (geliştirme)
 
 Kaynak ağacı 1.1.0'a geçti. `v1.1.0`, `v1.0.5`ten sonra birleşen düzeltmeleri

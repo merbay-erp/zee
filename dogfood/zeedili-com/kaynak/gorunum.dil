@@ -69,7 +69,7 @@ işlem sayfaAciklamasiniHazirla
     yol "/manifesto/" e eşitse
         "Zee neden var: herkesin kendi dilinde düşünüp üretebilmesi, kanıt kültürü ve bir babanın kızına bıraktığı yaşayan miras." döndür
     yol "/yol-haritasi/" e eşitse
-        "Zee'nin V1'e giden yolu: core freeze, gerçek ürün dogfood'u, insan kanıtı ve sürüm adayı kapıları." döndür
+        "Zee'nin yol haritası: core freeze, gerçek ürün dogfood'u, insan kanıtı ve yayımlanan kararlı sürümler." döndür
     yol "/topluluk/" e eşitse
         "Zee'ye katkı verin: hata bildirimi, örnek, kullanılabilirlik oturumu ve dogfood projeleriyle dili birlikte büyütün." döndür
     "Linux, macOS ve Windows için imzalı kararlı Zee sürümünü kurun veya geliştirme sürümünü kaynaktan derleyin." döndür
