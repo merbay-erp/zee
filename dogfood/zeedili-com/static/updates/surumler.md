@@ -112,6 +112,12 @@ yoktur.
 paketle anlatır; "tek dosya kopyalanır" ifadesi kalktı, sistem gereksinimlerine
 bağlantı eklendi. Kurulumsuz seçenek sitedeki playground'u da anar.
 
+Dil turu belgesinde (`docs/dil-turu.md`) CSV örneği derlenmiyordu: hücreyi
+okuyup sayıya çevirmek tek cümlede yazılmıştı. Örnek iki cümleye ayrıldı.
+Hata örneği derleyicinin gerçek çıktısıyla değiştirildi. Araç kutusu
+tablosuna `dil dene --sıkı`, `dil biçimle --denetle`, `dil göçür --durum` ve
+`--kuru`, `dil kilitle`, `dil paketler` ve `dil sürüm` eklendi.
+
 ## 24 Aralık 2026 — v1.1.0 hazırlanıyor (geliştirme)
 
 Kaynak ağacı 1.1.0'a geçti. `v1.1.0`, `v1.0.5`ten sonra birleşen düzeltmeleri
