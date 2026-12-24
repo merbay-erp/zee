@@ -247,7 +247,7 @@ işlem toplulukSayfasiGovdesiniHazirla
     Metin döndürür
 
     baslik "Topluluk" ve "Topluluk" ve "Zee'yi yalnız kullanan değil, anlamını koruyarak büyüten bir topluluk: öğrenciler, öğretmenler, dilbilimciler ve geliştiriciler." ile icSayfaBasliginiHazirla olsun
-    kartlar "<section class='bolum'><div class='kabuk'><div class='kartlar uc'><a class='kart' href='https://github.com/merbay-erp/zee/issues' rel='noreferrer'><span class='etiket'>Bildir</span><h3>Hata ya da sürtünme bildir</h3><p>Önce en küçük yeniden üreten kodu yaz. Tanı kodu ve beklediğin davranışla birlikte bir konu aç.</p><span class='kart-alt'>Konular →</span></a><a class='kart' href='https://github.com/merbay-erp/zee' rel='noreferrer'><span class='etiket'>Katkı</span><h3>Kod ve belge</h3><p>Davranış değişiyorsa test, spec ve belge aynı değişiklikte gelir. Kanıtsız özellik birleştirilmez.</p><span class='kart-alt'>Depo →</span></a><a class='kart' href='/yol-haritasi/'><span class='etiket'>Kanıt</span><h3>Kanıt üret</h3><p>Kullanılabilirlik oturumu, dogfood projesi ya da platform doğrulamasıyla bilinmeyeni azalt.</p><span class='kart-alt'>Açık işler →</span></a></div></div></section>" olsun
+    kartlar "<section class='bolum'><div class='kabuk'><div class='kartlar uc'><a class='kart' href='https://github.com/merbay-erp/zee/issues' rel='noreferrer'><span class='etiket'>Bildir</span><h3>Hata ya da sürtünme bildir</h3><p>Önce en küçük yeniden üreten kodu yaz. Tanı kodu, <code>dil sürüm</code> çıktısı, işletim sistemin ve beklediğin davranışla birlikte bir konu aç.</p><span class='kart-alt'>Konular →</span></a><a class='kart' href='https://github.com/merbay-erp/zee/blob/master/KATKI.md' rel='noreferrer'><span class='etiket'>Katkı</span><h3>Kod ve belge</h3><p>Çekirdek dondurulmuştur; hata, güvenlik ve doğruluk işi açıktır. Davranış değişiyorsa test, spec ve belge aynı değişiklikte gelir.</p><span class='kart-alt'>Katkı rehberi →</span></a><a class='kart' href='/yol-haritasi/'><span class='etiket'>Kanıt</span><h3>Kanıt üret</h3><p>Kullanılabilirlik oturumu, dogfood projesi ya da platform doğrulamasıyla bilinmeyeni azalt.</p><span class='kart-alt'>Açık işler →</span></a></div><div class='not-kutusu'><b>Güvenlik açığı:</b> konu olarak açma. <a href='https://github.com/merbay-erp/zee/security/advisories/new' rel='noreferrer'>Özel güvenlik bildirimi</a> formunu kullan; bildirimi yalnız bakımcılar görür.</div></div></section>" olsun
     soz "<section class='bolum kagit'><div class='kabuk dar'><span class='ust-yazi-k'>Topluluk sözü</span><h2>Merak güvenlidir. Eleştiri değerlidir. Kanıt ortaktır.</h2><div class='icerik'><p>Zee; yaş, deneyim, dil ya da geçmiş üzerinden üstünlük kurulan bir alan olmayacak. Yeni başlayanın sorusu küçümsenmez; teknik kararlar kişiyle değil veriyle tartışılır.</p></div></div></section>" olsun
     baslik ile kartlar ile soz döndür
 
@@ -459,6 +459,14 @@ test "kurulum sayfası imzalı sürümü ve Rust'sız kurulumu anlatır"
     gövde "Paket ağsız Windows 10 22H2 sanal makinesinde kuruldu, çalıştı, kaldırıldı. Fiziksel cihaz denemesi açık." içermeli
     gövde "Paket glibc 2.39 ve OpenSSL 3 ister; eskisinde <a href='#kaynak'>kaynaktan derle</a>." içermeli
     gövde "self-hosting henüz tamamlanmadı" içermeli
+
+test "topluluk sayfası katkı rehberini ve özel güvenlik bildirimini gösterir"
+    gövde toplulukSayfasiGovdesiniHazirla olsun
+    gövde "href='https://github.com/merbay-erp/zee/blob/master/KATKI.md'" içermeli
+    gövde "Çekirdek dondurulmuştur; hata, güvenlik ve doğruluk işi açıktır." içermeli
+    gövde "Tanı kodu, <code>dil sürüm</code> çıktısı, işletim sistemin ve beklediğin davranışla birlikte bir konu aç." içermeli
+    gövde "<b>Güvenlik açığı:</b> konu olarak açma." içermeli
+    gövde "href='https://github.com/merbay-erp/zee/security/advisories/new'" içermeli
 
 test "öğren sayfası hazır paketle başlar"
     gövde ogrenSayfasiGovdesiniHazirla olsun
