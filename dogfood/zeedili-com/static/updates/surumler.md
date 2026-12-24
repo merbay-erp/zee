@@ -5,6 +5,153 @@
 Her sürüm: ne eklendi, ne değişti, neyin sözü verildi. Kırıcı değişiklik
 sessizce yapılamaz (master plan bölüm 23) — burada duyurulur.
 
+## 24 Aralık 2026 — v1.1.0 yayımlandı (yayın)
+
+[v1.1.0](https://github.com/merbay-erp/zee/releases/tag/v1.1.0) yayımlandı. Linux x86_64, macOS arm64 ve Windows x86_64 için
+imzalı paketler, özet dosyası ve yayın makbuzu aynı sayfadadır. Paketler
+Ubuntu 24.04, Windows 10 22H2 ve macOS 15 sanal makinelerinde kuruldu,
+çalıştırıldı ve kaldırıldı; fiziksel cihaz kanıtı yoktur. `dil sürüm` çıktısı
+`1.1.0` ve `stable` gösterir. `v1.0.5` yayında kalır.
+
+`v1.0.5`e göre üç ekleme var: `dil dene --sıkı` ile WASM ABI v3'teki
+`dil_sonuc_durumu` ve `dil_sonuc_tani_baslangici` dışa aktarımları. Aradaki
+düzeltmeler aşağıdaki 22–24 Aralık kayıtlarındadır. İmza doğrulama betiği bu
+etiketten itibaren `xxd` istemez.
+
+Göç: `v1.0.5` ile yazılmış Zee projelerinde değişiklik gerekmez; kırıcı
+değişiklik yok. Katılımcı oturumları, fiziksel Windows denemesi ve bağımsız
+güvenlik incelemeleri açık kalır.
+
+Yayın doğrulandıktan sonra geliştirme hattı `1.2.0-dev` serisine geçti:
+kaynaktan derlenen etiketsiz ikili `1.2.0-dev` ve `beta` gösterir. İndirilen
+`v1.1.0` paketleri değişmez.
+
+## 24 Aralık 2026 — Kurulum sayfası hazır paketle başlıyor (site)
+
+zeedili.com [kurulum sayfasının](https://zeedili.com/indir/) ilk bölümü artık
+hazır paketten kurulumdur: arşivi indir, aç, `kur.sh` ya da `kur.ps1` ile kur,
+`dil sürüm` ile dene. Bu yol Rust, git ya da derleyici istemez. Arşiv özeti,
+yayıncı imzası ve kaldırma ikinci bölümdedir. Kaynaktan derleme sayfanın sonuna
+indi; katkı verenler ve hazır paketi olmayan platformlar içindir. Öğren
+sayfasındaki "Beş dakikada başla" adımları da hazır paketi gösterir. Kurulum
+betikleri ve dil davranışı değişmedi; sayfa `v1.0.5` paketlerini gösterir.
+
+Platformlar bölümündeki Linux kartı düzeltildi: kart eski bir derlemenin
+Debian 12 ve AlmaLinux 9.8 (glibc 2.34) sonucunu anıyordu. `v1.0.5` Linux
+paketi glibc 2.39 ve OpenSSL 3 ister; kart artık bunu söyler ve daha eski
+dağıtımları kaynaktan derlemeye yönlendirir. Aynı bölüm kısa ekranlarda
+(1366×657) bir ekrandan 17 piksel uzundu; kart iç boşlukları daraltıldı.
+
+Windows kartı da aynı pakete göre yazıldı. Kart Server Core ve Nano Server
+provalarını anıyordu; bunlar daha eski ikililerle yapılmıştı. `v1.0.5` paketi
+ağ bağlantısı olmayan Windows 10 22H2 sanal makinesinde kuruldu, çalıştı ve
+kaldırıldı; fiziksel cihaz denemesi açıktır. Statik C çalışma zamanı bilgisi
+değişmedi. macOS kartı da paketin macOS 15 arm64 sanal makinesinde kurulup
+çalıştığını, kaldırıldığını ve Intel paketi bulunmadığını söyler.
+
+Aynı bölümdeki Windows 10 notu rc.5 denemesini ayrıntısıyla anlatıyor,
+`v1.0.5` paketini tek cümleyle geçiyordu. Not artık `v1.0.5` paketinin
+22 Aralık 2026 sanal makine doğrulamasıyla başlar ve bunun fiziksel cihaz
+kanıtı olmadığını söyler. Varsayılan `Restricted` yürütme ilkesinin betikleri
+çalıştırmadığı, rc.5 denemesinde geçici `RemoteSigned` kullanıldığı ve
+`Restricted` altında kurulumun kabul kapsamında olmadığı açıkça yazılır.
+Bölümün giriş cümlesi de beta denemeleri yerine `v1.0.5` paketlerinin üç
+sistemde sınandığını ve daha eski sistemlerin denenmediğini söyler.
+
+Editör bölümü `dillsp` ikilisinin hazır paketle geldiğini, VS Code
+eklentisinin ise pakette ve Marketplace'te bulunmadığını söyler; eklenti
+0.2.0 macOS arm64 `dillsp` 1.0.5 ikilisiyle sınandı, gerçek VS Code içinde
+denenmedi. Kurulumsuz bölümü tarayıcıdaki derleyicinin sitenin kaynağından
+üretildiğini ve indirilen paketle aynı sürüm olmayabileceğini ekler.
+
+Kapsam notu `v1.0.5` için açık kalanları da sayar: bağımsız güvenlik ve
+kriptografi incelemesi yapılmadı, paketler yalnız sanal makinelerde sınandı,
+yayıncı imzası ikililerin özet listesini kapsar ve SBOM ile provenance
+kayıtları imzalı değildir. Not uyumluluk politikasına ve kararlı sürüm
+kanıtlarına bağlanır.
+
+Kaynaktan derleme bölümündeki `git clone` komutu artık `--branch v1.0.5` ile
+kararlı etiketin kaynağını alır; önceki komut geliştirme dalını getiriyordu.
+Bölüm Linux'ta OpenSSL geliştirme dosyaları ile pkg-config gerektiğini ve
+yayın paketi dışındaki derlemenin sürüm bilgisinde `beta` kanalını
+gösterdiğini de söyler.
+
+Kurulum ve doğrulama adımları `v1.0.5` etiketindeki betiklerle karşılaştırıldı;
+komutlar etiketteki `kur.sh`, `kur.ps1`, `kaldir.sh` ve `kaldir.ps1` ile
+uyumludur. Üç açıklama eklendi: Windows betiği engellerse yürütme ilkesi
+notuna bakılır, `Get-FileHash` özeti büyük harfle verir, imza denetimi için
+macOS'un kendi openssl'i yetmez ve Windows için ayrı betik yoktur.
+
+Öğren sayfasındaki "Beş dakikada başla" adımları `v1.0.5` kaynağındaki
+`dil yeni` şablonuyla karşılaştırıldı; çıktılar aynıdır. Adımlar artık
+komutların kurulum klasörünün PATH içinde olduğunu varsaydığını söyler.
+
+Ana sayfanın sondaki çağrısı hazır paketin hangi sistemler için bulunduğunu
+da söyler: Linux x86_64, macOS arm64 ve Windows x64.
+
+`v1.1.0` yayımlandıktan sonra site bu sürüme çevrildi: sürüm rozeti, indirme
+bağlantıları, kurulum komutları ve örnek çıktı `v1.1.0` gösterir. Ana sayfaya
+sürüm haberi eklendi; `v1.0.5` ilk kararlı sürüm olarak anılmaya devam eder.
+Platform notları `v1.1.0` paketlerinin 24 Aralık 2026'daki sanal makine
+denemelerini anlatır. İmza betiği için `xxd` uyarısı kaldırıldı; `v1.1.0`
+kaynağındaki betik yalnız Bash ve OpenSSL 3 ister.
+
+Dil sayfasındaki "Yeni geliştirici araçları" bölümü, sayılan komutların artık
+geliştirme hattında değil `v1.0.5` ve `v1.1.0` paketlerinde bulunduğunu
+söyler. Şablonların ve derleyici seçicinin pakette değil kaynak arşivinde
+olduğu yazılır. Bölümün ve yan menü bağlantısının adı "Geliştirici araçları"
+oldu; çapa değişmedi.
+
+Yol haritası sayfasının alt başlığı artık "V1'e" doğru gidildiğini söylemez;
+ilk kararlı sürümün çıktığını söyler. "Kararlı sürümler" adımı tamamlanmış
+olarak işaretlenir. Sayfanın arama açıklaması ve sekme başlığı da aynı biçimde güncellendi.
+
+Topluluk sayfası katkı rehberine bağlanır ve çekirdeğin dondurulduğunu söyler.
+Hata bildiriminde `dil sürüm` çıktısı ile işletim sistemi istenir. Güvenlik
+açığının konu olarak açılmaması, özel güvenlik bildirimi formunun kullanılması
+gerektiği yazılır.
+
+Belgeler sayfasına uyumluluk politikası ile kararlı sürüm kanıtları eklendi.
+Editör ve kurulum bağlantılarının açıklamaları belgelerin güncel kapsamını
+söyler.
+
+Başlangıç rehberi (`docs/baslangic.md`) kurulumu artık hazır paketle
+başlatır; kaynaktan derleme ikinci sıradadır ve katkı verenler ile hazır
+paketi olmayan platformlar için olduğu söylenir. Kurulumsuz yol bölümü önce sitedeki
+playground'u, sonra depodaki çevrimdışı dosyayı gösterir.
+
+Dil turu sayfasında yerel arka ucun ve self-hosting'in "yol haritasında"
+olduğu ifadesi "henüz tamamlanmadı" oldu; yol haritası sayfasında böyle bir
+adım yoktur. Oturum yönetimi örneğinin bir işleyiciden alınmış parça olduğu
+ve tek başına derlenmediği yazılır.
+
+Öğren sayfasındaki öğretmen notu rehberin gerçek başlıklarını sayar: kurulum
+seçenekleri, ders sırası ve hata kültürü. Rehberde ayrı bir ölçme bölümü
+yoktur.
+
+Öğretmen rehberi (`docs/ogretmen-rehberi.md`) bilgisayara kurulumu hazır
+paketle anlatır; "tek dosya kopyalanır" ifadesi kalktı, sistem gereksinimlerine
+bağlantı eklendi. Kurulumsuz seçenek sitedeki playground'u da anar.
+
+Dil turu belgesinde (`docs/dil-turu.md`) CSV örneği derlenmiyordu: hücreyi
+okuyup sayıya çevirmek tek cümlede yazılmıştı. Örnek iki cümleye ayrıldı.
+Hata örneği derleyicinin gerçek çıktısıyla değiştirildi. Araç kutusu
+tablosuna `dil dene --sıkı`, `dil biçimle --denetle`, `dil göçür --durum` ve
+`--kuru`, `dil kilitle`, `dil paketler` ve `dil sürüm` eklendi. Test örneğinde
+tanımsız kalan `çıktı` adı ile giriş örneğinde tanımsız kalan `verilen` ve
+`parola_özeti` adları tanımlandı; iki örnek artık bağlamıyla derlenir.
+
+Sürüm runbook'unun "Kullanıcı kurulumu" bölümü indirme ve açma adımları için
+başlangıç rehberine ve kurulum sayfasına bağlanır, Windows yürütme ilkesini
+anar; doğrulama örneği `1.1.0` bekler.
+
+Editör belgesi `dillsp` için önce hazır paketi gösterir; kaynaktan derleme
+ikinci yoldur. VS Code eklentisinin sürüm uyumu notu, 1.1.0 yayın ikilisinin
+henüz sınanmadığını açıkça söyler. Eklentinin kurulum adımı `dillsp` için
+hazır paketin kurduğu klasörü ve varsayılan `dil.lspYolu` değerini anlatır.
+JetBrains şablonu belgesi, kabul kayıtlarının Ekim 2026 kaynaklarına ait
+olduğunu ve kararlı sürüm ikilileriyle IDE denemesi yapılmadığını söyler.
+
 ## 24 Aralık 2026 — v1.1.0 hazırlanıyor (geliştirme)
 
 Kaynak ağacı 1.1.0'a geçti. `v1.1.0`, `v1.0.5`ten sonra birleşen düzeltmeleri

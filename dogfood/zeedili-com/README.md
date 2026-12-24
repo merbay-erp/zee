@@ -146,7 +146,7 @@ Betik, ürettiği belge ve dizin sayfalarının toplamını son satırda bildiri
 | `/manifesto/` | Zee'nin kökeni ve değişmez ilkeleri |
 | `/yol-haritasi/` | V1'e giden kanıt kapıları ve dürüst sınırlar |
 | `/topluluk/` | Katkı, öğretim ve kanıt üretme çağrısı |
-| `/indir/` | V1 öncesi kaynak kurulum yolu |
+| `/indir/` | Hazır paketten kurulum, doğrulama ve kaldırma; sonda kaynaktan derleme |
 | `/belge/`, `/belge/<ad>/` | Depo belgeleri: Zee ile Markdown’dan üretilmiş statik sayfalar |
 | `/canli`, `/hazir` | Worker liveness/readiness uçları |
 
@@ -239,7 +239,7 @@ dogfood/zeedili-com/scripts/dogrula.sh
 
 ## K-203 saha kanıtı ve açık sınırlar
 
-- 597 satır gerçek Zee kaynağı, beş birim (ana, gorunum, sayfalar, dersler, markdown) ve 15/15 hermetik test vardır.
+- 597 satır gerçek Zee kaynağı, beş birim (ana, gorunum, sayfalar, dersler, markdown) ve 17/17 hermetik test vardır.
 - K-203/F003: sitedeki 22 çalıştırılabilir örnek tarayıcıdaki gerçek
   derleyicide hatasız koştu; 29 GitHub bağlantısı 200 döndü; on sayfa
   390×844 mobilde yatay taşmasız, açık/koyu temada denetlendi.

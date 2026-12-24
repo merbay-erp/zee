@@ -11,10 +11,16 @@ dosyasını USB'yle ya da ağ paylaşımıyla dağıt. Çift tıklayınca taray�
 açılır; derleyicinin tamamı dosyanın içindedir, internet GEREKMEZ ve hiçbir
 veri dışarı gitmez (ADR-007). `zee-io-1` profiliyle aynı tohum + aynı girdi =
 her makinede aynı
-çıktı — sınıfta "bende farklı çıktı" tartışması yaşanmaz.
+çıktı — sınıfta "bende farklı çıktı" tartışması yaşanmaz. İnternet varsa aynı
+çalışma alanı ve "30 dakikada Zee" dersleri
+[zeedili.com/playground](https://zeedili.com/playground/) adresinde de açılır.
 
-**B — Bilgisayara kurulum:** tek dosya `dil` ikilisi kopyalanır (PATH'e
-eklenirse her yerden çalışır). Çocuğun çalıştıracağı komut:
+**B — Bilgisayara kurulum:** hazır paket Linux x86_64, macOS arm64 ve
+Windows x64 için yayımlanır; Rust ya da derleyici gerekmez, kurulum betiği
+yönetici izni istemez. Adımlar [başlangıç rehberinde](baslangic.md), sınanan
+sistemler ve Linux'ta gereken kitaplıklar
+[sürüm runbook'undadır](surum-runbook.md#sistem-gereksinimleri). Kurulum
+klasörü PATH'e eklenirse `dil` her yerden çalışır. Çocuğun çalıştıracağı komut:
 
 ```bash
 dil çalıştır --güvenli program.dil
@@ -82,7 +88,7 @@ saat sahte dünyadan gelir, aynı test herkeste aynı sonucu verir.
 dört gömülü birim her yerde — `matematik` (mutlak, üs, karekök, obeb,
 okek), `liste_araclari` (toplam, uçlar, ortalama, medyan),
 `metin_araclari` (tersi, ünlü sayımı) ve `sozluk_araclari` (en çok
-geçen) — — playground dahil — kurulumsuz çalışır. Obeb işlemi ders kitabındaki
+geçen) — playground dahil kurulumsuz çalışır. Obeb işlemi ders kitabındaki
 Öklit yönteminin kendisidir; kaynak kodu [kitaplik/](../kitaplik/) altında
 zee'yle yazılıdır ve ÇOCUKLA BİRLİKTE OKUNABİLİR.
 

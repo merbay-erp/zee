@@ -5,6 +5,15 @@ Bu dizin, LSP4IJ ile içe alınan bir kullanıcı şablonudur. Yeni compiler
 doğrulandı. Yeni kaynak ve diğer platformlar ayrıca sınanır; proje pininin
 seçtiği compiler sürümü gerçek sunucu yeteneklerini belirler.
 
+**Kararlı sürümlerle durum (24 Aralık 2026).** Aşağıdaki kabul kayıtlarının
+hepsi Ekim 2026'daki tarihsel kaynaklara aittir. `v1.0.5` ve `v1.1.0` yayın
+ikilileriyle JetBrains içinde deneme yapılmadı. Hazır paketi kurduysan en
+kısa yol, şablonu içe aldıktan sonra Command alanına kurulu `dillsp`
+ikilisinin tam yolunu yazmaktır (Unix'te varsayılan `~/.local/bin/dillsp`);
+[kurulum adımları başlangıç rehberindedir](../../docs/baslangic.md#1-kur-bir-kez).
+Aşağıdaki proje launcher'ı yolu ayrı bir kurulum ister ve yayın paketiyle
+sınanmadı.
+
 1. [Yerel araç rehberindeki](../../docs/derleyici-yerel.md) signed bundle
    import ve proje launcher kurulumunu tamamla. Proje kökünde
    `.zee-araclar/zee` ve `derleyici.kilit.json` bulunmalı. `proje.kilit`
