@@ -5,6 +5,62 @@
 Her sürüm: ne eklendi, ne değişti, neyin sözü verildi. Kırıcı değişiklik
 sessizce yapılamaz (master plan bölüm 23) — burada duyurulur.
 
+## 24 Aralık 2026 — Yükleme alanları yalnız çalışma zamanından gelir (geliştirme)
+
+`yukleme_` ile başlayan alanları (`yukleme_gecici_yolu`, `yukleme_sha256`,
+`yukleme_bayti`, `yukleme_dosya_adi`, `yukleme_bildirilen_tur`) artık yalnız
+çalışma zamanı yazar. Adresin sorgusunda ya da form, JSON ve düz metin
+gövdesinde bu önekle başlayan bir alan gönderen istek 400 alır ve rota
+çalışmaz. Önceden bu denetim yalnız çok parçalı formun metin alanlarında
+vardı; öbür yollarda istemcinin verdiği değer rotaya ulaşabiliyordu
+(güvenlik düzeltmesi, GB-241).
+
+Göç: dosya yükleyen rotalarda değişiklik gerekmez. Kendi formunuzda ya da
+adresinizde `yukleme_` ile başlayan bir alan adı kullandıysanız adını
+değiştirin. JSON ya da DAV gövdesinde `&` işaretinden hemen sonra `yukleme_`
+geçen metin de reddedilir.
+
+## 24 Aralık 2026 — E-posta testleri kendi sınama sertifikasına güvenebilir (geliştirme)
+
+`proje.dil` içine `e_posta_test_güven_kökü "smtp://localhost:2525 test/ca.pem"`
+yazılırsa, o yerel SMTP sunucusunun sınama sertifikası kabul edilir. Bildirim
+yalnız aynı makinedeki tek hedefte geçerlidir; hedef `ağ_hedefleri` içinde de
+yazılı olmalıdır. Gerçek sunuculara giden gönderimde hiçbir şey değişmez ve
+sertifika denetimi kapatılamaz. Göç adımı yoktur.
+
+## 24 Aralık 2026 — E-postada şifresiz bağlantı tümüyle kapatılabilir (geliştirme)
+
+`smtp://` adresine `?starttls=required` eklenirse, sunucu aynı makinede olsa
+bile şifreli bağlantı kurulmadan parola, adres ya da ileti gönderilmez.
+Alan eklenmezse hiçbir şey değişmez; göç adımı yoktur.
+
+## 24 Aralık 2026 — HTTPS reddi nedenini söylüyor (geliştirme)
+
+`HTTP isteğini dene` hatasında `tür` `tls` ise `verisi` artık `neden` de
+taşır: `bilinmeyen_yayıncı`, `ad_uyuşmuyor`, `süresi_dolmuş`,
+`henüz_geçerli_değil`, `iptal`, `geçersiz_sertifika` ya da `el_sıkışma`.
+Klasik `adresinden gelen yanıt` kalıbı aynı nedeni hata metninin sonuna
+`[tls: …]` biçiminde ekler. Sertifika doğrulaması değişmedi. Göç gerekmez.
+`v1.1.0` kapsamında değildir; sonraki sürümle gelir.
+
+## 24 Aralık 2026 — E-posta hatası artık nedenini söylüyor (geliştirme)
+
+`ileti göndermeyi dene` ve `ekli ileti göndermeyi dene` başarısız olduğunda
+hata `verisi` üç alan taşır: `tür`, `aşama` ve kesin retlerde `kod`. Hata
+metni aynıdır; eski programlar değişmeden çalışır. `v1.1.0` kapsamında
+değildir; sonraki sürümle gelir.
+
+- Sunucu iletiyi 4xx ile reddettiyse `tür` `geçici_ret`, 5xx ile reddettiyse
+  `kalıcı_ret` olur; `kod` sunucunun yanıt kodudur.
+- İleti gönderildikten sonra yanıt alınamadıysa `tür` `teslim_belirsiz`
+  olur. İleti ulaşmış olabilir; yeniden göndermek alıcıya iki kez ulaştırabilir.
+- `hatanın sınıfı` artık kalıcı ret için `kalıcı`, belirsiz teslim için
+  `belirsiz` verir. Önceden her e-posta hatası `geçici` idi. **Göç:**
+  programın `hatanın sınıfı` `geçici` ise yeniden gönderiyorsa davranışı
+  değişir: kalıcı ret ve belirsiz teslim artık yeniden gönderilmez.
+- Sunucunun yanıt metni, adresler ve kimlik bilgisi hata değerine girmez.
+  Çalışma zamanı kendiliğinden yeniden göndermez.
+
 ## 24 Aralık 2026 — v1.1.0 yayımlandı (yayın)
 
 [v1.1.0](https://github.com/merbay-erp/zee/releases/tag/v1.1.0) yayımlandı. Linux x86_64, macOS arm64 ve Windows x86_64 için
@@ -151,6 +207,13 @@ henüz sınanmadığını açıkça söyler. Eklentinin kurulum adımı `dillsp`
 hazır paketin kurduğu klasörü ve varsayılan `dil.lspYolu` değerini anlatır.
 JetBrains şablonu belgesi, kabul kayıtlarının Ekim 2026 kaynaklarına ait
 olduğunu ve kararlı sürüm ikilileriyle IDE denemesi yapılmadığını söyler.
+
+Deneme sayfasında (`/playground/`) üç düzeltme yapıldı. Adres çubuğundaki
+`#ders-N` çapası elle değişince o ders açılır; geçersiz ya da aralık dışı çapa
+açık dersi değiştirmez. Ders noktalarının dokunma alanı en az 44 CSS pikseline
+çıktı; görünen yıldız aynı boyda kaldı. Kopyala, Paylaş ve `.dil indir`
+sonucu durum satırına yazar ve ekran okuyucuya duyurulur; pano
+kullanılamazsa durum satırı bunu hata olarak söyler.
 
 ## 24 Aralık 2026 — v1.1.0 hazırlanıyor (geliştirme)
 

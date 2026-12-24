@@ -12,10 +12,11 @@
 .ok-dugme { width: 2.375rem; height: 2.375rem; border-radius: 50%; border: 1.5px solid var(--cizgi-2); background: var(--beyaz); color: var(--murekkep); font-size: 1.05rem; cursor: pointer; }
 .ok-dugme:hover:not([disabled]) { border-color: var(--altin); }
 .ok-dugme[disabled] { opacity: .4; cursor: default; }
-.ders-yolu { display: flex; flex-wrap: wrap; gap: 0.375rem; margin: 0 0 1.375rem; }
-.ders-yolu button { width: 1.375rem; height: 1.375rem; padding: 0; border: 0; cursor: pointer; background: url('/assets/brand/yildiz-altin.svg?v=k191a1') center / 1.125rem 1.125rem no-repeat; opacity: .28; transition: opacity .15s, transform .15s; }
+/* Dokunma hedefi en az 44 CSS pikseli; görünen yıldız küçük kalır. */
+.ders-yolu { display: flex; flex-wrap: wrap; gap: 0; margin: 0 0 0.75rem -0.8125rem; }
+.ders-yolu button { width: max(2.75rem, 44px); height: max(2.75rem, 44px); padding: 0; border: 0; cursor: pointer; background: url('/assets/brand/yildiz-altin.svg?v=k191a1') center / 1.125rem 1.125rem no-repeat; opacity: .28; transition: opacity .15s, background-size .15s; }
 .ders-yolu button.gecildi { opacity: .65; }
-.ders-yolu button[aria-current="step"] { opacity: 1; transform: scale(1.25); }
+.ders-yolu button[aria-current="step"] { opacity: 1; background-size: 1.40625rem 1.40625rem; }
 .ders-yolu button:hover { opacity: 1; }
 .ders-sonraki { display: flex; justify-content: flex-end; margin-top: 0.375rem; }
 .ders-paneli h1 { font-size: clamp(1.9rem, 3.4vw, 2.6rem); margin-bottom: 1.375rem; }
@@ -84,5 +85,7 @@
   .ders-editor .editor { height: clamp(9rem, calc(100vh - var(--ust) - 27rem), 24rem); }
   .cikti-kutusu { min-height: 5rem; max-height: clamp(5rem, calc(100vh - var(--ust) - 34rem), 16rem); }
   .ders-calisma { gap: .6rem; }
-  .ders-paneli h1 { margin-bottom: 1rem; }
+  .ders-paneli h1 { margin-bottom: 0.75rem; }
+  .ders-ust { margin-bottom: 0.25rem; }
+  .ders-yolu { margin-bottom: 0.25rem; }
 }
