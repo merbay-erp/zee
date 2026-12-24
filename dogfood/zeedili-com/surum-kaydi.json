@@ -1,7 +1,7 @@
 {
   "schema": "zee-site-release-note-1",
-  "kayit": "23 Aralık 2026 — Yayın hattı düzeltmeleri (geliştirme)",
+  "kayit": "24 Aralık 2026 — v1.1.0 hazırlanıyor (geliştirme)",
   "sayfa": "/belge/surumler/",
-  "kaynak_sha256": "0e04fd444b6b5f822f84c4a7889a269f866a93a8b8b81f49ba0ec435648d04fe",
-  "surum_notlari_sha256": "d332adf8877f141594671a2c7889b40bb58c9433e4d82de09da73b1808920202"
+  "kaynak_sha256": "6e31c333ff069227aaf46625e822447dce6546a7b13d0fb834d989344e43f58a",
+  "surum_notlari_sha256": "9143d4a7dffd6b7fb79ecc1fe51a1bad54edbe1e4d32323c9a60b3b6d2e0e0fa"
 }
