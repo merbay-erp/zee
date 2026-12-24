@@ -124,6 +124,10 @@ Sürüm runbook'unun "Kullanıcı kurulumu" bölümü indirme ve açma adımlar�
 başlangıç rehberine ve kurulum sayfasına bağlanır, Windows yürütme ilkesini
 anar; doğrulama örneği `1.1.0` bekler.
 
+Editör belgesi `dillsp` için önce hazır paketi gösterir; kaynaktan derleme
+ikinci yoldur. VS Code eklentisinin sürüm uyumu notu, 1.1.0 yayın ikilisinin
+henüz sınanmadığını açıkça söyler.
+
 ## 24 Aralık 2026 — v1.1.0 hazırlanıyor (geliştirme)
 
 Kaynak ağacı 1.1.0'a geçti. `v1.1.0`, `v1.0.5`ten sonra birleşen düzeltmeleri

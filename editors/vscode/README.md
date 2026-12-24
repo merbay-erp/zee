@@ -64,8 +64,9 @@ VS Code'u yeniden başlat; `.dil` dosyası aç.
 
 Eklenti yalnız LSP'nin başlatma, tam metin eşitleme, tanı, hover, tanıma git,
 yeniden adlandırma, tamamlama ve biçimleme iletilerini kullanır; `dil` CLI'ına
-doğrudan bağlı değildir. Tabloda olmayan eşleşme denenmemiştir. Daha eski
-`dillsp` sürümleri ve Linux/Windows yayın ikilileri bu tabloya girmedi.
+doğrudan bağlı değildir. Tabloda olmayan eşleşme denenmemiştir. Güncel
+1.1.0 yayın ikilisi, daha eski `dillsp` sürümleri ve Linux/Windows yayın
+ikilileri bu tabloya girmedi.
 
 ## Kapsam notları
 
