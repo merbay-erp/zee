@@ -34,6 +34,8 @@ Aynı bölümdeki Windows 10 notu rc.5 denemesini ayrıntısıyla anlatıyor,
 kanıtı olmadığını söyler. Varsayılan `Restricted` yürütme ilkesinin betikleri
 çalıştırmadığı, rc.5 denemesinde geçici `RemoteSigned` kullanıldığı ve
 `Restricted` altında kurulumun kabul kapsamında olmadığı açıkça yazılır.
+Bölümün giriş cümlesi de beta denemeleri yerine `v1.0.5` paketlerinin üç
+sistemde sınandığını ve daha eski sistemlerin denenmediğini söyler.
 
 ## 24 Aralık 2026 — v1.1.0 hazırlanıyor (geliştirme)
 
