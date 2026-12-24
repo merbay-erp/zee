@@ -99,6 +99,11 @@ başlatır; kaynaktan derleme ikinci sıradadır ve katkı verenler ile hazır
 paketi olmayan platformlar için olduğu söylenir. Kurulumsuz yol bölümü önce sitedeki
 playground'u, sonra depodaki çevrimdışı dosyayı gösterir.
 
+Dil turu sayfasında yerel arka ucun ve self-hosting'in "yol haritasında"
+olduğu ifadesi "henüz tamamlanmadı" oldu; yol haritası sayfasında böyle bir
+adım yoktur. Oturum yönetimi örneğinin bir işleyiciden alınmış parça olduğu
+ve tek başına derlenmediği yazılır.
+
 ## 24 Aralık 2026 — v1.1.0 hazırlanıyor (geliştirme)
 
 Kaynak ağacı 1.1.0'a geçti. `v1.1.0`, `v1.0.5`ten sonra birleşen düzeltmeleri
