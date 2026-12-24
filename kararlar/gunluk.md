@@ -1,5 +1,10 @@
 # Syntax karar günlüğü
 
+## K-552 — SMTP için sınama güven kökü (24 Aralık 2026)
+
+Sahip kararı: ayrı iş olarak açıldı, uygulanmadı. Yeni `proje.dil` alanı
+gerektirdiği için freeze altında dogfood gerekçesi ve spec maddesi ister.
+
 ## K-548 — Zorunlu STARTTLS seçeneği (24 Aralık 2026)
 
 Ürün L `smtp://` adresinin loopback'te şifresiz devam ettiğini bildirdi. Bu

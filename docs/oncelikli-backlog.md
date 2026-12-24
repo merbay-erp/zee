@@ -1,5 +1,28 @@
 # zee — V1 öncesi öncelikli mühendislik backlog'u
 
+## K-552 · 24 Aralık 2026 · SMTP için sınama güven kökü (ürün L)
+
+**AÇIK; uygulanmadı.** Sahip kararı (24 Aralık 2026): ayrı iş olarak açıldı.
+K-546 HTTPS ret nedenlerini gerçek ikiliyle kanıtladı; SMTP tarafında aynı
+kanıt yazılamıyor. Gönderici (`compiler/src/eposta.rs`,
+`compiler/src/eposta/mime.rs`) TLS bağlayıcısını ek kök almadan kurar ve
+`http_test_güven_kökü` SMTP'yi bilinçli olarak etkilemez (spec/23). Gerçek
+ikili bu yüzden her sınama sertifikasını güvenilmeyen sayar; yanlış ad ile
+süresi dolmuş sertifika STARTTLS'te ayırt edilemez.
+
+Kapsam: yalnız loopback SMTP hedefine bağlı, varsayılan köklerin yerine
+geçen, özel anahtar taşımayan bir sınama kökü bildirimi ve bağlayıcıya
+eklenmesi; ardından yanlış adlı ve süresi dolmuş sertifikayla STARTTLS
+vakaları (`smtp_teslim_sonucu_testi`). Doğrulama kapatılmaz; loopback dışı
+hedef, HTTP ve PostgreSQL etkilenmez.
+
+Kabul öncesi açık sorular: bildirim yeni bir `proje.dil` alanıdır ve freeze
+altında dogfood gerekçesi, spec/23 maddesi ve freeze beyanı ister; SMTP
+hatası bugün sertifika nedenini taşımaz, K-546'daki kapalı `neden` kümesinin
+C029'a açılması ayrı karardır; macOS'ta yaprak sertifika 397 günden uzun
+olamaz (`compiler/tests/fixtures/smtp-mime/README.md`), sınama kümesi bu
+yüzden düzenli yenileme ister.
+
 ## K-548 · 24 Aralık 2026 · Zorunlu STARTTLS seçeneği (ürün L)
 
 **KAPANDI (yerel dal).** Ürün L'nin yerel denemesinde `smtp://` adresi,
@@ -10,7 +33,7 @@ program için `?starttls=required` eklendi; verilmezse davranış aynıdır.
 Kanıt: `smtp_teslim_sonucu_testi` (duyuru yok, 454, kopma, güvenilmeyen
 sertifika; üç ileti kalıbı; şifresiz kanalda yalnız `EHLO`/`STARTTLS`
 görülür), `eposta` birim testleri (ayrıştırma, başarılı yükseltme).
-Açık: süresi dolmuş sertifikayla uçtan uca vaka yok.
+Açık: süresi dolmuş sertifikayla uçtan uca vaka yok (K-552).
 
 ## K-547 · 24 Aralık 2026 · Ürün L'nin açık kalan istekleri
 
@@ -48,7 +71,7 @@ test kökünü kullanmaz (yedi `zincir_` testi). İstemci CRL/OCSP sorgulamadı�
 için iptal uçtan uca sınanamaz; eşleme birim düzeyindedir. Küme 1 Aralık
 2046'da yenilenmelidir; sır tarayıcısı kaydı beş dosyayla genişledi
 (GB-239). SMTP tarafında test kökü kancası yoktur; yanlış adlı ya da süresi
-dolmuş sertifikayla STARTTLS vakası bu yüzden yazılmadı. Sunucunun
+dolmuş sertifikayla STARTTLS vakası bu yüzden yazılmadı (K-552). Sunucunun
 göndermediği ara sertifikayı tamamlamak (AIA ya da platform doğrulayıcısı)
 kapsam dışıdır ve ayrı güvenlik kararı ister.
 
