@@ -75,6 +75,11 @@ Platform notları `v1.1.0` paketlerinin 24 Aralık 2026'daki sanal makine
 denemelerini anlatır. İmza betiği için `xxd` uyarısı kaldırıldı; `v1.1.0`
 kaynağındaki betik yalnız Bash ve OpenSSL 3 ister.
 
+Dil sayfasındaki "Yeni geliştirici araçları" bölümü, sayılan komutların artık
+geliştirme hattında değil `v1.0.5` ve `v1.1.0` paketlerinde bulunduğunu
+söyler. Şablonların ve derleyici seçicinin pakette değil kaynak arşivinde
+olduğu yazılır.
+
 ## 24 Aralık 2026 — v1.1.0 hazırlanıyor (geliştirme)
 
 Kaynak ağacı 1.1.0'a geçti. `v1.1.0`, `v1.0.5`ten sonra birleşen düzeltmeleri
