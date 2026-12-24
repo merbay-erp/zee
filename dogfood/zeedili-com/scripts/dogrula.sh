@@ -19,6 +19,7 @@ node --check "$SITE_KOKU/static/oturum/programlar.js"
 python3 "$BETIK_KOKU/oturum-programlari-uret.py" --denetle
 node "$BETIK_KOKU/oturum-test.mjs"
 node --check "$SITE_KOKU/static/playground.js"
+node "$BETIK_KOKU/playground-test.mjs"
 node --check "$SITE_KOKU/static/zee-motor.js"
 node --check "$BETIK_KOKU/yerel-onkapi.mjs"
 xmllint --noout "$SITE_KOKU/static/sitemap.xml"
@@ -42,7 +43,7 @@ grep -Fq '#d9b877' "$SITE_KOKU/static/brand/zee-mark-koyu.svg"
 grep -Fq '/assets/brand/zee-mark-koyu.svg?v=k190a1' "$SITE_KOKU/kaynak/gorunum.dil"
 grep -Fq '/assets/site.css?v=k434a2' "$SITE_KOKU/kaynak/gorunum.dil"
 grep -Fq '/assets/zee-motor.js?v=k531' "$SITE_KOKU/kaynak/gorunum.dil"
-grep -Fq '/assets/playground.js?v=k531' "$SITE_KOKU/kaynak/gorunum.dil"
+grep -Fq '/assets/playground.js?v=k531a1' "$SITE_KOKU/kaynak/gorunum.dil"
 grep -Fq "/assets/playground/dil.wasm?v=k531" "$SITE_KOKU/static/zee-motor.js"
 if grep -Fq 'blob/main/' "$SITE_KOKU"/kaynak/*.dil "$SITE_KOKU"/static/*.js; then
   echo "GitHub bağlantıları varsayılan dal master'a gitmeli (blob/main 404)." >&2
