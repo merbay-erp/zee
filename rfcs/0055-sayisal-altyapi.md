@@ -1,7 +1,10 @@
 # RFC-0055 — Sayısal altyapı: ikilik kayan nokta, tipli diziler ve sayısal ilkeller
 
 - **Durum:** **taslak** (23 Aralık 2026). Kabul edilmedi; üretim kaynağında
-  değişiklik yok. Bu belge yalnız tasarım önerisidir.
+  değişiklik yok. Bu belge yalnız tasarım önerisidir: burada anlatılan
+  türlerin, işlevlerin ve yazımların hiçbiri derleyicide yoktur. Core freeze
+  ([ADR-059](../adr/059-paket-sahipligi-ve-core-freeze.md)) sürüyor; kabul ve
+  freeze yolu proje sahibinin ayrı kararını ister.
 - **Tarih:** 23 Aralık 2026
 - **İş:** K numarası yok; kabulde verilir.
 - **İlgili belgeler:** [ADR-029](../adr/029-ondalik-binary-float-siniri.md),
@@ -10,7 +13,7 @@
   [spec/24](../spec/24-kaynak-guvenlik-profili.md),
   [spec/26](../spec/26-binary-yukleme-ve-dosya-yasam-dongusu.md),
   [RFC-0050](0050-sinirli-baytlar.md), [RFC-0053](0053-sinirli-bayt-gc.md),
-  ADR-059 (core freeze)
+  [ADR-059](../adr/059-paket-sahipligi-ve-core-freeze.md) (core freeze)
 - **Kaynak:** proje sahibinin 22 Aralık 2026 kurucu kararı ve bir ürünün
   sayısal altyapı talebi.
 - **Freeze sınıfı:** belirlenmedi. Bkz. [Freeze yolu](#freeze-yolu).
@@ -56,7 +59,8 @@ neden ayrıca ele alınması gerektiğini gösterir.
 - `Ondalık` semantiğinde, sabit yazımında ya da çıktısında değişiklik.
 - Toplu işlem yerleşikleri: matris çarpımı, iç çarpım, indirgeme, sıralama.
 - Otomatik türev, tensör türü, GPU, iş parçacığı ya da SIMD yüzeyi.
-- Native backend. Tasarım yorumlayıcı içindir; backend sırası değişmez.
+- Native backend. Tasarım yorumlayıcı içindir; backend planı bu RFC'nin
+  konusu değildir.
 - C ABI köprüsü. ADR-029'un FFI maddeleri yürürlükte kalır.
 - Karmaşık sayı, yarı hassasiyet (binary16), dörtlü hassasiyet (binary128).
 - `Ondalık` için "belirli basamağa yuvarla" yerleşiği. Ayrı bir istektir.
