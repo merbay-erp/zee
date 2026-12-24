@@ -5,6 +5,47 @@
 Her sürüm: ne eklendi, ne değişti, neyin sözü verildi. Kırıcı değişiklik
 sessizce yapılamaz (master plan bölüm 23) — burada duyurulur.
 
+## 24 Aralık 2026 — E-posta testleri kendi sınama sertifikasına güvenebilir (geliştirme)
+
+`proje.dil` içine `e_posta_test_güven_kökü "smtp://localhost:2525 test/ca.pem"`
+yazılırsa, o yerel SMTP sunucusunun sınama sertifikası kabul edilir. Bildirim
+yalnız aynı makinedeki tek hedefte geçerlidir; hedef `ağ_hedefleri` içinde de
+yazılı olmalıdır. Gerçek sunuculara giden gönderimde hiçbir şey değişmez ve
+sertifika denetimi kapatılamaz. Göç adımı yoktur.
+
+## 24 Aralık 2026 — E-postada şifresiz bağlantı tümüyle kapatılabilir (geliştirme)
+
+`smtp://` adresine `?starttls=required` eklenirse, sunucu aynı makinede olsa
+bile şifreli bağlantı kurulmadan parola, adres ya da ileti gönderilmez.
+Alan eklenmezse hiçbir şey değişmez; göç adımı yoktur.
+
+## 24 Aralık 2026 — HTTPS reddi nedenini söylüyor (geliştirme)
+
+`HTTP isteğini dene` hatasında `tür` `tls` ise `verisi` artık `neden` de
+taşır: `bilinmeyen_yayıncı`, `ad_uyuşmuyor`, `süresi_dolmuş`,
+`henüz_geçerli_değil`, `iptal`, `geçersiz_sertifika` ya da `el_sıkışma`.
+Klasik `adresinden gelen yanıt` kalıbı aynı nedeni hata metninin sonuna
+`[tls: …]` biçiminde ekler. Sertifika doğrulaması değişmedi. Göç gerekmez.
+`v1.1.0` kapsamında değildir; sonraki sürümle gelir.
+
+## 24 Aralık 2026 — E-posta hatası artık nedenini söylüyor (geliştirme)
+
+`ileti göndermeyi dene` ve `ekli ileti göndermeyi dene` başarısız olduğunda
+hata `verisi` üç alan taşır: `tür`, `aşama` ve kesin retlerde `kod`. Hata
+metni aynıdır; eski programlar değişmeden çalışır. `v1.1.0` kapsamında
+değildir; sonraki sürümle gelir.
+
+- Sunucu iletiyi 4xx ile reddettiyse `tür` `geçici_ret`, 5xx ile reddettiyse
+  `kalıcı_ret` olur; `kod` sunucunun yanıt kodudur.
+- İleti gönderildikten sonra yanıt alınamadıysa `tür` `teslim_belirsiz`
+  olur. İleti ulaşmış olabilir; yeniden göndermek alıcıya iki kez ulaştırabilir.
+- `hatanın sınıfı` artık kalıcı ret için `kalıcı`, belirsiz teslim için
+  `belirsiz` verir. Önceden her e-posta hatası `geçici` idi. **Göç:**
+  programın `hatanın sınıfı` `geçici` ise yeniden gönderiyorsa davranışı
+  değişir: kalıcı ret ve belirsiz teslim artık yeniden gönderilmez.
+- Sunucunun yanıt metni, adresler ve kimlik bilgisi hata değerine girmez.
+  Çalışma zamanı kendiliğinden yeniden göndermez.
+
 ## 24 Aralık 2026 — v1.1.0 yayımlandı (yayın)
 
 [v1.1.0](https://github.com/merbay-erp/zee/releases/tag/v1.1.0) yayımlandı. Linux x86_64, macOS arm64 ve Windows x86_64 için

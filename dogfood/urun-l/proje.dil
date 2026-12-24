@@ -1,0 +1,11 @@
+# Ürün L — satın alma ve araç takibi yapan, bütünüyle zee ile yazılan özel
+# iş uygulamasının kanıt aynası (K-545, RFC-0056). Gerçek ürün özeldir.
+# Korpus vakaları yetkinliksizdir ve ağa çıkmaz.
+
+proje "urun-l" olsun
+sürüm "0.1.0" olsun
+morfoloji "zee-tr-1" olsun
+giriş "korpus/l001-teslim-durumu.dil" olsun
+yetkinlikler boş liste olsun
+ağ_hedefleri boş liste olsun
+yerel_bağımlılıklar boş liste olsun

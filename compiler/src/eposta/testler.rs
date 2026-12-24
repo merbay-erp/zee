@@ -14,6 +14,16 @@ fn baglanti_urlsi_cozulur() {
     let duz = EpostaAyari::ayristir("smtp://u:p@127.0.0.1:2525?from=a@b.c").unwrap();
     assert!(!duz.implicit_tls);
     assert_eq!(duz.kapi, 2525);
+    assert!(!duz.starttls_zorunlu, "seçenek verilmedikçe eski davranış");
+    let zorunlu = "smtp://u:p@127.0.0.1:2525?from=a@b.c&starttls=required";
+    assert!(EpostaAyari::ayristir(zorunlu).unwrap().starttls_zorunlu);
+    for bozuk in [
+        "smtp://u:p@x?from=a@b.c&starttls=optional",
+        "smtp://u:p@x?from=a@b.c&starttls=",
+        "smtps://u:p@x?from=a@b.c&starttls=required",
+    ] {
+        assert!(EpostaAyari::ayristir(bozuk).is_err(), "{bozuk}");
+    }
     assert!(EpostaAyari::ayristir("http://u:p@x?from=a@b.c").is_err());
     assert!(
         EpostaAyari::ayristir("smtps://u:p@x").is_err(),
@@ -104,6 +114,7 @@ fn sayilan_oturum<R: Read + 'static>(
     (
         Oturum {
             okuyucu: BufReader::with_capacity(kapasite, Box::new(akis)),
+            durum: super::sonuc::GonderimDurumu::yeni(),
         },
         sayac,
     )
@@ -254,12 +265,15 @@ fn smtp_gecersiz_butce_dns_ve_agdan_once_reddedilir() {
         tarih: "fixture",
     };
     for butce in [Duration::ZERO, Duration::MAX] {
+        let ham = gonder(&ayar, &ileti, butce, &|_| {
+            panic!("geçersiz bütçe ağ denetimine ulaşamaz")
+        })
+        .unwrap_err();
+        let (sinif, gorunen) = super::sonuc::PostaHatasi::coz(&ham).expect("sonuç sınıfı");
+        assert_eq!(gorunen, GONDERIM_HATASI);
         assert_eq!(
-            gonder(&ayar, &ileti, butce, &|_| panic!(
-                "geçersiz bütçe ağ denetimine ulaşamaz"
-            ))
-            .unwrap_err(),
-            GONDERIM_HATASI
+            (sinif.tur, sinif.asama, sinif.kod),
+            ("geçersiz", "hazırlık", None)
         );
     }
 }
@@ -305,7 +319,13 @@ fn smtp_yavas_yanit_mutlak_butceyi_yenileyemez() {
     let gecen = baslangic.elapsed();
     bitir.send(()).ok();
     sunucu.join().unwrap();
-    assert_eq!(sonuc.unwrap_err(), GONDERIM_HATASI);
+    let ham = sonuc.unwrap_err();
+    let (sinif, gorunen) = super::sonuc::PostaHatasi::coz(&ham).expect("sonuç sınıfı");
+    assert_eq!(gorunen, GONDERIM_HATASI);
+    assert_eq!(
+        (sinif.tur, sinif.asama, sinif.kod),
+        ("bağlantı", "bağlantı", None)
+    );
     assert!(
         gecen < Duration::from_secs(1),
         "200ms bütçe yenilendi: {gecen:?}"

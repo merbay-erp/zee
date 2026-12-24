@@ -246,6 +246,11 @@ K-219 / ADR-090 etki incelemesi: bellek oran ayarı ve tahliye indeksi mevcut we
 
 K-220 / ADR-091: yeni alt dosyalar parser, yorumlayici ve ag_istemcisi sahiplerinde kalır; proje metadata kendi sahibindedir. Mevcut ileri kenarlar korunur, yeni kök sahip veya ters katman geçişi yoktur. Fixture/SCC/public API aynı kaynak kapısında incelenir.
 
+K-545 teslim sonucu sınıfı `eposta::sonuc` alt modülündedir ve var olan
+`eposta` altyapı sahibinde kalır; `posta_ailesi` onu yeniden dışa verir.
+Yeni exact kenar, üst sahip, ters kenar ya da facade export yoktur; fixture
+değişmedi.
+
 K-232 MIME ve readonly safe-open alt modülleri mevcut `eposta` altyapı
 sahibindedir. Merkezi e-posta limitleri temel `kaynak_sinirlari` sahibindedir;
 bilinçli tek yeni exact kenar `eposta → kaynak_sinirlari`, adaptör aşağı

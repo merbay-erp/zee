@@ -237,6 +237,7 @@ fn bildirim_gecerli_zee_kaynagidir() {
             dav: Default::default(),
             makine_anahtari_cozucusu: None,
             http_test_guven_koku: None,
+            eposta_test_guven_koku: None,
         }
     );
 }

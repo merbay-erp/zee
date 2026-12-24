@@ -7,6 +7,7 @@
 pub use crate::dkim_imza::DkimAnahtarDeposu;
 #[cfg(not(target_arch = "wasm32"))]
 pub use crate::dkim_kripto::{govde_ozetini_akit, GovdeKipi};
+pub use crate::eposta::sonuc::{PostaHatasi, POSTA_ASAMALARI, POSTA_TURLERI};
 pub(crate) use crate::eposta::GONDERIM_HATASI;
 pub use crate::eposta::{adres_gecerli, EpostaAyari, MIME_EK_REDDI_ONEKI};
 pub use crate::kamu_son_ekleri::KamuSonEkleri;

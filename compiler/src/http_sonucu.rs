@@ -18,7 +18,8 @@ pub enum HttpHatasi {
     KaynakSiniri,
     AdCozumleme,
     Baglanti,
-    Tls,
+    /// K-546: neden yalnız kapalı kümeden bir addır.
+    Tls(TlsNedeni),
     ZamanAsimi,
     YanitBoyutu,
     GecersizYanit,
@@ -32,10 +33,58 @@ impl HttpHatasi {
             Self::KaynakSiniri => "kaynak_sınırı",
             Self::AdCozumleme => "ad_çözümleme",
             Self::Baglanti => "bağlantı",
-            Self::Tls => "tls",
+            Self::Tls(_) => "tls",
             Self::ZamanAsimi => "zaman_aşımı",
             Self::YanitBoyutu => "yanıt_boyutu",
             Self::GecersizYanit => "geçersiz_yanıt",
+        }
+    }
+}
+
+impl HttpHatasi {
+    /// K-546: `tür` `tls` iken `hatanın verisi` sözlüğündeki `neden` değeri.
+    pub const fn nedeni(self) -> Option<&'static str> {
+        match self {
+            Self::Tls(neden) => Some(neden.adi()),
+            _ => None,
+        }
+    }
+}
+
+/// K-546 (ürün L): TLS reddinin kapalı alt nedeni. Sertifika içeriği, ad,
+/// yayıncı ve alt katman iletisi bu türe giremez.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TlsNedeni {
+    BilinmeyenYayinci,
+    AdUyusmuyor,
+    SuresiDolmus,
+    HenuzGecerliDegil,
+    Iptal,
+    GecersizSertifika,
+    /// Sertifika dışı el sıkışma hatası: sürüm, şifre takımı, uyarı, PEM.
+    ElSikisma,
+}
+
+impl TlsNedeni {
+    pub const TUMU: [Self; 7] = [
+        Self::BilinmeyenYayinci,
+        Self::AdUyusmuyor,
+        Self::SuresiDolmus,
+        Self::HenuzGecerliDegil,
+        Self::Iptal,
+        Self::GecersizSertifika,
+        Self::ElSikisma,
+    ];
+
+    pub const fn adi(self) -> &'static str {
+        match self {
+            Self::BilinmeyenYayinci => "bilinmeyen_yayıncı",
+            Self::AdUyusmuyor => "ad_uyuşmuyor",
+            Self::SuresiDolmus => "süresi_dolmuş",
+            Self::HenuzGecerliDegil => "henüz_geçerli_değil",
+            Self::Iptal => "iptal",
+            Self::GecersizSertifika => "geçersiz_sertifika",
+            Self::ElSikisma => "el_sıkışma",
         }
     }
 }

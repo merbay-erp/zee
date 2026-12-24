@@ -8,6 +8,117 @@ Geliştirme hattı aynı değişiklikte `1.2.0-dev` serisine geçti (ADR-064).
 Üretim koşusu macOS makinesi verilmediği için dört deneme sürdü; kaynakta
 kusur bulunmadı.
 
+## K-552 · 24 Aralık 2026 · SMTP için sınama güven kökü (ürün L)
+
+**KAPANDI (yerel dal).** Sahip kararı (24 Aralık 2026): ayrı iş olarak açıldı
+ve aynı gün uygulandı. K-546 HTTPS ret nedenlerini gerçek ikiliyle kanıtladı;
+SMTP tarafında aynı kanıt yazılamıyordu, çünkü gönderici yalnız işletim
+sistemi köklerine güveniyor ve her sınama sertifikasını aynı nedenle
+reddediyordu.
+
+`proje.dil` alanı `e_posta_test_güven_kökü "<SMTP hedefi> <PEM yolu>"` tek
+loopback hedefinde işletim sistemi köklerinin yerine geçer (spec/23, RFC-0056
+eki). Kök yalnız şeması, adı ve kapısı bildirimle aynı olan ve loopback adrese
+çözülen bağlantıda kullanılır; başka her hedefte yok sayılır. Doğrulama
+kapatılmaz; HTTP ve PostgreSQL etkilenmez. Yeni kalıp, tanı kodu ya da
+bağımlılık yoktur.
+
+Kanıt: `smtp_teslim_sonucu_testi` (beş `sinama_koku_` testi, gerçek ikili,
+üç ileti kalıbı): bildirilen kökle ileti gönderilir; yanlış adlı ve süresi
+dolmuş yaprak, bildirilmemiş ya da ilgisiz kök ve başka şema, ad ya da kapıya
+bildirilmiş kök `aşama` `tls` ile reddedilir; loopback dışı, bildirilmemiş
+hedef ve özel anahtar taşıyan dosya süreci başlatmaz. `eposta::test_koku`
+birim testleri: loopback dışına çözülen adreste kök yok sayılır.
+
+Açık: e-posta hatası sertifika nedenini taşımaz; K-546'daki kapalı `neden`
+kümesinin C029'a açılması ayrı karardır. Sınama kümesinin geçerli yaprakları
+31 Aralık 2027'de biter (macOS 397 günden uzun ömürlü yaprağı reddeder) ve
+yenilenmelidir. Yalnız macOS'ta koşuldu.
+
+## K-548 · 24 Aralık 2026 · Zorunlu STARTTLS seçeneği (ürün L)
+
+**KAPANDI (yerel dal).** Ürün L'nin yerel denemesinde `smtp://` adresi,
+STARTTLS duyurmayan loopback sunucusunda şifresiz devam etti; bu spec/23'teki
+loopback istisnasıdır, loopback dışında yükseltme zaten zorunludur (yerel ağ
+adresinde ölçüldü: sunucu yalnız `EHLO` aldı). İstisnayı kapatmak isteyen
+program için `?starttls=required` eklendi; verilmezse davranış aynıdır.
+Kanıt: `smtp_teslim_sonucu_testi` (duyuru yok, 454, kopma, güvenilmeyen
+sertifika; üç ileti kalıbı; şifresiz kanalda yalnız `EHLO`/`STARTTLS`
+görülür), `eposta` birim testleri (ayrıştırma, başarılı yükseltme).
+Süresi dolmuş sertifikayla uçtan uca vaka K-552 ile eklendi.
+
+Güvenilmeyen sertifika vakasında Windows'ta istemci reddi CI koşusuyla
+ölçüldü (PR #252, commit 0a1b3a91, Windows işi yeşil): istemci tanısı tam
+eşitlikle `güvenlik`, tür `tls`, aşama `tls`. Windows istemcisi sertifikayı
+el sıkışma bittikten sonra doğrular ve bağlantıyı o noktada keser. Test bu
+yüzden sunucu tarafında el sıkışmanın başarısızlığını değil, şifreli
+kanaldan tek bayt gelmediğini sınar.
+
+## K-547 · 24 Aralık 2026 · Ürün L'nin açık kalan istekleri
+
+**AÇIK; sahip kararı bekler.** Ürün L'nin görev belgesindeki dört başlıktan
+K-545 ve K-546 dışında kalanlar. Hiçbiri bu dalda uygulanmadı.
+
+| İstek | Bugünkü durum | Neden açık |
+|---|---|---|
+| Kararlı ileti kimliği | Her gönderim yeni `Message-ID` üretir | Yeni kalıp ister (RFC-0056 Dilim B); freeze altında dilbilgisi eşiği |
+| Güvenilir kökten statik dosya (JS, CSS, SVG, WOFF2) | Türlü metin yanıtı bu türlerde `S037` verir | İçerik türü kaydı betik ve SVG'yi bilinçli dışlar (ADR-163); önbellek, ETag, sıkıştırma ve kök sınırı ayrı RFC ister |
+| Yerel oran sınırı tanısı | Giriş kovası 429 yanıtı `Retry-After` taşır (K-533) | K-544; ADR-089 değişikliği sahip kararı |
+| Yerleşik zamanlayıcı ve XML okuyucu | Ürün işletim sistemi zamanlayıcısı ve PostgreSQL `XMLTABLE` kullanıyor | Ürün belgesi bunları isteğe bağlı sayıyor; kanıtlı sürtünme yok |
+| Sunucunun göndermediği ara sertifika | Ret doğru; `neden` `bilinmeyen_yayıncı` (K-546, depo içi testle kanıtlı) | AIA ile getirme ya da platform doğrulayıcısı güvenlik kararı ve yeni bağımlılık |
+
+## K-546 · 24 Aralık 2026 · HTTPS reddinin alt nedeni (ürün L)
+
+**Kapandı; sunucu zinciri konusu ürün tarafında kapandı.** Ürün L'nin kur
+işçisi resmî bülten adresinde yalnız `tls` görüyor, nedenini ayıramıyordu.
+`HTTP isteğini dene` hatası `tür` `tls` iken kapalı kümeden `neden` taşır;
+klasik GET aynı nedeni C018 metninin sonuna ekler (spec/23, RFC-0049 eki).
+Doğrulama, güven kökleri ve bağımlılıklar değişmedi.
+
+Ölçüm (24 Aralık 2026): bülten sunucusu sabah yalnız yaprak sertifikayı
+gönderiyordu ve ret doğruydu; öğleden itibaren üç sertifikalık tam zinciri
+gönderiyor. Aynı gün hem bu dal hem eski kurulu sürüm iki GET yolundan 200
+aldı. Dilde değişiklik gerekmeden çözüldü; ürünün yedek yolu kaldırılabilir.
+
+Kanıt: `http_test_koku_testi` (bilinmeyen yayıncı, ad uyuşmazlığı, klasik
+GET metni), `ag_istemcisi` birim testi. Zincir retleri depo içi testle
+kanıtlı: `compiler/tests/fixtures/http-tls-zincir/` kümesiyle (kök, ara,
+yaprak) gerçek ikili tam zincirde 200, gönderilmeyen ara sertifikada ve
+güvenilmeyen kökte `bilinmeyen_yayıncı`, yanlış adda `ad_uyuşmuyor`, süresi
+dolmuşta `süresi_dolmuş`, başlamamışta `henüz_geçerli_değil` alır; klasik GET
+test kökünü kullanmaz (yedi `zincir_` testi). İstemci CRL/OCSP sorgulamadığı
+için iptal uçtan uca sınanamaz; eşleme birim düzeyindedir. Küme 1 Aralık
+2046'da yenilenmelidir; sır tarayıcısı kaydı beş dosyayla genişledi
+(GB-239). SMTP tarafındaki yanlış adlı ve süresi dolmuş sertifika vakaları
+K-552 ile eklendi. Sunucunun
+göndermediği ara sertifikayı tamamlamak (AIA ya da platform doğrulayıcısı)
+kapsam dışıdır ve ayrı güvenlik kararı ister.
+
+**Açık (Windows kapsamı).** HTTPS sınama sunucusu Windows'ta zincir
+göndermiyor; iki zincir vakası (tam zincirde 200, yanlış adda
+`ad_uyuşmuyor`) Windows'ta yok sayılıyor, Linux ve macOS'ta koşuyor. Öteki
+beş `zincir_` vakası üç platformda koşar. İstemci kodu platformdan
+bağımsızdır; eksik olan yalnız Windows'taki ölçümdür. Kapatma yolu sınama
+sunucusunu zincir gönderebilen bir arka uca taşımaktır. Gerekçe ve kaynak
+satırları `compiler/tests/fixtures/http-tls-zincir/README.md` içindedir.
+
+## K-545 · 24 Aralık 2026 · SMTP teslim sonucu (ürün L)
+
+**Dilim A kapandı; Dilim B açık.** Ürün L dogfood kayıt defterine alındı
+([köken](../dogfood/urun-l/KOKEN.md)). Posta işçisi geçici reddi, kalıcı
+reddi ve yanıtsız kopmayı ayıramıyordu ([RFC-0056](../rfcs/0056-smtp-teslim-sonucu.md)).
+C029 hatası artık `tür`, `aşama` ve kesin retlerde `kod` taşır; hata metni
+değişmedi. `hatanın sınıfı` kalıcı reddi `kalıcı`, belirsiz teslimi
+`belirsiz` verir (önceden hepsi `geçici`ydi).
+
+Kanıt: `smtp_teslim_sonucu_testi` (13 vaka, gerçek ikili ve loopback
+sunucu), `smtp_hata_maskelemesi_testi`, `dogfood/urun-l/korpus/`.
+
+Açık: kararlı ileti kimliği (Dilim B, yeni kalıp); ağa çıkmadan verilen
+retlerin tek `geçersiz` türünde kalması; ürünün işçisini yeni alanlara
+uyarlaması ve kendi deposundaki kabulü. Gerçek bir posta sağlayıcısıyla
+deneme yapılmadı. Bu sürümle `v1.1.0` kapsamına girmez.
+
 ## K-543 · 24 Aralık 2026 · v1.1.0 hazırlığı
 
 **Kapandı (K-555).** Sahip kararıyla sıradaki kararlı sürüm `v1.1.0`dır. `v1.0.5`ten
