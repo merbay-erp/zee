@@ -1,6 +1,7 @@
 //! K-552: projenin `e_posta_test_güven_kökü` bildirimi. Yalnız bildirilen
 //! loopback SMTP hedefinde ve işletim sistemi köklerinin YERİNE geçer; ad,
 //! süre ve zincir doğrulaması açık kalır. Öteki her hedefte yok sayılır.
+#[cfg(not(target_arch = "wasm32"))]
 use std::net::IpAddr;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -43,6 +44,7 @@ impl SmtpTestKoku {
 
     /// Kök yalnız bildirilen şema, ad ve kapıda, çözülen adres de loopback
     /// ise geçerlidir; adı loopback dışına çözülen hedef onu kullanamaz.
+    #[cfg(not(target_arch = "wasm32"))]
     fn uygular(&self, ayar: &super::EpostaAyari, ip: IpAddr) -> bool {
         ip.is_loopback()
             && ayar.implicit_tls == self.implicit_tls
@@ -70,6 +72,7 @@ pub(super) fn baglayici(
 }
 
 /// Hazır bağlayıcı yoksa çözülen adrese göre kurar ve `yuva` içinde tutar.
+#[cfg(not(target_arch = "wasm32"))]
 pub(super) fn sec<'a>(
     hazir: Option<&'a native_tls::TlsConnector>,
     yuva: &'a mut Option<native_tls::TlsConnector>,

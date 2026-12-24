@@ -47,11 +47,12 @@ sertifika; üç ileti kalıbı; şifresiz kanalda yalnız `EHLO`/`STARTTLS`
 görülür), `eposta` birim testleri (ayrıştırma, başarılı yükseltme).
 Süresi dolmuş sertifikayla uçtan uca vaka K-552 ile eklendi.
 
-Güvenilmeyen sertifika vakasında istemcinin reddi Windows'ta ölçülmedi,
-kaynak okumasına dayanır: Windows istemcisi sertifikayı el sıkışma
-bittikten sonra doğrular ve bağlantıyı o noktada keser. Test bu yüzden
-sunucu tarafında el sıkışmanın başarısızlığını değil, şifreli kanaldan tek
-bayt gelmediğini sınar; istemcinin tanısı üç platformda aynı beklenir.
+Güvenilmeyen sertifika vakasında Windows'ta istemci reddi CI koşusuyla
+ölçüldü (PR #252, commit 0a1b3a91, Windows işi yeşil): istemci tanısı tam
+eşitlikle `güvenlik`, tür `tls`, aşama `tls`. Windows istemcisi sertifikayı
+el sıkışma bittikten sonra doğrular ve bağlantıyı o noktada keser. Test bu
+yüzden sunucu tarafında el sıkışmanın başarısızlığını değil, şifreli
+kanaldan tek bayt gelmediğini sınar.
 
 ## K-547 · 24 Aralık 2026 · Ürün L'nin açık kalan istekleri
 
