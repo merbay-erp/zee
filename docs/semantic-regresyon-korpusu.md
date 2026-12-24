@@ -146,6 +146,11 @@ gövdesi çerez satırı gibi başlayan oturumsuz isteği bu yolla kurar.
 K-516 [`yuzde-kodlu-nul.dil`](../regression/security/yuzde-kodlu-nul.dil)
 sorgudaki `%00` için 400 ister; düzeltme öncesi rota çalışır.
 
+K-561 [`ayrilmis-yukleme-alani.dil`](../regression/security/ayrilmis-yukleme-alani.dil)
+`native-web-yukleme` kipinde `# ayrilmis-yukleme-alani` işaretiyle koşar:
+ayrılmış alan adını form gövdesinde ve sorguda taşıyan iki istek 400 alır,
+korunan dosya yerinde kalır; düzeltme öncesi iki istek de rotaya ulaşır.
+
 ### İki STARTTLS testinin geçici alanı (K-476)
 
 K-428 ve K-397 aynı test sürecinde eşzamanlı çalışırsa PID ve saat değeri
