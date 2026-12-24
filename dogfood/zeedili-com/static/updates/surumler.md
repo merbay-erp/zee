@@ -5,6 +5,15 @@
 Her sürüm: ne eklendi, ne değişti, neyin sözü verildi. Kırıcı değişiklik
 sessizce yapılamaz (master plan bölüm 23) — burada duyurulur.
 
+## 24 Aralık 2026 — v1.1.0 hazırlanıyor (geliştirme)
+
+Kaynak ağacı 1.1.0'a geçti. `v1.1.0`, `v1.0.5`ten sonra birleşen düzeltmeleri
+ve üç eklemeyi taşıyacak: `dil dene --sıkı` ile WASM ABI v3'teki
+`dil_sonuc_durumu` ve `dil_sonuc_tani_baslangici` dışa aktarımları. Ekleme
+olduğu için yama değil küçük sürümdür. Kırıcı değişiklik yok; Zee projelerinde
+değişiklik gerekmez. Ayrıntı aşağıdaki 23 Aralık kaydındadır. Etiket henüz
+atılmadı; yayımlanana kadar indirilebilir son sürüm v1.0.5'tir.
+
 ## 23 Aralık 2026 — Yayın hattı düzeltmeleri (geliştirme)
 
 Bağımsız incelemenin iki bulgusu kapandı. Dil davranışı değişmez.

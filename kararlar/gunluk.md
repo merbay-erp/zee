@@ -1,5 +1,11 @@
 # Syntax karar günlüğü
 
+## K-543 — v1.1.0 hazırlığı (24 Aralık 2026)
+
+Sahip kararı: sıradaki kararlı sürüm `v1.1.0`dır; `v1.0.5`ten sonra eklenen üç
+yüzey nedeniyle yama sürümü seçilmedi. K-494, K-499 ve K-503 kapsamı `v1.1.0`
+için aynen taşınır. Dil yüzeyinde yeni sözdizimi yok.
+
 ## K-526 — v1.0.5 bağımsız inceleme iş listesi (23 Aralık 2026)
 
 Sahip kararı: bağımsız incelemenin bulguları AUD kimlikleriyle backlog'a yazılır

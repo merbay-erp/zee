@@ -1,5 +1,18 @@
 # zee — V1 öncesi öncelikli mühendislik backlog'u
 
+## K-543 · 24 Aralık 2026 · v1.1.0 hazırlığı
+
+**Açık.** Sahip kararıyla sıradaki kararlı sürüm `v1.1.0`dır. `v1.0.5`ten
+sonra üç yüzey eklendi (`dil dene --sıkı`, `dil_sonuc_durumu`,
+`dil_sonuc_tani_baslangici`); [public API politikası](public-api-politikasi.md)
+gereği sürüm yama değil küçük sürümdür. Bu değişiklik yalnız kaynak ağacını
+1.1.0'a çeker; dil davranışı değişmez. Kalan adımlar yeni kaynakta baştan
+alınır: RC kampanyası ve kapı, prova, etiket yetkisi, üç sistem raporu ve
+yayın onayı. Etiket ve yayın onayı sahibindir.
+
+Sahip 24 Aralık 2026'da K-494, K-499 ve K-503 kapsamını `v1.1.0` için aynen
+onayladı. Riskler açık kalır; muafiyetler başarılı test sayılmaz.
+
 ## K-518 · 21 Aralık 2026 · İlk kararlı sürüm v1.0.3
 
 **Yayımlanmadı; yerini sonraki sürüm kararı aldı.** `v1.0.2` paketleri GitHub'ın

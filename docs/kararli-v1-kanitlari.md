@@ -6,6 +6,13 @@
 Aşağıdaki kayıtlar bu yayına giden kararları ve önceki denemeleri tarih
 sırasıyla tutar; eski "NO-GO" cümleleri yazıldıkları günün durumudur.
 
+## K-543 · v1.1.0 hazırlığı
+
+**24 Aralık 2026.** Proje sahibi sıradaki kararlı sürümün `v1.1.0` olmasına
+karar verdi ve K-494, K-499, K-503 kapsamını bu sürüm için aynen onayladı.
+Aşağıda önceki sürümler için yazılan kapsam `v1.1.0` için de okunur. Riskler
+açık kalır. Bütün kabuller yeni kaynakta baştan alınır; henüz hiçbiri alınmadı.
+
 ## K-525 · v1.0.5 yayımlandı
 
 **22 Aralık 2026.** Kaynak `3972f2bfbc5d9e5376b29ad6d1bdd41c94ec6f00`.
