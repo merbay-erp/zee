@@ -15,6 +15,10 @@ cihaz ve tek sekme kullanılır. Onam belgeleri ve oturum verileri siteye
 yüklenmez. Eski K-320 taslakları otomatik içe aktarılmaz. Silme aynı
 anonim koda ait iki sürümü de temizler.
 
+`node scripts/playground-test.mjs` ders sayfası betiğini sahte bir sayfada
+sürer: elle değişen `#ders-N` çapası, ders noktalarının dokunma alanı ve
+Kopyala, Paylaş, `.dil indir` onayları. `scripts/dogrula.sh` onu da koşar.
+
 `node scripts/oturum-test.mjs` gerçek sayfa betiklerini bellek içi olaylarla
 çalıştırır. `scripts/dogrula.sh` bu sınamayı ve okuma programlarının
 `golden/` kaynaklarına uygunluğunu birlikte denetler. On beş sentetik akış
