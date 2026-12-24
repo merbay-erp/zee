@@ -85,9 +85,9 @@ pub(super) fn intrinsic_degerlendir(
             let zaman_asimi_ms = eposta_butcesi(io, satir)?;
             let sonuc = io.eposta_gonder(None, &alici, &konu, &govde, zaman_asimi_ms);
             son_tarihi_denetle(io, satir)?;
-            Ok(eposta_sonucu(
-                sonuc.map_err(|_| crate::posta_ailesi::GONDERIM_HATASI.into()),
-            ))
+            Ok(eposta_sonucu(sonuc, |_| {
+                crate::posta_ailesi::GONDERIM_HATASI.into()
+            }))
         }
         (EPOSTA_GONDER_BAGLANTILI, [alici, konu, govde, baglanti]) => {
             let (baglanti, alici, konu, govde) = (
@@ -99,9 +99,9 @@ pub(super) fn intrinsic_degerlendir(
             let zaman_asimi_ms = eposta_butcesi(io, satir)?;
             let sonuc = io.eposta_gonder(Some(&baglanti), &alici, &konu, &govde, zaman_asimi_ms);
             son_tarihi_denetle(io, satir)?;
-            Ok(eposta_sonucu(
-                sonuc.map_err(|_| crate::posta_ailesi::GONDERIM_HATASI.into()),
-            ))
+            Ok(eposta_sonucu(sonuc, |_| {
+                crate::posta_ailesi::GONDERIM_HATASI.into()
+            }))
         }
         (EPOSTA_MIME_GONDER, [alici, konu, govde, html, yanit, Deger::Liste(ekler), baglanti]) => {
             let ekler: Vec<String> = ekler
@@ -127,14 +127,14 @@ pub(super) fn intrinsic_degerlendir(
             );
             son_tarihi_denetle(io, satir)?;
             // K-378: yerel ek reddi (sabit önek) ayrı görünür; diğer her hata maskeli.
-            Ok(eposta_sonucu(sonuc.map_err(|hata| {
-                if hata.starts_with(crate::posta_ailesi::MIME_EK_REDDI_ONEKI) {
-                    hata
+            Ok(eposta_sonucu(sonuc, |gorunen| {
+                if gorunen.starts_with(crate::posta_ailesi::MIME_EK_REDDI_ONEKI) {
+                    gorunen.into()
                 } else {
                     "MIME e-posta gönderilemedi; sır içeren ayrıntılar gizlendi; otomatik tekrar yok"
                         .into()
                 }
-            })))
+            }))
         }
         (GIZLI_SIFRELE, [duz]) => io
             .gizli_sifrele(&metne_sinirli(duz, satir)?)
@@ -180,10 +180,25 @@ fn eposta_butcesi(io: &mut dyn GirdiCikti, satir: usize) -> Result<i64, Tani> {
 }
 
 /// E-posta gönderimi `Sonuç` değeri: başarıda 1, hatada C029.
-fn eposta_sonucu(sonuc: Result<i64, String>) -> Deger {
+/// K-545: adaptör hatayı sınıflandırdıysa `verisi` `tür`, `aşama` ve kesin
+/// retlerde `kod` taşır. Görünen metni `maske` belirler; sunucu metni,
+/// adres ve kimlik bilgisi hata değerine girmez.
+fn eposta_sonucu(sonuc: Result<i64, String>, maske: impl Fn(&str) -> String) -> Deger {
     match sonuc {
         Ok(deger) => basarili(deger),
-        Err(mesaj) => Deger::hatali_sonuc("C029", mesaj, Vec::new()),
+        Err(ham) => match crate::posta_ailesi::PostaHatasi::coz(&ham) {
+            Some((hata, gorunen)) => {
+                let mut veri = vec![
+                    ("tür".to_string(), Deger::Metin(hata.tur.into())),
+                    ("aşama".to_string(), Deger::Metin(hata.asama.into())),
+                ];
+                if let Some(kod) = hata.kod {
+                    veri.push(("kod".to_string(), Deger::TamSayi(i64::from(kod))));
+                }
+                Deger::hatali_sonuc("C029", maske(gorunen), veri)
+            }
+            None => Deger::hatali_sonuc("C029", maske(&ham), Vec::new()),
+        },
     }
 }
 

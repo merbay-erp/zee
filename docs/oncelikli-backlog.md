@@ -1,5 +1,22 @@
 # zee — V1 öncesi öncelikli mühendislik backlog'u
 
+## K-545 · 24 Aralık 2026 · SMTP teslim sonucu (ürün L)
+
+**Dilim A kapandı; Dilim B açık.** Ürün L dogfood kayıt defterine alındı
+([köken](../dogfood/urun-l/KOKEN.md)). Posta işçisi geçici reddi, kalıcı
+reddi ve yanıtsız kopmayı ayıramıyordu ([RFC-0056](../rfcs/0056-smtp-teslim-sonucu.md)).
+C029 hatası artık `tür`, `aşama` ve kesin retlerde `kod` taşır; hata metni
+değişmedi. `hatanın sınıfı` kalıcı reddi `kalıcı`, belirsiz teslimi
+`belirsiz` verir (önceden hepsi `geçici`ydi).
+
+Kanıt: `smtp_teslim_sonucu_testi` (13 vaka, gerçek ikili ve loopback
+sunucu), `smtp_hata_maskelemesi_testi`, `dogfood/urun-l/korpus/`.
+
+Açık: kararlı ileti kimliği (Dilim B, yeni kalıp); ağa çıkmadan verilen
+retlerin tek `geçersiz` türünde kalması; ürünün işçisini yeni alanlara
+uyarlaması ve kendi deposundaki kabulü. Gerçek bir posta sağlayıcısıyla
+deneme yapılmadı. Bu sürümle `v1.1.0` kapsamına girmez.
+
 ## K-543 · 24 Aralık 2026 · v1.1.0 hazırlığı
 
 **Açık.** Sahip kararıyla sıradaki kararlı sürüm `v1.1.0`dır. `v1.0.5`ten

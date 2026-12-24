@@ -206,7 +206,7 @@ impl dil::posta_ailesi::PostaIo for SmtpIo {
                     "düz SMTP dış son tarihi aşmamalı: {:?}",
                     baslangic.elapsed()
                 );
-                assert_eq!(sonuc.as_ref().unwrap_err(), GIZLI_HATA);
+                assert_eq!(gorunen_hata(&sonuc), GIZLI_HATA);
             }
             SmtpVaka::YavasYanit => {
                 assert!(
@@ -214,15 +214,15 @@ impl dil::posta_ailesi::PostaIo for SmtpIo {
                     "200ms SMTP bütçesi yavaş LF-siz yanıtta yenilenmemeli: {:?}",
                     baslangic.elapsed()
                 );
-                assert_eq!(sonuc.as_ref().unwrap_err(), GIZLI_HATA);
+                assert_eq!(gorunen_hata(&sonuc), GIZLI_HATA);
             }
             SmtpVaka::YanitSiniri => assert_eq!(
-                sonuc.as_ref().unwrap_err(),
+                gorunen_hata(&sonuc),
                 GIZLI_HATA,
                 "native sınır hatası K236 güvenli dış metnini korumalı"
             ),
             SmtpVaka::AuthEcho => assert_eq!(
-                sonuc.as_ref().unwrap_err(),
+                gorunen_hata(&sonuc),
                 GIZLI_HATA,
                 "native AUTH535 echo tanısı sır taşımamalı"
             ),
@@ -292,4 +292,11 @@ impl GirdiCikti for SmtpIo {
             self.ic.an_ms()
         }
     }
+}
+
+/// K-545: native gönderici görünen maskeyi kapalı sonuç sınıfıyla sarar.
+/// Sınıf çözülemiyorsa ham metin döner ve karşılaştırma başarısız olur.
+fn gorunen_hata(sonuc: &Result<(), String>) -> &str {
+    let ham = sonuc.as_ref().unwrap_err();
+    dil::posta_ailesi::PostaHatasi::coz(ham).map_or(ham.as_str(), |(_, gorunen)| gorunen)
 }

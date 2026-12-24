@@ -43,10 +43,10 @@ Kaynak: `docs/guvenlik-bulgulari-v1.tsv`
 | kritik | 1 | 0 | 0 | 1 |
 | yuksek | 22 | 0 | 0 | 22 |
 | orta | 80 | 19 | 2 | 101 |
-| dusuk | 80 | 30 | 1 | 111 |
+| dusuk | 81 | 30 | 1 | 112 |
 
 Kapı: açık kritik/yüksek bulgu 0 → **GEÇTİ** (ADR-066 sürekli kapı koşulu).
-Toplam bulgu: 235.
+Toplam bulgu: 236.
 
 ## Spec maddeleri
 
@@ -76,7 +76,7 @@ Kaynak: `docs/spec-madde-kaniti-v1.tsv`
 | spec/20-ifade-grameri.md | 9 | 0 | 0 | 9 | 100 |
 | spec/21-deterministik-io-izi.md | 6 | 0 | 0 | 6 | 100 |
 | spec/22-deterministik-io-profili.md | 4 | 1 | 0 | 5 | 80 |
-| spec/23-yetkinlik-ve-outbound-guvenligi.md | 54 | 1 | 2 | 57 | 94 |
+| spec/23-yetkinlik-ve-outbound-guvenligi.md | 56 | 3 | 3 | 62 | 90 |
 | spec/24-kaynak-guvenlik-profili.md | 12 | 0 | 0 | 12 | 100 |
 | spec/25-postgresql-veri-erisimi.md | 13 | 0 | 1 | 14 | 92 |
 | spec/26-binary-yukleme-ve-dosya-yasam-dongusu.md | 74 | 4 | 6 | 84 | 88 |
@@ -85,7 +85,7 @@ Kaynak: `docs/spec-madde-kaniti-v1.tsv`
 | spec/29-test-kapsami.md | 5 | 0 | 0 | 5 | 100 |
 | spec/30-editor-analizi-ve-lint.md | 12 | 0 | 1 | 13 | 92 |
 | spec/31-dns-ve-posta-kimlik-dogrulama.md | 42 | 0 | 3 | 45 | 93 |
-| **Toplam** | 551 | 12 | 29 | 592 | 93 |
+| **Toplam** | 553 | 14 | 30 | 597 | 92 |
 
 ## Dogfood ürünleri ve korpusu
 
@@ -104,6 +104,7 @@ Kaynak: `docs/dogfood-projeleri-v1.tsv + dogfood/korpus-v1.tsv`
 | urun-h (active) | dogfood/urun-h |
 | urun-i (active) | dogfood/urun-i |
 | urun-j (active) | dogfood/urun-j |
+| urun-l (active) | dogfood/urun-l |
 
 | Ürün | denetle | calistir | proje | basarili | basarisiz | Toplam |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -115,11 +116,12 @@ Kaynak: `docs/dogfood-projeleri-v1.tsv + dogfood/korpus-v1.tsv`
 | urun-h | 41 | 9 | 3 | 40 | 13 | 53 |
 | urun-i | 2 | 0 | 0 | 2 | 0 | 2 |
 | urun-j | 4 | 14 | 0 | 17 | 1 | 18 |
+| urun-l | 0 | 2 | 0 | 2 | 0 | 2 |
 | zeedili-com | 0 | 0 | 1 | 1 | 0 | 1 |
 | zee-cekirdek | 16 | 1 | 5 | 22 | 0 | 22 |
 | zee-erp | 2 | 0 | 0 | 2 | 0 | 2 |
 
-Toplam korpus vakası: 138.
+Toplam korpus vakası: 140.
 
 ## Deprecation kayıtları
 

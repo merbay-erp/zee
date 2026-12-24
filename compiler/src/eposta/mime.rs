@@ -1,5 +1,6 @@
 //! K-232: sınırlı MIME kodlayıcı ve native SMTP adaptörü.
 
+use super::sonuc::GonderimDurumu;
 use super::{base64, baslik_kodla, EpostaAyari, HamAkis, Ileti, Oturum, SonTarihliTcp};
 use std::io::{BufReader, Read};
 use std::net::{IpAddr, TcpStream};
@@ -479,18 +480,22 @@ pub fn gonder(
     butce: Duration,
     ip_denetimi: &dyn Fn(IpAddr) -> Result<(), String>,
 ) -> Result<(), String> {
+    const MASKE: &str =
+        "SMTP MIME gönderimi başarısız; sır içeren ayrıntılar gizlendi; otomatik tekrar yok";
     let baslangic = Instant::now();
-    let wire = ileti_kur(ayar, ileti, secenek)?;
-    let tls = native_tls::TlsConnector::builder()
-        .min_protocol_version(Some(native_tls::Protocol::Tlsv12))
-        .build()
-        .map_err(|_| "SMTP MIME TLS hazırlanamadı")?;
-    let kalan = butce
-        .checked_sub(baslangic.elapsed())
-        .ok_or("SMTP MIME son tarihi doldu")?;
-    gonder_ic(ayar, ileti.alici, &wire, kalan, ip_denetimi, &tls).map_err(|_| {
-        "SMTP MIME gönderimi başarısız; sır içeren ayrıntılar gizlendi; otomatik tekrar yok".into()
-    })
+    let durum = GonderimDurumu::yeni();
+    (|| {
+        let wire = ileti_kur(ayar, ileti, secenek)?;
+        let tls = native_tls::TlsConnector::builder()
+            .min_protocol_version(Some(native_tls::Protocol::Tlsv12))
+            .build()
+            .map_err(|_| "SMTP MIME TLS hazırlanamadı")?;
+        let kalan = butce
+            .checked_sub(baslangic.elapsed())
+            .ok_or("SMTP MIME son tarihi doldu")?;
+        gonder_ic(ayar, ileti.alici, &wire, kalan, ip_denetimi, &tls, &durum)
+    })()
+    .map_err(|_: String| durum.hata().kodla(MASKE))
 }
 
 fn gonder_ic(
@@ -500,6 +505,7 @@ fn gonder_ic(
     butce: Duration,
     ip_denetimi: &dyn Fn(IpAddr) -> Result<(), String>,
     tls: &native_tls::TlsConnector,
+    durum: &std::rc::Rc<GonderimDurumu>,
 ) -> Result<(), String> {
     if butce.is_zero() {
         return Err("SMTP bütçesi sıfır".into());
@@ -507,7 +513,10 @@ fn gonder_ic(
     let son = Instant::now()
         .checked_add(butce)
         .ok_or("SMTP bütçesi geçersiz")?;
-    let _baglanti_izni = crate::kaynak_sinirlari::baglanti_izni_al()?;
+    durum.asama("bağlantı");
+    let _baglanti_izni = crate::kaynak_sinirlari::baglanti_izni_al().inspect_err(|_| {
+        durum.tur("sınır");
+    })?;
     let adres = super::adres_coz(&ayar.konak, ayar.kapi, ip_denetimi)?;
     let kalan = son
         .checked_duration_since(Instant::now())
@@ -516,25 +525,32 @@ fn gonder_ic(
     let tcp = TcpStream::connect_timeout(&adres, kalan).map_err(|_| "SMTP bağlantısı başarısız")?;
     let tcp = SonTarihliTcp { tcp, son };
     let mut oturum = if ayar.implicit_tls {
+        durum.asama("tls");
         let akis = tls
             .connect(&ayar.konak, tcp)
             .map_err(|hata| format!("SMTPS TLS başarısız: {hata}"))?;
+        durum.asama("bağlantı");
         Oturum {
             okuyucu: BufReader::new(Box::new(akis)),
+            durum: durum.clone(),
         }
     } else {
         Oturum {
             okuyucu: BufReader::new(Box::new(tcp)),
+            durum: durum.clone(),
         }
     };
-    if oturum.yanit()?.0 != 220 {
+    let karsilama = oturum.yanit()?.0;
+    if karsilama != 220 {
+        durum.kod.set(Some(karsilama));
         return Err("SMTP karşılama geçersiz".into());
     }
     let ehlo = oturum.komut("EHLO zee.invalid", &[250])?;
     if !ayar.implicit_tls {
         if ehlo.to_ascii_uppercase().contains("STARTTLS") {
+            durum.asama("tls");
             oturum.komut("STARTTLS", &[220])?;
-            let Oturum { okuyucu } = oturum;
+            let Oturum { okuyucu, .. } = oturum;
             if !okuyucu.buffer().is_empty() {
                 return Err("STARTTLS öncesi fazla açık veri".into());
             }
@@ -543,20 +559,27 @@ fn gonder_ic(
                 .map_err(|hata| format!("STARTTLS başarısız: {hata}"))?;
             oturum = Oturum {
                 okuyucu: BufReader::new(Box::new(akis)),
+                durum: durum.clone(),
             };
             oturum.komut("EHLO zee.invalid", &[250])?;
         } else if !adres.ip().is_loopback() {
+            durum.asama("tls");
             return Err("STARTTLS zorunlu".into());
         }
     }
     if !ayar.kullanici.is_empty() {
+        durum.asama("kimlik");
         let plain = base64(format!("\0{}\0{}", ayar.kullanici, ayar.parola).as_bytes());
         oturum.komut(&format!("AUTH PLAIN {plain}"), &[235])?;
     }
+    durum.asama("gönderen");
     oturum.komut(&format!("MAIL FROM:<{}>", ayar.gonderen), &[250])?;
+    durum.asama("alıcı");
     oturum.komut(&format!("RCPT TO:<{alici}>"), &[250, 251])?;
+    durum.asama("veri");
     oturum.komut("DATA", &[354])?;
     let veri = smtp_verisi(wire);
+    durum.bitis_basladi();
     oturum.komut(&veri, &[250])?;
     oturum.komut("QUIT", &[221]).ok();
     Ok(())

@@ -2,7 +2,7 @@
 //! kamu son ek listesi ve DKIM dosya özeti/imzası. Private CLI adapter.
 
 use super::{dkim, gizli_degeri_oku, sir_hatasi, GercekIo, KaynakGirdisi, SirHatasi, TekSatir};
-use dil::posta_ailesi::{MimeGonderim, PostaIo};
+use dil::posta_ailesi::{MimeGonderim, PostaHatasi, PostaIo};
 
 /// K-378: yerel (ağdan önce) ek reddinin iç öneki; kullanıcıya görünmez.
 const YEREL_EK_REDDI: &str = "\u{0}yerel-ek:";
@@ -10,15 +10,23 @@ const YEREL_EK_REDDI: &str = "\u{0}yerel-ek:";
 /// K-378: ağa çıkmadan verilen yerel ek reddi sır taşımayan sabit nedeniyle
 /// ayrılır; SMTP/URL/kimlik hataları maskeli kalır (K-236).
 fn mime_hatasini_maskele(hata: String) -> String {
+    const MASKE: &str =
+        "MIME e-posta gönderilemedi; sır içeren ayrıntılar gizlendi; otomatik tekrar yok";
     match hata.strip_prefix(YEREL_EK_REDDI) {
-        Some(neden) => format!(
+        Some(neden) => PostaHatasi::yeni("ek_reddi", "hazırlık", None).kodla(&format!(
             "{}{neden}); ağa çıkılmadı, otomatik tekrar yok",
             dil::eposta::MIME_EK_REDDI_ONEKI
-        ),
-        None => {
-            "MIME e-posta gönderilemedi; sır içeren ayrıntılar gizlendi; otomatik tekrar yok".into()
-        }
+        )),
+        // K-545: taşıyıcının sınıfı korunur, metin maskeli kalır.
+        None if PostaHatasi::coz(&hata).is_some() => PostaHatasi::gorunenle(hata, MASKE),
+        // Ayar, yetkinlik ve bütçe hataları ağa çıkmadan verilir.
+        None => hazirlik_hatasi(MASKE),
     }
+}
+
+/// K-545: ağa çıkmadan verilen ayar/yetkinlik/bütçe reddi.
+fn hazirlik_hatasi(gorunen: &str) -> String {
+    PostaHatasi::yeni("geçersiz", "hazırlık", None).kodla(gorunen)
 }
 
 /// K-390 B1b (ADR-177): süreçte tek proje; liste açılışta bir kez okunur,
@@ -70,49 +78,60 @@ impl PostaIo for GercekIo {
         zaman_asimi_ms: i64,
     ) -> Result<i64, String> {
         let baslangic = std::time::Instant::now();
-        self.politika.gerektir(dil::yetkinlik::Yetkinlik::Ag)?;
-        let url = match baglanti {
-            Some(url) => url.to_string(),
-            None => {
-                let degisken = self.eposta_baglanti_degiskeni.clone().ok_or_else(|| {
-                    "proje bildiriminde `e_posta_bağlantı_değişkeni` yok".to_string()
-                })?;
-                gizli_degeri_oku(&degisken, 65536, TekSatir)
-                    .map_err(|h| sir_hatasi(h, &degisken, "SMTP bağlantı URL'sini taşımıyor"))?
+        let sonuc = (|| -> Result<i64, String> {
+            self.politika.gerektir(dil::yetkinlik::Yetkinlik::Ag)?;
+            let url = match baglanti {
+                Some(url) => url.to_string(),
+                None => {
+                    let degisken = self.eposta_baglanti_degiskeni.clone().ok_or_else(|| {
+                        "proje bildiriminde `e_posta_bağlantı_değişkeni` yok".to_string()
+                    })?;
+                    gizli_degeri_oku(&degisken, 65536, TekSatir)
+                        .map_err(|h| sir_hatasi(h, &degisken, "SMTP bağlantı URL'sini taşımıyor"))?
+                }
+            };
+            let ayar = dil::eposta::EpostaAyari::ayristir(&url)?;
+            let sema = if ayar.implicit_tls { "smtps" } else { "smtp" };
+            let hedef = self
+                .politika
+                .ag_istegini_denetle(&format!("{}://{}:{}", sema, ayar.konak, ayar.kapi))?;
+            let politika = self.politika.clone();
+            let kimlik = dil::guvenlik::guvenli_belirtec_uret()?;
+            let saniye = std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .map(|s| s.as_secs() as i64)
+                .unwrap_or(0);
+            let tarih = dil::eposta::rfc2822_tarih(saniye);
+            dil::eposta::gonder(
+                &ayar,
+                &dil::eposta::Ileti {
+                    alici,
+                    konu,
+                    govde,
+                    kimlik: &kimlik[..32],
+                    tarih: &tarih,
+                },
+                // K-371: 20 sn tavanı ve dış son tarihin kalanı; ortam/sır
+                // hazırlığına giden süre aynı mutlak bütçeden düşülür.
+                std::time::Duration::from_millis(
+                    u64::try_from(zaman_asimi_ms).map_err(|_| "SMTP bütçesi geçersiz")?,
+                )
+                .checked_sub(baslangic.elapsed())
+                .ok_or("SMTP bütçesi doldu")?,
+                &|ip| politika.cozulmus_ipyi_denetle(ip),
+            )?;
+            let _ = hedef;
+            Ok(1)
+        })();
+        // K-545: taşıyıcıya ulaşmadan verilen ret sınıflanır; görünen metin
+        // yorumlayıcıda sabit maskeyle değişir.
+        sonuc.map_err(|hata| {
+            if PostaHatasi::coz(&hata).is_some() {
+                hata
+            } else {
+                hazirlik_hatasi("")
             }
-        };
-        let ayar = dil::eposta::EpostaAyari::ayristir(&url)?;
-        let sema = if ayar.implicit_tls { "smtps" } else { "smtp" };
-        let hedef = self
-            .politika
-            .ag_istegini_denetle(&format!("{}://{}:{}", sema, ayar.konak, ayar.kapi))?;
-        let politika = self.politika.clone();
-        let kimlik = dil::guvenlik::guvenli_belirtec_uret()?;
-        let saniye = std::time::SystemTime::now()
-            .duration_since(std::time::UNIX_EPOCH)
-            .map(|s| s.as_secs() as i64)
-            .unwrap_or(0);
-        let tarih = dil::eposta::rfc2822_tarih(saniye);
-        dil::eposta::gonder(
-            &ayar,
-            &dil::eposta::Ileti {
-                alici,
-                konu,
-                govde,
-                kimlik: &kimlik[..32],
-                tarih: &tarih,
-            },
-            // K-371: 20 sn tavanı ve dış son tarihin kalanı; ortam/sır
-            // hazırlığına giden süre aynı mutlak bütçeden düşülür.
-            std::time::Duration::from_millis(
-                u64::try_from(zaman_asimi_ms).map_err(|_| "SMTP bütçesi geçersiz")?,
-            )
-            .checked_sub(baslangic.elapsed())
-            .ok_or("SMTP bütçesi doldu")?,
-            &|ip| politika.cozulmus_ipyi_denetle(ip),
-        )?;
-        let _ = hedef;
-        Ok(1)
+        })
     }
 
     fn eposta_mime_gonder(

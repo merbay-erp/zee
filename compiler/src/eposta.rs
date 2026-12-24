@@ -251,6 +251,7 @@ impl<T: Read + Write> Akis for T {}
 
 struct Oturum {
     okuyucu: BufReader<Box<dyn Akis>>,
+    durum: std::rc::Rc<sonuc::GonderimDurumu>,
 }
 
 impl Oturum {
@@ -290,6 +291,7 @@ impl Oturum {
             .map_err(|hata| format!("SMTP komutu gönderilemedi: {hata}"))?;
         let (kod, metin) = self.yanit()?;
         if !beklenen.contains(&kod) {
+            self.durum.kod.set(Some(kod));
             let gizli = komut.split_whitespace().next().unwrap_or("?");
             return Err(format!(
                 "SMTP {gizli} {kod}: {}",
@@ -328,7 +330,9 @@ pub fn gonder(
     zaman_asimi: Duration,
     ip_denetimi: &dyn Fn(IpAddr) -> Result<(), String>,
 ) -> Result<(), String> {
-    gonder_ic(ayar, ileti, zaman_asimi, ip_denetimi).map_err(|_| GONDERIM_HATASI.into())
+    let durum = sonuc::GonderimDurumu::yeni();
+    gonder_ic(ayar, ileti, zaman_asimi, ip_denetimi, &durum)
+        .map_err(|_| durum.hata().kodla(GONDERIM_HATASI))
 }
 
 /// K-236: server echo, URL/credential ve adaptör ayrıntısı dışarı çıkmaz.
@@ -344,6 +348,7 @@ fn gonder_ic(
     ileti: &Ileti<'_>,
     zaman_asimi: Duration,
     ip_denetimi: &dyn Fn(IpAddr) -> Result<(), String>,
+    durum: &std::rc::Rc<sonuc::GonderimDurumu>,
 ) -> Result<(), String> {
     if zaman_asimi.is_zero() {
         return Err("SMTP bütçesi sıfır".into());
@@ -361,6 +366,7 @@ fn gonder_ic(
     if govde.len() > 512 * 1024 {
         return Err("e-posta gövdesi 512 KiB sınırını aşıyor".into());
     }
+    durum.asama("bağlantı");
     let adres = adres_coz(&ayar.konak, ayar.kapi, ip_denetimi)?;
     let kalan = son
         .checked_duration_since(Instant::now())
@@ -377,26 +383,32 @@ fn gonder_ic(
             .map_err(|hata| format!("TLS kurulamadı: {hata}"))
     };
     let mut oturum = if ayar.implicit_tls {
+        durum.asama("tls");
         let akis = tls()?
             .connect(&ayar.konak, tcp)
             .map_err(|hata| format!("SMTPS TLS el sıkışması başarısız: {hata}"))?;
+        durum.asama("bağlantı");
         Oturum {
             okuyucu: BufReader::new(Box::new(akis)),
+            durum: durum.clone(),
         }
     } else {
         Oturum {
             okuyucu: BufReader::new(Box::new(tcp)),
+            durum: durum.clone(),
         }
     };
     let (kod, _) = oturum.yanit()?;
     if kod != 220 {
+        durum.kod.set(Some(kod));
         return Err(format!("SMTP karşılama {kod}"));
     }
     let ehlo = oturum.komut("EHLO zee.invalid", &[250])?;
     if !ayar.implicit_tls {
         if ehlo.to_ascii_uppercase().contains("STARTTLS") {
+            durum.asama("tls");
             oturum.komut("STARTTLS", &[220])?;
-            let Oturum { okuyucu } = oturum;
+            let Oturum { okuyucu, .. } = oturum;
             let ic = okuyucu.into_inner();
             // Box<dyn Akis> içindeki TcpStream'i geri alamayız; STARTTLS için
             // yeni bağlantı yerine ham akışı sarmalayacak yapı gerekir.
@@ -405,9 +417,11 @@ fn gonder_ic(
                 .map_err(|hata| format!("STARTTLS el sıkışması başarısız: {hata}"))?;
             oturum = Oturum {
                 okuyucu: BufReader::new(Box::new(akis)),
+                durum: durum.clone(),
             };
             oturum.komut("EHLO zee.invalid", &[250])?;
         } else if !loopback {
+            durum.asama("tls");
             return Err(
                 "SMTP sunucusu STARTTLS sunmuyor; düz metin yalnız loopback hedefte kabul edilir"
                     .into(),
@@ -415,11 +429,15 @@ fn gonder_ic(
         }
     }
     if !ayar.kullanici.is_empty() {
+        durum.asama("kimlik");
         let plain = base64(format!("\0{}\0{}", ayar.kullanici, ayar.parola).as_bytes());
         oturum.komut(&format!("AUTH PLAIN {plain}"), &[235])?;
     }
+    durum.asama("gönderen");
     oturum.komut(&format!("MAIL FROM:<{}>", ayar.gonderen), &[250])?;
+    durum.asama("alıcı");
     oturum.komut(&format!("RCPT TO:<{alici}>"), &[250, 251])?;
+    durum.asama("veri");
     oturum.komut("DATA", &[354])?;
     let ileti_metni = ileti_kur(ayar, ileti);
     let mut veri = String::with_capacity(ileti_metni.len() + 8);
@@ -431,6 +449,7 @@ fn gonder_ic(
         veri.push_str("\r\n");
     }
     veri.push('.');
+    durum.bitis_basladi();
     oturum.komut(&veri, &[250])?;
     oturum.komut("QUIT", &[221]).ok();
     Ok(())
@@ -456,6 +475,9 @@ impl Write for HamAkis {
         self.0.flush()
     }
 }
+
+#[path = "eposta/sonuc.rs"]
+pub mod sonuc;
 
 #[cfg(test)]
 #[path = "eposta/testler.rs"]

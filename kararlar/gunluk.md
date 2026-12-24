@@ -1,5 +1,12 @@
 # Syntax karar günlüğü
 
+## K-545 — SMTP teslim sonucu (24 Aralık 2026)
+
+Sahip kararı: ürün L dogfood ürünü olarak kaydedildi; ilk iş SMTP teslim
+sonucu, ardından HTTPS hata alt nedenidir. Yeni sözdizimi yok: C029 hatası
+`verisi` içinde `tür`, `aşama` ve kesin retlerde `kod` taşır (RFC-0056
+Dilim A). Kararlı ileti kimliği yeni kalıp ister ve ayrı dilimdir.
+
 ## K-543 — v1.1.0 hazırlığı (24 Aralık 2026)
 
 Sahip kararı: sıradaki kararlı sürüm `v1.1.0`dır; `v1.0.5`ten sonra eklenen üç

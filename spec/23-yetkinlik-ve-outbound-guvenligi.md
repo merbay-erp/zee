@@ -207,13 +207,24 @@ Eski ortam ve explicit bağlantı e-posta kalıpları başarısızlıkta C029 Ha
 Sonucu döndürmek ZORUNDADIR. Native SMTP veya host adaptöründen gelen ham
 sunucu yanıtı, URL, credential ve policy ayrıntısı bu sonuçta YASAKTIR.
 AUTH PLAIN payload'ının ham ya da geri çözülebilir Base64 biçimi kullanıcı
-hata metnine taşınamaz; public native sender da aynı sabit maskeyi döndürür.
+hata metnine taşınamaz; native sender da aynı sabit maskeyi ve yalnız K-545
+kapalı sonuç sınıfını döndürür.
 
 K-236 yalnız dışarı dönen hata ayrıntısını kaldırır; mevcut plain encoder,
 SMTP tel baytları, AUTH/TLS/deadline ve failure kontrol akışı değişmez.
 Otomatik tekrar YASAKTIR; DATA yanıtı kaybolan başarısız Sonuç teslim
 edilmedi kanıtı değildir. Genel sır taint sistemi ve SMTP yanıt okuma
 bütçesi bu düzeltmenin kapsamı değildir; yanıt bütçesi K-237'ye aittir.
+
+## SMTP teslim sonucu (TANIMLI — K-545)
+
+ZORUNLU (K-545, RFC-0056): Düz metin, bağlantılı ve ekli ileti kalıplarının C029 hatası `verisi` içinde `tür` ve `aşama` taşır. `tür` şu kapalı kümedendir: `geçici_ret`, `kalıcı_ret`, `teslim_belirsiz`, `bağlantı`, `tls`, `protokol`, `geçersiz`, `ek_reddi`, `sınır`. `aşama` şu kapalı kümedendir: `hazırlık`, `bağlantı`, `tls`, `kimlik`, `gönderen`, `alıcı`, `veri`, `kabul`. Hata metni K-232 ve K-236 ile aynıdır.
+
+ZORUNLU (K-545): Sunucu 4xx yanıt verdiyse `tür` `geçici_ret`, 5xx verdiyse `kalıcı_ret` olur ve `kod` o yanıtın 400–599 arasındaki tam sayısıdır. Öteki `tür` değerlerinde `kod` yoktur. İleti sonu yazılmaya başlandıktan sonra kesin 4xx ya da 5xx gelmeyen her başarısızlık (yanıtsız kopma, süre aşımı, beklenmeyen kod) `teslim_belirsiz`dir.
+
+YASAK (K-545): Sunucunun yanıt metni, hedef adres, alıcı, konu, gövde, kullanıcı adı ve parola `verisi` alanlarına ya da hata metnine girmez. Çalışma zamanı hiçbir `tür` için kendiliğinden yeniden göndermez.
+
+AÇIK (K-545): Ağa çıkmadan verilen ayar, yetkinlik ve bütçe retleri tek `geçersiz` türündedir. Kararlı ileti kimliği yoktur; her gönderim yeni `Message-ID` üretir (RFC-0056 Dilim B). `geçici_ret` tek teslim garantisi değildir.
 
 ## SMTP yanıt bayt bütçesi — K-237
 

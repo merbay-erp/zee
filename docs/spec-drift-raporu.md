@@ -28,7 +28,7 @@ Bu rapor K-171/ADR-065 kapısının güncel görünümüdür. Madde; `spec/` alt
 | `spec/20-ifade-grameri.md` | 9 | 9 | 0 | 0 |
 | `spec/21-deterministik-io-izi.md` | 6 | 6 | 0 | 0 |
 | `spec/22-deterministik-io-profili.md` | 5 | 4 | 1 | 0 |
-| `spec/23-yetkinlik-ve-outbound-guvenligi.md` | 57 | 54 | 1 | 2 |
+| `spec/23-yetkinlik-ve-outbound-guvenligi.md` | 62 | 56 | 3 | 3 |
 | `spec/24-kaynak-guvenlik-profili.md` | 12 | 12 | 0 | 0 |
 | `spec/25-postgresql-veri-erisimi.md` | 14 | 13 | 0 | 1 |
 | `spec/26-binary-yukleme-ve-dosya-yasam-dongusu.md` | 84 | 74 | 4 | 6 |
@@ -37,7 +37,7 @@ Bu rapor K-171/ADR-065 kapısının güncel görünümüdür. Madde; `spec/` alt
 | `spec/29-test-kapsami.md` | 5 | 5 | 0 | 0 |
 | `spec/30-editor-analizi-ve-lint.md` | 13 | 12 | 0 | 1 |
 | `spec/31-dns-ve-posta-kimlik-dogrulama.md` | 45 | 42 | 0 | 3 |
-| **Toplam** | **592** | **551** | **12** | **29** |
+| **Toplam** | **597** | **553** | **14** | **30** |
 
 ## Kısmi kanıtlı maddeler
 
@@ -46,6 +46,8 @@ Bu rapor K-171/ADR-065 kapısının güncel görünümüdür. Madde; `spec/` alt
 - `spec/15-yapilandirilmis-hata-degeri.md#30fd5391835c896c` — TANIMLI (K-462): PostgreSQL hatası (C025) `hata_sinifi` taşıyorsa `db.re… — K-462 ve K-472. C025 ve SQLSTATE sınıfları birim testinde, programın C025 üretmesi dil testinde sınanır. Canlı PostgreSQL kanıtı açık.
 - `spec/18-paket-yayini.md#2af407978947e1d4` — Üretici dört dosyayı yazmadan önce bütün kümeyi tüketici doğrulayıcıyla … — Yazmadan önce tam doğrulama ve yarım küme reddi kanıtlı; süreç çökmesi ortasında yarım küme senaryosu enjekte edilmiyor (söz de verilmiyor).
 - `spec/22-deterministik-io-profili.md#d68db0760744fd45` — Profilin bu gözlemlerinden birini kıran değişiklik yeni profil kimliği, … — Snapshot gözlem değişikliğini yakalar; yeni profil kimliği/RFC zorunluluğu süreç kuralıdır, makinece yalnız snapshot farkıyla görünür.
+- `spec/23-yetkinlik-ve-outbound-guvenligi.md#efdf4171bca6c987` — ZORUNLU (K-545, RFC-0056): Düz metin, bağlantılı ve ekli ileti kalıpları… — Bağlantılı kalıp aynı adaptör yolunu kullanır ama ayrı vakası yok; `tls`, `ek_reddi` ve `sınır` türleri ile `tls` aşaması uçtan uca sınanmadı.
+- `spec/23-yetkinlik-ve-outbound-guvenligi.md#ceaccb06a348ecd4` — YASAK (K-545): Sunucunun yanıt metni, hedef adres, alıcı, konu, gövde, k… — Her vakada sunucu metni, parola, alıcı ve hedef adres çıktıda aranır. Yeniden gönderimin olmadığı ayrı bir vakayla ölçülmedi; taşıyıcıda tekrar döngüsü yoktur.
 - `spec/23-yetkinlik-ve-outbound-guvenligi.md#591e270023c9b87c` — ZORUNLU: Bağlanma `min(Zee son tarihi, 30 sn)` ile sınırlıdır. Görev baş… — K-397: görev başına tek bağlantı, dinleyicide ret, eşzamanlı görev kapatma kanıtlı; 30 sn bağlanma tavanı ve 16 bağlantı sınırı kod sabitidir (ag_satiri), ayrı zaman/sınır testi yok.
 - `spec/26-binary-yukleme-ve-dosya-yasam-dongusu.md#b44fb7912ee54312` — ZORUNLU (K-460): İki `Baytlar`ın eşitliği sabit zamanlıdır: boylar eşits… — K-460/GB-212: sonucun bayt bayt eşitlik olduğu (ilk bayt, son bayt, boy, boş) ve karşılaştırmanın subtle üzerinden yapıldığı kanıtlı; sürenin içerikten bağımsızlığı ölçümle sınanmıyor (paylaşımlı koşucuda güvenilir zaman ölçümü yok), uygulama denetlenmiş pakete bağlıdır.
 - `spec/26-binary-yukleme-ve-dosya-yasam-dongusu.md#4fab39a5b2274cea` — ZORUNLU (K-460): İki `Sır`ın eşitliği sabit zamanlıdır ve içerikle boya … — K-460/ADR-190: sonuç doğruluğu, Baytlar ile eşitlik ve büyüklük T001, Baytlar özellikleri T014 sınanır. Sürenin içerikten bağımsızlığı ölçülmez; söz ADR-188 ile aynı denetlenmiş karşılaştırmaya dayanır.
@@ -70,7 +72,8 @@ Bu rapor K-171/ADR-065 kapısının güncel görünümüdür. Madde; `spec/` alt
 - `spec/12-web-guvenlik-profili.md#38977a718837f94f` — AÇIK: Kova eşikleri adaydır; başarılı kova eşiği ürünle iOS/Thunderbird … — RFC-0047 kabul ölçütleri 3-4: ölçüm ürünle; dilim C'de yapılmadı.
 - `spec/12-web-guvenlik-profili.md#a969792eb3d50575` — AÇIK: Kaynak değişmezindeki bir betiği gövdeye yansıtan istemci o betiği… — K-379 kapsamı dışı: özet CSP'nin genel sınırı (yalnız geliştirici betikleri); öznitelikli script özetlenmez; durum yanıtı satır içi betik izni taşımaz.
 - `spec/13-surumlu-morfoloji-profili.md#8a414db8b5ca5b82` — AÇIK: `zee-tr-1` `â`, `î`, `û` harflerini ünlü saymaz. Bu harfleri taşıy… — K-367: düzeltme uyumluluk kaydını değiştirir (53.248 üretimin 10.306'sı, 2.865 çözüm kümesi); zee-tr-1 içinde yapılamaz, zee-tr-2 adayı (RFC + yeni kayıt + kilit geçişi + edition). Çözücü doğru yazımı kabul eder.
-- `spec/15-yapilandirilmis-hata-degeri.md#b843805601503a6b` — AÇIK (K-462): sınıf kod düzeyinde kaba kalan yerler ayrışmaz: C030 `kapa… — K-462: ayrım yeni tür ve ürün kanıtı ister; ADR-194 Sonuçlar.
+- `spec/15-yapilandirilmis-hata-degeri.md#131f102395b3d309` — AÇIK (K-462): sınıf kod düzeyinde kaba kalan yerler ayrışmaz: C030 `kapa… — K-462: ayrım yeni tür ve ürün kanıtı ister; ADR-194 Sonuçlar. C029 K-545 ile ayrıştı.
+- `spec/23-yetkinlik-ve-outbound-guvenligi.md#3b9c7e750f2955c6` — AÇIK (K-545): Ağa çıkmadan verilen ayar, yetkinlik ve bütçe retleri tek … — K-545: kararlı ileti kimliği RFC-0056 Dilim B; yerel ret ayrımı ürün kanıtı bekler.
 - `spec/23-yetkinlik-ve-outbound-guvenligi.md#15b3c0c87713d1ae` — AÇIK: Gerçek systemd servis kurulumu ile canlı kabul, çalışan süreçte ro… — K-339 kapsamı dışı; canlı systemd servis kabulü ve rotasyon ürün/işletim tarafında.
 - `spec/23-yetkinlik-ve-outbound-guvenligi.md#6d2ba776755d2562` — AÇIK: Host adı verilirse çözümleme işletim sisteminin engelleyen çözücüs… — K-397: MX → IP yolu ürün kodunda B1a çözücüsüyle (dogfood urun-h/giden-teslim); OS çözücü yolu, TLSA eşlemesi, eşleme türü 0/2 ve gerçek internet teslim kanıtı bu bölümün sözü değil
 - `spec/25-postgresql-veri-erisimi.md#f94f82cb0245cf0a` — Managed-provider sertifika rotasyonu, birden çok worker'ın toplam bütçe … — K-169/K-173 release tatbikatı ve çok-worker toplam bütçe provası bekliyor; async driver, PostgreSQL dışı DB ve ORM vaat edilmiyor.

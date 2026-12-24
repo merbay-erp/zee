@@ -463,6 +463,7 @@ fn yavas_karsilama_ve_tls_el_sikismasi_tek_son_tarihte_kesilir() {
         Duration::from_millis(60),
         &|_| Ok(()),
         &connector,
+        &super::super::sonuc::GonderimDurumu::yeni(),
     )
     .is_err());
     release.send(()).unwrap();
@@ -493,6 +494,7 @@ fn yavas_karsilama_ve_tls_el_sikismasi_tek_son_tarihte_kesilir() {
                 Duration::from_millis(60),
                 &|_| Ok(()),
                 &connector,
+                &super::super::sonuc::GonderimDurumu::yeni(),
             );
             let _ = bitti.send((hata, bas.elapsed()));
         });
@@ -557,6 +559,7 @@ fn trusted_localhost_tls_gercek_mime_data_yolunu_tasir_untrusted_reddedilir() {
             }
         },
         &tls,
+        &super::super::sonuc::GonderimDurumu::yeni(),
     )
     .unwrap();
     assert!(sunucu.join().unwrap().contains("multipart/alternative"));
@@ -643,6 +646,7 @@ fn starttls_yeniden_ehlo_ve_auth_oncesinde_gercek_tls_kullanir() {
             }
         },
         &tls,
+        &super::super::sonuc::GonderimDurumu::yeni(),
     )
     .unwrap();
     assert!(sunucu.join().unwrap().contains("multipart/alternative"));
