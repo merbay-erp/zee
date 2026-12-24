@@ -90,6 +90,10 @@ Hata bildiriminde `dil sürüm` çıktısı ile işletim sistemi istenir. Güven
 açığının konu olarak açılmaması, özel güvenlik bildirimi formunun kullanılması
 gerektiği yazılır.
 
+Belgeler sayfasına uyumluluk politikası ile kararlı sürüm kanıtları eklendi.
+Editör ve kurulum bağlantılarının açıklamaları belgelerin güncel kapsamını
+söyler.
+
 ## 24 Aralık 2026 — v1.1.0 hazırlanıyor (geliştirme)
 
 Kaynak ağacı 1.1.0'a geçti. `v1.1.0`, `v1.0.5`ten sonra birleşen düzeltmeleri

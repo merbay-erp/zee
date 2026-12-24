@@ -219,14 +219,16 @@ işlem belgelerSayfasiGovdesiniHazirla
     u3 "docs/yetkinlik-ve-ag-guvenligi.md" ve "Yetkinlik ve ağ" ve "İzinli hedefler ve outbound güvenliği" ile belgeBaglantisi olsun
     u4 "docs/tedarik-zinciri.md" ve "Paketler ve tedarik" ve "Kilit dosyası, registry güveni ve imza" ile belgeBaglantisi olsun
     u6 "docs/derleme-ve-bagimliliklar.md" ve "Derleme ve bağımlılıklar" ve "Rust sürümü, platform araçları ve bağımlılık sınırları" ile belgeBaglantisi olsun
-    u7 "docs/surum-runbook.md" ve "Kurulum ve sürüm" ve "kur.sh/kur.ps1, SHA256SUMS ve kaldırma" ile belgeBaglantisi olsun
-    u5 "editors/README.md" ve "Editör ve LSP" ve "VS Code uzantısı ve dil sunucusu" ile belgeBaglantisi olsun
+    u7 "docs/surum-runbook.md" ve "Kurulum ve sürüm" ve "kur.sh/kur.ps1, sistem gereksinimleri, doğrulama ve kaldırma" ile belgeBaglantisi olsun
+    u5 "editors/README.md" ve "Editör ve LSP" ve "Dil sunucusu; Helix, Neovim ve VS Code ayarları" ile belgeBaglantisi olsun
     uygulama "<section id='uygulama'><h2>Uygulama geliştirme</h2><ul class='baglanti-listesi'>" ile u1 ile u2 ile u3 ile u4 ile u5 ile u6 ile u7 ile "</ul></section>" olsun
     d1 "rfcs/README.md" ve "RFC'ler" ve "Dil kararlarının gerekçesi ve kapsamı" ile belgeBaglantisi olsun
     d2 "adr/README.md" ve "Mimari kararlar" ve "Katman, güvenlik ve sürüm mimarisi" ile belgeBaglantisi olsun
     d3 "docs/surumler.md" ve "Sürüm notları" ve "Kullanıcıya görünen değişiklikler ve göç yolu" ile belgeBaglantisi olsun
     d4 "docs/oncelikli-backlog.md" ve "Öncelikli backlog" ve "Açık işler ve kapanış kanıtları" ile belgeBaglantisi olsun
-    tasarim "<section id='tasarim'><h2>Tasarım ve kararlar</h2><ul class='baglanti-listesi'>" ile d1 ile d2 ile d3 ile d4 ile "</ul></section>" olsun
+    d5 "docs/uyumluluk-politikasi.md" ve "Uyumluluk politikası" ve "Kararlı yüzey, deprecation ve kaldırma kuralları" ile belgeBaglantisi olsun
+    d6 "docs/kararli-v1-kanitlari.md" ve "Kararlı sürüm kanıtları" ve "Doğrulanan sonuçlar ve açık kalanlar" ile belgeBaglantisi olsun
+    tasarim "<section id='tasarim'><h2>Tasarım ve kararlar</h2><ul class='baglanti-listesi'>" ile d1 ile d2 ile d3 ile d5 ile d6 ile d4 ile "</ul></section>" olsun
     "<header class='sayfa-basi'><div class='kabuk'><nav class='iz' aria-label='Konum'><a href='/'>zee</a><span>/</span>Belgeler</nav><h1>Belgeler</h1><p>Öğreticiden normatif spesifikasyona, güvenlik sınırlarından mimari kararlara: Zee'nin bilgi haritası.</p>" ile arama ile "</div></header><div class='kabuk belge-duzeni'>" ile yan ile "<div class='icerik'>" ile basla ile basvuru ile uygulama ile tasarim ile "</div></div>" döndür
 
 işlem manifestoSayfasiGovdesiniHazirla
@@ -480,4 +482,8 @@ test "belge merkezi bağlantıları sitedeki belge sayfalarına gider"
     gövde belgelerSayfasiGovdesiniHazirla olsun
     gövde "href='/belge/dil-turu/'" içermeli
     gövde "href='/belge/spec/'" içermeli
+    gövde "href='/belge/uyumluluk-politikasi/'" içermeli
+    gövde "href='/belge/kararli-v1-kanitlari/'" içermeli
+    gövde "Dil sunucusu; Helix, Neovim ve VS Code ayarları" içermeli
+    gövde "kur.sh/kur.ps1, sistem gereksinimleri, doğrulama ve kaldırma" içermeli
     gövde "href='/belge/'" içermeli
