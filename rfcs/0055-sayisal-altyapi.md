@@ -473,7 +473,8 @@ aynı adımda aynı değeri görür); yine de programın bütçeye göre dallanm
 izin verdiği için karar gerektirir.
 
 `dil dene` içinde bütçe test başına sayılıyor görünüyor: ürünün ölçümünde
-(dil 1.0.0-dev, yerel) her biri 3.000.000 turluk dört test tek koşuda geçti,
+(geliştirme derlemesi, yerel ölçüm; kalıcı tarihçe değildir) her biri
+3.000.000 turluk dört test tek koşuda geçti,
 aynı döngü tek testte 12.000.000 turla C023 verdi. Bu depoda yinelenmedi;
 spec/24'e açıkça yazılmalıdır.
 
