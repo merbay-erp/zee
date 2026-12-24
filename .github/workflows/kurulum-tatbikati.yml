@@ -68,6 +68,9 @@ jobs:
         shell: bash
         run: |
           bash scripts/kur.sh --artefakt "$RUNNER_TEMP/surum" --hedef "$RUNNER_TEMP/bin" --veri "$RUNNER_TEMP/veri"
+          # K-542: tamamlanan kurulum günlük bırakmaz.
+          test ! -e "$RUNNER_TEMP/veri/kurulum-v1.yarim"
+          bash scripts/kur.sh --uzlastir --hedef "$RUNNER_TEMP/bin" --veri "$RUNNER_TEMP/veri"
           "$RUNNER_TEMP/bin/dil" sürüm
           python3 scripts/calisma-ortami-denetle.py --artefakt "$RUNNER_TEMP/surum" --kurulu "$RUNNER_TEMP/bin" --rapor "$RUNNER_TEMP/calisma-ortami.json" --beklenen-sha "$GITHUB_SHA"
           bash scripts/kaldir.sh --veri "$RUNNER_TEMP/veri"

@@ -31,7 +31,7 @@ söyler; düzeltmenin kanıtı değildir.
 | AUD-002 | D | Testsiz dosya ve bağlı olmayan test başarı kodu veriyor (K-443 sözleşmesi) | evet | K-532 | kapandı; isteğe bağlı sıkı kip |
 | AUD-027 | D/K | Linux güvenlik önkoşulu eksikken test raporu ortam ile ürün hatasını ayırmıyor | evet | K-538 | kapandı; bağımsız Linux kabulü açık |
 | AUD-006 | K | Dosya yetkinliği, kimlik izi ve yayın atomikliği için bağımsız inceleme | hayır | - | açık; insan işi |
-| AUD-007 | K | Kurulumda güç kaybı sonrası uzlaştırma ve geri dönüş kabulü | hayır | K-537 | sırada (dalga 4) |
+| AUD-007 | K | Kurulumda güç kaybı sonrası uzlaştırma ve geri dönüş kabulü | hayır | K-542 | kısmen; Unix uzlaştırması var, yükseltme/geri dönüş ve Windows açık |
 | AUD-012 | D | Git'siz kaynaktan derlemede köken `unknown` ile `dirty=false` birlikte | evet | K-534 | kapandı |
 | AUD-013 | K | İmza yalnız iki ikiliyi kapsıyor; tek adımlı dış doğrulama yok | hayır | K-540 | kısmen; tek adım var, imza kapsamı değişmedi |
 | AUD-014 | K | `main.rs` çok büyük | hayır | K-537 | sıra dışı; kusur değil, ayrı bakım işi |
@@ -49,6 +49,22 @@ söyler; düzeltmenin kanıtı değildir.
 
 Sıra: K-527, K-528 ve K-529, K-530, K-531, K-532. İş kimliği olmayan satırlar
 sıraya alınmadı.
+
+## K-542 · 23 Aralık 2026 · Yarıda kesilen kurulumun uzlaştırılması (AUD-007)
+
+**Kısmen kapandı.** `scripts/kur.sh` kurulumu `kurulum-v1.yarim` günlüğüyle
+çerçeveler; günlük ilk açılır, son silinir ve yayımlanacak ikilileri
+özetleriyle taşır. Kesilen kurulumdan sonra yeni kurulum başlamaz;
+`kur.sh --uzlastir` yarım kalanı yalnız özeti tutan kendi dosyalarını silerek
+geri alır ya da tamamlanmış kurulumun artıklarını temizler. Her kesitte durum
+bellidir: kurulu sürüm yok ya da yeni sürüm tam. Kanıt:
+`kurulum_testi::yarida_kesilen_kurulum_her_kesitte_uzlastirilir` gerçek
+SIGKILL ile beş kesim noktasını, yabancı dosyayı, yaşayan süreci ve yanlış
+hedefi dener; sözleşme [sürüm runbook'unda](surum-runbook.md). **Açık:**
+yerinde yükseltme ve eski sürüme dönüş (betik üzerine yazmaz; tek etkin sürüm
+göstergesi yoktur); Windows `kur.ps1` eşdeğeri; gerçek güç kesintisi ve
+`fsync` dayanıklılığı; ürün verisi ve veritabanı geri dönüşünün ayrı kabulü.
+Bunlar kurulum düzenini değiştirir ya da gerçek makine denemesi ister.
 
 ## K-541 · 23 Aralık 2026 · Tekrarlanabilir VSIX ve sürüm uyum tablosu (AUD-019)
 
@@ -113,7 +129,7 @@ değişiklikte kod, test ve belgesiyle kapanır.
    AUD-015 hedef başına bağımlılık envanteri.
 3. Dalga 3 (kapandı; K-540, K-541): AUD-019 VSIX üretimi ve sürüm uyum matrisi; AUD-013 tek adımlı dış
    doğrulama.
-4. Dalga 4: AUD-007 kurulumda yarıda kesilme sonrası uzlaştırma.
+4. Dalga 4 (kapandı; K-542): AUD-007 kurulumda yarıda kesilme sonrası uzlaştırma.
 
 Sıraya alınmayanlar: AUD-006 ve AUD-017 insan işidir ve simüle edilmez.
 AUD-014 kusur değil, ayrı bakım işidir. AUD-018 ve AUD-022 yeni ürün
