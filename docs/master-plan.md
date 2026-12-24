@@ -32,7 +32,8 @@ kararlı paketlerin doğrulanması bekleniyor.
 [K-499](urunlesme-p28-k481.md) ile v1.0.0 için K-333 sonrasında
 yeni dört haftalık süre aranmaz. K-500 ile kaynak sürümü 1.0.0 oldu.
 Etiketsiz derleme `beta` kanalında. İlk kararlı sürüm [v1.0.5](https://github.com/merbay-erp/zee/releases/tag/v1.0.5)
-22 Aralık 2026'da yayımlandı (K-525); açık kabuller izlenmeye devam ediyor.
+22 Aralık 2026'da yayımlandı (K-525); [v1.1.0](https://github.com/merbay-erp/zee/releases/tag/v1.1.0) 24 Aralık 2026'da
+izledi (K-555). Açık kabuller izlenmeye devam ediyor.
 
 17 Aralık'ta [K-509](yayin-kabulu.md) ile araç zinciri ve Unix kurulum
 denetimlerinin Bash 3.2'de hatayı sonraki komuta taşımadan durduğu
