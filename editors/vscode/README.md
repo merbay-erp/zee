@@ -63,11 +63,12 @@ VS Code'u yeniden başlat; `.dil` dosyası aç.
 | Eklenti | `dillsp` | Kanıt |
 |---|---|---|
 | 0.2.0 | 1.0.5 (macOS arm64 yayın ikilisi) | `test/gercek-sunucu-test.js`, 23 Aralık 2026, elle |
+| 0.2.0 | 1.2.0 (macOS arm64 yayın ikilisi) | aynı test, 25 Aralık 2026, elle |
 | 0.2.0 | geliştirme (`master`) | aynı test, her CI koşusunda (Linux) |
 
 Eklenti yalnız LSP'nin başlatma, tam metin eşitleme, tanı, hover, tanıma git,
 yeniden adlandırma, tamamlama ve biçimleme iletilerini kullanır; `dil` CLI'ına
-doğrudan bağlı değildir. Tabloda olmayan eşleşme denenmemiştir. Güncel
+doğrudan bağlı değildir. Tabloda olmayan eşleşme denenmemiştir.
 1.1.0 yayın ikilisi, daha eski `dillsp` sürümleri ve Linux/Windows yayın
 ikilileri bu tabloya girmedi.
 
