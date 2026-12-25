@@ -8,13 +8,15 @@ use std::net::{SocketAddr, TcpStream};
 use std::path::{Path, PathBuf};
 use std::process::{Child, Stdio};
 use std::sync::atomic::{AtomicU64, Ordering};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 #[path = "semantic_regresyon/native_web_kopma.rs"]
 mod kopma;
 
 static SIRA: AtomicU64 = AtomicU64::new(0);
 const SINIR: &str = "----zeeFormSinir5x";
+/// Yanıttan sonra `.parca` silinmesi için azami bekleme.
+const PARCA_SILME_TAVANI: Duration = Duration::from_secs(5);
 
 struct Proje(PathBuf);
 
@@ -40,15 +42,39 @@ impl Proje {
         Self(yol)
     }
 
-    fn parcalar(&self) -> usize {
+    fn parca_adlari(&self) -> Vec<String> {
         std::fs::read_dir(self.0.join(".zee/yuklemeler"))
             .map(|girdiler| {
                 girdiler
                     .filter_map(Result::ok)
-                    .filter(|g| g.file_name().to_string_lossy().ends_with(".parca"))
-                    .count()
+                    .map(|g| g.file_name().to_string_lossy().into_owned())
+                    .filter(|ad| ad.ends_with(".parca"))
+                    .collect()
             })
-            .unwrap_or(0)
+            .unwrap_or_default()
+    }
+
+    fn parcalar(&self) -> usize {
+        self.parca_adlari().len()
+    }
+
+    /// Parçası oluşan istekte worker dosyayı yanıtı yazdıktan sonra siler;
+    /// istemci yanıtı silmeden önce görebilir. Silinmeyi sınırlı süre bekler,
+    /// yeni istek göndermez; süre dolunca kalan dosyaları yazıp düşer.
+    fn parca_silinmesini_bekle(&self, vaka: &str) {
+        let baslangic = Instant::now();
+        loop {
+            let kalan = self.parca_adlari();
+            if kalan.is_empty() {
+                return;
+            }
+            assert!(
+                baslangic.elapsed() < PARCA_SILME_TAVANI,
+                "{vaka}: {} parça silinmedi: {kalan:?}",
+                kalan.len()
+            );
+            std::thread::sleep(Duration::from_millis(10));
+        }
     }
 }
 
@@ -375,7 +401,7 @@ fn bozuk_ve_asiri_buyuk_multipart_reddedilir_parca_birakmaz() {
     for (ad, tur, g, beklenen) in vakalar {
         let (durum, yanit) = gonder(kapi, Some(&cerez), &tur, &g, "");
         assert_eq!(durum, beklenen, "{ad}: {yanit}");
-        assert_eq!(proje.parcalar(), 0, "{ad}: .parca kalmamalı");
+        proje.parca_silinmesini_bekle(ad);
     }
     // Zarf tavanı üstündeki Content-Length gövde okunmadan 413.
     let mut akis = baglan(kapi);
@@ -612,7 +638,7 @@ fn ayrilmis_yukleme_alanlari_istemci_girdisinden_ayrilir() {
     let ekli = format!("X-Zee-CSRF: {csrf}&not=baslik&yukleme_dosya_adi=baslik\r\n");
     let (durum, yanit) = ham_istek(kapi, "POST", "/yukle", &cerez, IKILI, b"icerik", &ekli);
     assert_eq!(durum, 403, "{yanit}");
-    assert_eq!(proje.parcalar(), 0);
+    proje.parca_silinmesini_bekle("CSRF başlığına eklenen alan");
     // Ad karşılaştırması harf duyarlıdır: büyük harfli ad ayrılmış sayılmaz,
     // rotanın istediği ayrılmış alanın yerine de geçmez.
     for ad in ["Yukleme_gecici_yolu", "YUKLEME_GECICI_YOLU"] {
