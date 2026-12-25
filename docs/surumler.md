@@ -5,6 +5,13 @@
 Her sürüm: ne eklendi, ne değişti, neyin sözü verildi. Kırıcı değişiklik
 sessizce yapılamaz (master plan bölüm 23) — burada duyurulur.
 
+## 25 Aralık 2026 — Çok uzak tarihlerde taşma hatası (geliştirme)
+
+`gün sonrası` ve `arasındaki günler` sonucu sayı sınırına sığmadığında program
+artık C002 hatasıyla durur. Önceki sürümler bu durumda hata vermeden yanlış
+tarih ya da gün sayısı yazıyordu (K-572). Yalnız milyarlarca yıl ötedeki
+tarihler etkilenir; gerçek takvim hesaplarının sonucu değişmez. **Göç:** gerekmez.
+
 ## 25 Aralık 2026 — v1.2.0 yayımlandı (yayın)
 
 [v1.2.0](https://github.com/merbay-erp/zee/releases/tag/v1.2.0) yayımlandı. Linux x86_64, macOS arm64 ve Windows x86_64 için

@@ -99,7 +99,7 @@ use crate::posta_ailesi::PostaIo;
 use crate::tani::Tani;
 use crate::web_guvenligi::{WebGuvenligi, WebReddi, YeniOturum};
 pub use crate::zaman::gunlerden_tarih_utc;
-use crate::zaman::{gunlerden_tarih, tarihten_gunler};
+use crate::zaman::{gun_ekle, gun_farki};
 use std::cell::{Cell, RefCell};
 use std::collections::{HashMap, VecDeque};
 use std::future::Future;
