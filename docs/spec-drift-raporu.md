@@ -30,14 +30,14 @@ Bu rapor K-171/ADR-065 kapısının güncel görünümüdür. Madde; `spec/` alt
 | `spec/22-deterministik-io-profili.md` | 5 | 4 | 1 | 0 |
 | `spec/23-yetkinlik-ve-outbound-guvenligi.md` | 65 | 58 | 4 | 3 |
 | `spec/24-kaynak-guvenlik-profili.md` | 12 | 12 | 0 | 0 |
-| `spec/25-postgresql-veri-erisimi.md` | 14 | 13 | 0 | 1 |
+| `spec/25-postgresql-veri-erisimi.md` | 16 | 15 | 0 | 1 |
 | `spec/26-binary-yukleme-ve-dosya-yasam-dongusu.md` | 85 | 75 | 4 | 6 |
 | `spec/27-uyumluluk-ve-surumleme.md` | 14 | 11 | 2 | 1 |
 | `spec/28-gorunum-blogu.md` | 2 | 2 | 0 | 0 |
 | `spec/29-test-kapsami.md` | 5 | 5 | 0 | 0 |
 | `spec/30-editor-analizi-ve-lint.md` | 13 | 12 | 0 | 1 |
 | `spec/31-dns-ve-posta-kimlik-dogrulama.md` | 45 | 42 | 0 | 3 |
-| **Toplam** | **601** | **556** | **15** | **30** |
+| **Toplam** | **603** | **558** | **15** | **30** |
 
 ## Kısmi kanıtlı maddeler
 

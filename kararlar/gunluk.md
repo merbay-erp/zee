@@ -1,5 +1,14 @@
 # Syntax karar günlüğü
 
+## K-577 — Eylem transaction'ı gerçekten tamamlanır (25 Aralık 2026)
+
+PostgreSQL transaction'ındaki her okuma da kendi savepoint'ini taşır; yakalanan
+C025 önceki yazmaları düşürmez. Geri alınan transaction başarı sayılmaz.
+Yakalanan her okuma hatasında eylemi düşürmek reddedildi: `okumayı dene`
+hatayı programın yönetmesi için vardır ve son tarihli okuma zaten böyle
+davranıyordu. Core freeze sınıfı `correctness`tir; yeni sözdizimi, tanı ya da
+API yoktur.
+
 ## K-572 — Tarih hesabında taşma C002 verir (25 Aralık 2026)
 
 Tarihe gün ekleme ve tarih farkı `i64` sınırında denetlenir; sığmayan sonuç

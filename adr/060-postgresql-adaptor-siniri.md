@@ -174,3 +174,21 @@ okumaları türü zaten denetler, yeni değer türü ve kelime yoktur. Eski okum
 aynıdır. `numeric` ikili biçimi adaptörde çözülür, yeni bağımlılık eklenmez;
 yeni tek katman kenarı `postgresql → kodlama` (altyapı → temel) yönündedir.
 Kayıplı ya da yerel ayara bağlı türler bilinçli olarak dışarıdadır.
+
+## Ek — K-577: sorgu savepoint'i ve doğrulanan COMMIT (25 Aralık 2026)
+
+Transaction içinde değişiklik ve son tarihli okuma sorgu savepoint'i taşıyordu,
+süresiz okuma taşımıyordu. PostgreSQL hata sonrası transaction'ı iptal durumuna
+alır ve bu durumda COMMIT'e hata vermeden ROLLBACK uygular; sürücünün
+`batch_execute` çağrısı komut etiketini göstermez.
+
+Karar: transaction içindeki her ifade aynı açılış ve savepoint yolunu kullanır.
+En dış tamamlama `SAVEPOINT zee_commit; COMMIT` batch'idir: SAVEPOINT iptal
+durumunda `25P02`, transaction yokken `25P01` verir ve COMMIT hiç çalışmaz.
+`25P02` kesin geri almadır (C021), öbür hatalar C027 sınıfında kalır.
+
+Seçilmeyenler: yalnız COMMIT denetimi (yakalanan her okuma hatası eylemi
+düşürürdü; son tarihli okuma ile süresiz okuma farklı davranırdı) ve sürücüyü
+komut etiketini döndürecek biçimde yamamak (bakım yükü). Bedel: transaction
+içindeki süresiz okuma başına iki yerel tur. Transaction dışındaki okuma,
+otomatik tekrar yasağı ve COMMIT belirsizliği kuralı değişmez.

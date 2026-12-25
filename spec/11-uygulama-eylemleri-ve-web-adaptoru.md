@@ -502,7 +502,8 @@ deterministik IO izine GİREMEZ.
 
 Her eylem çağrısı bir transaction/savepoint başlatır:
 
-- olağan değer veya başarılı `Sonuç` dönerse tamamlanır;
+- olağan değer veya başarılı `Sonuç` dönerse tamamlanır; PostgreSQL yazmaları
+  kalıcı olamadıysa eylem başarı bildirmez (spec/25, K-577);
 - çalışma hatasında geri alınır ve hata yayılır;
 - başarısız `Sonuç` dönerse geri alınır, başarısız değer çağırana verilir;
 - iç içe eylem kendi savepoint'ini taşır. İç eylemin başarısızlığı, dış

@@ -1155,3 +1155,74 @@ fn izole_tls_son_tarih_iptali_savepoint_commit_tekrarsiz_ve_havuz_sagligi() {
     fault_fresh_health(&[]);
     eprintln!("K375 deadline read=57014 retry=0 savepoint_rows=1 durable_rows=0 lock=deadline nowait=55P03 commit_deferred=ok leak=0/0 fresh_health=true");
 }
+
+/// K-577: eylem içinde yakalanan okuma hatası önceki yazmayı düşürmez; COMMIT
+/// yerine geri alınan transaction başarı sayılmaz.
+#[test]
+#[ignore = "scripts/postgresql-tls-ci.py geçici gerçek TLS sunucusunu sağlar"]
+fn izole_tls_eylemde_yakalanan_okuma_hatasi_yazmayi_dusurmez_commit_dogrulanir() {
+    let mut admin = fault_admin();
+    admin
+        .batch_execute(
+            "CREATE TABLE zee_k577(value text PRIMARY KEY);
+             CREATE FUNCTION zee_k577_tenant(text) RETURNS TABLE(tenant_id uuid) LANGUAGE SQL AS $$ SELECT '00000000-0000-0000-0000-000000000001'::uuid $$;",
+        )
+        .unwrap();
+    let kalici = |admin: &mut postgres::Client, deger: &str| -> i64 {
+        admin
+            .query_one("SELECT count(*) FROM zee_k577 WHERE value = $1", &[&deger])
+            .unwrap()
+            .get(0)
+    };
+    let ekle = "INSERT INTO zee_k577 VALUES ($1)";
+    let bolme = "SELECT (1 / length($1))::text AS s";
+    let mut oturum = tls_olumlu_oturum();
+
+    // 1. Yazma, yakalanan süresiz okuma hatası, ikinci yazma: ikisi de kalıcı.
+    oturum.eylem_baslat().unwrap();
+    oturum.degistir(ekle, &["eylem".into()]).unwrap();
+    let hata = oturum.oku(bolme, &["".into()]).unwrap_err();
+    assert_eq!(fault_sqlstate(&hata), "22012");
+    let ic = oturum
+        .oku("SELECT count(*)::text AS n FROM zee_k577", &[])
+        .expect("okuma hatasından sonra transaction kullanılabilir kalır");
+    assert_eq!(ic[0][0].1, "1");
+    oturum.degistir(ekle, &["eylem-sonra".into()]).unwrap();
+    oturum.eylem_tamamla().unwrap();
+    assert_eq!(kalici(&mut admin, "eylem"), 1);
+    assert_eq!(kalici(&mut admin, "eylem-sonra"), 1);
+
+    // 2. İç içe eylem ve web istek bağlamı aynı yolu kullanır.
+    oturum
+        .istek_baglamini_baslat("zee_k577_tenant", "sentetik")
+        .unwrap();
+    oturum.eylem_baslat().unwrap();
+    oturum.degistir(ekle, &["istek".into()]).unwrap();
+    assert!(oturum.oku(bolme, &["".into()]).is_err());
+    oturum.eylem_tamamla().unwrap();
+    assert!(oturum.oku(bolme, &["".into()]).is_err());
+    let baglam = oturum
+        .oku("SELECT current_setting('app.tenant_id') AS t", &[])
+        .unwrap();
+    assert_eq!(baglam[0][0].1, "00000000-0000-0000-0000-000000000001");
+    oturum.istek_baglamini_tamamla().unwrap();
+    assert_eq!(kalici(&mut admin, "istek"), 1);
+
+    // 3. Transaction sorgunun kendisiyle kapanmışsa tamamlanma başarı sayılmaz.
+    oturum.eylem_baslat().unwrap();
+    oturum.degistir(ekle, &["kapali".into()]).unwrap();
+    assert!(oturum.oku("ROLLBACK", &[]).is_err());
+    assert!(oturum.eylem_tamamla().is_err());
+    assert_eq!(kalici(&mut admin, "kapali"), 0);
+
+    // 4. Havuza dönen bağlantı temizdir.
+    for _ in 0..4 {
+        oturum.eylem_baslat().unwrap();
+        assert_eq!(
+            oturum.oku("SELECT 'temiz'::text AS s", &[]).unwrap()[0][0].1,
+            "temiz"
+        );
+        oturum.eylem_tamamla().unwrap();
+    }
+    eprintln!("K577 read=22012 durable_action=2 durable_request=1 closed_tx=refused pool=clean");
+}

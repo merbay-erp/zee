@@ -5,6 +5,18 @@
 Her sürüm: ne eklendi, ne değişti, neyin sözü verildi. Kırıcı değişiklik
 sessizce yapılamaz (master plan bölüm 23) — burada duyurulur.
 
+## 25 Aralık 2026 — Eylem içinde yakalanan okuma hatası kaydı düşürmez (geliştirme)
+
+**Doğruluk düzeltmesi (GB-242).** Bir eylem ya da istek PostgreSQL'e yazdıktan
+sonra yapılan `okumayı dene` hata verir ve program bu hatayı yakalarsa önceki
+kayıtlar artık korunur. Önceki sürümlerde eylem başarılı bitmiş görünürken bu
+kayıtlar geri alınabiliyordu. Kayıtlar kalıcı olamadıysa eylem artık başarı
+bildirmez, C021 verir (K-577).
+
+PostgreSQL kullanan ve bir eylemde yazmadan sonra okuyan uygulamalar etkilenir.
+Düzeltmeyi taşıyan sürüm çıkana kadar bu okumayı `N saniye içinde` bloğuna alın.
+**Göç:** gerekmez.
+
 ## 25 Aralık 2026 — Çok uzak tarihlerde taşma hatası (geliştirme)
 
 `gün sonrası` ve `arasındaki günler` sonucu sayı sınırına sığmadığında program

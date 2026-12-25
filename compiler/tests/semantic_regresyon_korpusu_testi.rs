@@ -50,6 +50,8 @@ mod native_listener_deadline_fixture;
 mod native_metric_stdio_fixture;
 #[path = "semantic_regresyon/native_paylasilan_dizin_kilidi.rs"]
 mod native_paylasilan_dizin_kilidi_fixture;
+#[path = "semantic_regresyon/native_postgresql_islem.rs"]
+mod native_postgresql_islem_fixture;
 #[path = "semantic_regresyon/native_postgresql_ozel_tur.rs"]
 mod native_postgresql_ozel_tur_fixture;
 #[path = "semantic_regresyon/native_proje_dosya_koku.rs"]
@@ -133,6 +135,7 @@ const KIPLER: &[&str] = &[
     "native-veri-koku-sert-bag",
     "native-giden-geri-basinc",
     "native-giden-zincir-siniri",
+    "native-postgresql-islem",
     "native-postgresql-ozel-tur",
     "native-kapali-stdout",
     "native-tls-blok-dilim",
@@ -341,6 +344,7 @@ fn faz_kipi_kabul_eder(faz: &str, kip: &str) -> bool {
                 | "native-buyuk-dosya-tasima"
                 | "native-giden-geri-basinc"
                 | "native-giden-zincir-siniri"
+                | "native-postgresql-islem"
                 | "native-postgresql-ozel-tur"
                 | "native-tls-blok-dilim"
         ),
@@ -588,6 +592,14 @@ fn vakayi_calistir(vaka: &Vaka, kaynak: &str) -> Gozlem {
     }
     if vaka.kip == "native-buyuk-dosya-tasima" {
         let (cikis, cikti) = native_buyuk_dosya_tasima_fixture::calistir(&depo().join(&vaka.dosya));
+        return Gozlem {
+            tani: None,
+            cikis,
+            cikti,
+        };
+    }
+    if vaka.kip == "native-postgresql-islem" {
+        let (cikis, cikti) = native_postgresql_islem_fixture::calistir(&depo().join(&vaka.dosya));
         return Gozlem {
             tani: None,
             cikis,
@@ -1179,6 +1191,7 @@ fn duzeltilmis_semantic_buglar_tani_span_cikis_ve_ciktiyi_korur() {
                 | "native-veri-koku-sert-bag"
                 | "native-giden-geri-basinc"
                 | "native-giden-zincir-siniri"
+                | "native-postgresql-islem"
                 | "native-postgresql-ozel-tur"
                 | "native-tls-blok-dilim"
                 | "native-satir-sirasi"
@@ -2157,6 +2170,31 @@ fn native_postgresql_ozel_tur_regresyonu_gercek_surecle_korunur() {
         assert!(gozlem.tani.is_none());
         assert_eq!(gozlem.cikis, vaka.cikis, "{}: çıkış", vaka.ad);
         assert_eq!(gozlem.cikti, vaka.cikti, "{}: okuma sonucu", vaka.ad);
+    }
+}
+
+/// K-577: eylemde yakalanan okuma hatası önceki yazmayı düşürmez; geri alınan
+/// transaction gerçek native süreçte başarı sayılmaz.
+#[test]
+fn native_postgresql_islem_regresyonu_gercek_surecle_korunur() {
+    assert!(KIPLER.contains(&"native-postgresql-islem"));
+    for faz in FAZLAR {
+        assert_eq!(
+            faz_kipi_kabul_eder(faz, "native-postgresql-islem"),
+            *faz == "runtime"
+        );
+    }
+    let vakalar: Vec<_> = vakalari_oku()
+        .into_iter()
+        .filter(|vaka| vaka.kip == "native-postgresql-islem")
+        .collect();
+    assert!(!vakalar.is_empty(), "gerçek manifest vakası gerekli");
+    for vaka in vakalar {
+        let kaynak = std::fs::read_to_string(depo().join(&vaka.dosya)).expect("fixture kaynağı");
+        let gozlem = vakayi_calistir(&vaka, &kaynak);
+        assert!(gozlem.tani.is_none());
+        assert_eq!(gozlem.cikis, vaka.cikis, "{}: çıkış", vaka.ad);
+        assert_eq!(gozlem.cikti, vaka.cikti, "{}: kalıcı sonuç", vaka.ad);
     }
 }
 

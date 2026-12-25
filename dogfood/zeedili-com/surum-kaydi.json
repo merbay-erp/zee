@@ -1,7 +1,7 @@
 {
   "schema": "zee-site-release-note-1",
-  "kayit": "25 Aralık 2026 — v1.2.0 yayımlandı (yayın)",
+  "kayit": "25 Aralık 2026 — Eylem içinde yakalanan okuma hatası kaydı düşürmez (geliştirme)",
   "sayfa": "/belge/surumler/",
   "kaynak_sha256": "ecadcaf18842b1156eda853e5aeebaa521f135cce9336190f3cbeaca687ae6c5",
-  "surum_notlari_sha256": "a89c018591213fa67e52a43e6a76de1e70e5ec59322ce3551cb240410470a893"
+  "surum_notlari_sha256": "4c992354340b20a49daa761c17e248e619ecb280785ed57df068df0d1c767375"
 }
