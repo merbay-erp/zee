@@ -84,7 +84,7 @@ kılar. Clippy ölçümü sabit Rust araç zinciriyle üretim `lib` ve `dil` iki
 | `compiler/src/yorumlayici.rs::gorevleri_calistir#1` | 136→144 (+8/+14) | 2→2 (+0/+2) | PAY İÇİNDE |
 | `compiler/src/yorumlayici.rs::json_nesnesi_ayristir#1` | 96→96 (+0/+10) | 8→8 (+0/+2) | SABİT |
 | `compiler/src/yorumlayici/cumle.rs::blok_calistir_async#1` | 815→823 (+8/+24) | 1→1 (+0/+2) | PAY İÇİNDE |
-| `compiler/src/yorumlayici/ifade.rs::degerlendir_async#1` | 850→843 (-7/+24) | 1→1 (+0/+2) | İYİLEŞTİ |
+| `compiler/src/yorumlayici/ifade.rs::degerlendir_async#1` | 850→844 (-6/+24) | 1→1 (+0/+2) | İYİLEŞTİ |
 | `compiler/src/yorumlayici/io_izi.rs::olay_semasini_denetle#1` | 149→147 (-2/+15) | 20→15 (-5/+4) | İYİLEŞTİ |
 | `compiler/src/yorumlayici/kaynak.rs::deger_heap_bayti#1` | 101→108 (+7/+11) | 8→8 (+0/+2) | PAY İÇİNDE |
 | `compiler/src/yorumlayici/kimlik_iletisim.rs::intrinsic_degerlendir#1` | 125→116 (-9/+13) | 4→4 (+0/+2) | İYİLEŞTİ |

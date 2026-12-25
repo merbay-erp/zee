@@ -1,5 +1,17 @@
 # zee — V1 öncesi öncelikli mühendislik backlog'u
 
+## K-572 · 25 Aralık 2026 · Tarih hesabında taşma C002 verir
+
+**Kapandı.** `gün sonrası` ve `arasındaki günler` çok büyük değerlerde `i64`
+sınırını denetlemiyordu. Sürüm ikilisi hata vermeden yanlış tarih ya da sayı
+yazıyor, hata ayıklama ikilisi panikliyordu. Üç taşma yeri vardı: tarihe
+eklenen gün toplamı, takvim dönüşümünün dönem kayması ve iki tarih farkı.
+Hesap artık `zaman::gun_ekle` ve `zaman::gun_farki` içinde denetlenir; sonuç
+sığmazsa program [spec/06](../spec/06-hata-modeli.md) uyarınca C002 ile durur.
+Sığan bütün değerlerde sonuç aynıdır. Kanıt: `gun-sonrasi-toplam-tasmasi`,
+`gun-sonrasi-takvim-tasmasi` ve `gun-farki-tasmasi` vakaları ile `zaman` sınır
+testi. Yeni sözdizimi, tanı ya da API yoktur.
+
 ## K-576 · 25 Aralık 2026 · v1.2.0 yayımlandı
 
 **Kapandı.** `v1.2.0` (`bda81a34`) [yayımlandı](https://github.com/merbay-erp/zee/releases/tag/v1.2.0); yayın değişmezdir ve

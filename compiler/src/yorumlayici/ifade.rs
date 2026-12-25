@@ -342,9 +342,9 @@ pub(super) fn degerlendir_async<'a>(
                             ay: a2,
                             gun: g2,
                         },
-                    ) => Ok(Deger::TamSayi(
-                        tarihten_gunler(y2, a2, g2) - tarihten_gunler(y1, a1, g1),
-                    )),
+                    ) => gun_farki((y1, a1, g1), (y2, a2, g2))
+                        .map(Deger::TamSayi)
+                        .ok_or_else(|| tasma(satir)),
                     _ => Err(ic_hata(satir)),
                 }
             }
@@ -367,7 +367,8 @@ pub(super) fn degerlendir_async<'a>(
                     degerlendir_async(miktar, ortam, program, io, derinlik, satir).await?,
                     satir,
                 )?;
-                let (yil, ay, gun) = gunlerden_tarih(tarihten_gunler(yil, ay, gun) + miktar);
+                let (yil, ay, gun) =
+                    gun_ekle((yil, ay, gun), miktar).ok_or_else(|| tasma(satir))?;
                 Ok(Deger::Tarih { yil, ay, gun })
             }
             Ifade::BosMu { nesne, olumsuz } => {

@@ -152,6 +152,11 @@ ayrılmış alan adını form gövdesinde ve sorguda taşıyan iki istek 400 al�
 korunan dosya yerinde kalır. Düzeltme öncesi kaynaktan derlenen ikiliyle
 ölçülen çıktı `200 form-govdesi`, `503 sorgu`, `korunan taşındı` idi.
 
+K-572 `gun-sonrasi-toplam-tasmasi`, `gun-sonrasi-takvim-tasmasi` ve
+`gun-farki-tasmasi` vakaları `run` kipinde C002 ister. Gün miktarları koşu
+gününden bağımsız taşacak biçimde seçildi. Düzeltme öncesi sürüm ikilisi üç
+programı da çıkış 0 ve yanlış sayıyla bitiriyordu.
+
 ### İki STARTTLS testinin geçici alanı (K-476)
 
 K-428 ve K-397 aynı test sürecinde eşzamanlı çalışırsa PID ve saat değeri

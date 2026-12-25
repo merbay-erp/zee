@@ -1,5 +1,13 @@
 # Syntax karar günlüğü
 
+## K-572 — Tarih hesabında taşma C002 verir (25 Aralık 2026)
+
+Tarihe gün ekleme ve tarih farkı `i64` sınırında denetlenir; sığmayan sonuç
+var olan C002 tanısını verir. Sonucu en yakın tarihe sabitlemek reddedildi:
+program yanlış tarihle sürerdi. Hesabı 128 bite taşımak reddedildi: takvim
+dışı aralığı biraz büyütür, `arasındaki günler` sonucu yine `i64`e sığmazdı.
+Core freeze sınıfı `bugfix`tir; yeni sözdizimi, tanı ya da API yoktur.
+
 ## K-576 — v1.2.0 yayımlandı (25 Aralık 2026)
 
 Üçüncü kararlı sürüm yayımlandı; K-561 güvenlik düzeltmesini taşır. Üretimde
