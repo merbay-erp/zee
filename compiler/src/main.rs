@@ -61,6 +61,8 @@ mod posta;
 #[path = "cli/systemd_bildirim.rs"]
 mod systemd_bildirim;
 mod web_cok_parcali;
+#[path = "cli/web_govdesi.rs"]
+mod web_govdesi;
 #[path = "cli/web_isci_grubu.rs"]
 mod web_isci_grubu;
 #[cfg(unix)]
@@ -2811,7 +2813,7 @@ impl GercekIo {
                     form_butcesi,
                 )
             } else {
-                istek_govdesini_oku(
+                web_govdesi::web_govdesini_oku(
                     akis,
                     &self.kok,
                     baslik,
@@ -3847,6 +3849,11 @@ fn govde_zarfini_denetle(
     form_butcesi: usize,
 ) -> Result<(GovdeTuru, usize), GovdeReddi> {
     let head = baslik.yontem().eq_ignore_ascii_case("HEAD");
+    // spec/26: her gövde türünde sorgu da istemci girdisidir.
+    let sorgu = baslik.hedef().split_once('?').map_or("", |ikili| ikili.1);
+    if dil::yorumlayici::istek_formunda_ayrilmis_alan(sorgu) {
+        return Err(web_govdesi::ayrilmis_alan_reddi(akis, head, https));
+    }
     let icerik_turleri = baslik.baslik_degerleri("Content-Type");
     if icerik_turleri.len() > 1 {
         ham_http_hatasi_gonder(
@@ -4189,6 +4196,7 @@ fn istek_govdesini_oku(
     oturum_cerez_adi: &str,
     form_butcesi: usize,
 ) -> Result<(String, Option<web_yukleme::IstekYuklemesi>), GovdeReddi> {
+    let head = baslik.yontem().eq_ignore_ascii_case("HEAD");
     let (govde_turu, beklenen) =
         govde_zarfini_denetle(akis, baslik, ilk_govde.len(), https, false, form_butcesi)?;
     let binary_yukleme = matches!(govde_turu, GovdeTuru::Ikili);
@@ -4248,11 +4256,11 @@ fn istek_govdesini_oku(
     match yukleme {
         Some(yukleme) => match yukleme.tamamla() {
             Ok((bilgi, koruma)) => {
-                let csrf = tek_http_basligi(baslik, "X-Zee-CSRF").unwrap_or_default();
+                let kodlu = form_kodla(tek_http_basligi(baslik, "X-Zee-CSRF").unwrap_or_default());
                 Ok((
                     format!(
                         "_csrf={}&yukleme_gecici_yolu={}&yukleme_sha256={}&yukleme_bayti={}",
-                        csrf, bilgi.goreli_yol, bilgi.sha256, bilgi.bayt
+                        kodlu, bilgi.goreli_yol, bilgi.sha256, bilgi.bayt
                     ),
                     Some(koruma),
                 ))
@@ -4265,13 +4273,7 @@ fn istek_govdesini_oku(
         None => match govde_metni(&govde_baytlari) {
             Ok(govde) => Ok((govde.to_string(), None)),
             Err(hata) => {
-                ham_http_hatasi_gonder(
-                    akis,
-                    400,
-                    &hata.to_string(),
-                    baslik.yontem().eq_ignore_ascii_case("HEAD"),
-                    https,
-                );
+                ham_http_hatasi_gonder(akis, 400, &hata.to_string(), head, https);
                 Err(GovdeReddi::Gonderildi)
             }
         },

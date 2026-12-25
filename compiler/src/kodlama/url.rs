@@ -23,6 +23,14 @@ pub fn url_bileseni_boyu(metin: &str) -> usize {
         .sum()
 }
 
+/// spec/26: bu önekle başlayan alan adlarını yalnız çalışma zamanı yazar.
+pub const AYRILMIS_ALAN_ONEKI: &str = "yukleme_";
+
+/// Çözülmüş alan adı ayrılmış önekle mi başlıyor.
+pub fn ayrilmis_alan_adi(ad: &str) -> bool {
+    ad.starts_with(AYRILMIS_ALAN_ONEKI)
+}
+
 fn url_ayrilmamis(bayt: u8) -> bool {
     bayt.is_ascii_alphanumeric() || matches!(bayt, b'-' | b'.' | b'_' | b'~')
 }

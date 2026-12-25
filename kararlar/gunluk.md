@@ -1,5 +1,25 @@
 # Syntax karar günlüğü
 
+## K-562 — v1.2.0 hazırlığı (25 Aralık 2026)
+
+Sahip kararı: sıradaki kararlı sürüm `v1.2.0`dır. Gerekçe K-561 güvenlik
+düzeltmesidir; `v1.1.0`dan sonra eklenen e-posta ve TLS yüzeyleri nedeniyle
+yama sürümü seçilmedi. K-502, K-494, K-499 ve K-503 kapsamı `v1.2.0` için
+aynen taşınır. Muafiyetler başarılı test sayılmaz. Dil yüzeyinde yeni
+sözdizimi yok.
+
+## K-561 — Ayrılmış yükleme alanları istemciden gelemez (24 Aralık 2026)
+
+[spec/26](../spec/26-binary-yukleme-ve-dosya-yasam-dongusu.md) uyarınca
+çözülmüş adı `yukleme_` ile başlayan alan taşıyan sorgu ya da form gövdesi
+rotaya ulaşmadan 400 alır. Denetim rota sözlüğünü kuran ayırıcının kendi
+koduyla, ayrıştırılmış adda yapılır. Ham gövdede metin aramak reddedildi:
+form olarak açılmayan makine ve DAV gövdesinde yanlış ret üretirdi. Alanı
+sessizce düşürmek reddedildi: çok parçalı yol zaten reddediyordu ve yollar
+aynı davranmalıdır. Rota sözlüğünü yalnız form türündeki gövdeden kurmak
+ertelendi: web rotalarının bugünkü davranışını değiştirir. Core freeze sınıfı
+`security`dir; yeni sözdizimi, tanı ya da API yoktur.
+
 ## K-555 — v1.1.0 yayımlandı (24 Aralık 2026)
 
 İkinci kararlı sürüm yayımlandı. Üretimde GitHub üç kez macOS makinesi
