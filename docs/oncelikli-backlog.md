@@ -1,5 +1,16 @@
 # zee — V1 öncesi öncelikli mühendislik backlog'u
 
+## K-578 · 25 Aralık 2026 · ASCII dışı kamu son eki kuralları
+
+**Kapandı (dal).** Ürün H bulgusu (GB-243). Kamu son eki listesindeki U-label
+satırlar atlanıyordu; bu eklerin altındaki farklı alanlar aynı kurumsal alana
+düşebiliyordu. Kural etiketleri artık A-label'a çevrilir
+([spec/31](../spec/31-dns-ve-posta-kimlik-dogrulama.md),
+[ADR-177](../adr/177-kamu-son-ekleri-ve-dkim-dogrulama-ilkeli.md)). Resmî
+listenin 459 ASCII dışı kuralı bağımsız bir kodlayıcıyla karşılaştırıldı, fark
+yoktur. Kanıt: `kurumsal-alan-ascii-disi-son-ek` vakası ve ayrı yazılmış kâhin.
+Yeni sözdizimi, tanı, bağımlılık ya da API yoktur.
+
 ## K-577 · 25 Aralık 2026 · Eylem transaction'ı gerçekten tamamlanır
 
 **Kapandı (dal).** Ürün H bulgusu (GB-242). Açık PostgreSQL transaction'ında

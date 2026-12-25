@@ -31,8 +31,8 @@ use dil::kamu_son_ekleri::{KamuSonEkleri, AZAMI_BAYT, AZAMI_KURAL};
 pub const AZAMI_AD: usize = 16;
 
 /// publicsuffix.org `tests.txt` vakalarının ihtiyaç duyduğu kurallar
-/// (`kamu_son_ekleri.rs` birim testleriyle aynı alt küme; bir ASCII dışı
-/// satır yok sayılır).
+/// (`kamu_son_ekleri.rs` birim testleriyle aynı alt küme; ASCII dışı satır
+/// A-label eşleniğiyle aynı kuraldır).
 pub const ORNEK_LISTE: &str = "\
 // ===BEGIN ICANN DOMAINS===
 com
@@ -169,6 +169,72 @@ fn olagan_ad(ad: &str) -> Option<String> {
     (etiket > 0).then_some(kucuk)
 }
 
+/// K-578: üretimden bağımsız A-label yazımı. Üretim RFC 3492 kodlayıcısının
+/// delta sayacını ilerletir; burada her harfin (kod noktası, konum) ekleme
+/// sırası açıkça kurulur ve delta iki durum arasındaki uzaklıktan hesaplanır.
+/// Çok uzun etiket, geçerlik denetiminde düşen bir metin olarak kalır.
+fn a_label(etiket: &str) -> String {
+    let harfler: Vec<char> = etiket.chars().collect();
+    if etiket.is_ascii() || harfler.len() > 63 {
+        return etiket.to_string();
+    }
+    let mut dizi: Vec<char> = harfler.iter().copied().filter(char::is_ascii).collect();
+    let temel = dizi.len();
+    let mut metin: String = dizi.iter().collect();
+    if temel > 0 {
+        metin.push('-');
+    }
+    let mut eklenecek: Vec<(char, usize)> = harfler
+        .iter()
+        .enumerate()
+        .filter(|(_, h)| !h.is_ascii())
+        .map(|(yer, h)| (*h, yer))
+        .collect();
+    eklenecek.sort();
+    // Çözücü durumu: n × (uzunluk + 1) + i.
+    let (mut n, mut i, mut egim) = (128u64, 0u64, 72u64);
+    for (sira, (harf, yer)) in eklenecek.iter().enumerate() {
+        // Harfin eklendiği andaki konumu: solunda hâlihazırda duranlar.
+        let konum = harfler[..*yer]
+            .iter()
+            .filter(|h| h.is_ascii() || **h < *harf || **h == *harf)
+            .count() as u64;
+        let boy = dizi.len() as u64 + 1;
+        let kod = u64::from(u32::from(*harf));
+        let mut q = (kod - n) * boy + konum - i;
+        let delta = q;
+        let mut k = 36u64;
+        loop {
+            let esik = if k <= egim { 1 } else { (k - egim).min(26) };
+            let (basamak, bitti) = if q < esik {
+                (q, true)
+            } else {
+                (esik + (q - esik) % (36 - esik), false)
+            };
+            metin.push(char::from(
+                b"abcdefghijklmnopqrstuvwxyz0123456789"[basamak as usize],
+            ));
+            if bitti {
+                break;
+            }
+            q = (q - esik) / (36 - esik);
+            k += 36;
+        }
+        let mut d = if sira == 0 { delta / 700 } else { delta / 2 };
+        d += d / boy;
+        let mut tur = 0;
+        while d > 455 {
+            d /= 35;
+            tur += 36;
+        }
+        egim = tur + 36 * d / (d + 38);
+        dizi.insert(konum as usize, *harf);
+        n = kod;
+        i = konum + 1;
+    }
+    format!("xn--{metin}")
+}
+
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Tur {
     Olagan,
@@ -197,11 +263,8 @@ impl Referans {
             if belirtec.starts_with("//") {
                 continue;
             }
-            if belirtec.bytes().any(|b| b >= 0x80) {
-                yok_sayilan += 1;
-                continue;
-            }
-            let belirtec = belirtec.to_ascii_lowercase();
+            let u_label = belirtec.bytes().any(|b| b >= 0x80);
+            let belirtec = belirtec.to_lowercase();
             let (tur, govde) = if let Some(g) = belirtec.strip_prefix('!') {
                 (Tur::Istisna, g)
             } else if let Some(g) = belirtec.strip_prefix("*.") {
@@ -209,15 +272,17 @@ impl Referans {
             } else {
                 (Tur::Olagan, belirtec.as_str())
             };
-            if govde.len() > 253 {
-                return None;
+            let etiketler: Vec<String> = govde.split('.').map(a_label).collect();
+            let gecerli = etiketler.join(".").len() <= 253
+                && etiketler.iter().all(|e| {
+                    (1..=63).contains(&e.len())
+                        && e.bytes()
+                            .all(|b| matches!(b, b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_'))
+                });
+            if !gecerli && u_label {
+                yok_sayilan += 1;
+                continue;
             }
-            let etiketler: Vec<String> = govde.split('.').map(str::to_string).collect();
-            let gecerli = etiketler.iter().all(|e| {
-                (1..=63).contains(&e.len())
-                    && e.bytes()
-                        .all(|b| matches!(b, b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_'))
-            });
             if !gecerli {
                 return None;
             }

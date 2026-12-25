@@ -1,5 +1,12 @@
 # Syntax karar günlüğü
 
+## K-578 — ASCII dışı kamu son eki kuralları (25 Aralık 2026)
+
+Kamu son eki listesindeki U-label kurallar A-label'a çevrilerek uygulanır.
+`idna` paketini doğrudan bağımlılık yapmak ve çevrilemeyen satırda dosyayı
+reddetmek seçilmedi. Core freeze sınıfı `security`dir; yeni sözdizimi, tanı ya
+da API yoktur.
+
 ## K-577 — Eylem transaction'ı gerçekten tamamlanır (25 Aralık 2026)
 
 PostgreSQL transaction'ındaki her okuma da kendi savepoint'ini taşır; yakalanan

@@ -78,7 +78,9 @@ ZORUNLU: Çalışma zamanı kaynak yürütülmeden dosyayı bir kez okur; okunam
 
 TANIMLI: `AD alanının kurumsal alanı` Metin verir: publicsuffix.org "en uzun eşleşen kural" algoritmasıyla (istisna `!` kazanır, joker `*.` bir etiket tüketir, eşleşme yoksa varsayılan `*`) bulunan kamu son eki artı bir etiket, küçük harfli ve sonda noktasız. ICANN ve PRIVATE bölümlerinin ikisi de kullanılır.
 
-TANIMLI: Ad geçersizse (boş etiket, baştaki nokta, 63 oktet üstü etiket, 253 oktet üstü ad, ASCII LDH/alt çizgi dışı karakter, U-label) ya da kamu son ekinin kendisiyse sonuç boş Metindir; ASCII dışı kural satırları yok sayılır.
+TANIMLI: Ad geçersizse (boş etiket, baştaki nokta, 63 oktet üstü etiket, 253 oktet üstü ad, ASCII LDH/alt çizgi dışı karakter, U-label) ya da kamu son ekinin kendisiyse sonuç boş Metindir.
+
+ZORUNLU (K-578): Listedeki ASCII dışı (U-label) kural etiketleri küçük harfe indirilir ve A-label'a (`xn--`, RFC 3492) çevrilerek ASCII kuralla aynı biçimde uygulanır; `*.` ve `!` anlamını korur. A-label'ı 63 oktete ya da kural gövdesi 253 oktete sığmayan ya da çevrim sonrası geçersiz kalan ASCII dışı satır yok sayılır; bozuk ASCII kural dosyayı reddeder. Unicode olağanlaştırması (NFC) yapılmaz.
 
 TANIMLI: İfade `dns` yetkinliği ister; proje `kamu_son_ekleri` bildirmemişse yürütme C034 ile durur. Sonuç IO izine `kurumsal_alan` olayı (`[ad]` → metin) olarak girer; replay listeyi gerektirmez.
 

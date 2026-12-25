@@ -103,6 +103,7 @@ const KIPLER: &[&str] = &[
     "smtp",
     "postgresql",
     "baglanti",
+    "kamu-son-ekleri",
     "cli",
     "lsp-uri",
     "lsp-utf16",
@@ -332,6 +333,7 @@ fn faz_kipi_kabul_eder(faz: &str, kip: &str) -> bool {
                 | "trace"
                 | "postgresql"
                 | "baglanti"
+                | "kamu-son-ekleri"
                 | "native-dosya-exdev"
                 | "native-dosya-okuma-penceresi"
                 | "native-dosya-okuma-izsiz-penceresi"
@@ -884,6 +886,26 @@ fn vakayi_calistir(vaka: &Vaka, kaynak: &str) -> Gozlem {
                     cikti,
                 },
                 Err(tani) => hata_gozle(tani, cikti),
+            }
+        }
+        "kamu-son-ekleri" => {
+            // K-578: liste, başlıktaki `# kamu-son-eki: <kural>` satırlarıdır.
+            let kurallar = kaynak
+                .lines()
+                .filter_map(|satir| satir.strip_prefix("# kamu-son-eki: "))
+                .collect::<Vec<_>>()
+                .join("\n");
+            let liste = dil::kamu_son_ekleri::KamuSonEkleri::ayristir(kurallar.as_bytes())
+                .unwrap_or_else(|neden| panic!("{}: {neden}", vaka.ad));
+            let mut io = ToplayanIo::yeni(Vec::new());
+            io.kamu_son_ekleri = Some(std::sync::Arc::new(liste));
+            match calistir_baglanmis_io_kodla(&program, &mut io) {
+                Ok(cikis) => Gozlem {
+                    tani: None,
+                    cikis,
+                    cikti: io.cikti,
+                },
+                Err(tani) => hata_gozle(tani, io.cikti),
             }
         }
         "baglanti" => {

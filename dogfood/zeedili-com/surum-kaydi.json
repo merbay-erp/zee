@@ -1,7 +1,7 @@
 {
   "schema": "zee-site-release-note-1",
-  "kayit": "25 Aralık 2026 — Eylem içinde yakalanan okuma hatası kaydı düşürmez (geliştirme)",
+  "kayit": "25 Aralık 2026 — Kurumsal alan hesabı ASCII dışı ekleri tanır (geliştirme)",
   "sayfa": "/belge/surumler/",
   "kaynak_sha256": "ecadcaf18842b1156eda853e5aeebaa521f135cce9336190f3cbeaca687ae6c5",
-  "surum_notlari_sha256": "4c992354340b20a49daa761c17e248e619ecb280785ed57df068df0d1c767375"
+  "surum_notlari_sha256": "80896a5f167071b4628105fb312419a04b90f510688847aa0b0ed247d76636e7"
 }

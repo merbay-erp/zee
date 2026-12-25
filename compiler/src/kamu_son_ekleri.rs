@@ -6,8 +6,9 @@
 //! kuralı her zaman kazanır, joker (`*.`) bir etiket daha tüketir, hiçbir
 //! kural eşleşmezse varsayılan `*` kuralı (tek etiket) geçerlidir. ICANN ve
 //! PRIVATE bölümlerinin ikisi de kullanılır (DMARC uygulamalarının yaygın
-//! seçimi). ASCII dışı (U-label) kural satırları ilk sürümde yok sayılır;
-//! sorgu adı da yalnız ASCII LDH etiketleri kabul eder (spec/31 §2).
+//! seçimi). ASCII dışı (U-label) kural etiketleri küçük harfe indirilip
+//! A-label'a (`xn--`, RFC 3492) çevrilir (K-578); çevrilemeyen satır yok
+//! sayılır. Sorgu adı yalnız ASCII LDH etiketleri kabul eder (spec/31 §2).
 use std::collections::HashSet;
 
 /// Kabul edilen en büyük dosya (bugünkü liste ~230 KiB).
@@ -40,11 +41,15 @@ impl KamuSonEkleri {
             if kural.is_empty() || kural.starts_with("//") {
                 continue;
             }
-            if !kural.is_ascii() {
+            let ascii = kural.is_ascii();
+            let kural = if ascii {
+                kural.to_ascii_lowercase()
+            } else if let Some(kural) = a_label_kurali(kural) {
+                kural
+            } else {
                 liste.yok_sayilan += 1;
                 continue;
-            }
-            let kural = kural.to_ascii_lowercase();
+            };
             let (kume, govde) = if let Some(govde) = kural.strip_prefix('!') {
                 (&mut liste.istisnalar, govde.to_string())
             } else if let Some(govde) = kural.strip_prefix("*.") {
@@ -53,6 +58,10 @@ impl KamuSonEkleri {
                 (&mut liste.kurallar, kural.clone())
             };
             if !gecerli_kural_govdesi(&govde) {
+                if !ascii {
+                    liste.yok_sayilan += 1;
+                    continue;
+                }
                 return Err(format!("{}. satırda geçersiz kural", no + 1));
             }
             kume.insert(govde);
@@ -70,7 +79,7 @@ impl KamuSonEkleri {
         self.kurallar.len() + self.jokerler.len() + self.istisnalar.len()
     }
 
-    /// Yok sayılan ASCII dışı kural satırı sayısı (açılış günlüğü için).
+    /// A-label'a çevrilemeyen ASCII dışı kural satırı sayısı.
     pub fn yok_sayilan(&self) -> usize {
         self.yok_sayilan
     }
@@ -140,6 +149,90 @@ fn olagan_ad(ad: &str) -> Option<String> {
     }
     let ad = ad.to_ascii_lowercase();
     ad.split('.').all(gecerli_etiket).then_some(ad)
+}
+
+/// ASCII dışı kuralın etiketlerini A-label'a çevirir; `!` ve `*` korunur.
+fn a_label_kurali(kural: &str) -> Option<String> {
+    let kucuk = kural.to_lowercase();
+    let (isaret, govde) = match kucuk.strip_prefix('!') {
+        Some(govde) => ("!", govde),
+        None => ("", kucuk.as_str()),
+    };
+    let mut etiketler = Vec::new();
+    for etiket in govde.split('.') {
+        etiketler.push(if etiket.is_ascii() {
+            etiket.to_string()
+        } else {
+            format!("xn--{}", punycode(etiket)?)
+        });
+    }
+    Some(format!("{isaret}{}", etiketler.join(".")))
+}
+
+const PUNY_TABAN: u32 = 36;
+const PUNY_EN_COK: u32 = 26;
+
+/// RFC 3492 §6.3 kodlaması. A-label en çok 63 oktettir; çıktı bunu aşacaksa
+/// `None` döner, böylece iş girdinin boyuyla karesel büyümez.
+fn punycode(etiket: &str) -> Option<String> {
+    const AZAMI: usize = 63 - "xn--".len();
+    let harfler: Vec<u32> = etiket.chars().take(AZAMI + 1).map(u32::from).collect();
+    if harfler.len() > AZAMI {
+        return None;
+    }
+    let mut cikti: String = etiket.chars().filter(char::is_ascii).collect();
+    let temel = cikti.len() as u32;
+    if temel > 0 {
+        cikti.push('-');
+    }
+    let (mut n, mut delta, mut egim, mut islenen) = (128u32, 0u32, 72u32, temel);
+    while (islenen as usize) < harfler.len() {
+        let sonraki = harfler.iter().copied().filter(|h| *h >= n).min()?;
+        delta = delta.checked_add((sonraki - n).checked_mul(islenen + 1)?)?;
+        n = sonraki;
+        for &harf in &harfler {
+            if harf < n {
+                delta = delta.checked_add(1)?;
+            } else if harf == n {
+                puny_sayisi(&mut cikti, delta, egim);
+                islenen += 1;
+                egim = puny_egimi(delta, islenen, islenen == temel + 1);
+                delta = 0;
+            }
+        }
+        delta = delta.checked_add(1)?;
+        n += 1;
+    }
+    (cikti.len() <= AZAMI).then_some(cikti)
+}
+
+/// RFC 3492 §3.3 değişken uzunluklu sayı: `delta`yı çıktıya ekler.
+fn puny_sayisi(cikti: &mut String, mut delta: u32, egim: u32) {
+    let rakam = |d: u32| char::from(b"abcdefghijklmnopqrstuvwxyz0123456789"[d as usize]);
+    let mut k = PUNY_TABAN;
+    loop {
+        let esik = k.saturating_sub(egim).clamp(1, PUNY_EN_COK);
+        if delta < esik {
+            cikti.push(rakam(delta));
+            return;
+        }
+        let kalan = delta - esik;
+        cikti.push(rakam(esik + kalan % (PUNY_TABAN - esik)));
+        delta = kalan / (PUNY_TABAN - esik);
+        k += PUNY_TABAN;
+    }
+}
+
+/// RFC 3492 §6.1 eğim uyarlaması.
+fn puny_egimi(delta: u32, islenen: u32, ilk: bool) -> u32 {
+    let mut delta = delta / if ilk { 700 } else { 2 };
+    delta += delta / islenen;
+    let mut tur = 0;
+    while delta > ((PUNY_TABAN - 1) * PUNY_EN_COK) / 2 {
+        delta /= PUNY_TABAN - 1;
+        tur += PUNY_TABAN;
+    }
+    tur + PUNY_TABAN * delta / (delta + 38)
 }
 
 #[cfg(test)]
@@ -292,10 +385,55 @@ blogspot.com
     }
 
     #[test]
-    fn ascii_disi_kural_yok_sayilir_bozuk_kural_reddedilir() {
+    fn punycode_rfc_3492_vektorleri() {
+        for (u, a) in [
+            ("bücher", "bcher-kva"),
+            ("公司", "55qx5d"),
+            ("العربية", "mgbcd4a2b0d2b"),
+            ("中文网", "fiq228c5hs"),
+            ("рф", "p1ai"),
+            ("người", "ngi-28a9548a"),
+            ("3年b組金八先生", "3b-ww4c5e180e575a65lsy2b"),
+            ("そのスピードで", "d9juau41awczczp"),
+        ] {
+            assert_eq!(punycode(u).as_deref(), Some(a), "{u}");
+        }
+        assert_eq!(punycode(&"é".repeat(64)), None);
+    }
+
+    /// K-578: U-label kuralı, eşleniği A-label kural olmadan da uygulanır.
+    #[test]
+    fn u_label_kural_a_label_adla_eslesir() {
+        let l =
+            KamuSonEkleri::ayristir("cn\n公司.cn\n*.Ålesund.no\n!şehir.Ålesund.no\n".as_bytes())
+                .unwrap();
+        assert_eq!((l.kural_sayisi(), l.yok_sayilan()), (4, 0));
+        assert_eq!(l.kurumsal_alan("xn--55qx5d.cn"), "");
+        assert_eq!(l.kurumsal_alan("a.xn--55qx5d.cn"), "a.xn--55qx5d.cn");
+        assert_eq!(l.kurumsal_alan("x.b.xn--55qx5d.cn"), "b.xn--55qx5d.cn");
+        assert_eq!(
+            l.kurumsal_alan("d.c.xn--lesund-hua.no"),
+            "d.c.xn--lesund-hua.no"
+        );
+        assert_eq!(
+            l.kurumsal_alan("d.xn--ehir-45a.xn--lesund-hua.no"),
+            "xn--ehir-45a.xn--lesund-hua.no"
+        );
+    }
+
+    #[test]
+    fn cevrilemeyen_kural_yok_sayilir_bozuk_kural_reddedilir() {
         let l = liste();
-        assert_eq!(l.yok_sayilan(), 1);
+        // `公司.cn` ile `xn--55qx5d.cn` aynı kuraldır.
+        assert_eq!(l.yok_sayilan(), 0);
         assert_eq!(l.kural_sayisi(), 20);
+        let uzun = format!("com\n{}.com\n公司..cn\n", "é".repeat(64));
+        assert_eq!(
+            KamuSonEkleri::ayristir(uzun.as_bytes())
+                .unwrap()
+                .yok_sayilan(),
+            2
+        );
         for bozuk in ["a..b\n", "*.\n", "!\n", "a.*.b\n", "-x/y\n"] {
             assert!(
                 KamuSonEkleri::ayristir(bozuk.as_bytes()).is_err(),

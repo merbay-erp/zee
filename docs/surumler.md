@@ -5,6 +5,14 @@
 Her sürüm: ne eklendi, ne değişti, neyin sözü verildi. Kırıcı değişiklik
 sessizce yapılamaz (master plan bölüm 23) — burada duyurulur.
 
+## 25 Aralık 2026 — Kurumsal alan hesabı ASCII dışı ekleri tanır (geliştirme)
+
+**Güvenlik düzeltmesi (GB-243).** `alanının kurumsal alanı`, kamu son eki
+listesindeki ASCII dışı ekleri artık atlamaz; `xn--` ile yazılan adlarda doğru
+sonucu verir. Önceki sürümlerde bu eklerin altındaki iki ayrı alan aynı kuruma
+ait görünebiliyor, e-posta gönderen denetimi (DMARC gevşek hizası) bu eklerde
+zayıf kalıyordu. `com.tr` gibi ASCII ekler etkilenmez (K-578). **Göç:** gerekmez.
+
 ## 25 Aralık 2026 — Eylem içinde yakalanan okuma hatası kaydı düşürmez (geliştirme)
 
 **Doğruluk düzeltmesi (GB-242).** Bir eylem ya da istek PostgreSQL'e yazdıktan
