@@ -29,6 +29,10 @@ taşır. Uygulama öncesinde başka bağlantılar açılıyorsa `--skip-connecti
 hedef transaction'dan önceki COMMIT'ler için `--skip-commits N` kullanılabilir;
 değerler gözleme dayanmadan tahmin edilmez.
 
+Hedef yalnız iki exact metindir: çıplak `COMMIT` ve runtime'ın K-577'den beri
+gönderdiği `SAVEPOINT zee_commit; COMMIT` batch'i ([ADR-060](../adr/060-postgresql-adaptor-siniri.md)).
+SAVEPOINT reddedilirse COMMIT çalışmaz; bu yanıt başarı kanıtı sayılmaz.
+
 `--application` startup'taki exact test application kimliğini isteğe bağlı
 olarak doğrular. Başlangıç protokolü yalnız plaintext PostgreSQL 3'tür;
 SSLRequest reddedilir. Startup en fazla 64 KiB, frame en fazla 32 MiB;

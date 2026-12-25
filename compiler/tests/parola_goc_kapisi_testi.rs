@@ -7,7 +7,7 @@ fn parola_goc_kapisi_ve_commit_proxy_negatifleri_atlanamaz() {
     let depo = Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap();
     for (dosya, vaka_sayisi) in [
         ("scripts/tests/parola-goc-ci-test.py", 13),
-        ("scripts/tests/postgresql-commit-proxy-test.py", 10),
+        ("scripts/tests/postgresql-commit-proxy-test.py", 11),
     ] {
         let sonuc = Command::new("python3")
             .arg("-I")
