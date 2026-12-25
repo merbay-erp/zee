@@ -321,7 +321,7 @@ fn form_ciftleri(kaynak: &str) -> impl Iterator<Item = (&str, &str)> {
 pub fn istek_formunda_ayrilmis_alan(kaynak: &str) -> bool {
     form_ciftleri(kaynak.trim())
         .filter_map(|(ad, _)| url_coz(ad).ok())
-        .any(|ad| crate::http_istegi::ayrilmis_alan_adi(&ad))
+        .any(|ad| crate::kodlama::ayrilmis_alan_adi(&ad))
 }
 
 /// Yüzde-kodlamayı ve formdaki artıyı strict UTF-8 olarak çözer. Ham NUL HTTP

@@ -61,6 +61,8 @@ mod posta;
 #[path = "cli/systemd_bildirim.rs"]
 mod systemd_bildirim;
 mod web_cok_parcali;
+#[path = "cli/web_govdesi.rs"]
+mod web_govdesi;
 #[path = "cli/web_isci_grubu.rs"]
 mod web_isci_grubu;
 #[cfg(unix)]
@@ -2811,7 +2813,7 @@ impl GercekIo {
                     form_butcesi,
                 )
             } else {
-                web_yukleme::web_govdesini_oku(
+                web_govdesi::web_govdesini_oku(
                     akis,
                     &self.kok,
                     baslik,
@@ -3850,7 +3852,7 @@ fn govde_zarfini_denetle(
     // spec/26: her gövde türünde sorgu da istemci girdisidir.
     let sorgu = baslik.hedef().split_once('?').map_or("", |ikili| ikili.1);
     if dil::yorumlayici::istek_formunda_ayrilmis_alan(sorgu) {
-        return Err(web_yukleme::ayrilmis_alan_reddi(akis, head, https));
+        return Err(web_govdesi::ayrilmis_alan_reddi(akis, head, https));
     }
     let icerik_turleri = baslik.baslik_degerleri("Content-Type");
     if icerik_turleri.len() > 1 {

@@ -135,14 +135,6 @@ impl<'a> HttpIstegi<'a> {
     }
 }
 
-/// spec/26: bu önekle başlayan alan adlarını yalnız çalışma zamanı yazar.
-pub const AYRILMIS_ALAN_ONEKI: &str = "yukleme_";
-
-/// İstemcinin verdiği alan adı ayrılmış önekle mi başlıyor.
-pub fn ayrilmis_alan_adi(ad: &str) -> bool {
-    ad.starts_with(AYRILMIS_ALAN_ONEKI)
-}
-
 pub fn govde_metni(baytlar: &[u8]) -> Result<&str, HttpIstekHatasi> {
     if baytlar.contains(&0) {
         return Err(HttpIstekHatasi::yeni("HTTP gövdesi NUL baytı taşıyamaz"));
