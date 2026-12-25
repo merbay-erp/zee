@@ -1,5 +1,12 @@
 # Syntax karar günlüğü
 
+## K-576 — v1.2.0 yayımlandı (25 Aralık 2026)
+
+Üçüncü kararlı sürüm yayımlandı; K-561 güvenlik düzeltmesini taşır. Üretimde
+GitHub iki kez macOS makinesi vermedi; yalnız iptal edilen işler yinelendi
+(K-519) ve küme üçüncü denemede mühürlendi. Yayın işi ilk denemede geçti.
+Kaynak ağacı `1.3.0-dev` serisine geçti. Dil yüzeyinde değişiklik yok.
+
 ## K-562 — v1.2.0 hazırlığı (25 Aralık 2026)
 
 Sahip kararı: sıradaki kararlı sürüm `v1.2.0`dır. Gerekçe K-561 güvenlik

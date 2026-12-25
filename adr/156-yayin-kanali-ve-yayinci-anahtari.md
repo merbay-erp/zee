@@ -249,6 +249,15 @@ edilmiyordu (AUD-004). Dönüşüm artık Bash içinde yapılır. Önkoşul Bash
 OpenSSL 3'tür; onaltılık olmayan alan açık `RET` iletisiyle reddedilir.
 Windows'ta uçtan uca doğrulama bu değişiklikte sınanmadı.
 
+## K-576 · 25 Aralık 2026 · Üçüncü canlı yayın
+
+`v1.2.0` aynı zincirle yayımlandı. macOS makinesi iki denemede verilmedi;
+yalnız iptal edilen işler yinelendi ve küme üçüncü denemede mühürlendi.
+Yayın işi ilk denemede geçti. Etiketten önce master kabulü bir kez durdu:
+CI'da yalnız bir iş yinelendiği için ölçüm raporunun deneme numarası koşunun
+numarasından geride kalmıştı. İlgili iş yinelendi, iki eski rapor yedeklenip
+silindi ve kabul geçti. Kısmi yinelemenin kabulle uyumu açık iştir.
+
 ## K-555 · 24 Aralık 2026 · İkinci canlı yayın
 
 `v1.1.0` aynı zincirle yayımlandı. Üretimde macOS makinesi üç denemede

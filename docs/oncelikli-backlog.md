@@ -1,8 +1,18 @@
 # zee — V1 öncesi öncelikli mühendislik backlog'u
 
+## K-576 · 25 Aralık 2026 · v1.2.0 yayımlandı
+
+**Kapandı.** `v1.2.0` (`bda81a34`) [yayımlandı](https://github.com/merbay-erp/zee/releases/tag/v1.2.0); yayın değişmezdir ve
+yayın sonrası doğrulama geçti. Kanıt [kararlı V1 kaydındadır](kararli-v1-kanitlari.md).
+Geliştirme hattı aynı değişiklikte `1.3.0-dev` serisine geçti (ADR-064).
+Üretim koşusu macOS makinesi verilmediği için üç deneme sürdü; kaynakta
+kusur bulunmadı. **Açık kalan:** CI'da tek işin yinelenmesi master kabulünü
+durduruyor; ölçüm raporunun deneme numarası koşununkinden geride kalıyor.
+Kabul betiği ya da runbook bu durumu ele almalı.
+
 ## K-562 · 25 Aralık 2026 · v1.2.0 hazırlığı
 
-**Açık.** Sahip kararıyla sıradaki kararlı sürüm `v1.2.0`dır. İlk gerekçe
+**Kapandı (K-576).** Sahip kararıyla sıradaki kararlı sürüm `v1.2.0`dır. İlk gerekçe
 K-561 güvenlik düzeltmesidir (GB-241); `v1.0.5` ve `v1.1.0` etkilenir.
 `v1.1.0`dan sonra yeni yüzeyler de eklendi (K-545, K-546, K-548, K-552);
 [public API politikası](public-api-politikasi.md) gereği sürüm yama değil
