@@ -11,6 +11,9 @@ davranışı değişmez. Kalan adımlar yeni kaynakta baştan alınır: RC kampa
 ve kapı, prova, etiket yetkisi, üç sistem raporu ve yayın onayı. Etiket ve
 yayın onayı sahibindir.
 
+Sahip 25 Aralık 2026'da K-502, K-494, K-499 ve K-503 kapsamını `v1.2.0` için
+aynen onayladı. Riskler açık kalır; muafiyetler başarılı test sayılmaz.
+
 ## K-561 · 24 Aralık 2026 · Ayrılmış yükleme alanları her giriş yolunda
 
 **KAPANDI (yerel dal).** İç inceleme bulgusu (GB-241): ayrılmış yükleme

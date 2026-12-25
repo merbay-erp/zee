@@ -1,5 +1,13 @@
 # Syntax karar günlüğü
 
+## K-562 — v1.2.0 hazırlığı (25 Aralık 2026)
+
+Sahip kararı: sıradaki kararlı sürüm `v1.2.0`dır. Gerekçe K-561 güvenlik
+düzeltmesidir; `v1.1.0`dan sonra eklenen e-posta ve TLS yüzeyleri nedeniyle
+yama sürümü seçilmedi. K-502, K-494, K-499 ve K-503 kapsamı `v1.2.0` için
+aynen taşınır. Muafiyetler başarılı test sayılmaz. Dil yüzeyinde yeni
+sözdizimi yok.
+
 ## K-561 — Ayrılmış yükleme alanları istemciden gelemez (24 Aralık 2026)
 
 [spec/26](../spec/26-binary-yukleme-ve-dosya-yasam-dongusu.md) uyarınca
