@@ -294,6 +294,12 @@ okumayı reddeder, `KAPANMAZ` sonraki savepoint komutlarını da reddeder. Çık
 varsa C021/C027 kodu ve `kalıcı=<satır>` eklenir. Gerçek sunucu kanıtı
 [TLS kapısındadır](postgresql-tls-ci.md).
 
+## Kamu son ekleri kipi (K-578)
+
+`runtime` fazındaki `kamu-son-ekleri` kipi kamu son eki listesini kaynağın
+`# kamu-son-eki: <kural>` yorum satırlarından kurar ve programı hermetik
+`ToplayanIo` ile koşar.
+
 ## SMTP security kipi (K-236/K-237/K-252/K-371)
 
 `smtp`, `security` fazına aittir. Kaynakta tam bir `# smtp-vaka: auth-echo`
