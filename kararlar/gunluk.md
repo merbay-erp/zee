@@ -1,5 +1,12 @@
 # Syntax karar günlüğü
 
+## K-580 — v1.2.1 hazırlığı (25 Aralık 2026)
+
+Sahip kararı: sıradaki kararlı sürüm `v1.2.1`dir. Gerekçe K-577 ve K-578
+düzeltmeleridir. `v1.2.0`dan sonra yeni yüzey eklenmediği için küçük sürüm
+seçilmedi. K-502, K-494, K-499 ve K-503 kapsamı `v1.2.1` için aynen taşınır.
+Muafiyetler başarılı test sayılmaz. Dil yüzeyinde yeni sözdizimi yok.
+
 ## K-578 — ASCII dışı kamu son eki kuralları (25 Aralık 2026)
 
 Kamu son eki listesindeki U-label kurallar A-label'a çevrilerek uygulanır.

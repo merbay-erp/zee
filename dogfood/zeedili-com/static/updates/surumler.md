@@ -5,6 +5,81 @@
 Her sürüm: ne eklendi, ne değişti, neyin sözü verildi. Kırıcı değişiklik
 sessizce yapılamaz (master plan bölüm 23) — burada duyurulur.
 
+## 25 Aralık 2026 — v1.2.1 hazırlanıyor (geliştirme)
+
+Kaynak ağacı 1.2.1'e geçti. `v1.2.1`, `v1.2.0`dan sonra birleşen üç düzeltmeyi
+taşıyacak:
+
+- **PostgreSQL kayıtları (GB-242).** Eylem içinde yakalanan bir okuma hatası
+  önceki kayıtları artık düşürmez; kalıcı olamayan eylem başarı bildirmez.
+- **Güvenlik düzeltmesi (GB-243).** E-posta gönderen denetiminin kullandığı
+  kurumsal alan hesabı ASCII dışı ekleri de tanır.
+- **Tarih hesabı.** Sayı sınırını aşan sonuç yanlış değer yerine C002 verir.
+
+İlk iki kusur `v1.0.5`, `v1.1.0` ve `v1.2.0`da vardır. PostgreSQL'e yazan
+uygulamalar yayımlanınca güncellensin. Yeni yüzey yoktur, bu yüzden yama
+sürümüdür. **Göç:** gerekmez. Ayrıntı aşağıdaki kayıtlardadır. Etiket henüz
+atılmadı; yayımlanana kadar indirilebilir son sürüm v1.2.0'dır.
+
+Site kaynağında geliştirici araçları bölümü hazırlığı gösterir, playground
+1.2.1 kaynağından yeniden üretildi ve sürüm notlarının indirilebilir kopyası
+yenilendi. Canlı site yayından sonra güncellenir.
+
+## 25 Aralık 2026 — Kurumsal alan hesabı ASCII dışı ekleri tanır (geliştirme)
+
+**Güvenlik düzeltmesi (GB-243).** `alanının kurumsal alanı`, kamu son eki
+listesindeki ASCII dışı ekleri artık atlamaz; `xn--` ile yazılan adlarda doğru
+sonucu verir. Önceki sürümlerde bu eklerin altındaki iki ayrı alan aynı kuruma
+ait görünebiliyor, e-posta gönderen denetimi (DMARC gevşek hizası) bu eklerde
+zayıf kalıyordu. `com.tr` gibi ASCII ekler etkilenmez (K-578). **Göç:** gerekmez.
+
+## 25 Aralık 2026 — Eylem içinde yakalanan okuma hatası kaydı düşürmez (geliştirme)
+
+**Doğruluk düzeltmesi (GB-242).** Bir eylem ya da istek PostgreSQL'e yazdıktan
+sonra yapılan `okumayı dene` hata verir ve program bu hatayı yakalarsa önceki
+kayıtlar artık korunur. Önceki sürümlerde eylem başarılı bitmiş görünürken bu
+kayıtlar geri alınabiliyordu. Kayıtlar kalıcı olamadıysa eylem artık başarı
+bildirmez, C021 verir (K-577).
+
+PostgreSQL kullanan ve bir eylemde yazmadan sonra okuyan uygulamalar etkilenir.
+Düzeltmeyi taşıyan sürüm çıkana kadar bu okumayı `N saniye içinde` bloğuna alın.
+**Göç:** gerekmez.
+
+## 25 Aralık 2026 — Çok uzak tarihlerde taşma hatası (geliştirme)
+
+`gün sonrası` ve `arasındaki günler` sonucu sayı sınırına sığmadığında program
+artık C002 hatasıyla durur. Önceki sürümler bu durumda hata vermeden yanlış
+tarih ya da gün sayısı yazıyordu (K-572). Yalnız milyarlarca yıl ötedeki
+tarihler etkilenir; gerçek takvim hesaplarının sonucu değişmez. **Göç:** gerekmez.
+
+## 25 Aralık 2026 — v1.2.0 yayımlandı (yayın)
+
+[v1.2.0](https://github.com/merbay-erp/zee/releases/tag/v1.2.0) yayımlandı. Linux x86_64, macOS arm64 ve Windows x86_64 için
+imzalı paketler, özet dosyası ve yayın makbuzu aynı sayfadadır. Paketler
+Ubuntu 24.04, Windows 10 22H2 ve macOS 15 sanal makinelerinde kuruldu,
+çalıştırıldı ve kaldırıldı; fiziksel cihaz kanıtı yoktur. `dil sürüm` çıktısı
+`1.2.0` ve `stable` gösterir.
+
+**Güvenlik düzeltmesi içerir (GB-241).** `v1.0.5` ve `v1.1.0` etkilenir.
+Dosya yükleme rotası olan uygulamalar `v1.2.0`'a geçsin: yeni paketi kurun,
+uygulamayı yeni `dil` ile yeniden başlatın. Eski sürümler yayında kalır ama
+bu düzeltmeyi taşımaz.
+
+Sürüm ayrıca e-posta hatasının türünü ve aşamasını, `?starttls=required`
+seçeneğini, yerel e-posta testleri için sınama sertifikasını ve HTTPS reddinin
+nedenini getirir. Ayrıntı aşağıdaki 24 Aralık kayıtlarındadır.
+
+**Göç:** `yukleme_` ile başlayan kendi alan adınız varsa adını değiştirin.
+E-posta hatasında `hatanın sınıfı` `geçici` ise yeniden gönderen programda
+kalıcı ret ve belirsiz teslim artık yeniden gönderilmez. Başka değişiklik
+gerekmez. Katılımcı oturumları, fiziksel Windows denemesi ve bağımsız güvenlik
+incelemeleri açık kalır.
+
+Yayın doğrulandıktan sonra site `v1.2.0`'a çevrildi ve geliştirme hattı
+`1.3.0-dev` serisine geçti: kaynaktan derlenen etiketsiz ikili `1.3.0-dev` ve
+`beta` gösterir. VS Code eklentisi 0.2.0, `v1.2.0` paketinin macOS arm64
+`dillsp` ikilisiyle sınandı.
+
 ## 25 Aralık 2026 — v1.2.0 hazırlanıyor (geliştirme)
 
 Kaynak ağacı 1.2.0'a geçti. `v1.2.0`, `v1.1.0`dan sonra birleşen değişiklikleri

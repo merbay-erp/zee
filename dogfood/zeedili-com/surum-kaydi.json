@@ -1,7 +1,7 @@
 {
   "schema": "zee-site-release-note-1",
-  "kayit": "25 Aralık 2026 — Kurumsal alan hesabı ASCII dışı ekleri tanır (geliştirme)",
+  "kayit": "25 Aralık 2026 — v1.2.1 hazırlanıyor (geliştirme)",
   "sayfa": "/belge/surumler/",
-  "kaynak_sha256": "ecadcaf18842b1156eda853e5aeebaa521f135cce9336190f3cbeaca687ae6c5",
-  "surum_notlari_sha256": "80896a5f167071b4628105fb312419a04b90f510688847aa0b0ed247d76636e7"
+  "kaynak_sha256": "8bdac4f78f35bf0f64e08d0ce2ff5d42f1646f346244140ecb890ca2fa8407b6",
+  "surum_notlari_sha256": "f36d30f8fec7c59d1abb0cc8c9ba13fc8de443ed7ae7ea3c6172c1b60c25d643"
 }

@@ -5,6 +5,26 @@
 Her sürüm: ne eklendi, ne değişti, neyin sözü verildi. Kırıcı değişiklik
 sessizce yapılamaz (master plan bölüm 23) — burada duyurulur.
 
+## 25 Aralık 2026 — v1.2.1 hazırlanıyor (geliştirme)
+
+Kaynak ağacı 1.2.1'e geçti. `v1.2.1`, `v1.2.0`dan sonra birleşen üç düzeltmeyi
+taşıyacak:
+
+- **PostgreSQL kayıtları (GB-242).** Eylem içinde yakalanan bir okuma hatası
+  önceki kayıtları artık düşürmez; kalıcı olamayan eylem başarı bildirmez.
+- **Güvenlik düzeltmesi (GB-243).** E-posta gönderen denetiminin kullandığı
+  kurumsal alan hesabı ASCII dışı ekleri de tanır.
+- **Tarih hesabı.** Sayı sınırını aşan sonuç yanlış değer yerine C002 verir.
+
+İlk iki kusur `v1.0.5`, `v1.1.0` ve `v1.2.0`da vardır. PostgreSQL'e yazan
+uygulamalar yayımlanınca güncellensin. Yeni yüzey yoktur, bu yüzden yama
+sürümüdür. **Göç:** gerekmez. Ayrıntı aşağıdaki kayıtlardadır. Etiket henüz
+atılmadı; yayımlanana kadar indirilebilir son sürüm v1.2.0'dır.
+
+Site kaynağında geliştirici araçları bölümü hazırlığı gösterir, playground
+1.2.1 kaynağından yeniden üretildi ve sürüm notlarının indirilebilir kopyası
+yenilendi. Canlı site yayından sonra güncellenir.
+
 ## 25 Aralık 2026 — Kurumsal alan hesabı ASCII dışı ekleri tanır (geliştirme)
 
 **Güvenlik düzeltmesi (GB-243).** `alanının kurumsal alanı`, kamu son eki
