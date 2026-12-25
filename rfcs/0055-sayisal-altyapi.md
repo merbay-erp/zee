@@ -1,12 +1,13 @@
 # RFC-0055 — Sayısal altyapı: ikilik kayan nokta, tipli diziler ve sayısal ilkeller
 
-- **Durum:** **taslak** (23 Aralık 2026). Kabul edilmedi; üretim kaynağında
-  değişiklik yok. Bu belge yalnız tasarım önerisidir: burada anlatılan
-  türlerin, işlevlerin ve yazımların hiçbiri derleyicide yoktur. Core freeze
-  ([ADR-059](../adr/059-paket-sahipligi-ve-core-freeze.md)) sürüyor; kabul ve
-  freeze yolu proje sahibinin ayrı kararını ister.
-- **Tarih:** 23 Aralık 2026
-- **İş:** K numarası yok; kabulde verilir.
+- **Durum:** **taslak; tasarım kararları verildi, gerçekleme başlamadı**
+  (25 Aralık 2026). Proje sahibi on üç kararı verdi ([Kararlar](#kararlar)).
+  Üretim kaynağında değişiklik yok: burada anlatılan türlerin, işlevlerin ve
+  yazımların hiçbiri derleyicide yoktur. Core freeze
+  ([ADR-059](../adr/059-paket-sahipligi-ve-core-freeze.md)) sürüyor. Uygulama
+  sırasını proje sahibi ayrıca belirler.
+- **Tarih:** 23 Aralık 2026; kararlar 25 Aralık 2026
+- **İş:** K numarası yok; gerçekleme başlarken verilir.
 - **İlgili belgeler:** [ADR-029](../adr/029-ondalik-binary-float-siniri.md),
   [spec/16](../spec/16-keyfi-hassasiyetli-ondalik.md),
   [spec/22](../spec/22-deterministik-io-profili.md),
@@ -16,7 +17,8 @@
   [ADR-059](../adr/059-paket-sahipligi-ve-core-freeze.md) (core freeze)
 - **Kaynak:** proje sahibinin 22 Aralık 2026 kurucu kararı ve bir ürünün
   sayısal altyapı talebi.
-- **Freeze sınıfı:** belirlenmedi. Bkz. [Freeze yolu](#freeze-yolu).
+- **Freeze sınıfı:** dilim başına `dogfood-change`. Bkz.
+  [Freeze yolu](#freeze-yolu).
 
 ## Özet
 
@@ -82,7 +84,7 @@ Yeni metin önerisi: "İkilik kayan nokta, `Ondalık`tan kesin ayrı iki kullan�
 türü olarak bulunur. `Ondalık` ile bu türler arasında ve bu türlerin kendi
 arasında örtük dönüşüm YASAKTIR."
 
-Kabulde yeni bir ADR yazılır, ADR-029 "kısmen değiştirildi" notu alır,
+Gerçeklemeyle birlikte yeni bir ADR yazılır, ADR-029 "kısmen değiştirildi" notu alır,
 spec/16'nın "FFI ve binary float sınırı" bölümü güncellenir.
 `ffi_sinir_testi.rs` içindeki "envanterde binary float yok" beklentisi "örtük
 FFI bağı yok" beklentisine çevrilir; onluk aritmetiğin kesin kaldığını sınayan
@@ -90,12 +92,12 @@ kısım değişmez.
 
 ## 2. Tür adları ve sabit yazımı
 
-**Öneri:** `Kayan32` (binary32) ve `Kayan64` (binary64). "Kayan nokta"
+**Karar:** `Kayan32` (binary32) ve `Kayan64` (binary64). "Kayan nokta"
 Türkçede yerleşik terimdir; sayı eki genişliği gizlemez.
 
 | Aday | Değerlendirme |
 |---|---|
-| `Kayan32` / `Kayan64` | önerilen |
+| `Kayan32` / `Kayan64` | seçilen |
 | `Float32` / `Float64` | Türkçe değil; dilin ad düzenine aykırı |
 | `Gerçek32` / `Gerçek64` | eski `GerçekSayı` taslağını çağrıştırır; kayan nokta gerçek sayı değildir |
 | `Kesir32` / `Kesir64` | rasyonel sayı sanılabilir |
@@ -105,7 +107,7 @@ bağlamından örtük dönüşüm doğmamalı.
 
 | Seçenek | Örnek | Not |
 |---|---|---|
-| A. Ön sözcük | `oran kayan 3,14 olsun` · `oran kayan32 3,14 olsun` | önerilen; `kayan` tek başına `Kayan64` |
+| A. Ön sözcük | `oran kayan 3,14 olsun` · `oran kayan32 3,14 olsun` | seçilen; `kayan` tek başına `Kayan64` |
 | B. Son ek | `3,14k` · `3,14k32` | sözcük çözümleyicide yeni sayı biçimi; Türkçe okunmaz |
 | C. Yalnız dönüşüm | `pi 3,14 olsun` · `oran pinin kayan64 yaklaşığı olsun` | grammar değişmez; her sabit iki satır |
 
@@ -116,15 +118,15 @@ Sonlu temsil edilemeyecek kadar büyük sabit derleme hatasıdır. Üslü yazım
 `kayan sayı değil`.
 
 Bu, grammar değişikliğidir ve core freeze'in "çok yüksek eşik" kuralına
-girer. Proje sahibinin kararı gerekir; C seçeneği grammar'a dokunmayan
-yedektir.
+girer. Proje sahibi A seçeneğini seçti; yazım, A diliminin kendi kanıtıyla
+girer.
 
 ## 3. Dönüşümler
 
 Örtük dönüşüm yoktur. `Kayan` bir değer `Ondalık`, `TamSayı` ya da öbür
 `Kayan` türüyle aynı işlemde kullanılırsa derleme hatasıdır (yeni tanı kodu).
 
-| Yön | Önerilen yazım | Sonuç | Kayıp |
+| Yön | Yazım | Sonuç | Kayıp |
 |---|---|---|---|
 | `Ondalık` → `Kayan64` | `değerin kayan64 yaklaşığı` | `Kayan64` | kayıplı; en yakına yuvarlar, taşarsa sonsuz |
 | `Ondalık` → `Kayan32` | `değerin kayan32 yaklaşığı` | `Kayan32` | kayıplı |
@@ -140,19 +142,20 @@ yedektir.
 - Sonlu her ikilik değer tam bir onluk açılıma sahiptir; `Kayan` → `Ondalık`
   bu yüzden kesindir. `Kayan64` için açılım 767 anlamlı haneye kadar çıkabilir.
 - Kısa gösterim ayrı bir işlemdir: `değerin kısa ondalığı`, aynı `Kayan`
-  değerine geri dönen en kısa onluk sayıyı verir. Kesin değer değildir; adı
-  bunu söylemelidir (ad açık karardır).
+  değerine geri dönen en kısa onluk sayıyı verir. Kesin değer değildir; ad
+  bunu `kısa` sözcüğüyle söyler. Bu yazım bugün hiçbir kalıba düşmez;
+  derleyici onu S015 ile reddeder.
 - Sonlu olmayan değerin `Ondalık`a çevrilmesi sessizce dönmez; ADR-029
   madde 4 uyarınca `Sonuç` hatasıdır.
 
 ### İşaret ve büyüklük ilkelleri
 
 `0 − x` eksi sıfırı doğru üretmez (`+0`dan `+0` çıkar). Bu yüzden üç işlem
-bit düzeyinde tanımlı ilkel olarak önerilir: `değerin eksilisi` (işaret
+bit düzeyinde tanımlı ilkel olur: `değerin eksilisi` (işaret
 bitini çevirir), `değerin mutlak değeri` (işaret bitini siler) ve iki değerin
 `küçüğü` / `büyüğü`. Son ikisinde `sayı değil` ve işaretli sıfır davranışı
 IEEE 754-2019 `minimum`/`maximum` tanımıyla yazılır. Görüş veren ürün bunları
-şart saymadı; doğruluk gerekçesiyle öneride tutuluyor.
+şart saymadı; doğruluk gerekçesiyle kabul edildi.
 
 ## 4. IEEE 754 davranışı
 
@@ -219,7 +222,7 @@ n ağırlıkların öğe sayısı olsun                 # TamSayı
 - **Dilim:** `dizinin 10 dan 20 ye dilimi` sınır denetimli, sahibine bağlı
   bir görünümdür; kopyalamaz. Görünüm üzerinden yazma sahibine yazar. Sahip
   yaşadıkça geçerlidir; ömür kuralı gerçeklemede `Liste` ve değer semantiğiyle
-  birlikte netleştirilir (açık soru).
+  birlikte, ödünç tasarımında netleştirilir.
 - **Kopya:** `dizinin kopyası` açık işlemdir. Atama ve işleme geçirmenin
   semantiği aşağıda "Bileşim ve değer semantiği"ndedir.
 - Dizi sözlük anahtarı ya da `göre` konusu olamaz.
@@ -250,12 +253,16 @@ girer. Üç yol var:
 | B. Açık ödünç | İşlem parametresi "yerinde değiştirilecek" diye işaretlenir; çağrı boyunca kopyasız, dönüşte sahibine yazılmış sayılır (liste gezmesindeki değer-sonuç imlecinin genellemesi) | yeni bildirim biçimi; örtüşen iki ödünç yasaklanmalı |
 | C. Başvuru türü | Dizi paylaşılan kimlik taşır; kopya açıktır | spec/05'in temel sözü bu tür için kalkar; eşzamanlı görevlerde yarış kuralları gerekir |
 
-**Öneri: B.** Gözlenen davranış değer semantiğiyle tutarlı kalır (çağrı
+**Karar: B, yalnız yön olarak.** Gözlenen davranış değer semantiğiyle tutarlı kalır (çağrı
 bitince sonuç sahibinde görünür), kopya yapılmaz, paylaşılan kimlik doğmaz.
 Salt okunur geçirmede kopya hiçbir yolda gerekmez; gerçekleme bunu
 gözlenemeyen bir iyileştirme olarak yapabilir. Bu karar yapı alanı, liste
-öğesi ve dilim ömrü sorularını da belirler; hepsi birlikte tasarlanmalıdır ve
-bu taslağın en az olgun bölümüdür.
+öğesi ve dilim ömrü sorularını da belirler. Bildirim biçimi, örtüşme kuralı
+ve dilim ömrü burada kesinleşmedi; ayrı bir tasarımla kesinleşir ve o tasarım
+olmadan B dilimi başlamaz.
+
+Bileşim kararı: dizi `Sonuç` değeri olabilir. Yapı alanı olabilmesi ödünç
+tasarımıyla birlikte gelir. Liste öğesi olabilmesi sonraya bırakıldı.
 
 Görüş veren ürün B yolunu yeterli buldu: paylaşılan dizi yerine tek bir
 değer deposu, tek bir gradyan deposu ve konum numaraları tutan bir işlem
@@ -288,7 +295,7 @@ algoritma değil, temsil değişimidir.
 İstenen yedi işlev: üstel, doğal logaritma, karekök, tanh, sinüs, kosinüs,
 kuvvet. Her biri `Kayan32` ve `Kayan64` için ayrı tanımlıdır.
 
-| İşlev | Önerilen yazım | Hata sınırı hedefi |
+| İşlev | Yazım (öneri) | Hata sınırı hedefi |
 |---|---|---|
 | karekök | `değerin karekökü` | doğru yuvarlanmış (IEEE zorunlu kılar) |
 | üstel | `değerin üsteli` | ≤ 1 ULP |
@@ -297,7 +304,7 @@ kuvvet. Her biri `Kayan32` ve `Kayan64` için ayrı tanımlıdır.
 | sinüs / kosinüs | `açının sinüsü` · `açının kosinüsü` (radyan) | ≤ 1 ULP |
 | kuvvet | `tabanın üsse kuvveti` | ≤ 1 ULP |
 
-**Öneri: platform kitaplığı kullanılmaz.** İşlevler derleyiciyle gelen,
+**Karar: platform kitaplığı kullanılmaz.** İşlevler derleyiciyle gelen,
 yalnız temel dört işlem ve karekök kullanan taşınabilir bir gerçeklemeyle
 verilir. Böylece sonuç bütün desteklenen platformlarda bit düzeyinde aynıdır.
 Platform kitaplıkları aynı girdi için farklı son bit verebilir; bu, tohumdan
@@ -307,7 +314,7 @@ yeniden üretilebilir eğitim sözünü bozar.
   kimliği** taşır (örnek: `zee-mat-1`) ve yapı kimliğinde görünür. İşlevlerden
   birinin sonucu herhangi bir girdide değişirse kimlik değişir; kaydedilmiş
   bir hesabın yeniden üretilemeyeceği buradan anlaşılır.
-- 1 ULP hedeftir, ölçülmedi. Gerçek sınır kabulde ölçülüp belgelenir; hedef
+- 1 ULP hedeftir, ölçülmedi. Gerçek sınır gerçeklemede ölçülüp belgelenir; hedef
   tutmazsa belgelenen değer ölçülendir.
 - Özel girdiler (`sayı değil`, sonsuz, sıfır, tanım kümesi dışı) işlev başına
   tablolanır.
@@ -331,7 +338,7 @@ x üretecin sonraki kayan64 değeri olsun        # [0, 1)
 n üretecin 1 ile 6 arası sonraki sayısı olsun  # uçlar dahil
 ```
 
-- Algoritma spec'te adıyla yazılır. Öneri: xoshiro256++, durumu SplitMix64
+- Algoritma spec'te adıyla yazılır. Karar: xoshiro256++, durumu SplitMix64
   ile tohumdan doldurulur. Yalnız 64 bit tam sayı işlemleri kullanır;
   platformlar arası aynı diziyi verir.
 - `Kayan64` eşlemesi: çıktının üst 53 biti × 2⁻⁵³. `Kayan32`: üst 24 bit × 2⁻²⁴.
@@ -407,7 +414,7 @@ yazılır. Dil yalnız bayt düzeyini garanti eder.
 |---|---|
 | Aynı ikili, aynı platform, aynı tohum | bit düzeyinde aynı |
 | Farklı desteklenen platform, dört işlem ve karekök | bit düzeyinde aynı |
-| Farklı desteklenen platform, 7. bölümdeki işlevler | bit düzeyinde aynı (taşınabilir gerçekleme seçilirse) |
+| Farklı desteklenen platform, 7. bölümdeki işlevler | bit düzeyinde aynı (taşınabilir gerçekleme) |
 | Farklı derleyici sürümü | işlev gerçeklemesi değişmedikçe aynı; değişirse sürüm notunda yazılır |
 
 Dayanaklar: değerlendirme sırası soldan sağa ve sabittir; birleştirme ve
@@ -444,7 +451,7 @@ bütçeleri bu RFC'nin dışındadır.
 
 | Seçenek | Açıklama | Değerlendirme |
 |---|---|---|
-| A. Bildirimli sayısal bütçe | Proje bildiriminde açıkça istenen ve komut satırında ayrıca onaylanan daha yüksek adım ve heap bütçesi; yalnız `çalıştır` ve `dene` için | önerilen |
+| A. Bildirimli sayısal bütçe | Proje bildiriminde açıkça istenen ve komut satırında ayrıca onaylanan daha yüksek adım ve heap bütçesi; yalnız `çalıştır` ve `dene` için | seçilen |
 | B. Ağırlıklı sayım | Tipli dizi döngülerindeki cümleler daha az adım sayılır | sayım kuralı karmaşıklaşır; bütçenin anlamı bulanır |
 | C. Parçalı koşu | Bütçe aynı kalır; program kontrol noktasıyla bölünür | bugün mümkün; yalnız küçük deney için yeterli |
 
@@ -452,8 +459,8 @@ A seçeneğinde:
 
 - Bütçe iki yerde birden istenmeden yükselmez: proje bildirimi ve çalıştırma
   bayrağı. Tek başına biri yetmez.
-- Üst sınır sonsuz değildir; değerler ölçümle belirlenir. Bu taslak sayı
-  önermez.
+- Üst sınır sonsuz değildir; değerler ölçümle belirlenir. Bu belge sayı
+  vermez.
 - Yükseltilmiş bütçeyle çalışan koşu bunu çıktısında ve yapı kimliğinde
   açıkça belirtir.
 - Sunucu kiplerinde (`--web-*`, bağlantı işleyicileri) geçersizdir.
@@ -469,8 +476,8 @@ parçalı koşu (C) kalıcı çalışma biçimi olur; ikisi birlikte de olabilir
 **Kalan bütçe sorgusu.** Program kalan adım bütçesini okuyabilirse bütçe
 bitmeden kontrol noktası alabilir: `kalan adım bütçesi` (`TamSayı`). Ucuz bir
 ilkeldir ve C seçeneğini güvenilir kılar. Belirlenimi bozmaz (aynı program
-aynı adımda aynı değeri görür); yine de programın bütçeye göre dallanmasına
-izin verdiği için karar gerektirir.
+aynı adımda aynı değeri görür). Programın bütçeye göre dallanmasına izin
+verir; proje sahibi sorguyu bu özelliğiyle birlikte onayladı.
 
 `dil dene` içinde bütçe test başına sayılıyor görünüyor: ürünün ölçümünde
 (geliştirme derlemesi, yerel ölçüm; kalıcı tarihçe değildir) her biri
@@ -486,7 +493,7 @@ Tipli diziler için ayrıca:
 
 ## Tanılar
 
-Yeni tanı kodları kabulde katalogla birlikte açılır. Beklenen sınıflar:
+Yeni tanı kodları ilgili dilimde katalogla birlikte açılır. Beklenen sınıflar:
 
 - `Kayan` ile başka sayı türünün aynı işlemde kullanılması (derleme).
 - Sonlu temsil edilemeyen `kayan` sabiti (derleme).
@@ -497,7 +504,7 @@ Her tanı öneri taşır; karışık türde öneri açık dönüşümün adını
 
 ## Dilimler
 
-Kabul edilirse sıra:
+Hiçbiri başlamadı. Dilimler arasındaki bağımlılık sırası:
 
 | Dilim | İçerik | Bağımlılık |
 |---|---|---|
@@ -535,39 +542,45 @@ vektörleri ve fuzz kâhiniyle gelir.
 
 ## Freeze yolu
 
-Core freeze sürüyor ve proje sahibi bu iş için istisna tanımadı. Bugünkü
-kurallar compiler değişikliğini `dogfood-change`, `security` ya da
-`correctness` sınıfına bağlar; `dogfood-change` kayıtlı ürün, depo içi
-reproducer ve etkilenen gerçek Zee dosyası ister. Talep sahibi ürünün Zee
-kodu bu türler olmadan yazılamadığı için bu koşul bugün sağlanmıyor.
+Core freeze sürüyor ve bu iş için istisna yok. Kurallar compiler
+değişikliğini `dogfood-change`, `security` ya da `correctness` sınıfına
+bağlar; `dogfood-change` kayıtlı ürün, depo içi reproducer ve etkilenen gerçek
+Zee dosyası ister. Talep sahibi ürünün Zee kodu bu türler olmadan
+yazılamadığı için bu koşul bugün sağlanmıyor.
 
-Bu RFC yolu seçmez; iki yol görünüyor:
+**Karar:** freeze açılmaz, iş kuralların içinden yürür.
 
-1. Ürün `docs/dogfood-projeleri-v1.tsv`'ye kod adıyla kaydedilir; `Ondalık`
-   hakem programları depo içi reproducer olur ve her dilim `dogfood-change`
-   olarak gelir.
-2. Freeze, bu RFC'nin kabulüyle birlikte yeni bir ADR ile bu kapsam için
-   açıkça daraltılır.
+- Ürün `docs/dogfood-projeleri-v1.tsv`'ye kod adıyla kaydedilir.
+- `Ondalık` hakem programları depo içi reproducer olur.
+- Her dilim kendi kanıtıyla, ayrı bir `dogfood-change` olarak girer.
 
-Karar proje sahibinindir. Karar verilmeden A dilimi başlamaz.
+Freeze'in bu kapsam için bir ADR ile topluca daraltılması seçilmedi. Ürün
+kaydı ve reproducer olmadan A dilimi başlamaz; bu belge ikisini de
+eklemez.
 
-## Açık kararlar
+## Kararlar
 
-| # | Karar | Öneri |
+Proje sahibi 25 Aralık 2026'da verdi. Karar tasarımın yönünü sabitler;
+gerçeklemenin başladığı anlamına gelmez.
+
+| # | Konu | Karar |
 |---|---|---|
 | 1 | Tür adları | `Kayan32` / `Kayan64` |
 | 2 | Sabit yazımı (grammar değişikliği) | A: `kayan 3,14` |
 | 3 | Kayıplı dönüşümün adı | `yaklaşığı` |
-| 4 | Kısa onluk gösterimin adı | karar bekliyor |
+| 4 | Kısa onluk gösterimin adı | `kısa ondalığı` |
 | 5 | Matematik işlevleri: taşınabilir gerçekleme | evet |
 | 6 | Üreteç algoritması | xoshiro256++ ve SplitMix64 |
-| 7 | Dizi geçirme semantiği (spec/05 ile çelişki) | B: açık ödünç |
-| 8 | Dizi `Sonuç` değeri ve yapı alanı olabilir mi; liste öğesi olabilir mi | `Sonuç` evet; yapı alanı ödünçle birlikte; liste öğesi ertelenebilir |
-| 9 | Bütçe yolu ve üst sınır değerleri | A; değerler ölçümle |
-| 10 | Freeze yolu | karar bekliyor |
+| 7 | Dizi geçirme semantiği (spec/05 ile çelişki) | B: açık ödünç; yalnız yön, ayrıntı ayrı tasarımla kesinleşir |
+| 8 | Dizinin bileşimi | `Sonuç` değeri evet; yapı alanı ödünçle birlikte; liste öğesi sonra |
+| 9 | Bütçe yolu ve üst sınır değerleri | A: bildirimli bütçe; değerler ölçümle |
+| 10 | Freeze yolu | freeze sürer; ürün kaydı ve dilim başına `dogfood-change` |
 | 11 | Kalan adım bütçesi sorgusu | evet |
 | 12 | İşaret, mutlak değer, küçüğü/büyüğü ilkelleri | evet |
 | 13 | Matematik gerçeklemesinin sürüm kimliği | evet |
+
+Karara bağlanmayan ve gerçeklemeden önce kesinleşmesi gerekenler: ödünç
+ayrıntısı ve dilim ömrü (7, 8), bütçe değerleri (9), uygulama sırası.
 
 ## Elenenler
 
