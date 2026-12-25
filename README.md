@@ -169,7 +169,7 @@ Katkıya başlarken [katkı rehberini](KATKI.md) oku. Değişikliğe özel test,
 | Golden program | **34/34** |
 | Rust + doctest vakası | **1961** |
 | Tanı kimliği | **198 etkin + 3 ayrılmış** |
-| RFC | **55** (18 kabul, 30 geçici kabul, 7 taslak) |
+| RFC | **56** (18 kabul, 30 geçici kabul, 8 taslak) |
 | ADR | **188** (188 kabul) |
 | Normatif spec bölümü | **31** |
 <!-- ZEE-DEPO-SAYILARI:END -->
