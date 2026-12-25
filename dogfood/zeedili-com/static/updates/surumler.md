@@ -5,6 +5,45 @@
 Her sürüm: ne eklendi, ne değişti, neyin sözü verildi. Kırıcı değişiklik
 sessizce yapılamaz (master plan bölüm 23) — burada duyurulur.
 
+## 25 Aralık 2026 — v1.2.0 hazırlanıyor (geliştirme)
+
+Kaynak ağacı 1.2.0'a geçti. `v1.2.0`, `v1.1.0`dan sonra birleşen değişiklikleri
+taşıyacak:
+
+- **Güvenlik düzeltmesi (GB-241).** `yukleme_` ile başlayan alanlar yalnız
+  çalışma zamanından gelir; istemci bu adla alan gönderirse istek 400 alır.
+  `v1.0.5` ve `v1.1.0` etkilenir. Sürüm yayımlandığında yükleme rotası
+  kullanan herkes güncellesin.
+- **E-posta.** Gönderim hatası türünü, aşamasını ve kesin retlerde sunucu
+  kodunu taşır. `?starttls=required` şifresiz devam etmeyi kapatır.
+  `e_posta_test_güven_kökü` yerel testte sınama sertifikasına güvenir.
+- **HTTPS.** Reddedilen bağlantı nedenini söyler; sertifika doğrulaması
+  değişmedi.
+
+Yeni yüzey eklendiği için yama değil küçük sürümdür. **Göç:** kendi formunda
+ya da adresinde `yukleme_` ile başlayan alan adı kullanan uygulama adı
+değiştirir. Programınız e-posta hatasında `hatanın sınıfı` `geçici` ise
+yeniden gönderiyorsa kalıcı ret ve belirsiz teslim artık yeniden gönderilmez.
+Ayrıntı aşağıdaki 24 Aralık kayıtlarındadır. Etiket henüz atılmadı;
+yayımlanana kadar indirilebilir son sürüm v1.1.0'dır.
+
+## 24 Aralık 2026 — Yükleme alanları yalnız çalışma zamanından gelir (geliştirme)
+
+`yukleme_` ile başlayan alanları (`yukleme_gecici_yolu`, `yukleme_sha256`,
+`yukleme_bayti`, `yukleme_dosya_adi`, `yukleme_bildirilen_tur`) artık yalnız
+çalışma zamanı yazar. Adresin sorgusunda ya da web rotasına gelen form
+gövdesinde adı bu önekle başlayan bir alan gönderen istek 400 alır ve rota
+çalışmaz. Önceden bu denetim yalnız çok parçalı formun metin alanlarında
+vardı; öbür yollarda istemcinin verdiği değer rotaya ulaşabiliyordu
+(güvenlik düzeltmesi, GB-241).
+
+Göç: dosya yükleyen rotalarda değişiklik gerekmez. Kendi formunuzda ya da
+adresinizde `yukleme_` ile başlayan bir alan adı kullandıysanız adını
+değiştirin. Alanın değerinde bu metnin geçmesi sorun değildir. Makine ve DAV
+rotalarının gövdesi etkilenmez. İkili yüklemede `X-Zee-CSRF` başlığı artık
+kodlanarak iletilir ve rota tarafında aynı değere çözülür; doğru belirteci
+gönderen istemcide hiçbir şey değişmez.
+
 ## 24 Aralık 2026 — E-posta testleri kendi sınama sertifikasına güvenebilir (geliştirme)
 
 `proje.dil` içine `e_posta_test_güven_kökü "smtp://localhost:2525 test/ca.pem"`

@@ -6,6 +6,48 @@
 Aşağıdaki kayıtlar bu yayına giden kararları ve önceki denemeleri tarih
 sırasıyla tutar; eski "NO-GO" cümleleri yazıldıkları günün durumudur.
 
+## K-576 · v1.2.0 yayımlandı
+
+**25 Aralık 2026.** Kaynak `bda81a3423d346e8cf93adaf065d90dfec5c0a73`.
+[v1.2.0](https://github.com/merbay-erp/zee/releases/tag/v1.2.0) üçüncü kararlı sürümdür ve GB-241 düzeltmesini taşır.
+
+- **RC kanıtı:** 13 ASan hedefi ve iki Miri grubu aynı kaynakta geçti; kanıt
+  paketi manifest özeti `61da3cbd8e1e65ebc9808fbf86ce4ce9c7599910d6e76fe0cdc51885d311c309`.
+  Güvenlik kapısı `--surum-adayi` ile geçti (1934 test geçti, 37 atlandı).
+- **Prova ve kabul:** prova çalışması `51772175398`. Master kabulü önce durdu:
+  CI'nın kısmi yinelemesi ölçüm raporunu eski denemede bırakmıştı. İlgili iş
+  yinelendi, iki eski rapor yedeklenip silindi; kabul ardından geçti.
+- **Üretim:** çalışma `51781505386`. GitHub iki denemede macOS makinesi
+  vermedi; başarısız iş yoktu. Yalnız iptal edilen işler yinelendi (K-519) ve
+  küme üçüncü denemede mühürlendi. Kabul artefaktı `17850475849`, küme özeti
+  `ef7124903c762a13d55e19d9897f007a57ab73d7160b225e8bd663423d80b5cb`.
+- **P29:** Ubuntu 24.04.5 x86_64, Windows 10 22H2 (19045.2006) ve macOS 15.6.1
+  arm64 sanal makinelerinde imza, kurulum, sürüm, program, dil sunucusu ve
+  kaldırma adımları geçti. Ubuntu ve Windows makinelerinde ağ bağdaştırıcısı
+  yoktu. Windows'ta betikler yine yalnız `CurrentUser` kapsamında geçici
+  `RemoteSigned` ilkesiyle çalıştı; ilke deneme sonunda geri alındı. Teslim
+  çalışması `51792410111`, rapor özeti
+  `b281365a738716570f925fdeb6979cad749a2140f20e07558e5deac6e4ac7c48`.
+  Fiziksel cihaz kanıtı değildir.
+- **Yayın:** sahip `YAYIN 1` kararını verdi; yayın işi ilk denemede geçti.
+  Yayın kimliği `497355942`, `2026-12-25T13:34:03Z`, değişmez. Makbuz
+  `ZEE-MAKBUZ-1.json`, özeti
+  `74b032f64505f50ff8af66138f0599f24f839c583fbfb3044b6d651630afdeba`.
+- **Yayın sonrası:** yayından indirilen üç arşiv küme özetleriyle eşleşti;
+  `yayin-islemi.py --yayin-id` doğrulaması çıkış 0 verdi.
+
+**Açık kalanlar:** K-555'tekilerle aynıdır: katılımcı oturumları, fiziksel
+Windows denemesi, bağımsız güvenlik ve kriptografi incelemeleri, GB-109 ve
+GB-131, ürün ve sağlayıcı kabulleri. Yayın işi hâlâ yinelenemez.
+
+## K-562 · v1.2.0 hazırlığı
+
+**25 Aralık 2026.** Proje sahibi sıradaki kararlı sürümün `v1.2.0` olmasına
+karar verdi ve K-502, K-494, K-499, K-503 kapsamını bu sürüm için aynen
+onayladı. Aşağıda önceki sürümler için yazılan kapsam `v1.2.0` için de okunur.
+Muafiyetler başarılı test sayılmaz; riskler açık kalır. Bütün kabuller yeni
+kaynakta baştan alındı ve sürüm aynı gün yayımlandı (K-576).
+
 ## K-555 · v1.1.0 yayımlandı
 
 **24 Aralık 2026.** Kaynak `f90941df0e15465001902a7849d4232700639b9b`.

@@ -26,9 +26,10 @@ toplam yaz
 
 ## Mevcut durum
 
-Güncel kararlı sürüm **[v1.1.0](https://github.com/merbay-erp/zee/releases/tag/v1.1.0)** 24 Aralık 2026'da yayımlandı (K-555).
+Güncel kararlı sürüm **[v1.2.0](https://github.com/merbay-erp/zee/releases/tag/v1.2.0)** 25 Aralık 2026'da yayımlandı (K-576).
+Güvenlik düzeltmesi içerir; `v1.0.5` ve `v1.1.0` kullananlar güncellesin.
 İlk kararlı sürüm [v1.0.5](https://github.com/merbay-erp/zee/releases/tag/v1.0.5) 22 Aralık 2026'da çıkmıştı.
-Kaynak ağacının sürümü **1.2.0-dev**. Etiketsiz derleme `beta` kanalında.
+Kaynak ağacının sürümü **1.3.0-dev**. Etiketsiz derleme `beta` kanalında.
 `v1.0.0`–`v1.0.4` etiketleri yayımlanmadı.
 Kararlı V1 için [kanıt durumu](docs/kararli-v1-kanitlari.md) ve
 [sürüm kapıları](docs/v1-surum-kapilari.md) ayrı izlenir.
@@ -166,7 +167,7 @@ Katkıya başlarken [katkı rehberini](KATKI.md) oku. Değişikliğe özel test,
 | Ölçüm | Tek kaynaklı değer |
 |---|---:|
 | Golden program | **34/34** |
-| Rust + doctest vakası | **1957** |
+| Rust + doctest vakası | **1961** |
 | Tanı kimliği | **198 etkin + 3 ayrılmış** |
 | RFC | **56** (18 kabul, 30 geçici kabul, 8 taslak) |
 | ADR | **188** (188 kabul) |

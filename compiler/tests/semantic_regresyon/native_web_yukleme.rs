@@ -79,6 +79,37 @@ fn parca_sayisi(proje: &Path) -> usize {
 /// dosyalar dikilir, açılış süpürmesinden sonra kalanlar sayılır.
 const YETIM_ISARETI: &str = "# yetim-parca-supurmesi";
 
+/// K-561 fixture işareti: istemci ayrılmış yükleme alanlarını form gövdesi
+/// ve sorguyla verir; ikisi de rotaya ulaşmadan 400 alır, dosya yerinde kalır.
+const AYRILMIS_ISARETI: &str = "# ayrilmis-yukleme-alani";
+
+fn ayrilmis_calistir(proje: &Path, kapi: u16, cerez: &str, csrf: &str) -> (i64, Vec<String>) {
+    std::fs::write(proje.join("korunan.txt"), b"korunan").expect("korunan dosya");
+    let alan = "yukleme_gecici_yolu=korunan.txt";
+    let form = |hedef: &str, govde: &str| {
+        let basliklar = format!(
+            "POST {hedef} HTTP/1.1\r\n{}Origin: {PROXY}\r\nCookie: {cerez}\r\nContent-Type: application/x-www-form-urlencoded\r\nContent-Length: {}\r\n\r\n",
+            ortak_basliklar(),
+            govde.len()
+        );
+        durum(&istek(kapi, &basliklar, govde.as_bytes(), false)).to_string()
+    };
+    let csrf_govdesi = format!("_csrf={csrf}");
+    let mut cikti = vec![
+        format!(
+            "{} form-govdesi",
+            form("/tasi", &format!("{csrf_govdesi}&{alan}"))
+        ),
+        format!("{} sorgu", form(&format!("/tasi?{alan}"), &csrf_govdesi)),
+    ];
+    let yerinde = proje.join("korunan.txt").exists() && !proje.join("kalici/yukleme.bin").exists();
+    cikti.push(format!(
+        "korunan {}",
+        if yerinde { "yerinde" } else { "taşındı" }
+    ));
+    (0, cikti)
+}
+
 /// Süreç ölümü taklidi: worker'dan önce `.zee/yuklemeler` altına 31 dakikalık
 /// runtime adlı yetim (K-391: eşik 30 dk), 1 dakikalık canlı (başka worker'ın
 /// akışı) ve 31 dakikalık ürün adlı dosya bırakılır. Çıktı her dosyanın kalıp kalmadığıdır.
@@ -144,6 +175,10 @@ pub fn calistir(kaynak: &Path) -> (i64, Vec<String>) {
     if yetim_vakasi {
         return yetim_calistir(&proje, &ana);
     }
+    let ayrilmis_vakasi = std::fs::read_to_string(kaynak)
+        .expect("kaynak okunmalı")
+        .lines()
+        .any(|satir| satir == AYRILMIS_ISARETI);
     let kapi = bos_kapi();
     let mut worker = worker_baslat(&ana, kapi, Stdio::null);
     dinlemeyi_bekle(kapi);
@@ -166,6 +201,12 @@ pub fn calistir(kaynak: &Path) -> (i64, Vec<String>) {
         .expect("CSRF gövdesi")
         .to_string();
     let gecerli = format!("X-Zee-CSRF: {csrf}\r\nCookie: {cerez}\r\n");
+    if ayrilmis_vakasi {
+        let sonuc = ayrilmis_calistir(&proje, kapi, &cerez, &csrf);
+        let _ = worker.kill();
+        let _ = worker.wait();
+        return sonuc;
+    }
     let govde: Vec<u8> = (0..GOVDE_BAYTI).map(|i| (i % 251) as u8).collect();
 
     let mut cikti = Vec::new();

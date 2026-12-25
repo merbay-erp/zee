@@ -1,5 +1,75 @@
 # zee — V1 öncesi öncelikli mühendislik backlog'u
 
+## K-576 · 25 Aralık 2026 · v1.2.0 yayımlandı
+
+**Kapandı.** `v1.2.0` (`bda81a34`) [yayımlandı](https://github.com/merbay-erp/zee/releases/tag/v1.2.0); yayın değişmezdir ve
+yayın sonrası doğrulama geçti. Kanıt [kararlı V1 kaydındadır](kararli-v1-kanitlari.md).
+Geliştirme hattı aynı değişiklikte `1.3.0-dev` serisine geçti (ADR-064).
+Üretim koşusu macOS makinesi verilmediği için üç deneme sürdü; kaynakta
+kusur bulunmadı. **Açık kalan:** CI'da tek işin yinelenmesi master kabulünü
+durduruyor; ölçüm raporunun deneme numarası koşununkinden geride kalıyor.
+Kabul betiği ya da runbook bu durumu ele almalı.
+
+## K-562 · 25 Aralık 2026 · v1.2.0 hazırlığı
+
+**Kapandı (K-576).** Sahip kararıyla sıradaki kararlı sürüm `v1.2.0`dır. İlk gerekçe
+K-561 güvenlik düzeltmesidir (GB-241); `v1.0.5` ve `v1.1.0` etkilenir.
+`v1.1.0`dan sonra yeni yüzeyler de eklendi (K-545, K-546, K-548, K-552);
+[public API politikası](public-api-politikasi.md) gereği sürüm yama değil
+küçük sürümdür. Bu değişiklik yalnız kaynak ağacını 1.2.0'a çeker; dil
+davranışı değişmez. Kalan adımlar yeni kaynakta baştan alınır: RC kampanyası
+ve kapı, prova, etiket yetkisi, üç sistem raporu ve yayın onayı. Etiket ve
+yayın onayı sahibindir.
+
+Sahip 25 Aralık 2026'da K-502, K-494, K-499 ve K-503 kapsamını `v1.2.0` için
+aynen onayladı. Riskler açık kalır; muafiyetler başarılı test sayılmaz.
+
+## K-561 · 24 Aralık 2026 · Ayrılmış yükleme alanları her giriş yolunda
+
+**KAPANDI (yerel dal).** İç inceleme bulgusu (GB-241): ayrılmış yükleme
+alanları çok parçalı olmayan gövdelerde ve sorguda istemci girdisinden
+ayrılmıyordu; denetim yalnız çok parçalı formun metin alanlarındaydı.
+`v1.0.5` ve `v1.1.0` kaynağı aynı davranışı taşır.
+
+[spec/26](../spec/26-binary-yukleme-ve-dosya-yasam-dongusu.md) kuralı
+sabitler: `yukleme_` önekli adları yalnız çalışma zamanı yazar. Denetim
+ayrıştırılmış addadır: rota sözlüğünü kuran ayırıcı (`form_ciftleri` ve
+`url_coz`) ile aynı kod çifti böler ve adı çözer
+(`yorumlayici::istek_formunda_ayrilmis_alan`); ham metin aranmaz. Sorgu her
+uçta, gövde yalnız form olarak açıldığı web yolunda, çok parçalı metin alanı
+ayrıştırıcıda aynı ada sorulur. Makine ve DAV gövdesi form olarak açılmadığı
+için denetlenmez. İhlal rotaya ulaşmadan 400 alır.
+
+Binary yüklemede CSRF başlığı iç forma kodlanarak yazılır. Gerekçe: başlık
+değeri iç form dizgisine olduğu gibi ekleniyordu, bu yüzden `&` taşıyan bir
+değer çalışma zamanının yazdığı gövdeye yeni alan ekleyebiliyordu. Değişen
+davranış: değer artık tek bir `_csrf` alanında kalır ve belirteçle eşleşmediği
+için 403 alır. Kodlanan değer sözlük kurulurken aynı metne çözülür; doğru
+belirteci gönderen istemci etkilenmez.
+
+Kanıt: `form_yukleme_testi` (`ayrilmis_` önekli iki test, gerçek ikili, on
+bir ret vakası, harf duyarlılığı, değer tarafı ve olumlu yükleme),
+`makine_anahtari_testi` (gerçek ikili, makine gövdesi ve sorgusu),
+`web_testi` (DAV gövdesi) ve `ayrilmis-yukleme-alani`
+[regresyon vakası](semantic-regresyon-korpusu.md). Vaka düzeltme öncesi
+kaynaktan derlenen ikiliyle ölçüldü: `200 form-govdesi`, `503 sorgu`,
+`korunan taşındı`; beklenen `400`, `400`, `korunan yerinde`. Var olan
+yükleme testleri değişmeden geçer. Yeni kalıp, tanı kodu ya da bağımlılık
+yoktur.
+
+Web rotasının metin gövdesi bildirilen tür ne olursa olsun form olarak
+açılmayı sürdürür; bu davranış ayrı açık maddededir (aşağıda). DAV ucu gerçek ikiliyle değil yorumlayıcı düzeyinde sınandı. Yayımlanmış
+sürümlere düzeltme sürümü kararı sahiptedir. Yalnız macOS'ta koşuldu.
+
+## 25 Aralık 2026 · Web gövdesinin bildirilen türe göre açılması
+
+**AÇIK; numara verilmedi.** Web rotasının metin gövdesi `Content-Type`
+değerine bakılmadan form olarak açılır; JSON ya da düz metin türüyle gelen
+gövde de rota sözlüğüne alan yazabilir. K-561 bu davranışı değiştirmez,
+yalnız ayrılmış adları reddeder. Rota sözlüğünü yalnız form türlerinden
+kurmak var olan web rotalarının davranışını değiştirir; ayrı karar, uyum
+notu ve test ister.
+
 ## K-555 · 24 Aralık 2026 · v1.1.0 yayımlandı
 
 **Kapandı.** `v1.1.0` (`f90941df`) [yayımlandı](https://github.com/merbay-erp/zee/releases/tag/v1.1.0); yayın değişmezdir ve

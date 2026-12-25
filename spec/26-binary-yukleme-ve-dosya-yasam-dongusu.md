@@ -15,6 +15,10 @@ rota isteği şu alanları görür:
 - `yukleme_sha256`: küçük harfli 64 haneli SHA-256;
 - `yukleme_bayti`: onluk byte sayısı.
 
+ZORUNLU (K-561): `yukleme_` ile başlayan alan adları çalışma zamanına ayrılmıştır; rota bu adları yalnız çalışma zamanının o istekte yazdığı değerlerle görür. Denetim ayrıştırılmış alan adında yapılır: rota sözlüğünü kuran ayırıcı çifti böler, adı `+` ve yüzde çözümünden geçirir ve çözülmüş ad bu önekle başlıyorsa istek rota gövdesi çalışmadan 400 ile reddedilir, `.parca` bırakmaz. Karşılaştırma harf duyarlıdır ve yalnız ada bakar; değer denetlenmez. Sorgu her uçta ve her yöntemde form olarak açılır ve denetlenir. Gövde yalnız form olarak açıldığı yerde denetlenir: web rotasının metin gövdesi (bildirilen `Content-Type` ne olursa olsun) ve multipart metin alanları. Web rotasında JSON ya da düz metin türüyle gelen gövde de form olarak açılır; ayrılmış ad rota sözlüğünde oluşacağı için aynı 400 yanıtını alır. Makine ve DAV gövdesi form olarak açılmaz, içeriği aranmaz ve rota sözlüğüne alan yazmaz. Binary yüklemede `X-Zee-CSRF` değeri iç forma kodlanarak yazılır; başlık değeri alan ekleyemez.
+
+K-561 kanıtı: `form_yukleme_testi` (`ayrilmis_` önekli iki test; form gövdesi, bir ya da iki baytı yüzde kodlu ad, JSON ve düz metin türüyle web rotası, sorgu, binary ve multipart yüklemenin sorgusu ve multipart metin alanı 400 alır; büyük harfli ad ayrılmış sayılmaz ve ayrılmış alanın yerine geçmez; değerde geçen önek ve kodlu `&` reddedilmez), `makine_anahtari_testi::gercek_worker_makine_govdesini_form_olarak_acmaz` (içinde alan adı biçiminde metin geçen JSON gövde 200 alır ve sözlükte ad oluşmaz, sorgu 400 alır) ve `web_testi::dav_govdesi_form_olarak_acilmaz_ayrilmis_ad_olusmaz`.
+
 Unsafe rota CSRF belirtecini tek `X-Zee-CSRF` başlığından alır. Birden çok
 `Content-Type`, sınırı aşan `Content-Length`, kısa/fazla gövde ve okuma son
 tarihi mevcut fail-closed HTTP reddini korur.

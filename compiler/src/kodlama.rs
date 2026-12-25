@@ -30,7 +30,7 @@ pub use json::{
     AZAMI_JSON_DERINLIGI, AZAMI_JSON_DUGUMU,
 };
 pub use onaltilik::{onaltilik_boyu, onaltilik_coz, onaltilik_kodla};
-pub use url::{url_bileseni_boyu, url_bileseni_kodla};
+pub use url::{ayrilmis_alan_adi, url_bileseni_boyu, url_bileseni_kodla, AYRILMIS_ALAN_ONEKI};
 
 /// Kodlama hatası: C032 `Hata` verisinin `tür` ve `konum` alanları.
 #[derive(Debug, Clone, PartialEq, Eq)]
