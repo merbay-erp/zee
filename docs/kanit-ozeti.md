@@ -15,7 +15,7 @@ Kaynak: `regression/v2.tsv`
 | lsp | 2 |
 | morphology | 2 |
 | parser | 5 |
-| runtime | 34 |
+| runtime | 37 |
 | security | 38 |
 
 | Tanı | Vaka |
@@ -31,9 +31,9 @@ Kaynak: `regression/v2.tsv`
 | T017 | 1 |
 | T036 | 1 |
 | T054 | 2 |
-| - | 90 |
+| - | 93 |
 
-Toplam 107 vaka; `-` tanısız çalışma/eşzamanlılık vakasıdır. Tam 40 karakterlik `fixed_by` commit'i taşıyan vaka: 107/107.
+Toplam 110 vaka; `-` tanısız çalışma/eşzamanlılık vakasıdır. Tam 40 karakterlik `fixed_by` commit'i taşıyan vaka: 110/110.
 
 ## Güvenlik bulguları
 
@@ -42,12 +42,12 @@ Kaynak: `docs/guvenlik-bulgulari-v1.tsv`
 | Önem | Kapalı | Kabul | Açık | Toplam |
 | --- | --- | --- | --- | --- |
 | kritik | 1 | 0 | 0 | 1 |
-| yuksek | 23 | 0 | 0 | 23 |
-| orta | 80 | 19 | 2 | 101 |
+| yuksek | 24 | 0 | 0 | 24 |
+| orta | 81 | 19 | 2 | 102 |
 | dusuk | 85 | 30 | 1 | 116 |
 
 Kapı: açık kritik/yüksek bulgu 0 → **GEÇTİ** (ADR-066 sürekli kapı koşulu).
-Toplam bulgu: 241.
+Toplam bulgu: 243.
 
 ## Spec maddeleri
 
@@ -79,14 +79,14 @@ Kaynak: `docs/spec-madde-kaniti-v1.tsv`
 | spec/22-deterministik-io-profili.md | 4 | 1 | 0 | 5 | 80 |
 | spec/23-yetkinlik-ve-outbound-guvenligi.md | 58 | 4 | 3 | 65 | 89 |
 | spec/24-kaynak-guvenlik-profili.md | 12 | 0 | 0 | 12 | 100 |
-| spec/25-postgresql-veri-erisimi.md | 13 | 0 | 1 | 14 | 92 |
+| spec/25-postgresql-veri-erisimi.md | 15 | 0 | 1 | 16 | 93 |
 | spec/26-binary-yukleme-ve-dosya-yasam-dongusu.md | 75 | 4 | 6 | 85 | 88 |
 | spec/27-uyumluluk-ve-surumleme.md | 11 | 2 | 1 | 14 | 78 |
 | spec/28-gorunum-blogu.md | 2 | 0 | 0 | 2 | 100 |
 | spec/29-test-kapsami.md | 5 | 0 | 0 | 5 | 100 |
 | spec/30-editor-analizi-ve-lint.md | 12 | 0 | 1 | 13 | 92 |
-| spec/31-dns-ve-posta-kimlik-dogrulama.md | 42 | 0 | 3 | 45 | 93 |
-| **Toplam** | 556 | 15 | 30 | 601 | 92 |
+| spec/31-dns-ve-posta-kimlik-dogrulama.md | 43 | 0 | 3 | 46 | 93 |
+| **Toplam** | 559 | 15 | 30 | 604 | 92 |
 
 ## Dogfood ürünleri ve korpusu
 
@@ -156,15 +156,15 @@ Kaynak: `docs/compiler-degisiklik-beyanlari-v1.tsv + docs/core-freeze-beyanlari-
 | Değişiklik sınıfı | Beyan |
 | --- | --- |
 | maintenance | 197 |
-| semantic-bugfix | 64 |
+| semantic-bugfix | 66 |
 | semantic-change | 123 |
 
 | Freeze sınıfı | Beyan |
 | --- | --- |
 | bugfix | 11 |
-| correctness | 56 |
+| correctness | 57 |
 | dogfood-change | 86 |
 | maintenance | 194 |
-| security | 33 |
+| security | 34 |
 
-Toplam: 384 compiler değişiklik beyanı, 380 core freeze beyanı.
+Toplam: 386 compiler değişiklik beyanı, 382 core freeze beyanı.

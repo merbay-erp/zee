@@ -1,5 +1,29 @@
 # zee — V1 öncesi öncelikli mühendislik backlog'u
 
+## K-578 · 25 Aralık 2026 · ASCII dışı kamu son eki kuralları
+
+**Kapandı (dal).** Ürün H bulgusu (GB-243). Kamu son eki listesindeki U-label
+satırlar atlanıyordu; bu eklerin altındaki farklı alanlar aynı kurumsal alana
+düşebiliyordu. Kural etiketleri artık A-label'a çevrilir
+([spec/31](../spec/31-dns-ve-posta-kimlik-dogrulama.md),
+[ADR-177](../adr/177-kamu-son-ekleri-ve-dkim-dogrulama-ilkeli.md)). Resmî
+listenin 459 ASCII dışı kuralı bağımsız bir kodlayıcıyla karşılaştırıldı, fark
+yoktur. Kanıt: `kurumsal-alan-ascii-disi-son-ek` vakası ve ayrı yazılmış kâhin.
+Yeni sözdizimi, tanı, bağımlılık ya da API yoktur.
+
+## K-577 · 25 Aralık 2026 · Eylem transaction'ı gerçekten tamamlanır
+
+**Kapandı (dal).** Ürün H bulgusu (GB-242). Açık PostgreSQL transaction'ında
+süresiz okuma sorgu savepoint'i taşımıyordu; yakalanan okuma hatası transaction'ı
+iptal durumunda bırakıyor, PostgreSQL de COMMIT'i hata vermeden geri almaya
+çeviriyordu. Artık transaction içindeki her ifade kendi savepoint'ini taşır ve
+COMMIT yalnız sağlıklı transaction'da çalışır
+([spec/25](../spec/25-postgresql-veri-erisimi.md),
+[ADR-060](../adr/060-postgresql-adaptor-siniri.md)). Web istek bağlamı aynı yolu
+kullanır. Kanıt: `eylemde-yakalanan-okuma-hatasi` ve
+`iptal-edilen-transaction-tamamlanamaz` vakaları, gerçek PostgreSQL kapısının
+[on üçüncü vakası](postgresql-tls-ci.md). Yeni sözdizimi, tanı ya da API yoktur.
+
 ## K-572 · 25 Aralık 2026 · Tarih hesabında taşma C002 verir
 
 **Kapandı.** `gün sonrası` ve `arasındaki günler` çok büyük değerlerde `i64`
@@ -5880,7 +5904,10 @@ işleyiciye ulaştığını kanıtlamaz.
 
 ## K-498 — ZM-419 · CalDAV zamanlama başlıkları
 
-**AÇIK · 15 Aralık 2026 · Ürün H.** Ekip, 0233 laboratuvarında geçici
+**AÇIK · SIRADA (25 Aralık 2026) · Ürün H.** Sahip kararı: K-577'yi taşıyan
+yama sürümünden sonraki ilk dil işidir.
+
+15 Aralık 2026: Ekip, 0233 laboratuvarında geçici
 başlık uyarlamasıyla 43/43, bu uyarlama olmadan gerçek göçte 9/9 vakanın
 geçtiğini bildirdi. Göç sonucu, zamanlama başlıklarının yerel HTTP
 üzerinden çalıştığını göstermiyor. rc.5 ile bu kabul hâlâ açık.

@@ -188,7 +188,8 @@ impl PostgresqlOturumu {
     /// K-375/RFC-0042: `bitis` varsa sorgu sunucuda kalan süreyle sınırlanır.
     /// Transaction içinde `SET LOCAL` + sorgu savepoint'i, dışında tek okumalık
     /// `BEGIN … COMMIT` kullanılır; oturum düzeyinde ayar havuza sızmaz.
-    /// `bitis` yoksa round trip sayısı ve davranış değişmez.
+    /// K-577: transaction içindeki süresiz okuma da sorgu savepoint'i taşır.
+    /// Transaction dışında `bitis` yoksa round trip sayısı ve davranış değişmez.
     pub fn oku_son_tarihli(
         &mut self,
         sorgu: &str,
@@ -209,17 +210,11 @@ impl PostgresqlOturumu {
         self.eylemi_denetle()?;
         girdiyi_denetle(sorgu, parametreler, self.parametre_bayti)?;
         let baglar = metin_baglari(parametreler);
+        if self.eylem_derinligi > 0 {
+            return self.transactionda_oku(sorgu, &baglar, bicim, bitis);
+        }
         if let Some(bitis) = bitis {
             return self.sureli_oku(sorgu, &baglar, bicim, bitis);
-        }
-        if self.eylem_derinligi > 0 {
-            self.sure_ayarini_sifirla()?;
-            let istemci = self
-                .kiralik
-                .as_mut()
-                .ok_or_else(|| hata("PostgreSQL transaction bağlantısı kayıp"))?;
-            return sonuc::oku(istemci, sorgu, &baglar, bicim)
-                .map_err(|h| self.sorgu_hatasi("PostgreSQL sorgusu başarısız", h))?;
         }
         let mut kiralik = havuz::al(&self.havuz)?;
         match sonuc::oku(&mut kiralik, sorgu, &baglar, bicim) {
@@ -276,19 +271,7 @@ impl PostgresqlOturumu {
             ));
         }
         girdiyi_denetle(sorgu, parametreler, self.parametre_bayti)?;
-        let acilis = match bitis {
-            Some(bitis) => {
-                let ayar = sure_ayari(bitis)?;
-                self.sure_ayari_etkin = true;
-                self.sure_ayari_transactionda = true;
-                format!("{ayar}; SAVEPOINT zee_intrinsic")
-            }
-            None if self.sure_ayari_etkin => {
-                self.sure_ayari_etkin = false;
-                format!("{SURE_AYARI_VARSAYILAN}; SAVEPOINT zee_intrinsic")
-            }
-            None => "SAVEPOINT zee_intrinsic".to_string(),
-        };
+        let acilis = self.sorgu_acilisi(bitis)?;
         let istemci = self
             .kiralik
             .as_mut()
@@ -327,6 +310,79 @@ impl PostgresqlOturumu {
         i64::try_from(adet).map_err(|_| hata("Etkilenen satır sayısı TamSayı sınırını aşıyor"))
     }
 
+    /// Transaction içindeki her sorgunun açılışı: son tarih bütçesi, gerekiyorsa
+    /// eski bütçenin varsayılana dönüşü ve sorgu savepoint'i tek batch'te gider.
+    fn sorgu_acilisi(
+        &mut self,
+        bitis: Option<std::time::Instant>,
+    ) -> Result<String, VeritabaniHatasi> {
+        Ok(match bitis {
+            Some(bitis) => {
+                let ayar = sure_ayari(bitis)?;
+                self.sure_ayari_etkin = true;
+                self.sure_ayari_transactionda = true;
+                format!("{ayar}; SAVEPOINT zee_intrinsic")
+            }
+            None if self.sure_ayari_etkin => {
+                self.sure_ayari_etkin = false;
+                format!("{SURE_AYARI_VARSAYILAN}; SAVEPOINT zee_intrinsic")
+            }
+            None => "SAVEPOINT zee_intrinsic".to_string(),
+        })
+    }
+
+    /// K-375/K-577: açık transaction'daki okuma değişiklik gibi sorgu
+    /// savepoint'i taşır. Yakalanan okuma hatası ya da son tarih iptali yalnız
+    /// o ifadeyi geri alır; önceki yazmalar ve transaction kullanılabilir kalır.
+    fn transactionda_oku(
+        &mut self,
+        sorgu: &str,
+        baglar: &[(&(dyn ToSql + Sync), Type)],
+        bicim: OkumaBicimi,
+        bitis: Option<std::time::Instant>,
+    ) -> Result<Vec<Vec<(String, String)>>, VeritabaniHatasi> {
+        const GERI_AL: &str =
+            "ROLLBACK TO SAVEPOINT zee_intrinsic; RELEASE SAVEPOINT zee_intrinsic";
+        let acilis = self.sorgu_acilisi(bitis)?;
+        let istemci = self
+            .kiralik
+            .as_mut()
+            .ok_or_else(|| hata("PostgreSQL transaction bağlantısı kayıp"))?;
+        let sonuc = (|| -> Result<_, (&str, postgres::Error)> {
+            istemci
+                .batch_execute(&acilis)
+                .map_err(|h| ("PostgreSQL sorgu savepoint'i açılamadı", h))?;
+            match sonuc::oku(istemci, sorgu, baglar, bicim) {
+                Ok(sonuc) => {
+                    if let Err(h) = istemci.batch_execute("RELEASE SAVEPOINT zee_intrinsic") {
+                        // Bütçe tam RELEASE'te dolarsa transaction abort kalmasın.
+                        if wire_hatasi(&h).is_none() {
+                            let _ = istemci.batch_execute(GERI_AL);
+                        }
+                        return Err(("PostgreSQL sorgu savepoint'i kapanamadı", h));
+                    }
+                    Ok(sonuc)
+                }
+                Err(h) => {
+                    if wire_hatasi(&h).is_none() {
+                        istemci
+                            .batch_execute(GERI_AL)
+                            .map_err(|h| ("PostgreSQL sorgu savepoint'i geri alınamadı", h))?;
+                    }
+                    Err(("PostgreSQL sorgusu başarısız", h))
+                }
+            }
+        })();
+        match sonuc {
+            Ok(sonuc) => sonuc,
+            Err((on, h)) => Err(match bitis.and_then(|bitis| son_tarih_iptali(&h, bitis)) {
+                Some(son_tarih) => son_tarih,
+                None => self.sorgu_hatasi(on, h),
+            }),
+        }
+    }
+
+    /// Transaction dışındaki son tarihli okuma.
     fn sureli_oku(
         &mut self,
         sorgu: &str,
@@ -334,54 +390,6 @@ impl PostgresqlOturumu {
         bicim: OkumaBicimi,
         bitis: std::time::Instant,
     ) -> Result<Vec<Vec<(String, String)>>, VeritabaniHatasi> {
-        if self.eylem_derinligi > 0 {
-            let ayar = sure_ayari(bitis)?;
-            self.sure_ayari_etkin = true;
-            self.sure_ayari_transactionda = true;
-            let istemci = self
-                .kiralik
-                .as_mut()
-                .ok_or_else(|| hata("PostgreSQL transaction bağlantısı kayıp"))?;
-            // Okuma da değişiklik gibi sorgu savepoint'i taşır: iptal edilen
-            // ifade açık transaction'ı abort etmez, `yetişmezse` sonrası eylem
-            // aynı transaction'la sürebilir.
-            let sonuc = (|| -> Result<_, (&str, postgres::Error)> {
-                istemci
-                    .batch_execute(&format!("{ayar}; SAVEPOINT zee_sure"))
-                    .map_err(|h| ("PostgreSQL sorgu savepoint'i açılamadı", h))?;
-                match sonuc::oku(istemci, sorgu, baglar, bicim) {
-                    Ok(sonuc) => {
-                        if let Err(h) = istemci.batch_execute("RELEASE SAVEPOINT zee_sure") {
-                            // Bütçe tam RELEASE'te dolarsa transaction abort kalmasın.
-                            if wire_hatasi(&h).is_none() {
-                                let _ = istemci.batch_execute(
-                                    "ROLLBACK TO SAVEPOINT zee_sure; RELEASE SAVEPOINT zee_sure",
-                                );
-                            }
-                            return Err(("PostgreSQL sorgu savepoint'i kapanamadı", h));
-                        }
-                        Ok(sonuc)
-                    }
-                    Err(h) => {
-                        if wire_hatasi(&h).is_none() {
-                            istemci
-                                .batch_execute(
-                                    "ROLLBACK TO SAVEPOINT zee_sure; RELEASE SAVEPOINT zee_sure",
-                                )
-                                .map_err(|h| ("PostgreSQL sorgu savepoint'i geri alınamadı", h))?;
-                        }
-                        Err(("PostgreSQL sorgusu başarısız", h))
-                    }
-                }
-            })();
-            return match sonuc {
-                Ok(sonuc) => sonuc,
-                Err((on, h)) => Err(match son_tarih_iptali(&h, bitis) {
-                    Some(son_tarih) => son_tarih,
-                    None => self.sorgu_hatasi(on, h),
-                }),
-            };
-        }
         let mut deneme = 0usize;
         loop {
             // Yeniden bağlanma kalan süreyi tüketir; ayar her girişimde yeniden hesaplanır.
@@ -418,23 +426,6 @@ impl PostgresqlOturumu {
                 }
             }
         }
-    }
-
-    /// Son tarih bloğu bittiği hâlde transaction sürüyorsa eski `SET LOCAL`
-    /// bütçesi süresiz sorguya taşınmaz. Yalnız ayar yapılmış transaction'da
-    /// round trip ekler.
-    fn sure_ayarini_sifirla(&mut self) -> Result<(), VeritabaniHatasi> {
-        if !self.sure_ayari_etkin || self.eylem_derinligi == 0 {
-            return Ok(());
-        }
-        let sonuc = self
-            .kiralik
-            .as_mut()
-            .ok_or_else(|| hata("PostgreSQL transaction bağlantısı kayıp"))?
-            .batch_execute(SURE_AYARI_VARSAYILAN);
-        sonuc.map_err(|h| self.sorgu_hatasi("PostgreSQL süre ayarı sıfırlanamadı", h))?;
-        self.sure_ayari_etkin = false;
-        Ok(())
     }
 
     /// Doğrulanmış web oturumunu aynı bağlantıda request-local RLS bağlamına
@@ -548,7 +539,10 @@ impl PostgresqlOturumu {
             return Err(hata("Açık PostgreSQL transaction'ı yok"));
         };
         let sorgu = if yeni_derinlik == 0 {
-            "COMMIT".to_string()
+            // K-577: PostgreSQL abort durumundaki transaction'da COMMIT'e hata
+            // vermeden ROLLBACK uygular. Aynı batch'teki SAVEPOINT yalnız sağlıklı
+            // açık transaction'da geçer; geçmezse COMMIT hiç çalışmaz.
+            "SAVEPOINT zee_commit; COMMIT".to_string()
         } else {
             format!("RELEASE SAVEPOINT zee_{}", yeni_derinlik)
         };
@@ -569,7 +563,18 @@ impl PostgresqlOturumu {
         if let Err(h) = sonuc {
             if yeni_derinlik == 0 {
                 self.eylem_derinligi = 0;
-                self.kiralik.take();
+                let kiralik = self.kiralik.take();
+                if h.code() == Some(&postgres::error::SqlState::IN_FAILED_SQL_TRANSACTION) {
+                    // Sonuç bellidir: hiçbir yazma kalıcı değildir. Bağlantı
+                    // havuza açık transaction ile dönmez.
+                    if let Some(mut istemci) = kiralik {
+                        let _ = istemci.batch_execute("ROLLBACK");
+                    }
+                    return Err(postgres_hatasi(
+                        "PostgreSQL transaction'ı önceki sorgu hatası nedeniyle tamamlanamadı ve geri alındı",
+                        h,
+                    ));
+                }
                 return Err(commit_sonucu_belirsiz_hatasi(
                     "PostgreSQL COMMIT sonucu belirsiz; otomatik yeniden deneme yapılmadı",
                     h,

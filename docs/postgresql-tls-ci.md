@@ -1,6 +1,15 @@
 # Hermetik gerçek PostgreSQL TLS kabulü
 
-## K-452 — Güncel kapı: on iki native vaka
+## K-577 — Güncel kapı: on üç native vaka
+
+Koşucu `izole_tls_eylemde_yakalanan_okuma_hatasi_yazmayi_dusurmez_commit_dogrulanir`
+vakasını ve tek `K577 …` gözlem satırını da ister. Vaka eylemde, iç içe eylemde
+ve istek bağlamında yakalanan okuma hatasından sonra önceki yazmanın kalıcı
+kaldığını, kapanmış transaction'ın başarı sayılmadığını ve havuza temiz bağlantı
+döndüğünü sınar. Düzeltme öncesi kaynakta düşer. Yerel `--engine local`
+(Homebrew PostgreSQL 16.11, kirli çalışma ağacı) 13/13 geçti.
+
+## K-452 — Önceki kapı: on iki native vaka
 
 Koşucu K-375'in on bir vakasına ek olarak
 `izole_tls_json_okuma_null_bos_metin_ve_sayiyi_ayirir` vakasını zorunlu seçer:

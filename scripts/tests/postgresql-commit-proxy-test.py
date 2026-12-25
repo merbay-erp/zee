@@ -16,6 +16,7 @@ PROXY = MODULE["CommitProxy"]
 READ = MODULE["tam_oku"]
 FRAME_READ = MODULE["cerceve_oku"]
 GUARD_SECONDS = 3
+BATCH = b"SAVEPOINT zee_commit; COMMIT\x00"
 STATE_KEYS = {
     "mode", "commit_seen", "commit_forwarded", "commit_ready", "commit_complete",
     "commit_error", "commits_seen", "completion_delivered", "error_delivered",
@@ -84,7 +85,7 @@ class Peer:
             self.startup = header + receive(self.connection, length - 4)
             self.connection.sendall(frame(b"R", struct.pack("!I", 0)) + frame(b"Z", b"I"))
             tag, query = read_frame(self.connection)
-            if (tag, query) != (b"Q", b"COMMIT\x00"):
+            if tag != b"Q" or query not in (b"COMMIT\x00", BATCH):
                 raise AssertionError("fixture must forward only the expected COMMIT")
             self.commits.append(query)
             self.connection.sendall(b"".join(self.replies))
@@ -162,6 +163,32 @@ class CommitProxyTests(unittest.TestCase):
         self.assertFalse(state["completion_delivered"] or state["error_delivered"])
         self.assertIsNone(state["commit_error"])
         self.assert_closed(proxy)
+
+    def test_runtime_completion_batch_is_the_only_other_commit_form(self):
+        ack = [frame(b"C", b"SAVEPOINT\x00"), frame(b"C", b"COMMIT\x00"), frame(b"Z", b"I")]
+        for mode, replies, forwarded in [("before", [], []), ("after", ack, [BATCH])]:
+            with self.subTest(mode=mode):
+                peer, proxy, client = self.start_pair(mode, replies)
+                self.handshake(client)
+                client.sendall(frame(b"Q", BATCH))
+                self.assertEqual(client.recv(1), b"")
+                state = proxy.finish()
+                peer.thread.join(GUARD_SECONDS)
+                self.assert_schema(state)
+                self.assertEqual(peer.commits, forwarded)
+                self.assertEqual(state["commit_complete"], mode == "after")
+                self.assert_closed(proxy)
+        # Reddedilen SAVEPOINT'te COMMIT çalışmaz: başarı kanıtı sayılamaz.
+        peer, proxy, client = self.start_pair("after", [error_frame(), frame(b"Z", b"E")])
+        self.handshake(client)
+        client.sendall(frame(b"Q", BATCH))
+        with self.assertRaises(ValueError):
+            proxy.finish()
+        self.assert_closed(proxy)
+        for other in (b"SAVEPOINT baska; COMMIT", b"SAVEPOINT zee_commit; COMMIT; SELECT 1",
+                      b"SAVEPOINT zee_commit"):
+            with self.subTest(other=other):
+                self.assertNotIn(other.upper(), MODULE["COMMIT_SORGULARI"])
 
     def test_before_never_forwards_commit(self):
         peer, proxy, client = self.start_pair("before", [])

@@ -18,6 +18,8 @@ import time
 
 FRAME_LIMIT = 32 * 1024 * 1024
 STARTUP_LIMIT = 64 * 1024
+# Çıplak COMMIT ve runtime'ın K-577 tamamlama batch'i. Başka hiçbir metin hedef sayılmaz.
+COMMIT_SORGULARI = (b"COMMIT", b"SAVEPOINT ZEE_COMMIT; COMMIT")
 
 
 def tam_oku(baglanti: socket.socket, uzunluk: int, deadline: float) -> bytes:
@@ -205,7 +207,7 @@ class CommitProxy:
                     raise
                 if source is client:
                     query = rest[4:].rstrip(b"\x00").strip().upper()
-                    if tag == b"Q" and query == b"COMMIT":
+                    if tag == b"Q" and query in COMMIT_SORGULARI:
                         self.state["commits_seen"] += 1
                         if self.state["commits_seen"] > self.skip_commits:
                             self.state["commit_seen"] = True

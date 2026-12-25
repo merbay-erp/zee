@@ -1,0 +1,8 @@
+# kamu-son-eki: cn
+# kamu-son-eki: 公司.cn
+# K-578: ASCII dışı kamu son eki kuralı A-label adlara da uygulanır; iki yabancı
+# alan aynı kurumsal alanı paylaşmaz.
+adlar "bir.xn--55qx5d.cn", "www.iki.xn--55qx5d.cn", "xn--55qx5d.cn", "www.ornek.cn" listesi olsun
+adlardaki her ad için
+    kurum ad alanının kurumsal alanı olsun
+    "[" ile kurum ile "]" yaz

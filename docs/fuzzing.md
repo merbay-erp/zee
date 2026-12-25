@@ -140,7 +140,7 @@ uzunluk, UTF-8 ve tampon bırakma dizilerini hasım native host olarak zorlar.
   tek son noktanın sonucu değiştirmediğini denetler.
 - `compiler/fuzz/corpus/psl/`: harf karışımı ve varsayılan `*`, joker ve
   istisna, A-label, geçersiz ad, 63/253 oktet sınırı tohumları ile CRLF'li,
-  ASCII dışı satırlı, iç içe istisnalı, ortada jokerli, kuralsız ve tek etiket
+  ASCII dışı kurallı (K-578: A-label'a çevrilir), iç içe istisnalı, ortada jokerli, kuralsız ve tek etiket
   istisnalı özel liste tohumları (`.gitattributes` ile ikili).
   `compiler/tests/kamu_son_ekleri_fuzz_testi.rs` korpusu ve 3.000
   deterministik üretilmiş girdiyi her ana testte oynatır.

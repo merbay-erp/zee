@@ -149,7 +149,7 @@ Uygulama günü iki sürtünme ortaya çıktı:
     koşuya eklendi (bkz. aşağıdaki ekler) ve 27 Kasım 2026'da RC fuzz
     kapısına alındı (bkz. RC kapısı eki). K-411 `x509_spki` hedefi DKIM `p=` okuyucusunu değil,
     TLS uç sertifikası yürüyücüsünü (`ag_satiri::x509`) kapsar.
-  - IDN (U-label) PSL kuralları.
+  - U-label sorgu adları (PSL kuralları K-578 ile kapandı).
   - DMARCbis ağaç yürüyüşü.
   - PSL güncellik uyarısı (CLI/lint).
 - Risk: ayrıştırıcı tutarlılığı Zee kodunun sorumluluğundadır. Host tek
@@ -214,3 +214,17 @@ kendi kaynak commit'lerinin kapısıyla geçerli kalır; dış pakette kural sü
 `zee-local-asan-miri-campaign-2`/`zee-rc-fuzz-hedefleri-10` ile açıktır
 ([ADR-056 eki](056-uzun-fuzz-rc-kapisi.md), [RC fuzz rehberi](../docs/fuzz-rc.md)).
 compiler/src değişmedi; on hedefli RC kampanyası bu kararla koşulmadı.
+
+## Ek — K-578: ASCII dışı kamu son eki kuralları (25 Aralık 2026)
+
+İlk sürüm U-label kural satırlarını yok sayıyordu. Resmî listede 459 satır
+böyledir. Çok etiketli bir ek atlandığında o ek altındaki farklı sahiplerin
+alanları aynı kurumsal alana düşer ve DMARC gevşek hizası bunları bir sayar.
+
+Karar: kural etiketleri ayrıştırırken küçük harfe indirilir ve RFC 3492 ile
+A-label'a çevrilir. Kodlayıcı modülün içindedir. Kilitli grafikteki `idna`
+paketini doğrudan kullanmak seçilmedi: Unicode tablosuna ve dolaylı bir
+bağımlılığa söz verirdi, gereken yalnız kodlamadır. NFC uygulanmaz; resmî
+listenin satırları zaten olağan biçimdedir. Çevrilemeyen satır eskisi gibi yok
+sayılır, böylece bugün açılan bir liste reddedilmez. Kâhin kodlayıcıyı ayrı
+yöntemle yazar. GB-243 kapandı.
