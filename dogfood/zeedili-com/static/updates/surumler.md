@@ -5,6 +5,28 @@
 Her sürüm: ne eklendi, ne değişti, neyin sözü verildi. Kırıcı değişiklik
 sessizce yapılamaz (master plan bölüm 23) — burada duyurulur.
 
+## 25 Aralık 2026 — v1.2.0 hazırlanıyor (geliştirme)
+
+Kaynak ağacı 1.2.0'a geçti. `v1.2.0`, `v1.1.0`dan sonra birleşen değişiklikleri
+taşıyacak:
+
+- **Güvenlik düzeltmesi (GB-241).** `yukleme_` ile başlayan alanlar yalnız
+  çalışma zamanından gelir; istemci bu adla alan gönderirse istek 400 alır.
+  `v1.0.5` ve `v1.1.0` etkilenir. Sürüm yayımlandığında yükleme rotası
+  kullanan herkes güncellesin.
+- **E-posta.** Gönderim hatası türünü, aşamasını ve kesin retlerde sunucu
+  kodunu taşır. `?starttls=required` şifresiz devam etmeyi kapatır.
+  `e_posta_test_güven_kökü` yerel testte sınama sertifikasına güvenir.
+- **HTTPS.** Reddedilen bağlantı nedenini söyler; sertifika doğrulaması
+  değişmedi.
+
+Yeni yüzey eklendiği için yama değil küçük sürümdür. **Göç:** kendi formunda
+ya da adresinde `yukleme_` ile başlayan alan adı kullanan uygulama adı
+değiştirir. Programınız e-posta hatasında `hatanın sınıfı` `geçici` ise
+yeniden gönderiyorsa kalıcı ret ve belirsiz teslim artık yeniden gönderilmez.
+Ayrıntı aşağıdaki 24 Aralık kayıtlarındadır. Etiket henüz atılmadı;
+yayımlanana kadar indirilebilir son sürüm v1.1.0'dır.
+
 ## 24 Aralık 2026 — Yükleme alanları yalnız çalışma zamanından gelir (geliştirme)
 
 `yukleme_` ile başlayan alanları (`yukleme_gecici_yolu`, `yukleme_sha256`,

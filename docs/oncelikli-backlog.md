@@ -1,5 +1,16 @@
 # zee — V1 öncesi öncelikli mühendislik backlog'u
 
+## K-562 · 25 Aralık 2026 · v1.2.0 hazırlığı
+
+**Açık.** Sahip kararıyla sıradaki kararlı sürüm `v1.2.0`dır. İlk gerekçe
+K-561 güvenlik düzeltmesidir (GB-241); `v1.0.5` ve `v1.1.0` etkilenir.
+`v1.1.0`dan sonra yeni yüzeyler de eklendi (K-545, K-546, K-548, K-552);
+[public API politikası](public-api-politikasi.md) gereği sürüm yama değil
+küçük sürümdür. Bu değişiklik yalnız kaynak ağacını 1.2.0'a çeker; dil
+davranışı değişmez. Kalan adımlar yeni kaynakta baştan alınır: RC kampanyası
+ve kapı, prova, etiket yetkisi, üç sistem raporu ve yayın onayı. Etiket ve
+yayın onayı sahibindir.
+
 ## K-561 · 24 Aralık 2026 · Ayrılmış yükleme alanları her giriş yolunda
 
 **KAPANDI (yerel dal).** İç inceleme bulgusu (GB-241): ayrılmış yükleme
