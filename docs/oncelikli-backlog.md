@@ -1,8 +1,22 @@
 # zee — V1 öncesi öncelikli mühendislik backlog'u
 
+## K-580 · 25 Aralık 2026 · v1.2.1 hazırlığı
+
+**Açık.** Sahip kararıyla sıradaki kararlı sürüm yama sürümü `v1.2.1`dir.
+Gerekçe K-577 doğruluk (GB-242) ve K-578 güvenlik (GB-243) düzeltmeleridir;
+`v1.0.5`, `v1.1.0` ve `v1.2.0` etkilenir. K-572 tarih taşması düzeltmesi de
+girer. `v1.2.0`dan sonra yeni dil ya da API yüzeyi eklenmediği için yama sürümü
+seçildi ([public API politikası](public-api-politikasi.md)). Kaynak ağacı
+`1.3.0-dev`den 1.2.1'e çekilir; yayından sonra `1.3.0-dev` serisine döner. Dil
+davranışı bu değişiklikle değişmez. RC kampanyası ve kapı, prova, etiket
+yetkisi, üç sistem raporu ve yayın onayı yeni kaynakta baştan alınır.
+
+Sahip 25 Aralık 2026'da K-502, K-494, K-499 ve K-503 kapsamını `v1.2.1` için
+aynen onayladı. Riskler açık kalır; muafiyetler başarılı test sayılmaz.
+
 ## K-578 · 25 Aralık 2026 · ASCII dışı kamu son eki kuralları
 
-**Kapandı (dal).** Ürün H bulgusu (GB-243). Kamu son eki listesindeki U-label
+**Kapandı.** Ürün H bulgusu (GB-243). Kamu son eki listesindeki U-label
 satırlar atlanıyordu; bu eklerin altındaki farklı alanlar aynı kurumsal alana
 düşebiliyordu. Kural etiketleri artık A-label'a çevrilir
 ([spec/31](../spec/31-dns-ve-posta-kimlik-dogrulama.md),
@@ -13,7 +27,7 @@ Yeni sözdizimi, tanı, bağımlılık ya da API yoktur.
 
 ## K-577 · 25 Aralık 2026 · Eylem transaction'ı gerçekten tamamlanır
 
-**Kapandı (dal).** Ürün H bulgusu (GB-242). Açık PostgreSQL transaction'ında
+**Kapandı.** Ürün H bulgusu (GB-242). Açık PostgreSQL transaction'ında
 süresiz okuma sorgu savepoint'i taşımıyordu; yakalanan okuma hatası transaction'ı
 iptal durumunda bırakıyor, PostgreSQL de COMMIT'i hata vermeden geri almaya
 çeviriyordu. Artık transaction içindeki her ifade kendi savepoint'ini taşır ve
