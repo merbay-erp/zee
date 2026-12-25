@@ -33,10 +33,18 @@ kaynaktan derlenen ikiliyle ölçüldü: `200 form-govdesi`, `503 sorgu`,
 yükleme testleri değişmeden geçer. Yeni kalıp, tanı kodu ya da bağımlılık
 yoktur.
 
-Açık: web rotasının metin gövdesi bildirilen tür ne olursa olsun form
-olarak açılır; rota sözlüğünü yalnız form türünden kurmak ayrı karardır.
-DAV ucu gerçek ikiliyle değil yorumlayıcı düzeyinde sınandı. Yayımlanmış
+Web rotasının metin gövdesi bildirilen tür ne olursa olsun form olarak
+açılmayı sürdürür; bu davranış ayrı açık maddededir (aşağıda). DAV ucu gerçek ikiliyle değil yorumlayıcı düzeyinde sınandı. Yayımlanmış
 sürümlere düzeltme sürümü kararı sahiptedir. Yalnız macOS'ta koşuldu.
+
+## 25 Aralık 2026 · Web gövdesinin bildirilen türe göre açılması
+
+**AÇIK; numara verilmedi.** Web rotasının metin gövdesi `Content-Type`
+değerine bakılmadan form olarak açılır; JSON ya da düz metin türüyle gelen
+gövde de rota sözlüğüne alan yazabilir. K-561 bu davranışı değiştirmez,
+yalnız ayrılmış adları reddeder. Rota sözlüğünü yalnız form türlerinden
+kurmak var olan web rotalarının davranışını değiştirir; ayrı karar, uyum
+notu ve test ister.
 
 ## K-555 · 24 Aralık 2026 · v1.1.0 yayımlandı
 

@@ -155,8 +155,8 @@ Kaynak: `docs/compiler-degisiklik-beyanlari-v1.tsv + docs/core-freeze-beyanlari-
 | Değişiklik sınıfı | Beyan |
 | --- | --- |
 | maintenance | 196 |
-| semantic-bugfix | 64 |
-| semantic-change | 122 |
+| semantic-bugfix | 63 |
+| semantic-change | 123 |
 
 | Freeze sınıfı | Beyan |
 | --- | --- |
