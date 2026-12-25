@@ -284,6 +284,16 @@ görür. Gerçek sunucu iptali, savepoint, COMMIT ve havuz sağlığı ayrı
 [TLS kapısındadır](postgresql-tls-ci.md); bu kip yalnız yorumlayıcı → adaptör
 bütçe sözleşmesini sınar.
 
+## Native PostgreSQL transaction kipi (K-577)
+
+`runtime` fazındaki `native-postgresql-islem` kipi kaynağı geçici bir projeye
+kopyalar ve gerçek native `dil` sürecini, transaction durumunu taşıyan yerel bir
+sunucuya bağlar. Sunucu PostgreSQL gibi hata sonrası transaction'ı iptal
+durumuna alır ve bu durumda COMMIT'e hatasız ROLLBACK uygular. Sorguda `HATALI`
+okumayı reddeder, `KAPANMAZ` sonraki savepoint komutlarını da reddeder. Çıktıya
+varsa C021/C027 kodu ve `kalıcı=<satır>` eklenir. Gerçek sunucu kanıtı
+[TLS kapısındadır](postgresql-tls-ci.md).
+
 ## SMTP security kipi (K-236/K-237/K-252/K-371)
 
 `smtp`, `security` fazına aittir. Kaynakta tam bir `# smtp-vaka: auth-echo`

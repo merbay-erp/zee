@@ -1,0 +1,16 @@
+# K-577: harness yerel PostgreSQL sunucusu kurar ve `HATALI` okumayı reddeder.
+# Eylem hatayı yakalayıp normal değer döndürür; önceki yazma kalıcı olmalıdır.
+eylem kaydet
+    Metin döndürür
+
+    parametreler "x" listesi olsun
+    yazım "INSERT INTO kayitlar VALUES ($1)" sorgusunu parametreler ile değiştirmeyi dene olsun
+    okuma "SELECT HATALI, $1" sorgusunu parametreler ile okumayı dene olsun
+    yazım başarısızsa
+        "yazılamadı" döndür
+    okuma başarısızsa
+        "kaydedildi, okuma başarısız" döndür
+    "kaydedildi" döndür
+
+sonuç kaydet olsun
+sonuç yaz

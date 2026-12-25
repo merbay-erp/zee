@@ -1,0 +1,16 @@
+# K-577: `KAPANMAZ` okuması sonrasında sunucu savepoint komutlarını da reddeder ve
+# transaction iyileşemez. Eylem başarı bildiremez: C021 verir, kalıcı satır yoktur.
+eylem kaydet
+    Metin döndürür
+
+    parametreler "x" listesi olsun
+    yazım "INSERT INTO kayitlar VALUES ($1)" sorgusunu parametreler ile değiştirmeyi dene olsun
+    okuma "SELECT KAPANMAZ, $1" sorgusunu parametreler ile okumayı dene olsun
+    yazım başarısızsa
+        "yazılamadı" döndür
+    okuma başarısızsa
+        "kaydedildi, okuma başarısız" döndür
+    "kaydedildi" döndür
+
+sonuç kaydet olsun
+sonuç yaz
