@@ -5,6 +5,23 @@
 Her sürüm: ne eklendi, ne değişti, neyin sözü verildi. Kırıcı değişiklik
 sessizce yapılamaz (master plan bölüm 23) — burada duyurulur.
 
+## 26 Aralık 2026 — CalDAV zamanlama başlıkları (geliştirme)
+
+DAV rotaları takvim davetlerinin kullandığı üç başlığı daha destekler
+(RFC 6638):
+
+- `isteğin "If-Schedule-Tag-Match" başlığı` tek bir etiketi `Metin` olarak
+  verir; başlık yoksa boştur.
+- `isteğin "Schedule-Reply" başlığı` `T`, `F` ya da boş metin verir.
+- `yanıta "Schedule-Tag" başlığını etiket olarak ekle` başarılı yanıta
+  `ETag`den bağımsız zamanlama etiketi yazar.
+
+Tekrarlanan ya da bozuk başlık rota çalışmadan 400 alır. Etiketi karşılaştırıp
+412 dönmek ve eksik `Schedule-Reply`i `T` saymak uygulamanın işidir. MOVE ve
+COPY ile otomatik zamanlama duyurusu henüz yoktur. **Göç:** gerekmez; önceden
+S051 ve S053 alan yazımlar artık derlenir. Bu değişiklik yayımlanmış
+sürümlerde yoktur.
+
 ## 26 Aralık 2026 — v1.2.1 yayımlandı (yayın)
 
 [v1.2.1](https://github.com/merbay-erp/zee/releases/tag/v1.2.1) yayımlandı. Linux x86_64, macOS arm64 ve Windows x86_64 için

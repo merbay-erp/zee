@@ -2178,6 +2178,178 @@ fn dav_baslik_ham_govde_ve_etag_hermetik() {
     assert_eq!(io.etagler, ["\"v1\""], "zayıf ETag başlığa girmez");
 }
 
+/// K-498 (RFC 6638 §8): zamanlama başlıklarını okuyan ve yazan rota.
+fn dav_zamanlama_programi() -> (dil::agac::Program, String) {
+    let (_, parola) = dav_d_programi();
+    let p = dil::guvenlik::uygulama_parolasi::uret(&[0x5a; 32], "dene", &[1; 25]).expect("parola");
+    let kaynak = format!(
+        "\
+işlem kimlik_coz
+    kullanıcıyı Metin olarak al
+    öneki Metin olarak al
+    Metin sözlüğü döndürür
+    bilgi boş sözlük olsun
+    bilginin \"özet\" değeri \"{ozet}\" olsun
+    bilginin \"kullanıcı\" değeri \"ali\" olsun
+    bilginin \"rol\" değeri \"kullanıcı\" olsun
+    bilginin \"kapsam\" değeri \"tam\" olsun
+    bilginin \"kimlik\" değeri \"c1\" olsun
+    bilgiyi döndür
+
+8080 kapısında sunucu başlat
+
+PUT \"/dav/\" önekli adrese istek geldiğinde
+    dav istemcisi gerekli
+    koşul isteğin \"If-Schedule-Tag-Match\" başlığı olsun
+    güncel \"\\\"z1\\\"\" olsun
+    koşul boş değilse ve koşul güncele eşit değilse
+        \"\" yanıtını 412 durumuyla gönder
+    yanıta \"ETag\" başlığını \"\\\"v2\\\"\" olarak ekle
+    yanıta \"schedule-tag\" başlığını güncel olarak ekle
+    \"[\" ile koşul ile \"]\" yanıtını 201 durumuyla gönder
+
+DELETE \"/dav/\" önekli adrese istek geldiğinde
+    dav istemcisi gerekli
+    yanıt_iste isteğin \"Schedule-Reply\" başlığı olsun
+    \"[\" ile yanıt_iste ile \"]\" yanıtını 200 durumuyla gönder
+
+MKCOL \"/dav/kotu\" adresine istek geldiğinde
+    dav istemcisi gerekli
+    yanıta \"Schedule-Tag\" başlığını \"W/\\\"zayif\\\"\" olarak ekle
+    \"\" yanıtını 201 durumuyla gönder
+",
+        ozet = p.ozet
+    );
+    (dil::kaynagi_derle(&kaynak).expect("derlenmeli"), parola)
+}
+
+#[test]
+fn k498_zamanlama_basliklari_ve_schedule_tag_hermetik() {
+    let (program, parola) = dav_zamanlama_programi();
+    let mut io = ToplayanIo::yeni(Vec::new());
+    io.dav_kimlik_cozucusu = Some("kimlik_coz".into());
+    let put = "PUT /dav/a.ics\nçerez \nBEGIN";
+    let sil = "DELETE /dav/a.ics";
+    type Vaka<'a> = (&'a str, &'a [(&'a str, &'a str)], u16, Option<&'a str>);
+    let vakalar: [Vaka; 13] = [
+        (put, &[], 201, Some("[]")),
+        (
+            put,
+            &[("If-Schedule-Tag-Match", "\"z1\"")],
+            201,
+            Some("[\"z1\"]"),
+        ),
+        (put, &[("If-Schedule-Tag-Match", "\"z0\"")], 412, None),
+        (put, &[("If-Schedule-Tag-Match", "*")], 400, None),
+        (put, &[("If-Schedule-Tag-Match", "W/\"z1\"")], 400, None),
+        (
+            put,
+            &[("If-Schedule-Tag-Match", "\"z1\", \"z2\"")],
+            400,
+            None,
+        ),
+        (
+            put,
+            &[
+                ("If-Schedule-Tag-Match", "\"z1\""),
+                ("if-schedule-tag-match", "\"z1\""),
+            ],
+            400,
+            None,
+        ),
+        (sil, &[], 200, Some("[]")),
+        (sil, &[("Schedule-Reply", "T")], 200, Some("[T]")),
+        (sil, &[("Schedule-Reply", "f")], 200, Some("[F]")),
+        (sil, &[("Schedule-Reply", "hayir")], 400, None),
+        (
+            sil,
+            &[("Schedule-Reply", "T"), ("Schedule-Reply", "F")],
+            400,
+            None,
+        ),
+        ("MKCOL /dav/kotu", &[], 500, None),
+    ];
+    for (istek, basliklar, _, _) in vakalar {
+        io.istekler.push_back(istek.into());
+        io.dav_basliklari.push_back(
+            basliklar
+                .iter()
+                .map(|(ad, deger)| (ad.to_string(), deger.to_string()))
+                .collect(),
+        );
+        io.dav_basic.push_back(Some(format!("ali:{parola}")));
+    }
+    calistir_io(&program, &mut io).expect("çalışmalı");
+    assert_eq!(io.sunucu_durumlari.len(), vakalar.len());
+    for (i, (istek, basliklar, durum, govde)) in vakalar.into_iter().enumerate() {
+        assert_eq!(io.sunucu_durumlari[i], durum, "{istek} {basliklar:?}");
+        if let Some(govde) = govde {
+            assert_eq!(io.sunucu_yanitlari[i].1, govde, "{istek} {basliklar:?}");
+        }
+    }
+    assert_eq!(io.etagler, ["\"v2\"", "\"v2\""]);
+    assert_eq!(
+        io.zamanlama_etiketleri,
+        ["\"z1\"", "\"z1\""],
+        "yalnız kabul edilen PUT yazar, zayıf etiket başlığa girmez"
+    );
+}
+
+#[test]
+fn k498_schedule_tag_io_izinde_oynar() {
+    use dil::yorumlayici::{IzKaydedenIo, IzYenidenOynatici};
+    let (program, parola) = dav_zamanlama_programi();
+    let mut taban = ToplayanIo::yeni(Vec::new());
+    taban.dav_kimlik_cozucusu = Some("kimlik_coz".into());
+    taban.istekler = ["PUT /dav/a.ics\nçerez \nBEGIN".to_string()].into();
+    taban.dav_basliklari = [vec![(
+        "If-Schedule-Tag-Match".to_string(),
+        "\"z1\"".to_string(),
+    )]]
+    .into();
+    taban.dav_basic = [Some(format!("ali:{parola}"))].into();
+    let mut kaydeden = IzKaydedenIo::yeni(taban);
+    calistir_io(&program, &mut kaydeden).expect("çalışmalı");
+    let iz = kaydeden.iz_metni().expect("iz");
+    assert!(
+        iz.contains("etag_yaz") && iz.contains("zamanlama_etiketi_yaz"),
+        "{iz}"
+    );
+    let mut oynatici = IzYenidenOynatici::yeni(&iz).expect("iz");
+    calistir_io(&program, &mut oynatici).expect("oynamalı");
+    oynatici.bitir().expect("iz tükenmeli");
+}
+
+#[test]
+fn k498_schedule_tag_ve_zamanlama_okumasi_statik_kapilari() {
+    let rota = |onsoz: &str, govde: &str| {
+        let kaynak = format!("8080 kapısında sunucu başlat\n\nPUT \"/dav/\" önekli adrese istek geldiğinde\n    {onsoz}\n{govde}    \"x\" yanıtını 201 durumuyla gönder\n");
+        dil::kaynagi_derle(&kaynak).map(|_| ())
+    };
+    let kod = |sonuc: Result<(), dil::tani::Tani>| sonuc.map_err(|t| t.kod);
+    let tag = "    yanıta \"Schedule-Tag\" başlığını \"\\\"a\\\"\" olarak ekle\n";
+    let etag = "    yanıta \"ETag\" başlığını \"\\\"b\\\"\" olarak ekle\n";
+    let dav = "dav istemcisi gerekli";
+    // İki başlık birbirinden bağımsız sayılır; her biri bir kez yazılır.
+    assert_eq!(kod(rota(dav, &format!("{etag}{tag}"))), Ok(()));
+    let iki = rota(dav, &format!("{tag}{etag}{tag}")).unwrap_err();
+    assert_eq!(iki.kod, "T069");
+    assert!(iki.mesaj.contains("Schedule-Tag"), "{}", iki.mesaj);
+    let disari = rota("herkese açık", tag).unwrap_err();
+    assert_eq!(disari.kod, "T069");
+    assert!(disari.mesaj.contains("Schedule-Tag"), "{}", disari.mesaj);
+    for ad in ["If-Schedule-Tag-Match", "Schedule-Reply"] {
+        let oku = format!("    d isteğin \"{ad}\" başlığı olsun\n");
+        assert_eq!(kod(rota(dav, &oku)), Ok(()), "{ad}");
+        assert_eq!(kod(rota("herkese açık", &oku)), Err("T068".into()), "{ad}");
+    }
+    // Bu dilimde açılmayan zamanlama başlıkları kapalı listede kalır.
+    for ad in ["Destination", "Overwrite", "Schedule-Tag"] {
+        let oku = format!("    d isteğin \"{ad}\" başlığı olsun\n");
+        assert_eq!(kod(rota(dav, &oku)), Err("S051".into()), "{ad}");
+    }
+}
+
 #[test]
 fn dav_ham_govde_yontem_kurallari_hermetik() {
     let (program, parola) = dav_d_programi();

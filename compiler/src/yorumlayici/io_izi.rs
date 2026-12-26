@@ -27,7 +27,7 @@ use super::io_izi_web::{
     rota_arguman_semasi, rota_argumanlari, sonuc_coz as web_sonuc_coz, sonuc_yaz as web_sonuc_yaz,
 };
 use super::{EylemHatasi, GirdiCikti, OkumaBicimi, VeritabaniHatasi};
-use crate::agac::RotaErisimi;
+use crate::agac::{DavYanitBasligi, RotaErisimi};
 use crate::guvenlik::sha256_hex;
 use crate::web_guvenligi::WebReddi;
 use std::collections::VecDeque;
@@ -91,6 +91,7 @@ fn gecerli_islem(islem: &str) -> bool {
             | "dav_ozet_dogrula"
             | "dav_kovasi"
             | "etag_yaz"
+            | "zamanlama_etiketi_yaz"
             | "dav_istek_basliklari"
             | "yonlendir_gonder"
             | "cerez_yaz"
@@ -731,8 +732,8 @@ impl<T: GirdiCikti> GirdiCikti for IzKaydedenIo<T> {
         dav::kaydet_kova(self, kova, anahtar)
     }
 
-    fn etag_yaz(&mut self, etag: &str) -> Result<(), String> {
-        dav::kaydet_etag(self, etag)
+    fn yanit_etiketi_yaz(&mut self, baslik: DavYanitBasligi, etiket: &str) -> Result<(), String> {
+        dav::kaydet_etiket(self, baslik, etiket)
     }
 
     fn dav_istek_basliklari(&mut self) -> Vec<(String, String)> {

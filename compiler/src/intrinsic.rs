@@ -48,6 +48,9 @@ pub const WEB_ISTEK_DERINLIGI: &str = "web.istek_derinligi";
 /// RFC-0047 B (ADR-182 dilim D): `isteğin "If-Match" / "If-None-Match"
 /// başlığı` → Liste<Metin> (`*` ayrı değer); DAV rotasında.
 pub const WEB_ISTEK_KOSULU: &str = "web.istek_kosulu";
+/// K-498 (ADR-182 eki, RFC 6638 §8): `isteğin "If-Schedule-Tag-Match" /
+/// "Schedule-Reply" başlığı` → Metin (yoksa boş); DAV rotasında.
+pub const WEB_ISTEK_ZAMANLAMASI: &str = "web.istek_zamanlamasi";
 /// K-210: `<kod> <gizli> anahtarıyla doğrulanıyorsa` — RFC 6238 TOTP doğrulaması.
 pub const TOTP_DOGRULA: &str = "guvenlik.totp_dogrula";
 /// K-451 (RFC-0049 F): `<kod> <gizli> anahtarıyla totp adımını almayı dene`.
@@ -581,6 +584,14 @@ pub const TANIMLAR: &[IntrinsicTanimi] = &[
         donus_turu: IntrinsicTuru::MetinListesi,
         etki: IntrinsicEtkisi::WebAdaptoru,
         tur_hatasi: "Koşul başlığının adı Metin olmalı.",
+    },
+    IntrinsicTanimi {
+        kimlik: WEB_ISTEK_ZAMANLAMASI,
+        yetkinlik: Yetkinlik::AgSunucusu,
+        arguman_turleri: METIN,
+        donus_turu: IntrinsicTuru::Metin,
+        etki: IntrinsicEtkisi::WebAdaptoru,
+        tur_hatasi: "Zamanlama başlığının adı Metin olmalı.",
     },
     IntrinsicTanimi {
         kimlik: WEB_BIRINCIL_SUREC,

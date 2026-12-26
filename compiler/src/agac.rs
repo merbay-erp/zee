@@ -861,6 +861,30 @@ pub fn gorunum_ifadeleri(dugumler: &[GorunumDugumu]) -> Vec<&Ifade> {
     sonuc
 }
 
+/// Rotanın yazabildiği DAV yanıt başlıkları (kapalı liste).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum DavYanitBasligi {
+    ETag,
+    /// RFC 6638 §8.3: zamanlama nesnesinin `ETag`'den bağımsız etiketi.
+    ScheduleTag,
+}
+
+impl DavYanitBasligi {
+    /// Başlık adının yanıttaki kanonik yazımı.
+    pub fn yazimi(self) -> &'static str {
+        match self {
+            Self::ETag => "ETag",
+            Self::ScheduleTag => "Schedule-Tag",
+        }
+    }
+
+    pub(crate) fn ayristir(ad: &str) -> Option<Self> {
+        [Self::ETag, Self::ScheduleTag]
+            .into_iter()
+            .find(|b| ad.eq_ignore_ascii_case(b.yazimi()))
+    }
+}
+
 #[derive(Debug, Clone)]
 pub enum Cumle {
     /// `<ifade> yaz`
@@ -967,9 +991,14 @@ pub enum Cumle {
     TestBlogu(Test),
     /// `kare 16 ya eşit olmalı` — doğrulama (K-025). Koşul tutmazsa D001.
     Olmali { kosul: Ifade, satir: usize },
-    /// RFC-0047 C (ADR-182 dilim D): `yanıta "ETag" başlığını <ifade> olarak
-    /// ekle` — yalnız DAV rotası gövdesinde, en çok bir kez (T069).
-    YanitEtagi { deger: Ifade, satir: usize },
+    /// RFC-0047 C (ADR-182 dilim D, K-498 eki): `yanıta "ETag" başlığını
+    /// <ifade> olarak ekle` ya da `"Schedule-Tag"` — yalnız DAV rotası
+    /// gövdesinde, başlık başına en çok bir kez (T069).
+    YanitEtagi {
+        baslik: DavYanitBasligi,
+        deger: Ifade,
+        satir: usize,
+    },
     /// `ayşenin adı "Ayşe" olsun` — alan yazma (K-020).
     AlanAta {
         nesne: Ifade,

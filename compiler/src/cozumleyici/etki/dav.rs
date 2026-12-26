@@ -8,7 +8,7 @@
 
 use super::onbellek::OnbellekIzi;
 use super::{blok_bilgisi, etkileri_yay, makine};
-use crate::agac::{Cumle, HttpYontemi, Ifade, IslemTuru, Program, RotaKipi};
+use crate::agac::{Cumle, DavYanitBasligi, HttpYontemi, Ifade, IslemTuru, Program, RotaKipi};
 use crate::tani::Tani;
 
 pub(super) fn dav_rotasi(govde: &[Cumle]) -> bool {
@@ -29,15 +29,26 @@ fn baslik_tanisi(satir: usize) -> Tani {
     )
 }
 
-fn etag_tanisi(satir: usize, mesaj: &str) -> Tani {
-    Tani::yeni("T069", mesaj.into(), satir, 1, 1).onerili(
-        "ETag'i DAV rotasının kendi gövdesinde, yanıt cümlesinden önce bir kez `yanıta \"ETag\" başlığını etiket olarak ekle` ile yaz."
-            .into(),
-    )
+fn etiket_tanisi(satir: usize, baslik: DavYanitBasligi, kural: &str) -> Tani {
+    let ad = baslik.yazimi();
+    Tani::yeni("T069", format!("{ad} {kural}"), satir, 1, 1).onerili(format!(
+        "{ad} başlığını DAV rotasının kendi gövdesinde, yanıt cümlesinden önce bir kez `yanıta \"{ad}\" başlığını etiket olarak ekle` ile yaz."
+    ))
+}
+
+/// İzdeki ilk yanıt başlığı cümlesi; DAV rotası dışında T069'dur.
+fn yanit_basligi(iz: &OnbellekIzi) -> Option<(usize, DavYanitBasligi)> {
+    [
+        (iz.etag, DavYanitBasligi::ETag),
+        (iz.zamanlama, DavYanitBasligi::ScheduleTag),
+    ]
+    .into_iter()
+    .filter_map(|(satir, baslik)| Some((satir?, baslik)))
+    .min_by_key(|(satir, _)| *satir)
 }
 
 /// İşlem/eylem gövdeleri ve rota dışı üst düzey cümleler DAV başlığı okuyamaz
-/// (T068) ve ETag yazamaz (T069).
+/// (T068), ETag ya da Schedule-Tag yazamaz (T069).
 pub(super) fn rota_disi_izleri_denetle<'a>(
     izler: impl Iterator<Item = &'a OnbellekIzi>,
 ) -> Result<(), Tani> {
@@ -45,10 +56,11 @@ pub(super) fn rota_disi_izleri_denetle<'a>(
         if let Some(satir) = iz.baslik {
             return Err(baslik_tanisi(satir));
         }
-        if let Some(satir) = iz.etag {
-            return Err(etag_tanisi(
+        if let Some((satir, baslik)) = yanit_basligi(iz) {
+            return Err(etiket_tanisi(
                 satir,
-                "ETag yalnız `dav istemcisi gerekli` rotasının kendi gövdesinde yazılır.",
+                baslik,
+                "yalnız `dav istemcisi gerekli` rotasının kendi gövdesinde yazılır.",
             ));
         }
     }
@@ -113,10 +125,11 @@ fn dav_politikasi_olmayan_rota(
     if let Some(satir) = dogrudan.baslik {
         return Err(baslik_tanisi(satir));
     }
-    if let Some(satir) = dogrudan.etag {
-        return Err(etag_tanisi(
+    if let Some((satir, baslik)) = yanit_basligi(dogrudan) {
+        return Err(etiket_tanisi(
             satir,
-            "ETag yalnız `dav istemcisi gerekli` rotasında yazılır.",
+            baslik,
+            "yalnız `dav istemcisi gerekli` rotasında yazılır.",
         ));
     }
     Ok(())
@@ -143,8 +156,17 @@ pub(super) fn rotayi_denetle(
     let Some(politika) = dav_mi(govde) else {
         return dav_politikasi_olmayan_rota(yontem, *satir, dogrudan);
     };
-    if let Some(satir) = dogrudan.etag_ikinci {
-        return Err(etag_tanisi(satir, "DAV rotasında ETag bir kez yazılır."));
+    for (ikinci, baslik) in [
+        (dogrudan.etag_ikinci, DavYanitBasligi::ETag),
+        (dogrudan.zamanlama_ikinci, DavYanitBasligi::ScheduleTag),
+    ] {
+        if let Some(satir) = ikinci {
+            return Err(etiket_tanisi(
+                satir,
+                baslik,
+                "DAV rotasında bir kez yazılır.",
+            ));
+        }
     }
     let bicim = if !yontem.dav_yontemi() {
         Some(format!(
