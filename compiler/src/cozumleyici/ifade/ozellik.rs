@@ -51,6 +51,16 @@ pub(super) fn ozellik_kelimesi(ozellik: &Ozellik) -> &'static str {
         | Ozellik::Sha256Baytlari
         | Ozellik::IfsaEdilmisBaytlari => "baytları",
         Ozellik::Sirri => "sırrı",
+        Ozellik::KayanEksilisi => "eksilisi",
+        Ozellik::KayanMutlak => "değeri",
+        Ozellik::KayanYaklasigi(_) => "yaklaşığı",
+        Ozellik::KayanGenisletilmisi => "genişletilmişi",
+        Ozellik::KayanKisaOndaligi => "ondalığı",
+        Ozellik::KayanTamKismiDene => "kısmını",
+        // Koşul yüklemleri; alan adı olarak yazılamaz.
+        Ozellik::KayanSayiDegilMi => "sayı değilse",
+        Ozellik::KayanSonluMu => "sonluysa",
+        Ozellik::KayanIsaretiEksiMi => "eksiyse",
         Ozellik::BaytSayisi => "sayısı",
         Ozellik::OnaltilikKarsiligi => "karşılığı",
         Ozellik::Utf8Metni => "metnini",

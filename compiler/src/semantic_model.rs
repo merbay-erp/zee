@@ -1,6 +1,9 @@
 //! Checker ve HIR'ın birlikte kullandığı bağımsız semantic tür modeli.
 
+use crate::kayan::Genislik;
 use crate::kimlik::YapiId;
+
+mod adlar;
 
 /// Kapsayıcı türlerin (Liste, Seçenek) taşıyabildiği öğe türleri (v0).
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -8,6 +11,8 @@ pub enum VeriTuru {
     TamSayi,
     Metin,
     Ondalik,
+    /// IEEE 754 binary32/binary64 (K-588, spec/32).
+    Kayan(Genislik),
     /// v0'da örtük olarak Sözlük<Metin, TamSayı> demektir (CSV satırları).
     Sozluk,
     /// Kullanıcı yapısı öğesi (K-060): checker yapı dizinine semantic bağ.
@@ -48,6 +53,9 @@ pub enum Tur {
     TamSayi,
     /// Onluk tam değerli ondalık sayı (RFC-0013).
     Ondalik,
+    /// IEEE 754 binary32/binary64 (K-588, spec/32): hiçbir sayı türüyle
+    /// örtük karışmaz, bu yüzden `sayisal()` dışındadır.
+    Kayan(Genislik),
     Metin,
     Mantiksal,
     Liste(VeriTuru),
@@ -79,29 +87,12 @@ pub enum Tur {
 }
 
 impl VeriTuru {
-    pub(crate) fn adi(&self) -> &'static str {
-        match self {
-            VeriTuru::TamSayi => "TamSayı",
-            VeriTuru::Metin => "Metin",
-            VeriTuru::Ondalik => "Ondalık",
-            VeriTuru::Bilinmeyen => "belirsiz",
-            VeriTuru::Yapi(_) => "Yapı",
-            VeriTuru::Sozluk => "Sözlük",
-            VeriTuru::MetinSozluk => "satır",
-            VeriTuru::MetinSozlukListesi => "Metin sözlüğü listesi",
-            VeriTuru::MxYaniti => "MXYanıtı",
-            VeriTuru::MetinListesi => "Metin listesi",
-            VeriTuru::Hata => "Hata",
-            VeriTuru::Baytlar => "Baytlar",
-            VeriTuru::Sir => "Sır",
-        }
-    }
-
     pub(crate) fn ture(&self) -> Tur {
         match self {
             VeriTuru::TamSayi => Tur::TamSayi,
             VeriTuru::Metin => Tur::Metin,
             VeriTuru::Ondalik => Tur::Ondalik,
+            VeriTuru::Kayan(genislik) => Tur::Kayan(*genislik),
             VeriTuru::Bilinmeyen => Tur::Yok, // guard'lar erişimi engeller
             VeriTuru::Yapi(i) => Tur::Yapi(*i),
             VeriTuru::Sozluk => Tur::Sozluk(SozlukDegerTuru::TamSayi),
@@ -125,47 +116,15 @@ impl SozlukDegerTuru {
             SozlukDegerTuru::Metin => Tur::Metin,
         }
     }
-
-    pub(crate) fn adi(&self) -> &'static str {
-        match self {
-            SozlukDegerTuru::Bilinmeyen => "belirsiz",
-            SozlukDegerTuru::Ondalik => "Ondalık",
-            SozlukDegerTuru::TamSayi => "TamSayı",
-            SozlukDegerTuru::Metin => "Metin",
-        }
-    }
 }
 
 impl Tur {
-    pub fn adi(&self) -> String {
-        match self {
-            Tur::TamSayi => "TamSayı".into(),
-            Tur::Ondalik => "Ondalık".into(),
-            Tur::Metin => "Metin".into(),
-            Tur::Mantiksal => "Mantıksal".into(),
-            Tur::Liste(e) => format!("Liste<{}>", e.adi()),
-            Tur::Sozluk(e) => format!("Sözlük<Metin, {}>", e.adi()),
-            Tur::Secenek(e) => format!("Seçenek<{}>", e.adi()),
-            Tur::Sonuc(e) => format!("Sonuç<{}>", e.adi()),
-            Tur::Yok => "yok".into(),
-            Tur::Hata => "Hata".into(),
-            Tur::HataDonusu => "hata dönüşü".into(),
-            Tur::Yapi(_) => "Yapı".into(),
-            Tur::Tarih => "Tarih".into(),
-            Tur::Saat => "Saat".into(),
-            Tur::Sure => "Süre".into(),
-            Tur::AgYaniti => "AğYanıtı".into(),
-            Tur::MxYaniti => VeriTuru::MxYaniti.adi().into(),
-            Tur::Baytlar => "Baytlar".into(),
-            Tur::Sir => "Sır".into(),
-        }
-    }
-
     pub(crate) fn veri_turu(&self) -> Option<VeriTuru> {
         match self {
             Tur::TamSayi => Some(VeriTuru::TamSayi),
             Tur::Metin => Some(VeriTuru::Metin),
             Tur::Ondalik => Some(VeriTuru::Ondalik),
+            Tur::Kayan(genislik) => Some(VeriTuru::Kayan(*genislik)),
             Tur::Hata => Some(VeriTuru::Hata),
             Tur::Baytlar => Some(VeriTuru::Baytlar),
             Tur::Sir => Some(VeriTuru::Sir),

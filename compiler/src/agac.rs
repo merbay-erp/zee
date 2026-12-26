@@ -7,6 +7,7 @@ pub use koken::{kaynak_kokenlerini_izle, KaynakKokenNobetcisi};
 use std::collections::HashMap;
 use std::num::NonZeroUsize;
 
+use crate::kayan::Genislik;
 use crate::kimlik::{IslemId, SymbolId, YapiId};
 
 /// Derlenmiş program: üst düzey cümleler + ada göre işlem tanımları.
@@ -349,6 +350,9 @@ pub enum AritmetikIslec {
     Bol,
     /// Bölümden kalan (K-046): okul kuralı — kalan daima 0 ≤ kalan < |bölen|.
     Kalan,
+    /// K-588: IEEE `minimum`/`maximum`; yalnız Kayan türlerde (spec/32).
+    Kucugu,
+    Buyugu,
 }
 
 /// Kaynak metinde tek satıra ait, sıfır olamayan kesin karakter aralığı.
@@ -443,6 +447,11 @@ pub enum Ifade {
     OndalikSabiti {
         govde: String,
         olcek: u32,
+    },
+    /// `kayan 3,14` / `kayan32 sonsuz` (K-588, spec/32).
+    KayanSabiti {
+        yazim: crate::kayan::KayanYazimi,
+        genislik: Genislik,
     },
     /// "doğru" / "yanlış" (master plan bölüm 7).
     MantiksalSabiti(bool),
@@ -793,6 +802,21 @@ pub enum Ozellik {
     /// TamSayı: işaretsiz büyük uçlu sabit genişlikli yazım → `Sonuç<Baytlar>`;
     /// aralık dışı değer C032 `aralık` ("boyun u32be baytlarını almayı dene").
     TamsayiBaytlari(BaytBicimi),
+    /// Kayan: işaret biti çevrilmiş değer ("x in eksilisi"; K-588, spec/32).
+    KayanEksilisi,
+    /// Kayan: işaret biti silinmiş değer ("mutlak değeri").
+    KayanMutlak,
+    /// Ondalık, TamSayı ya da (32 için) Kayan64 → en yakın Kayan.
+    KayanYaklasigi(Genislik),
+    /// Kayan32 → Kayan64, kayıpsız ("genişletilmişi").
+    KayanGenisletilmisi,
+    /// Kayan: geri dönüşlü en kısa Ondalık ("kısa ondalığı"); C037.
+    KayanKisaOndaligi,
+    /// Kayan: sıfıra doğru kırpılmış TamSayı → `Sonuç` ("tam kısmını almayı dene").
+    KayanTamKismiDene,
+    KayanSayiDegilMi,
+    KayanSonluMu,
+    KayanIsaretiEksiMi,
 }
 
 /// K-448: JSON düğümünden istenen değer.
@@ -1018,6 +1042,9 @@ pub enum Cumle {
         nesne: Ifade,
         alan: String,
         deger: Ifade,
+        /// K-588: `yakın kayan 3,14 olsun` yazımının değer tanımı okuması.
+        /// Nesne yapı değilse denetleyici cümleyi `Olsun`a çevirir.
+        kayan_okumasi: Option<Box<Ifade>>,
         satir: usize,
     },
     /// `sonucu döndür` — yalnız işlem içinde geçerli. `sonuca_sarmala`

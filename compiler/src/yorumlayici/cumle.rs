@@ -654,6 +654,7 @@ pub(super) fn blok_calistir_async<'a>(
                     alan,
                     deger,
                     satir,
+                    ..
                 } => {
                     let ham_ad = match nesne.turu() {
                         Ifade::Degisken { cozulmus, .. } => cozulmus.as_deref(),

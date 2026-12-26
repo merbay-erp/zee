@@ -142,6 +142,7 @@ impl Gezici {
             Ifade::MetinSabiti(_)
             | Ifade::SayiSabiti(_)
             | Ifade::OndalikSabiti { .. }
+            | Ifade::KayanSabiti { .. }
             | Ifade::MantiksalSabiti(_)
             | Ifade::Degisken { .. }
             | Ifade::BosListe

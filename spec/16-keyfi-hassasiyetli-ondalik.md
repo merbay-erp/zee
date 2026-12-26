@@ -76,8 +76,9 @@ hassasiyet ayarı yoktur.
 ## FFI ve binary float sınırı
 
 Ondalık için C `float`/`double`, binary32 veya binary64'e örtük ABI eşlemesi
-YASAKTIR. Binary kayan nokta ikinci bir Zee kullanıcı türü değildir. Mevcut
-Stage 0 FFI yüzeyi sunmaz ve bu değerleri `Tur`/`Deger` envanterinde taşımaz.
+YASAKTIR. İkilik kayan nokta `Ondalık`tan ayrı `Kayan32` ve `Kayan64`
+türleridir ([spec/32](32-ikilik-kayan-nokta.md), K-588); aralarında örtük
+dönüşüm YASAKTIR. Mevcut Stage 0 FFI yüzeyi sunmaz.
 
 Gelecekteki FFI köprüsü ancak deklarasyon ve çağrıda görünür **kayıplı**
 işaretiyle, temsil hatalarını `Sonuç` olarak taşıyarak açılabilir. IEEE 754

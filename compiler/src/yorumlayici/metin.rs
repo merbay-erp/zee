@@ -25,6 +25,7 @@ fn deger_metnini_ekle(cikti: &mut String, deger: &Deger, satir: usize) -> Result
             metin_sinirini_denetle(ondalik.metin_bayti_ust_siniri(), satir)?;
             ekle(cikti, &ondalik.metne(), satir)
         }
+        Deger::Kayan(kayan) => ekle(cikti, &kayan.metne(), satir),
         Deger::Metin(m) => ekle(cikti, m, satir),
         Deger::Mantiksal(b) => ekle(cikti, if *b { "doğru" } else { "yanlış" }, satir),
         Deger::Liste(ogeler) => {
@@ -151,6 +152,7 @@ fn json_degerini_ekle(cikti: &mut String, deger: &Deger, satir: usize) -> Result
             metin_sinirini_denetle(ondalik.metin_bayti_ust_siniri(), satir)?;
             ekle(cikti, &ondalik.json_metni(), satir)
         }
+        Deger::Kayan(kayan) => ekle(cikti, &super::kayan::json_metni(*kayan, satir)?, satir),
         Deger::Mantiksal(b) => ekle(cikti, if *b { "true" } else { "false" }, satir),
         Deger::Metin(metin) => json_metin_ekle(cikti, metin, satir),
         Deger::Liste(ogeler) => {

@@ -4,7 +4,7 @@
 /// Hover açıklamaları: kalıp kelimesi → tek satır Türkçe açıklama + örnek.
 /// (Kaynak: spec/02-dizim ve dil turu; kelime kalıbın son ya da ayırt edici
 /// parçasıdır.)
-pub(super) const KELIME_ACIKLAMALARI: [(&str, &str); 123] = [
+pub(super) const KELIME_ACIKLAMALARI: [(&str, &str); 135] = [
     ("yaz", "Cümleyi bitirir: değeri ekrana (ya da `X dosyasına`) yazar.\n\n`\"Merhaba\" ile isim yaz`"),
     ("olsun", "Ad tanımlar ya da var olan ada atar; tür ilk değerden çıkar ve sonra değişmez.\n\n`yaş 10 olsun`"),
     ("ise", "Koşul dalı açar; koşul yüklem-sonludur (`...se/...sa`).\n\n`yaş 8 veya daha büyükse`"),
@@ -128,4 +128,16 @@ pub(super) const KELIME_ACIKLAMALARI: [(&str, &str); 123] = [
     ("u8", "Baytlar içinden tek baytlık işaretsiz tamsayı okur → Sonuç<TamSayı> (RFC-0050). Konum sıfır tabanlıdır; sınır dışı okuma C032 `eksik` Sonucudur, yetkinlik istemez.\n\n`sürüm paketin 0 baytından u8 okumayı dene olsun`"),
     ("u16be", "Baytlar içinden 2 baytlık işaretsiz, büyük uçlu (ağ sırası) tamsayı okur → Sonuç<TamSayı> (RFC-0050). Konum sıfır tabanlıdır; sınır dışı okuma C032 `eksik` Sonucudur.\n\n`tür paketin 2 baytından u16be okumayı dene olsun`"),
     ("u32be", "Baytlar içinden 4 baytlık işaretsiz, büyük uçlu (ağ sırası) tamsayı okur → Sonuç<TamSayı> (RFC-0050); değer 0..4294967295 aralığındadır, negatife dönmez.\n\n`boy paketin 24 baytından u32be okumayı dene olsun`"),
+    ("kayan", "`kayan 3,14` bir Kayan64 (binary64) sabitidir; özel değerler `kayan sonsuz`, `kayan eksi sonsuz`, `kayan sayı değil`. `Ondalık` ile örtük karışmaz (T072, K-588)."),
+    ("kayan32", "`kayan32 3,14` bir Kayan32 (binary32) sabitidir; `değerin kayan32 yaklaşığı` Ondalık, TamSayı ya da Kayan64'ü tek yuvarlamayla çevirir (K-588)."),
+    ("kayan64", "`değerin kayan64 yaklaşığı` Ondalık ya da TamSayı değeri en yakın Kayan64'e yuvarlar (K-588)."),
+    ("yaklaşığı", "`değerin kayan64 yaklaşığı` ve `değerin kayan32 yaklaşığı` kayıplı dönüşümdür: tek yuvarlama yapar, eşitlikte çifte gider (K-588)."),
+    ("genişletilmişi", "`darın genişletilmişi` Kayan32 değeri kayıpsız Kayan64 yapar (K-588)."),
+    ("eksilisi", "`değerin eksilisi` Kayan değerin işaretini çevirir; `0,0` için `-0,0` verir (K-588)."),
+    ("küçüğü", "`a ile b nin küçüğü` aynı türden iki Kayan değerin küçüğüdür; biri `sayı değil` ise sonuç `sayı değil`dir (K-588)."),
+    ("büyüğü", "`a ile b nin büyüğü` aynı türden iki Kayan değerin büyüğüdür; biri `sayı değil` ise sonuç `sayı değil`dir (K-588)."),
+    ("sonsuz", "`kayan sonsuz` ve `kayan eksi sonsuz` Kayan özel değerleridir; JSON'a ve onluğa çevrilmez (C037, K-588)."),
+    ("sonluysa", "`değer sonluysa` Kayan değer sonsuz ya da `sayı değil` olmadığında doğrudur (K-588)."),
+    ("işareti", "`değerin işareti eksiyse` Kayan değerin işaret bitini sorar; `-0,0` için doğru, `sayı değil` için yanlıştır (K-588)."),
+    ("eksiyse", "`değerin işareti eksiyse` Kayan değerin işaret bitini sorar (K-588)."),
 ];

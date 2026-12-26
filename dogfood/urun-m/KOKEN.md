@@ -26,14 +26,16 @@ satırları ve sınama verisi taşınmaz (ADR-087).
 ## Ölçüm
 
 Ürün dosyaları çalıştırılmadı; sayılar yalnız aynadandır. Tek makine (macOS
-arm64), tek koşu, `3fe51d56b6f2` geliştirme ikilisi. Taban sürümle
-yinelenmedi; kalıcı performans tarihçesi değildir.
+arm64), yayımlanan `v1.2.1` (`040310bab935`). Süreler üç koşunun ortancasıdır
+(107×107 tek koşu); makinede başka işler de vardı. Kalıcı performans tarihçesi
+değildir. `3fe51d56b6f2` geliştirme ikilisi aynı sınırı ve aynı karakter
+sayılarını verdi.
 
 | Koşu | Sonuç |
 |---|---|
-| `m001` döngüsü, 60×60 | 0,8 sn |
-| `m001` döngüsü, 100×100 | 3,3 sn, tamamlandı |
-| `m001` döngüsü, 107×107 | tamamlandı |
+| `m001` döngüsü, 60×60 | 0,7 sn |
+| `m001` döngüsü, 100×100 | 3,1 sn, tamamlandı |
+| `m001` döngüsü, 107×107 | 3,7 sn, tamamlandı |
 | `m001` döngüsü, 108×108 | C023 ile durdu |
 | `m002`, 8 adım: ağırlığın karakter sayısı | 8, 23, 68, 203, 608, 1823, 5468, 16403 |
 | `m003`, 8 adım: ağırlığın karakter sayısı | 8, 17, 15, 17, 17, 17, 17, 17 |

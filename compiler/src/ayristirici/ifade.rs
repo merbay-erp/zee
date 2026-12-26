@@ -2,11 +2,13 @@ use super::*;
 mod baglanti;
 mod dns;
 mod dosya;
+mod ekler;
 mod hata_ozelligi;
 mod http;
 mod sira;
 mod sorgu;
 mod web;
+pub(super) use ekler::{tamlayan_ekli, yalin_ad, TAMLAYAN_EKLER};
 pub(super) fn gecerli_hata_kodu(kod: &str) -> bool {
     let mut harfler = kod.chars();
     matches!(harfler.next(), Some('A'..='Z'))
@@ -73,6 +75,7 @@ pub(super) fn tekil_ifade(token: Token) -> Result<Ifade, Tani> {
         TokenTur::Metin(m) => Ifade::MetinSabiti(m),
         TokenTur::TamSayi(s) => Ifade::SayiSabiti(s),
         TokenTur::Ondalik { govde, olcek } => Ifade::OndalikSabiti { govde, olcek },
+        TokenTur::KayanSabiti { yazim, genislik } => Ifade::KayanSabiti { yazim, genislik },
         TokenTur::Kelime(k) if k == "doğru" => Ifade::MantiksalSabiti(true),
         TokenTur::Kelime(k) if k == "yanlış" => Ifade::MantiksalSabiti(false),
         TokenTur::Kelime(k) if k == "yok" => Ifade::YokSabiti,
@@ -96,9 +99,6 @@ pub(super) fn tekil_ifade(token: Token) -> Result<Ifade, Tani> {
     };
     konumlu_ifade(ifade, std::slice::from_ref(&konum))
 }
-
-/// Tamlayan (genitif) ayrık ekleri: "10 un", "3 ün".
-const TAMLAYAN_EKLER: [&str; 8] = ["nın", "nin", "nun", "nün", "ın", "in", "un", "ün"];
 
 /// Değer ifadesinin geçiş girdisi (RFC-0021/spec-20).
 ///
@@ -183,6 +183,9 @@ fn bolge_ifadesi_ic(tokenlar: &[Token], _satir: usize, islemler: &[String]) -> R
         return tekil_ifade(tokenlar[0].clone());
     }
     if let Some(ifade) = yapili_kalip(tokenlar, islemler)? {
+        return Ok(ifade);
+    }
+    if let Some(ifade) = kayan::kucuk_buyuk(tokenlar, true, islemler)? {
         return Ok(ifade);
     }
     let ikinci = sira::kalip_disi_tanisi(tokenlar).map_or(Ok(&tokenlar[1]), Err)?;
@@ -402,6 +405,10 @@ fn kosul_atomu_ic(tokenlar: &[Token], satir: usize) -> Result<Ifade, Tani> {
         });
     }
 
+    if let Some(ifade) = kayan::kosul_kalibi(tokenlar)? {
+        return Ok(ifade);
+    }
+
     // X boşsa / doluysa — koleksiyon ya da metin boş mu.
     if n == 2 && (yuklem == "boşsa" || yuklem == "doluysa") {
         return Ok(Ifade::BosMu {
@@ -573,6 +580,10 @@ fn yapili_kalip_ic(tokenlar: &[Token], islemler: &[String]) -> Result<Option<Ifa
         return Ok(Some(Ifade::Ondaligi(Box::new(tekil_ifade(
             tokenlar[0].clone(),
         )?))));
+    }
+
+    if let Some(ifade) = kayan::yapili_kalip(tokenlar)? {
+        return Ok(Some(ifade));
     }
 
     // boş liste / boş sözlük
@@ -937,6 +948,10 @@ fn yapili_kalip_ic(tokenlar: &[Token], islemler: &[String]) -> Result<Option<Ifa
         return Ok(Some(cagri));
     }
 
+    if let Some(ifade) = kayan::kucuk_buyuk(tokenlar, false, islemler)? {
+        return Ok(Some(ifade));
+    }
+
     // X ile Y nin toplamı/farkı/çarpımı
     let toplama_islec = match son {
         "toplamı" => Some(AritmetikIslec::Topla),
@@ -1022,34 +1037,6 @@ fn yapili_kalip_ic(tokenlar: &[Token], islemler: &[String]) -> Result<Option<Ifa
     }
 
     Ok(None)
-}
-
-/// Kelime tamlayan (genitif) ekiyle mi bitiyor? ("ayşenin", "öğrencinin")
-pub(super) fn tamlayan_ekli(kelime: &str) -> bool {
-    TAMLAYAN_EKLER.iter().any(|ek| kelime.ends_with(ek)) && kelime.chars().count() > 3
-}
-
-/// Belirtme eki almış adı yalın hale getirir ("sayıları"→"sayılar", "adı"→"ad").
-/// Tanım anında kapsam olmadığı için yapısaldır: yalnız ek atılır, ünsüz
-/// yumuşaması geri çevrilmez ("sonucu"→"sonuc"); çözümleyicinin aday üretimi
-/// iki yönü de denediğinden gövde içi başvurular tutarlı çözülür.
-pub(super) fn yalin_ad(ekli: &str) -> String {
-    for ek in ["yı", "yi", "yu", "yü", "ı", "i", "u", "ü"] {
-        if let Some(kok) = ekli.strip_suffix(ek) {
-            let harfler: Vec<char> = kok.chars().collect();
-            if harfler.len() >= 2 {
-                // Ünsüz ikizleşmesi geri çevrimi (K-049): "üssü al" → üs,
-                // "affı al" → af. (Belirtme ekiyle ikiz açığa çıkar.)
-                let n = harfler.len();
-                let unlu = |k: char| "aeıioöuüAEIİOÖUÜ".contains(k);
-                if n >= 3 && harfler[n - 1] == harfler[n - 2] && !unlu(harfler[n - 1]) {
-                    return harfler[..n - 1].iter().collect();
-                }
-                return kok.to_string();
-            }
-        }
-    }
-    ekli.to_string()
 }
 
 /// Satır sonu, tanımlı bir işlem adıyla bitiyorsa çağrı üretir (K-016 geçici

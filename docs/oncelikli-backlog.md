@@ -247,16 +247,20 @@ satırları `compiler/tests/fixtures/http-tls-zincir/README.md` içindedir.
 
 ## K-588 · 26 Aralık 2026 · Kayan nokta türleri (RFC-0055 Dilim A, ürün M)
 
-**Açık; yalnız ön koşul tamam.** Ürün M dogfood kaydına alındı
+**Dilim A geliştirme hattında; birleştirme v1.3.0 sonrasına bağlı.** Ürün M dogfood kaydına alındı
 ([köken](../dogfood/urun-m/KOKEN.md)). Eğitim adımında ağırlığın hane sayısı
 her adımda yaklaşık üç katına çıkıyor; ürün ağırlığı elle yuvarlıyor.
 [RFC-0055](../rfcs/0055-sayisal-altyapi.md) Dilim A buna sabit genişlikli
 `Kayan32` ve `Kayan64` türleriyle yanıt verir.
 
-Kanıt: `dogfood/urun-m/korpus/` (üç vaka).
+Kanıt: `dogfood/urun-m/korpus/` (üç vaka), `kayan_testi`, `src/kayan.rs` birim
+testleri (773 IEEE vektörü ve onluk kâhin), [spec/32](../spec/32-ikilik-kayan-nokta.md),
+[ADR-195](../adr/195-ikilik-kayan-nokta.md).
 
-Açık: spec metni, ADR-029'un daraltılması ve derleyici gerçeklemesi. Dilim B
-ve sonrası başlamadı. v1.3.0 kapsamına girmez.
+Açık: Linux ve Windows'ta bit eşitliği CI'da görülmedi. C038 yolu, kipi açmak
+`unsafe` istediği için sınanmadı. Kayan listede değerle arama ve silme kapalı.
+Ürün kendi kodunu taşımadı. Dilim B ve sonrası başlamadı. v1.3.0 kapsamına
+girmez.
 
 ## K-545 · 24 Aralık 2026 · SMTP teslim sonucu (ürün L)
 

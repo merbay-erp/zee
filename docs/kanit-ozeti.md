@@ -77,7 +77,7 @@ Kaynak: `docs/spec-madde-kaniti-v1.tsv`
 | spec/17-deger-semantigi-ve-gezme.md | 11 | 0 | 0 | 11 | 100 |
 | spec/18-paket-yayini.md | 13 | 1 | 0 | 14 | 92 |
 | spec/19-registry-metadata-guveni.md | 10 | 0 | 0 | 10 | 100 |
-| spec/20-ifade-grameri.md | 9 | 0 | 0 | 9 | 100 |
+| spec/20-ifade-grameri.md | 11 | 0 | 0 | 11 | 100 |
 | spec/21-deterministik-io-izi.md | 6 | 0 | 0 | 6 | 100 |
 | spec/22-deterministik-io-profili.md | 4 | 1 | 0 | 5 | 80 |
 | spec/23-yetkinlik-ve-outbound-guvenligi.md | 58 | 4 | 3 | 65 | 89 |
@@ -89,7 +89,8 @@ Kaynak: `docs/spec-madde-kaniti-v1.tsv`
 | spec/29-test-kapsami.md | 5 | 0 | 0 | 5 | 100 |
 | spec/30-editor-analizi-ve-lint.md | 12 | 0 | 1 | 13 | 92 |
 | spec/31-dns-ve-posta-kimlik-dogrulama.md | 43 | 0 | 3 | 46 | 93 |
-| **Toplam** | 561 | 15 | 30 | 606 | 92 |
+| spec/32-ikilik-kayan-nokta.md | 23 | 2 | 0 | 25 | 92 |
+| **Toplam** | 586 | 17 | 30 | 633 | 92 |
 
 ## Dogfood ürünleri ve korpusu
 

@@ -9,6 +9,7 @@
 mod cumle;
 mod dav_basligi;
 mod ifade;
+mod kayan;
 mod kaynak;
 mod kimlik_iletisim;
 mod kurtarma;
@@ -837,6 +838,7 @@ impl Ayristirici {
                         nesne,
                         alan,
                         deger,
+                        kayan_okumasi: kayan::tek_sabit(&tokenlar[1..])?.map(Box::new),
                         satir,
                     });
                 }
@@ -1270,7 +1272,10 @@ impl Ayristirici {
                         }
                         break;
                     } else {
-                        match kosul_ifadesi(&satir_tokenlari, devam_satiri).and_then(|kosul| {
+                        match kayan::kayanla_oku(&satir_tokenlari, |tokenlar| {
+                            kosul_ifadesi(tokenlar, devam_satiri)
+                        })
+                        .and_then(|kosul| {
                             self.alt_blok(devam_satiri)
                                 .map(|govde| KosulKolu { kosul, govde })
                         }) {

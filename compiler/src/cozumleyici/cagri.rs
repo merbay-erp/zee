@@ -106,6 +106,7 @@ pub(super) fn cagri_denetle(
                 baglam.imzalar.remove(&islem_kimligi);
                 return cagri_denetle(ad, &birlesik_turler, baglam, satir);
             }
+            kayan::ciftleri_reddet(&imza.parametre_turleri, arg_turleri, satir)?;
             return Err(Tani::yeni(
                 "T017",
                 format!(
@@ -239,17 +240,11 @@ pub(super) fn cagri_denetle(
         .zip(arg_turleri.iter())
         .all(|(parametre, arguman)| cagri_turu_uyumlu(parametre, arguman))
     {
-        let beklenen = denetim_turleri
-            .iter()
-            .map(Tur::adi)
-            .collect::<Vec<_>>()
-            .join(", ");
-        let bulunan = arg_turleri
-            .iter()
-            .map(Tur::adi)
-            .collect::<Vec<_>>()
-            .join(", ");
+        let adlar = |turler: &[Tur]| turler.iter().map(Tur::adi).collect::<Vec<_>>().join(", ");
+        let beklenen = adlar(&denetim_turleri);
+        let bulunan = adlar(arg_turleri);
         baglam.islemler.insert(ad.to_string(), islem);
+        kayan::ciftleri_reddet(&denetim_turleri, arg_turleri, satir)?;
         return Err(Tani::yeni(
             "T017",
             format!(
@@ -305,6 +300,9 @@ pub(super) fn cagri_denetle(
 
     if let Some(beklenen) = bildirilmis_donus {
         if donus != beklenen {
+            if let (Some(beklenen), Some(donus)) = (beklenen, donus) {
+                kayan::karisimi_reddet(&beklenen, &donus, donus_bildirim_satiri)?;
+            }
             let beklenen_adi = beklenen
                 .map(|tur| tur.adi())
                 .unwrap_or_else(|| "değer döndürmez".into());

@@ -1,4 +1,5 @@
 //! K-125/B-012/ADR-029: Ondalık ile binary float arasında örtük köprü yoktur.
+//! K-588/ADR-195: ikilik kayan nokta ayrı türdür; köprü yine yalnız açıktır.
 
 fn enum_govdesi<'a>(kaynak: &'a str, baslik: &str) -> &'a str {
     kaynak
@@ -43,6 +44,17 @@ tehlikeli
             .expect("Ondalık exact kalmalı"),
         ["0,3"]
     );
+    for karisim in [
+        "0,1 ile kayan 0,2 nin toplamı",
+        "kayan 0,1 ile 0,2 nin toplamı",
+    ] {
+        assert_eq!(
+            dil::kaynagi_calistir(&format!("sonuç {karisim} olsun\n"))
+                .expect_err("örtük köprü yoktur")
+                .kod,
+            "T072"
+        );
+    }
 
     let rfc = include_str!("../../rfcs/0012-ffi-ve-tehlikeli-sinir.md");
     let adr = include_str!("../../adr/029-ondalik-binary-float-siniri.md");

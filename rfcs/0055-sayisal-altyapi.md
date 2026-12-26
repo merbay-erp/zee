@@ -1,14 +1,15 @@
 # RFC-0055 — Sayısal altyapı: ikilik kayan nokta, tipli diziler ve sayısal ilkeller
 
-- **Durum:** **taslak; tasarım kararları verildi, gerçekleme başlamadı**
-  (25 Aralık 2026). Proje sahibi on üç kararı verdi ([Kararlar](#kararlar)).
-  Üretim kaynağında değişiklik yok: burada anlatılan türlerin, işlevlerin ve
-  yazımların hiçbiri derleyicide yoktur. Core freeze
+- **Durum:** **taslak; Dilim A geliştirme hattında gerçeklendi** (K-588,
+  26 Aralık 2026; [ADR-195](../adr/195-ikilik-kayan-nokta.md),
+  [spec/32](../spec/32-ikilik-kayan-nokta.md)). Proje sahibi on üç kararı verdi
+  ([Kararlar](#kararlar)). Dilim B ve sonrasının türleri, işlevleri ve
+  yazımları derleyicide yoktur. Core freeze
   ([ADR-059](../adr/059-paket-sahipligi-ve-core-freeze.md)) sürüyor. Uygulama
   sırasını proje sahibi ayrıca belirler.
 - **Tarih:** 23 Aralık 2026; kararlar 25 Aralık 2026
 - **İş:** Dilim A: K-588, ürün M (`urun-m`). Ön koşul (ürün kaydı ve reproducer)
-  26 Aralık 2026'da tamamlandı; derleyici gerçeklemesi başlamadı. Öbür
+  26 Aralık 2026'da tamamlandı; derleyici gerçeklemesi aynı gün yazıldı. Öbür
   dilimlerin K numarası yok.
 - **İlgili belgeler:** [ADR-029](../adr/029-ondalik-binary-float-siniri.md),
   [spec/16](../spec/16-keyfi-hassasiyetli-ondalik.md),

@@ -35,7 +35,7 @@ Güvenlik/mimari sınır değişikliği ADR ister (master plan bölüm 25).
 | ADR-026 | [Deterministik IO izi mimarisi](026-deterministik-io-izi-mimarisi.md) | **kabul** (K-115/B-027) |
 | ADR-027 | [Sürümlü deterministik IO profili](027-surumlu-deterministik-io-profili.md) | **kabul** (K-116/B-028) |
 | ADR-028 | [Kanonik `.zep` yol ve Unicode güvenlik profili](028-kanonik-zep-yol-profili.md) | **kabul** (K-117/B-030/B-031) |
-| ADR-029 | [Ondalık ile binary float arasında örtük köprü yoktur](029-ondalik-binary-float-siniri.md) | **kabul** (K-125/B-012) |
+| ADR-029 | [Ondalık ile binary float arasında örtük köprü yoktur](029-ondalik-binary-float-siniri.md) | **kabul** (K-125/B-012; madde 2 ADR-195 ile daraltıldı) |
 | ADR-030 | [Bütün AST ifadelerinde kesin kaynak aralığı](030-kesin-ast-kaynak-araliklari.md) | **kabul** (K-126/B-050) |
 | ADR-031 | [Merkezî yetkinlik politikası ve native outbound istemci](031-merkezi-yetkinlik-ve-outbound-istemci.md) | **kabul** (K-127/B-023/B-049; K-387 eki) |
 | ADR-032 | [Atomik replace metadata koruma politikası](032-atomik-replace-metadata-politikasi.md) | **kabul** (K-128/B-048; ek K-348, K-351) |
@@ -198,3 +198,4 @@ Güvenlik/mimari sınır değişikliği ADR ister (master plan bölüm 25).
 | ADR-192 | [ChaCha20-Poly1305 ile kimlik doğrulamalı şifreleme](192-kimlik-dogrulamali-sifreleme.md) | **kabul** (K-460/GB-216; RFC-0051 Dilim C) |
 | ADR-193 | [İşletim sistemi izolasyonu: süreç içi sandbox ertelendi](193-isletim-sistemi-izolasyonu.md) | **kabul** (K-465 kararı, K-483 sıkı systemd profili) |
 | ADR-194 | [Hata sınıfı: `kod` ve `tür`den türetilen kapalı karar alanı](194-hata-sinifi.md) | **kabul** (K-462, RFC-0052) |
+| ADR-195 | [İkilik kayan nokta ayrı kullanıcı türüdür](195-ikilik-kayan-nokta.md) | **kabul** (K-588, RFC-0055 Dilim A; ADR-029 madde 2'yi daraltır) |

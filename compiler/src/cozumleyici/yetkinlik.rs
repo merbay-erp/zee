@@ -358,6 +358,7 @@ fn ifade_bilgisi(ifade: &Ifade, bilgi: &mut Bilgi) {
         Ifade::MetinSabiti(_)
         | Ifade::SayiSabiti(_)
         | Ifade::OndalikSabiti { .. }
+        | Ifade::KayanSabiti { .. }
         | Ifade::MantiksalSabiti(_)
         | Ifade::Degisken { .. }
         | Ifade::BosListe

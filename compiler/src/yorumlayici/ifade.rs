@@ -19,6 +19,9 @@ pub(super) fn degerlendir_async<'a>(
             Ifade::OndalikSabiti { govde, olcek } => Ondalik::govdeden(govde, *olcek)
                 .map(ondalik_degeri)
                 .ok_or_else(|| ic_hata(satir)),
+            Ifade::KayanSabiti { yazim, genislik } => super::kayan::sabit(yazim, *genislik)
+                .map(Deger::Kayan)
+                .ok_or_else(|| ic_hata(satir)),
             Ifade::MantiksalSabiti(b) => Ok(Deger::Mantiksal(*b)),
             Ifade::Intrinsic { kimlik, argumanlar } => {
                 let Some(tanim) = intrinsic::tanim(kimlik) else {
@@ -208,6 +211,9 @@ pub(super) fn degerlendir_async<'a>(
                     (Ozellik::HtmlGuvenli, Deger::Metin(m)) => {
                         html_kacisla(&m, satir).map(Deger::Metin)
                     }
+                    (oz, deger) if super::kayan::kapsar(oz) => {
+                        super::kayan::ozellik(oz, &deger, satir)
+                    }
                     (oz, deger) if super::sir::kapsar(oz, &deger) => {
                         super::sir::ozellik(oz.clone(), deger, satir)
                     }
@@ -392,6 +398,7 @@ pub(super) fn degerlendir_async<'a>(
                         let varsayilan = match tur.as_str() {
                             "TamSayı" => Deger::TamSayi(0),
                             "Ondalık" => ondalik_degeri(Ondalik::tam(0)),
+                            "Kayan32" | "Kayan64" => super::kayan::sifir(tur),
                             "Mantıksal" => Deger::Mantiksal(false),
                             _ => Deger::Metin(String::new()),
                         };
@@ -706,6 +713,7 @@ pub(super) fn degerlendir_async<'a>(
                     return Ok(Deger::Mantiksal(sonuc));
                 }
                 let sonuc = match (&sol, &sag) {
+                    (Deger::Kayan(a), Deger::Kayan(b)) => super::kayan::karsilastir(islec, a, b),
                     (Deger::TamSayi(a), Deger::TamSayi(b)) => match islec {
                         Islec::Esit => a == b,
                         Islec::Buyuk => a > b,
@@ -809,6 +817,7 @@ pub(super) fn degerlendir_async<'a>(
                 let metin = match degerlendir_async(ic, ortam, program, io, derinlik, satir).await?
                 {
                     Deger::Metin(m) => m,
+                    Deger::Kayan(k) => return Ok(super::kayan::ondaligi_dene(k)),
                     _ => return Err(ic_hata(satir)),
                 };
                 let kirpilmis = metin.trim().to_string();
