@@ -118,6 +118,7 @@ fn rota_adresi_ve_dinleyici_adi_dogrudan_yazilir() {
             "adres dinleyicisinde bağlantı geldiğinde",
             "bağlantıyı kapat",
         ),
+        ("adres dinleyicisinde datagram geldiğinde", "\"geldi\" yaz"),
     ] {
         let adla = format!("adres \"/a\" olsun\n{olay}\n    {govde}\n");
         let tani = kaynagi_derle(&adla).expect_err("T034");
