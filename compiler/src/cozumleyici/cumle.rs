@@ -1,4 +1,5 @@
 use super::*;
+mod adlar;
 mod baglanti;
 mod gorunum;
 /// RFC-0050: değer metni `<N bayt>`tır; dosyaya içerik yerine bu özetin
@@ -152,10 +153,7 @@ pub(super) fn blok_denetle(
                     }
                     // Döngü değişkeni gövde kapsamındadır ve gövdeyle ölür (RFC-0004).
                     let kapsam = kapsam_baslat(ortam);
-                    let kimlik = ortam.insert(ad.clone(), Tur::TamSayi);
-                    let kaynak_araligi = crate::hir::HirKaynakAraligi::satir(satir)
-                        .ok_or_else(|| hir_kaynak_hatasi(satir))?;
-                    sembol_yazimi_kaydet(baglam, kimlik, ad, kaynak_araligi);
+                    adlar::dongu_adini_bagla(ad, Tur::TamSayi, (satir, 1, 1), ortam, baglam)?;
                     blok_denetle(govde, ortam, baglam)?;
                     kapsam_bitir(ortam, &kapsam);
                 }
@@ -387,10 +385,8 @@ pub(super) fn blok_denetle(
                         return Err(gezilen_koleksiyonu_degistirme_tanisi(&kaynak_adi, satir));
                     }
                     let kapsam = kapsam_baslat(ortam);
-                    let kimlik = ortam.insert(ad.clone(), oge_turu);
-                    let kaynak_araligi = crate::hir::HirKaynakAraligi::satir(satir)
-                        .ok_or_else(|| hir_kaynak_hatasi(satir))?;
-                    sembol_yazimi_kaydet(baglam, kimlik, ad, kaynak_araligi);
+                    let konum = (satir, *ad_sutun, *ad_uzunluk);
+                    adlar::dongu_adini_bagla(ad, oge_turu, konum, ortam, baglam)?;
                     baglam.gezilen_koleksiyonlar.insert(kaynak_adi.clone());
                     let sonuc = blok_denetle(govde, ortam, baglam);
                     baglam.gezilen_koleksiyonlar.remove(&kaynak_adi);
@@ -444,6 +440,7 @@ pub(super) fn blok_denetle(
                             1,
                         ));
                     }
+                    adlar::sabit_adres_olmali(yol, "İstek yolu", satir)?;
                     // Her istek taze ortamda işlenir (kapsülleme); form ve sorgu
                     // verisi örtük "istek" sözlüğünde gelir (K-051).
                     let mut istek_ortami = SembolTablosu::yeni(baglam.istek_kapsami(yol, satir)?);
@@ -665,8 +662,7 @@ pub(super) fn blok_denetle(
                 Cumle::Sor { istem, satir } => {
                     let satir = *satir;
                     ifade_denetle(istem, ortam, baglam, satir)?;
-                    // Son cevap örtük "yanıt" adına Metin olarak bağlanır (K-007).
-                    ortam.insert("yanıt".to_string(), Tur::Metin);
+                    adlar::soru_yanitini_bagla(satir, ortam)?;
                 }
                 Cumle::Gore {
                     konu,

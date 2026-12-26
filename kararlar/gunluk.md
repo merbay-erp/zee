@@ -1,5 +1,14 @@
 # Syntax karar günlüğü
 
+## K-589, K-590 — Döngü adları ve sabit adresler (26 Aralık 2026)
+
+Sahip kararı: denetimin eksik bıraktığı iki yazım derlemede reddedilir.
+Döngü adı ve `diye sor` cevabının `yanıt` adı dıştaki aynı adın türünü
+değiştiremez (T002); spec/03'ün var olan kuralı buralarda uygulanmıyordu. Rota
+adresi ve dinleyici adı sabit metindir (T034). Seçilmeyen: adresi değişkenden
+okumak, çünkü rotalar değerler hesaplanmadan kaydedilir. Yeni sözdizimi ve tanı
+kodu yoktur.
+
 ## K-587 — v1.3.0 hazırlığı (26 Aralık 2026)
 
 Sahip kararı: sıradaki kararlı sürüm `v1.3.0`dır. K-498 yeni yüzey eklediği

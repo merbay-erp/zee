@@ -361,6 +361,10 @@ yöntem+yol çifti iki kez tanımlanamaz (T047). HEAD gerçek TCP adaptöründe 
 ile aynı başlık hesabını yapar ama yanıt gövdesi göndermez; açık HEAD rotası
 olmayan yolda GET rotasıyla örtük eşleşir (K-421).
 
+ZORUNLU (K-589): Rota adresi, önekli biçim dahil, tırnak içinde doğrudan
+yazılmış bir metindir. Rotalar program başlarken, değerler hesaplanmadan
+kaydedilir; adresi adla vermek T034'tür.
+
 Yol eşleşip yöntem eşleşmezse 405 + `Allow`, yol eşleşmezse 404, kayıt dışı
 yöntem yoldan bağımsız 501 döner (RFC-0047 dilim A). PUT/PATCH/DELETE
 form gövdesi POST ile aynı sınırlı alan çözümlemesini kullanır. Makine uç noktasının

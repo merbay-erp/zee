@@ -5,6 +5,23 @@
 Her sürüm: ne eklendi, ne değişti, neyin sözü verildi. Kırıcı değişiklik
 sessizce yapılamaz (master plan bölüm 23) — burada duyurulur.
 
+## 26 Aralık 2026 — Döngü adları ve sabit adresler (geliştirme)
+
+Çalışırken bozulan üç yazım artık derlemede reddedilir. Bu değişiklik
+`v1.3.0`da yoktur; sonraki sürüme girer.
+
+- **Döngü adı (K-590).** `her öğe için` ve aralık döngüsü, dışarıda başka türde
+  tanımlı aynı adın türünü değiştiremez; derleme T002 verir. `diye sor`
+  cevabının yazıldığı `yanıt` adı için de aynısı geçerlidir. Önceden döngü hiç
+  çalışmayınca ad eski türünde kalıyor ve program C000 ile durabiliyordu.
+- **Rota adresi ve dinleyici adı (K-589).** İkisi de tırnak içinde doğrudan
+  yazılır; adla verilirse derleme T034 verir. Önceden program derleniyor, ama
+  o rotaya gelen istek 500 alıyordu.
+
+**Göç:** döngüde dıştaki adı başka türde kullanan bir program, döngü hep
+çalıştığı için bugün doğru sonuç veriyor olabilir; artık derlenmez. Döngüdeki
+ya da dıştaki ada başka bir ad verin.
+
 ## 26 Aralık 2026 — v1.3.0 hazırlanıyor (geliştirme)
 
 Kaynak ağacı 1.3.0'a geçti. `v1.3.0`, `v1.2.1`den sonra birleşen değişiklikleri
