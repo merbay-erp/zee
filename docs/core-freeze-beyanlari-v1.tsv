@@ -388,3 +388,4 @@ f227ffcb97b0478fa4fd3a3320f3b62891e1642f	maintenance	-	-	-	-	K-584. Yalnız onda
 afbf9fc994b062bfbc162d4a6f8853d48d95f91a	bugfix	-	K-581	regression/runtime/cikarimli-ondalik-parametre.dil	-	Çözümleyicinin bulduğu tür parametreye yazılır, var olan genişletme işlevi kullanılır. Yeni sözdizimi, tanı, bağımlılık veya API eklenmez.	-
 5084e1bc1c4ee3bfdc87bc8ee73c74deaba31f31	bugfix	-	K-582	regression/runtime/degersiz-biten-islem.dil	-	İki ret var olan T006 ve T062 denetimlerine eklenir; yalnız C000 yerine geçen C036 tanısı yenidir. Yeni sözdizimi, bağımlılık veya API eklenmez.	-
 5ed5af9df064e3f471515b2da58fef688c5ba1c0	maintenance	-	-	-	-	K-581 ve K-582 yardımcıları modül değiştirdi. Dil yüzeyi, çalışma zamanı kuralları ve tanılar korunur.	-
+0a1c5a736834908c8ec05739ccb6271b193c1236	maintenance	-	-	-	-	Dal birleştirmesi: iki ebeveynin ayrı ayrı beyanlı kaynak değişikliklerini derleyici kaynağında çakışmasız birleştirir; kendi başına kaynak değişikliği taşımaz.	-
