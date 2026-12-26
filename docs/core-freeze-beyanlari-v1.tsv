@@ -391,3 +391,4 @@ afbf9fc994b062bfbc162d4a6f8853d48d95f91a	bugfix	-	K-581	regression/runtime/cikar
 5ed5af9df064e3f471515b2da58fef688c5ba1c0	maintenance	-	-	-	-	K-581 ve K-582 yardımcıları modül değiştirdi. Dil yüzeyi, çalışma zamanı kuralları ve tanılar korunur.	-
 0a1c5a736834908c8ec05739ccb6271b193c1236	maintenance	-	-	-	-	Dal birleştirmesi: iki ebeveynin ayrı ayrı beyanlı kaynak değişikliklerini derleyici kaynağında çakışmasız birleştirir; kendi başına kaynak değişikliği taşımaz.	-
 cd5793268a4cc771e452280c0bc894d679a2c228	maintenance	-	-	-	-	Düzeltme dalına master birleştirildi (K-581, K-582, K-584). Kaynakta elle çözülen çakışma yoktur; iki tarafın davranışı kendi commit'lerinde beyan edilmiştir.	-
+66a0fb3d29aea0a1d72947d1f6cf65369f1732ca	bugfix	-	K-590	regression/checker/dongu-adi-turu.dil	-	İki ret var olan T002 ve T034 denetimlerine eklenir. Yeni sözdizimi, tanı kodu, bağımlılık veya API eklenmez.	-
