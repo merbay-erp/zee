@@ -78,7 +78,7 @@ if [[ "$ILK_KURULUM" -eq 1 ]]; then
     printf 'WorkingDirectory=%s\n' "$SITE_KOKU"
     printf 'ReadWritePaths=%s/.zee\n' "$SITE_KOKU"
     printf 'ExecStart=\n'
-    printf 'ExecStart=%s çalıştır --web-proxy https://zeedili.com --web-worker-port 8126 --web-isci-sayisi 4 --web-systemd-soketi %s\n' \
+    printf 'ExecStart=%s çalıştır --web-proxy https://zeedili.com --web-worker-port 8126 --web-oran-deposu bellek --web-oran-doluluk en-eski --web-isci-sayisi 4 --web-systemd-soketi %s\n' \
       "$ZEE_DIL_IKILISI" "$SITE_KOKU"
   } >"$DROPIN"
   chmod 0644 "$DROPIN"

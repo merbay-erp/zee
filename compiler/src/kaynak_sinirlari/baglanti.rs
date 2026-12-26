@@ -27,7 +27,9 @@ impl Drop for BaglantiIzni {
     }
 }
 
+mod adres_kumesi;
 mod yazma_payi;
+pub use adres_kumesi::{adres_kumesi, metin_adres_kumesi};
 
 /// K-430 (ZM-F057): dosyaya alınan blok/literal baytı başına birime eklenen
 /// adım. Üretimde saf Zee QP/base64 + UTF-8 çözümü kodlanmış bayt başına en

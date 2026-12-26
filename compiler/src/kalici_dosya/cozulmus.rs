@@ -311,8 +311,9 @@ where
     let eski_metadata = nokta(Adim::Metadata)
         .and_then(|()| super::metadata::MetadataKaynagi::yakala(hedef))
         .map_err(sar(Adim::Metadata))?;
+    let eski_var = hedef.symlink_metadata().is_ok();
     let (dosya, mut gecici) = nokta(Adim::GeciciYazim)
-        .and_then(|()| super::gecici_dosya_ac(hedef))
+        .and_then(|()| super::gecici_dosya_ac(hedef, eski_var))
         .map_err(sar(Adim::GeciciYazim))?;
     let gecici_yol = gecici
         .yol

@@ -607,6 +607,10 @@ impl WebGuvenligi {
 
     fn rate_anahtari(&self, etiket: &str, kapsam: &str) -> String {
         let istemci = self.istemci_kimligi.as_deref().unwrap_or("bilinmeyen");
+        // K-586: uç nokta sayacında IPv6 istemcisi /64 kümesidir.
+        let kume = (etiket == UCNOKTA_ETIKETI)
+            .then(|| crate::kaynak_sinirlari::metin_adres_kumesi(istemci));
+        let istemci = kume.as_deref().unwrap_or(istemci);
         let ham = format!(
             "zee-rate-1\0{}:{}\0{}:{}\0{}:{}",
             etiket.len(),
@@ -693,11 +697,24 @@ impl WebGuvenligi {
     }
 }
 
+const UCNOKTA_ETIKETI: &str = "uçnokta";
+
+/// K-586: uç nokta sayacının kapsamı. Sabit rota kendi sayacını taşır;
+/// önekli ve bilinmeyen yollar istemci başına 256 ortak sayaca dağılır.
+/// Böylece bir istemcinin açabildiği kayıt sayısı kaynakla sınırlı kalır.
+pub fn ucnokta_kapsami(yontem: &str, yol: &str, sabit_rota: bool) -> String {
+    let kapsam = format!("{yontem} {yol}");
+    if sabit_rota {
+        return kapsam;
+    }
+    format!("*{}", &crate::guvenlik::sha256_hex(kapsam.as_bytes())[..2])
+}
+
 fn rate_limit_profili(tur: RateLimitTuru) -> (&'static str, u32, i64) {
     let sinirlar = crate::kaynak_sinirlari::VARSAYILAN_KAYNAK_SINIRLARI.web();
     match tur {
         RateLimitTuru::Ucnokta => (
-            "uçnokta",
+            UCNOKTA_ETIKETI,
             sinirlar.ucnokta_orani(),
             sinirlar.ucnokta_penceresi_saniye(),
         ),

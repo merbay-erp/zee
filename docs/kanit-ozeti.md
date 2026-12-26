@@ -43,11 +43,11 @@ Kaynak: `docs/guvenlik-bulgulari-v1.tsv`
 | --- | --- | --- | --- | --- |
 | kritik | 1 | 0 | 0 | 1 |
 | yuksek | 24 | 0 | 0 | 24 |
-| orta | 81 | 19 | 2 | 102 |
+| orta | 82 | 19 | 2 | 103 |
 | dusuk | 86 | 30 | 1 | 117 |
 
 Kapı: açık kritik/yüksek bulgu 0 → **GEÇTİ** (ADR-066 sürekli kapı koşulu).
-Toplam bulgu: 244.
+Toplam bulgu: 245.
 
 ## Spec maddeleri
 
@@ -62,11 +62,11 @@ Kaynak: `docs/spec-madde-kaniti-v1.tsv`
 | spec/05-degerlendirme.md | 10 | 0 | 0 | 10 | 100 |
 | spec/06-hata-modeli.md | 7 | 0 | 0 | 7 | 100 |
 | spec/07-birimler.md | 23 | 1 | 2 | 26 | 88 |
-| spec/08-kalici-dosya.md | 9 | 1 | 0 | 10 | 90 |
+| spec/08-kalici-dosya.md | 10 | 1 | 0 | 11 | 90 |
 | spec/09-son-tarih-ve-iptal.md | 1 | 0 | 0 | 1 | 100 |
 | spec/10-disari-acik-islem-sozlesmesi.md | 4 | 0 | 0 | 4 | 100 |
 | spec/11-uygulama-eylemleri-ve-web-adaptoru.md | 49 | 0 | 0 | 49 | 100 |
-| spec/12-web-guvenlik-profili.md | 111 | 0 | 10 | 121 | 91 |
+| spec/12-web-guvenlik-profili.md | 112 | 0 | 10 | 122 | 91 |
 | spec/13-surumlu-morfoloji-profili.md | 8 | 0 | 1 | 9 | 88 |
 | spec/14-yapilandirilmis-eszamanlilik.md | 2 | 0 | 0 | 2 | 100 |
 | spec/15-yapilandirilmis-hata-degeri.md | 5 | 1 | 1 | 7 | 71 |
@@ -79,14 +79,14 @@ Kaynak: `docs/spec-madde-kaniti-v1.tsv`
 | spec/22-deterministik-io-profili.md | 4 | 1 | 0 | 5 | 80 |
 | spec/23-yetkinlik-ve-outbound-guvenligi.md | 58 | 4 | 3 | 65 | 89 |
 | spec/24-kaynak-guvenlik-profili.md | 12 | 0 | 0 | 12 | 100 |
-| spec/25-postgresql-veri-erisimi.md | 15 | 0 | 1 | 16 | 93 |
+| spec/25-postgresql-veri-erisimi.md | 16 | 0 | 1 | 17 | 94 |
 | spec/26-binary-yukleme-ve-dosya-yasam-dongusu.md | 75 | 4 | 6 | 85 | 88 |
 | spec/27-uyumluluk-ve-surumleme.md | 11 | 2 | 1 | 14 | 78 |
 | spec/28-gorunum-blogu.md | 2 | 0 | 0 | 2 | 100 |
 | spec/29-test-kapsami.md | 5 | 0 | 0 | 5 | 100 |
 | spec/30-editor-analizi-ve-lint.md | 12 | 0 | 1 | 13 | 92 |
 | spec/31-dns-ve-posta-kimlik-dogrulama.md | 43 | 0 | 3 | 46 | 93 |
-| **Toplam** | 560 | 15 | 30 | 605 | 92 |
+| **Toplam** | 563 | 15 | 30 | 608 | 92 |
 
 ## Dogfood ürünleri ve korpusu
 

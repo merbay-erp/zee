@@ -61,3 +61,15 @@ indeksi nedeniyle soak, her dönemde 32768 kayıt + 4096 tahliye ve sonraki
 pencere dolumunu 1800 saniye çalıştırır. Kabul kanıtı
 [K-219](../docs/incelemeler/k219/README.md) içinde kapanır. Yeni tanı kodu,
 grammar ya da parola üretimi yoktur. Canlı dağıtımı ürün tarafı yapar.
+
+## Ek — K-586: uç nokta anahtarı kaynakla sınırlı (26 Aralık 2026)
+
+Uç nokta sayacı ham yolu anahtar yapıyordu. Artık yalnız sabit metinli rota
+kendi sayacını taşır; önekli ve bilinmeyen yollar istemci başına 256 ortak
+sayaca dağılır, IPv6 istemcisi /64 önekiyle tanınır. Bir istemcinin açabildiği
+kayıt sayısını program belirler. Eşik, pencere, kapasite ve tahliye seçimi
+aynıdır.
+
+Reddedilen: önekli rotayı tek sayaçla ölçmek. Çok görselli sayfa ve arama
+motoru aynı önekten bir dakikada 100'den çok dosya isteyebilir. Ortak sayaçta
+rastlantıyla çakışan yollar birlikte sayılır; bu bilinçli sınırdır.

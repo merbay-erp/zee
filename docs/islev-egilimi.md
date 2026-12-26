@@ -41,7 +41,7 @@ kılar. Clippy ölçümü sabit Rust araç zinciriyle üretim `lib` ve `dil` iki
 | `compiler/src/cozumleyici/yetkinlik.rs::ifade_bilgisi#1` | 112→115 (+3/+12) | 6→6 (+0/+2) | PAY İÇİNDE |
 | `compiler/src/eposta.rs::gonder_ic#1` | 87→96 (+9/+9) | 7→7 (+0/+2) | PAY İÇİNDE |
 | `compiler/src/eposta/mime.rs::ileti_kur#1` | 93→98 (+5/+10) | 8→8 (+0/+2) | PAY İÇİNDE |
-| `compiler/src/gorsel.rs::kucult#1` | 82→82 (+0/+9) | 2→2 (+0/+2) | SABİT |
+| `compiler/src/gorsel.rs::kucult#1` | 82→77 (-5/+9) | 2→2 (+0/+2) | İYİLEŞTİ |
 | `compiler/src/hir/lint.rs::blok#1` | 92→100 (+8/+10) | 17→18 (+1/+4) | PAY İÇİNDE |
 | `compiler/src/hir/lint.rs::uyarilari#1` | 64→65 (+1/+8) | 13→13 (+0/+3) | PAY İÇİNDE |
 | `compiler/src/invariant/cumle.rs::cumleyi_dogrula#1` | 296→318 (+22/+24) | 13→14 (+1/+3) | PAY İÇİNDE |

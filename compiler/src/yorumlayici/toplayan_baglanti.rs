@@ -165,9 +165,13 @@ impl ToplayanBaglanti {
     }
 
     fn acik_sayisi(&self, uzak: Option<&str>) -> usize {
+        use crate::kaynak_sinirlari::metin_adres_kumesi as kume;
+        let uzak = uzak.map(kume);
         self.baglantilar
             .iter()
-            .filter(|b| !b.kapandi && !b.giden_mi && uzak.is_none_or(|u| b.uzak_adres == u))
+            .filter(|b| {
+                !b.kapandi && !b.giden_mi && uzak.as_ref().is_none_or(|u| kume(&b.uzak_adres) == *u)
+            })
             .count()
     }
 

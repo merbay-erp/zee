@@ -1,5 +1,12 @@
 # zee — V1 öncesi öncelikli mühendislik backlog'u
 
+## K-586 · 26 Aralık 2026 · İstek ve dosya sınırları
+
+**Kapandı.** Dört dayanıklılık düzeltmesi: uç nokta oran sayacı, adres başına bağlantı
+sınırı, geri alınamayan PostgreSQL isteği ve dosya yazımı.
+Kanıt: `kopuk-bagli-hedefe-tasima` ve `ipv6-istemci-kumesi-siniri` vakaları,
+birim sınamaları ve gerçek PostgreSQL kapısı (GB-245).
+
 ## K-585 · 26 Aralık 2026 · v1.2.1 yayımlandı
 
 **Kapandı.** `v1.2.1` (`040310ba`) [yayımlandı](https://github.com/merbay-erp/zee/releases/tag/v1.2.1); yayın değişmezdir ve

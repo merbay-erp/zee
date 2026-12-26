@@ -219,3 +219,9 @@ kilit saymak.
 **Kanıt.** `kalici_dosya::platform::testler` (kabul, kip/bağ/FIFO/gid reddi;
 root altında da), regression `paylasilan-dizin-kilidi`
 (`native-paylasilan-dizin-kilidi`), spec/08, GB-196.
+
+## Ek — K-586: bekleyen iş parçacığı tavanı (26 Aralık 2026)
+
+Süresi dolan bekleyenin yardımcı iş parçacığı, kilit bırakılana kadar
+iptal edilemez. Aynı anda en çok 64 yardımcı açılır. Tavan doluysa yazar aynı
+beş saniye içinde 5 ms aralıkla dener; bu durumda sıra adaleti verilmez.
