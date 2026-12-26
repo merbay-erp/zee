@@ -42,10 +42,11 @@ atlanmaz.
    K-518 ve K-522 ile aynı gün `v1.0.3` ve `v1.0.4` için, K-524 ile
    22 Aralık 2026'da `v1.0.5` için, K-543 ile 24 Aralık 2026'da
    `v1.1.0` için, K-562 ile 25 Aralık 2026'da `v1.2.0` için,
-   K-580 ile aynı gün `v1.2.1` için onayladı.
+   K-580 ile aynı gün `v1.2.1` için, K-587 ile 26 Aralık 2026'da
+   `v1.3.0` için onayladı.
    `v1.0.0`–`v1.0.4` etiketleri yayınsız kaldı; aşağıdaki maddeler ilk
-   kararlı sürüm `v1.0.5`, ardından `v1.1.0`, `v1.2.0` ve `v1.2.1` için
-   uygulanır.
+   kararlı sürüm `v1.0.5`, ardından `v1.1.0`, `v1.2.0`, `v1.2.1` ve
+   `v1.3.0` için uygulanır.
 
    - K-502 ile asgari hedefler Ubuntu 24.04 x86_64, macOS 15 arm64
      ve Windows 10 22H2 x64 masaüstü istemcisidir. K-506 ile imzalı

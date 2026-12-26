@@ -6,6 +6,14 @@
 Aşağıdaki kayıtlar bu yayına giden kararları ve önceki denemeleri tarih
 sırasıyla tutar; eski "NO-GO" cümleleri yazıldıkları günün durumudur.
 
+## K-587 · v1.3.0 hazırlığı
+
+**26 Aralık 2026.** Proje sahibi sıradaki kararlı sürümün `v1.3.0` olmasına
+karar verdi ve K-502, K-494, K-499, K-503 kapsamını bu sürüm için aynen
+onayladı. Aşağıda önceki sürümler için yazılan kapsam `v1.3.0` için de okunur.
+Muafiyetler başarılı test sayılmaz; riskler açık kalır. Bütün kabuller yeni
+kaynakta baştan alınır; henüz hiçbiri alınmadı.
+
 ## K-585 · v1.2.1 yayımlandı
 
 **26 Aralık 2026.** Kaynak `040310bab9358168f74bcda397e788c7c4215dff`.
