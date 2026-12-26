@@ -5,9 +5,9 @@ Bu dizin, LSP4IJ ile içe alınan bir kullanıcı şablonudur. Yeni compiler
 doğrulandı. Yeni kaynak ve diğer platformlar ayrıca sınanır; proje pininin
 seçtiği compiler sürümü gerçek sunucu yeteneklerini belirler.
 
-**Kararlı sürümlerle durum (25 Aralık 2026).** Aşağıdaki kabul kayıtlarının
-hepsi Ekim 2026'daki tarihsel kaynaklara aittir. `v1.0.5`, `v1.1.0` ve `v1.2.0` yayın
-ikilileriyle JetBrains içinde deneme yapılmadı. Hazır paketi kurduysan en
+**Kararlı sürümlerle durum (26 Aralık 2026).** Aşağıdaki kabul kayıtlarının
+hepsi Ekim 2026'daki tarihsel kaynaklara aittir. `v1.0.5`, `v1.1.0`, `v1.2.0` ve
+`v1.2.1` yayın ikilileriyle JetBrains içinde deneme yapılmadı. Hazır paketi kurduysan en
 kısa yol, şablonu içe aldıktan sonra Command alanına kurulu `dillsp`
 ikilisinin tam yolunu yazmaktır (Unix'te varsayılan `~/.local/bin/dillsp`);
 [kurulum adımları başlangıç rehberindedir](../../docs/baslangic.md#1-kur-bir-kez).

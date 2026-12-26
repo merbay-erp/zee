@@ -5,6 +5,36 @@
 Her sürüm: ne eklendi, ne değişti, neyin sözü verildi. Kırıcı değişiklik
 sessizce yapılamaz (master plan bölüm 23) — burada duyurulur.
 
+## 26 Aralık 2026 — v1.2.1 yayımlandı (yayın)
+
+[v1.2.1](https://github.com/merbay-erp/zee/releases/tag/v1.2.1) yayımlandı. Linux x86_64, macOS arm64 ve Windows x86_64 için
+imzalı paketler, özet dosyası ve yayın makbuzu aynı sayfadadır. Paketler
+Ubuntu 24.04, Windows 10 22H2 ve macOS 15 sanal makinelerinde kuruldu,
+çalıştırıldı ve kaldırıldı; fiziksel cihaz kanıtı yoktur. `dil sürüm` çıktısı
+`1.2.1` ve `stable` gösterir.
+
+Sürüm üç düzeltme taşır:
+
+- **PostgreSQL kayıtları (GB-242).** Eylem içinde yakalanan bir okuma hatası
+  önceki kayıtları artık düşürmez; kalıcı olamayan eylem başarı bildirmez.
+- **Güvenlik düzeltmesi (GB-243).** E-posta gönderen denetiminin kullandığı
+  kurumsal alan hesabı ASCII dışı ekleri de tanır.
+- **Tarih hesabı.** Sayı sınırını aşan sonuç yanlış değer yerine C002 verir.
+
+İlk iki kusur `v1.0.5`, `v1.1.0` ve `v1.2.0`da vardır. PostgreSQL'e yazan ya da
+kurumsal alan hesabı kullanan uygulamalar güncellensin: yeni paketi kurun,
+uygulamayı yeni `dil` ile yeniden başlatın. Eski sürümler yayında kalır ama bu
+düzeltmeleri taşımaz.
+
+**Göç:** gerekmez. Yeni yüzey yoktur. Katılımcı oturumları, fiziksel Windows
+denemesi ve bağımsız güvenlik incelemeleri açık kalır.
+
+Yayın doğrulandıktan sonra site `v1.2.1`'e çevrildi; ana sayfadaki durum
+satırı ilk ve güncel sürümü gösterir. Geliştirme hattı `1.3.0-dev` serisine
+döndü: kaynaktan derlenen etiketsiz ikili `1.3.0-dev` ve
+`beta` gösterir. VS Code eklentisi 0.2.0, `v1.2.1` paketinin macOS arm64
+`dillsp` ikilisiyle sınandı.
+
 ## 25 Aralık 2026 — v1.2.1 hazırlanıyor (geliştirme)
 
 Kaynak ağacı 1.2.1'e geçti. `v1.2.1`, `v1.2.0`dan sonra birleşen üç düzeltmeyi
