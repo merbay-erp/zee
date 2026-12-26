@@ -513,7 +513,8 @@ Her tanı öneri taşır; karışık türde öneri açık dönüşümün adını
 
 ## Dilimler
 
-Hiçbiri başlamadı. Dilimler arasındaki bağımlılık sırası:
+Dilim A gerçeklendi (K-588); öbürleri başlamadı. Dilimler arasındaki bağımlılık
+sırası:
 
 | Dilim | İçerik | Bağımlılık |
 |---|---|---|
