@@ -1217,7 +1217,7 @@ fn dav_istemci_rotasi_gercek_worker_ayri_origin_basic_ve_csrf_muafiyeti() {
     use dil::guvenlik::uygulama_parolasi::uret;
     let parola = uret(&[0xab; 32], "k1", &[3; 25]).expect("parola");
     let mut ana = format!(
-        "işlem kimlik_coz\n    kullanıcıyı Metin olarak al\n    öneki Metin olarak al\n    Metin sözlüğü döndürür\n    bilgi boş sözlük olsun\n    beklenen \"{onek}\" olsun\n    önek beklenene eşitse\n        bilginin \"özet\" değeri \"{ozet}\" olsun\n        bilginin \"kullanıcı\" değeri \"ali\" olsun\n        bilginin \"rol\" değeri \"kullanıcı\" olsun\n        bilginin \"kapsam\" değeri \"tam\" olsun\n        bilginin \"kimlik\" değeri \"cihaz-1\" olsun\n    bilgiyi döndür\n\n8080 kapısında sunucu başlat\n\nPROPFIND \"/dav/\" önekli adrese istek geldiğinde\n    dav istemcisi gerekli\n    \"<m/>\" metnini \"application/xml\" türünde 207 durumuyla gönder\n\nPUT \"/dav/\" önekli adrese istek geldiğinde\n    dav istemcisi gerekli\n    takvim isteğin ham gövdesi olsun\n    yanıta \"ETag\" başlığını \"\\\"v1\\\"\" olarak ekle\n    takvim yanıtını 201 durumuyla gönder\n\nGET \"/\" adresine istek geldiğinde\n    herkese açık\n    \"web\" yanıtını gönder\n",
+        "işlem kimlik_coz\n    kullanıcıyı Metin olarak al\n    öneki Metin olarak al\n    Metin sözlüğü döndürür\n    bilgi boş sözlük olsun\n    beklenen \"{onek}\" olsun\n    önek beklenene eşitse\n        bilginin \"özet\" değeri \"{ozet}\" olsun\n        bilginin \"kullanıcı\" değeri \"ali\" olsun\n        bilginin \"rol\" değeri \"kullanıcı\" olsun\n        bilginin \"kapsam\" değeri \"tam\" olsun\n        bilginin \"kimlik\" değeri \"cihaz-1\" olsun\n    bilgiyi döndür\n\n8080 kapısında sunucu başlat\n\nPROPFIND \"/dav/\" önekli adrese istek geldiğinde\n    dav istemcisi gerekli\n    \"<m/>\" metnini \"application/xml\" türünde 207 durumuyla gönder\n\nPUT \"/dav/\" önekli adrese istek geldiğinde\n    dav istemcisi gerekli\n    takvim isteğin ham gövdesi olsun\n    yanıta \"ETag\" başlığını \"\\\"v1\\\"\" olarak ekle\n    koşul isteğin \"If-Schedule-Tag-Match\" başlığı olsun\n    yanıta \"Schedule-Tag\" başlığını \"\\\"z1\\\"\" olarak ekle\n    bayat \"\\\"eski\\\"\" olsun\n    koşul bayata eşitse\n        \"\" yanıtını 412 durumuyla gönder\n    takvim yanıtını 201 durumuyla gönder\n\nGET \"/\" adresine istek geldiğinde\n    herkese açık\n    \"web\" yanıtını gönder\n",
         onek = parola.onek,
         ozet = parola.ozet
     );
@@ -1366,6 +1366,31 @@ fn dav_istemci_rotasi_gercek_worker_ayri_origin_basic_ve_csrf_muafiyeti() {
     // RFC-0047 dilim D: ham gövde rotaya bayt bayt, ETag başlığı 2xx yanıtta.
     assert_eq!(g, b"BEGIN:VCALENDAR");
     assert_eq!(baslik(&b, "ETag"), ["\"v1\""]);
+    // K-498: Schedule-Tag ETag'den bağımsızdır; 2xx dışı yanıta girmez,
+    // geçersiz koşul rota çalışmadan 400 olur.
+    assert_eq!(baslik(&b, "Schedule-Tag"), ["\"z1\""]);
+    for (kosul, durum) in [
+        ("If-Schedule-Tag-Match: \"z1\"\r\n", 201),
+        ("If-Schedule-Tag-Match: \"eski\"\r\n", 412),
+        ("If-Schedule-Tag-Match: *\r\n", 400),
+        (
+            "If-Schedule-Tag-Match: \"z1\"\r\nIf-Schedule-Tag-Match: \"z1\"\r\n",
+            400,
+        ),
+        ("Schedule-Reply: belki\r\n", 400),
+    ] {
+        let (b, _) = dav_ham_istek(
+            kapi,
+            "dav.example",
+            &format!(
+                "PUT /dav/takvim/a.ics\n{dogru}{kosul}Content-Type: text/calendar\r\n<GÖVDE>X"
+            ),
+        );
+        assert!(b.starts_with(&format!("HTTP/1.1 {durum} ")), "{kosul} {b}");
+        let beklenen = usize::from(durum == 201);
+        assert_eq!(baslik(&b, "Schedule-Tag").len(), beklenen, "{kosul} {b}");
+        assert_eq!(baslik(&b, "ETag").len(), beklenen, "{kosul} {b}");
+    }
     // K-364 / ZM-ZEE-04. Gerçek işçide medya türü ve uygulama parolası
     // rotadan önce, sahip denetimi ise doğrulanmış kullanıcı üzerinden rotada.
     for (yontem, yol, tur, govde, durum) in [

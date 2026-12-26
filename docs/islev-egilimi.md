@@ -31,7 +31,7 @@ kılar. Clippy ölçümü sabit Rust araç zinciriyle üretim `lib` ve `dil` iki
 | `compiler/src/cli/web_test_kit.rs::calistir#1` | 97→97 (+0/+10) | 4→4 (+0/+2) | SABİT |
 | `compiler/src/cozumleyici.rs::denetle_coklu_hatali_tanimlarla#1` | 54→54 (+0/+8) | 15→15 (+0/+3) | SABİT |
 | `compiler/src/cozumleyici/cagri.rs::cagri_denetle#1` | 301→310 (+9/+24) | 7→9 (+2/+2) | PAY İÇİNDE |
-| `compiler/src/cozumleyici/cumle.rs::blok_denetle#1` | 1121→1138 (+17/+24) | 3→3 (+0/+2) | PAY İÇİNDE |
+| `compiler/src/cozumleyici/cumle.rs::blok_denetle#1` | 1121→1139 (+18/+24) | 3→3 (+0/+2) | PAY İÇİNDE |
 | `compiler/src/cozumleyici/donus.rs::donusleri_birlestir#1` | 87→87 (+0/+9) | 9→9 (+0/+2) | SABİT |
 | `compiler/src/cozumleyici/etki.rs::cumle_bilgisi#1` | 178→187 (+9/+18) | 12→13 (+1/+3) | PAY İÇİNDE |
 | `compiler/src/cozumleyici/etki.rs::denetle#1` | 133→138 (+5/+14) | 5→5 (+0/+2) | PAY İÇİNDE |
@@ -61,12 +61,12 @@ kılar. Clippy ölçümü sabit Rust araç zinciriyle üretim `lib` ve `dil` iki
 | `compiler/src/main.rs::ekle_komutu#1` | 135→135 (+0/+14) | 10→10 (+0/+2) | SABİT |
 | `compiler/src/main.rs::govde#1` | 150→165 (+15/+15) | 17→18 (+1/+4) | PAY İÇİNDE |
 | `compiler/src/main.rs::io_izi_komutu#1` | 108→113 (+5/+11) | 10→10 (+0/+2) | PAY İÇİNDE |
-| `compiler/src/main.rs::istek_al#1` | 113→121 (+8/+12) | 12→14 (+2/+3) | PAY İÇİNDE |
+| `compiler/src/main.rs::istek_al#1` | 113→122 (+9/+12) | 12→14 (+2/+3) | PAY İÇİNDE |
 | `compiler/src/main.rs::istek_govdesini_oku#1` | 79→82 (+3/+8) | 12→11 (-1/+3) | İYİLEŞTİ |
 | `compiler/src/main.rs::web_istegini_baslat#1` | 85→67 (-18/+9) | 6→6 (+0/+2) | İYİLEŞTİ |
 | `compiler/src/main.rs::web_modunu_ayikla#1` | 88→16 (-72/+9) | 4→2 (-2/+2) | İYİLEŞTİ |
 | `compiler/src/main.rs::web_modunu_ayikla_temel#1` | 90→90 (+0/+9) | 4→4 (+0/+2) | SABİT |
-| `compiler/src/main.rs::yeni_argumanlarla#1` | 80→81 (+1/+8) | 4→4 (+0/+2) | PAY İÇİNDE |
+| `compiler/src/main.rs::yeni_argumanlarla#1` | 80→82 (+2/+8) | 4→4 (+0/+2) | PAY İÇİNDE |
 | `compiler/src/morfoloji.rs::eki_uydur#1` | 63→63 (+0/+8) | 13→13 (+0/+3) | SABİT |
 | `compiler/src/paket.rs::kilit_metni#1` | 89→89 (+0/+9) | 9→9 (+0/+2) | SABİT |
 | `compiler/src/paket.rs::ziyaret_et#1` | 186→186 (+0/+19) | 4→4 (+0/+2) | SABİT |
@@ -78,7 +78,7 @@ kılar. Clippy ölçümü sabit Rust araç zinciriyle üretim `lib` ve `dil` iki
 | `compiler/src/registry.rs::targets_yapisini_dogrula#1` | 95→95 (+0/+10) | 5→5 (+0/+2) | SABİT |
 | `compiler/src/registry.rs::zinciri_dogrula#1` | 92→92 (+0/+10) | 1→1 (+0/+2) | SABİT |
 | `compiler/src/sozcukleyici.rs::sozcukle#1` | 320→331 (+11/+24) | 29→31 (+2/+5) | PAY İÇİNDE |
-| `compiler/src/test_kapsami/envanter.rs::cumle#1` | 219→233 (+14/+22) | 11→11 (+0/+3) | PAY İÇİNDE |
+| `compiler/src/test_kapsami/envanter.rs::cumle#1` | 219→235 (+16/+22) | 11→11 (+0/+3) | PAY İÇİNDE |
 | `compiler/src/test_kapsami/envanter.rs::ifade#1` | 95→99 (+4/+10) | 4→4 (+0/+2) | PAY İÇİNDE |
 | `compiler/src/web_listener.rs::extract#1` | 104→89 (-15/+11) | 8→7 (-1/+2) | İYİLEŞTİ |
 | `compiler/src/yorumlayici.rs::gorevleri_calistir#1` | 136→144 (+8/+14) | 2→2 (+0/+2) | PAY İÇİNDE |

@@ -5941,8 +5941,13 @@ işleyiciye ulaştığını kanıtlamaz.
 
 ## K-498 — ZM-419 · CalDAV zamanlama başlıkları
 
-**AÇIK · SIRADA (25 Aralık 2026) · Ürün H.** Sahip kararı: K-577'yi taşıyan
-yama sürümünden sonraki ilk dil işidir.
+**KISMEN KAPALI (26 Aralık 2026) · Ürün H.** Sahip kararı: K-577'yi taşıyan
+yama sürümünden sonraki ilk dil işidir. İlk dilim uygulandı
+([ADR-182 eki](../adr/182-dav-istemci-rotasi-ilk-dilim.md)): DAV rotası
+`If-Schedule-Tag-Match` ve `Schedule-Reply` okur, `Schedule-Tag` yazar.
+Açık kalanlar: MOVE ve COPY ile `Destination` doğrulaması, OPTIONS'ta
+`calendar-auto-schedule` duyurusu ve ürünün kendi HTTP kabulü. Aşağıdaki
+inceleme değişiklikten önceki durumu anlatır.
 
 15 Aralık 2026: Ekip, 0233 laboratuvarında geçici
 başlık uyarlamasıyla 43/43, bu uyarlama olmadan gerçek göçte 9/9 vakanın

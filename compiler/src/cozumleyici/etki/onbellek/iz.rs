@@ -1,7 +1,7 @@
 //! K-335/K-405/RFC-0047 E: rota gövdesinin oturum/CSRF/çerez, ham gövde ve
 //! uygulama parolası dokunuş izi (geçişli işlemler dahil).
 
-use crate::agac::{Cumle, Ifade};
+use crate::agac::{Cumle, DavYanitBasligi, Ifade};
 use crate::yetkinlik::Yetkinlik;
 
 /// Oturum/CSRF/çerez yüzeyine ilk dokunuşun satırları. `dokunus` çağrılan
@@ -22,6 +22,9 @@ pub(in crate::cozumleyici::etki) struct OnbellekIzi {
     pub(in crate::cozumleyici::etki) baslik: Option<usize>,
     pub(in crate::cozumleyici::etki) etag: Option<usize>,
     pub(in crate::cozumleyici::etki) etag_ikinci: Option<usize>,
+    /// K-498: Schedule-Tag cümlesi ve ikincisi (T069); ETag'den ayrı sayılır.
+    pub(in crate::cozumleyici::etki) zamanlama: Option<usize>,
+    pub(in crate::cozumleyici::etki) zamanlama_ikinci: Option<usize>,
 }
 
 fn en_erken(a: Option<usize>, b: Option<usize>) -> Option<usize> {
@@ -29,6 +32,18 @@ fn en_erken(a: Option<usize>, b: Option<usize>) -> Option<usize> {
         (Some(a), Some(b)) => Some(a.min(b)),
         (a, b) => a.or(b),
     }
+}
+
+/// Rotada bir kez yazılan başlığın ilk satırı ve ikinci yazımı.
+fn tekil_birlestir(
+    (ilk, ikinci): (&mut Option<usize>, &mut Option<usize>),
+    (baska_ilk, baska_ikinci): (Option<usize>, Option<usize>),
+) {
+    *ikinci = match (*ilk, baska_ilk) {
+        (Some(_), Some(satir)) => en_erken(*ikinci, Some(satir)),
+        _ => en_erken(*ikinci, baska_ikinci),
+    };
+    *ilk = en_erken(*ilk, baska_ilk);
 }
 
 impl OnbellekIzi {
@@ -39,11 +54,14 @@ impl OnbellekIzi {
         self.ham_govde = en_erken(self.ham_govde, baska.ham_govde);
         self.uygulama_parolasi = en_erken(self.uygulama_parolasi, baska.uygulama_parolasi);
         self.baslik = en_erken(self.baslik, baska.baslik);
-        self.etag_ikinci = match (self.etag, baska.etag) {
-            (Some(_), Some(ikinci)) => en_erken(self.etag_ikinci, Some(ikinci)),
-            _ => en_erken(self.etag_ikinci, baska.etag_ikinci),
-        };
-        self.etag = en_erken(self.etag, baska.etag);
+        tekil_birlestir(
+            (&mut self.etag, &mut self.etag_ikinci),
+            (baska.etag, baska.etag_ikinci),
+        );
+        tekil_birlestir(
+            (&mut self.zamanlama, &mut self.zamanlama_ikinci),
+            (baska.zamanlama, baska.zamanlama_ikinci),
+        );
     }
 
     /// Rota gövdesinin doğrudan değişken okuması ya da geçişli dokunuşu.
@@ -81,11 +99,12 @@ impl OnbellekIzi {
         {
             self.dokunus = en_erken(self.dokunus, Some(*satir));
         }
-        if let Cumle::YanitEtagi { satir, .. } = cumle {
-            if self.etag.is_some() {
-                self.etag_ikinci = en_erken(self.etag_ikinci, Some(*satir));
-            }
-            self.etag = en_erken(self.etag, Some(*satir));
+        if let Cumle::YanitEtagi { baslik, satir, .. } = cumle {
+            let hedef = match baslik {
+                DavYanitBasligi::ETag => (&mut self.etag, &mut self.etag_ikinci),
+                DavYanitBasligi::ScheduleTag => (&mut self.zamanlama, &mut self.zamanlama_ikinci),
+            };
+            tekil_birlestir(hedef, (Some(*satir), None));
         }
     }
 
@@ -104,7 +123,8 @@ impl OnbellekIzi {
             }
             Ifade::Intrinsic { kimlik, .. }
                 if kimlik == crate::intrinsic::WEB_ISTEK_DERINLIGI
-                    || kimlik == crate::intrinsic::WEB_ISTEK_KOSULU =>
+                    || kimlik == crate::intrinsic::WEB_ISTEK_KOSULU
+                    || kimlik == crate::intrinsic::WEB_ISTEK_ZAMANLAMASI =>
             {
                 &mut self.baslik
             }

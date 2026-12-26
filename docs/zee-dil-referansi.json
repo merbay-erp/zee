@@ -945,7 +945,7 @@
   {
    "kod": "S051",
    "ne_oldu": "Okunamayan ya da hesaplanmış istek başlığı adı",
-   "cozum": "`isteğin \"<ad>\" başlığı` yalnız tırnaklı `\"Depth\"`, `\"If-Match\"`, `\"If-None-Match\"` okur (büyük/küçük harf duyarsız); öteki başlıkları çalışma zamanı işler (RFC-0047, ADR-182)"
+   "cozum": "`isteğin \"<ad>\" başlığı` yalnız tırnaklı `\"Depth\"`, `\"If-Match\"`, `\"If-None-Match\"`, `\"If-Schedule-Tag-Match\"`, `\"Schedule-Reply\"` okur (büyük/küçük harf duyarsız); öteki başlıkları çalışma zamanı işler (RFC-0047, ADR-182, K-498)"
   },
   {
    "kod": "S052",
@@ -955,7 +955,7 @@
   {
    "kod": "S053",
    "ne_oldu": "Yanıta ETag dışında başlık yazma girişimi",
-   "cozum": "Keyfi başlık yazımı yoktur; yalnız `yanıta \"ETag\" başlığını <ifade> olarak ekle`; `Allow`, `DAV`, `WWW-Authenticate`, `Retry-After` gibi başlıkları çalışma zamanı yazar (RFC-0047, ADR-182)"
+   "cozum": "Keyfi başlık yazımı yoktur; yalnız `yanıta \"ETag\" başlığını <ifade> olarak ekle` ve zamanlama nesnesinde aynı kalıpla `\"Schedule-Tag\"` (K-498); `Allow`, `DAV`, `WWW-Authenticate`, `Retry-After` gibi başlıkları çalışma zamanı yazar (RFC-0047, ADR-182)"
   },
   {
    "kod": "A001",

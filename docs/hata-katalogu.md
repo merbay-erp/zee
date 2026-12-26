@@ -65,9 +65,9 @@ kalır (ADR-025).
 | S048 | Lint: rotanın yanıt üretmeyen yolu olabilir | Her dala yanıt veya yönlendirme ekle. Örnek: `değilse` altında `"Geçersiz istek" yanıtını 400 durumuyla gönder`. Belirsiz çağrı etkisinde tahmin yapılmaz; yalnız isteğe bağlı uyarıdır |
 | S049 | Sıra eki noktası RFC-0029 kalıbına oturmuyor | Kalıp `<liste>nin <sıra>. öğesi` ya da `… öğesini almayı dene`; sıra tek ad ya da TamSayı sabitidir, hesaplanan sırayı önce bir ada ver: `konum sıra ile 1 in toplamı olsun` (K-386). Bitişik olmayan, `öğe…` öncesi olmayan ya da `3.14` gibi nokta S001 kalır |
 | S050 | Makine uç noktası `herkese açık makine uç noktası` dışında yazılmış | Rotanın ilk satırı tam olarak `herkese açık makine uç noktası` olmalı; oturumlu/yetkili rota ya da tek başına `makine uç noktası` makine ucu olamaz (K-405); Bearer kimlikli uç `makine anahtarı gerekli` ile başlar (K-449) |
-| S051 | Okunamayan ya da hesaplanmış istek başlığı adı | `isteğin "<ad>" başlığı` yalnız tırnaklı `"Depth"`, `"If-Match"`, `"If-None-Match"` okur (büyük/küçük harf duyarsız); öteki başlıkları çalışma zamanı işler (RFC-0047, ADR-182) |
+| S051 | Okunamayan ya da hesaplanmış istek başlığı adı | `isteğin "<ad>" başlığı` yalnız tırnaklı `"Depth"`, `"If-Match"`, `"If-None-Match"`, `"If-Schedule-Tag-Match"`, `"Schedule-Reply"` okur (büyük/küçük harf duyarsız); öteki başlıkları çalışma zamanı işler (RFC-0047, ADR-182, K-498) |
 | S052 | Güven başlığı okuma girişimi | `Authorization`, `Cookie`, `Forwarded`, `X-Forwarded-For`, `Host`, `Origin`, `X-Zee-CSRF` Zee'ye kapalıdır; kimlik `dav istemcisi gerekli` ile çalışma zamanından gelir, `oturumun "kullanıcı" değeri` ile oku (RFC-0047, ADR-182) |
-| S053 | Yanıta ETag dışında başlık yazma girişimi | Keyfi başlık yazımı yoktur; yalnız `yanıta "ETag" başlığını <ifade> olarak ekle`; `Allow`, `DAV`, `WWW-Authenticate`, `Retry-After` gibi başlıkları çalışma zamanı yazar (RFC-0047, ADR-182) |
+| S053 | Yanıta ETag dışında başlık yazma girişimi | Keyfi başlık yazımı yoktur; yalnız `yanıta "ETag" başlığını <ifade> olarak ekle` ve zamanlama nesnesinde aynı kalıpla `"Schedule-Tag"` (K-498); `Allow`, `DAV`, `WWW-Authenticate`, `Retry-After` gibi başlıkları çalışma zamanı yazar (RFC-0047, ADR-182) |
 
 ## A — Ad çözümleme
 

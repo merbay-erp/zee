@@ -1,5 +1,14 @@
 # Syntax karar günlüğü
 
+## K-498 — CalDAV zamanlama başlıkları, ilk dilim (26 Aralık 2026)
+
+DAV rotasının kapalı başlık listesi `If-Schedule-Tag-Match` ve
+`Schedule-Reply` okumasıyla, yanıt listesi `Schedule-Tag` ile genişledi. Var
+olan iki kalıp kullanılır; yeni kelime, tanı kodu ve değer türü yoktur. 412
+kararı ve eksik `Schedule-Reply`in anlamı ürün kodundadır. MOVE, COPY ve
+`calendar-auto-schedule` duyurusu bu dilimde yoktur. Core freeze sınıfı
+`dogfood-change`dir (ürün H).
+
 ## K-585 — v1.2.1 yayımlandı (26 Aralık 2026)
 
 Dördüncü kararlı sürüm yayımlandı; K-572, K-577 ve K-578 düzeltmelerini taşır.

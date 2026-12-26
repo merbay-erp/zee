@@ -1,0 +1,44 @@
+# K-498, ürün H. Toplantı daveti kaydında zamanlama etiketi (RFC 6638 §8).
+# Ürünün DAV rotalarından indirgendi: veritabanı yerine sabit etiket kullanır.
+# 412 kararı ve eksik Schedule-Reply başlığının anlamı ürün kodundadır.
+
+işlem zamanlama durumu
+    koşulu Metin olarak al
+    günceli Metin olarak al
+    Metin döndürür
+
+    koşul boş değilse ve koşul güncele eşit değilse
+        "412" döndür
+    "204" döndür
+
+GET "/dav/takvim/" önekli adrese istek geldiğinde
+    dav istemcisi gerekli
+    yanıta "ETag" başlığını "\"govde-2\"" olarak ekle
+    yanıta "Schedule-Tag" başlığını "\"zaman-1\"" olarak ekle
+    "BEGIN:VCALENDAR" metnini "text/calendar" türünde 200 durumuyla gönder
+
+# Saklanan nesne istemcinin gönderdiğinden ayrılabilir. O zaman ETag
+# yazılmaz ama Schedule-Tag yazılır: iki başlık birbirinden bağımsızdır.
+PUT "/dav/takvim/" önekli adrese istek geldiğinde
+    dav istemcisi gerekli
+    koşul isteğin "If-Schedule-Tag-Match" başlığı olsun
+    güncel "\"zaman-1\"" olsun
+    durum koşul ve güncel ile zamanlama durumu olsun
+    durum "412" ye eşitse
+        "" metnini "application/xml" türünde 412 durumuyla gönder
+    değilse
+        yanıta "Schedule-Tag" başlığını "\"zaman-2\"" olarak ekle
+        "" yanıtını 204 durumuyla gönder
+
+DELETE "/dav/takvim/" önekli adrese istek geldiğinde
+    dav istemcisi gerekli
+    koşul isteğin "If-Schedule-Tag-Match" başlığı olsun
+    cevap isteğin "Schedule-Reply" başlığı olsun
+    güncel "\"zaman-1\"" olsun
+    durum koşul ve güncel ile zamanlama durumu olsun
+    durum "412" ye eşitse
+        "" metnini "application/xml" türünde 412 durumuyla gönder
+    değilse cevap "F" e eşitse
+        "sessiz silindi" yanıtını 200 durumuyla gönder
+    değilse
+        "ret bildirildi" yanıtını 200 durumuyla gönder

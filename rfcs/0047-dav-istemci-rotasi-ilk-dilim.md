@@ -8,7 +8,9 @@
   kimliği, kovalar, CSRF muafiyeti, ayrı origin, OPTIONS), D (başlık okuma,
   ham gövde, ETag). Açık soruların kapanışı ADR-182'dedir. Saha kabulü
   (istemci kurulumu, eşitleme, süre ve kova ölçümü) ve ürün çözüm vakaları
-  üründe açıktır. Taslak: 27 Kasım 2026. V1 sözü değildir.
+  üründe açıktır. 26 Aralık 2026: başlık listesi `If-Schedule-Tag-Match`,
+  `Schedule-Reply` ve yanıtta `Schedule-Tag` ile genişledi (K-498, ADR-182
+  eki). Taslak: 27 Kasım 2026. V1 sözü değildir.
 - **Tarih:** 27 Kasım 2026
 - **İş:** K-364 (yeni K numarası açılmadı)
 - **Üst RFC:** [RFC-0040](0040-webdav-caldav-carddav-adaptoru.md)

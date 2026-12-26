@@ -81,6 +81,7 @@ api	io-izi.totp_anahtari_uret	aktif	0.8.0-dev	compiler/src/yorumlayici/io_izi.rs
 api	io-izi.totp_dogrula	aktif	0.8.0-dev	compiler/src/yorumlayici/io_izi.rs	"totp_dogrula"
 api	io-izi.turlu_durumlu_yanit_gonder	aktif	1.0.0-dev	compiler/src/yorumlayici/io_izi.rs	"turlu_durumlu_yanit_gonder"
 api	io-izi.turlu_yanit_gonder	aktif	1.0.0-dev	compiler/src/yorumlayici/io_izi.rs	"turlu_yanit_gonder"
+api	io-izi.zamanlama_etiketi_yaz	aktif	1.3.0-dev	compiler/src/yorumlayici/io_izi.rs	"zamanlama_etiketi_yaz"
 api	posta.dkim_dogrula	aktif	1.0.0-dev	compiler/src/intrinsic.rs	pub const POSTA_DKIM_DOGRULA: &str = "posta.dkim_dogrula";
 api	posta.dkim_dosya_govde_ozeti	aktif	1.0.0-dev	compiler/src/intrinsic.rs	pub const POSTA_DKIM_DOSYA_GOVDE_OZETI: &str = "posta.dkim_dosya_govde_ozeti";
 api	posta.dkim_govde_ozeti	aktif	1.0.0-dev	compiler/src/intrinsic.rs	pub const POSTA_DKIM_GOVDE_OZETI: &str = "posta.dkim_govde_ozeti";
@@ -93,6 +94,7 @@ api	web.dosya_yaniti	aktif	1.0.0-dev	compiler/src/intrinsic.rs	pub const WEB_DOS
 api	web.istek_derinligi	aktif	1.0.0-dev	compiler/src/intrinsic.rs	pub const WEB_ISTEK_DERINLIGI: &str = "web.istek_derinligi";
 api	web.istek_ham_govdesi	aktif	1.0.0-dev	compiler/src/intrinsic.rs	pub const WEB_HAM_GOVDE: &str = "web.istek_ham_govdesi";
 api	web.istek_kosulu	aktif	1.0.0-dev	compiler/src/intrinsic.rs	pub const WEB_ISTEK_KOSULU: &str = "web.istek_kosulu";
+api	web.istek_zamanlamasi	aktif	1.3.0-dev	compiler/src/intrinsic.rs	pub const WEB_ISTEK_ZAMANLAMASI: &str = "web.istek_zamanlamasi";
 api	web.istemci_adresi	aktif	0.8.0-dev	compiler/src/intrinsic.rs	pub const ISTEMCI_ADRESI: &str = "web.istemci_adresi";
 bicim	dav-govde-sinirlari	aktif	1.0.0-dev	compiler/src/yorumlayici/dav_istegi.rs	pub const DAV_PUT_GOVDE_SINIRI: usize = 1024 * 1024;
 bicim	http-yontem-kaydi	aktif	1.0.0-dev	compiler/src/agac.rs	pub const KAYIT: [Self; 11] = [

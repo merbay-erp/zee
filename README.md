@@ -167,7 +167,7 @@ Katkıya başlarken [katkı rehberini](KATKI.md) oku. Değişikliğe özel test,
 | Ölçüm | Tek kaynaklı değer |
 |---|---:|
 | Golden program | **34/34** |
-| Rust + doctest vakası | **1972** |
+| Rust + doctest vakası | **1976** |
 | Tanı kimliği | **199 etkin + 3 ayrılmış** |
 | RFC | **56** (18 kabul, 30 geçici kabul, 8 taslak) |
 | ADR | **188** (188 kabul) |

@@ -359,7 +359,8 @@ bir koşul veya dil desteği taahhüdü getirmez.
 **Açık · [K-498](oncelikli-backlog.md) · ZM-419.** Ürün H, CalDAV
 rotalarında `If-Schedule-Tag-Match` ve `Schedule-Reply` okumak, GET ve
 PUT yanıtlarında `ETag` değerinden bağımsız `Schedule-Tag` yazmak istiyor.
-rc.5 bu başlıkları rotaya açmıyor. Yerel HTTP kabulü, MOVE ve COPY
+K-498'in ilk dilimi bu üç başlığı geliştirme hattında açtı; yayımlanmış
+sürümlerde yoktur. Ürünün HTTP kabulü, MOVE ve COPY
 hedeflerinin doğrulanması ve otomatik zamanlama desteğinin OPTIONS ile
 duyurulması açık. Bu değerlendirme v1.0.0 için yeni bir koşul veya
 çekirdek desteği taahhüdü getirmez.

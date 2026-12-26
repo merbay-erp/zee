@@ -411,7 +411,7 @@ pub(super) fn blok_calistir_async<'a>(
                     adres: deger,
                     satir,
                 }
-                | Cumle::YanitEtagi { deger, satir } => {
+                | Cumle::YanitEtagi { deger, satir, .. } => {
                     let deger =
                         degerlendir_async(deger, ortam, program, cikti, derinlik, *satir).await?;
                     rota_sonu::metin_cumlesi(cumle, cikti, &metne_sinirli(&deger, *satir)?)?;

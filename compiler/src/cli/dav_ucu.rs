@@ -10,7 +10,8 @@
 //! profilinde (`--web-proxy`) DAV rotaları yalnız ayrı `dav_kökeni`
 //! origin'inde sunulur. Dilim D: gövde yöntem başına tavan ve içerik türüyle
 //! okunur, katı UTF-8 ham gövde olarak zarfa girer (form değil); `Depth`,
-//! `If-Match`, `If-None-Match` ham olarak yorumlayıcıya verilir.
+//! `If-Match`, `If-None-Match`, `If-Schedule-Tag-Match` ve `Schedule-Reply`
+//! ham olarak yorumlayıcıya verilir.
 
 use super::*;
 use dil::guvenlik::uygulama_parolasi as up;
@@ -46,7 +47,13 @@ pub(super) fn uretim_anahtarlarini_sina(
 }
 
 /// DAV isteğinden yorumlayıcıya geçen başlıklar (kapalı liste).
-const DAV_BASLIKLARI: [&str; 3] = ["Depth", "If-Match", "If-None-Match"];
+const DAV_BASLIKLARI: [&str; 5] = [
+    "Depth",
+    "If-Match",
+    "If-None-Match",
+    "If-Schedule-Tag-Match",
+    "Schedule-Reply",
+];
 
 /// RFC-0047 §4: zamanlama POST'u yalnız text/calendar kabul eder.
 /// Tarayıcı formlarının gönderebildiği türler bu sınıfa giremez.
@@ -89,7 +96,7 @@ fn dav_icerik_turu(baslik: &HttpIstekBasligi<'_>) -> Result<(), (u16, &'static s
 pub(super) struct DavIstegi {
     kullanici: Option<String>,
     parola: Option<(String, String)>,
-    /// `Depth`, `If-Match`, `If-None-Match` ham değerleri (tekrarlar dahil).
+    /// `DAV_BASLIKLARI` ham değerleri (tekrarlar dahil).
     basliklar: Vec<(String, String)>,
 }
 
@@ -318,16 +325,24 @@ impl GercekIo {
         bekle.map_or(Ok(()), Err)
     }
 
-    /// RFC-0047 dilim D: bekleyen ETag yalnız 2xx yanıtın başlığına girer.
+    /// RFC-0047 dilim D: bekleyen ETag ve Schedule-Tag (K-498) yalnız 2xx
+    /// yanıtın başlığına girer.
     pub(super) fn etag_ekle(&mut self, baslik: String, durum: u16) -> String {
-        match self.bekleyen_etag.take() {
-            Some(etag) if (200..300).contains(&durum) => baslik.replacen(
-                "Connection: close\r\n",
-                &format!("ETag: {etag}\r\nConnection: close\r\n"),
-                1,
-            ),
-            _ => baslik,
+        let satirlar: String = [
+            ("ETag", self.bekleyen_etag.take()),
+            ("Schedule-Tag", self.bekleyen_zamanlama_etiketi.take()),
+        ]
+        .into_iter()
+        .filter_map(|(ad, etiket)| Some(format!("{ad}: {}\r\n", etiket?)))
+        .collect();
+        if satirlar.is_empty() || !(200..300).contains(&durum) {
+            return baslik;
         }
+        baslik.replacen(
+            "Connection: close\r\n",
+            &format!("{satirlar}Connection: close\r\n"),
+            1,
+        )
     }
 
     /// 401 ek başlığı: `WWW-Authenticate: Basic` ve kanonik origin realm'i.

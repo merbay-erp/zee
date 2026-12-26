@@ -47,9 +47,13 @@ macro_rules! yontemler {
             }
         }
 
-        fn etag_yaz(&mut self, etag: &str) -> Result<(), String> {
+        fn yanit_etiketi_yaz(
+            &mut self,
+            baslik: crate::agac::DavYanitBasligi,
+            etiket: &str,
+        ) -> Result<(), String> {
             self.politika.gerektir(Yetkinlik::AgSunucusu)?;
-            self.ic.etag_yaz(etag)
+            self.ic.yanit_etiketi_yaz(baslik, etiket)
         }
 
         fn dav_istek_basliklari(&mut self) -> Vec<(String, String)> {
