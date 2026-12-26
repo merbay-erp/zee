@@ -1,7 +1,7 @@
 {
   "schema": "zee-site-release-note-1",
-  "kayit": "26 Aralık 2026 — CalDAV zamanlama başlıkları (geliştirme)",
+  "kayit": "26 Aralık 2026 — Ana sayfada yerel arka uç satırı (site)",
   "sayfa": "/belge/surumler/",
-  "kaynak_sha256": "3bdabdd9e162ce9efd9386af1189b5f21acb177ce88fdb8a11dc8a3a2e046533",
-  "surum_notlari_sha256": "6c01bcb4ebb4aa9ac3e875864e84ccb7dd517216c474fdf7431b3b30c992a3a4"
+  "kaynak_sha256": "44b026fa7d9dde3c11b72a6751f850d7b4458064098e6af90a7e5c6392d36b7c",
+  "surum_notlari_sha256": "b4cca59d0f6b5a514a039f568648f09271e5bd41f16867319431c7224aaafd40"
 }
