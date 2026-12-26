@@ -109,6 +109,7 @@ Kaynak: `docs/dogfood-projeleri-v1.tsv + dogfood/korpus-v1.tsv`
 | urun-i (active) | dogfood/urun-i |
 | urun-j (active) | dogfood/urun-j |
 | urun-l (active) | dogfood/urun-l |
+| urun-m (active) | dogfood/urun-m |
 
 | Ürün | denetle | calistir | proje | basarili | basarisiz | Toplam |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -121,11 +122,12 @@ Kaynak: `docs/dogfood-projeleri-v1.tsv + dogfood/korpus-v1.tsv`
 | urun-i | 2 | 0 | 0 | 2 | 0 | 2 |
 | urun-j | 4 | 14 | 0 | 17 | 1 | 18 |
 | urun-l | 0 | 2 | 0 | 2 | 0 | 2 |
+| urun-m | 0 | 3 | 0 | 3 | 0 | 3 |
 | zeedili-com | 0 | 0 | 1 | 1 | 0 | 1 |
 | zee-cekirdek | 16 | 1 | 5 | 22 | 0 | 22 |
 | zee-erp | 2 | 0 | 0 | 2 | 0 | 2 |
 
-Toplam korpus vakası: 141.
+Toplam korpus vakası: 144.
 
 ## Deprecation kayıtları
 

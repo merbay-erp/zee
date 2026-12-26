@@ -22,3 +22,5 @@ urun-i	dogfood/urun-i	6e8af89a6c5caa39ec4bd3ab1317036f56997141	active
 urun-j	dogfood/urun-j	00f72efb1ebb241b18cafddf3862030f55ec588e	active
 # urun-l depo dışı gerçek iş uygulamasının depo içi kanıt aynasıdır; ürün henüz sürüm denetiminde olmadığından koken_commit aynanın kurulduğu taban commit'idir (K-545/RFC-0056).
 urun-l	dogfood/urun-l	f90941df0e15465001902a7849d4232700639b9b	active
+# urun-m depo dışı gerçek sayısal hesap ürününün depo içi kanıt aynasıdır; koken_commit harici ürün commit'idir (K-588/RFC-0055).
+urun-m	dogfood/urun-m	4828afeea82000e8b7a7ccc50e2828782e415b7a	active

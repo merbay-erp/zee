@@ -245,6 +245,19 @@ bağımsızdır; eksik olan yalnız Windows'taki ölçümdür. Kapatma yolu sın
 sunucusunu zincir gönderebilen bir arka uca taşımaktır. Gerekçe ve kaynak
 satırları `compiler/tests/fixtures/http-tls-zincir/README.md` içindedir.
 
+## K-588 · 26 Aralık 2026 · Kayan nokta türleri (RFC-0055 Dilim A, ürün M)
+
+**Açık; yalnız ön koşul tamam.** Ürün M dogfood kaydına alındı
+([köken](../dogfood/urun-m/KOKEN.md)). Eğitim adımında ağırlığın hane sayısı
+her adımda yaklaşık üç katına çıkıyor; ürün ağırlığı elle yuvarlıyor.
+[RFC-0055](../rfcs/0055-sayisal-altyapi.md) Dilim A buna sabit genişlikli
+`Kayan32` ve `Kayan64` türleriyle yanıt verir.
+
+Kanıt: `dogfood/urun-m/korpus/` (üç vaka).
+
+Açık: spec metni, ADR-029'un daraltılması ve derleyici gerçeklemesi. Dilim B
+ve sonrası başlamadı. v1.3.0 kapsamına girmez.
+
 ## K-545 · 24 Aralık 2026 · SMTP teslim sonucu (ürün L)
 
 **Dilim A kapandı; Dilim B açık.** Ürün L dogfood kayıt defterine alındı

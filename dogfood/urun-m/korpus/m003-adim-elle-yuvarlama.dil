@@ -1,0 +1,30 @@
+# K-588/F002 (RFC-0055) — m002 ile aynı adım, ürün M'nin bugünkü çözümüyle:
+# yeni ağırlık her adımda elle yuvarlanır ve uzunluk sabit kalır. Ürün 34
+# basamağa yuvarlar; burada kısalık için 15 kesir hanesi tutulur.
+
+işlem kısalt
+    değeri Ondalık olarak al
+    Ondalık döndürür
+
+    büyütülmüş değer ile 1000000000000000 un çarpımı olsun
+    tam büyütülmüşün yuvarlanmışı olsun
+    sonuç tamın 1000000000000000,0 a bölümü olsun
+    sonucu döndür
+
+birinci 0,3 olsun
+ikinci 0,7 olsun
+5 kez tekrarla
+    orta birinci ile 1,5 in çarpımı olsun
+    bulunan orta ile ikincinin çarpımı olsun
+    fark bulunan ile 2,1 in farkı olsun
+    eğim_v fark ile ortanın çarpımı olsun
+    ham fark ile ikincinin çarpımı olsun
+    eğim_w ham ile 1,5 in çarpımı olsun
+    azalma_v eğim_v ile 0,1 in çarpımı olsun
+    azalma_w eğim_w ile 0,1 in çarpımı olsun
+    ikinci ikinci ile azalma_v nin farkı olsun
+    birinci birinci ile azalma_w nin farkı olsun
+    ikinci ikinci için kısalt olsun
+    birinci birinci için kısalt olsun
+    yazım birincinin metni olsun
+    yazımın uzunluğu yaz

@@ -1,0 +1,32 @@
+# K-588/F001 (RFC-0055) — ürün M'nin çarpım hakeminden küçültüldü. Tablo tek
+# düz Ondalık listesidir; her hücre üç iç içe döngüyle ve kesin toplanır.
+# Aynı döngü 108×108 boyutta C023 ile durur (KOKEN.md).
+
+işlem tabloyu çarp
+    solu Ondalık listesi olarak al
+    sağı Ondalık listesi olarak al
+    kenarı TamSayı olarak al
+    Ondalık listesi döndürür
+
+    hücreler boş liste olsun
+    1 den kenar a kadar her i için
+        üstteki i ile 1 in farkı olsun
+        kayma üstteki ile kenarın çarpımı olsun
+        1 den kenar a kadar her j için
+            birikim 0,0 olsun
+            1 den kenar a kadar her k için
+                p kayma ile k nin toplamı olsun
+                aşağı k ile 1 in farkı olsun
+                atlama aşağı ile kenarın çarpımı olsun
+                q atlama ile j nin toplamı olsun
+                x solun p. öğesi olsun
+                y sağın q. öğesi olsun
+                pay x ile y nin çarpımı olsun
+                birikimi payla artır
+            hücrelere birikimi ekle
+    hücreleri döndür
+
+sol 0,125, 0,25, 0,5, 0,75 listesi olsun
+sağ 0,1, 0,2, 0,3, 0,4 listesi olsun
+sonuç sol ve sağ ve 2 ile tabloyu çarp olsun
+sonucun json metni yaz

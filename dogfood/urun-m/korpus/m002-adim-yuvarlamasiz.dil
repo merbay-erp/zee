@@ -1,0 +1,19 @@
+# K-588/F002 (RFC-0055) — ürün M'nin eğitim hakeminden küçültüldü: iki
+# ağırlıklı doğrusal birimin gradyan adımı. Yuvarlama olmadığından ağırlığın
+# onluk gösterimi her adımda uzar. Çıktı, adım sonrası karakter sayısıdır.
+
+birinci 0,3 olsun
+ikinci 0,7 olsun
+5 kez tekrarla
+    orta birinci ile 1,5 in çarpımı olsun
+    bulunan orta ile ikincinin çarpımı olsun
+    fark bulunan ile 2,1 in farkı olsun
+    eğim_v fark ile ortanın çarpımı olsun
+    ham fark ile ikincinin çarpımı olsun
+    eğim_w ham ile 1,5 in çarpımı olsun
+    azalma_v eğim_v ile 0,1 in çarpımı olsun
+    azalma_w eğim_w ile 0,1 in çarpımı olsun
+    ikinci ikinci ile azalma_v nin farkı olsun
+    birinci birinci ile azalma_w nin farkı olsun
+    yazım birincinin metni olsun
+    yazımın uzunluğu yaz

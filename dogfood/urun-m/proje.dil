@@ -1,0 +1,10 @@
+# Ürün M — sayısal hesap yapan, bütünüyle zee ile yazılan özel ürünün kanıt
+# aynası (K-588, RFC-0055). Gerçek ürün özeldir. Korpus vakaları yetkinliksizdir.
+
+proje "urun-m" olsun
+sürüm "0.1.0" olsun
+morfoloji "zee-tr-1" olsun
+giriş "korpus/m001-carpim-ondalik.dil" olsun
+yetkinlikler boş liste olsun
+ağ_hedefleri boş liste olsun
+yerel_bağımlılıklar boş liste olsun
