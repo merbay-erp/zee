@@ -180,26 +180,17 @@ impl Ondalik {
             return None;
         }
         let eksi = self.negatif_mi() != diger.negatif_mi();
-        let mut pay = self.govde.abs() * on_us(diger.olcek);
-        let mut payda = diger.govde.abs() * on_us(self.olcek);
-        let ortak = obeb(pay.clone(), payda.clone());
-        pay /= &ortak;
-        payda /= ortak;
+        let ortak = self.olcek.min(diger.olcek);
+        let mut pay = self.govde.abs() * on_us(diger.olcek - ortak);
+        let payda = diger.govde.abs() * on_us(self.olcek - ortak);
 
-        if let Some(olcek) = sonlu_olcek(&payda) {
-            let mut iki = 0u32;
-            let mut bes = 0u32;
-            let mut kalan = payda.clone();
-            while (&kalan % 2u8) == BigInt::ZERO {
-                kalan /= 2u8;
-                iki += 1;
-            }
-            while (&kalan % 5u8) == BigInt::ZERO {
-                kalan /= 5u8;
-                bes += 1;
-            }
-            debug_assert_eq!(kalan, BigInt::from(1u8));
-            pay *= BigInt::from(2u8).pow(olcek - iki);
+        // Payda = 2^iki · 5^bes · kalan. Bölüm ancak ve ancak `kalan` payı
+        // bölerse sonludur; ortak çarpan aramaya gerek yoktur.
+        let (iki, bes, kalan) = on_carpanlari(&payda)?;
+        if (&pay % &kalan) == BigInt::ZERO {
+            let olcek = iki.max(bes);
+            pay /= kalan;
+            pay <<= olcek - iki;
             pay *= BigInt::from(5u8).pow(olcek - bes);
             if eksi {
                 pay = -pay;
@@ -269,28 +260,26 @@ fn hizala(a: &Ondalik, b: &Ondalik) -> (BigInt, BigInt, u32) {
     )
 }
 
-fn obeb(mut a: BigInt, mut b: BigInt) -> BigInt {
-    while b != BigInt::ZERO {
-        let kalan = &a % &b;
-        a = b;
-        b = kalan;
+/// Pozitif sayıyı `2^iki · 5^bes · kalan` biçiminde ayırır; beşin
+/// kuvvetleri katlanarak denenir.
+fn on_carpanlari(sayi: &BigInt) -> Option<(u32, u32, BigInt)> {
+    let iki = u32::try_from(sayi.trailing_zeros()?).ok()?;
+    let mut kalan = sayi >> iki;
+    let mut kuvvetler = Vec::new();
+    let mut kuvvet = BigInt::from(5u8);
+    while kuvvet <= kalan && (&kalan % &kuvvet) == BigInt::ZERO {
+        let kare = &kuvvet * &kuvvet;
+        kuvvetler.push(kuvvet);
+        kuvvet = kare;
     }
-    a.abs()
-}
-
-fn sonlu_olcek(payda: &BigInt) -> Option<u32> {
-    let mut kalan = payda.clone();
-    let mut iki = 0u32;
     let mut bes = 0u32;
-    while (&kalan % 2u8) == BigInt::ZERO {
-        kalan /= 2u8;
-        iki = iki.checked_add(1)?;
+    for (sira, kuvvet) in kuvvetler.iter().enumerate().rev() {
+        if (&kalan % kuvvet) == BigInt::ZERO {
+            kalan /= kuvvet;
+            bes = bes.checked_add(1u32.checked_shl(u32::try_from(sira).ok()?)?)?;
+        }
     }
-    while (&kalan % 5u8) == BigInt::ZERO {
-        kalan /= 5u8;
-        bes = bes.checked_add(1)?;
-    }
-    (kalan == BigInt::from(1u8)).then_some(iki.max(bes))
+    Some((iki, bes, kalan))
 }
 
 /// floor(log10(pay/payda)); iki pozitif tam sayı için yalnız rakam uzunluğu
@@ -372,5 +361,96 @@ mod testler {
             "12345678901234567890123456789012,0"
         );
         assert!(Ondalik::katsayidan(1, 20_000_000).metin_bayti_ust_siniri() > 20_000_000);
+    }
+
+    /// Bölmenin yalın tanımı; yalnız hızlı yolun sonucunu denetler.
+    fn yalin_bol(sol: &Ondalik, sag: &Ondalik) -> Ondalik {
+        let eksi = sol.negatif_mi() != sag.negatif_mi();
+        let mut pay = sol.govde.abs() * on_us(sag.olcek);
+        let mut payda = sag.govde.abs() * on_us(sol.olcek);
+        let ortak = obeb(pay.clone(), payda.clone());
+        pay /= &ortak;
+        payda /= ortak;
+        let isaretli = |govde: BigInt| if eksi { -govde } else { govde };
+        if let Some(olcek) = sonlu_olcek(&payda) {
+            return Ondalik::yeni(isaretli(pay * on_us(olcek) / payda), olcek);
+        }
+        let hedef = i64::from(BOLUM_ANLAMLI_HANE - 1) - ondalik_ussu(&pay, &payda);
+        let us = on_us(u32::try_from(hedef.abs()).unwrap());
+        let govde = if hedef >= 0 {
+            yuvarla_bol(&(pay * us), &payda)
+        } else {
+            yuvarla_bol(&pay, &(payda * &us)) * us
+        };
+        Ondalik::yeni(isaretli(govde), u32::try_from(hedef.max(0)).unwrap())
+    }
+
+    fn obeb(mut a: BigInt, mut b: BigInt) -> BigInt {
+        while b != BigInt::ZERO {
+            let kalan = &a % &b;
+            a = b;
+            b = kalan;
+        }
+        a.abs()
+    }
+
+    fn sonlu_olcek(payda: &BigInt) -> Option<u32> {
+        let mut kalan = payda.clone();
+        let mut iki = 0u32;
+        let mut bes = 0u32;
+        while (&kalan % 2u8) == BigInt::ZERO {
+            kalan /= 2u8;
+            iki = iki.checked_add(1)?;
+        }
+        while (&kalan % 5u8) == BigInt::ZERO {
+            kalan /= 5u8;
+            bes = bes.checked_add(1)?;
+        }
+        (kalan == BigInt::from(1u8)).then_some(iki.max(bes))
+    }
+
+    #[test]
+    fn bolme_yalin_tanimla_aynidir() {
+        // Sabit tohumlu üreteç: katsayılar 2 ve 5 kuvvetleriyle karışır.
+        let mut durum = 0x5EED_u64;
+        let mut sonraki = |ust: u64| {
+            durum ^= durum << 13;
+            durum ^= durum >> 7;
+            durum ^= durum << 17;
+            durum % ust
+        };
+        for _ in 0..4_000 {
+            let mut uret = || {
+                let mut govde = BigInt::from(sonraki(1_000_000) + 1);
+                govde *= BigInt::from(2u8).pow(sonraki(40) as u32);
+                govde *= BigInt::from(5u8).pow(sonraki(40) as u32);
+                if sonraki(2) == 0 {
+                    govde = -govde;
+                }
+                Ondalik::yeni(govde, sonraki(60) as u32)
+            };
+            let (sol, sag) = (uret(), uret());
+            assert_eq!(
+                sol.bol(&sag).unwrap(),
+                yalin_bol(&sol, &sag),
+                "{} / {}",
+                sol.metne(),
+                sag.metne()
+            );
+        }
+        assert_eq!(
+            Ondalik::tam(0).bol(&Ondalik::tam(7)).unwrap().metne(),
+            "0,0"
+        );
+        assert!(Ondalik::tam(7).bol(&Ondalik::tam(0)).is_none());
+    }
+
+    #[test]
+    fn on_carpanlari_tam_ayrilir() {
+        for (iki, bes, kalan) in [(0, 0, 1), (0, 1, 1), (3, 7, 1), (0, 1023, 3), (70, 64, 21)] {
+            let kalan = BigInt::from(kalan);
+            let sayi = BigInt::from(2u8).pow(iki) * BigInt::from(5u8).pow(bes) * &kalan;
+            assert_eq!(on_carpanlari(&sayi), Some((iki, bes, kalan)));
+        }
     }
 }
