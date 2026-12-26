@@ -1,8 +1,14 @@
 # zee — V1 öncesi öncelikli mühendislik backlog'u
 
+## K-585 · 26 Aralık 2026 · v1.2.1 yayımlandı
+
+**Kapandı.** `v1.2.1` (`040310ba`) [yayımlandı](https://github.com/merbay-erp/zee/releases/tag/v1.2.1); yayın değişmezdir ve
+yayın sonrası doğrulama geçti. Kanıt [kararlı V1 kaydındadır](kararli-v1-kanitlari.md).
+Geliştirme hattı aynı değişiklikte `1.3.0-dev` serisine döndü (ADR-064).
+
 ## K-580 · 25 Aralık 2026 · v1.2.1 hazırlığı
 
-**Açık.** Sahip kararıyla sıradaki kararlı sürüm yama sürümü `v1.2.1`dir.
+**Kapandı (K-585).** Sahip kararıyla sıradaki kararlı sürüm yama sürümü `v1.2.1`dir.
 Gerekçe K-577 doğruluk (GB-242) ve K-578 güvenlik (GB-243) düzeltmeleridir;
 `v1.0.5`, `v1.1.0` ve `v1.2.0` etkilenir. K-572 tarih taşması düzeltmesi de
 girer. `v1.2.0`dan sonra yeni dil ya da API yüzeyi eklenmediği için yama sürümü

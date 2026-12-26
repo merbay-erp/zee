@@ -1,5 +1,11 @@
 # Syntax karar günlüğü
 
+## K-585 — v1.2.1 yayımlandı (26 Aralık 2026)
+
+Dördüncü kararlı sürüm yayımlandı; K-572, K-577 ve K-578 düzeltmelerini taşır.
+Üretim ve yayın işi ilk denemede geçti. Kaynak ağacı `1.3.0-dev` serisine
+döndü. Dil yüzeyinde değişiklik yok.
+
 ## K-580 — v1.2.1 hazırlığı (25 Aralık 2026)
 
 Sahip kararı: sıradaki kararlı sürüm `v1.2.1`dir. Gerekçe K-577 ve K-578

@@ -6,13 +6,47 @@
 Aşağıdaki kayıtlar bu yayına giden kararları ve önceki denemeleri tarih
 sırasıyla tutar; eski "NO-GO" cümleleri yazıldıkları günün durumudur.
 
+## K-585 · v1.2.1 yayımlandı
+
+**26 Aralık 2026.** Kaynak `040310bab9358168f74bcda397e788c7c4215dff`.
+[v1.2.1](https://github.com/merbay-erp/zee/releases/tag/v1.2.1) dördüncü kararlı sürümdür; GB-242, GB-243 ve K-572
+düzeltmelerini taşır.
+
+- **RC kanıtı:** 13 ASan hedefi ve iki Miri grubu aynı kaynakta geçti; kanıt
+  paketi manifest özeti `6938239ec790e27f563414601f65ed7698de35c022b850ad9bfb481facc34604`.
+  Güvenlik kapısı `--surum-adayi` ile geçti (1938 test geçti, 38 atlandı).
+  Atlanan testlerden üç PostgreSQL 16.15 testi ayrıca koşuldu ve geçti.
+- **Prova ve kabul:** prova çalışması `51899840269`; master kabulü ilk
+  denemede geçti.
+- **Üretim:** çalışma `51903163888`, bütün işler ilk denemede geçti. Kabul
+  artefaktı `17896380213`, küme özeti
+  `d4bcbee9d3dd48af291a0d982d1543fc98746a21d9d370cd13b789a41fe50875`.
+- **P29:** Ubuntu 24.04.5 x86_64, Windows 10 22H2 (19045.2006) ve macOS 15.6.1
+  arm64 sanal makinelerinde imza, kurulum, sürüm, program, dil sunucusu ve
+  kaldırma adımları geçti. Ubuntu ve Windows makinelerinde ağ bağdaştırıcısı
+  yoktu. Windows'ta betikler yine yalnız `CurrentUser` kapsamında geçici
+  `RemoteSigned` ilkesiyle çalıştı; ilke deneme sonunda geri alındı. Teslim
+  çalışması `51908719487`, rapor özeti
+  `8ce5917a7f877ee149ad5e13ddabc4025625e2a4197605296fd19cfb97c37d29`.
+  Fiziksel cihaz kanıtı değildir.
+- **Yayın:** sahip `YAYIN 1` kararını verdi; yayın işi ilk denemede geçti.
+  Yayın kimliği `498121484`, `2026-12-26T06:38:12Z`, değişmez. Makbuz
+  `ZEE-MAKBUZ-1.json`, özeti
+  `e9aa2d33b3905622527f08adbbe0d8f0b7a26ca4a6d0a1603391ef0a8577985e`.
+- **Yayın sonrası:** yayından indirilen üç arşiv küme özetleriyle eşleşti;
+  `yayin-islemi.py --yayin-id` doğrulaması çıkış 0 verdi.
+
+**Açık kalanlar:** K-576'dakilerle aynıdır: katılımcı oturumları, fiziksel
+Windows denemesi, bağımsız güvenlik ve kriptografi incelemeleri, GB-109 ve
+GB-131, ürün ve sağlayıcı kabulleri. Yayın işi hâlâ yinelenemez.
+
 ## K-580 · v1.2.1 hazırlığı
 
 **25 Aralık 2026.** Proje sahibi sıradaki kararlı sürümün `v1.2.1` olmasına
 karar verdi ve K-502, K-494, K-499, K-503 kapsamını bu sürüm için aynen
 onayladı. Aşağıda önceki sürümler için yazılan kapsam `v1.2.1` için de okunur.
 Muafiyetler başarılı test sayılmaz; riskler açık kalır. Bütün kabuller yeni
-kaynakta baştan alınır; henüz hiçbiri alınmadı.
+kaynakta baştan alındı ve sürüm 26 Aralık'ta yayımlandı (K-585).
 
 ## K-576 · v1.2.0 yayımlandı
 

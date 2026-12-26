@@ -249,6 +249,11 @@ edilmiyordu (AUD-004). Dönüşüm artık Bash içinde yapılır. Önkoşul Bash
 OpenSSL 3'tür; onaltılık olmayan alan açık `RET` iletisiyle reddedilir.
 Windows'ta uçtan uca doğrulama bu değişiklikte sınanmadı.
 
+## K-585 · 26 Aralık 2026 · Dördüncü canlı yayın
+
+`v1.2.1` aynı zincirle yayımlandı. Master kabulü, üretim ve yayın işi ilk
+denemede geçti; yineleme gerekmedi. Zincirde değişiklik yapılmadı.
+
 ## K-576 · 25 Aralık 2026 · Üçüncü canlı yayın
 
 `v1.2.0` aynı zincirle yayımlandı. macOS makinesi iki denemede verilmedi;
