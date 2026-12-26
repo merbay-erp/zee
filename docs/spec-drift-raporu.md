@@ -57,7 +57,7 @@ Bu rapor K-171/ADR-065 kapısının güncel görünümüdür. Madde; `spec/` alt
 - `spec/26-binary-yukleme-ve-dosya-yasam-dongusu.md#3e483d9320c8c17d` — TANIMLI (K-460): Anahtar anlaşması, türetme ve sır dilimi saftır: IO izi… — K-460/ADR-191: ize olay yazılmaması, yetkinlik kaydı ve hata verisinin yalnız tür taşıması kanıtlı; playground C028 kolu yalnız WASM derleme denetimiyle (cargo check) korunur, çalıştırılarak sınanmaz.
 - `spec/27-uyumluluk-ve-surumleme.md#73679cd4ede675fe` — ZORUNLU (K-534): `dirty=false` yalnız çalışma ağacı durumu okunmuş ve bo… — K-534: kural build.rs ile paylaşılan işlevde sınanır; Git'siz gerçek derleme scripts/tests/build-kimligi-test.py içinde koşar, o test bu kayıtta exact Rust işlevi olarak gösterilemez.
 - `spec/27-uyumluluk-ve-surumleme.md#15d606bdb76e4dc1` — - Kaldırılan biçim sessizce kabul edilmez: derleyici tanı üretir ve öner… — Henüz kaldırılmış bir kullanıcı yüzeyi yok; tanı+öneri kanıtı ilk DEP kaldırmasında regresyon korpusuna eklenecek.
-- `spec/32-ikilik-kayan-nokta.md#337a4eaa0b4e6c9c` — ZORUNLU (K-588): Subnormaller tam desteklenir; "sıfıra yuvarla" ve "subn… — K-588: Kipi açık süreçte C038 yolu sınanmadı: kipi açmak unsafe yazmaç yazması ister
+- `spec/32-ikilik-kayan-nokta.md#337a4eaa0b4e6c9c` — ZORUNLU (K-588): Subnormaller tam desteklenir; "sıfıra yuvarla" ve "subn… — K-588: C038 kararı ve iletisi sınandı; kipi gerçekten açık süreç sınanmadı (unsafe yazmaç yazması ister)
 - `spec/32-ikilik-kayan-nokta.md#02a1f6e3f23d88f5` — ZORUNLU (K-588): Bu bölümdeki her işlemin sonucu Linux x86_64, macOS arm… — K-588: Yalnız macOS arm64 görüldü; Linux x86_64 ve Windows x86_64 CI koşusu bekleniyor
 
 ## Açık maddeler

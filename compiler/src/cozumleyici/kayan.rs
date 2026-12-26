@@ -213,64 +213,9 @@ pub(super) fn kayan_okumasina_cevir(
     baglam: &mut Baglam,
     satir: usize,
 ) -> Result<(), Tani> {
-    let ozellik = match ifade.turu_mut() {
-        Ifade::AlanErisim { nesne, alan } => {
-            let ozellik = match alan.as_str() {
-                "eksilisi" => Ozellik::KayanEksilisi,
-                "genişletilmişi" => Ozellik::KayanGenisletilmisi,
-                _ => return Ok(()),
-            };
-            if !nesne_kayan_mi(nesne, ortam, baglam, satir) {
-                return Ok(());
-            }
-            ozellik
-        }
-        Ifade::SozlukDegeri { sozluk, anahtar } => {
-            let mutlak = matches!(anahtar.turu(), Ifade::Degisken { ham, .. } if ham == "mutlak");
-            if !mutlak || !nesne_kayan_mi(sozluk, ortam, baglam, satir) {
-                return Ok(());
-            }
-            Ozellik::KayanMutlak
-        }
-        Ifade::Birlestir(parcalar) => {
-            let [_, son] = parcalar.as_mut_slice() else {
-                return Ok(());
-            };
-            let Ifade::AlanErisim { nesne, alan } = son.turu_mut() else {
-                return Ok(());
-            };
-            let islec = match alan.as_str() {
-                "küçüğü" => AritmetikIslec::Kucugu,
-                "büyüğü" => AritmetikIslec::Buyugu,
-                _ => return Ok(()),
-            };
-            if !nesne_kayan_mi(nesne, ortam, baglam, satir) {
-                return Ok(());
-            }
-            let sag = std::mem::replace(nesne, Box::new(Ifade::BosListe));
-            let sol = Box::new(parcalar.swap_remove(0));
-            *ifade.turu_mut() = Ifade::Aritmetik { islec, sol, sag };
-            return Ok(());
-        }
-        Ifade::Degil(ic) => {
-            let Some(ozellik) = sorgu(ic, true) else {
-                return Ok(());
-            };
-            if !sorguya_cevrilir(ic, ortam, baglam, satir)? {
-                return Ok(());
-            }
-            ozellik
-        }
-        Ifade::Karsilastirma { .. } => {
-            let Some(ozellik) = sorgu(ifade, false) else {
-                return Ok(());
-            };
-            if !sorguya_cevrilir(ifade, ortam, baglam, satir)? {
-                return Ok(());
-            }
-            ozellik
-        }
-        _ => return Ok(()),
+    kucuk_buyuge_cevir(ifade, ortam, baglam, satir);
+    let Some(ozellik) = okuma_ozelligi(ifade, ortam, baglam, satir)? else {
+        return Ok(());
     };
     let nesne = match std::mem::replace(ifade.turu_mut(), Ifade::BosListe) {
         Ifade::AlanErisim { nesne, .. } => nesne,
@@ -422,4 +367,79 @@ pub(super) fn bolum_turu(pay: Tur, payda: Tur, satir: usize) -> Result<Tur, Tani
         }
     }
     Ok(if pay == Tur::Ondalik { pay } else { payda })
+}
+
+/// Bugünkü okuması olan yazımın Kayan karşılığı; nesne Kayan değilse `None`.
+fn okuma_ozelligi(
+    ifade: &mut Ifade,
+    ortam: &SembolTablosu,
+    baglam: &mut Baglam,
+    satir: usize,
+) -> Result<Option<Ozellik>, Tani> {
+    match ifade.turu_mut() {
+        Ifade::AlanErisim { nesne, alan } => {
+            let ozellik = match alan.as_str() {
+                "eksilisi" => Ozellik::KayanEksilisi,
+                "genişletilmişi" => Ozellik::KayanGenisletilmisi,
+                _ => return Ok(None),
+            };
+            Ok(nesne_kayan_mi(nesne, ortam, baglam, satir).then_some(ozellik))
+        }
+        Ifade::SozlukDegeri { sozluk, anahtar } => {
+            let mutlak = matches!(anahtar.turu(), Ifade::Degisken { ham, .. } if ham == "mutlak");
+            Ok((mutlak && nesne_kayan_mi(sozluk, ortam, baglam, satir))
+                .then_some(Ozellik::KayanMutlak))
+        }
+        Ifade::Degil(ic) => sorgu_ozelligi(ic, true, ortam, baglam, satir),
+        Ifade::Karsilastirma { .. } => sorgu_ozelligi(ifade, false, ortam, baglam, satir),
+        _ => Ok(None),
+    }
+}
+
+fn sorgu_ozelligi(
+    ifade: &mut Ifade,
+    olumsuz: bool,
+    ortam: &SembolTablosu,
+    baglam: &mut Baglam,
+    satir: usize,
+) -> Result<Option<Ozellik>, Tani> {
+    let Some(ozellik) = sorgu(ifade, olumsuz) else {
+        return Ok(None);
+    };
+    Ok(sorguya_cevrilir(ifade, ortam, baglam, satir)?.then_some(ozellik))
+}
+
+/// `a ile bedelin küçüğü`: nesne Kayan ise metin birleşimi değil aritmetiktir.
+fn kucuk_buyuge_cevir(ifade: &mut Ifade, ortam: &SembolTablosu, baglam: &mut Baglam, satir: usize) {
+    let Ifade::Birlestir(parcalar) = ifade.turu_mut() else {
+        return;
+    };
+    let [_, son] = parcalar.as_mut_slice() else {
+        return;
+    };
+    let Ifade::AlanErisim { nesne, alan } = son.turu_mut() else {
+        return;
+    };
+    let islec = match alan.as_str() {
+        "küçüğü" => AritmetikIslec::Kucugu,
+        "büyüğü" => AritmetikIslec::Buyugu,
+        _ => return,
+    };
+    if !nesne_kayan_mi(nesne, ortam, baglam, satir) {
+        return;
+    }
+    let sag = std::mem::replace(nesne, Box::new(Ifade::BosListe));
+    let sol = Box::new(parcalar.swap_remove(0));
+    *ifade.turu_mut() = Ifade::Aritmetik { islec, sol, sag };
+}
+
+pub(super) fn donusu_reddet(
+    beklenen: Option<Tur>,
+    donus: Option<Tur>,
+    satir: usize,
+) -> Result<(), Tani> {
+    match (beklenen, donus) {
+        (Some(beklenen), Some(donus)) => karisimi_reddet(&beklenen, &donus, satir),
+        _ => Ok(()),
+    }
 }

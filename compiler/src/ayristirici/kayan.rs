@@ -86,10 +86,10 @@ impl Ayristirici {
     /// anlamıyla okunur; yalnız kendi satırında reddedilirse `kayan 3,14`
     /// çiftleri tek değer sayılarak bir kez daha okunur. İç bloğun hatası
     /// yeniden okuma başlatmaz, bu yüzden iş derinlikle katlanmaz.
-    pub(super) fn cumle_ayristir(&mut self) -> Result<Cumle, Tani> {
+    pub(super) fn cumle_oku(&mut self) -> Result<Cumle, Tani> {
         let (konum, derinlik, tani_sayisi) = (self.konum, self.derinlik, self.tanilar.len());
         let satir = self.bak().satir;
-        let tani = match self.cumle_ayristir_ic() {
+        let tani = match self.cumle_ayristir() {
             Err(tani) if tani.satir == satir => tani,
             sonuc => return sonuc,
         };
@@ -106,7 +106,7 @@ impl Ayristirici {
             let satir_tokenlari = self.satir_oku();
             return self.ise_ayristir(satir_tokenlari, satir);
         }
-        self.cumle_ayristir_ic()
+        self.cumle_ayristir()
     }
 
     fn kayan_sorgusu_mu(&self, konum: usize) -> bool {

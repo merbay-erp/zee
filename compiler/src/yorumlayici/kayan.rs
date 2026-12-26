@@ -6,7 +6,12 @@ use std::cmp::Ordering;
 
 /// Kip iş parçacığı başınadır; her program ve test koşusu başında sorulur.
 pub(super) fn kipi_denetle() -> Result<(), Tani> {
-    if crate::kayan::subnormal_kipi_uygun() {
+    kip_sonucu(crate::kayan::subnormal_kipi_uygun())
+}
+
+/// Karar, ölçümden ayrıdır: işlemci kipi değiştirilmeden sınanabilir.
+fn kip_sonucu(uygun: bool) -> Result<(), Tani> {
+    if uygun {
         return Ok(());
     }
     Err(Tani::yeni(
@@ -159,4 +164,18 @@ pub(super) fn ozellik(ozellik: &Ozellik, deger: &Deger, satir: usize) -> Result<
         Ozellik::KayanIsaretiEksiMi => Deger::Mantiksal(kayan.isareti_eksi_mi()),
         _ => return Err(ic_hata(satir)),
     })
+}
+
+#[cfg(test)]
+mod testler {
+    use super::*;
+
+    #[test]
+    fn uygun_olmayan_kip_nedeni_ve_cozumu_soyler() {
+        assert!(kip_sonucu(true).is_ok());
+        let tani = kip_sonucu(false).unwrap_err();
+        assert_eq!(tani.kod, "C038");
+        assert!(tani.mesaj.contains("subnormal"));
+        assert!(tani.oneri.unwrap().contains("flush to zero"));
+    }
 }

@@ -300,9 +300,7 @@ pub(super) fn cagri_denetle(
 
     if let Some(beklenen) = bildirilmis_donus {
         if donus != beklenen {
-            if let (Some(beklenen), Some(donus)) = (beklenen, donus) {
-                kayan::karisimi_reddet(&beklenen, &donus, donus_bildirim_satiri)?;
-            }
+            kayan::donusu_reddet(beklenen, donus, donus_bildirim_satiri)?;
             let beklenen_adi = beklenen
                 .map(|tur| tur.adi())
                 .unwrap_or_else(|| "değer döndürmez".into());

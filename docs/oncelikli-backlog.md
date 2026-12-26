@@ -257,8 +257,8 @@ Kanıt: `dogfood/urun-m/korpus/` (üç vaka), `kayan_testi`, `src/kayan.rs` biri
 testleri (773 IEEE vektörü ve onluk kâhin), [spec/32](../spec/32-ikilik-kayan-nokta.md),
 [ADR-195](../adr/195-ikilik-kayan-nokta.md).
 
-Açık: Linux ve Windows'ta bit eşitliği CI'da görülmedi. C038 yolu, kipi açmak
-`unsafe` istediği için sınanmadı. Kayan listede değerle arama ve silme kapalı.
+Açık: Linux ve Windows'ta bit eşitliği CI'da görülmedi. C038 kararı
+sınandı; kipi gerçekten açık süreç, `unsafe` istediği için sınanmadı. Kayan listede değerle arama ve silme kapalı.
 Ürün kendi kodunu taşımadı. Dilim B ve sonrası başlamadı. v1.3.0 kapsamına
 girmez.
 

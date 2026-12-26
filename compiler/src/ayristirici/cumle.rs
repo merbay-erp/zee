@@ -8,7 +8,7 @@ mod onbellek;
 mod web;
 
 impl Ayristirici {
-    pub(super) fn cumle_ayristir_ic(&mut self) -> Result<Cumle, Tani> {
+    pub(super) fn cumle_ayristir(&mut self) -> Result<Cumle, Tani> {
         // "işlem ...", "eylem ..." ve "yapı ..." satırları ilk kelimesinden tanınır
         // (tanım başlıkları, yüklem değil).
         if let TokenTur::Kelime(k) = &self.bak().tur {
