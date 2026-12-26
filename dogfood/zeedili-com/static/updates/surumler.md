@@ -22,6 +22,12 @@ COPY ile otomatik zamanlama duyurusu henüz yoktur. **Göç:** gerekmez; öncede
 S051 ve S053 alan yazımlar artık derlenir. Bu değişiklik yayımlanmış
 sürümlerde yoktur.
 
+## 26 Aralık 2026 — Ana sayfada yerel arka uç satırı (site)
+
+zeedili.com ana sayfasındaki Durum listesinde "Native/WASM backend" satırının
+adı "Yerel arka uç" oldu. Satır, kendi makine kodu üretimi ve kendini derleme
+hedefinin hazırlık aşamasında olduğunu söyler; ikisi de henüz kullanılamaz. **Göç:** gerekmez.
+
 ## 26 Aralık 2026 — v1.2.1 yayımlandı (yayın)
 
 [v1.2.1](https://github.com/merbay-erp/zee/releases/tag/v1.2.1) yayımlandı. Linux x86_64, macOS arm64 ve Windows x86_64 için
