@@ -1,5 +1,13 @@
 # Syntax karar günlüğü
 
+## K-586 — İstek ve dosya sınırları (26 Aralık 2026)
+
+Dört dayanıklılık düzeltmesi: uç nokta oran sayacı, adres başına bağlantı
+sınırı, geri alınamayan PostgreSQL isteği ve dosya yazımı. Kurallar
+spec/08, spec/12 ve spec/25'te; gerekçe ADR-032, ADR-075 ve ADR-090 eklerinde.
+Önekli rotayı tek sayaçla ölçmek seçilmedi. Core freeze sınıfı `security`dir;
+yeni sözdizimi, tanı, bağımlılık ya da API yoktur.
+
 ## K-498 — CalDAV zamanlama başlıkları, ilk dilim (26 Aralık 2026)
 
 DAV rotasının kapalı başlık listesi `If-Schedule-Tag-Match` ve

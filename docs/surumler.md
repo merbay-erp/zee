@@ -5,6 +5,22 @@
 Her sürüm: ne eklendi, ne değişti, neyin sözü verildi. Kırıcı değişiklik
 sessizce yapılamaz (master plan bölüm 23) — burada duyurulur.
 
+## 26 Aralık 2026 — İstek ve dosya sınırları (geliştirme)
+
+Dört dayanıklılık düzeltmesi (K-586):
+
+- Uç nokta oran sayacı, yolu sabit yazılmış her rotayı ayrı sayar. Önekli
+  rotalar ve bilinmeyen adresler istemci başına ortak sayaçları kullanır.
+- Oran sayacında ve `uzak_adres_bağlantı_sınırı`nda IPv6 istemcisi /64
+  önekiyle tanınır.
+- Veritabanı isteği geri alınamazsa sonraki istek yeni bağlantıyla başlar.
+- Dosya taşıma ve görsel küçültme, hedef adındaki sembolik bağı izlemez;
+  değişen dosyanın yeni içeriği yazılırken yalnız sahibine açıktır.
+
+**Göç:** çoğu program için gerekmez. Aynı /64 ağından çok sayıda bağlantı
+bekliyorsanız `uzak_adres_bağlantı_sınırı`nı yükseltin. Bu değişiklik
+yayımlanmış sürümlerde yoktur.
+
 ## 26 Aralık 2026 — Ondalık ve denetim düzeltmeleri (geliştirme)
 
 - **Ondalık parametre (K-581).** `sayıyı al` gibi türü yazılmamış bir parametre

@@ -1,0 +1,16 @@
+# K-586: adres başına bağlantı sınırı (varsayılan 8) IPv6'da /64 önekini tek istemci sayar.
+# bağlantı-dinleyici: smtp_v4
+# bağlantı-uzak: 2001:db8::1
+# bağlantı-uzak: 2001:db8::2
+# bağlantı-uzak: 2001:db8::3
+# bağlantı-uzak: 2001:db8::4
+# bağlantı-uzak: 2001:db8::5
+# bağlantı-uzak: 2001:db8::6
+# bağlantı-uzak: 2001:db8::7
+# bağlantı-uzak: 2001:db8::8
+# bağlantı-uzak: 2001:db8::9
+# bağlantı-uzak: 2001:db8:0:1::1
+# bağlantı-satırı: QUIT
+"smtp_v4" dinleyicisinde bağlantı geldiğinde
+    satır bağlantıdan satır okumayı dene olsun
+    bağlantıya "221 tamam" satırını yaz

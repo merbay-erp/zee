@@ -44,6 +44,8 @@ mod native_isci_kabul_term_fixture;
 mod native_isci_saglik_mirasi_fixture;
 #[path = "semantic_regresyon/native_kapali_stdout.rs"]
 mod native_kapali_stdout_fixture;
+#[path = "semantic_regresyon/native_kopuk_bagli_hedef.rs"]
+mod native_kopuk_bagli_hedef_fixture;
 #[path = "semantic_regresyon/native_listener_deadline.rs"]
 mod native_listener_deadline_fixture;
 #[path = "semantic_regresyon/native_metric_stdio.rs"]
@@ -134,6 +136,7 @@ const KIPLER: &[&str] = &[
     "native-paylasilan-dizin-kilidi",
     "native-buyuk-dosya-tasima",
     "native-veri-koku-sert-bag",
+    "native-kopuk-bagli-hedef",
     "native-giden-geri-basinc",
     "native-giden-zincir-siniri",
     "native-postgresql-islem",
@@ -367,6 +370,7 @@ fn faz_kipi_kabul_eder(faz: &str, kip: &str) -> bool {
                 | "native-registry-durum-cekismesi"
                 | "native-unicode-kimlik"
                 | "native-veri-koku-sert-bag"
+                | "native-kopuk-bagli-hedef"
                 | "native-satir-sirasi"
         ),
         "cli" => matches!(
@@ -655,6 +659,14 @@ fn vakayi_calistir(vaka: &Vaka, kaynak: &str) -> Gozlem {
             cikti,
         };
     }
+    if vaka.kip == "native-kopuk-bagli-hedef" {
+        let (cikis, cikti) = native_kopuk_bagli_hedef_fixture::calistir(&depo().join(&vaka.dosya));
+        return Gozlem {
+            tani: None,
+            cikis,
+            cikti,
+        };
+    }
     if vaka.kip == "native-proje-dosya-koku" {
         let (cikis, cikti) = native_proje_dosya_koku_fixture::calistir(&depo().join(&vaka.dosya));
         return Gozlem {
@@ -915,21 +927,31 @@ fn vakayi_calistir(vaka: &Vaka, kaynak: &str) -> Gozlem {
             let mut dinleyici = None;
             let mut satirlar = Vec::new();
             let mut sessiz = false;
+            let mut uzaklar = Vec::new();
             for satir in kaynak.lines() {
                 if let Some(ad) = satir.strip_prefix("# bağlantı-dinleyici: ") {
                     dinleyici = Some(ad);
                 } else if let Some(gelen) = satir.strip_prefix("# bağlantı-satırı: ") {
                     satirlar.push(gelen);
+                } else if let Some(uzak) = satir.strip_prefix("# bağlantı-uzak: ") {
+                    uzaklar.push(uzak);
                 } else if satir == "# bağlantı-sessiz" {
                     sessiz = true;
                 }
             }
             let dinleyici =
                 dinleyici.unwrap_or_else(|| panic!("{}: bağlantı-dinleyici başlığı yok", vaka.ad));
-            let mut baglanti = SahteBaglanti::satirlarla(dinleyici, "192.0.2.10", &satirlar);
-            baglanti.sessiz_kalir = sessiz;
+            // K-586: uzak başlığı verilirse her adresten bir bağlantı gelir.
+            let sayilir = !uzaklar.is_empty();
+            if !sayilir {
+                uzaklar.push("192.0.2.10");
+            }
             let mut io = ToplayanIo::yeni(Vec::new());
-            io.baglanti.bekleyenler.push_back(baglanti);
+            for uzak in uzaklar {
+                let mut baglanti = SahteBaglanti::satirlarla(dinleyici, uzak, &satirlar);
+                baglanti.sessiz_kalir = sessiz;
+                io.baglanti.bekleyenler.push_back(baglanti);
+            }
             let sonuc = calistir_baglanmis_io_kodla(&program, &mut io);
             let mut cikti: Vec<String> = io
                 .baglanti
@@ -943,6 +965,13 @@ fn vakayi_calistir(vaka: &Vaka, kaynak: &str) -> Gozlem {
                     .iter()
                     .map(|(_, n)| format!("[günlük] {n}")),
             );
+            if sayilir {
+                cikti = vec![format!(
+                    "kabul {} ret {}",
+                    io.baglanti.baglantilar.len(),
+                    io.baglanti.reddedilenler.len()
+                )];
+            }
             match sonuc {
                 Ok(cikis) => Gozlem {
                     tani: None,
@@ -1211,6 +1240,7 @@ fn duzeltilmis_semantic_buglar_tani_span_cikis_ve_ciktiyi_korur() {
                 | "native-registry-durum-cekismesi"
                 | "native-unicode-kimlik"
                 | "native-veri-koku-sert-bag"
+                | "native-kopuk-bagli-hedef"
                 | "native-giden-geri-basinc"
                 | "native-giden-zincir-siniri"
                 | "native-postgresql-islem"
@@ -1903,6 +1933,26 @@ fn native_veri_koku_sert_bag_regresyonu_gercek_surecle_korunur() {
         assert_eq!(gozlem.cikis, vaka.cikis, "{}: çıkış", vaka.ad);
         assert_eq!(gozlem.cikti, vaka.cikti, "{}: aklama", vaka.ad);
     }
+}
+
+/// K-586: hedef adındaki kopuk bağ da var olan hedeftir.
+#[test]
+#[cfg_attr(not(unix), ignore = "actual Unix symlink unavailable")]
+fn native_kopuk_bagli_hedef_regresyonu_gercek_surecle_korunur() {
+    let kip = "native-kopuk-bagli-hedef";
+    assert!(KIPLER.contains(&kip));
+    for faz in FAZLAR {
+        assert_eq!(faz_kipi_kabul_eder(faz, kip), *faz == "security");
+    }
+    let vaka = vakalari_oku()
+        .into_iter()
+        .find(|v| v.kip == kip)
+        .expect("K-586 kopuk bağlı hedef");
+    let kaynak = std::fs::read_to_string(depo().join(&vaka.dosya)).expect("fixture kaynağı");
+    let gozlem = vakayi_calistir(&vaka, &kaynak);
+    assert!(gozlem.tani.is_none());
+    assert_eq!(gozlem.cikis, vaka.cikis);
+    assert_eq!(gozlem.cikti, vaka.cikti);
 }
 
 #[test]

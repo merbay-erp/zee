@@ -24,7 +24,7 @@ dkim_kripto	altyapi	kodlama	DKIM imza doğrulama ilkeli: algoritma adı, SPKI/PK
 dns_teli	altyapi	-	Sınırlı DNS tel biçimi: sorgu kurma, fail-closed yanıt ayrıştırma, CNAME zinciri ve çözüm (K-390, unsafe yok)
 eposta	altyapi	icerik_turu,kaynak_sinirlari,kodlama,zaman	Bagimliliksiz SMTP istemcisi ve RFC 5322 ileti kurulumu (K-210)
 faz	semantik	agac,ayristirici,cozumleyici,hir,sozcukleyici,tani	Derleyici faz tipleri ve gecisleri
-gorsel	adapter	-	Gorsel kucultme ve yeniden kodlama image crate (K-210)
+gorsel	adapter	kalici_dosya	Gorsel kucultme ve yeniden kodlama image crate (K-210)
 guvenlik	temel	kodlama	Kriptografik ve sabit zamanli ilkeller
 hir	semantik	agac,kimlik,semantic_model,tani	Bagli ve turlenmis ara temsil
 http_istegi	altyapi	-	Byte tabanli HTTP istek framingi

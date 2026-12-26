@@ -1,7 +1,7 @@
 {
   "schema": "zee-site-release-note-1",
-  "kayit": "26 Aralık 2026 — Ondalık ve denetim düzeltmeleri (geliştirme)",
+  "kayit": "26 Aralık 2026 — İstek ve dosya sınırları (geliştirme)",
   "sayfa": "/belge/surumler/",
-  "kaynak_sha256": "a8b82cc44362c9e4f7673d9fed84ac45cbdf55f89eca6f9c75f0961f5c57d027",
-  "surum_notlari_sha256": "eccd834f2e9ffe1015a1e35769654718811ec0a8ff6953775c14f8c9d8f9fa7e"
+  "kaynak_sha256": "0f493543486fc182cfe13e10cba1c39be51731a85ddd185fda05a075ecd3c8d4",
+  "surum_notlari_sha256": "b53942bfe36d1ab2b2df9cf217ee8af099b30b60c21d42e277041f40303820be"
 }

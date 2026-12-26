@@ -74,10 +74,11 @@ hatası kaynak tanısı üretmediği için tanı/span alanı `-` kalır.
 | `capability` | Compile sonrası kapalı yetkinlik politikası |
 | `smtp` | Security fazında typed runtime → gerçek native SMTP; yalnız sabit loopback fixture |
 | `postgresql` | Runtime fazında typed runtime → hermetik PostgreSQL; sabit sanal sorgu süresi, adaptöre verilen son tarih bütçesi ve geçen sanal süre çıktıda |
-| `baglanti` | Runtime fazında typed runtime → hermetik bağlantı adaptörü (`SahteBaglanti`); başlıklar dinleyiciyi, gelen satırları ve susan istemciyi verir; çıktı giden satırlar ve `[günlük] <neden>` |
+| `baglanti` | Runtime fazında typed runtime → hermetik bağlantı adaptörü (`SahteBaglanti`); başlıklar dinleyiciyi, gelen satırları ve susan istemciyi verir; çıktı giden satırlar ve `[günlük] <neden>`. `# bağlantı-uzak` verilirse her adresten bir bağlantı gelir ve çıktı yalnız kabul ile ret sayısıdır (K-586) |
 | `lsp-utf16` | LSP mesaj işleyicisinde BMP dışı önek sonrası hover, definition ve iki imleçten aynı rename aralıkları; süreç/taşıma kabulü değildir |
 | `lsp-uri` | LSP fazında gerçek stdio ikilisi, yüzde UTF-8 dosya URI'si ve hermetik disk birimi |
 | `native-veri-koku-sert-bag` | Security fazında gerçek `dil` ikilisi, geçici paylaşılan veri kökü ve kök dışı dosyaya sert bağlı yaprak (K-422) |
+| `native-kopuk-bagli-hedef` | Security fazında gerçek `dil` ikilisi; taşıma hedefinin adı kopuk sembolik bağdır (K-586) |
 | `native-giden-geri-basinc` | Runtime fazında gerçek `dil` ikilisi, giden bağlantı + istemci STARTTLS ve küçük alma tamponlu, önce susan sonra yavaş okuyan rustls alıcısı (K-428) |
 | `native-giden-zincir-siniri` | Runtime fazında gerçek istemci STARTTLS ve 11 sertifika sunup istemcinin reddini bekleyen yerel rustls sunucusu (K-397) |
 | `native-tls-blok-dilim` | Runtime fazında implicit TLS dinleyicisinde nokta bloğu okuyan gerçek süreç ve 4096 baytlık kayıtlarla yazan yerel rustls istemcisi (K-510) |

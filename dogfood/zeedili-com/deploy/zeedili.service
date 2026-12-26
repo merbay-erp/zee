@@ -15,7 +15,7 @@ Group=zeedili
 #   WorkingDirectory=<site-kökü>
 #   ReadWritePaths=<site-kökü>/.zee
 #   ExecStart=
-#   ExecStart=/usr/local/lib/zee/dil-<sha7> çalıştır --web-proxy https://zeedili.com --web-worker-port 8126 --web-isci-sayisi 4 --web-systemd-soketi <site-kökü>
+#   ExecStart=/usr/local/lib/zee/dil-<sha7> çalıştır --web-proxy https://zeedili.com --web-worker-port 8126 --web-oran-deposu bellek --web-oran-doluluk en-eski --web-isci-sayisi 4 --web-systemd-soketi <site-kökü>
 # sunucu-kur.sh ikiliyi ve site kökünü bu ExecStart'tan okur. İkili
 # güncellemesi yalnız drop-in + daemon-reload'dur; içerik dağıtımı dokunmaz.
 Restart=on-failure
