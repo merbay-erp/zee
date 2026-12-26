@@ -1,5 +1,19 @@
 # zee — V1 öncesi öncelikli mühendislik backlog'u
 
+## K-587 · 26 Aralık 2026 · v1.3.0 hazırlığı
+
+**Açık.** Sahip kararıyla sıradaki kararlı sürüm `v1.3.0`dır. K-498 ile DAV
+rotasına zamanlama başlıkları eklendiği için yama değil küçük sürüm seçildi
+([public API politikası](public-api-politikasi.md)). K-581, K-582, K-584 ve
+K-586 düzeltmeleri de girer. K-581 bazı programların çıktısını değiştirir; göç
+adımı [sürüm notundadır](surumler.md). Yerel arka uç bu sürümde yoktur. Kaynak
+ağacı `1.3.0-dev`den 1.3.0'a çekilir; yayından sonra `1.4.0-dev` serisine geçer.
+RC kampanyası ve kapı, prova, etiket yetkisi, üç sistem raporu ve yayın onayı
+yeni kaynakta baştan alınır.
+
+Sahip 26 Aralık 2026'da K-502, K-494, K-499 ve K-503 kapsamını `v1.3.0` için
+aynen onayladı. Riskler açık kalır; muafiyetler başarılı test sayılmaz.
+
 ## K-586 · 26 Aralık 2026 · İstek ve dosya sınırları
 
 **Kapandı.** Dört dayanıklılık düzeltmesi: uç nokta oran sayacı, adres başına bağlantı

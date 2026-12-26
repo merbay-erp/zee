@@ -29,7 +29,7 @@ toplam yaz
 Güncel kararlı sürüm **[v1.2.1](https://github.com/merbay-erp/zee/releases/tag/v1.2.1)** 26 Aralık 2026'da yayımlandı (K-585).
 Güvenlik ve veri doğruluğu düzeltmesi içerir; `v1.0.5`, `v1.1.0` ve `v1.2.0` kullananlar güncellesin.
 İlk kararlı sürüm [v1.0.5](https://github.com/merbay-erp/zee/releases/tag/v1.0.5) 22 Aralık 2026'da çıkmıştı.
-Kaynak ağacının sürümü **1.3.0-dev**. Etiketsiz derleme `beta` kanalında.
+Kaynak ağacının sürümü **1.3.0**; `v1.3.0` hazırlanıyor (K-587). Etiketsiz derleme `beta` kanalında.
 `v1.0.0`–`v1.0.4` etiketleri yayımlanmadı.
 Kararlı V1 için [kanıt durumu](docs/kararli-v1-kanitlari.md) ve
 [sürüm kapıları](docs/v1-surum-kapilari.md) ayrı izlenir.

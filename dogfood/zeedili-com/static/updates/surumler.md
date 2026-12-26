@@ -5,6 +5,28 @@
 Her sürüm: ne eklendi, ne değişti, neyin sözü verildi. Kırıcı değişiklik
 sessizce yapılamaz (master plan bölüm 23) — burada duyurulur.
 
+## 26 Aralık 2026 — v1.3.0 hazırlanıyor (geliştirme)
+
+Kaynak ağacı 1.3.0'a geçti. `v1.3.0`, `v1.2.1`den sonra birleşen değişiklikleri
+taşıyacak:
+
+- **CalDAV zamanlama başlıkları (K-498).** DAV rotaları üç başlığı daha destekler.
+- **Ondalık parametre (K-581).** Hem tam sayı hem ondalıkla çağrılan türsüz
+  parametrede bölme düzelir; bazı programların çıktısı `1` yerine `1,0` olur.
+- **Açık hata iletileri (K-582).** Değer dönmeden biten işlem C036, iki hatalı
+  yazım da derlemede T006 ve T062 verir.
+- **Ondalık bölme (K-584).** Hızlandı; sonuçlar değişmez.
+- **İstek ve dosya sınırları (K-586, GB-245).** Dört dayanıklılık düzeltmesi.
+
+Yeni yüzey eklendiği için küçük sürümdür. **Göç:** türü yazılmamış bir
+parametreyi hem tam sayı hem ondalıkla çağırıyorsanız çıktısını gözden geçirin;
+öbür adımlar aşağıdaki kayıtlardadır. Etiket henüz atılmadı; yayımlanana kadar
+indirilebilir son sürüm v1.2.1'dir.
+
+Site kaynağında geliştirici araçları bölümü hazırlığı gösterir, playground
+1.3.0 kaynağından yeniden üretildi ve sürüm notlarının indirilebilir kopyası
+yenilendi. Canlı site yayından sonra güncellenir.
+
 ## 26 Aralık 2026 — İstek ve dosya sınırları (geliştirme)
 
 Dört dayanıklılık düzeltmesi (K-586):

@@ -1,5 +1,11 @@
 # Syntax karar günlüğü
 
+## K-587 — v1.3.0 hazırlığı (26 Aralık 2026)
+
+Sahip kararı: sıradaki kararlı sürüm `v1.3.0`dır. K-498 yeni yüzey eklediği
+için yama sürümü seçilmedi. K-502, K-494, K-499 ve K-503 kapsamı `v1.3.0` için
+aynen taşınır. Muafiyetler başarılı test sayılmaz. Bu işte dil yüzeyi değişmez.
+
 ## K-586 — İstek ve dosya sınırları (26 Aralık 2026)
 
 Dört dayanıklılık düzeltmesi: uç nokta oran sayacı, adres başına bağlantı
