@@ -303,6 +303,9 @@ pub const TURLU_YANIT_DURUMLARI: [u16; 12] =
 pub struct Parametre {
     pub ad: String,
     pub tur_yazimi: Option<String>,
+    /// Çıkarımlı parametrenin nihai türü Ondalık taşıyorsa yazımı (K-581);
+    /// çözümleyici doldurur, gelen TamSayı buna göre genişler.
+    pub cikarilan_yazim: Option<&'static str>,
     pub satir: usize,
 }
 

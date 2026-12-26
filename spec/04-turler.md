@@ -51,7 +51,8 @@ karşılaştıran program bu dönüşüme güvenmemelidir: `"TITLE"`ın küçük
 TamSayı, Ondalık beklenen yerde kendiliğinden Ondalığa genişler — işlem
 çağrısı dahil (Liste<TamSayı> → Liste<Ondalık> parametre, K-067); dar
 ve geniş yerel çağrı kısıtları gövde/HIR denetiminden önce sıra-bağımsız
-birleşir; skaler ve sayısal kapsayıcılarda nihai imza Ondalık tarafıdır. Bu v0
+birleşir; skaler ve sayısal kapsayıcılarda nihai imza Ondalık tarafıdır ve
+gelen değer yürütmede de Ondalığa çevrilir (K-581). Bu v0
 korkuluğu yalnız yerel başlangıç işlemlerinde geçerlidir. Birim/paket
 işlemleri K-086 ile tam ve monomorfik açık imza taşır; çağrı onları terfi
 ettiremez. Tersi

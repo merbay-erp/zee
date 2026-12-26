@@ -328,6 +328,7 @@ impl Ayristirici {
                     [ad, al] if *al == "al" => Some(Parametre {
                         ad: parametre_adi(ad),
                         tur_yazimi: None,
+                        cikarilan_yazim: None,
                         satir: ilk.satir,
                     }),
                     [ad, ortalar @ .., olarak, al]
@@ -336,6 +337,7 @@ impl Ayristirici {
                         Some(Parametre {
                             ad: parametre_adi(ad),
                             tur_yazimi: Some(ortalar.join(" ")),
+                            cikarilan_yazim: None,
                             satir: ilk.satir,
                         })
                     }

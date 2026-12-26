@@ -1614,7 +1614,8 @@ async fn islem_cagir(
     let eylem = islem.tur == IslemTuru::Eylem;
     let mut yerel: HashMap<String, Deger> = HashMap::new();
     for (param, deger) in islem.parametreler.iter().zip(argumanlar) {
-        let deger = parametre_degerini_genislet(deger, param.tur_yazimi.as_deref());
+        let yazim = param.tur_yazimi.as_deref().or(param.cikarilan_yazim);
+        let deger = parametre_degerini_genislet(deger, yazim);
         ortama_yaz(&mut yerel, &param.ad, deger, satir)?;
     }
     if eylem {
@@ -1675,7 +1676,7 @@ async fn islem_cagir(
     }
 }
 
-/// Açık Ondalık sözleşmesine gelen TamSayıyı runtime'da da genişletir; statik
+/// Ondalık parametreye gelen TamSayıyı runtime'da da genişletir; statik
 /// tür ile gerçek değer ayrışmaz. Kapsayıcılarda aynı kural özyinelemelidir.
 fn parametre_degerini_genislet(deger: Deger, tur_yazimi: Option<&str>) -> Deger {
     let Some(yazim) = tur_yazimi else {

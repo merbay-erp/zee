@@ -1,5 +1,17 @@
 use super::*;
 
+/// Gelen TamSayının genişleyeceği parametre türünün açık imzadaki yazımı.
+fn ondalik_yazimi(tur: &Tur) -> Option<&'static str> {
+    match tur {
+        Tur::Ondalik => Some("Ondalık"),
+        Tur::Liste(VeriTuru::Ondalik) => Some("Ondalık listesi"),
+        Tur::Sozluk(SozlukDegerTuru::Ondalik) => Some("Ondalık sözlüğü"),
+        Tur::Secenek(VeriTuru::Ondalik) => Some("Ondalık seçeneği"),
+        Tur::Sonuc(VeriTuru::Ondalik) => Some("Ondalık sonucu"),
+        _ => None,
+    }
+}
+
 fn cagri_turu_uyumlu(parametre: &Tur, arguman: &Tur) -> bool {
     parametre == arguman
         || matches!((parametre, arguman), (Tur::Ondalik, Tur::TamSayi))
@@ -293,6 +305,11 @@ pub(super) fn cagri_denetle(
         donusleri_sarmala(&mut islem.govde);
     }
     let kesin_sonlanir = blok_kesin_sonlanir(&islem.govde);
+    if !acik {
+        for (parametre, tur) in islem.parametreler.iter_mut().zip(&denetim_turleri) {
+            parametre.cikarilan_yazim = ondalik_yazimi(tur);
+        }
+    }
     baglam.islemler.insert(ad.to_string(), islem);
     denetim?;
 
