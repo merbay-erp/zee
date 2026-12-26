@@ -28,6 +28,18 @@ pub(super) fn cagri_turlerini_birlestir(sol: &Tur, sag: &Tur) -> Option<Tur> {
     }
 }
 
+/// Gelen TamSayının genişleyeceği parametre türünün açık imzadaki yazımı.
+pub(super) fn ondalik_yazimi(tur: &Tur) -> Option<&'static str> {
+    match tur {
+        Tur::Ondalik => Some("Ondalık"),
+        Tur::Liste(VeriTuru::Ondalik) => Some("Ondalık listesi"),
+        Tur::Sozluk(SozlukDegerTuru::Ondalik) => Some("Ondalık sözlüğü"),
+        Tur::Secenek(VeriTuru::Ondalik) => Some("Ondalık seçeneği"),
+        Tur::Sonuc(VeriTuru::Ondalik) => Some("Ondalık sonucu"),
+        _ => None,
+    }
+}
+
 /// Normal checker'ın ilk-sonuç yan etkisini HIR'a taşımamak için bütün
 /// erişilebilir çağrıları ayrı AST kopyasında gezer. Yerel bir cümledeki hata
 /// sonraki bağımsız çağrı kısıtını gizlemez; asıl tanı yalnız ikinci,

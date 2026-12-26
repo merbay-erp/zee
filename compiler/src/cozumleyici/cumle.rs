@@ -1136,17 +1136,7 @@ pub(super) fn blok_denetle(
                 } => {
                     let satir = *satir;
                     let hedef_tur = ifade_denetle(ifade, ortam, baglam, satir)?;
-                    if !matches!(ifade.turu(), Ifade::Degisken { .. }) {
-                        return Err(Tani::yeni(
-                            "T006",
-                            "Artırma/azaltma hedefi bir değişken olmalı; sabit değer değişmez."
-                                .into(),
-                            satir,
-                            1,
-                            1,
-                        )
-                        .onerili("Örnek: sayaç 0 olsun — ardından: sayacı 1 artır".into()));
-                    }
+                    artirma_hedefini_denetle(ifade, satir)?;
                     if !hedef_tur.sayisal() {
                         return Err(Tani::yeni(
                             "T006",

@@ -7,9 +7,12 @@ sessizce yapılamaz (master plan bölüm 23) — burada duyurulur.
 
 ## 26 Aralık 2026 — Ondalık ve denetim düzeltmeleri (geliştirme)
 
-- **Ondalık parametre (K-581).** Türü çağrılardan çıkarılan ondalık parametreye
-  verilen tam sayı artık ondalığa çevrilir: `1` yazan yerde `1,0` yazılır.
-  Türü açıkça yazılmış işlemler zaten böyleydi.
+- **Ondalık parametre (K-581).** `sayıyı al` gibi türü yazılmamış bir parametre
+  hem tam sayı hem ondalıkla çağrılıyorsa, verilen tam sayı artık ondalığa
+  çevrilir. Bölme sonucu düzelir: 5'in 2'ye bölümü 2 değil 2,5 olur. Çıktı
+  biçimi de değişir: `1` yazan yerde `1,0`, `tutar: 5` yazan yerde `tutar: 5,0`
+  yazılır. Yalnız tam sayıyla çağrılan işlemler ve türü açıkça yazılmış
+  parametreler değişmez. `v1.2.1` ve öncesi etkilenir.
 - **Değer dönmeden biten işlem (K-582).** Değeri beklenirken değer döndürmeden
   biten işlem "derleyici hatası" yerine C036 verir; ileti işlemin adını ve
   satırını söyler. O yola düşmeyen programlar aynen çalışır.
@@ -18,8 +21,9 @@ sessizce yapılamaz (master plan bölüm 23) — burada duyurulur.
   C000 ile duruyordu.
 - **Ondalık bölme (K-584).** Bölme hızlandı; sonuçlar değişmez.
 
-**Göç:** çıktısı `1` olan yerin `1,0` olması kodunuzu etkiliyorsa sayıyı
-`tam kısmı` ile yazın. Sabit hedefli `artır`/`azalt` cümlesini silin.
+**Göç:** hem tam sayı hem ondalıkla çağrılan işlemlerinizi gözden geçirin. Eski
+görünümü ya da tam bölmeyi istiyorsanız sayının `tam kısmı`nı kullanın.
+Sabit hedefli `artır`/`azalt` cümlesini silin.
 
 ## 26 Aralık 2026 — v1.2.1 yayımlandı (yayın)
 

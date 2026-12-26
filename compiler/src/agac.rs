@@ -309,6 +309,17 @@ pub struct Parametre {
     pub satir: usize,
 }
 
+impl Parametre {
+    pub(crate) fn yeni(ad: String, tur_yazimi: Option<String>, satir: usize) -> Self {
+        Self {
+            ad,
+            tur_yazimi,
+            cikarilan_yazim: None,
+            satir,
+        }
+    }
+}
+
 /// Derleme öncesi bağlanan kaynağın türü (RFC-0009).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum KullanimTuru {

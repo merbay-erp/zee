@@ -1,17 +1,5 @@
 use super::*;
 
-/// Gelen TamSayının genişleyeceği parametre türünün açık imzadaki yazımı.
-fn ondalik_yazimi(tur: &Tur) -> Option<&'static str> {
-    match tur {
-        Tur::Ondalik => Some("Ondalık"),
-        Tur::Liste(VeriTuru::Ondalik) => Some("Ondalık listesi"),
-        Tur::Sozluk(SozlukDegerTuru::Ondalik) => Some("Ondalık sözlüğü"),
-        Tur::Secenek(VeriTuru::Ondalik) => Some("Ondalık seçeneği"),
-        Tur::Sonuc(VeriTuru::Ondalik) => Some("Ondalık sonucu"),
-        _ => None,
-    }
-}
-
 fn cagri_turu_uyumlu(parametre: &Tur, arguman: &Tur) -> bool {
     parametre == arguman
         || matches!((parametre, arguman), (Tur::Ondalik, Tur::TamSayi))
