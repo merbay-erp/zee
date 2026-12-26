@@ -784,7 +784,7 @@ pub(super) fn degerlendir_async<'a>(
                 }
                 islem_cagir(ifade, islem_adi, degerler, program, io, derinlik + 1, satir)
                     .await?
-                    .ok_or_else(|| ic_hata(satir))
+                    .ok_or_else(|| degersiz_bitis_tanisi(islem_adi, satir))
             }
             Ifade::SayiyiDene(ic) => {
                 let metin = match degerlendir_async(ic, ortam, program, io, derinlik, satir).await?

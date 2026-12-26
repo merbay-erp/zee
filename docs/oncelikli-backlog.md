@@ -1,5 +1,22 @@
 # zee — V1 öncesi öncelikli mühendislik backlog'u
 
+## K-584 · 26 Aralık 2026 · Ondalık bölmenin süresi
+
+**Kapandı.** Ondalık bölme hızlandı; sonuç aynıdır. Kanıt: birim sınaması
+4.000 bölmeyi bölmenin yalın tanımıyla karşılaştırır.
+
+## K-582 · 26 Aralık 2026 · Denetimden geçen üç program C000 veriyordu
+
+**Kapandı.** (1) Bazı yollarda değer döndüren işlem değer dönmeden bitince,
+değeri bekleniyorsa C036 verir; sahip kararıyla derleme bunu reddetmez.
+(2) Sabit hedefli `artır`/`azalt` T006'dır. (3) `test` bloğunda `isteğin ham
+gövdesi` T062'dir. Kanıt: `regression/v2.tsv` içindeki üç vaka.
+
+## K-581 · 26 Aralık 2026 · Çıkarımlı Ondalık parametre genişlemiyordu
+
+**Kapandı.** spec/04'e göre nihai türü Ondalık olan çıkarımlı parametreye gelen
+TamSayı yürütmede de genişler. Kanıt: `cikarimli-ondalik-parametre` vakası.
+
 ## K-585 · 26 Aralık 2026 · v1.2.1 yayımlandı
 
 **Kapandı.** `v1.2.1` (`040310ba`) [yayımlandı](https://github.com/merbay-erp/zee/releases/tag/v1.2.1); yayın değişmezdir ve

@@ -5,6 +5,22 @@
 Her sürüm: ne eklendi, ne değişti, neyin sözü verildi. Kırıcı değişiklik
 sessizce yapılamaz (master plan bölüm 23) — burada duyurulur.
 
+## 26 Aralık 2026 — Ondalık ve denetim düzeltmeleri (geliştirme)
+
+- **Ondalık parametre (K-581).** Türü çağrılardan çıkarılan ondalık parametreye
+  verilen tam sayı artık ondalığa çevrilir: `1` yazan yerde `1,0` yazılır.
+  Türü açıkça yazılmış işlemler zaten böyleydi.
+- **Değer dönmeden biten işlem (K-582).** Değeri beklenirken değer döndürmeden
+  biten işlem "derleyici hatası" yerine C036 verir; ileti işlemin adını ve
+  satırını söyler. O yola düşmeyen programlar aynen çalışır.
+- **Derlemede yakalanan iki hata (K-582).** `0 1 artır` gibi sabit hedefler T006,
+  `test` bloğunda `isteğin ham gövdesi` T062 verir. İkisi de çalıştığında zaten
+  C000 ile duruyordu.
+- **Ondalık bölme (K-584).** Bölme hızlandı; sonuçlar değişmez.
+
+**Göç:** çıktısı `1` olan yerin `1,0` olması kodunuzu etkiliyorsa sayıyı
+`tam kısmı` ile yazın. Sabit hedefli `artır`/`azalt` cümlesini silin.
+
 ## 26 Aralık 2026 — v1.2.1 yayımlandı (yayın)
 
 [v1.2.1](https://github.com/merbay-erp/zee/releases/tag/v1.2.1) yayımlandı. Linux x86_64, macOS arm64 ve Windows x86_64 için

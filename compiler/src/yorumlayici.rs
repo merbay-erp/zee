@@ -1969,6 +1969,19 @@ fn json_nesnesi_ayristir(icerik: &str, satir: usize) -> Result<Deger, Tani> {
 }
 
 /// Tür denetiminden geçmiş programda görünmemesi gereken durum.
+/// K-582: bazı yollarda değer döndüren işlem, değeri beklenirken gövdesinin
+/// sonuna ulaştı. Çıkarımlı dönüşte derleme bunu reddetmez.
+fn degersiz_bitis_tanisi(ad: &str, satir: usize) -> Tani {
+    Tani::yeni(
+        "C036",
+        format!("\"{ad}\" bu çağrıda değer döndürmeden bitti; burada değeri bekleniyor."),
+        satir,
+        1,
+        1,
+    )
+    .onerili("Her koşul yolunda değer döndür ya da işlemin sonuna ortak bir `döndür` ekle.".into())
+}
+
 fn ic_hata(satir: usize) -> Tani {
     Tani::yeni(
         "C000",

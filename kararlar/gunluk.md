@@ -7673,3 +7673,13 @@ onam formu. Golden programları üreticiyle senkron (`dogrula.sh` denetler);
   olduğundan açılmadı. Yerleşik bellek içi QP/base64 → Metin çözücüsü
   (ürünün 2. seçeneği) yeni kalıp/intrinsic ister; RFC-0043 çizgisinde ayrı
   RFC ve gerçek ürün kanıtıyla değerlendirilmeli.
+
+## K-581, K-582, K-584 — Ondalık ve denetim düzeltmeleri (26 Aralık 2026)
+
+- **K-581:** çözümleyici, çıkarımlı parametrenin nihai Ondalık türünü
+  parametreye yazar; yürütme açık imzayla aynı genişletmeyi uygular.
+- **K-582:** sahip kararı: değer dönmeden bitebilen çıkarımlı işlem derlemede
+  reddedilmez, çünkü o yola düşmeyen programlar bugün çalışıyor. Değeri
+  beklenen çağrı C036 verir. Sabit hedefli `artır`/`azalt` T006, `test`
+  bloğunda ham gövde T062 olur; ikisi çalıştığı anda zaten C000 veriyordu.
+- **K-584:** ondalık bölme hızlandı; sonuç yalın tanımla karşılaştırıldı.

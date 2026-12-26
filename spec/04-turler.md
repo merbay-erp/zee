@@ -95,6 +95,11 @@ Bir işlemin dönüş kümesi birleşir:
   yalnız hata **YASAK**, T018)
 - İki farklı değer türü **YASAK** (T018).
 
+Değer dönmeden biten yol (TANIMLI — K-582): `<Tür> döndürür` bildirimi olmayan
+işlemin bazı yolları değer döndürmeden bitebilir; derleme bunu reddetmez. Çağrı
+o yola düşer ve değeri kullanılırsa yürütme çağrının satırında C036 ile durur.
+Değeri kullanılmayan çağrı hata vermez. Bildirimli işlemde aynı durum T042'dir.
+
 Başarı dalları otomatik sarmalanır: `sayıyı döndür`, Sonuç\<TamSayı\>
 işlemde başarı olarak sarılır.
 

@@ -1045,7 +1045,7 @@
   {
    "kod": "T006",
    "ne_oldu": "Artır/azalt sayı istiyor",
-   "cozum": "Hedef ve miktar TamSayı olmalı"
+   "cozum": "Hedef sayı tutan bir değişken, miktar sayı olmalı"
   },
   {
    "kod": "T007",
@@ -1551,6 +1551,11 @@
    "kod": "C035",
    "ne_oldu": "Kripto ilkeli girdiyi reddetti (RFC-0051 Dilim B–C)",
    "cozum": "`Hata` verisinin `tür` değerine bak: `uzunluk` (X25519 anahtarı 32 bayt değil, HKDF çıktısı 1–255 bayt dışında, ChaCha20 anahtarı 32 ya da nonce 12 bayt değil, mühürlenecek veri çok büyük), `zayıf_anahtar` (karşı ucun açık anahtarı ortak sır üretmiyor; bağlantıyı reddet), `doğrulama` (mühür açılamadı: anahtar, nonce, ek veri ya da mühür uyuşmuyor; veriyi kullanma). Hata içerik taşımaz (K-460)"
+  },
+  {
+   "kod": "C036",
+   "ne_oldu": "İşlem değer döndürmeden bitti, ama değeri bekleniyordu",
+   "cozum": "Her koşul yolunda değer döndür ya da işlemin sonuna ortak bir `döndür` ekle; `<Tür> döndürür` bildirimi bu durumu derlemede T042 ile yakalar (K-582)"
   },
   {
    "kod": "D001",
