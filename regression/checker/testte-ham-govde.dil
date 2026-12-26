@@ -1,0 +1,3 @@
+test "gövde okunmaz"
+    gövde isteğin ham gövdesi olsun
+    gövde yaz

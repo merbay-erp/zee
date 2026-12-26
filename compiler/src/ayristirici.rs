@@ -325,19 +325,14 @@ impl Ayristirici {
             let param = kelimeler.and_then(|kelimeler| {
                 let ilk = satir_tokenlari.first()?;
                 match kelimeler.as_slice() {
-                    [ad, al] if *al == "al" => Some(Parametre {
-                        ad: parametre_adi(ad),
-                        tur_yazimi: None,
-                        satir: ilk.satir,
-                    }),
+                    [ad, al] if *al == "al" => {
+                        Some(Parametre::yeni(parametre_adi(ad), None, ilk.satir))
+                    }
                     [ad, ortalar @ .., olarak, al]
                         if !ortalar.is_empty() && *olarak == "olarak" && *al == "al" =>
                     {
-                        Some(Parametre {
-                            ad: parametre_adi(ad),
-                            tur_yazimi: Some(ortalar.join(" ")),
-                            satir: ilk.satir,
-                        })
+                        let tur = Some(ortalar.join(" "));
+                        Some(Parametre::yeni(parametre_adi(ad), tur, ilk.satir))
                     }
                     _ => None,
                 }

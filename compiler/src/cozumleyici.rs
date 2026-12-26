@@ -37,13 +37,16 @@ use self::akis::{
 };
 use self::baglam::{Baglam, Imza, ImzaKaydi};
 use self::cagri::cagri_denetle;
-use self::cikarim::{cagri_turlerini_birlestir, cikarim_onbilgisi};
+use self::cikarim::{cagri_turlerini_birlestir, cikarim_onbilgisi, ondalik_yazimi};
 use self::cumle::blok_denetle;
 use self::donus::{blok_kesin_sonlanir, donusleri_birlestir, donusleri_sarmala};
 use self::ifade::{hir_ifadesi_kaydet, ifade_denetle};
 pub use self::sembol::ad_cozumle;
 use self::sembol::{alan_cozumle, kapsam_baslat, kapsam_bitir, sembol_cozumle, SembolTablosu};
-use self::sozlesme::{acik_islemleri_denetle, acik_parametre_turleri, bildirilmis_donus_turu};
+use self::sozlesme::{
+    acik_islemleri_denetle, acik_parametre_turleri, artirma_hedefini_denetle,
+    bildirilmis_donus_turu,
+};
 use self::turler::{
     alan_turu, bos_koleksiyon_uzlasi, intrinsic_turunu_cevir, parametre_turu, veri_turu_yap,
     yapi_turu_tanilari,

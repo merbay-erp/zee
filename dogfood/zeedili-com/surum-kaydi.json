@@ -1,7 +1,7 @@
 {
   "schema": "zee-site-release-note-1",
-  "kayit": "26 Aralık 2026 — Ana sayfada yerel arka uç satırı (site)",
+  "kayit": "26 Aralık 2026 — Ondalık ve denetim düzeltmeleri (geliştirme)",
   "sayfa": "/belge/surumler/",
-  "kaynak_sha256": "44b026fa7d9dde3c11b72a6751f850d7b4458064098e6af90a7e5c6392d36b7c",
-  "surum_notlari_sha256": "b4cca59d0f6b5a514a039f568648f09271e5bd41f16867319431c7224aaafd40"
+  "kaynak_sha256": "a8b82cc44362c9e4f7673d9fed84ac45cbdf55f89eca6f9c75f0961f5c57d027",
+  "surum_notlari_sha256": "eccd834f2e9ffe1015a1e35769654718811ec0a8ff6953775c14f8c9d8f9fa7e"
 }

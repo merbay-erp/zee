@@ -8,14 +8,14 @@ Kaynak: `regression/v2.tsv`
 
 | Faz | Vaka |
 | --- | --- |
-| checker | 9 |
+| checker | 11 |
 | cli | 10 |
 | concurrency | 2 |
 | hir | 5 |
 | lsp | 2 |
 | morphology | 2 |
 | parser | 5 |
-| runtime | 37 |
+| runtime | 39 |
 | security | 38 |
 
 | Tanı | Vaka |
@@ -24,16 +24,19 @@ Kaynak: `regression/v2.tsv`
 | A002 | 2 |
 | C002 | 3 |
 | C003 | 1 |
+| C036 | 1 |
 | S004 | 2 |
 | S007 | 1 |
 | S015 | 1 |
 | S030 | 1 |
+| T006 | 1 |
 | T017 | 1 |
 | T036 | 1 |
 | T054 | 2 |
-| - | 93 |
+| T062 | 1 |
+| - | 94 |
 
-Toplam 110 vaka; `-` tanısız çalışma/eşzamanlılık vakasıdır. Tam 40 karakterlik `fixed_by` commit'i taşıyan vaka: 110/110.
+Toplam 114 vaka; `-` tanısız çalışma/eşzamanlılık vakasıdır. Tam 40 karakterlik `fixed_by` commit'i taşıyan vaka: 114/114.
 
 ## Güvenlik bulguları
 
@@ -58,7 +61,7 @@ Kaynak: `docs/spec-madde-kaniti-v1.tsv`
 | spec/01-sozcukleme.md | 8 | 0 | 0 | 8 | 100 |
 | spec/02-dizim.md | 7 | 0 | 0 | 7 | 100 |
 | spec/03-adlar-ve-kapsam.md | 12 | 0 | 1 | 13 | 92 |
-| spec/04-turler.md | 16 | 0 | 0 | 16 | 100 |
+| spec/04-turler.md | 17 | 0 | 0 | 17 | 100 |
 | spec/05-degerlendirme.md | 10 | 0 | 0 | 10 | 100 |
 | spec/06-hata-modeli.md | 7 | 0 | 0 | 7 | 100 |
 | spec/07-birimler.md | 23 | 1 | 2 | 26 | 88 |
@@ -86,7 +89,7 @@ Kaynak: `docs/spec-madde-kaniti-v1.tsv`
 | spec/29-test-kapsami.md | 5 | 0 | 0 | 5 | 100 |
 | spec/30-editor-analizi-ve-lint.md | 12 | 0 | 1 | 13 | 92 |
 | spec/31-dns-ve-posta-kimlik-dogrulama.md | 43 | 0 | 3 | 46 | 93 |
-| **Toplam** | 560 | 15 | 30 | 605 | 92 |
+| **Toplam** | 561 | 15 | 30 | 606 | 92 |
 
 ## Dogfood ürünleri ve korpusu
 
@@ -155,16 +158,16 @@ Kaynak: `docs/compiler-degisiklik-beyanlari-v1.tsv + docs/core-freeze-beyanlari-
 
 | Değişiklik sınıfı | Beyan |
 | --- | --- |
-| maintenance | 197 |
-| semantic-bugfix | 66 |
+| maintenance | 200 |
+| semantic-bugfix | 68 |
 | semantic-change | 124 |
 
 | Freeze sınıfı | Beyan |
 | --- | --- |
-| bugfix | 11 |
+| bugfix | 13 |
 | correctness | 57 |
 | dogfood-change | 87 |
-| maintenance | 194 |
+| maintenance | 197 |
 | security | 34 |
 
-Toplam: 387 compiler değişiklik beyanı, 383 core freeze beyanı.
+Toplam: 392 compiler değişiklik beyanı, 388 core freeze beyanı.

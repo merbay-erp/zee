@@ -130,3 +130,19 @@ pub(super) fn acik_parametre_turleri(
         .collect::<Result<Vec<_>, _>>()
         .map(Some)
 }
+
+/// `artır`/`azalt` yalnız değişken günceller; sabitin saklanacak yeri yoktur
+/// (K-582).
+pub(super) fn artirma_hedefini_denetle(hedef: &Ifade, satir: usize) -> Result<(), Tani> {
+    if matches!(hedef.turu(), Ifade::Degisken { .. }) {
+        return Ok(());
+    }
+    Err(Tani::yeni(
+        "T006",
+        "Artırma/azaltma hedefi bir değişken olmalı; sabit değer değişmez.".into(),
+        satir,
+        1,
+        1,
+    )
+    .onerili("Örnek: sayaç 0 olsun — ardından: sayacı 1 artır".into()))
+}
