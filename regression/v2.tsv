@@ -110,3 +110,7 @@ gun-farki-tasmasi	K-572	ed256249c75a3d4b7f0fb12b2a4af6e536960872	fd774aee328791b
 eylemde-yakalanan-okuma-hatasi	K-577	bef06a75b5f98dfd375098e30cac51979ae7c747	b8f8d8a6d9b608975177407e403f92403ce06eb9	1.3.0-dev	runtime	native-postgresql-islem	-	-	0	kaydedildi, okuma başarısız\nkalıcı=1	regression/runtime/eylemde-yakalanan-okuma-hatasi.dil
 iptal-edilen-transaction-tamamlanamaz	K-577	bef06a75b5f98dfd375098e30cac51979ae7c747	b8f8d8a6d9b608975177407e403f92403ce06eb9	1.3.0-dev	runtime	native-postgresql-islem	-	-	1	C021\nkalıcı=0	regression/runtime/iptal-edilen-transaction-tamamlanamaz.dil
 kurumsal-alan-ascii-disi-son-ek	K-578	1efb841a530e8f8f73c444441a78acb60480903f	d7cfa26a99bf26ffa337046b2a937ba51c39d260	1.3.0-dev	runtime	kamu-son-ekleri	-	-	0	[bir.xn--55qx5d.cn]\n[iki.xn--55qx5d.cn]\n[]\n[ornek.cn]	regression/runtime/kurumsal-alan-ascii-disi-son-ek.dil
+cikarimli-ondalik-parametre	K-581	afbf9fc994b062bfbc162d4a6f8853d48d95f91a	-	1.3.0-dev	runtime	run	-	-	0	1,0\n1,5	regression/runtime/cikarimli-ondalik-parametre.dil
+degersiz-biten-islem	K-582	5084e1bc1c4ee3bfdc87bc8ee73c74deaba31f31	-	1.3.0-dev	runtime	run	C036	8:1:1	1	0	regression/runtime/degersiz-biten-islem.dil
+sabite-artirma	K-582	5084e1bc1c4ee3bfdc87bc8ee73c74deaba31f31	-	1.3.0-dev	checker	compile	T006	1:1:1	1	-	regression/checker/sabite-artirma.dil
+testte-ham-govde	K-582	5084e1bc1c4ee3bfdc87bc8ee73c74deaba31f31	-	1.3.0-dev	checker	compile	T062	2:1:1	1	-	regression/checker/testte-ham-govde.dil
