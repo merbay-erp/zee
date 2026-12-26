@@ -1,7 +1,7 @@
 {
   "schema": "zee-site-release-note-1",
-  "kayit": "26 Aralık 2026 — v1.2.1 yayımlandı (yayın)",
+  "kayit": "26 Aralık 2026 — Ondalık ve denetim düzeltmeleri (geliştirme)",
   "sayfa": "/belge/surumler/",
   "kaynak_sha256": "6f1bfa49f2cdf81f2f49f0d8334545070cc7128decaf0ee6e64f4618f320cffb",
-  "surum_notlari_sha256": "40db2dc055f657eee9c1e644ffbbf5722c1eb298fe4b6b03390e745f163f99e7"
+  "surum_notlari_sha256": "deeac42733bc6c541a1b67a95f95728bdc3c1f14c2f6be7c81a185f42a939952"
 }
