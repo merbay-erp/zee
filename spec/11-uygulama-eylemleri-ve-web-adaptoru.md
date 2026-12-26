@@ -299,7 +299,8 @@ PROPFIND "/dav/" önekli adrese istek geldiğinde
   kaynakta görünen tırnaklı literaldir ve kapalı listeyle (büyük/küçük harf
   duyarsız) eşleşir: `Depth` → `Metin` (`0`, `1`, `infinity`; küçük harf;
   yoksa boş), `If-Match` / `If-None-Match` → `Liste<Metin>` (`*` tek öğeli
-  ayrı değer; yoksa boş liste; etiketler tek boşluklu ayraçla normalize).
+  ayrı değer; yoksa boş liste; etiketler tek boşluklu ayraçla normalize),
+  `If-Schedule-Tag-Match` ve `Schedule-Reply` → `Metin` (yoksa boş; K-498).
   Liste dışı ya da hesaplanmış ad önerili **S051**, güven başlıkları
   (`Authorization`, `Cookie`, `Forwarded`, `X-Forwarded-For`, `Host`,
   `Origin`, `X-Zee-CSRF`) önerili **S052**'dir. İfade yalnız DAV rotasının
@@ -313,6 +314,11 @@ PROPFIND "/dav/" önekli adrese istek geldiğinde
   `DAV:propfind-finite-depth` gövdesidir (RFC 4918 §9.1); REPORT'ta eksik
   `Depth` `0` sayılır. Koşul değerlendirmesi (`If-Match` ↔ kayıt ETag'i, 412)
   Zee kodundadır.
+- ZORUNLU (K-498, RFC 6638 §8.1–8.2): `If-Schedule-Tag-Match` tek bir çift
+  tırnaklı güçlü etikettir; `*`, liste ve `W/` 400'dür. `Schedule-Reply` tek
+  bir `T` ya da `F`dir (harf duyarsız okunur, büyük harfle verilir); başka
+  değer 400'dür. Eksik başlığın anlamı (`Schedule-Reply` için `T`) ve
+  zamanlama etiketinin karşılaştırılması (412) Zee kodundadır.
 - ZORUNLU (RFC-0047 D, dilim D): DAV yoluna giden isteğin gövdesi form
   olarak çözülmez. Rota onu `isteğin ham gövdesi` ile `Metin` olarak
   CR, LF ve CRLF dönüştürülmeden okur. PUT ve zamanlama POST'u için
@@ -323,10 +329,11 @@ PROPFIND "/dav/" önekli adrese istek geldiğinde
   `Content-Length` ile aşımı gövde okunmadan reddeder.
 - ZORUNLU (RFC-0047 C, dilim D): `yanıta "ETag" başlığını <ifade> olarak
   ekle` yalnız DAV rotasının kendi gövdesinde ve en çok bir kez yazılır
-  (aksi **T069**); başlık adı yalnız `ETag` olabilir (**S053**). Değer güçlü
-  entity-tag'tir (`"` + etagc* + `"`, etagc = %x21 / %x23-7E, ≤ 128 bayt;
-  `W/` yok); geçersiz değer başlığa girmez ve istek C022 ile 500 olur. ETag
-  yalnız 2xx yanıtın başlığına yazılır.
+  (aksi **T069**); başlık adı yalnız `ETag` ya da `Schedule-Tag` olabilir
+  (**S053**). İki başlık birbirinden bağımsızdır ve ayrı sayılır (K-498).
+  Değer güçlü entity-tag'tir (`"` + etagc* + `"`, etagc = %x21 / %x23-7E,
+  ≤ 128 bayt; `W/` yok); geçersiz değer başlığa girmez ve istek C022 ile 500 olur. İkisi
+  de yalnız 2xx yanıtın başlığına yazılır.
 - TANIMLI (RFC-0047 §8): IO izi kimlik kararını `dav_kimligi` (kullanıcı,
   önek, çözücü adı), `dav_ozet_dogrula` (kayıttaki özet → sonuç) ve
   `dav_kovasi` (kova, anahtar → karar) olaylarıyla kaydeder; 401, 429 ve

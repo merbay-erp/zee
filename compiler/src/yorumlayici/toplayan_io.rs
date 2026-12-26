@@ -58,6 +58,8 @@ pub struct ToplayanIo {
     /// başlıkları (kimlik çözüldükçe sırayla) ve yazılan ETag'ler.
     pub dav_basliklari: VecDeque<Vec<(String, String)>>,
     pub etagler: Vec<String>,
+    /// K-498: yazılan Schedule-Tag değerleri.
+    pub zamanlama_etiketleri: Vec<String>,
     dav_gecerli_basliklar: Vec<(String, String)>,
     dav_parolasi: Option<(String, String)>,
     /// Operatör günlüğüne düşen istek tanıları: (durum, kod, satır) (K-324).
@@ -161,6 +163,7 @@ impl ToplayanIo {
             dav_kararlari: Vec::new(),
             dav_basliklari: VecDeque::new(),
             etagler: Vec::new(),
+            zamanlama_etiketleri: Vec::new(),
             dav_gecerli_basliklar: Vec::new(),
             dav_parolasi: None,
             istek_tani_gunlugu: Vec::new(),
@@ -716,8 +719,12 @@ impl GirdiCikti for ToplayanIo {
             .push(format!("429 Retry-After: {saniye}"));
         self.durum_yaniti_gonder(429, super::DAV_KOVA_REDDI);
     }
-    fn etag_yaz(&mut self, etag: &str) -> Result<(), String> {
-        self.etagler.push(etag.to_string());
+    fn yanit_etiketi_yaz(&mut self, baslik: DavYanitBasligi, etiket: &str) -> Result<(), String> {
+        match baslik {
+            DavYanitBasligi::ETag => &mut self.etagler,
+            DavYanitBasligi::ScheduleTag => &mut self.zamanlama_etiketleri,
+        }
+        .push(etiket.to_string());
         Ok(())
     }
     fn dav_istek_basliklari(&mut self) -> Vec<(String, String)> {

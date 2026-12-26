@@ -90,11 +90,12 @@ fn json_yanitini_denetle(metin: &str, satir: usize) -> Result<(), Tani> {
     })
 }
 
-/// RFC-0047 C (ADR-182 dilim D): ETag yanıt başlığı. Değer güçlü
+/// RFC-0047 C (ADR-182 dilim D, K-498): ETag / Schedule-Tag başlığı. Değer güçlü
 /// entity-tag olmalıdır (`"` + etagc* + `"`, etagc = %x21 / %x23-7E, ≤ 128
 /// bayt; `W/` yok); geçersiz değer başlığa girmez, istek C022 ile 500 olur.
-pub(super) fn etag_yaz<C: super::GirdiCikti + ?Sized>(
+fn etiket_yaz<C: super::GirdiCikti + ?Sized>(
     cikti: &mut C,
+    baslik: DavYanitBasligi,
     etag: &str,
     satir: usize,
 ) -> Result<(), Tani> {
@@ -105,15 +106,18 @@ pub(super) fn etag_yaz<C: super::GirdiCikti + ?Sized>(
         && etag.as_bytes()[1..etag.len() - 1]
             .iter()
             .all(|b| *b == 0x21 || (0x23..=0x7e).contains(b));
+    let ad = baslik.yazimi();
     let sonuc = if gecerli {
-        cikti.etag_yaz(etag)
+        cikti.yanit_etiketi_yaz(baslik, etag)
     } else {
-        Err("ETag güçlü entity-tag (`\"...\"`, görünür ASCII, ≤ 128 bayt) olmalı".into())
+        Err(format!(
+            "{ad} güçlü entity-tag (`\"...\"`, görünür ASCII, ≤ 128 bayt) olmalı"
+        ))
     };
     sonuc.map_err(|hata| {
         Tani::yeni(
             "C022",
-            format!("ETag başlığı reddedildi: {hata}."),
+            format!("{ad} başlığı reddedildi: {hata}."),
             satir,
             1,
             1,
@@ -122,14 +126,14 @@ pub(super) fn etag_yaz<C: super::GirdiCikti + ?Sized>(
 }
 
 /// Metin değerli web cümleleri: K-051/K-403 yönlendirme (rotayı bitirir) ve
-/// RFC-0047 ETag başlığı.
+/// RFC-0047 ETag / Schedule-Tag başlığı.
 pub(super) fn metin_cumlesi(
     cumle: &Cumle,
     cikti: &mut dyn super::GirdiCikti,
     metin: &str,
 ) -> Result<(), Tani> {
     match cumle {
-        Cumle::YanitEtagi { satir, .. } => etag_yaz(cikti, metin, *satir),
+        Cumle::YanitEtagi { baslik, satir, .. } => etiket_yaz(cikti, *baslik, metin, *satir),
         Cumle::Yonlendir { satir, .. } => {
             son_tarihi_denetle(cikti, *satir)?;
             cikti.yonlendir_gonder(metin).map_err(|hata| {

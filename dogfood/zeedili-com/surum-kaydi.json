@@ -1,7 +1,7 @@
 {
   "schema": "zee-site-release-note-1",
-  "kayit": "26 Aralık 2026 — v1.2.1 yayımlandı (yayın)",
+  "kayit": "26 Aralık 2026 — CalDAV zamanlama başlıkları (geliştirme)",
   "sayfa": "/belge/surumler/",
-  "kaynak_sha256": "6f1bfa49f2cdf81f2f49f0d8334545070cc7128decaf0ee6e64f4618f320cffb",
-  "surum_notlari_sha256": "40db2dc055f657eee9c1e644ffbbf5722c1eb298fe4b6b03390e745f163f99e7"
+  "kaynak_sha256": "3bdabdd9e162ce9efd9386af1189b5f21acb177ce88fdb8a11dc8a3a2e046533",
+  "surum_notlari_sha256": "6c01bcb4ebb4aa9ac3e875864e84ccb7dd517216c474fdf7431b3b30c992a3a4"
 }

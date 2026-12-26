@@ -2172,6 +2172,8 @@ struct GercekIo {
     dav_kimlik_cozucusu: Option<String>,
     /// RFC-0047 dilim D: rotanın yazdığı ETag (yalnız 2xx yanıta girer).
     bekleyen_etag: Option<String>,
+    /// K-498: rotanın yazdığı Schedule-Tag (aynı kural).
+    bekleyen_zamanlama_etiketi: Option<String>,
     /// K-390: `dns` yetkinliğinin bildirilmiş loopback çözücüsü.
     dns: Option<dil::dns_teli::DnsAyari>,
 }
@@ -2330,6 +2332,7 @@ impl GercekIo {
             dav_kokeni: None,
             dav_kimlik_cozucusu: None,
             bekleyen_etag: None,
+            bekleyen_zamanlama_etiketi: None,
             son_istek: None,
             eylem_yedekleri: Vec::new(),
             web_guvenligi,
@@ -5090,6 +5093,7 @@ impl dil::yorumlayici::GirdiCikti for GercekIo {
         self.makine_kimligi.ozet = None;
         self.dav_istegi = None;
         self.bekleyen_etag = None;
+        self.bekleyen_zamanlama_etiketi = None;
         loop {
             #[cfg(unix)]
             if web_kapanisi_istendi(&self.web_kapanis) {
@@ -5499,9 +5503,17 @@ impl dil::yorumlayici::GirdiCikti for GercekIo {
     fn dav_istek_basliklari(&mut self) -> Vec<(String, String)> {
         self.dav_basliklarini_ver()
     }
-    fn etag_yaz(&mut self, etag: &str) -> Result<(), String> {
-        // Değer yorumlayıcıda kapalı etagc kümesiyle doğrulandı (CR/LF yok).
-        self.bekleyen_etag = Some(etag.to_string());
+    fn yanit_etiketi_yaz(
+        &mut self,
+        baslik: dil::agac::DavYanitBasligi,
+        etiket: &str,
+    ) -> Result<(), String> {
+        // Değer yorumlayıcıda güçlü entity-tag olarak doğrulandı (CR/LF yok).
+        let bekleyen = match baslik {
+            dil::agac::DavYanitBasligi::ETag => &mut self.bekleyen_etag,
+            dil::agac::DavYanitBasligi::ScheduleTag => &mut self.bekleyen_zamanlama_etiketi,
+        };
+        *bekleyen = Some(etiket.to_string());
         Ok(())
     }
     fn dav_ozet_dogrula(&mut self, ozet: Option<&str>) -> bool {

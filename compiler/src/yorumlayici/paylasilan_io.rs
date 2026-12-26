@@ -156,8 +156,8 @@ impl GirdiCikti for PaylasilanIo<'_> {
     fn dav_kova_reddi_gonder(&mut self, saniye: i64) {
         self.ic.borrow_mut().dav_kova_reddi_gonder(saniye);
     }
-    fn etag_yaz(&mut self, etag: &str) -> Result<(), String> {
-        self.ic.borrow_mut().etag_yaz(etag)
+    fn yanit_etiketi_yaz(&mut self, baslik: DavYanitBasligi, etiket: &str) -> Result<(), String> {
+        self.ic.borrow_mut().yanit_etiketi_yaz(baslik, etiket)
     }
     fn dav_istek_basliklari(&mut self) -> Vec<(String, String)> {
         self.ic.borrow_mut().dav_istek_basliklari()

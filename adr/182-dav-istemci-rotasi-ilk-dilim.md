@@ -251,6 +251,43 @@ Kanıt: `compiler/tests/web_testi.rs::dav_*`,
    kurma, iki cihaz eşitlemesi, 401 süre dağılımı ve ilk eşitleme kova
    ölçümü ürünle yapılacak saha kabulüdür.
 
+## Ek — zamanlama başlıkları: K-498 ilk dilimi (26 Aralık 2026)
+
+Ürün H takvim daveti akışında RFC 6638 başlıklarını rotada okumak ve yazmak
+zorundadır; önceki kapalı liste bunları S051 ve S053 ile reddediyordu
+([köken](../dogfood/urun-h/KOKEN.md)). Proje
+sahibi 25 Aralık 2026'da K-498'i `v1.2.1`den sonraki ilk dil işi yaptı.
+
+1. **Okuma.** `isteğin "If-Schedule-Tag-Match" başlığı` ve
+   `isteğin "Schedule-Reply" başlığı` `Metin` döndürür; başlık yoksa boştur.
+   Birincisi tek güçlü etikettir (RFC 6638 `opaque-tag`: `*`, liste ve `W/`
+   yok), ikincisi `T` ya da `F`dir. Tekrar ve bozuk biçim rota çalışmadan
+   400 olur. Yer kuralı T068 aynen uygulanır.
+2. **Yazma.** `yanıta "Schedule-Tag" başlığını <ifade> olarak ekle`; `ETag`
+   ile aynı değer kümesi ve 2xx kuralı geçerlidir. İki başlık ayrı sayılır,
+   her biri rotada en çok bir kez yazılır (T069). Ayrı olmaları zorunludur:
+   katılımcı yanıtı `ETag`i değiştirir ama `Schedule-Tag`i değiştirmez.
+3. **Karar ürünün.** Etiketin karşılaştırılması ve 412, eksik
+   `Schedule-Reply`in `T` sayılması ürün kodundadır. Çalışma zamanı takvim
+   nesnesini tanımadığı için bunları kendiliğinden uygulamaz.
+4. **IO izi.** Okuma mevcut `dav_istek_basliklari` olayını, yazma yeni
+   `zamanlama_etiketi_yaz` olayını kullanır. Eski izler değişmeden oynar.
+   Ana IO arayüzü büyümez (ADR-183): iki başlık tek `yanit_etiketi_yaz`
+   işlevinden geçer.
+5. **Bu dilimde yok.** MOVE ve COPY yöntemleri, `Destination` ve `Overwrite`
+   okuması. `OPTIONS` yanıtı `calendar-auto-schedule` duyurmaz; bu değer
+   sunucunun zamanlamayı bütünüyle desteklediği sözüdür ve ürün kabulü
+   olmadan verilemez.
+
+**Yeni kalıp kelimesi, tanı kodu, değer türü ya da komut yoktur.** Reddedilen
+seçenekler: keyfi başlık okuma ve yazma (kapalı liste güvenlik sınırıdır);
+`Schedule-Reply`i `Mantıksal` döndürmek (başlığın yokluğu ile `T` ayırt
+edilemezdi); etiketi `Liste<Metin>` döndürmek (RFC tek değer tanımlar).
+
+Kanıt: `compiler/tests/web_testi.rs::k498_*`,
+`compiler/src/yorumlayici/dav_istegi.rs::zamanlama_basliklari_tek_deger_ve_red`,
+`compiler/tests/dosya_yaniti_testi.rs::dav_istemci_rotasi_gercek_worker_ayri_origin_basic_ve_csrf_muafiyeti`.
+
 ## Değerlendirilen seçenekler
 
 - **405/501'i yalnız DAV sınıfında düzeltmek** — reddedildi; tanımsız

@@ -26,7 +26,7 @@ fn intrinsic_kaydi_kimlik_yetkinlik_ve_etkiyi_tekillestirir() {
         .map(|tanim| tanim.kimlik)
         .collect::<HashSet<_>>();
     assert_eq!(kimlikler.len(), intrinsic::TANIMLAR.len());
-    assert_eq!(kimlikler.len(), 78);
+    assert_eq!(kimlikler.len(), 79);
     let mx = intrinsic::tanim(intrinsic::DNS_MX_YANITI).expect("K-390 yanıt kaydı");
     assert_eq!(mx.yetkinlik, Yetkinlik::Dns);
     assert_eq!(mx.etki, IntrinsicEtkisi::DisOkuma);

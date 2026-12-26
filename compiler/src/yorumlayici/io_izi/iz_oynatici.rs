@@ -236,8 +236,8 @@ impl GirdiCikti for IzYenidenOynatici {
         super::dav::oynat_kova(self, kova, anahtar)
     }
 
-    fn etag_yaz(&mut self, etag: &str) -> Result<(), String> {
-        super::dav::oynat_etag(self, etag)
+    fn yanit_etiketi_yaz(&mut self, baslik: DavYanitBasligi, etiket: &str) -> Result<(), String> {
+        super::dav::oynat_etiket(self, baslik, etiket)
     }
 
     fn dav_istek_basliklari(&mut self) -> Vec<(String, String)> {

@@ -1,17 +1,19 @@
-//! RFC-0047 B/C (ADR-182 dilim D): DAV istek başlığı okuma ifadesi ve ETag
-//! yanıt başlığı cümlesi.
+//! RFC-0047 B/C (ADR-182 dilim D, K-498 eki): DAV istek başlığı okuma ifadesi
+//! ve `ETag` / `Schedule-Tag` yanıt başlığı cümlesi.
 //!
 //! - `isteğin "<ad>" başlığı`: ad kaynakta görünen tırnaklı literaldir ve
 //!   kapalı listeyle (büyük/küçük harf duyarsız) eşleşir: `Depth` → Metin,
-//!   `If-Match` / `If-None-Match` → Liste<Metin>. Güven başlıkları
+//!   `If-Match` / `If-None-Match` → Liste<Metin>, `If-Schedule-Tag-Match` /
+//!   `Schedule-Reply` → Metin (yoksa boş). Güven başlıkları
 //!   (`Authorization`, `Cookie`, `Forwarded`, `X-Forwarded-For`, `Host`,
 //!   `Origin`, `X-Zee-CSRF`) S052; liste dışı ya da hesaplanmış ad S051.
 //! - `yanıta "ETag" başlığını <ifade> olarak ekle`: başlık adı yalnız `ETag`
-//!   literalidir (S053); keyfi başlık yazımı yoktur.
+//!   ya da `Schedule-Tag` literalidir (S053); keyfi başlık yazımı yoktur.
 
 use super::ifade::{ile_ifadesi, kelime_mi, tekil_ifade};
 use super::*;
-use crate::intrinsic::{WEB_ISTEK_DERINLIGI, WEB_ISTEK_KOSULU};
+use crate::agac::DavYanitBasligi;
+use crate::intrinsic::{WEB_ISTEK_DERINLIGI, WEB_ISTEK_KOSULU, WEB_ISTEK_ZAMANLAMASI};
 
 const GUVEN_BASLIKLARI: [&str; 7] = [
     "authorization",
@@ -25,7 +27,7 @@ const GUVEN_BASLIKLARI: [&str; 7] = [
 
 fn liste_disi(satir: usize, mesaj: String) -> Tani {
     Tani::yeni("S051", mesaj, satir, 1, 1).onerili(
-        "Okunabilen istek başlıkları yalnız \"Depth\", \"If-Match\" ve \"If-None-Match\"tır; ad tırnaklı literal olmalı: `derinlik isteğin \"Depth\" başlığı olsun`."
+        "Okunabilen istek başlıkları yalnız \"Depth\", \"If-Match\", \"If-None-Match\", \"If-Schedule-Tag-Match\" ve \"Schedule-Reply\"dır; ad tırnaklı literal olmalı: `derinlik isteğin \"Depth\" başlığı olsun`."
             .into(),
     )
 }
@@ -48,6 +50,7 @@ pub(super) fn istek_basligi(tokenlar: &[Token], satir: usize) -> Option<Result<I
     let (kimlik, arguman) = match kucuk.as_str() {
         "depth" => (WEB_ISTEK_DERINLIGI, false),
         "if-match" | "if-none-match" => (WEB_ISTEK_KOSULU, true),
+        "if-schedule-tag-match" | "schedule-reply" => (WEB_ISTEK_ZAMANLAMASI, true),
         _ if GUVEN_BASLIKLARI.contains(&kucuk.as_str()) => {
             return Some(Err(Tani::yeni(
                 "S052",
@@ -82,7 +85,8 @@ pub(super) fn istek_basligi(tokenlar: &[Token], satir: usize) -> Option<Result<I
     }))
 }
 
-/// `yanıta "ETag" başlığını <ifade> olarak ekle` (son `ekle` atılmış).
+/// `yanıta "ETag" | "Schedule-Tag" başlığını <ifade> olarak ekle` (son `ekle`
+/// atılmış).
 pub(super) fn etag_cumlesi(
     tokenlar: &[Token],
     satir: usize,
@@ -96,20 +100,25 @@ pub(super) fn etag_cumlesi(
     {
         return None;
     }
-    let ad_dogru =
-        matches!(&tokenlar[1].tur, TokenTur::Metin(ad) if ad.eq_ignore_ascii_case("etag"));
-    if !ad_dogru {
+    let baslik = match &tokenlar[1].tur {
+        TokenTur::Metin(ad) => DavYanitBasligi::ayristir(ad),
+        _ => None,
+    };
+    let Some(baslik) = baslik else {
         return Some(Err(Tani::yeni(
             "S053",
-            "Yanıta yalnız `ETag` başlığı yazılabilir; keyfi başlık yazımı yoktur.".into(),
+            "Yanıta yalnız `ETag` ve `Schedule-Tag` başlıkları yazılabilir; keyfi başlık yazımı yoktur.".into(),
             satir,
             1,
             1,
         )
         .onerili("Örnek: `yanıta \"ETag\" başlığını etiket olarak ekle`; öteki başlıkları çalışma zamanı yazar.".into())));
-    }
+    };
     Some(
-        ile_ifadesi(&tokenlar[3..n - 1], satir, islem_adlari)
-            .map(|deger| Cumle::YanitEtagi { deger, satir }),
+        ile_ifadesi(&tokenlar[3..n - 1], satir, islem_adlari).map(|deger| Cumle::YanitEtagi {
+            baslik,
+            deger,
+            satir,
+        }),
     )
 }

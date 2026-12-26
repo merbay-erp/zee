@@ -12,12 +12,13 @@ use super::*;
 use crate::yorumlayici::{DavKimligi, DavKova, MakineAnahtari};
 
 /// DAV kimlik kararı ve DAV isteği olayları.
-pub(super) const OLAYLAR: [&str; 6] = [
+pub(super) const OLAYLAR: [&str; 7] = [
     "makine_anahtari",
     "dav_kimligi",
     "dav_ozet_dogrula",
     "dav_kovasi",
     "etag_yaz",
+    "zamanlama_etiketi_yaz",
     "dav_istek_basliklari",
 ];
 
@@ -33,7 +34,7 @@ fn sonuc_gecerli(olay: &IzOlay) -> bool {
         ("dav_kimligi", 0) => matches!(olay.sonuc.len(), 0 | 3),
         ("dav_ozet_dogrula", 1) => olay.sonuc.len() == 1 && bool_coz(&olay.sonuc[0]).is_ok(),
         ("dav_kovasi", 2) => kova_gecerli(olay),
-        ("etag_yaz", 1) => birim_sonuc_coz(&olay.sonuc).is_ok(),
+        ("etag_yaz" | "zamanlama_etiketi_yaz", 1) => birim_sonuc_coz(&olay.sonuc).is_ok(),
         ("dav_istek_basliklari", 0) => olay.sonuc.len().is_multiple_of(2),
         _ => false,
     }
@@ -151,12 +152,25 @@ pub(super) fn oynat_kova(
     }
 }
 
-pub(super) fn kaydet_etag<T: GirdiCikti>(
+/// Başlık başına ayrı olay: K-498 öncesi `etag_yaz` izleri aynen oynar.
+fn etiket_olayi(baslik: DavYanitBasligi) -> &'static str {
+    match baslik {
+        DavYanitBasligi::ETag => "etag_yaz",
+        DavYanitBasligi::ScheduleTag => "zamanlama_etiketi_yaz",
+    }
+}
+
+pub(super) fn kaydet_etiket<T: GirdiCikti>(
     io: &mut IzKaydedenIo<T>,
-    etag: &str,
+    baslik: DavYanitBasligi,
+    etiket: &str,
 ) -> Result<(), String> {
-    let sonuc = io.ic.etag_yaz(etag);
-    io.kaydet("etag_yaz", vec![etag.into()], birim_sonuc_yaz(&sonuc));
+    let sonuc = io.ic.yanit_etiketi_yaz(baslik, etiket);
+    io.kaydet(
+        etiket_olayi(baslik),
+        vec![etiket.into()],
+        birim_sonuc_yaz(&sonuc),
+    );
     sonuc
 }
 
@@ -170,8 +184,12 @@ pub(super) fn kaydet_basliklar<T: GirdiCikti>(io: &mut IzKaydedenIo<T>) -> Vec<(
     basliklar
 }
 
-pub(super) fn oynat_etag(io: &mut IzYenidenOynatici, etag: &str) -> Result<(), String> {
-    match io.siradaki("etag_yaz", vec![etag.into()]) {
+pub(super) fn oynat_etiket(
+    io: &mut IzYenidenOynatici,
+    baslik: DavYanitBasligi,
+    etiket: &str,
+) -> Result<(), String> {
+    match io.siradaki(etiket_olayi(baslik), vec![etiket.into()]) {
         Some(alanlar) => birim_sonuc_coz(&alanlar).unwrap_or_else(Err),
         None => Err("IO izi uyuşmuyor".into()),
     }

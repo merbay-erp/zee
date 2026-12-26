@@ -172,3 +172,26 @@ cargo test --locked --test web_cok_surec_testi k404
 jetonu ve yeni çağrının ürüne taşınması bu sınamanın dışında kalır.
 [Geçiş rehberi](../../docs/web-production-profili.md) bağımsız kayıtların
 uzlaştırmasını açıklar.
+
+## K-498 — Takvim zamanlama başlıkları
+
+Ürün H için incelenen commit `1bc2b68eb50969ee74bfcfa6626a8f305e4f3a3d`.
+Özetler bu commit'teki dosya içeriğinden hesaplandı.
+
+| Dosya | Gözlem | SHA-256 |
+|---|---|---|
+| `dav/kaynak/ana.dil` | PUT ve DELETE yalnız `If-Match` ve `If-None-Match` okuyor, yanıta yalnız `ETag` yazıyor; dil öbür başlıkları açmadığı için zamanlama koşulu yazma işlevine ulaşmıyor. | `18b21b360cfddcb46f20239b304500e9954163479627859e2f5c381909b7f5fa` |
+| `web/gocler/0233_dav_zamanlama_etiket.sql` | Yazma işlevi koşulu ve yanıt tercihini `Metin` olarak alıyor: eksik başlık boş, etiket tek ve güçlü, tercih `T` ya da `F`; başka biçim 400. | `058a9d5f5266170be41667735c09312a9fec8abeaf6301a4681e7bc5df914486` |
+| `web/araclar/dav-zamanlama-etiket-sinama.py` | HTTP kabulü GET ve PUT yanıtında `Schedule-Tag`, bayat etikette 412, bozuk değerde 400 bekliyor; bir PUT yanıtında `ETag` yokken `Schedule-Tag` var. | `d240df15733cda552c625b241b2386eac278fcdcb94f6143db471796b1b88f2d` |
+
+[Küçültme](korpus/k498-zamanlama-basliklari.dil) veritabanı yerine sabit
+etiket kullanır; müşteri verisi taşımaz. Ürünün sınaması MOVE ve COPY
+kullanmadığı için bu yöntemler dilimin dışında kaldı.
+
+```sh
+cd compiler
+cargo test --locked --test web_testi k498
+```
+
+Ürünün rotalarını yeni başlıklara geçirmesi ve kendi HTTP kabulünü koşması
+bu depodaki sınamanın dışındadır.

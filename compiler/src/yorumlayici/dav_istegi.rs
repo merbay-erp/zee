@@ -1,5 +1,6 @@
 //! RFC-0047 B/D (ADR-182 dilim D, K-364): DAV isteğinin ham gövdesi ve
-//! kapalı başlık listesi (`Depth`, `If-Match`, `If-None-Match`).
+//! kapalı başlık listesi (`Depth`, `If-Match`, `If-None-Match`, K-498 ile
+//! `If-Schedule-Tag-Match`, `Schedule-Reply`).
 //!
 //! Gövde form olarak çözülmez: DAV yoluna giden zarfın gövdesi ayrılır ve
 //! yalnız DAV rotasının `isteğin ham gövdesi` ifadesine verilir. Başlıklar
@@ -73,6 +74,10 @@ pub(super) struct DavBasliklari {
     pub(super) derinlik: Option<String>,
     pub(super) if_match: Vec<String>,
     pub(super) if_none_match: Vec<String>,
+    /// RFC 6638 §8.2: tek güçlü etiket.
+    pub(super) zamanlama_kosulu: Option<String>,
+    /// RFC 6638 §8.1: `T` ya da `F` (büyük harf).
+    pub(super) zamanlama_yaniti: Option<String>,
 }
 
 fn entity_tag_mi(etiket: &str) -> bool {
@@ -121,6 +126,21 @@ pub(super) fn basliklari_dogrula(
             }
             "if-match" => sonuc.if_match = kosul_listesi(deger).ok_or(400u16)?,
             "if-none-match" => sonuc.if_none_match = kosul_listesi(deger).ok_or(400u16)?,
+            // `opaque-tag`: `*`, liste ve zayıf etiket yoktur.
+            "if-schedule-tag-match" => {
+                let etiket = deger.trim();
+                if etiket.starts_with("W/") || !entity_tag_mi(etiket) {
+                    return Err(400);
+                }
+                sonuc.zamanlama_kosulu = Some(etiket.into());
+            }
+            "schedule-reply" => {
+                let yanit = deger.trim().to_ascii_uppercase();
+                if !matches!(yanit.as_str(), "T" | "F") {
+                    return Err(400);
+                }
+                sonuc.zamanlama_yaniti = Some(yanit);
+            }
             _ => {}
         }
     }
@@ -148,10 +168,11 @@ pub(super) fn on_denetim(io: &mut dyn GirdiCikti, yontem: HttpYontemi) -> bool {
 }
 
 /// `isteğin ham gövdesi` ve DAV başlık intrinsic'leri.
-pub(super) const INTRINSICLER: [&str; 3] = [
+pub(super) const INTRINSICLER: [&str; 4] = [
     crate::intrinsic::WEB_HAM_GOVDE,
     crate::intrinsic::WEB_ISTEK_DERINLIGI,
     crate::intrinsic::WEB_ISTEK_KOSULU,
+    crate::intrinsic::WEB_ISTEK_ZAMANLAMASI,
 ];
 
 pub(super) fn intrinsic_degerlendir(
@@ -189,6 +210,14 @@ pub(super) fn intrinsic_degerlendir(
                 basliklar.if_none_match
             };
             Deger::Liste(liste.into_iter().map(Deger::Metin).collect())
+        }
+        (crate::intrinsic::WEB_ISTEK_ZAMANLAMASI, [Deger::Metin(ad)]) => {
+            let deger = if ad.eq_ignore_ascii_case("schedule-reply") {
+                basliklar.zamanlama_yaniti
+            } else {
+                basliklar.zamanlama_kosulu
+            };
+            Deger::Metin(deger.unwrap_or_default())
         }
         _ => return Err(ic_hata(satir)),
     })
@@ -285,6 +314,42 @@ mod testler {
         assert!(n.if_match.is_empty());
         let uzun = format!("\"{}\"", "a".repeat(1100));
         assert_eq!(p(&uzun), Err(400));
+    }
+
+    /// K-498 (RFC 6638 §8.1–8.2): tek güçlü etiket ve tek `T`/`F`.
+    #[test]
+    fn zamanlama_basliklari_tek_deger_ve_red() {
+        let p = |ad: &str, deger: &str| basliklari_dogrula(HttpYontemi::Put, &b(&[(ad, deger)]));
+        let bos = basliklari_dogrula(HttpYontemi::Put, &b(&[])).unwrap();
+        assert_eq!((bos.zamanlama_kosulu, bos.zamanlama_yaniti), (None, None));
+        let tag = p("if-schedule-tag-match", " \"488177c8-2ea7,x\" ").unwrap();
+        assert_eq!(tag.zamanlama_kosulu.as_deref(), Some("\"488177c8-2ea7,x\""));
+        assert!(tag.if_match.is_empty() && tag.if_none_match.is_empty());
+        for (ham, beklenen) in [("T", "T"), ("F", "F"), ("f", "F"), (" t ", "T")] {
+            let sonuc = p("Schedule-Reply", ham).unwrap();
+            assert_eq!(sonuc.zamanlama_yaniti.as_deref(), Some(beklenen), "{ham}");
+        }
+        for (ad, kotu) in [
+            ("If-Schedule-Tag-Match", "*"),
+            ("If-Schedule-Tag-Match", "W/\"a\""),
+            ("If-Schedule-Tag-Match", "\"a\", \"b\""),
+            ("If-Schedule-Tag-Match", "a"),
+            ("If-Schedule-Tag-Match", ""),
+            ("If-Schedule-Tag-Match", "\"\u{e7}\""),
+            ("Schedule-Reply", ""),
+            ("Schedule-Reply", "T, F"),
+            ("Schedule-Reply", "true"),
+        ] {
+            assert_eq!(p(ad, kotu), Err(400), "{ad}: {kotu}");
+        }
+        for (ad, deger) in [("If-Schedule-Tag-Match", "\"a\""), ("Schedule-Reply", "F")] {
+            let tekrar = b(&[(ad, deger), (&ad.to_ascii_uppercase(), deger)]);
+            assert_eq!(
+                basliklari_dogrula(HttpYontemi::Delete, &tekrar),
+                Err(400),
+                "{ad} tekrarı"
+            );
+        }
     }
 
     #[test]

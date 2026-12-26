@@ -79,8 +79,8 @@ pub use self::yetkinlik::{GuvenliIo, PolitikaliIo};
 pub use crate::web_guvenligi::OturumAyari;
 
 use crate::agac::{
-    AritmetikIslec, Cumle, HttpYontemi, Ifade, Islec, IslemTuru, Ozellik, Program, RotaErisimi,
-    RotaKipi,
+    AritmetikIslec, Cumle, DavYanitBasligi, HttpYontemi, Ifade, Islec, IslemTuru, Ozellik, Program,
+    RotaErisimi, RotaKipi,
 };
 use crate::dns_teli::{DnsSonucu, KayitTuru};
 use crate::intrinsic::{
@@ -580,13 +580,14 @@ pub trait GirdiCikti: PostaIo + KriptoIo {
     fn dav_kova_reddi_gonder(&mut self, _saniye: i64) {
         self.durum_yaniti_gonder(429, DAV_KOVA_REDDI);
     }
-    /// RFC-0047 C (ADR-182 dilim D): sonraki 2xx yanıta `ETag` başlığı
-    /// (değer yorumlayıcıda doğrulandı). Başlık yazamayan adaptör reddeder.
-    fn etag_yaz(&mut self, _etag: &str) -> Result<(), String> {
+    /// RFC-0047 C (ADR-182 dilim D, K-498 eki): sonraki 2xx yanıta `ETag` ya
+    /// da ondan bağımsız `Schedule-Tag` başlığı.
+    fn yanit_etiketi_yaz(&mut self, _baslik: DavYanitBasligi, _etiket: &str) -> Result<(), String> {
         Err("bu IO adaptörü yanıt başlığı yazamaz".into())
     }
-    /// RFC-0047 B (ADR-182 dilim D): DAV isteğinin `Depth`, `If-Match`,
-    /// `If-None-Match` başlıkları (ham, alındığı sırayla; doğrulama
+    /// RFC-0047 B (ADR-182 dilim D, K-498 eki): DAV isteğinin `Depth`,
+    /// `If-Match`, `If-None-Match`, `If-Schedule-Tag-Match`, `Schedule-Reply`
+    /// başlıkları (ham, alındığı sırayla; doğrulama
     /// yorumlayıcıdadır).
     fn dav_istek_basliklari(&mut self) -> Vec<(String, String)> {
         Vec::new()
