@@ -112,3 +112,7 @@ iptal-edilen-transaction-tamamlanamaz	K-577	bef06a75b5f98dfd375098e30cac51979ae7
 kurumsal-alan-ascii-disi-son-ek	K-578	1efb841a530e8f8f73c444441a78acb60480903f	d7cfa26a99bf26ffa337046b2a937ba51c39d260	1.3.0-dev	runtime	kamu-son-ekleri	-	-	0	[bir.xn--55qx5d.cn]\n[iki.xn--55qx5d.cn]\n[]\n[ornek.cn]	regression/runtime/kurumsal-alan-ascii-disi-son-ek.dil
 kopuk-bagli-hedefe-tasima	K-586	8300a10444edd6230bf010ac0b13eaa9f5348572	-	1.3.0-dev	security	native-kopuk-bagli-hedef	-	-	0	taşıma reddedildi\nkaynak aynı\nbağ aynı	regression/security/kopuk-bagli-hedefe-tasima.dil
 ipv6-istemci-kumesi-siniri	K-586	8300a10444edd6230bf010ac0b13eaa9f5348572	-	1.3.0-dev	runtime	baglanti	-	-	0	kabul 9 ret 1	regression/runtime/ipv6-istemci-kumesi-siniri.dil
+cikarimli-ondalik-parametre	K-581	afbf9fc994b062bfbc162d4a6f8853d48d95f91a	-	1.3.0-dev	runtime	run	-	-	0	1,0\n1,5	regression/runtime/cikarimli-ondalik-parametre.dil
+degersiz-biten-islem	K-582	5084e1bc1c4ee3bfdc87bc8ee73c74deaba31f31	-	1.3.0-dev	runtime	run	C036	8:1:1	1	0	regression/runtime/degersiz-biten-islem.dil
+sabite-artirma	K-582	5084e1bc1c4ee3bfdc87bc8ee73c74deaba31f31	-	1.3.0-dev	checker	compile	T006	1:1:1	1	-	regression/checker/sabite-artirma.dil
+testte-ham-govde	K-582	5084e1bc1c4ee3bfdc87bc8ee73c74deaba31f31	-	1.3.0-dev	checker	compile	T062	2:1:1	1	-	regression/checker/testte-ham-govde.dil

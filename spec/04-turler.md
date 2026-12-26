@@ -51,7 +51,8 @@ karşılaştıran program bu dönüşüme güvenmemelidir: `"TITLE"`ın küçük
 TamSayı, Ondalık beklenen yerde kendiliğinden Ondalığa genişler — işlem
 çağrısı dahil (Liste<TamSayı> → Liste<Ondalık> parametre, K-067); dar
 ve geniş yerel çağrı kısıtları gövde/HIR denetiminden önce sıra-bağımsız
-birleşir; skaler ve sayısal kapsayıcılarda nihai imza Ondalık tarafıdır. Bu v0
+birleşir; skaler ve sayısal kapsayıcılarda nihai imza Ondalık tarafıdır ve
+gelen değer yürütmede de Ondalığa çevrilir (K-581). Bu v0
 korkuluğu yalnız yerel başlangıç işlemlerinde geçerlidir. Birim/paket
 işlemleri K-086 ile tam ve monomorfik açık imza taşır; çağrı onları terfi
 ettiremez. Tersi
@@ -93,6 +94,11 @@ Bir işlemin dönüş kümesi birleşir:
 - {T, `hatasını döndür`} → Sonuç\<T, Hata\> (kaynak gösterimi `Sonuç<T>`;
   yalnız hata **YASAK**, T018)
 - İki farklı değer türü **YASAK** (T018).
+
+Değer dönmeden biten yol (TANIMLI — K-582): `<Tür> döndürür` bildirimi olmayan
+işlemin bazı yolları değer döndürmeden bitebilir; derleme bunu reddetmez. Çağrı
+o yola düşer ve değeri kullanılırsa yürütme çağrının satırında C036 ile durur.
+Değeri kullanılmayan çağrı hata vermez. Bildirimli işlemde aynı durum T042'dir.
 
 Başarı dalları otomatik sarmalanır: `sayıyı döndür`, Sonuç\<TamSayı\>
 işlemde başarı olarak sarılır.

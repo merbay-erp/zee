@@ -21,6 +21,26 @@ Dört dayanıklılık düzeltmesi (K-586):
 bekliyorsanız `uzak_adres_bağlantı_sınırı`nı yükseltin. Bu değişiklik
 yayımlanmış sürümlerde yoktur.
 
+## 26 Aralık 2026 — Ondalık ve denetim düzeltmeleri (geliştirme)
+
+- **Ondalık parametre (K-581).** `sayıyı al` gibi türü yazılmamış bir parametre
+  hem tam sayı hem ondalıkla çağrılıyorsa, verilen tam sayı artık ondalığa
+  çevrilir. Bölme sonucu düzelir: 5'in 2'ye bölümü 2 değil 2,5 olur. Çıktı
+  biçimi de değişir: `1` yazan yerde `1,0`, `tutar: 5` yazan yerde `tutar: 5,0`
+  yazılır. Yalnız tam sayıyla çağrılan işlemler ve türü açıkça yazılmış
+  parametreler değişmez. `v1.2.1` ve öncesi etkilenir.
+- **Değer dönmeden biten işlem (K-582).** Değeri beklenirken değer döndürmeden
+  biten işlem "derleyici hatası" yerine C036 verir; ileti işlemin adını ve
+  satırını söyler. O yola düşmeyen programlar aynen çalışır.
+- **Derlemede yakalanan iki hata (K-582).** `0 1 artır` gibi sabit hedefler T006,
+  `test` bloğunda `isteğin ham gövdesi` T062 verir. İkisi de çalıştığında zaten
+  C000 ile duruyordu.
+- **Ondalık bölme (K-584).** Bölme hızlandı; sonuçlar değişmez.
+
+**Göç:** hem tam sayı hem ondalıkla çağrılan işlemlerinizi gözden geçirin. Eski
+görünümü ya da tam bölmeyi istiyorsanız sayının `tam kısmı`nı kullanın.
+Sabit hedefli `artır`/`azalt` cümlesini silin.
+
 ## 26 Aralık 2026 — CalDAV zamanlama başlıkları (geliştirme)
 
 DAV rotaları takvim davetlerinin kullandığı üç başlığı daha destekler

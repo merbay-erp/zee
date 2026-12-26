@@ -293,6 +293,11 @@ pub(super) fn cagri_denetle(
         donusleri_sarmala(&mut islem.govde);
     }
     let kesin_sonlanir = blok_kesin_sonlanir(&islem.govde);
+    if !acik {
+        for (parametre, tur) in islem.parametreler.iter_mut().zip(&denetim_turleri) {
+            parametre.cikarilan_yazim = ondalik_yazimi(tur);
+        }
+    }
     baglam.islemler.insert(ad.to_string(), islem);
     denetim?;
 

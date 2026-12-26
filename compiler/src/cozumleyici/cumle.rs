@@ -1137,6 +1137,7 @@ pub(super) fn blok_denetle(
                 } => {
                     let satir = *satir;
                     let hedef_tur = ifade_denetle(ifade, ortam, baglam, satir)?;
+                    artirma_hedefini_denetle(ifade, satir)?;
                     if !hedef_tur.sayisal() {
                         return Err(Tani::yeni(
                             "T006",

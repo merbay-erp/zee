@@ -179,8 +179,8 @@ fn uygulama_parolasi_yerini_denetle(
     ))
 }
 
-/// İşlemlerin doğrudan etki bilgisi. İşlem/eylem gövdeleri ve rota dışı üst
-/// düzey cümleler `isteğin ham gövdesi` okuyamaz (T062).
+/// İşlemlerin doğrudan etki bilgisi. İşlem/eylem gövdeleri, rota dışı üst
+/// düzey cümleler ve `test` blokları `isteğin ham gövdesi` okuyamaz (T062).
 pub(super) fn islem_bilgileri(
     program: &Program,
     blok_bilgisi: fn(&[Cumle]) -> Bilgi,
@@ -202,7 +202,11 @@ pub(super) fn islem_bilgileri(
         .cloned()
         .collect::<Vec<_>>();
     let rota_disi = blok_bilgisi(&rota_disi).onbellek;
-    match islemde.or_else(|| rota_disi.ham_govde()) {
+    let testte = || {
+        let mut izler = program.testler.iter().map(|test| blok_bilgisi(&test.govde));
+        izler.find_map(|bilgi| bilgi.onbellek.ham_govde())
+    };
+    match islemde.or_else(|| rota_disi.ham_govde()).or_else(testte) {
         Some(satir) => Err(ham_govde_tanisi(satir)),
         None => {
             let izler = dogrudan.values().map(|bilgi| &bilgi.onbellek);

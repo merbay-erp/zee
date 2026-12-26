@@ -7690,3 +7690,20 @@ onam formu. Golden programları üreticiyle senkron (`dogrula.sh` denetler);
   olduğundan açılmadı. Yerleşik bellek içi QP/base64 → Metin çözücüsü
   (ürünün 2. seçeneği) yeni kalıp/intrinsic ister; RFC-0043 çizgisinde ayrı
   RFC ve gerçek ürün kanıtıyla değerlendirilmeli.
+
+## K-581 — Çıkarımlı Ondalık parametre genişlemiyordu (26 Aralık 2026)
+
+- Çözümleyici, çıkarımlı parametrenin nihai Ondalık türünü parametreye yazar;
+  yürütme açık imzayla aynı genişletmeyi uygular. Spec/04 zaten böyleydi.
+
+## K-582 — Denetimden geçen üç program C000 veriyordu (26 Aralık 2026)
+
+- Sahip kararı: değer dönmeden bitebilen çıkarımlı işlem derlemede
+  reddedilmez, çünkü o yola düşmeyen programlar bugün çalışıyor. Değeri
+  beklenen çağrı C036 verir.
+- Sabit hedefli `artır`/`azalt` T006, `test` bloğunda ham gövde T062 olur;
+  ikisi çalıştığı anda zaten C000 veriyordu.
+
+## K-584 — Ondalık bölme hızlandı (26 Aralık 2026)
+
+- Sonuç aynıdır; birim sınaması 4.000 bölmeyi yalın tanımla karşılaştırır.
