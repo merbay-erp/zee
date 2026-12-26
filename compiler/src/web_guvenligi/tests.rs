@@ -791,3 +791,31 @@ fn kayar_yenileme_kalici_depoda_iki_surec_ve_yeniden_baslatmada_gorunur() {
     );
     let _ = std::fs::remove_dir_all(&kok);
 }
+
+/// K-586: istemcinin seçtiği yol, istemci başına kayıt sayısını sınırsız büyütemez.
+#[test]
+fn ucnokta_kapsami_sabit_rotayi_ayirir_gerisini_sinirlar() {
+    assert_eq!(ucnokta_kapsami("GET", "/giris", true), "GET /giris");
+    let kume: std::collections::BTreeSet<_> = (0..5_000)
+        .map(|i| ucnokta_kapsami("GET", &format!("/yok-{i}"), false))
+        .collect();
+    assert_eq!(kume.len(), 256);
+    assert!(kume.iter().all(|kapsam| kapsam.starts_with('*')));
+}
+
+#[test]
+fn bir_istemcinin_yol_cesitliligi_bellek_kapasitesini_doldurmaz() {
+    let yol = gecici_depo_yolu("yol-cesitliligi");
+    let mut guv = WebGuvenligi::kalici_bellek_oranli(&yol);
+    let artir =
+        |guv: &WebGuvenligi, kapsam: &str| guv.rate_limit_artir(RateLimitTuru::Ucnokta, kapsam, 0);
+    for i in 0..40_000 {
+        // Aynı /64 içinde her istekte yeni adres ve yeni yol.
+        guv.istegi_baslat_kimlikle(None, &format!("2001:db8::{:x}", i % 65_536), 0)
+            .unwrap();
+        artir(&guv, &ucnokta_kapsami("GET", &format!("/yok-{i}"), false)).unwrap();
+    }
+    guv.istegi_baslat_kimlikle(None, "2001:db8:0:1::1", 0)
+        .unwrap();
+    assert!(artir(&guv, "GET /").unwrap().izinli);
+}

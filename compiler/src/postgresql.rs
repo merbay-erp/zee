@@ -497,7 +497,10 @@ impl PostgresqlOturumu {
             return Ok(());
         }
         while self.eylem_derinligi > 0 {
-            self.eylem_geri_al()?;
+            if let Err(hata) = self.eylem_geri_al() {
+                self.eylemi_birak();
+                return Err(hata);
+            }
         }
         self.istek_baglami_acik = false;
         Ok(())
@@ -609,11 +612,18 @@ impl PostgresqlOturumu {
                 yeni_derinlik
             )
         };
-        self.kiralik
-            .as_mut()
-            .ok_or_else(|| hata("PostgreSQL transaction bağlantısı kayıp"))?
-            .batch_execute(&sorgu)
-            .map_err(|h| self.sorgu_hatasi("PostgreSQL transaction'ı geri alınamadı", h))?;
+        let sonuc = match self.kiralik.as_mut() {
+            Some(istemci) => istemci
+                .batch_execute(&sorgu)
+                .map_err(|h| self.sorgu_hatasi("PostgreSQL transaction'ı geri alınamadı", h)),
+            None => Err(hata("PostgreSQL transaction bağlantısı kayıp")),
+        };
+        if let Err(h) = sonuc {
+            if yeni_derinlik == 0 {
+                self.eylemi_birak();
+            }
+            return Err(h);
+        }
         // ROLLBACK TO SAVEPOINT, savepoint içindeki varsayılana dönüşü de geri alır.
         self.sure_ayari_etkin |= self.sure_ayari_transactionda;
         self.eylem_derinligi = yeni_derinlik;
@@ -622,6 +632,23 @@ impl PostgresqlOturumu {
         }
         Ok(())
     }
+
+    /// K-586: geri alınamayan transaction'ın yerel durumunu bırakır; oturum
+    /// sonraki istekte yeni bağlantıyla başlar. Kapalı bağlantıyı havuz atar;
+    /// açık kalan bağlantı transaction'ı kapanmadan havuza dönmez.
+    fn eylemi_birak(&mut self) {
+        if let Some(mut istemci) = self.kiralik.take() {
+            if !istemci.is_closed() && istemci.batch_execute("ROLLBACK").is_err() {
+                let _ = istemci.batch_execute("SELECT pg_terminate_backend(pg_backend_pid())");
+            }
+        }
+        self.gecersiz_eylem = None;
+        self.eylem_derinligi = 0;
+        self.istek_baglami_acik = false;
+        self.sure_ayari_etkin = false;
+        self.sure_ayari_transactionda = false;
+    }
+
     fn eylemi_denetle(&self) -> Result<(), VeritabaniHatasi> {
         self.gecersiz_eylem.clone().map_or(Ok(()), Err)
     }
@@ -1376,6 +1403,29 @@ mod testler {
             1,
             "outside transaction frame rejection must not replay the query"
         );
+        // K-586: ROLLBACK başarısızsa istek durumu kalmaz; sonraki istek açılır.
+        for ic_eylem in [false, true] {
+            session
+                .istek_baglamini_baslat("zee_wire_tenant", "synthetic")
+                .unwrap();
+            if ic_eylem {
+                session.eylem_baslat().unwrap();
+            }
+            let satirlar = session
+                .oku("SELECT pg_backend_pid()::text AS pid", &[])
+                .unwrap();
+            let pid: i32 = satirlar[0][0].1.parse().unwrap();
+            admin
+                .query_one("SELECT pg_terminate_backend($1, 5000)", &[&pid])
+                .unwrap();
+            assert!(session.istek_baglamini_geri_al().is_err());
+            assert_eq!(session.eylem_derinligi, 0);
+            assert!(session.kiralik.is_none() && !session.istek_baglami_acik);
+            session
+                .istek_baglamini_baslat("zee_wire_tenant", "synthetic")
+                .unwrap();
+            session.istek_baglamini_geri_al().unwrap();
+        }
         for request in [false, true] {
             if request {
                 session

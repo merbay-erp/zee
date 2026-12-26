@@ -2,6 +2,7 @@
 //! Görev yalnız aynı soketten, tek kez, asıl gönderene yanıt verebilir.
 use super::*;
 use dil::ag_satiri::{datagram_yanit_siniri, DATAGRAM_UST};
+use dil::kaynak_sinirlari::adres_kumesi;
 use std::net::{SocketAddr, UdpSocket};
 use std::sync::Arc;
 
@@ -17,11 +18,17 @@ impl Reaktor {
         let acik = self.baglantilar.values().filter(|b| !b.giden_mi).count()
             + self.kapananlar.len()
             + self.datagramlar.len();
-        let ayni = self.baglantilar.values().filter(|b| b.uzak == uzak).count()
+        // K-586: IPv6 istemcisi adres değil /64 kümesi olarak sayılır.
+        let kume = adres_kumesi(uzak);
+        let ayni = self
+            .baglantilar
+            .values()
+            .filter(|b| adres_kumesi(b.uzak) == kume)
+            .count()
             + self
                 .datagramlar
                 .values()
-                .filter(|d| d.es.ip() == uzak)
+                .filter(|d| adres_kumesi(d.es.ip()) == kume)
                 .count();
         acik >= self.ayar.sinir || ayni >= self.ayar.uzak_adres_siniri
     }

@@ -149,6 +149,22 @@ fn baglanti_ve_uzak_adres_siniri_kibar_retle_kapatir() {
     );
 }
 
+/// K-586: aynı /64 içindeki IPv6 adresleri tek istemci sayılır.
+#[test]
+fn uzak_adres_siniri_ipv6_64_kumesini_birlikte_sayar() {
+    let mut io = ToplayanIo::yeni(Vec::new());
+    io.baglanti.ayar.uzak_adres_siniri = 1;
+    for uzak in ["2001:db8::1", "2001:db8::2", "2001:db8:0:1::1"] {
+        io.baglanti
+            .bekleyenler
+            .push_back(SahteBaglanti::satirlarla("smtp_v4", uzak, &["QUIT"]));
+    }
+    calistir(YANKI, &mut io);
+    assert_eq!(io.baglanti.baglantilar.len(), 2);
+    assert_eq!(io.baglanti.reddedilenler.len(), 1);
+    assert_eq!(io.baglanti.reddedilenler[0].0, "2001:db8::2");
+}
+
 #[test]
 fn susan_istemci_zaman_asimi_sonucu_alir() {
     let mut io = ToplayanIo::yeni(Vec::new());

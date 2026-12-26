@@ -23,6 +23,44 @@ sessizce yapılamaz (master plan bölüm 23) — burada duyurulur.
 **Göç:** gerekmez. `kayan` ayrılmış sözcük değildir; bu adı kullanan programlar
 aynı çalışır. Bu değişiklik yayımlanmış sürümlerde yoktur.
 
+## 26 Aralık 2026 — v1.3.0 hazırlanıyor (geliştirme)
+
+Kaynak ağacı 1.3.0'a geçti. `v1.3.0`, `v1.2.1`den sonra birleşen değişiklikleri
+taşıyacak:
+
+- **CalDAV zamanlama başlıkları (K-498).** DAV rotaları üç başlığı daha destekler.
+- **Ondalık parametre (K-581).** Hem tam sayı hem ondalıkla çağrılan türsüz
+  parametrede bölme düzelir; bazı programların çıktısı `1` yerine `1,0` olur.
+- **Açık hata iletileri (K-582).** Değer dönmeden biten işlem C036, iki hatalı
+  yazım da derlemede T006 ve T062 verir.
+- **Ondalık bölme (K-584).** Hızlandı; sonuçlar değişmez.
+- **İstek ve dosya sınırları (K-586, GB-245).** Dört dayanıklılık düzeltmesi.
+
+Yeni yüzey eklendiği için küçük sürümdür. **Göç:** türü yazılmamış bir
+parametreyi hem tam sayı hem ondalıkla çağırıyorsanız çıktısını gözden geçirin;
+öbür adımlar aşağıdaki kayıtlardadır. Etiket henüz atılmadı; yayımlanana kadar
+indirilebilir son sürüm v1.2.1'dir.
+
+Site kaynağında geliştirici araçları bölümü hazırlığı gösterir, playground
+1.3.0 kaynağından yeniden üretildi ve sürüm notlarının indirilebilir kopyası
+yenilendi. Canlı site yayından sonra güncellenir.
+
+## 26 Aralık 2026 — İstek ve dosya sınırları (geliştirme)
+
+Dört dayanıklılık düzeltmesi (K-586):
+
+- Uç nokta oran sayacı, yolu sabit yazılmış her rotayı ayrı sayar. Önekli
+  rotalar ve bilinmeyen adresler istemci başına ortak sayaçları kullanır.
+- Oran sayacında ve `uzak_adres_bağlantı_sınırı`nda IPv6 istemcisi /64
+  önekiyle tanınır.
+- Veritabanı isteği geri alınamazsa sonraki istek yeni bağlantıyla başlar.
+- Dosya taşıma ve görsel küçültme, hedef adındaki sembolik bağı izlemez;
+  değişen dosyanın yeni içeriği yazılırken yalnız sahibine açıktır.
+
+**Göç:** çoğu program için gerekmez. Aynı /64 ağından çok sayıda bağlantı
+bekliyorsanız `uzak_adres_bağlantı_sınırı`nı yükseltin. Bu değişiklik
+yayımlanmış sürümlerde yoktur.
+
 ## 26 Aralık 2026 — Ondalık ve denetim düzeltmeleri (geliştirme)
 
 - **Ondalık parametre (K-581).** `sayıyı al` gibi türü yazılmamış bir parametre

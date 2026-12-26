@@ -2187,6 +2187,7 @@ type GuvenilirBetikler = std::sync::Arc<DerlemeKumeleri>;
 struct DerlemeKumeleri {
     betikler: std::sync::OnceLock<std::collections::BTreeSet<String>>,
     makine_yollari: std::sync::OnceLock<std::collections::BTreeSet<String>>,
+    sabit_yollar: std::sync::OnceLock<std::collections::BTreeSet<String>>,
     /// RFC-0047: `dav istemcisi gerekli` rotalarının yol ve POST bilgisi.
     dav_yollari: std::sync::OnceLock<dil::agac::DavYollari>,
 }
@@ -2486,7 +2487,7 @@ impl GercekIo {
         {
             return Err("proje dosya sınırı mutlak veya üst dizine çıkan yolu reddetti".into());
         }
-        let denetlenecek = if yazma && !aday.exists() {
+        let denetlenecek = if yazma && aday.symlink_metadata().is_err() {
             aday.parent().unwrap_or(&self.kok)
         } else {
             aday.as_path()
@@ -3126,11 +3127,11 @@ impl GercekIo {
         head: bool,
         https: bool,
     ) -> Option<()> {
-        let kapsam = format!(
-            "{} {}",
-            yontem.to_ascii_uppercase(),
-            hedef.split('?').next().unwrap_or(hedef)
-        );
+        let yontem = yontem.to_ascii_uppercase();
+        let yol = hedef.split('?').next().unwrap_or(hedef);
+        let sabit =
+            dil::agac::sabit_uc_nokta(self.guvenilir_betikler.sabit_yollar.get(), &yontem, yol);
+        let kapsam = dil::web_guvenligi::ucnokta_kapsami(&yontem, yol, sabit);
         match self.web_guvenligi.rate_limit_artir(
             dil::web_guvenligi::RateLimitTuru::Ucnokta,
             &kapsam,
@@ -6104,6 +6105,7 @@ fn calistir_io_ile(
         );
         let _ = kume.betikler.set(ozetler);
         let _ = kume.makine_yollari.set(program.makine_uc_noktasi_yollari());
+        let _ = kume.sabit_yollar.set(program.sabit_rota_yollari());
         let _ = kume.dav_yollari.set(program.dav_yollari());
     }
     if let Err(tani) = dil::cozumleyici::yetkinlikleri_denetle(&program, politika)

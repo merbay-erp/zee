@@ -1,0 +1,7 @@
+# K-586: hedef adı var olmayan bir yere giden sembolik bağsa taşıma başarısız olur; kaynak ve bağ değişmez.
+
+sonuç "kaynak.txt" dosyasını "hedef.txt" yoluna atomik taşımayı dene olsun
+sonuç başarılıysa
+    "taşındı" yaz
+sonuç başarısızsa
+    "taşıma reddedildi" yaz

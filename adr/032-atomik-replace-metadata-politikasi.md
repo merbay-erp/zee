@@ -174,3 +174,10 @@ sonraki tekrarda ileti adımı gösterecek. GB-141.
 - [Linux xattr(7)](https://man7.org/linux/man-pages/man7/xattr.7.html)
 - [Apple copyfile(3)](https://developer.apple.com/library/archive/documentation/System/Conceptual/ManPages_iPhoneOS/man3/copyfile.3.html)
 - [Microsoft ReplaceFileW](https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-replacefilew)
+
+## Ek — K-586: geçici dosyanın izni ve kopuk bağ (26 Aralık 2026)
+
+İzin eski dosyadan taşınacaksa geçici dosya baştan `0600` açılır; yeni
+dosyanın izni eskisi gibi süreç umask'ından gelir. Hedefin varlığı bağ
+izlenmeden sorulur. Görsel küçültme de bu katmandan yazar; ADR-046 kaydındaki
+`gorsel` → `kalici_dosya` kenarı bunun içindir ve yönü adaptörden altyapıyadır.

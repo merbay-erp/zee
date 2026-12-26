@@ -8,6 +8,20 @@ küçültülmüş aynayla (F001 çarpım döngüsü, F002 hane büyümesi) kayde
 Derleyicide değişiklik yoktur; yeni yazımların hiçbiri henüz çalışmaz. Core
 freeze açılmadı, dilim `dogfood-change` olarak girecek.
 
+## K-587 — v1.3.0 hazırlığı (26 Aralık 2026)
+
+Sahip kararı: sıradaki kararlı sürüm `v1.3.0`dır. K-498 yeni yüzey eklediği
+için yama sürümü seçilmedi. K-502, K-494, K-499 ve K-503 kapsamı `v1.3.0` için
+aynen taşınır. Muafiyetler başarılı test sayılmaz. Bu işte dil yüzeyi değişmez.
+
+## K-586 — İstek ve dosya sınırları (26 Aralık 2026)
+
+Dört dayanıklılık düzeltmesi: uç nokta oran sayacı, adres başına bağlantı
+sınırı, geri alınamayan PostgreSQL isteği ve dosya yazımı. Kurallar
+spec/08, spec/12 ve spec/25'te; gerekçe ADR-032, ADR-075 ve ADR-090 eklerinde.
+Önekli rotayı tek sayaçla ölçmek seçilmedi. Core freeze sınıfı `security`dir;
+yeni sözdizimi, tanı, bağımlılık ya da API yoktur.
+
 ## K-498 — CalDAV zamanlama başlıkları, ilk dilim (26 Aralık 2026)
 
 DAV rotasının kapalı başlık listesi `If-Schedule-Tag-Match` ve

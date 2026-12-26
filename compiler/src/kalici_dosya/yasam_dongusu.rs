@@ -63,7 +63,7 @@ fn atomik_tasi_ile(
         ));
     }
     let _kilitler = kilit_cifti(kaynak, hedef)?;
-    if hedef.exists() {
+    if hedef.symlink_metadata().is_ok() {
         return Err(io::Error::new(
             io::ErrorKind::AlreadyExists,
             "hedef dosya zaten var",
@@ -106,7 +106,7 @@ fn aygitlar_arasi_tasi(
     let metadata = MetadataKaynagi::yakala(kaynak)?;
     // K-422: tek-bağ kipinde kopya bağ izlemez ve sert bağlı kaynağı aklamaz.
     let mut okuyucu = crate::kaynak_sinirlari::bagsiz_okuma::kalici_okuyucu_ac(kaynak)?;
-    let (mut dosya, mut gecici) = gecici_dosya_ac(hedef)?;
+    let (mut dosya, mut gecici) = gecici_dosya_ac(hedef, true)?;
     io::copy(&mut okuyucu, &mut dosya)?;
     metadata.geciciye_uygula(&dosya)?;
     dosya.sync_all()?;
@@ -116,7 +116,7 @@ fn aygitlar_arasi_tasi(
         .yol
         .clone()
         .ok_or_else(|| io::Error::new(io::ErrorKind::NotFound, "zee geçici dosya yolu kayboldu"))?;
-    if hedef.exists() {
+    if hedef.symlink_metadata().is_ok() {
         return Err(io::Error::new(
             io::ErrorKind::AlreadyExists,
             "hedef dosya zaten var",

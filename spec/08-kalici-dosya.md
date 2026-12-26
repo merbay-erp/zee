@@ -36,6 +36,11 @@ için de geçerlidir.
 Var olan hedef normal dosya olmak ZORUNDADIR. Sembolik bağ veya başka dosya
 türü `InvalidInput` ile, eski nesne değiştirilmeden reddedilir.
 
+ZORUNLU (K-586): Var olmayan bir yere giden sembolik bağ da var olan hedeftir;
+taşıma onu ezmez, görsel küçültme onu izlemez. Unix'te var olan dosyanın yeni
+içeriği ve aygıtlar arası taşıma kopyası, eski izin uygulanana kadar `0600`
+izinli geçici dosyada durur. Görsel küçültme hedefi atomik yazılır.
+
 ZORUNLU (K-394): Unix'te klasör yazma kilidi dosyası ve kilit altındaki iç
 okumalar (ekleme ve çözerek eklemede mevcut içerik, eylem savepoint yedeği,
 taşıma/silme izi, iyimser geri alma) yaprak sembolik bağını izlemeden ve

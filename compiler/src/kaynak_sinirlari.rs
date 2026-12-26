@@ -11,7 +11,7 @@ mod profiller;
 mod veritabani;
 mod web;
 
-pub use baglanti::{baglanti_izni_al, BaglantiIzni};
+pub use baglanti::{adres_kumesi, baglanti_izni_al, metin_adres_kumesi, BaglantiIzni};
 pub(crate) use okuma::{bagsiz_okuma, kaynak_boyutunu_denetle, token_sayisini_denetle};
 pub use okuma::{kaynak_dosyasi_oku, veri_dosyasi_baytlarini_oku, veri_dosyasi_oku};
 pub use posta::EpostaSinirlari;

@@ -1,8 +1,10 @@
 //! Soyut sözdizimi ağacı (AST).
 
 mod koken;
+mod oran_yollari;
 pub(crate) use koken::rota_kokenlerini_isaretle;
 pub use koken::{kaynak_kokenlerini_izle, KaynakKokenNobetcisi};
+pub use oran_yollari::sabit_uc_nokta;
 
 use std::collections::HashMap;
 use std::num::NonZeroUsize;

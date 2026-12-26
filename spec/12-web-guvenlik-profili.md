@@ -258,10 +258,12 @@ ZORUNLUDUR:
 
 | Kapı | Pencere | Eşik | Aşım |
 |---|---:|---:|---|
-| istemci + yöntem + sorgusuz path | 60 saniye | 100 | 429 |
+| istemci + uç nokta (K-586) | 60 saniye | 100 | 429 |
 | CSRF doğrulaması | 60 saniye | 60 | 429 |
 | Argon2id/bcrypt parola doğrulaması | 300 saniye | 5 | Parola doğrulaması çalışmadan 429 |
 | TOTP kod doğrulaması | 300 saniye | 5 | Kod doğrulaması çalışmadan 429 |
+
+ZORUNLU (K-586): Uç nokta sayacının anahtarı, yolu sabit metin olan öneksiz rotada yöntem ve sorgusuz yoldur. Önekli rota ve kayıtlı olmayan yol, istemci başına 256 ortak sayaçtan birine düşer. Bu sayaçta IPv4 istemcisi adresiyle, IPv6 istemcisi /64 önekiyle tanınır.
 
 ZORUNLU: `parolanın argon2 özeti` web isteğinde parola doğrulamasıyla aynı giriş kovasını (aynı istemci ve kapsam, 300 saniye/5) artırır. Kova aşılmışsa özet üretilmez, rota o cümlede kesilir, isteğin bekleyen oturum/çerez mutation'ı ve istek transaction'ı rota hatasındaki gibi geri alınır ve yanıt parola doğrulamasıyla aynı sabit 429 `çok fazla giriş denemesi` gövdesidir; oran deposuna erişilemezse aynı biçimde 503 `giriş oran sınırı deposuna erişilemedi` döner. Bu ret kullanıcı tanısı değildir (C028 ya da 500 değildir), Zee kodu onu yakalamaz ve işçi sonraki isteği alır. Web isteği dışında (CLI `dil çalıştır` akışı, açılış bloğu) giriş kovası yoktur; yetkinlik kapalılığı ve adaptör üretim hatası C028 kalır (K-365).
 
@@ -462,7 +464,7 @@ ZORUNLU: `NOTIFY_SOCKET` verilmişse tek süreç web çalışma zamanı `sunucu 
 
 TANIMLI: `"<ad>" dinleyicisinde datagram geldiğinde` bloğu `ağ-dinleyici` yetkinliğiyle her kabul edilen UDP paketine ayrı görev açar. `datagram` tam yükü taşıyan `Baytlar` değeridir. `bağlantı` Metin sözlüğündeki `uzak_adres` ve `uzak_kapı` çekirdeğin bildirdiği göndereni, `dinleyici` ve `yerel_kapı` devralınan soketi gösterir. Yanlış taşıma türüne blok kaydı C030, UDP adıyla örtük TLS bildirimi P021 verir.
 
-ZORUNLU: Paket yükü en çok `min(bağlantı_satır_sınırı, 65507)` bayttır. Boş yük geçerlidir. Büyük yük kesilmeden atılır, iki paket birleştirilmez. Kaynak kapısı sıfır olan, belirsiz, çoklu yayın, IPv4 genel yayın veya IPv4 eşlemeli IPv6 adresinden gelen paket düşer. TCP ve UDP için ortak süreç ve IP sınırı dolduğunda UDP paketi sessizce düşer. Görev ömrü §9 ile aynıdır.
+ZORUNLU: Paket yükü en çok `min(bağlantı_satır_sınırı, 65507)` bayttır. Boş yük geçerlidir. Büyük yük kesilmeden atılır, iki paket birleştirilmez. Kaynak kapısı sıfır olan, belirsiz, çoklu yayın, IPv4 genel yayın veya IPv4 eşlemeli IPv6 adresinden gelen paket düşer. TCP ve UDP için ortak süreç ve istemci sınırı dolduğunda UDP paketi sessizce düşer. Görev ömrü §9 ile aynıdır.
 
 ZORUNLU: UDP görevinde `bağlantıya DEĞER baytlarını yazmayı dene` yalnız aynı soketten aynı gönderene bir kez gönderim deneyebilir. Üst sınır paket yükü tavanı ve alınan bayt sayısının üç katından küçük olanıdır. Boyut reddi gönderim hakkını tüketmez. Gönderim başarısızsa ikinci datagram çıkmaz. Satır, akış ve TLS işlemleri reddedilir. `bağlantıyı kapat` yalnız bu görevin yanıt hakkını bırakır.
 
@@ -484,7 +486,7 @@ ZORUNLU (K-471, ZM-ZEE-05): `bağlantı_yazma_süresi` bildirilmişse TCP bağla
 
 ZORUNLU (K-428): Başarıyla dönen yazma, parça yazımı ya da dosyadan aktarımın baytları giden tamponda ya da gönderilmemiş TLS kaydı olarak kalabilir. Bağlantı görevi ardından okuma (satır, bayt, blok, TLS el sıkışması) için askıya alındığında ya da scheduler'sız programda engelleyerek beklediğinde bu çıktı karşı taraf okudukça boşaltılmaya devam eder: bekleme okunabilirliğin yanında yazılabilirliği de izler. Okuma beklemesi bekleyen çıktıyı dondurmaz; yalnız yazılabilirlik okuma görevini uyandırmaz ve okuma süresini uzatmaz; boşaltma hatası bağlantıyı kırık sayar ve okuma `tür=kapandı` döner.
 
-ZORUNLU: Açık bağlantı sayısı `bağlantı_sınırı`na ya da aynı uzak IP'den açık bağlantı sayısı `uzak_adres_bağlantı_sınırı`na ulaştığında yeni bağlantı kabul edilir, bildirilmişse `bağlantı_dolu_yanıtı` satırı tek engellemeyen yazımla gönderilir ve bağlantı kapatılır; Zee görevi kurulmaz. Ret sayısı günlüğe en çok beş saniyede bir yazılır.
+ZORUNLU: Açık bağlantı sayısı `bağlantı_sınırı`na ya da aynı uzak istemciden (IPv4 adresi ya da IPv6 /64 öneki, K-586) açık bağlantı sayısı `uzak_adres_bağlantı_sınırı`na ulaştığında yeni bağlantı kabul edilir, bildirilmişse `bağlantı_dolu_yanıtı` satırı tek engellemeyen yazımla gönderilir ve bağlantı kapatılır; Zee görevi kurulmaz. Ret sayısı günlüğe en çok beş saniyede bir yazılır.
 
 ZORUNLU: Bağlantı görevleri tek iş parçacıklı bağlantı scheduler'ında ilerler; bekleyen okuma/yazma ve `bekle` scheduler noktasıdır, bir bağlantının beklemesi diğerini durdurmaz. Görev hatası (C023/C024 dahil) yalnız kendi bağlantısını kapatır ve kardeşleri iptal etmez (yalıtılmış bağlantı kapsamı; spec/14 §3'ten bilinçli ayrılış); neden yalnız operatör günlüğüne yazılır. Her görev kendi çalışma bütçesiyle başlar ve her başarılı satır okuması bütçeyi yeniler. Görev içindeki `programı bitir` bütün bağlantıları kapatıp süreci o kodla bitirir.
 

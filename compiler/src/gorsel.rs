@@ -20,7 +20,6 @@ pub fn kucult(
     use image::codecs::png::PngEncoder;
     use image::codecs::webp::WebPEncoder;
     use image::{GenericImageView, ImageEncoder, ImageReader};
-    use std::io::BufWriter;
 
     if azami_kenar == 0 || azami_kenar > 8192 {
         return Err("azami kenar 1..8192 piksel arasında olmalı".into());
@@ -60,9 +59,7 @@ pub fn kucult(
         .and_then(|u| u.to_str())
         .map(|u| u.to_ascii_lowercase())
         .unwrap_or_default();
-    let dosya =
-        std::fs::File::create(hedef).map_err(|hata| format!("hedef görsel yazılamadı: {hata}"))?;
-    let mut yazici = BufWriter::new(dosya);
+    let mut yazici = Vec::new();
     match uzanti.as_str() {
         "jpg" | "jpeg" => {
             let rgb = kucuk.to_rgb8();
@@ -94,9 +91,8 @@ pub fn kucult(
         }
         _ => return Err("hedef görsel uzantısı .jpg, .png ya da .webp olmalı".into()),
     }
-    use std::io::Write;
-    yazici
-        .flush()
+    // K-586: hedefteki sembolik bağ izlenmez; yarım görsel görünür olmaz.
+    crate::kalici_dosya::atomik_yaz(hedef, &yazici)
         .map_err(|hata| format!("hedef görsel yazılamadı: {hata}"))?;
     Ok((yeni_g, yeni_y))
 }
@@ -137,6 +133,14 @@ mod tests {
         );
         assert!(kucult(&kaynak, &dizin.join("x.gif"), 50).is_err());
         assert!(kucult(&kaynak, &hedef, 0).is_err());
+        #[cfg(unix)]
+        {
+            // K-586: kopuk bağ izlenip bağın gösterdiği yerde dosya açılmaz.
+            let (bag, dis) = (dizin.join("bag.jpg"), dizin.join("dis.jpg"));
+            std::os::unix::fs::symlink(&dis, &bag).unwrap();
+            assert!(kucult(&kaynak, &bag, 100).is_err());
+            assert!(!dis.exists());
+        }
         std::fs::remove_dir_all(&dizin).ok();
     }
 }

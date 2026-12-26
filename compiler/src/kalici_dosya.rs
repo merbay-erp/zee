@@ -16,6 +16,9 @@ use crate::kaynak_sinirlari::degistirme_penceresi::yarim_degistirme as yarim;
 use adim::{nokta, sar, Adim};
 
 mod adim;
+#[cfg(all(test, unix))]
+mod bag_testleri;
+mod bekleme;
 mod cozulmus;
 #[cfg(test)]
 pub(crate) use adim::{test_kancasi, Adim as YazimAdimi};
@@ -218,33 +221,6 @@ impl DosyaKilidi {
         let _isaret = pencere::YazarIsareti::koy();
         Self { dosya, _isaret }
     }
-
-    /// K-183/ADR-075: bekleyen yazar 5 ms yoklamaz; çekirdeğin kilit
-    /// kuyruğunda bloklanır. Yoklama, kilidi ardışık yeniden alan bir yazarın
-    /// diğerini yavaş diskte 5 sn boyunca aç bırakmasına yol açıyordu (CI'da
-    /// iki kez). Bloklayan çağrı yardımcı iş parçacığında yapılır ki spec/08'in
-    /// 5 sn sınırı korunsun; süre dolarsa geç gelen kilit anında bırakılır.
-    fn bekleyerek_al(dosya: File) -> io::Result<Self> {
-        let (gonder, al) = std::sync::mpsc::channel::<io::Result<File>>();
-        std::thread::Builder::new()
-            .name("zee-kilit-bekleyen".into())
-            .spawn(move || {
-                let sonuc = platform::kilitle_bloklayarak(&dosya).map(|()| dosya);
-                if let Err(geri) = gonder.send(sonuc) {
-                    if let Ok(dosya) = geri.0 {
-                        platform::kilidi_birak(&dosya);
-                    }
-                }
-            })?;
-        match al.recv_timeout(adim::kilit_bekleme()) {
-            Ok(Ok(dosya)) => Ok(Self::tutulan(dosya)),
-            Ok(Err(hata)) => Err(hata),
-            Err(_) => Err(io::Error::new(
-                io::ErrorKind::TimedOut,
-                "zee dosya yazma kilidi 5 saniye içinde alınamadı",
-            )),
-        }
-    }
 }
 
 impl Drop for DosyaKilidi {
@@ -271,9 +247,19 @@ fn ebeveyn(yol: &Path) -> &Path {
         .unwrap_or_else(|| Path::new("."))
 }
 
-fn gecici_dosya_ac(hedef: &Path) -> io::Result<(File, GeciciDosya)> {
+/// K-586: `dar` geçici dosyayı baştan 0600 açar; izin eski dosyadan taşınacaksa
+/// içerik daha geniş izinle hiç görünmez.
+fn gecici_dosya_ac(hedef: &Path, dar: bool) -> io::Result<(File, GeciciDosya)> {
     gecici_dosyayi_acarak(hedef, |yol| {
-        OpenOptions::new().create_new(true).write(true).open(yol)
+        let mut secenek = OpenOptions::new();
+        secenek.create_new(true).write(true);
+        #[cfg(unix)]
+        if dar {
+            std::os::unix::fs::OpenOptionsExt::mode(&mut secenek, 0o600);
+        }
+        #[cfg(not(unix))]
+        let _ = dar;
+        secenek.open(yol)
     })
 }
 
