@@ -1,5 +1,11 @@
 # Syntax karar günlüğü
 
+## K-592 — v1.3.0 yayımlandı (27 Aralık 2026)
+
+Beşinci kararlı sürüm yayımlandı; K-498, K-581, K-582, K-584 ve K-586
+değişikliklerini taşır. Kaynak ağacı `1.4.0-dev` serisine döndü. Bu işte dil
+yüzeyinde değişiklik yok.
+
 ## K-588 — RFC-0055 Dilim A başladı (26 Aralık 2026)
 
 Sahip kararı: `Kayan32`/`Kayan64` dilimi yerel arka uçla paralel yürür ve

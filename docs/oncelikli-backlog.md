@@ -1,8 +1,14 @@
 # zee — V1 öncesi öncelikli mühendislik backlog'u
 
+## K-592 · 27 Aralık 2026 · v1.3.0 yayımlandı
+
+**Kapandı.** `v1.3.0` (`7e2964ef`) [yayımlandı](https://github.com/merbay-erp/zee/releases/tag/v1.3.0); yayın değişmezdir ve
+yayın sonrası doğrulama geçti. Kanıt [kararlı V1 kaydındadır](kararli-v1-kanitlari.md).
+Geliştirme hattı aynı değişiklikte `1.4.0-dev` serisine döndü (ADR-064).
+
 ## K-587 · 26 Aralık 2026 · v1.3.0 hazırlığı
 
-**Açık.** Sahip kararıyla sıradaki kararlı sürüm `v1.3.0`dır. K-498 ile DAV
+**Kapandı (K-592).** Sahip kararıyla sıradaki kararlı sürüm `v1.3.0`dır. K-498 ile DAV
 rotasına zamanlama başlıkları eklendiği için yama değil küçük sürüm seçildi
 ([public API politikası](public-api-politikasi.md)). K-581, K-582, K-584 ve
 K-586 düzeltmeleri de girer. K-581 bazı programların çıktısını değiştirir; göç

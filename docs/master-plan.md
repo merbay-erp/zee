@@ -35,7 +35,8 @@ Etiketsiz derleme `beta` kanalında. İlk kararlı sürüm [v1.0.5](https://gith
 22 Aralık 2026'da yayımlandı (K-525); [v1.1.0](https://github.com/merbay-erp/zee/releases/tag/v1.1.0) 24 Aralık 2026'da
 (K-555), [v1.2.0](https://github.com/merbay-erp/zee/releases/tag/v1.2.0) 25 Aralık 2026'da
 (K-576), [v1.2.1](https://github.com/merbay-erp/zee/releases/tag/v1.2.1) 26 Aralık 2026'da
-izledi (K-585). Açık kabuller izlenmeye devam ediyor.
+(K-585), [v1.3.0](https://github.com/merbay-erp/zee/releases/tag/v1.3.0) 27 Aralık 2026'da
+izledi (K-592). Açık kabuller izlenmeye devam ediyor.
 
 17 Aralık'ta [K-509](yayin-kabulu.md) ile araç zinciri ve Unix kurulum
 denetimlerinin Bash 3.2'de hatayı sonraki komuta taşımadan durduğu

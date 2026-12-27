@@ -1,7 +1,7 @@
 {
   "schema": "zee-site-release-note-1",
-  "kayit": "26 Aralık 2026 — Kayan nokta türleri (geliştirme)",
+  "kayit": "27 Aralık 2026 — Kayan nokta türleri (geliştirme)",
   "sayfa": "/belge/surumler/",
-  "kaynak_sha256": "82d95c282b2b99449ad41d2e3f3094265456723796c51ba387451c3e7169e423",
-  "surum_notlari_sha256": "e533f013571d89d937187e07e332ee9816005a30e489ca3fd2fd7d1e9693055c"
+  "kaynak_sha256": "fd920cae46d979a20f50f781a9d144e8f7c76436b8ba6f43af30fd7474d3b69a",
+  "surum_notlari_sha256": "f05f14ccc22bbd25affdad993e9f2715da4682184d1382428d62d1ea3cb87d08"
 }

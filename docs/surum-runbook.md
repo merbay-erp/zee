@@ -187,7 +187,7 @@ Editör bağı için `editors/README.md`.
 denetlemek için (K-540; Python 3 ve OpenSSL 3+):
 
 ```bash
-python3 scripts/surum-dogrula.py ~/İndirilenler/zee-surum --beklenen-surum 1.2.1
+python3 scripts/surum-dogrula.py ~/İndirilenler/zee-surum --beklenen-surum 1.3.0
 ```
 
 Araç önce `imza-dogrula.sh` ile imzayı ve ikili özetlerini, sonra `GIT_SHA`,

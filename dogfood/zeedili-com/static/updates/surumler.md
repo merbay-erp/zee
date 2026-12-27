@@ -5,7 +5,7 @@
 Her sürüm: ne eklendi, ne değişti, neyin sözü verildi. Kırıcı değişiklik
 sessizce yapılamaz (master plan bölüm 23) — burada duyurulur.
 
-## 26 Aralık 2026 — Kayan nokta türleri (geliştirme)
+## 27 Aralık 2026 — Kayan nokta türleri (geliştirme)
 
 - **İki yeni tür (K-588).** `kayan 3,14` bir `Kayan64`, `kayan32 3,14` bir
   `Kayan32` değeridir. Hızlı ve sabit boyutlu sayısal hesap içindir; sonuçlar
@@ -24,6 +24,37 @@ sessizce yapılamaz (master plan bölüm 23) — burada duyurulur.
 
 **Göç:** gerekmez. `kayan` ayrılmış sözcük değildir; bu adı kullanan programlar
 aynı çalışır. Bu değişiklik yayımlanmış sürümlerde yoktur.
+
+## 27 Aralık 2026 — v1.3.0 yayımlandı (yayın)
+
+[v1.3.0](https://github.com/merbay-erp/zee/releases/tag/v1.3.0) yayımlandı. Linux x86_64, macOS arm64 ve Windows x86_64 için
+imzalı paketler, özet dosyası ve yayın makbuzu aynı sayfadadır. Paketler
+Ubuntu 24.04, Windows 10 22H2 ve macOS 15 sanal makinelerinde kuruldu,
+çalıştırıldı ve kaldırıldı; fiziksel cihaz kanıtı yoktur. `dil sürüm` çıktısı
+`1.3.0` ve `stable` gösterir.
+
+- **Ondalık parametre (K-581).** Hem tam sayı hem ondalıkla çağrılan türsüz
+  parametrede bölme düzelir: 5'in 2'ye bölümü 2 değil 2,5 olur.
+- **İstek ve dosya sınırları (K-586, GB-245).** Oran sayacı, bağlantı sınırı,
+  veritabanı isteği ve dosya yazımında dört dayanıklılık düzeltmesi.
+- **Ondalık bölme (K-584).** Hızlandı; sonuçlar değişmez.
+- **Açık hata iletileri (K-582).** Değer dönmeden biten işlem C036, iki hatalı
+  yazım da derlemede T006 ve T062 verir.
+- **CalDAV zamanlama başlıkları (K-498).** DAV rotaları üç başlığı daha destekler.
+
+Web uygulaması yayımlayanlar güncellesin: yeni paketi kurun, uygulamayı yeni
+`dil` ile yeniden başlatın. Eski sürümler yayında kalır ama bu düzeltmeleri
+taşımaz.
+
+**Göç:** türü yazılmamış bir parametreyi hem tam sayı hem ondalıkla
+çağırıyorsanız çıktısını gözden geçirin; bazı değerler `1` yerine `1,0` yazılır.
+Öbür adımlar aşağıdaki kayıtlardadır. Katılımcı oturumları, fiziksel Windows
+denemesi ve bağımsız güvenlik incelemeleri açık kalır.
+
+Yayın doğrulandıktan sonra site `v1.3.0`'a çevrildi ve geliştirme hattı
+`1.4.0-dev` serisine döndü: kaynaktan derlenen etiketsiz ikili `1.4.0-dev` ve
+`beta` gösterir. VS Code eklentisi 0.2.0, `v1.3.0` paketinin macOS arm64
+`dillsp` ikilisiyle sınandı.
 
 ## 26 Aralık 2026 — v1.3.0 hazırlanıyor (geliştirme)
 
