@@ -25,6 +25,14 @@ sessizce yapılamaz (master plan bölüm 23) — burada duyurulur.
 **Göç:** gerekmez. `kayan` ayrılmış sözcük değildir; bu adı kullanan programlar
 aynı çalışır. Bu değişiklik yayımlanmış sürümlerde yoktur.
 
+## K-594 — Site dağıtımının aktarım klasörü (27 Aralık 2026)
+
+- Resmî sitenin dağıtım betikleri dosyaları artık sunucuda her koşuda yeni açılan,
+  yalnız dağıtım kullanıcısına açık bir klasöre aktarır ve sonunda siler. Önceden
+  bilinen adlı bir `/tmp` klasörü kullanılıyordu (GB-247).
+- **Göç:** `ZEE_UZAK_KOK` ayarı kalktı. Betikleri kendi sitesine uyarlayanlar aynı
+  değişikliği alsın. `dil` ve yayın paketleri değişmedi.
+
 ## 27 Aralık 2026 — v1.3.0 yayımlandı (yayın)
 
 [v1.3.0](https://github.com/merbay-erp/zee/releases/tag/v1.3.0) yayımlandı. Linux x86_64, macOS arm64 ve Windows x86_64 için

@@ -1,5 +1,12 @@
 # zee — V1 öncesi öncelikli mühendislik backlog'u
 
+## K-594 · 27 Aralık 2026 · Site dağıtımının aktarım klasörü
+
+**Kapandı (K-594).** `dagit.sh` ve `yayina-al.sh` aktarımı bilinen adlı `/tmp`
+klasörü yerine her koşuda yeni açılan, yalnız dağıtım kullanıcısına açık bir
+klasöre yapar ve sonunda siler. Kanıt: `scripts/tests/zeedili-dagitim-test.py`
+(34 sınama). Derleyici ve dil davranışı değişmedi.
+
 ## K-592 · 27 Aralık 2026 · v1.3.0 yayımlandı
 
 **Kapandı.** `v1.3.0` (`7e2964ef`) [yayımlandı](https://github.com/merbay-erp/zee/releases/tag/v1.3.0); yayın değişmezdir ve
