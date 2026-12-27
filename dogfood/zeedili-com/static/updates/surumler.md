@@ -19,6 +19,8 @@ sessizce yapılamaz (master plan bölüm 23) — burada duyurulur.
 - **Sınırlar.** Kayan listede değerle arama (`listede x varsa`, T021) ve silme
   (`listeden x i sil`, T011) bu sürümde derleme hatasıdır. Kayan değer sözlük
   değeri olamaz ve sıralanamaz. Karekök ve tipli dizi henüz yoktur.
+- **Playground.** Site kaynağındaki ve çevrimdışı playground 1.4.0-dev
+  kaynağından yeniden üretildi; Kayan türleri orada da çalışır.
 
 **Göç:** gerekmez. `kayan` ayrılmış sözcük değildir; bu adı kullanan programlar
 aynı çalışır. Bu değişiklik yayımlanmış sürümlerde yoktur.
