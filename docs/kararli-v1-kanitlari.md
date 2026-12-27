@@ -6,13 +6,47 @@
 Aşağıdaki kayıtlar bu yayına giden kararları ve önceki denemeleri tarih
 sırasıyla tutar; eski "NO-GO" cümleleri yazıldıkları günün durumudur.
 
+## K-592 · v1.3.0 yayımlandı
+
+**27 Aralık 2026.** Kaynak `7e2964ef9359851d75e7fc529f8a71c4ee0e00e1`.
+[v1.3.0](https://github.com/merbay-erp/zee/releases/tag/v1.3.0) beşinci kararlı sürümdür; K-498, K-581, K-582, K-584 ve
+K-586 değişikliklerini taşır.
+
+- **RC kanıtı:** 13 ASan hedefi ve iki Miri grubu aynı kaynakta geçti; kanıt
+  paketi manifest özeti `5428a3a4d03a7b3b76c3565b9e4ece52ed9cc2e81586292769c1752392dc1311`.
+  Güvenlik kapısı `--surum-adayi` ile geçti (1958 test geçti, 38 atlandı).
+  Atlanan testlerden üç PostgreSQL 16.15 testi ayrıca koşuldu ve geçti; dış
+  etki testi ilk koşuda, paralel derleme sınanan ikiliyi yenilediği için
+  düştü, tek başına yinelenince 11/11 geçti.
+- **Prova ve kabul:** prova çalışması `52002610410`; master kabulü geçti.
+- **Üretim:** çalışma `52004041774`. Üretim dördüncü denemede tamamlandı; ilk üç deneme yalnız GitHub macOS makinesi bulunamadığı için iptal oldu, hiçbir test düşmedi. Kabul
+  artefaktı `17937592601`, küme özeti
+  `bb4f5bf6bdfd65c1ed9d36ce5856a1cb5a394f479762c2c10249584fb611681c`.
+- **P29:** Ubuntu 24.04.5 x86_64, Windows 10 22H2 (19045.2006) ve macOS 15.6.1
+  arm64 sanal makinelerinde imza, kurulum, sürüm, program, dil sunucusu ve
+  kaldırma adımları geçti. Ubuntu ve Windows makinelerinde ağ bağdaştırıcısı
+  yoktu. Windows'ta betikler yine yalnız `CurrentUser` kapsamında geçici
+  `RemoteSigned` ilkesiyle çalıştı; ilke deneme sonunda geri alındı. Teslim
+  çalışması `52068071106`, rapor özeti
+  `29610e2ee6c791f43ff2329be58b1c3bf7a6392ae69612b56029874a077012e3`.
+  Fiziksel cihaz kanıtı değildir.
+- **Yayın:** sahip `YAYIN` kararını verdi. Yayın kimliği `499249233`,
+  `2026-12-27T06:28:33Z`, değişmez. Makbuz `ZEE-MAKBUZ-1.json`, özeti
+  `ba9a8a4c6d3928ec2ff128da98d8e9e4559fe5dfacbf58fe627ca4f73f3e0018`.
+- **Yayın sonrası:** yayından indirilen üç arşiv küme özetleriyle eşleşti;
+  `yayin-islemi.py --yayin-id` doğrulaması çıkış 0 verdi.
+
+**Açık kalanlar:** K-585'tekilerle aynıdır: katılımcı oturumları, fiziksel
+Windows denemesi, bağımsız güvenlik ve kriptografi incelemeleri, GB-109 ve
+GB-131, ürün ve sağlayıcı kabulleri. Yayın işi hâlâ yinelenemez.
+
 ## K-587 · v1.3.0 hazırlığı
 
 **26 Aralık 2026.** Proje sahibi sıradaki kararlı sürümün `v1.3.0` olmasına
 karar verdi ve K-502, K-494, K-499, K-503 kapsamını bu sürüm için aynen
 onayladı. Aşağıda önceki sürümler için yazılan kapsam `v1.3.0` için de okunur.
 Muafiyetler başarılı test sayılmaz; riskler açık kalır. Bütün kabuller yeni
-kaynakta baştan alınır; henüz hiçbiri alınmadı.
+kaynakta baştan alındı ve sürüm 27 Aralık'da yayımlandı (K-592).
 
 ## K-585 · v1.2.1 yayımlandı
 
