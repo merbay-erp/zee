@@ -8,7 +8,7 @@ Kaynak: `regression/v2.tsv`
 
 | Faz | Vaka |
 | --- | --- |
-| checker | 11 |
+| checker | 12 |
 | cli | 10 |
 | concurrency | 2 |
 | hir | 5 |
@@ -31,12 +31,12 @@ Kaynak: `regression/v2.tsv`
 | S030 | 1 |
 | T006 | 1 |
 | T017 | 1 |
-| T036 | 1 |
+| T036 | 2 |
 | T054 | 2 |
 | T062 | 1 |
 | - | 96 |
 
-Toplam 116 vaka; `-` tanısız çalışma/eşzamanlılık vakasıdır. Tam 40 karakterlik `fixed_by` commit'i taşıyan vaka: 116/116.
+Toplam 117 vaka; `-` tanısız çalışma/eşzamanlılık vakasıdır. Tam 40 karakterlik `fixed_by` commit'i taşıyan vaka: 117/117.
 
 ## Güvenlik bulguları
 
@@ -61,7 +61,7 @@ Kaynak: `docs/spec-madde-kaniti-v1.tsv`
 | spec/01-sozcukleme.md | 8 | 0 | 0 | 8 | 100 |
 | spec/02-dizim.md | 7 | 0 | 0 | 7 | 100 |
 | spec/03-adlar-ve-kapsam.md | 12 | 0 | 1 | 13 | 92 |
-| spec/04-turler.md | 17 | 0 | 0 | 17 | 100 |
+| spec/04-turler.md | 18 | 0 | 0 | 18 | 100 |
 | spec/05-degerlendirme.md | 10 | 0 | 0 | 10 | 100 |
 | spec/06-hata-modeli.md | 7 | 0 | 0 | 7 | 100 |
 | spec/07-birimler.md | 23 | 1 | 2 | 26 | 88 |
@@ -90,7 +90,7 @@ Kaynak: `docs/spec-madde-kaniti-v1.tsv`
 | spec/30-editor-analizi-ve-lint.md | 12 | 0 | 1 | 13 | 92 |
 | spec/31-dns-ve-posta-kimlik-dogrulama.md | 43 | 0 | 3 | 46 | 93 |
 | spec/32-ikilik-kayan-nokta.md | 23 | 2 | 0 | 25 | 92 |
-| **Toplam** | 589 | 17 | 30 | 636 | 92 |
+| **Toplam** | 590 | 17 | 30 | 637 | 92 |
 
 ## Dogfood ürünleri ve korpusu
 
@@ -162,15 +162,15 @@ Kaynak: `docs/compiler-degisiklik-beyanlari-v1.tsv + docs/core-freeze-beyanlari-
 | Değişiklik sınıfı | Beyan |
 | --- | --- |
 | maintenance | 203 |
-| semantic-bugfix | 69 |
+| semantic-bugfix | 70 |
 | semantic-change | 125 |
 
 | Freeze sınıfı | Beyan |
 | --- | --- |
-| bugfix | 13 |
+| bugfix | 14 |
 | correctness | 57 |
 | dogfood-change | 88 |
 | maintenance | 200 |
 | security | 35 |
 
-Toplam: 397 compiler değişiklik beyanı, 393 core freeze beyanı.
+Toplam: 398 compiler değişiklik beyanı, 394 core freeze beyanı.

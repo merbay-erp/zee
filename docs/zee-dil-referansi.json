@@ -1243,7 +1243,7 @@
   {
    "kod": "T036",
    "ne_oldu": "Korumasız Seçenek/Sonuç erişimi",
-   "cozum": "`değeri` ancak `varsa`/`başarılıysa`, `hatası` ancak `başarısızsa` dalında (RFC-0008 §4.2)"
+   "cozum": "`değeri` ancak `varsa`/`başarılıysa`, `hatası` ancak `başarısızsa` dalında (RFC-0008 §4.2); ad yeniden atanınca yeniden kontrol et (K-558)"
   },
   {
    "kod": "T037",

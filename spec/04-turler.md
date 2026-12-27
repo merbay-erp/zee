@@ -121,3 +121,8 @@ Daraltma çağıranın sembolüne aittir (ZORUNLU — K-380): çağrılan işlem
 gövdesi çağıranın daraltmalarını görmez; aynı adlı yereli korumasız açmak
 T036'dır. İşlemin kendi dallarının bitişi de çağıranın daraltmasını
 kaldırmaz.
+
+Yeniden atama daraltmayı düşürür (ZORUNLU — K-558): adı yeniden bağlayan
+cümleden sonra korumasız erişim T036'dır ve değer yeniden kontrol edilir.
+Döngü gövdesinde atanan adın daraltması gövdenin başında düşer. Dalda düşen
+daraltma dallardan sonra da düşüktür; kardeş dalı etkilemez.

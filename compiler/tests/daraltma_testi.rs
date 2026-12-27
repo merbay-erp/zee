@@ -94,3 +94,63 @@ fn cagri_sonrasi_cagiranin_daraltmasi_korunur() {
         vec!["0", "4"]
     );
 }
+
+/// K-558: `govde`, `bulunan`ın dolu olduğu dalın içidir.
+fn dolu_dalda(govde: &str) -> Result<Vec<String>, dil::tani::Tani> {
+    let girintili: String = govde.lines().map(|s| format!("    {s}\n")).collect();
+    kaynagi_calistir(&format!(
+        "{BULUCU}\nbulunan 4 için çift bul olsun\nbulunan varsa\n{girintili}"
+    ))
+}
+
+#[test]
+fn yeniden_atanan_adin_daraltmasi_duser() {
+    // Önceden denetimden geçip çalışırken C008'e düşüyordu.
+    for govde in [
+        "bulunan 3 için çift bul olsun\nbulunanın değeri yaz",
+        // İç daldaki atama, dal bitince de geçerlidir.
+        "1 1 e eşitse\n    bulunan 3 için çift bul olsun\nbulunanın değeri yaz",
+        // İkinci turda okunan değer birinci turda atanandır.
+        "2 kez tekrarla\n    bulunanın değeri yaz\n    bulunan 3 için çift bul olsun",
+    ] {
+        let hata = dolu_dalda(govde).expect_err(govde);
+        assert_eq!(hata.kod, "T036", "{govde}: {}", hata.mesaj);
+    }
+}
+
+#[test]
+fn yeniden_atanan_sonucun_daraltmasi_duser() {
+    let kaynak = "\
+sonuç \"yok.txt\" dosyasını okumayı dene olsun
+sonuç başarısızsa
+    sonuç \"yok.txt\" dosyasını okumayı dene olsun
+    sonucun hatası yaz
+";
+    let hata = kaynagi_calistir(kaynak).expect_err("T036");
+    assert_eq!(hata.kod, "T036");
+}
+
+#[test]
+fn yeniden_atama_guvenli_kullanimi_engellemez() {
+    // Atamadan önceki okuma, sağ tarafta okuma ve yeniden kontrol serbesttir.
+    assert_eq!(
+        dolu_dalda(
+            "bulunanın değeri yaz\nbulunan 6 için çift bul olsun\nbulunan varsa\n    bulunanın değeri yaz"
+        )
+        .expect("çalışmalı"),
+        vec!["4", "6"]
+    );
+    // Yalnız bir dal çalışır: kardeş daldaki atama bu dalı etkilemez.
+    assert_eq!(
+        dolu_dalda(
+            "1 2 ye eşitse\n    bulunan 3 için çift bul olsun\ndeğilse\n    bulunanın değeri yaz"
+        )
+        .expect("çalışmalı"),
+        vec!["4"]
+    );
+    // Gövdesinde atama olmayan döngü daraltmayı korur.
+    assert_eq!(
+        dolu_dalda("2 kez tekrarla\n    bulunanın değeri yaz").expect("çalışmalı"),
+        vec!["4", "4"]
+    );
+}

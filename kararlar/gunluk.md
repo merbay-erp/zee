@@ -1,5 +1,17 @@
 # Syntax karar günlüğü
 
+## K-558 — Yeniden atama daraltmayı düşürür (27 Aralık 2026)
+
+- spec/04'e göre kullanıcı C008/C009 göremez; daraltılmış ad dalın içinde yeniden
+  atanınca görebiliyordu.
+- Karar: atama daraltmayı düşürür. Döngü gövdesinde atanan adın daraltması gövdenin
+  başında düşer, çünkü atama sonraki turu da etkiler. Kardeş dallar birbirini
+  etkilemez; bir dalda düşen daraltma dallardan sonra da düşüktür.
+- Reddedilen: atanan değerin dolu olup olmadığını izlemek. Tam veri akışı analizi
+  bilinçli olarak yoktur (K-037).
+- C008 ve C009 iç savunma olarak kalır. Yeni sözdizimi ve tanı kodu yoktur; core
+  freeze sınıfı `bugfix`tir.
+
 ## K-594 — Site dağıtımı ortak /tmp klasörünü bırakır (27 Aralık 2026)
 
 - Dağıtım betikleri dosyaları sunucuda bilinen adlı bir `/tmp` klasörüne

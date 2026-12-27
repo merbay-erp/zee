@@ -5,6 +5,20 @@
 Her sürüm: ne eklendi, ne değişti, neyin sözü verildi. Kırıcı değişiklik
 sessizce yapılamaz (master plan bölüm 23) — burada duyurulur.
 
+## 27 Aralık 2026 — Yeniden atanan değer yeniden kontrol edilir (geliştirme)
+
+- **Erken hata (K-558).** `bulunan varsa` dalında `bulunan` yeniden atanırsa
+  değeri artık kontrol edilmeden okunamaz: derleme T036 verir. Önceden denetim
+  temiz geçiyor, yeni değer boşsa program çalışırken C008 ile duruyordu. Aynı
+  kural `başarılıysa` ve `başarısızsa` dallarında da geçerlidir.
+- **Döngüler.** Gövdesinde yeniden atanan ad, gövdenin başında da yeniden
+  kontrol ister; ikinci turda okunan değer birinci turda atanandır.
+- Atamadan önceki okuma ve kardeş dallar etkilenmez.
+
+**Göç:** T036 alan program, atamadan sonra yeniden `varsa` (ya da `başarılıysa` /
+`başarısızsa`) ile kontrol etsin veya yeni değere başka bir ad versin. Bu
+değişiklik yayımlanmış sürümlerde yoktur.
+
 ## 27 Aralık 2026 — Kayan nokta türleri (geliştirme)
 
 - **İki yeni tür (K-588).** `kayan 3,14` bir `Kayan64`, `kayan32 3,14` bir
