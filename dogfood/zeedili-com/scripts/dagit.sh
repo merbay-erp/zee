@@ -11,7 +11,8 @@
 # <host> bir SSH bağlantı adıdır (ssh yapılandırmandaki takma ad); açık depoya
 # yazılmaz. Akış:
 #   1. yerel kapılar: scripts/dogrula.sh, scripts/belgeleri-uret.sh
-#   2. rsync (… .zee hariç) → <host>:/tmp/zeedili-release/
+#   2. rsync (… .zee hariç) → <host> üzerinde her koşuda yeni açılan, adı önceden
+#      bilinmeyen klasör (dağıtım kullanıcısının evi; koşu bitince silinir)
 #   3. sunucuda sudo deploy/sunucu-kur.sh: yedek, içerik, sahiplik, denetle,
 #      zeedili.service yeniden başlatma, yerel hazırlık (hata → yedeğe dönüş)
 #   4. scripts/canli-dogrula.sh; düşerse sunucu-kur.sh --geri-al ile yedeğe dönülür
@@ -24,8 +25,8 @@ set -euo pipefail
 BETIK_KOKU="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 SITE_KOKU="$(cd -- "$BETIK_KOKU/.." && pwd)"
 DEPO_KOKU="$(cd -- "$SITE_KOKU/../.." && pwd)"
-UZAK_KOK="${ZEE_UZAK_KOK:-/tmp/zeedili-release}"
-[[ "$UZAK_KOK" =~ ^/[A-Za-z0-9._/-]+$ ]] || { echo "dagit.sh: HATA: geçersiz ZEE_UZAK_KOK: '$UZAK_KOK'" >&2; exit 1; }
+# shellcheck source=dogfood/zeedili-com/scripts/uzak-klasor.sh
+source "$BETIK_KOKU/uzak-klasor.sh"
 
 hata() {
   echo "dagit.sh: HATA: $*" >&2
@@ -63,15 +64,14 @@ for dosya in scripts/dogrula.sh scripts/belgeleri-uret.sh scripts/canli-dogrula.
 done
 
 ZAMAN="$(date -u +%Y%m%dT%H%M%SZ)"
-UZAK_KUR="$UZAK_KOK/deploy/sunucu-kur.sh"
 
 if [[ "$KURU" -eq 1 ]]; then
   echo "[kuru] yerel: DIL_BIN=$DIL_BIN bash scripts/dogrula.sh; bash scripts/belgeleri-uret.sh"
-  echo "[kuru] aktarım: rsync -az --delete --delete-excluded --exclude .zee ./ $SUNUCU:$UZAK_KOK/"
-  echo "[kuru] sunucu: sudo bash $UZAK_KUR --zaman $ZAMAN $UZAK_KOK"
-  echo "[kuru] sonra: bash scripts/canli-dogrula.sh (düşerse sunucu-kur.sh --geri-al $ZAMAN)"
+  echo "[kuru] aktarım: rsync -az --delete --delete-excluded --exclude .zee ./ $SUNUCU:<yeni-klasör>/"
+  echo "[kuru] sunucu: sudo bash <yeni-klasör>/deploy/sunucu-kur.sh --zaman $ZAMAN <yeni-klasör>"
+  echo "[kuru] sonra: bash scripts/canli-dogrula.sh (düşerse sunucu-kur.sh --geri-al $ZAMAN); <yeni-klasör> silinir"
   echo "[kuru] sunucu önkoşul denetimi (salt okur):"
-  ssh "$SUNUCU" "bash -s -- --kuru --zaman '$ZAMAN' '$UZAK_KOK'" <"$SITE_KOKU/deploy/sunucu-kur.sh" ||
+  ssh "$SUNUCU" "bash -s -- --kuru --zaman '$ZAMAN'" <"$SITE_KOKU/deploy/sunucu-kur.sh" ||
     hata "sunucu önkoşulları sağlanmıyor (yukarıdaki sunucu-kur.sh iletisine bak)."
   echo "[kuru] tamam; hiçbir şey değiştirilmedi."
   exit 0
@@ -80,7 +80,9 @@ fi
 bash "$BETIK_KOKU/dogrula.sh" || hata "scripts/dogrula.sh başarısız; dağıtım yapılmadı."
 bash "$BETIK_KOKU/belgeleri-uret.sh" || hata "scripts/belgeleri-uret.sh başarısız; dağıtım yapılmadı."
 
-ssh "$SUNUCU" "mkdir -p '$UZAK_KOK'" || hata "$SUNUCU üzerinde $UZAK_KOK açılamadı."
+uzak_klasor_ac "$SUNUCU" || hata "$SUNUCU üzerinde aktarım klasörü açılamadı."
+trap uzak_klasor_sil EXIT
+UZAK_KUR="$UZAK_KOK/deploy/sunucu-kur.sh"
 rsync -az --delete --delete-excluded --exclude .zee "$SITE_KOKU/" "$SUNUCU:$UZAK_KOK/" ||
   hata "aktarım başarısız: $SUNUCU:$UZAK_KOK"
 ssh -t "$SUNUCU" "sudo bash '$UZAK_KUR' --zaman '$ZAMAN' '$UZAK_KOK'" ||

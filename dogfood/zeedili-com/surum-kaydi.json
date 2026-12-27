@@ -1,7 +1,7 @@
 {
   "schema": "zee-site-release-note-1",
-  "kayit": "27 Aralık 2026 — v1.3.0 yayımlandı (yayın)",
+  "kayit": "K-594 — Site dağıtımının aktarım klasörü (27 Aralık 2026)",
   "sayfa": "/belge/surumler/",
-  "kaynak_sha256": "fbe444ede6beb2d6d254e9779f0ea2c2dc8c2b6ac20e12edb52a9eb4cfb8a4cd",
-  "surum_notlari_sha256": "f46e8d1e1f7e1051a372f6d519a96509bf6fd73313d37496d97a18efd7f3e8b1"
+  "kaynak_sha256": "36d4b4a2d8067017d99a0512f8a3d5a8119bf318ba5a2883364ea889bdc7aa43",
+  "surum_notlari_sha256": "2c030ec5a209cd12d2c05585218baf32fa204d7a0f373b079240cbc6722fffde"
 }

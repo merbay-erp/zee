@@ -1,5 +1,15 @@
 # Syntax karar günlüğü
 
+## K-594 — Site dağıtımı ortak /tmp klasörünü bırakır (27 Aralık 2026)
+
+- Dağıtım betikleri dosyaları sunucuda bilinen adlı bir `/tmp` klasörüne
+  aktarıyor, oradan sudo ile çalıştırıyor ve klasörü bırakıyordu. Aynı sunucuda
+  hesabı olan başka biri klasörü önceden açıp çalışacak betiği değiştirebilirdi.
+- Karar: her koşu `mktemp` ile dağıtım kullanıcısının evinde yeni bir klasör açar
+  ve koşu düşse de siler. `ZEE_UZAK_KOK` ayarı ve sabit varsayılanlar kalktı.
+- Sunucuda kalan son klasör silinmeden önce canlı içerikle birebir aynıydı. Dil ve
+  yayın paketleri etkilenmez (GB-247).
+
 ## K-592 — v1.3.0 yayımlandı (27 Aralık 2026)
 
 Beşinci kararlı sürüm yayımlandı; K-498, K-581, K-582, K-584 ve K-586

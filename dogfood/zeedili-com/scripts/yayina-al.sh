@@ -12,7 +12,8 @@ set -euo pipefail
 BETIK_KOKU="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 SITE_KOKU="$(cd -- "$BETIK_KOKU/.." && pwd)"
 DEPO_KOKU="$(cd -- "$SITE_KOKU/../.." && pwd)"
-UZAK_KOK=/tmp/zeedili-release
+# shellcheck source=dogfood/zeedili-com/scripts/uzak-klasor.sh
+source "$BETIK_KOKU/uzak-klasor.sh"
 # Yerel/kurumsal çözücü negatif yanıtı önbellekte tutabilir; herkese açık çözücü sorulur.
 COZUCU="${ZEE_DNS_COZUCU:-1.1.1.1}"
 
@@ -41,7 +42,8 @@ for ad in zeedili.com www.zeedili.com; do
   fi
 done
 
-ssh "$SUNUCU" "mkdir -p '$UZAK_KOK'"
+uzak_klasor_ac "$SUNUCU" || hata "$SUNUCU üzerinde aktarım klasörü açılamadı."
+trap uzak_klasor_sil EXIT
 rsync -az --delete --delete-excluded --exclude .zee "$SITE_KOKU/" "$SUNUCU:$UZAK_KOK/"
 ssh -t "$SUNUCU" "sudo env ZEE_CF_KIMLIGI='$ZEE_CF_KIMLIGI' ZEE_ORIGIN_IP='$ZEE_ORIGIN_IP' ZEE_DIL_IKILISI='${ZEE_DIL_IKILISI:-}' ZEE_SITE_KOKU='${ZEE_SITE_KOKU:-}' bash '$UZAK_KOK/deploy/yayina-al.sh' '$UZAK_KOK'"
 
