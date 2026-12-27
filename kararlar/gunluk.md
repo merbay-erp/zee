@@ -10,7 +10,7 @@
 - Reddedilen: atanan değerin dolu olup olmadığını izlemek. Tam veri akışı analizi
   bilinçli olarak yoktur (K-037).
 - C008 ve C009 iç savunma olarak kalır. Yeni sözdizimi ve tanı kodu yoktur; core
-  freeze sınıfı `correctness`tir.
+  freeze sınıfı `bugfix`tir.
 
 ## K-594 — Site dağıtımı ortak /tmp klasörünü bırakır (27 Aralık 2026)
 

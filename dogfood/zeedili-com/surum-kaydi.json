@@ -1,7 +1,7 @@
 {
   "schema": "zee-site-release-note-1",
-  "kayit": "27 Aralık 2026 — Kayan nokta türleri (geliştirme)",
+  "kayit": "27 Aralık 2026 — Yeniden atanan değer yeniden kontrol edilir (geliştirme)",
   "sayfa": "/belge/surumler/",
   "kaynak_sha256": "cba1abed178f02ec85ce8b7540386ec2d510a3fbaef2d2cf946b151e477b35cd",
-  "surum_notlari_sha256": "8a510a57e3fe9cf8ec71d8b34c657e0e841bfae064443607132c261973aef260"
+  "surum_notlari_sha256": "678a0b043c8ff9a6998d86448986601791894764b680e563d342a12d976d4e79"
 }
