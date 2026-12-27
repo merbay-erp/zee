@@ -296,7 +296,11 @@ adresi yazılmaz. Canlı düzen:
 `dagit.sh` sırası:
 
 1. Yerel kapılar: `scripts/dogrula.sh` (`DIL_BIN` ile) ve `scripts/belgeleri-uret.sh`.
-2. `rsync -az --delete --delete-excluded --exclude .zee` ile `<host>:/tmp/zeedili-release/`.
+2. `<host>` üzerinde dağıtım kullanıcısının evinde, her koşuda `mktemp` ile yeni bir
+   aktarım klasörü (`scripts/uzak-klasor.sh`); içerik oraya
+   `rsync -az --delete --delete-excluded --exclude .zee` ile gider. Betikler oradan
+   sudo ile çalıştığı için ortak yazılabilir `/tmp` kullanılmaz; koşu başarılı da
+   olsa düşse de klasör silinir.
 3. Sunucuda `sudo deploy/sunucu-kur.sh --zaman <T>`: drop-in'den ikiliyi okur,
    etkin ExecStart'ın o ikiliyi ve K-343 bayraklarını taşıdığını, soketin
    etkin olduğunu denetler; yedek alır; `rsync -a --delete --exclude .zee`
@@ -308,7 +312,7 @@ adresi yazılmaz. Canlı düzen:
 
 Yedekten sonraki herhangi bir adım ya da canlı doğrulama düşerse içerik
 yedekten geri yüklenir ve hizmet yeniden başlatılır; elle geri alma:
-`sudo bash /tmp/zeedili-release/deploy/sunucu-kur.sh --geri-al <T>`.
+`ssh <host> "sudo bash -s -- --geri-al <T>" < deploy/sunucu-kur.sh`.
 Eksik önkoşul (host, `DIL_BIN`, araç, drop-in, çalıştırılabilir ikili,
 site kökü/kullanıcısı, etkin soket) açık `HATA:` iletisiyle çıkar; hiçbir şey
 değiştirilmez. `--kuru` yerel kapıları ve aktarımı çalıştırmaz, sunucuda

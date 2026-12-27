@@ -2,10 +2,10 @@
 # modul	katman	dogrudan_bagimliliklar	sorumluluk
 ag_istemcisi	altyapi	http_sonucu,kaynak_sinirlari,yetkinlik	Sinirli native HTTP tasimasi
 ag_satiri	altyapi	-	Baglanti satir akisi: CRLF okuyucu, cıplak CR/LF ve uzunluk reddi, giden satir denetimi ve baglanti sinirlari (K-381)
-agac	model	kimlik	Kaynak AST veri modeli
+agac	model	kayan,kimlik	Kaynak AST veri modeli
 api	adapter	agac,bicimleyici,faz,lib,proje,tani,yorumlayici	Desteklenen surumlu Rust gomme facade'i
 artefakt_dogrulama	proje	guvenlik,kalici_dosya,kaynak_sinirlari,paket_modeli,proje,zaman	ZEP arsiv imza SBOM ve provenance guven siniri
-ayristirici	sozdizimi	agac,icerik_turu,intrinsic,kodlama,morfoloji,ondalik,sozcukleyici,tani	Token akisini ASTye donusturme
+ayristirici	sozdizimi	agac,icerik_turu,intrinsic,kayan,kodlama,morfoloji,ondalik,sozcukleyici,tani	Token akisini ASTye donusturme
 bicimleyici	sozdizimi	sozcukleyici,tani	Kanonik kaynak bicimi
 bin_depo_sayilari	muhendislik	kalici_dosya	Canli depo envanteri
 bin_faz_test_matrisi	muhendislik	-	Faz test sahipligi ve raporu
@@ -15,7 +15,7 @@ bin_soak	muhendislik	faz,kalici_dosya,lib,web_guvenligi	Uzun soak ve RSS buyume 
 bin_spec_drift	muhendislik	kalici_dosya	Spec madde kanit drift kapisi
 bin_surum_artefakti	muhendislik	-	Tekrar uretilebilir surum artefakti SBOM provenance ve imza
 bin_tani_kalitesi	muhendislik	faz,kalici_dosya	Acemi hatasi mutasyonlariyla tani kalitesi kapisi
-cozumleyici	semantik	agac,hir,intrinsic,kimlik,morfoloji,semantic_model,tani,yetkinlik	Ad tur etki ve HIR kaniti
+cozumleyici	semantik	agac,hir,intrinsic,kayan,kimlik,morfoloji,semantic_model,tani,yetkinlik	Ad tur etki ve HIR kaniti
 dil_cli	adapter	ag_istemcisi,ag_satiri,agac,artefakt_dogrulama,bicimleyici,cozumleyici,dkim_imza,dkim_kripto,dns_istemcisi,dns_teli,eposta,faz,gorsel,guvenlik,http_istegi,http_sonucu,icerik_turu,kalici_dosya,kamu_son_ekleri,kaynak_sinirlari,kodlama,kripto_ailesi,morfoloji,paket,posta_ailesi,postgresql,proje,sozcukleyici,surum,tani,test_kapsami,web_cok_parcali,web_guvenligi,web_kapanis,web_listener,web_metrikleri,web_yukleme,yayin,yetkinlik,yorumlayici,zaman	Komut satiri ve web host adaptoru
 dillsp	adapter	lsp	LSP stdio framing adaptoru
 dns_istemcisi	altyapi	dns_teli	Loopback DNS stub istemcisi: rastgele kimlik/kapı, eşleşmeyen paket atma, TC→TCP, 5 sn sınır, AD sınaması (K-390)
@@ -34,6 +34,7 @@ intrinsic	altyapi	yetkinlik	Yerlesik islem ve yetkinlik metadata si
 invariant	semantik	agac,faz,hir,tani	AST HIR yapisal dogrulama
 kalici_dosya	altyapi	kaynak_sinirlari,kodlama	Atomik kalici dosya ilkelleri; satirli base64 akisli ekleme kodlama ile (K-408)
 kamu_son_ekleri	altyapi	-	Public Suffix List ayrıştırıcısı ve RFC 7489 kurumsal alanı; veri derleyiciye gömülü değil (K-390 B1b)
+kayan	temel	ondalik	IEEE 754 binary32 ve binary64 cekirdegi (K-588)
 kaynak_sinirlari	temel	tani,tani_politikasi	Merkezi kaynak butcesi uygulamasi
 kimlik	temel	-	Semantic kimlik newtype lari
 kodlama	temel	-	Kati base64 (tek satir/MIME), quoted-printable ve UTF-8 kodlama/cozumu; konumlu kodlama hatasi; tek ic base64 uygulamasi (K-389, K-410)
@@ -48,8 +49,8 @@ posta_ailesi	altyapi	dkim_imza,dkim_kripto,eposta,kamu_son_ekleri	Posta/DKIM ail
 postgresql	altyapi	guvenlik,kaynak_sinirlari,kodlama,veritabani_modeli	Sinirli PostgreSQL tasimasi ve migration uygulayicisi
 proje	proje	ag_satiri,agac,bicimleyici,dns_teli,faz,icerik_turu,kaynak_sinirlari,morfoloji,sozcukleyici,tani,veritabani_modeli,yetkinlik	Proje bildirimi ve yukleme modeli
 registry	proje	ag_istemcisi,artefakt_dogrulama,guvenlik,kalici_dosya,kaynak_sinirlari,morfoloji,paket_modeli,yetkinlik	Registry metadata ve cache zinciri
-semantic_model	model	kimlik	Checker ve HIR ortak semantic tur modeli
-sozcukleyici	sozdizimi	kaynak_sinirlari,tani	Kaynak metni tokenlastirma
+semantic_model	model	kayan,kimlik	Checker ve HIR ortak semantic tur modeli
+sozcukleyici	sozdizimi	kayan,kaynak_sinirlari,tani	Kaynak metni tokenlastirma
 surum	temel	-	Deterministik compiler kaynak build kimligi; dil semantigi veya export facade degil
 tani	temel	tani_politikasi	Kararli kullanici tanilari
 tani_politikasi	temel	-	Tanilar ile kaynak profili arasindaki bagimliliksiz butce
@@ -64,5 +65,5 @@ web_metrikleri	adapter	-	K-257 private CLI bounded metadata counters/FIFO; Postg
 web_yukleme	adapter	guvenlik	Binary HTTP govdesini gecici dosyaya akitma ve SHA-256 metadata uretme
 yayin	adapter	artefakt_dogrulama,faz,paket,paket_modeli,proje	Dogrulanmis proje grafiginden yayin artefakti orkestrasyonu
 yetkinlik	altyapi	-	Yetkinlik ve origin politikasi
-yorumlayici	runtime	ag_satiri,agac,dns_teli,faz,guvenlik,hir,http_sonucu,icerik_turu,intrinsic,kaynak_sinirlari,kodlama,kripto_ailesi,ondalik,posta_ailesi,tani,test_kapsami,veritabani_modeli,web_guvenligi,yetkinlik,zaman	Typed HIR yurutme ve IO
+yorumlayici	runtime	ag_satiri,agac,dns_teli,faz,guvenlik,hir,http_sonucu,icerik_turu,intrinsic,kayan,kaynak_sinirlari,kodlama,kripto_ailesi,ondalik,posta_ailesi,tani,test_kapsami,veritabani_modeli,web_guvenligi,yetkinlik,zaman	Typed HIR yurutme ve IO
 zaman	temel	-	Gregoryen takvim donusumleri

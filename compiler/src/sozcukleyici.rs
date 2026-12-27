@@ -27,6 +27,12 @@ pub enum TokenTur {
     /// sayıya ya da ada BİTİŞİK, ardından boşluk ve `öğe…` kelimesi gelen
     /// nokta bu tokendir; başka her nokta S001 olarak kalır.
     SiraEki,
+    /// K-588: yalnız ayrıştırıcının `kayan 3,14` yazımından kurduğu tek
+    /// değer; sözcükleyici üretmez.
+    KayanSabiti {
+        yazim: crate::kayan::KayanYazimi,
+        genislik: crate::kayan::Genislik,
+    },
     Virgul,
     SatirSonu,
     Girinti,
@@ -40,6 +46,9 @@ pub struct Token {
     pub satir: usize,
     pub sutun: usize,
     pub uzunluk: usize,
+    /// Sayı `-` ile yazıldı. `Ondalık` eksi sıfır taşımaz; Kayan sabiti
+    /// (`kayan -0,0`) işareti buradan alır (K-588).
+    pub(crate) eksi: bool,
 }
 
 impl Token {
@@ -49,7 +58,13 @@ impl Token {
             satir,
             sutun,
             uzunluk,
+            eksi: false,
         }
+    }
+
+    fn isaretli(mut self, eksi: bool) -> Token {
+        self.eksi = eksi;
+        self
     }
 }
 
@@ -273,7 +288,8 @@ pub fn sozcukle(kaynak: &str) -> Result<Vec<Token>, Tani> {
                             satir_no,
                             baslangic_sutun,
                             sayi_metni.len() + 1 + kesir_metni.len(),
-                        ),
+                        )
+                        .isaretli(eksi),
                     )?;
                 } else {
                     let deger: i64 = sayi_metni.parse().map_err(|_| {
@@ -292,7 +308,8 @@ pub fn sozcukle(kaynak: &str) -> Result<Vec<Token>, Tani> {
                             satir_no,
                             baslangic_sutun,
                             sayi_metni.len(),
-                        ),
+                        )
+                        .isaretli(sayi_metni.starts_with('-')),
                     )?;
                 }
             } else if k.is_alphabetic() || k == '_' {

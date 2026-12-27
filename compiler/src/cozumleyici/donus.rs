@@ -80,6 +80,13 @@ pub(super) fn donusleri_birlestir(
         }
     }
 
+    // K-588: karışık dönüş dalları da örtük dönüşüm sayılır.
+    for (sira, sol) in ayrik.iter().enumerate() {
+        for sag in &ayrik[sira + 1..] {
+            kayan::karisimi_reddet(sol, sag, satir)?;
+        }
+    }
+
     if ayrik.contains(&Tur::HataDonusu) {
         let degerler: Vec<Tur> = ayrik
             .iter()

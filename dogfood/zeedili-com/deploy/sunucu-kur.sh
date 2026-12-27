@@ -2,7 +2,8 @@
 # zeedili.com içerik dağıtımı — sunucu tarafı (root).
 #
 # Kullanım:
-#   sunucu-kur.sh [--kuru] [--zaman <T>] [<kaynak-dizini>]
+#   sunucu-kur.sh [--zaman <T>] <kaynak-dizini>
+#   sunucu-kur.sh --kuru [--zaman <T>] [<kaynak-dizini>]
 #   sunucu-kur.sh --geri-al <T>
 #   sunucu-kur.sh --site-koku          (drop-in'den çözülen site kökünü yazar)
 #
@@ -35,7 +36,7 @@ hata() {
 }
 
 kullanim() {
-  sed -n '2,19p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+  sed -n '2,20p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
 }
 
 KURU=0
@@ -69,7 +70,9 @@ while (($#)); do
   esac
   shift
 done
-KAYNAK_KOKU="${KAYNAK_KOKU:-/tmp/zeedili-release}"
+if [[ -z "$KAYNAK_KOKU" && "$KURU" -eq 0 && -z "$GERI_AL" && "$SITE_KOKU_YAZ" -eq 0 ]]; then
+  hata "kaynak dizini yok: sunucu-kur.sh [--zaman <T>] <kaynak-dizini>"
+fi
 ZAMAN="${ZAMAN:-${GERI_AL:-$(date -u +%Y%m%dT%H%M%SZ)}}"
 [[ "$ZAMAN" =~ ^[0-9]{8}T[0-9]{6}Z$ ]] || hata "zaman biçimi YYYYAAGGTSSDDSSZ olmalı: '$ZAMAN'."
 YEDEK="$YEDEK_KOKU/zeedili-icerik-$ZAMAN"
@@ -129,6 +132,7 @@ birim_onkosullari() {
 
 kaynak_onkosullari() {
   if [[ "$KURU" -eq 1 && ! -d "$KAYNAK_KOKU" ]]; then
+    KAYNAK_KOKU="${KAYNAK_KOKU:-<kaynak-dizini>}"
     echo "[kuru] kaynak henüz aktarılmadı: $KAYNAK_KOKU (gerçek koşuda dagit.sh aktarır)."
     return 0
   fi

@@ -10,7 +10,9 @@ Liste\<T\> · Sözlük\<Metin, T\> (ekleme sırası korunur) · Seçenek\<T\> ·
 Sonuç\<T\> (hata tarafı daima Hata) · Hata · Tarih · Saat · Süre · yapı
 türleri · görev/ağ yanıtı (yüzeyleri RFC-0011/golden 24-27'de) · Baytlar
 (değişmez oktet dizisi; yalnız Sonuç ve Seçenek içinde taşınır, kuralları
-[spec/26](26-binary-yukleme-ve-dosya-yasam-dongusu.md)'da).
+[spec/26](26-binary-yukleme-ve-dosya-yasam-dongusu.md)'da) · Kayan32 ve
+Kayan64 (ikilik kayan nokta; hiçbir sayı türüyle örtük karışmaz, kuralları
+[spec/32](32-ikilik-kayan-nokta.md)'de).
 
 Ondalık tek profesyonel onluk sayı türüdür; katsayı ve ölçek sabit bir makine
 kelimesine sığmak zorunda değildir. Tam işlemler ve sonsuz bölme bağlamı
@@ -119,3 +121,8 @@ Daraltma çağıranın sembolüne aittir (ZORUNLU — K-380): çağrılan işlem
 gövdesi çağıranın daraltmalarını görmez; aynı adlı yereli korumasız açmak
 T036'dır. İşlemin kendi dallarının bitişi de çağıranın daraltmasını
 kaldırmaz.
+
+Yeniden atama daraltmayı düşürür (ZORUNLU — K-558): adı yeniden bağlayan
+cümleden sonra korumasız erişim T036'dır ve değer yeniden kontrol edilir.
+Döngü gövdesinde atanan adın daraltması gövdenin başında düşer. Dalda düşen
+daraltma dallardan sonra da düşüktür; kardeş dalı etkilemez.

@@ -157,3 +157,10 @@ Kanıt: `compiler/tests/fixtures/katman-mimarisi-v1.tsv`,
 `katman_mimarisi_testi`, `bagimlilik_cevrimi_testi`,
 [docs/katman-mimarisi.md](../docs/katman-mimarisi.md).
 
+## K-588 sahibi
+
+`kayan` (`temel`, ADR-195) IEEE 754 binary32 ve binary64 çekirdeğidir; IO, yetkinlik ve
+tanı bilmez. Yalnız `ondalik`a bağlıdır, çünkü açık dönüşümler tam onluk açılım
+ister; `ondalik` ona bağlı değildir. `agac`, `sozcukleyici`, `ayristirici`,
+`semantic_model`, `cozumleyici` ve `yorumlayici` genişliği ve değeri buradan
+alır. Yeni SCC ve ters katman geçişi yoktur.

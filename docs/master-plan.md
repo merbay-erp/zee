@@ -35,7 +35,8 @@ Etiketsiz derleme `beta` kanalında. İlk kararlı sürüm [v1.0.5](https://gith
 22 Aralık 2026'da yayımlandı (K-525); [v1.1.0](https://github.com/merbay-erp/zee/releases/tag/v1.1.0) 24 Aralık 2026'da
 (K-555), [v1.2.0](https://github.com/merbay-erp/zee/releases/tag/v1.2.0) 25 Aralık 2026'da
 (K-576), [v1.2.1](https://github.com/merbay-erp/zee/releases/tag/v1.2.1) 26 Aralık 2026'da
-izledi (K-585). Açık kabuller izlenmeye devam ediyor.
+(K-585), [v1.3.0](https://github.com/merbay-erp/zee/releases/tag/v1.3.0) 27 Aralık 2026'da
+izledi (K-592). Açık kabuller izlenmeye devam ediyor.
 
 17 Aralık'ta [K-509](yayin-kabulu.md) ile araç zinciri ve Unix kurulum
 denetimlerinin Bash 3.2'de hatayı sonraki komuta taşımadan durduğu
@@ -370,6 +371,10 @@ yazma, dosyada 1 MiB pencere ve atomik yeni hedef uygulandı.
 [ZeeMail küçültmesi](../dogfood/urun-h/imap-ham-baytlar/ana.dil) gerçek
 TCP ve TLS üzerinde geçici dosya açmadan çalışır. Ürünün kendi deposunda
 geçiş ve performans ölçümü halen açıktır.
+
+K-588 ile `Kayan32` ve `Kayan64` geliştirme hattında açıldı
+([spec/32](../spec/32-ikilik-kayan-nokta.md)). Tipli diziler, matematik
+işlevleri ve üreteç (RFC-0055 Dilim B ve sonrası) başlamadı.
 
 Giden teslimin ağ tarafı **gerçekleşti**: K-397
 ([ADR-173](../adr/173-giden-tcp-ve-istemci-starttls.md),

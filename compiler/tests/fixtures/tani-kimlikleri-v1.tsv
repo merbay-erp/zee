@@ -128,6 +128,8 @@ aktif	T068	tur.dav_basligi_yeri	DAV istek başlığı `dav istemcisi gerekli` ro
 aktif	T069	tur.etag_yeri	ETag DAV rotası dışında ya da bir rotada iki kez yazılıyor
 aktif	T070	tur.makine_anahtari_cozucusu	Makine anahtarı çözücüsü bildirilmemiş, tanımsız ya da salt okuma değil
 aktif	T071	tur.sir_metne_cikamaz	Sır yazılıyor, metne katılıyor ya da dosyaya gönderiliyor
+aktif	T072	tur.kayan_ortuk_donusum	İki farklı sayı türü karıştı; en az biri `Kayan32` ya da `Kayan64`
+aktif	T073	tur.kayan_sabiti_tasmasi	Kayan sabiti türün en büyük değerini aşıyor
 aktif	C000	calisma.ic_tutarlilik	İç tutarlılık hatası; AST/HIR invariant ihlalinde faz ve yapısal düğüm yolu da gösterilir
 aktif	C001	calisma.eksik_deger	Değer bulunamadı
 aktif	C002	calisma.tamsayi_tasmasi	TamSayı taşması
@@ -165,6 +167,8 @@ aktif	C033	calisma.dns_sorgusu_gecici	DNS sorgusu geçici olarak başarısız (R
 aktif	C034	calisma.posta_kimlik_ilkeli	Posta kimlik doğrulama ilkeli girdiyi reddetti ya da kamu son ek listesi yok (RFC-0044 B1b/B2b)
 aktif	C035	calisma.kripto_ilkeli_reddi	Kripto ilkeli girdiyi reddetti (RFC-0051 Dilim B–C)
 aktif	C036	calisma.degersiz_biten_islem	İşlem değer döndürmeden bitti, ama değeri bekleniyordu
+aktif	C037	calisma.sonlu_olmayan_kayan	Sonlu olmayan Kayan değer (`sonsuz`, `sayı değil`) onluğa, tam sayıya ya da JSON'a çevrilemez
+aktif	C038	calisma.subnormal_kipi_acik	Süreçte subnormal sayıları sıfırlayan işlemci kipi açık; program yürütülmedi
 aktif	D001	dogrulama.tutmayan_beklenti	`olmalı` koşulu tutmadı
 aktif	P001	proje.gecersiz_bildirim_cumlesi	`proje.dil` bilinmeyen/tekrarlı alan ya da değer tanımı dışında cümle içeriyor
 aktif	P002	proje.eksik_zorunlu_alan	Zorunlu proje alanı eksik

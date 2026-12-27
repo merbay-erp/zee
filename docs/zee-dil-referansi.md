@@ -144,6 +144,18 @@ Yapay zekâ araçlarına tek parça bağlam olarak verilmek içindir. Normatif k
 - **u8**: Baytlar içinden tek baytlık işaretsiz tamsayı okur → Sonuç<TamSayı> (RFC-0050). Konum sıfır tabanlıdır; sınır dışı okuma C032 `eksik` Sonucudur, yetkinlik istemez. `sürüm paketin 0 baytından u8 okumayı dene olsun`
 - **u16be**: Baytlar içinden 2 baytlık işaretsiz, büyük uçlu (ağ sırası) tamsayı okur → Sonuç<TamSayı> (RFC-0050). Konum sıfır tabanlıdır; sınır dışı okuma C032 `eksik` Sonucudur. `tür paketin 2 baytından u16be okumayı dene olsun`
 - **u32be**: Baytlar içinden 4 baytlık işaretsiz, büyük uçlu (ağ sırası) tamsayı okur → Sonuç<TamSayı> (RFC-0050); değer 0..4294967295 aralığındadır, negatife dönmez. `boy paketin 24 baytından u32be okumayı dene olsun`
+- **kayan**: `kayan 3,14` bir Kayan64 (binary64) sabitidir; özel değerler `kayan sonsuz`, `kayan eksi sonsuz`, `kayan sayı değil`. `Ondalık` ile örtük karışmaz (T072, K-588).
+- **kayan32**: `kayan32 3,14` bir Kayan32 (binary32) sabitidir; `değerin kayan32 yaklaşığı` Ondalık, TamSayı ya da Kayan64'ü tek yuvarlamayla çevirir (K-588).
+- **kayan64**: `değerin kayan64 yaklaşığı` Ondalık ya da TamSayı değeri en yakın Kayan64'e yuvarlar (K-588).
+- **yaklaşığı**: `değerin kayan64 yaklaşığı` ve `değerin kayan32 yaklaşığı` kayıplı dönüşümdür: tek yuvarlama yapar, eşitlikte çifte gider (K-588).
+- **genişletilmişi**: `darın genişletilmişi` Kayan32 değeri kayıpsız Kayan64 yapar (K-588).
+- **eksilisi**: `değerin eksilisi` Kayan değerin işaretini çevirir; `0,0` için `-0,0` verir (K-588).
+- **küçüğü**: `a ile b nin küçüğü` aynı türden iki Kayan değerin küçüğüdür; biri `sayı değil` ise sonuç `sayı değil`dir (K-588).
+- **büyüğü**: `a ile b nin büyüğü` aynı türden iki Kayan değerin büyüğüdür; biri `sayı değil` ise sonuç `sayı değil`dir (K-588).
+- **sonsuz**: `kayan sonsuz` ve `kayan eksi sonsuz` Kayan özel değerleridir; JSON'a ve onluğa çevrilmez (C037, K-588).
+- **sonluysa**: `değer sonluysa` Kayan değer sonsuz ya da `sayı değil` olmadığında doğrudur (K-588).
+- **işareti**: `değerin işareti eksiyse` Kayan değerin işaret bitini sorar; `-0,0` için doğru, `sayı değil` için yanlıştır (K-588).
+- **eksiyse**: `değerin işareti eksiyse` Kayan değerin işaret bitini sorar (K-588).
 
 ## Çalışan örnekler
 
@@ -925,7 +937,7 @@ deneme başarısızsa
 | T033 | Görev sonucuna erken erişim | Eşzamanlı görev adları `hepsini bekle`den sonra kullanılır (RFC-0011 §1) |
 | T034 | Ağ/süre/sunucu kalıbı tür uyuşmazlığı | Kapı TamSayı, yol/adres Metin, `içinde`/`bekle` Süre ister |
 | T035 | Özyinelemeden önce temel durum yok | Temel durumu üste yaz: önce bir dalda döndür, sonra özyinelemeli adım |
-| T036 | Korumasız Seçenek/Sonuç erişimi | `değeri` ancak `varsa`/`başarılıysa`, `hatası` ancak `başarısızsa` dalında (RFC-0008 §4.2) |
+| T036 | Korumasız Seçenek/Sonuç erişimi | `değeri` ancak `varsa`/`başarılıysa`, `hatası` ancak `başarısızsa` dalında (RFC-0008 §4.2); ad yeniden atanınca yeniden kontrol et (K-558) |
 | T037 | Bir işlemde açık ve çıkarımlı parametre türleri karışık | Bütün parametreleri `<ad> <Tür> olarak al` yaz ya da hepsini çıkarımlı bırak |
 | T038 | Açık parametre türü tanınmadı | Örn. `TamSayı`, `Ondalık listesi`, `Metin sözlüğü` ya da tanımlı bir yapı adı kullan |
 | T039 | Birim/paket işleminin public sözleşmesi eksik | Bütün parametre türlerini ve `<Tür> döndürür` / `değer döndürmez` satırını yaz |
@@ -961,6 +973,8 @@ deneme başarısızsa
 | T069 | ETag DAV rotası dışında ya da bir rotada iki kez yazılıyor | ETag'i DAV rotasının kendi gövdesinde, yanıttan önce bir kez yaz; değer güçlü entity-tag (`"..."`) olmalı, `W/` ve CR/LF içeren değer çalışma zamanında C022 (RFC-0047, ADR-182) |
 | T070 | Makine anahtarı çözücüsü bildirilmemiş, tanımsız ya da salt okuma değil | Proje kipinde `makine_anahtarı_çözücüsü "anahtar_coz" olsun` yaz; işlem tek Metin parametreli (anahtarın SHA-256 özeti), değer döndüren ve durum/web etkisiz olmalı; `özet` ve `kimlik` alanlı sözlük, kayıt yoksa boş sözlük döndürür (K-449, ADR-184) |
 | T071 | Sır yazılıyor, metne katılıyor ya da dosyaya gönderiliyor | Sır değeri içeriğini göstermez. İçerik gerçekten dışarı çıkacaksa açıkça yaz: `anahtarın ifşa edilmiş baytları` (K-460) |
+| T072 | İki farklı sayı türü karıştı; en az biri `Kayan32` ya da `Kayan64` | Kayan türleri `Ondalık`, `TamSayı` ve birbirleriyle örtük karışmaz. Birini açıkça dönüştür: `değerin kayan64 yaklaşığı`, `değerin kayan32 yaklaşığı`, `değerin genişletilmişi` ya da `değerin ondalığını almayı dene` (K-588) |
+| T073 | Kayan sabiti türün en büyük değerini aşıyor | Daha küçük bir sayı yaz, `kayan32` yerine `kayan` kullan ya da sonsuz istiyorsan `kayan sonsuz` yaz (K-588) |
 | C000 | İç tutarlılık hatası; AST/HIR invariant ihlalinde faz ve yapısal düğüm yolu da gösterilir | Derleyici hatasıdır — lütfen bildir |
 | C001 | Değer bulunamadı | (İç duruma yakın; görülmesi beklenmez) |
 | C002 | TamSayı taşması | Değerleri küçült; taşma sessizce sarmalanmaz (RFC-0001 §7) |
@@ -998,6 +1012,8 @@ deneme başarısızsa
 | C034 | Posta kimlik doğrulama ilkeli girdiyi reddetti ya da kamu son ek listesi yok (RFC-0044 B1b/B2b) | DKIM doğrulama ret `Sonuç`unda Hata verisinin `tür` değerine bak: `algoritma_reddedildi` (`rsa-sha1`, RFC 8301), `algoritma_bilinmiyor` (yalnız `rsa-sha256`, `ed25519-sha256`), `anahtar_iptal` (boş `p=`), `anahtar_bozuk` (SPKI/PKCS#1 DER ya da 32 baytlık Ed25519 değil), `anahtar_kısa` (< 1024 bit), `anahtar_uzun` (> 4096 bit), `imza_bozuk` (`b=` base64 değil ya da boyu anahtara uymuyor), `veri_bozuk` (veride CR: satır sonunu `\n` yaz, imza girdisinde CRLF olur). Bunlar DKIM `permerror`dır; imzanın tutmaması ret değil, başarı sözlüğünde `doğrulandı=yanlış` (DKIM `fail`) olarak döner. `kurumsal alanı` proje `kamu_son_ekleri` bildirmeden kullanılırsa yürütme C034 ile durur: listeyi `dns` bildirimiyle birlikte ekle. `dkim gövde özeti` CR içeren gövdede yürütmeyi C034 ile durdurur: kanonik gövdede satır sonunu `\n` yaz (K-390). DKIM imzası (`imzalamayı dene`, K-397) ret `tür` değerleri: `geçersiz` (imza girdisi kâhin önlemini geçmedi: son alan boş `b=` ile biten DKIM-Signature, `v=1`, `bh=` dolu, `h=` `from` içerir, `l=` yok, tek From ve alanı `d=` altında; mesaj nedeni söyler), `anahtar_uyuşmuyor` (`d=`/`s=`/`a=` bildirime uymuyor), `anahtar_bilinmiyor` (ad `dkim_anahtarları`nda yok ya da anahtar yüklenmedi, ör. `dil dene`), `anahtar_dns_uyuşmuyor` ve `anahtar_iptal` (K-413: açılışta DNS'te yayımlanan `p=` uymadığı ya da boş olduğu için anahtar devre dışı; DNS kaydını düzelt, süreci yeniden başlat). Dosyadan gövde özeti (`dosyasının <baş> baytından <kip> kipinde dkim gövde özetini almayı dene`) ret `tür` değerleri: `geçersiz` (kip `simple`/`relaxed` değil ya da baş dosya dışında), `veri_bozuk` (LF'siz CR), `sınır` (gövde 32 MiB üstü), `dosya` (yok, okunamaz ya da izin dışı) |
 | C035 | Kripto ilkeli girdiyi reddetti (RFC-0051 Dilim B–C) | `Hata` verisinin `tür` değerine bak: `uzunluk` (X25519 anahtarı 32 bayt değil, HKDF çıktısı 1–255 bayt dışında, ChaCha20 anahtarı 32 ya da nonce 12 bayt değil, mühürlenecek veri çok büyük), `zayıf_anahtar` (karşı ucun açık anahtarı ortak sır üretmiyor; bağlantıyı reddet), `doğrulama` (mühür açılamadı: anahtar, nonce, ek veri ya da mühür uyuşmuyor; veriyi kullanma). Hata içerik taşımaz (K-460) |
 | C036 | İşlem değer döndürmeden bitti, ama değeri bekleniyordu | Her koşul yolunda değer döndür ya da işlemin sonuna ortak bir `döndür` ekle; `<Tür> döndürür` bildirimi bu durumu derlemede T042 ile yakalar (K-582) |
+| C037 | Sonlu olmayan Kayan değer (`sonsuz`, `sayı değil`) onluğa, tam sayıya ya da JSON'a çevrilemez | Önce `değer sonluysa` ile sına; `ondalığını almayı dene` ve `tam kısmını almayı dene` bu durumu başarısız `Sonuç` olarak verir (K-588) |
+| C038 | Süreçte subnormal sayıları sıfırlayan işlemci kipi açık; program yürütülmedi | Zee'yi başlatan programda "flush to zero" ve "denormals are zero" kiplerini kapat (K-588) |
 | D001 | `olmalı` koşulu tutmadı | Tanı beklenen/bulunan değerleri gösterir; `dil dene` testte raporlar |
 | P001 | `proje.dil` bilinmeyen/tekrarlı alan ya da değer tanımı dışında cümle içeriyor | `proje`, `sürüm`, `morfoloji`, `giriş`, `yetkinlikler`, `ağ_hedefleri`, `yerel_bağımlılıklar`, registry root alanları ve `uzak_bağımlılıklar` alanlarını kullan |
 | P002 | Zorunlu proje alanı eksik | Eksik `proje`, `sürüm` veya `giriş` satırını ekle |
@@ -1056,3 +1072,4 @@ deneme başarısızsa
 - [Kaynak karar kapsamı](../spec/29-test-kapsami.md)
 - [Editör analizi ve isteğe bağlı lint](../spec/30-editor-analizi-ve-lint.md)
 - [31 — DNS sorgusu ve posta kimlik doğrulama](../spec/31-dns-ve-posta-kimlik-dogrulama.md)
+- [32 — İkilik kayan nokta](../spec/32-ikilik-kayan-nokta.md)

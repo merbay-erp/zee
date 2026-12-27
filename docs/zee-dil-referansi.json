@@ -505,6 +505,54 @@
   {
    "kelime": "u32be",
    "aciklama": "Baytlar içinden 4 baytlık işaretsiz, büyük uçlu (ağ sırası) tamsayı okur → Sonuç<TamSayı> (RFC-0050); değer 0..4294967295 aralığındadır, negatife dönmez.\n\n`boy paketin 24 baytından u32be okumayı dene olsun`"
+  },
+  {
+   "kelime": "kayan",
+   "aciklama": "`kayan 3,14` bir Kayan64 (binary64) sabitidir; özel değerler `kayan sonsuz`, `kayan eksi sonsuz`, `kayan sayı değil`. `Ondalık` ile örtük karışmaz (T072, K-588)."
+  },
+  {
+   "kelime": "kayan32",
+   "aciklama": "`kayan32 3,14` bir Kayan32 (binary32) sabitidir; `değerin kayan32 yaklaşığı` Ondalık, TamSayı ya da Kayan64'ü tek yuvarlamayla çevirir (K-588)."
+  },
+  {
+   "kelime": "kayan64",
+   "aciklama": "`değerin kayan64 yaklaşığı` Ondalık ya da TamSayı değeri en yakın Kayan64'e yuvarlar (K-588)."
+  },
+  {
+   "kelime": "yaklaşığı",
+   "aciklama": "`değerin kayan64 yaklaşığı` ve `değerin kayan32 yaklaşığı` kayıplı dönüşümdür: tek yuvarlama yapar, eşitlikte çifte gider (K-588)."
+  },
+  {
+   "kelime": "genişletilmişi",
+   "aciklama": "`darın genişletilmişi` Kayan32 değeri kayıpsız Kayan64 yapar (K-588)."
+  },
+  {
+   "kelime": "eksilisi",
+   "aciklama": "`değerin eksilisi` Kayan değerin işaretini çevirir; `0,0` için `-0,0` verir (K-588)."
+  },
+  {
+   "kelime": "küçüğü",
+   "aciklama": "`a ile b nin küçüğü` aynı türden iki Kayan değerin küçüğüdür; biri `sayı değil` ise sonuç `sayı değil`dir (K-588)."
+  },
+  {
+   "kelime": "büyüğü",
+   "aciklama": "`a ile b nin büyüğü` aynı türden iki Kayan değerin büyüğüdür; biri `sayı değil` ise sonuç `sayı değil`dir (K-588)."
+  },
+  {
+   "kelime": "sonsuz",
+   "aciklama": "`kayan sonsuz` ve `kayan eksi sonsuz` Kayan özel değerleridir; JSON'a ve onluğa çevrilmez (C037, K-588)."
+  },
+  {
+   "kelime": "sonluysa",
+   "aciklama": "`değer sonluysa` Kayan değer sonsuz ya da `sayı değil` olmadığında doğrudur (K-588)."
+  },
+  {
+   "kelime": "işareti",
+   "aciklama": "`değerin işareti eksiyse` Kayan değerin işaret bitini sorar; `-0,0` için doğru, `sayı değil` için yanlıştır (K-588)."
+  },
+  {
+   "kelime": "eksiyse",
+   "aciklama": "`değerin işareti eksiyse` Kayan değerin işaret bitini sorar (K-588)."
   }
  ],
  "ornekler": [
@@ -1195,7 +1243,7 @@
   {
    "kod": "T036",
    "ne_oldu": "Korumasız Seçenek/Sonuç erişimi",
-   "cozum": "`değeri` ancak `varsa`/`başarılıysa`, `hatası` ancak `başarısızsa` dalında (RFC-0008 §4.2)"
+   "cozum": "`değeri` ancak `varsa`/`başarılıysa`, `hatası` ancak `başarısızsa` dalında (RFC-0008 §4.2); ad yeniden atanınca yeniden kontrol et (K-558)"
   },
   {
    "kod": "T037",
@@ -1371,6 +1419,16 @@
    "kod": "T071",
    "ne_oldu": "Sır yazılıyor, metne katılıyor ya da dosyaya gönderiliyor",
    "cozum": "Sır değeri içeriğini göstermez. İçerik gerçekten dışarı çıkacaksa açıkça yaz: `anahtarın ifşa edilmiş baytları` (K-460)"
+  },
+  {
+   "kod": "T072",
+   "ne_oldu": "İki farklı sayı türü karıştı; en az biri `Kayan32` ya da `Kayan64`",
+   "cozum": "Kayan türleri `Ondalık`, `TamSayı` ve birbirleriyle örtük karışmaz. Birini açıkça dönüştür: `değerin kayan64 yaklaşığı`, `değerin kayan32 yaklaşığı`, `değerin genişletilmişi` ya da `değerin ondalığını almayı dene` (K-588)"
+  },
+  {
+   "kod": "T073",
+   "ne_oldu": "Kayan sabiti türün en büyük değerini aşıyor",
+   "cozum": "Daha küçük bir sayı yaz, `kayan32` yerine `kayan` kullan ya da sonsuz istiyorsan `kayan sonsuz` yaz (K-588)"
   },
   {
    "kod": "C000",
@@ -1556,6 +1614,16 @@
    "kod": "C036",
    "ne_oldu": "İşlem değer döndürmeden bitti, ama değeri bekleniyordu",
    "cozum": "Her koşul yolunda değer döndür ya da işlemin sonuna ortak bir `döndür` ekle; `<Tür> döndürür` bildirimi bu durumu derlemede T042 ile yakalar (K-582)"
+  },
+  {
+   "kod": "C037",
+   "ne_oldu": "Sonlu olmayan Kayan değer (`sonsuz`, `sayı değil`) onluğa, tam sayıya ya da JSON'a çevrilemez",
+   "cozum": "Önce `değer sonluysa` ile sına; `ondalığını almayı dene` ve `tam kısmını almayı dene` bu durumu başarısız `Sonuç` olarak verir (K-588)"
+  },
+  {
+   "kod": "C038",
+   "ne_oldu": "Süreçte subnormal sayıları sıfırlayan işlemci kipi açık; program yürütülmedi",
+   "cozum": "Zee'yi başlatan programda \"flush to zero\" ve \"denormals are zero\" kiplerini kapat (K-588)"
   },
   {
    "kod": "D001",
@@ -1802,6 +1870,10 @@
   {
    "dosya": "spec/31-dns-ve-posta-kimlik-dogrulama.md",
    "baslik": "31 — DNS sorgusu ve posta kimlik doğrulama"
+  },
+  {
+   "dosya": "spec/32-ikilik-kayan-nokta.md",
+   "baslik": "32 — İkilik kayan nokta"
   }
  ]
 }

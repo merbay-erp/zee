@@ -120,3 +120,4 @@ dongu-adi-turu	K-590	66a0fb3d29aea0a1d72947d1f6cf65369f1732ca	-	1.4.0-dev	checke
 aralik-adi-turu	K-590	66a0fb3d29aea0a1d72947d1f6cf65369f1732ca	-	1.4.0-dev	checker	compile	T002	3:1:1	1	-	regression/checker/aralik-adi-turu.dil
 soru-yaniti-turu	K-590	66a0fb3d29aea0a1d72947d1f6cf65369f1732ca	-	1.4.0-dev	checker	compile	T002	3:1:1	1	-	regression/checker/soru-yaniti-turu.dil
 adla-rota-adresi	K-589	66a0fb3d29aea0a1d72947d1f6cf65369f1732ca	-	1.4.0-dev	checker	compile	T034	2:1:1	1	-	regression/checker/adla-rota-adresi.dil
+daraltma-yeniden-atama	K-558	8b9f7448ebf02f34bf8a4cdffb816e2c0b1eb4f0	-	1.4.0-dev	checker	compile	T036	10:5:16	1	-	regression/checker/daraltma-yeniden-atama.dil

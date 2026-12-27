@@ -30,6 +30,10 @@ const KORPUS: &[(&str, &str)] = &[
         "bloklar",
         include_str!("../fuzz/corpus/lexer_parser/bloklar.dil"),
     ),
+    (
+        "kayan",
+        include_str!("../fuzz/corpus/lexer_parser/kayan.dil"),
+    ),
 ];
 
 fn hatti_panik_bekcisiyle_calistir(ad: &str, kaynak: &str) {

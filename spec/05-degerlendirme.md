@@ -39,6 +39,8 @@ sürüm semantiği [spec/22](22-deterministik-io-profili.md) içindeki
 - Sonsuz açılımlı Ondalık bölme 34 anlamlı haneye, yarımlar sıfırdan uzağa
   yuvarlanır. Bu tek yuvarlama noktası ve örnekleri spec/16'da tanımlıdır.
 - Yuvarlama: yarımlar sıfırdan uzağa (`2,5 → 3`, `-2,5 → -3`).
+- `Kayan32` ve `Kayan64` bu listenin dışındadır: taşma ve sıfıra bölme hata
+  değildir, yuvarlama eşitlikte çiftedir ([spec/32](32-ikilik-kayan-nokta.md)).
 
 ## Değer semantiği, gezme ve yazma (TANIMLI — K-093)
 

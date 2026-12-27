@@ -69,6 +69,7 @@ pub mod invariant;
 pub mod kalici_dosya;
 #[doc(hidden)]
 pub mod kamu_son_ekleri;
+mod kayan;
 #[doc(hidden)]
 pub mod kaynak_sinirlari;
 #[doc(hidden)]

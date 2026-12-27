@@ -3,7 +3,7 @@ set -euo pipefail
 
 # zeedili.com ilk yayın ve sertifika kapısı (sunucu tarafı, root).
 #
-# Kullanım: yayina-al.sh [<kaynak-dizini>]
+# Kullanım: yayina-al.sh <kaynak-dizini>
 #   ZEE_CF_KIMLIGI   özel certbot Cloudflare kimlik dosyası (zorunlu)
 #   ZEE_ORIGIN_IP    origin adresi, son HTTPS denetimi için (zorunlu)
 #   ZEE_DIL_IKILISI  sürümlü dil ikilisi (ör. /usr/local/lib/zee/dil-<sha7>) ve
@@ -22,7 +22,8 @@ hata() {
 
 [[ "$(id -u)" -eq 0 ]] || hata "root yetkisiyle çalıştırılmalı."
 
-KAYNAK_KOKU="${1:-/tmp/zeedili-release}"
+KAYNAK_KOKU="${1:-}"
+[[ -n "$KAYNAK_KOKU" ]] || hata "kaynak dizini yok: yayina-al.sh <kaynak-dizini>"
 SITE_KOKU="${ZEE_SITE_KOKU:-}"
 SITE_KULLANICI="${ZEE_SITE_KULLANICI:-zeedili}"
 DROPIN="${ZEE_DIL_DROPIN:-/etc/systemd/system/zeedili.service.d/dil.conf}"

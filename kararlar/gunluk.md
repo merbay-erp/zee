@@ -1,5 +1,33 @@
 # Syntax karar günlüğü
 
+## K-558 — Yeniden atama daraltmayı düşürür (27 Aralık 2026)
+
+- spec/04'e göre kullanıcı C008/C009 göremez; daraltılmış ad dalın içinde yeniden
+  atanınca görebiliyordu.
+- Karar: atama daraltmayı düşürür. Döngü gövdesinde atanan adın daraltması gövdenin
+  başında düşer, çünkü atama sonraki turu da etkiler. Kardeş dallar birbirini
+  etkilemez; bir dalda düşen daraltma dallardan sonra da düşüktür.
+- Reddedilen: atanan değerin dolu olup olmadığını izlemek. Tam veri akışı analizi
+  bilinçli olarak yoktur (K-037).
+- C008 ve C009 iç savunma olarak kalır. Yeni sözdizimi ve tanı kodu yoktur; core
+  freeze sınıfı `bugfix`tir.
+
+## K-594 — Site dağıtımı ortak /tmp klasörünü bırakır (27 Aralık 2026)
+
+- Dağıtım betikleri dosyaları sunucuda bilinen adlı bir `/tmp` klasörüne
+  aktarıyor, oradan sudo ile çalıştırıyor ve klasörü bırakıyordu. Aynı sunucuda
+  hesabı olan başka biri klasörü önceden açıp çalışacak betiği değiştirebilirdi.
+- Karar: her koşu `mktemp` ile dağıtım kullanıcısının evinde yeni bir klasör açar
+  ve koşu düşse de siler. `ZEE_UZAK_KOK` ayarı ve sabit varsayılanlar kalktı.
+- Sunucuda kalan son klasör silinmeden önce canlı içerikle birebir aynıydı. Dil ve
+  yayın paketleri etkilenmez (GB-247).
+
+## K-592 — v1.3.0 yayımlandı (27 Aralık 2026)
+
+Beşinci kararlı sürüm yayımlandı; K-498, K-581, K-582, K-584 ve K-586
+değişikliklerini taşır. Kaynak ağacı `1.4.0-dev` serisine döndü. Bu işte dil
+yüzeyinde değişiklik yok.
+
 ## K-590 — Döngü ve soru adının türü (26 Aralık 2026)
 
 Sahip kararı: döngü adı ve `diye sor` cevabının `yanıt` adı dıştaki aynı adın
@@ -11,6 +39,14 @@ uygulanmıyordu. Yeni sözdizimi ve tanı kodu yoktur.
 Sahip kararı: ikisi de tırnak içinde doğrudan yazılır, adla verilirse derleme
 T034 verir. Seçilmeyen: adresi değişkenden okumak, çünkü rotalar değerler
 hesaplanmadan kaydedilir. Yeni sözdizimi ve tanı kodu yoktur.
+
+## K-588 — RFC-0055 Dilim A başladı (26 Aralık 2026)
+
+Sahip kararı: `Kayan32`/`Kayan64` dilimi yerel arka uçla paralel yürür ve
+v1.3.0'a girmez. İlk adım ürün kaydıdır: ürün M, kod adıyla ve iki kaynağından
+küçültülmüş aynayla (F001 çarpım döngüsü, F002 hane büyümesi) kaydedildi.
+Derleyicide değişiklik yoktur; yeni yazımların hiçbiri henüz çalışmaz. Core
+freeze açılmadı, dilim `dogfood-change` olarak girecek.
 
 ## K-587 — v1.3.0 hazırlığı (26 Aralık 2026)
 

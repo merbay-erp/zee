@@ -1,5 +1,25 @@
 # zee — V1 öncesi öncelikli mühendislik backlog'u
 
+## K-558 · 27 Aralık 2026 · Yeniden atama daraltmayı düşürmüyordu
+
+**Kapandı.** `varsa`/`başarılıysa`/`başarısızsa` dalında yeniden atanan adın eski
+kontrolü geçerli sayılıyor, denetimden geçen program C008/C009 verebiliyordu.
+Yeniden atama daraltmayı düşürür; korumasız erişim T036'dır (spec/04). Kanıt:
+`daraltma-yeniden-atama` vakası ve `daraltma_testi`.
+
+## K-594 · 27 Aralık 2026 · Site dağıtımının aktarım klasörü
+
+**Kapandı (K-594).** `dagit.sh` ve `yayina-al.sh` aktarımı bilinen adlı `/tmp`
+klasörü yerine her koşuda yeni açılan, yalnız dağıtım kullanıcısına açık bir
+klasöre yapar ve sonunda siler. Kanıt: `scripts/tests/zeedili-dagitim-test.py`
+(34 sınama). Derleyici ve dil davranışı değişmedi.
+
+## K-592 · 27 Aralık 2026 · v1.3.0 yayımlandı
+
+**Kapandı.** `v1.3.0` (`7e2964ef`) [yayımlandı](https://github.com/merbay-erp/zee/releases/tag/v1.3.0); yayın değişmezdir ve
+yayın sonrası doğrulama geçti. Kanıt [kararlı V1 kaydındadır](kararli-v1-kanitlari.md).
+Geliştirme hattı aynı değişiklikte `1.4.0-dev` serisine döndü (ADR-064).
+
 ## K-590 · 26 Aralık 2026 · Döngü ve soru adının türü
 
 **Düzeltildi, yayımlanmadı.** Döngü adı ve `diye sor` cevabının `yanıt` adı,
@@ -15,7 +35,7 @@ program derleniyor, istek C001 ile 500 alıyordu. Artık T034'tür. Kanıt:
 
 ## K-587 · 26 Aralık 2026 · v1.3.0 hazırlığı
 
-**Açık.** Sahip kararıyla sıradaki kararlı sürüm `v1.3.0`dır. K-498 ile DAV
+**Kapandı (K-592).** Sahip kararıyla sıradaki kararlı sürüm `v1.3.0`dır. K-498 ile DAV
 rotasına zamanlama başlıkları eklendiği için yama değil küçük sürüm seçildi
 ([public API politikası](public-api-politikasi.md)). K-581, K-582, K-584 ve
 K-586 düzeltmeleri de girer. K-581 bazı programların çıktısını değiştirir; göç
@@ -278,6 +298,23 @@ beş `zincir_` vakası üç platformda koşar. İstemci kodu platformdan
 bağımsızdır; eksik olan yalnız Windows'taki ölçümdür. Kapatma yolu sınama
 sunucusunu zincir gönderebilen bir arka uca taşımaktır. Gerekçe ve kaynak
 satırları `compiler/tests/fixtures/http-tls-zincir/README.md` içindedir.
+
+## K-588 · 26 Aralık 2026 · Kayan nokta türleri (RFC-0055 Dilim A, ürün M)
+
+**Dilim A geliştirme hattında; birleştirme v1.3.0 sonrasına bağlı.** Ürün M dogfood kaydına alındı
+([köken](../dogfood/urun-m/KOKEN.md)). Eğitim adımında ağırlığın hane sayısı
+her adımda yaklaşık üç katına çıkıyor; ürün ağırlığı elle yuvarlıyor.
+[RFC-0055](../rfcs/0055-sayisal-altyapi.md) Dilim A buna sabit genişlikli
+`Kayan32` ve `Kayan64` türleriyle yanıt verir.
+
+Kanıt: `dogfood/urun-m/korpus/` (üç vaka), `kayan_testi`, `src/kayan.rs` birim
+testleri (773 IEEE vektörü ve onluk kâhin), [spec/32](../spec/32-ikilik-kayan-nokta.md),
+[ADR-195](../adr/195-ikilik-kayan-nokta.md).
+
+Açık: Linux ve Windows'ta bit eşitliği CI'da görülmedi. C038 kararı
+sınandı; kipi gerçekten açık süreç, `unsafe` istediği için sınanmadı. Kayan listede değerle arama ve silme kapalı.
+Ürün kendi kodunu taşımadı. Dilim B ve sonrası başlamadı. v1.3.0 kapsamına
+girmez.
 
 ## K-545 · 24 Aralık 2026 · SMTP teslim sonucu (ürün L)
 

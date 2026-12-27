@@ -19,10 +19,12 @@ mod baytlar;
 mod cagri;
 mod cikarim;
 mod cumle;
+mod daraltma;
 mod donus;
 mod etki;
 mod ifade;
 mod ipucu;
+mod kayan;
 mod kaynak;
 mod sembol;
 mod sir;
@@ -31,14 +33,14 @@ mod turler;
 mod yetkinlik;
 
 use self::akis::{
-    ayri_akista, bekleyen_gorev_olmadigini_denetle, daraltma_cikar, daraltma_cikar_geri,
-    daraltma_ekle, gezilen_hedefi_denetle, gezilen_koleksiyonu_degistirme_tanisi,
-    gorev_kapsami_tanisi, nesne_adi,
+    ayri_akista, bekleyen_gorev_olmadigini_denetle, daraltma_cikar, daraltma_ekle,
+    gezilen_hedefi_denetle, gezilen_koleksiyonu_degistirme_tanisi, gorev_kapsami_tanisi, nesne_adi,
 };
 use self::baglam::{Baglam, Imza, ImzaKaydi};
 use self::cagri::cagri_denetle;
 use self::cikarim::{cagri_turlerini_birlestir, cikarim_onbilgisi, ondalik_yazimi};
 use self::cumle::blok_denetle;
+use self::daraltma::{dal_denetle, daraltmayi_dusur, dongu_oncesi_dusur, Daraltmalar};
 use self::donus::{blok_kesin_sonlanir, donusleri_birlestir, donusleri_sarmala};
 use self::ifade::{hir_ifadesi_kaydet, ifade_denetle};
 pub use self::sembol::ad_cozumle;

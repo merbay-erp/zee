@@ -39,6 +39,7 @@ pub(super) fn blok_denetle(
     let giriste_bekleyenler = baglam.bekleyen_gorevler.clone();
     let mut acik_gorev_satiri = None;
     for cumle in cumleler.iter_mut() {
+        kayan::alan_atamasini_coz(cumle, ortam);
         let sonuc = (|| -> Result<(), Tani> {
             match cumle {
                 Cumle::Yaz { deger, satir } => {
@@ -80,6 +81,7 @@ pub(super) fn blok_denetle(
                         if let Some(uzlasi) = bos_koleksiyon_uzlasi(eski, &tur) {
                             tur = uzlasi;
                         } else if *eski != tur {
+                            kayan::karisimi_reddet(eski, &tur, satir)?;
                             return Err(Tani::yeni(
                                 "T002",
                                 format!(
@@ -114,6 +116,7 @@ pub(super) fn blok_denetle(
                         crate::hir::HirKaynakAraligi::kesin(satir, *sutun, *uzunluk)
                             .ok_or_else(|| hir_kaynak_hatasi(satir))?;
                     sembol_yazimi_kaydet(baglam, kimlik, ad, kaynak_araligi);
+                    daraltmayi_dusur(baglam, ad);
                 }
                 Cumle::KezTekrarla { adet, govde, satir } => {
                     let satir = *satir;
@@ -127,6 +130,7 @@ pub(super) fn blok_denetle(
                             1,
                         ));
                     }
+                    dongu_oncesi_dusur(govde, ortam, baglam);
                     let kapsam = kapsam_baslat(ortam);
                     blok_denetle(govde, ortam, baglam)?;
                     kapsam_bitir(ortam, &kapsam);
@@ -151,6 +155,7 @@ pub(super) fn blok_denetle(
                             ));
                         }
                     }
+                    dongu_oncesi_dusur(govde, ortam, baglam);
                     // Döngü değişkeni gövde kapsamındadır ve gövdeyle ölür (RFC-0004).
                     let kapsam = kapsam_baslat(ortam);
                     adlar::dongu_adini_bagla(ad, Tur::TamSayi, (satir, 1, 1), ortam, baglam)?;
@@ -168,6 +173,8 @@ pub(super) fn blok_denetle(
                     satir,
                 } => {
                     let satir = *satir;
+                    // Koşul her turda yeniden okunur.
+                    dongu_oncesi_dusur(govde, ortam, baglam);
                     let tur = ifade_denetle(kosul, ortam, baglam, satir)?;
                     if tur != Tur::Mantiksal {
                         return Err(Tani::yeni(
@@ -189,6 +196,8 @@ pub(super) fn blok_denetle(
                 } => {
                     let satir = *satir;
                     let mut son_kol_daraltmasi: Option<(u8, String)> = None;
+                    let giris = Daraltmalar::al(baglam);
+                    let mut cikis = giris.clone();
                     for kol in kollar.iter_mut() {
                         let tur = ifade_denetle(&mut kol.kosul, ortam, baglam, satir)?;
                         if tur != Tur::Mantiksal {
@@ -203,15 +212,13 @@ pub(super) fn blok_denetle(
                         // Daraltma çıkarımı (RFC-0008 §4.2).
                         let daraltma = daraltma_cikar(&kol.kosul);
                         son_kol_daraltmasi = daraltma.clone();
-                        if let Some((tur_kodu, ad)) = &daraltma {
-                            daraltma_ekle(baglam, *tur_kodu, ad);
-                        }
                         let kapsam = kapsam_baslat(ortam);
-                        let sonuc = blok_denetle(&mut kol.govde, ortam, baglam);
-                        if let Some((tur_kodu, ad)) = &daraltma {
-                            daraltma_cikar_geri(baglam, *tur_kodu, ad);
-                        }
-                        sonuc?;
+                        dal_denetle(&giris, &mut cikis, baglam, |baglam| {
+                            if let Some((tur_kodu, ad)) = &daraltma {
+                                daraltma_ekle(baglam, *tur_kodu, ad);
+                            }
+                            blok_denetle(&mut kol.govde, ortam, baglam)
+                        })?;
                         kapsam_bitir(ortam, &kapsam);
                     }
                     if let Some(blok) = degilse {
@@ -226,17 +233,16 @@ pub(super) fn blok_denetle(
                                 _ => None,
                             },
                         );
-                        if let Some((tur_kodu, ad)) = &ters {
-                            daraltma_ekle(baglam, *tur_kodu, ad);
-                        }
                         let kapsam = kapsam_baslat(ortam);
-                        let sonuc = blok_denetle(blok, ortam, baglam);
-                        if let Some((tur_kodu, ad)) = &ters {
-                            daraltma_cikar_geri(baglam, *tur_kodu, ad);
-                        }
-                        sonuc?;
+                        dal_denetle(&giris, &mut cikis, baglam, |baglam| {
+                            if let Some((tur_kodu, ad)) = &ters {
+                                daraltma_ekle(baglam, *tur_kodu, ad);
+                            }
+                            blok_denetle(blok, ortam, baglam)
+                        })?;
                         kapsam_bitir(ortam, &kapsam);
                     }
+                    cikis.yukle(baglam);
                 }
                 Cumle::Ekle {
                     hedef,
@@ -276,6 +282,7 @@ pub(super) fn blok_denetle(
                     };
                     let deger_tur = ifade_denetle(deger, ortam, baglam, satir)?;
                     if deger_tur != oge.ture() {
+                        kayan::karisimi_reddet(&oge.ture(), &deger_tur, satir)?;
                         return Err(Tani::yeni(
                             "T011",
                             format!("{} listesine {} eklenemez.", oge.adi(), deger_tur.adi()),
@@ -384,6 +391,7 @@ pub(super) fn blok_denetle(
                     if kaynak_adi == *ad || baglam.gezilen_koleksiyonlar.contains(&kaynak_adi) {
                         return Err(gezilen_koleksiyonu_degistirme_tanisi(&kaynak_adi, satir));
                     }
+                    dongu_oncesi_dusur(govde, ortam, baglam);
                     let kapsam = kapsam_baslat(ortam);
                     let konum = (satir, *ad_sutun, *ad_uzunluk);
                     adlar::dongu_adini_bagla(ad, oge_turu, konum, ortam, baglam)?;
@@ -462,6 +470,7 @@ pub(super) fn blok_denetle(
                     gezilen_hedefi_denetle(kap, baglam, satir)?;
                     let kap_turu = ifade_denetle(kap, ortam, baglam, satir)?;
                     let deger_turu = ifade_denetle(deger, ortam, baglam, satir)?;
+                    kayan::degerle_silmeyi_reddet(&kap_turu, satir)?;
                     match kap_turu {
                         Tur::Liste(oge) if oge != VeriTuru::Bilinmeyen => {
                             if deger_turu != oge.ture() {
@@ -598,6 +607,7 @@ pub(super) fn blok_denetle(
                             .ok_or_else(|| hir_kaynak_hatasi(*gorev_satiri))?;
                         sembol_yazimi_kaydet(baglam, kimlik, ad, kaynak_araligi);
                         baglam.bekleyen_gorevler.insert(ad.clone());
+                        daraltmayi_dusur(baglam, ad);
                     }
                 }
                 Cumle::HepsiniBekle { satir } => {
@@ -673,7 +683,7 @@ pub(super) fn blok_denetle(
                     let satir = *satir;
                     let konu_turu = ifade_denetle(konu, ortam, baglam, satir)?;
                     if konu_turu.veri_turu().is_none()
-                        || matches!(konu_turu, Tur::Baytlar | Tur::Sir)
+                        || matches!(konu_turu, Tur::Baytlar | Tur::Sir | Tur::Kayan(_))
                     {
                         return Err(Tani::yeni(
                             "T026",
@@ -686,6 +696,8 @@ pub(super) fn blok_denetle(
                             1,
                         ));
                     }
+                    let giris = Daraltmalar::al(baglam);
+                    let mut cikis = giris.clone();
                     for (deger, govde) in kollar.iter_mut() {
                         let kol_turu = ifade_denetle(deger, ortam, baglam, satir)?;
                         if kol_turu != konu_turu {
@@ -703,14 +715,19 @@ pub(super) fn blok_denetle(
                         ));
                         }
                         let kapsam = kapsam_baslat(ortam);
-                        blok_denetle(govde, ortam, baglam)?;
+                        dal_denetle(&giris, &mut cikis, baglam, |baglam| {
+                            blok_denetle(govde, ortam, baglam)
+                        })?;
                         kapsam_bitir(ortam, &kapsam);
                     }
                     if let Some(blok) = degilse {
                         let kapsam = kapsam_baslat(ortam);
-                        blok_denetle(blok, ortam, baglam)?;
+                        dal_denetle(&giris, &mut cikis, baglam, |baglam| {
+                            blok_denetle(blok, ortam, baglam)
+                        })?;
                         kapsam_bitir(ortam, &kapsam);
                     }
+                    cikis.yukle(baglam);
                 }
                 Cumle::IslemTanimi(islem) => {
                     // Hoist sonrası burada görünmemeli.
@@ -774,6 +791,7 @@ pub(super) fn blok_denetle(
                     alan,
                     deger,
                     satir,
+                    ..
                 } => {
                     let satir = *satir;
                     let nesne_turu = ifade_denetle(nesne, ortam, baglam, satir)?;
@@ -806,6 +824,7 @@ pub(super) fn blok_denetle(
                         })?;
                     let deger_turu = ifade_denetle(deger, ortam, baglam, satir)?;
                     if deger_turu != beklenen {
+                        kayan::karisimi_reddet(&beklenen, &deger_turu, satir)?;
                         return Err(Tani::yeni(
                             "T028",
                             format!(
@@ -937,31 +956,12 @@ pub(super) fn blok_denetle(
                     satir,
                 } => {
                     let satir = *satir;
-                    let mut ondalik_var = false;
-                    for taraf in [&mut *pay, &mut *payda] {
-                        let tur = ifade_denetle(taraf, ortam, baglam, satir)?;
-                        if !tur.sayisal() {
-                            return Err(Tani::yeni(
-                                "T008",
-                                format!(
-                                    "Bölme sayılar arasında yapılır; burada {} var.",
-                                    tur.adi()
-                                ),
-                                satir,
-                                1,
-                                1,
-                            ));
-                        }
-                        ondalik_var |= tur == Tur::Ondalik;
-                    }
-                    // İki TamSayı → tam bölme (mevcut davranış); Ondalık karışımı → Ondalık.
-                    let sonuc_turu = if ondalik_var {
-                        Tur::Ondalik
-                    } else {
-                        Tur::TamSayi
-                    };
+                    let pay_turu = ifade_denetle(pay, ortam, baglam, satir)?;
+                    let payda_turu = ifade_denetle(payda, ortam, baglam, satir)?;
+                    let sonuc_turu = kayan::bolum_turu(pay_turu, payda_turu, satir)?;
                     if let Some(eski) = ortam.get(hedef.as_str()) {
                         if *eski != sonuc_turu {
+                            kayan::karisimi_reddet(eski, &sonuc_turu, satir)?;
                             return Err(Tani::yeni(
                                 "T002",
                                 format!(
@@ -1134,7 +1134,7 @@ pub(super) fn blok_denetle(
                     let satir = *satir;
                     let hedef_tur = ifade_denetle(ifade, ortam, baglam, satir)?;
                     artirma_hedefini_denetle(ifade, satir)?;
-                    if !hedef_tur.sayisal() {
+                    if !kayan::sayi_mi(&hedef_tur) {
                         return Err(Tani::yeni(
                             "T006",
                             format!(
@@ -1147,7 +1147,8 @@ pub(super) fn blok_denetle(
                         ));
                     }
                     let miktar_tur = ifade_denetle(miktar, ortam, baglam, satir)?;
-                    if !miktar_tur.sayisal() {
+                    kayan::karisimi_reddet(&hedef_tur, &miktar_tur, satir)?;
+                    if !miktar_tur.sayisal() && hedef_tur != miktar_tur {
                         return Err(Tani::yeni(
                             "T006",
                             format!(
