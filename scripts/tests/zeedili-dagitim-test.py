@@ -23,6 +23,7 @@ SITE = ROOT / "dogfood/zeedili-com"
 DAGIT = SITE / "scripts/dagit.sh"
 KUR = SITE / "deploy/sunucu-kur.sh"
 DEPLOY = SITE / "deploy"
+UZAK = SITE / "scripts/uzak-klasor.sh"
 BAYRAKLAR = ("çalıştır --web-proxy https://zeedili.com --web-worker-port 8126 "
              "--web-isci-sayisi 4 --web-systemd-soketi {site}")
 JSON_LD = '{"@type":"SoftwareApplication","softwareVersion":"9.9.9"}'
@@ -223,6 +224,13 @@ class SunucuKur(unittest.TestCase):
         self.assertFalse(o.yedek.exists())
         self.assertEqual((o.site / "proje.dil").read_text(), "eski\n")
 
+    def test_kaynak_dizini_verilmezse_hicbir_sey_degismeden_red(self):
+        o = self.ortam()
+        r = o.kur("--zaman", ZAMAN)
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("kaynak dizini yok", r.stderr)
+        self.assertFalse(o.yedek.exists())
+
     def test_gecersiz_zaman_reddedilir(self):
         o = self.ortam()
         r = o.kur("--kuru", "--zaman", "../x", str(o.kaynak))
@@ -344,7 +352,8 @@ exec bash -c "$1"
     def test_kuru_arguman_hostla_sunucu_onkosullarini_okur_aktarmaz(self):
         r = self.dagit("--kuru", "ornek-host")
         self.assertEqual(r.returncode, 0, r.stderr + r.stdout)
-        self.assertIn("ornek-host:/tmp/zeedili-release/", r.stdout)
+        self.assertIn("ornek-host:<yeni-klasör>/", r.stdout)
+        self.assertNotIn("mktemp", self.o.komutlar())
         self.assertIn(f"dil ikilisi (drop-in {self.o.dropin}): {self.o.dil}", r.stdout)
         self.assertIn("hiçbir şey değiştirilmedi", r.stdout)
         k = self.o.komutlar()
@@ -366,11 +375,67 @@ exec bash -c "$1"
         self.assertIn("sunucu önkoşulları sağlanmıyor", r.stderr)
 
 
+class UzakKlasor(unittest.TestCase):
+    """Aktarım klasörü: tahmin edilemez, yalnız sahibine açık, sonunda silinir."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.kok = Path(self.tmp.name).resolve()
+        self.ev = self.kok / "ev"
+        self.ev.mkdir()
+        self.gunluk = self.kok / "ssh.log"
+        yaz(self.kok / "bin/ssh", f"""#!/usr/bin/env bash
+echo "$*" >>'{self.gunluk}'
+shift
+[[ -n "${{SAHTE_YOL:-}}" && "$1" == *mktemp* ]] && {{ printf '%s\\n' "$SAHTE_YOL"; exit 0; }}
+HOME='{self.ev}' exec bash -c "$1"
+""", True)
+
+    def kos(self, govde, **ek):
+        env = dict(os.environ, PATH=f"{self.kok / 'bin'}:{os.environ['PATH']}", **ek)
+        return subprocess.run(["bash", "-c", f"set -euo pipefail\nsource '{UZAK}'\n{govde}"],
+                              env=env, capture_output=True, text=True, timeout=60)
+
+    def test_klasor_yalniz_sahibine_acik_ve_her_kosuda_farkli(self):
+        r = self.kos('uzak_klasor_ac h; echo "$UZAK_KOK"; uzak_klasor_ac h; echo "$UZAK_KOK"')
+        self.assertEqual(r.returncode, 0, r.stderr)
+        yollar = [Path(y) for y in r.stdout.split()]
+        self.assertEqual(len(set(yollar)), 2)
+        for yol in yollar:
+            self.assertEqual(yol.parent, self.ev)
+            self.assertEqual(stat.S_IMODE(yol.stat().st_mode), 0o700)
+
+    def test_kosu_dusse_de_klasor_silinir_ve_cikis_kodu_korunur(self):
+        for kod in (0, 3):
+            r = self.kos(f'uzak_klasor_ac h; trap uzak_klasor_sil EXIT\n'
+                         f'touch "$UZAK_KOK/betik"; exit {kod}')
+            self.assertEqual(r.returncode, kod, r.stderr)
+            self.assertEqual(list(self.ev.iterdir()), [])
+
+    def test_beklenmeyen_yol_kabul_edilmez_ve_silinmez(self):
+        for yol in ("/", "/tmp/zeedili-release", "", "/ev/../.zeedili-aktarim.AAAAAAAA",
+                    "/ev/.zeedili-aktarim.A'; id '"):
+            with self.subTest(yol=yol):
+                self.gunluk.write_text("", encoding="utf-8")
+                r = self.kos("trap uzak_klasor_sil EXIT; uzak_klasor_ac h", SAHTE_YOL=yol or " ")
+                self.assertNotEqual(r.returncode, 0)
+                self.assertNotIn("rm -rf", self.gunluk.read_text(encoding="utf-8"))
+
+    def test_iki_betik_de_ortak_klasoru_kullanir_ve_tmp_yolu_yok(self):
+        for betik in (DAGIT, SITE / "scripts/yayina-al.sh"):
+            metin = betik.read_text(encoding="utf-8")
+            self.assertLess(metin.index("uzak_klasor_ac "), metin.index("trap uzak_klasor_sil EXIT"))
+            self.assertLess(metin.index("trap uzak_klasor_sil EXIT"), metin.index("\nrsync -az"))
+        for yol in [*DEPLOY.iterdir(), *(SITE / "scripts").glob("*.sh"), SITE / "README.md"]:
+            self.assertNotIn("/tmp/zeedili", yol.read_text(encoding="utf-8"), yol)
+
+
 class Statik(unittest.TestCase):
     def test_shellcheck(self):
         if shutil.which("shellcheck") is None:
             self.skipTest("shellcheck yok")
-        betikler = sorted(map(str, [*DEPLOY.glob("*.sh"), DAGIT, SITE / "scripts/yayina-al.sh"]))
+        betikler = sorted(map(str, [*DEPLOY.glob("*.sh"), DAGIT, UZAK, SITE / "scripts/yayina-al.sh"]))
         r = subprocess.run(["shellcheck", *betikler], capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
 
