@@ -38,6 +38,7 @@ pub(super) fn blok_denetle(
     let giriste_bekleyenler = baglam.bekleyen_gorevler.clone();
     let mut acik_gorev_satiri = None;
     for cumle in cumleler.iter_mut() {
+        kayan::alan_atamasini_coz(cumle, ortam);
         let sonuc = (|| -> Result<(), Tani> {
             match cumle {
                 Cumle::Yaz { deger, satir } => {
@@ -79,6 +80,7 @@ pub(super) fn blok_denetle(
                         if let Some(uzlasi) = bos_koleksiyon_uzlasi(eski, &tur) {
                             tur = uzlasi;
                         } else if *eski != tur {
+                            kayan::karisimi_reddet(eski, &tur, satir)?;
                             return Err(Tani::yeni(
                                 "T002",
                                 format!(
@@ -278,6 +280,7 @@ pub(super) fn blok_denetle(
                     };
                     let deger_tur = ifade_denetle(deger, ortam, baglam, satir)?;
                     if deger_tur != oge.ture() {
+                        kayan::karisimi_reddet(&oge.ture(), &deger_tur, satir)?;
                         return Err(Tani::yeni(
                             "T011",
                             format!("{} listesine {} eklenemez.", oge.adi(), deger_tur.adi()),
@@ -465,6 +468,7 @@ pub(super) fn blok_denetle(
                     gezilen_hedefi_denetle(kap, baglam, satir)?;
                     let kap_turu = ifade_denetle(kap, ortam, baglam, satir)?;
                     let deger_turu = ifade_denetle(deger, ortam, baglam, satir)?;
+                    kayan::degerle_silmeyi_reddet(&kap_turu, satir)?;
                     match kap_turu {
                         Tur::Liste(oge) if oge != VeriTuru::Bilinmeyen => {
                             if deger_turu != oge.ture() {
@@ -677,7 +681,7 @@ pub(super) fn blok_denetle(
                     let satir = *satir;
                     let konu_turu = ifade_denetle(konu, ortam, baglam, satir)?;
                     if konu_turu.veri_turu().is_none()
-                        || matches!(konu_turu, Tur::Baytlar | Tur::Sir)
+                        || matches!(konu_turu, Tur::Baytlar | Tur::Sir | Tur::Kayan(_))
                     {
                         return Err(Tani::yeni(
                             "T026",
@@ -778,6 +782,7 @@ pub(super) fn blok_denetle(
                     alan,
                     deger,
                     satir,
+                    ..
                 } => {
                     let satir = *satir;
                     let nesne_turu = ifade_denetle(nesne, ortam, baglam, satir)?;
@@ -810,6 +815,7 @@ pub(super) fn blok_denetle(
                         })?;
                     let deger_turu = ifade_denetle(deger, ortam, baglam, satir)?;
                     if deger_turu != beklenen {
+                        kayan::karisimi_reddet(&beklenen, &deger_turu, satir)?;
                         return Err(Tani::yeni(
                             "T028",
                             format!(
@@ -941,31 +947,12 @@ pub(super) fn blok_denetle(
                     satir,
                 } => {
                     let satir = *satir;
-                    let mut ondalik_var = false;
-                    for taraf in [&mut *pay, &mut *payda] {
-                        let tur = ifade_denetle(taraf, ortam, baglam, satir)?;
-                        if !tur.sayisal() {
-                            return Err(Tani::yeni(
-                                "T008",
-                                format!(
-                                    "Bölme sayılar arasında yapılır; burada {} var.",
-                                    tur.adi()
-                                ),
-                                satir,
-                                1,
-                                1,
-                            ));
-                        }
-                        ondalik_var |= tur == Tur::Ondalik;
-                    }
-                    // İki TamSayı → tam bölme (mevcut davranış); Ondalık karışımı → Ondalık.
-                    let sonuc_turu = if ondalik_var {
-                        Tur::Ondalik
-                    } else {
-                        Tur::TamSayi
-                    };
+                    let pay_turu = ifade_denetle(pay, ortam, baglam, satir)?;
+                    let payda_turu = ifade_denetle(payda, ortam, baglam, satir)?;
+                    let sonuc_turu = kayan::bolum_turu(pay_turu, payda_turu, satir)?;
                     if let Some(eski) = ortam.get(hedef.as_str()) {
                         if *eski != sonuc_turu {
+                            kayan::karisimi_reddet(eski, &sonuc_turu, satir)?;
                             return Err(Tani::yeni(
                                 "T002",
                                 format!(
@@ -1138,7 +1125,7 @@ pub(super) fn blok_denetle(
                     let satir = *satir;
                     let hedef_tur = ifade_denetle(ifade, ortam, baglam, satir)?;
                     artirma_hedefini_denetle(ifade, satir)?;
-                    if !hedef_tur.sayisal() {
+                    if !kayan::sayi_mi(&hedef_tur) {
                         return Err(Tani::yeni(
                             "T006",
                             format!(
@@ -1151,7 +1138,8 @@ pub(super) fn blok_denetle(
                         ));
                     }
                     let miktar_tur = ifade_denetle(miktar, ortam, baglam, satir)?;
-                    if !miktar_tur.sayisal() {
+                    kayan::karisimi_reddet(&hedef_tur, &miktar_tur, satir)?;
+                    if !miktar_tur.sayisal() && hedef_tur != miktar_tur {
                         return Err(Tani::yeni(
                             "T006",
                             format!(

@@ -372,6 +372,10 @@ yazma, dosyada 1 MiB pencere ve atomik yeni hedef uygulandı.
 TCP ve TLS üzerinde geçici dosya açmadan çalışır. Ürünün kendi deposunda
 geçiş ve performans ölçümü halen açıktır.
 
+K-588 ile `Kayan32` ve `Kayan64` geliştirme hattında açıldı
+([spec/32](../spec/32-ikilik-kayan-nokta.md)). Tipli diziler, matematik
+işlevleri ve üreteç (RFC-0055 Dilim B ve sonrası) başlamadı.
+
 Giden teslimin ağ tarafı **gerçekleşti**: K-397
 ([ADR-173](../adr/173-giden-tcp-ve-istemci-starttls.md),
 [RFC-0044](../rfcs/0044-dns-posta-kimlik-dogrulama-ve-teslim-guvenligi.md)

@@ -80,6 +80,7 @@ pub fn test_calistir_baglanmis(
     test: &crate::agac::Test,
     io: &mut dyn GirdiCikti,
 ) -> Result<(), Tani> {
+    super::kayan::kipi_denetle()?;
     let _butce = CalistirmaButcesiNobetcisi::yeni();
     let mut ortam: HashMap<String, Deger> = HashMap::new();
     match blok_calistir(

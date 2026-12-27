@@ -67,10 +67,12 @@ fn ifade_denetle_ic(
     baglam: &mut Baglam,
     satir: usize,
 ) -> Result<Tur, Tani> {
+    kayan::kayan_okumasina_cevir(ifade, ortam, baglam, satir)?;
     match ifade.turu_mut() {
         Ifade::MetinSabiti(_) => Ok(Tur::Metin),
         Ifade::SayiSabiti(_) => Ok(Tur::TamSayi),
         Ifade::OndalikSabiti { .. } => Ok(Tur::Ondalik),
+        Ifade::KayanSabiti { yazim, genislik } => kayan::sabit_turu(yazim, *genislik, satir),
         Ifade::MantiksalSabiti(_) => Ok(Tur::Mantiksal),
         Ifade::Intrinsic { kimlik, argumanlar } => {
             let Some(tanim) = intrinsic::tanim(kimlik) else {
@@ -139,6 +141,7 @@ fn ifade_denetle_ic(
                         if sayisal_karisim {
                             oge_turu = Some(VeriTuru::Ondalik);
                         } else {
+                            kayan::karisimi_reddet(&onceki.ture(), &tur, satir)?;
                             return Err(Tani::yeni(
                                 "T011",
                                 "Bir listenin bütün öğeleri aynı türden olmalı.".into(),
@@ -167,6 +170,9 @@ fn ifade_denetle_ic(
                     ast_donusum::ozelligi_alana_donustur(ifade, alan, satir)?;
                     return ifade_denetle(ifade, ortam, baglam, satir);
                 }
+            }
+            if let Some(sonuc) = kayan::ozellik_turu(ozellik, &tur, satir) {
+                return sonuc;
             }
             match (ozellik, tur) {
                 (Ozellik::Adet, Tur::Liste(_)) => Ok(Tur::TamSayi),
@@ -821,6 +827,10 @@ fn ifade_denetle_ic(
             let sol_tur = ifade_denetle(sol, ortam, baglam, satir)?;
             let sag_tur = ifade_denetle(sag, ortam, baglam, satir)?;
             let esitlik = *islec == Islec::Esit;
+            kayan::karisimi_reddet(&sol_tur, &sag_tur, satir)?;
+            if matches!(sol_tur, Tur::Kayan(_)) && sol_tur == sag_tur {
+                return Ok(Tur::Mantiksal);
+            }
             let iki_sure = sol_tur == Tur::Sure && sag_tur == Tur::Sure;
             if !esitlik && !iki_sure && (!sol_tur.sayisal() || !sag_tur.sayisal()) {
                 let sorunlu = if !sol_tur.sayisal() { sol_tur } else { sag_tur };
@@ -924,6 +934,10 @@ fn ifade_denetle_ic(
             {
                 let sol_on = ifade_denetle(sol, ortam, baglam, satir)?;
                 let sag_on = ifade_denetle(sag, ortam, baglam, satir)?;
+                kayan::karisimi_reddet(&sol_on, &sag_on, satir)?;
+                if let Some(tur) = kayan::aritmetik_turu(islec, &sol_on, &sag_on, satir)? {
+                    return Ok(tur);
+                }
                 if sol_on == Tur::Sure || sag_on == Tur::Sure {
                     if sol_on != Tur::Sure || sag_on != Tur::Sure {
                         return Err(Tani::yeni(
@@ -1009,20 +1023,7 @@ fn ifade_denetle_ic(
             Ok(Tur::Sonuc(VeriTuru::TamSayi))
         }
         Ifade::OndaligiDene(ic) => {
-            let tur = ifade_denetle(ic, ortam, baglam, satir)?;
-            if tur != Tur::Metin {
-                return Err(Tani::yeni(
-                    "T009",
-                    format!(
-                        "\"almayı dene\" kalıbı Metin ister; burada {} var.",
-                        tur.adi()
-                    ),
-                    satir,
-                    1,
-                    1,
-                ));
-            }
-            Ok(Tur::Sonuc(VeriTuru::Ondalik))
+            kayan::ondaligi_dene_turu(&ifade_denetle(ic, ortam, baglam, satir)?, satir)
         }
         Ifade::Ondaligi(ic) => {
             let tur = ifade_denetle(ic, ortam, baglam, satir)?;

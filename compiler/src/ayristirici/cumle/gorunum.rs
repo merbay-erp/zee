@@ -66,7 +66,9 @@ impl Ayristirici {
                 }
                 _ => {
                     let tokenlar = self.satir_oku();
-                    let mut dugum = gorunum_dugumu_kur(tokenlar)?;
+                    let mut dugum = crate::ayristirici::kayan::kayanla_oku(&tokenlar, |t| {
+                        gorunum_dugumu_kur(t.to_vec())
+                    })?;
                     if let TokenTur::Girinti = self.bak().tur {
                         self.ilerle();
                         self.derinlik += 1;

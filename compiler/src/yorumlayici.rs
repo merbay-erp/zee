@@ -4,6 +4,7 @@
 //! döner; CLI bunu ekrana basar, testler doğrudan karşılaştırır.
 
 mod anlasma;
+mod aritmetik;
 mod baglanti;
 mod baytlar;
 mod sir;
@@ -24,6 +25,7 @@ mod io_izi_web;
 mod io_profili;
 mod istek_gunlugu;
 mod istek_siniri;
+mod kayan;
 mod kaynak;
 mod kendine_ekleme;
 mod kimlik_iletisim;
@@ -77,6 +79,7 @@ use self::web_istek::web_istegini_calistir;
 pub use self::yetkinlik::{GuvenliIo, PolitikaliIo};
 /// Hermetik adaptörün kabul ettiği proje oturum ayarı (K-330); `dil dene` girişi.
 pub use crate::web_guvenligi::OturumAyari;
+use aritmetik::sayisal_islem;
 
 use crate::agac::{
     AritmetikIslec, Cumle, DavYanitBasligi, HttpYontemi, Ifade, Islec, IslemTuru, Ozellik, Program,
@@ -754,6 +757,8 @@ pub enum Deger {
     /// Onluk tam değer: keyfî uzunlukta katsayı/ölçek; hep normalize saklanır.
     /// Box, büyük çekirdeğin çalışma zamanı değer çerçevesini şişirmesini önler.
     Ondalik(Box<Ondalik>),
+    /// IEEE 754 değeri (K-588); eşitliği IEEE'dir, `sayı değil` kendine eşit değildir.
+    Kayan(crate::kayan::Kayan),
     Metin(String),
     Mantiksal(bool),
     Liste(Vec<Deger>),
@@ -897,6 +902,7 @@ fn calistir_program_kodla_ic(
     program: CalistirmaProgrami<'_>,
     io: &mut dyn GirdiCikti,
 ) -> Result<i64, Tani> {
+    kayan::kipi_denetle()?;
     let _butce = CalistirmaButcesiNobetcisi::yeni();
     let kodu = |tani: &Tani| tani.mesaj.parse::<i64>().unwrap_or(0);
     let istegi_tamamla = |io: &mut dyn GirdiCikti| {
@@ -989,6 +995,7 @@ pub fn test_calistir(
     test: &crate::agac::Test,
     io: &mut dyn GirdiCikti,
 ) -> Result<(), Tani> {
+    kayan::kipi_denetle()?;
     let _butce = CalistirmaButcesiNobetcisi::yeni();
     let mut ortam: HashMap<String, Deger> = HashMap::new();
     match blok_calistir(
@@ -1705,67 +1712,6 @@ fn parametre_degerini_genislet(deger: Deger, tur_yazimi: Option<&str>) -> Deger 
         },
         (_, deger) => deger,
     }
-}
-
-/// Genitif aritmetiğin sayısal çekirdeği: iki TamSayı → TamSayı (tam bölme);
-/// Ondalık karışımı → keyfî hassasiyetli Ondalık. Sonlu bölüm tamdır; sonsuz
-/// açılım yalnız Ondalık çekirdeğinin açık 34 anlamlı hane kuralıyla yuvarlanır.
-fn sayisal_islem(
-    islec: &AritmetikIslec,
-    sol: &Deger,
-    sag: &Deger,
-    satir: usize,
-) -> Result<Deger, Tani> {
-    // Süre + Süre (checker yalnız topla/çıkar bırakır).
-    if let (Deger::Sure { milisaniye: a }, Deger::Sure { milisaniye: b }) = (sol, sag) {
-        let sonuc = match islec {
-            AritmetikIslec::Topla => a.checked_add(*b),
-            AritmetikIslec::Cikar => a.checked_sub(*b),
-            _ => return Err(ic_hata(satir)),
-        }
-        .ok_or_else(|| tasma(satir))?;
-        return Ok(Deger::Sure { milisaniye: sonuc });
-    }
-
-    // TamSayı sıcak yolu BigInt kurmaz; keyfî çekirdek yalnız Ondalık gerçekten
-    // işleme girdiğinde devreye girer.
-    if let (Deger::TamSayi(a), Deger::TamSayi(b)) = (sol, sag) {
-        if matches!(islec, AritmetikIslec::Bol | AritmetikIslec::Kalan) && *b == 0 {
-            return Err(
-                Tani::yeni("C003", "Sıfıra bölme yapılamaz.".into(), satir, 1, 1)
-                    .onerili("Bölmeden önce bölenin sıfır olup olmadığını kontrol et.".into()),
-            );
-        }
-        let sonuc = match islec {
-            AritmetikIslec::Topla => a.checked_add(*b),
-            AritmetikIslec::Cikar => a.checked_sub(*b),
-            AritmetikIslec::Carp => a.checked_mul(*b),
-            AritmetikIslec::Bol => a.checked_div(*b),
-            // K-046: okul kuralı — kalan daima negatif değildir.
-            AritmetikIslec::Kalan => a.checked_rem_euclid(*b),
-        }
-        .ok_or_else(|| tasma(satir))?;
-        return Ok(Deger::TamSayi(sonuc));
-    }
-
-    let a = sayisal_ac(sol).ok_or_else(|| ic_hata(satir))?;
-    let b = sayisal_ac(sag).ok_or_else(|| ic_hata(satir))?;
-    if matches!(islec, AritmetikIslec::Bol | AritmetikIslec::Kalan) && b.sifir_mi() {
-        return Err(
-            Tani::yeni("C003", "Sıfıra bölme yapılamaz.".into(), satir, 1, 1)
-                .onerili("Bölmeden önce bölenin sıfır olup olmadığını kontrol et.".into()),
-        );
-    }
-
-    let sonuc = match islec {
-        AritmetikIslec::Topla => a.topla(&b),
-        AritmetikIslec::Cikar => a.cikar(&b),
-        AritmetikIslec::Carp => a.carp(&b).ok_or_else(|| tasma(satir))?,
-        AritmetikIslec::Bol => a.bol(&b).ok_or_else(|| tasma(satir))?,
-        // Denetleyici kalanı Ondalık'a hiç bırakmaz (K-046, T008).
-        AritmetikIslec::Kalan => return Err(ic_hata(satir)),
-    };
-    Ok(ondalik_degeri(sonuc))
 }
 
 #[allow(clippy::too_many_arguments)] // iç yürütme yardımcı; bağlam nesnesi v0.3'te

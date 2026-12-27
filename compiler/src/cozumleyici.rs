@@ -23,6 +23,7 @@ mod donus;
 mod etki;
 mod ifade;
 mod ipucu;
+mod kayan;
 mod kaynak;
 mod sembol;
 mod sir;

@@ -25,7 +25,7 @@ Bu rapor K-171/ADR-065 kapısının güncel görünümüdür. Madde; `spec/` alt
 | `spec/17-deger-semantigi-ve-gezme.md` | 11 | 11 | 0 | 0 |
 | `spec/18-paket-yayini.md` | 14 | 13 | 1 | 0 |
 | `spec/19-registry-metadata-guveni.md` | 10 | 10 | 0 | 0 |
-| `spec/20-ifade-grameri.md` | 9 | 9 | 0 | 0 |
+| `spec/20-ifade-grameri.md` | 11 | 11 | 0 | 0 |
 | `spec/21-deterministik-io-izi.md` | 6 | 6 | 0 | 0 |
 | `spec/22-deterministik-io-profili.md` | 5 | 4 | 1 | 0 |
 | `spec/23-yetkinlik-ve-outbound-guvenligi.md` | 65 | 58 | 4 | 3 |
@@ -37,7 +37,8 @@ Bu rapor K-171/ADR-065 kapısının güncel görünümüdür. Madde; `spec/` alt
 | `spec/29-test-kapsami.md` | 5 | 5 | 0 | 0 |
 | `spec/30-editor-analizi-ve-lint.md` | 13 | 12 | 0 | 1 |
 | `spec/31-dns-ve-posta-kimlik-dogrulama.md` | 46 | 43 | 0 | 3 |
-| **Toplam** | **609** | **564** | **15** | **30** |
+| `spec/32-ikilik-kayan-nokta.md` | 25 | 23 | 2 | 0 |
+| **Toplam** | **636** | **589** | **17** | **30** |
 
 ## Kısmi kanıtlı maddeler
 
@@ -56,6 +57,8 @@ Bu rapor K-171/ADR-065 kapısının güncel görünümüdür. Madde; `spec/` alt
 - `spec/26-binary-yukleme-ve-dosya-yasam-dongusu.md#3e483d9320c8c17d` — TANIMLI (K-460): Anahtar anlaşması, türetme ve sır dilimi saftır: IO izi… — K-460/ADR-191: ize olay yazılmaması, yetkinlik kaydı ve hata verisinin yalnız tür taşıması kanıtlı; playground C028 kolu yalnız WASM derleme denetimiyle (cargo check) korunur, çalıştırılarak sınanmaz.
 - `spec/27-uyumluluk-ve-surumleme.md#73679cd4ede675fe` — ZORUNLU (K-534): `dirty=false` yalnız çalışma ağacı durumu okunmuş ve bo… — K-534: kural build.rs ile paylaşılan işlevde sınanır; Git'siz gerçek derleme scripts/tests/build-kimligi-test.py içinde koşar, o test bu kayıtta exact Rust işlevi olarak gösterilemez.
 - `spec/27-uyumluluk-ve-surumleme.md#15d606bdb76e4dc1` — - Kaldırılan biçim sessizce kabul edilmez: derleyici tanı üretir ve öner… — Henüz kaldırılmış bir kullanıcı yüzeyi yok; tanı+öneri kanıtı ilk DEP kaldırmasında regresyon korpusuna eklenecek.
+- `spec/32-ikilik-kayan-nokta.md#337a4eaa0b4e6c9c` — ZORUNLU (K-588): Subnormaller tam desteklenir; "sıfıra yuvarla" ve "subn… — K-588: C038 kararı ve iletisi sınandı; kipi gerçekten açık süreç sınanmadı (unsafe yazmaç yazması ister)
+- `spec/32-ikilik-kayan-nokta.md#02a1f6e3f23d88f5` — ZORUNLU (K-588): Bu bölümdeki her işlemin sonucu Linux x86_64, macOS arm… — K-588: Yalnız macOS arm64 görüldü; Linux x86_64 ve Windows x86_64 CI koşusu bekleniyor
 
 ## Açık maddeler
 

@@ -71,6 +71,15 @@ yalnız işlem-adı kuyruğunun önde artan token bırakması halinde uygulanır
   **ZORUNLU**dur. Sıra eki taşıyan ama kalıba oturmayan bölge S049 verir ve
   öneri ara ad çözümünü gösterir.
 
+## Kayan sabitleri ve kalıpları (K-588)
+
+- Satır önce bugünkü anlamıyla okunur; yalnız reddedilirse `kayan 3,14` gibi
+  sabit yazımları tek değere indirilip satır bir kez daha okunur (**TANIMLI**).
+  `kayan` ve `kayan32` ayrılmış sözcük değildir.
+- `x ile y nin küçüğü` ve `büyüğü` aritmetik katmanındadır; öbür Kayan kalıpları
+  erişim/postfix katmanındadır (**TANIMLI**). Kurallar
+  [spec/32](32-ikilik-kayan-nokta.md)'dedir.
+
 ## Conformance örnekleri
 
 ```dil

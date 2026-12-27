@@ -53,6 +53,7 @@ Kırıcı değişiklik sessizce yapılamaz: davranış değişikliği RFC'den ge
 | [29 — Kaynak karar kapsamı](29-test-kapsami.md) | Opt-in gerçek kaynak karar sonuçları, kaynak hashleri, ürün/test paydası ve rapor sınırları | ADR-142, K-284 |
 | [30 — Editör analizi ve lint](30-editor-analizi-ve-lint.md) | UTF-16 aralıklı eşitleme, biçim, sınırlı analiz oturumu, opt-in uyarı ve açık performans kapsamı | RFC-0010, ADR-145, K-287 |
 | [31 — DNS ve posta kimlik doğrulama](31-dns-ve-posta-kimlik-dogrulama.md) | loopback doğrulayıcı çözücü, AD biti, sınırlı tel biçimi, MX/TXT/TLSA/adres sorgusu, ayrıntılı MX yanıtı, C033 geçici hata | RFC-0044 B1/B4, ADR-169, K-390/K-397 |
+| [32 — İkilik kayan nokta](32-ikilik-kayan-nokta.md) | `Kayan32`/`Kayan64`, `kayan` sabitleri, IEEE 754 aritmetiği ve karşılaştırması, açık dönüşümler, en kısa çıktı, tek kanonik `sayı değil`, T072/T073/C037/C038 | RFC-0055 Dilim A, ADR-195, K-588 |
 
 ## Faza bağlı — henüz spec dışı
 

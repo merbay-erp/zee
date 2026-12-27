@@ -3,6 +3,8 @@
 - **Durum:** kabul
 - **Tarih:** 2 Eylül 2026
 - **İlgili:** K-125, B-012, RFC-0012, RFC-0013, spec/16
+- **Kısmen değiştirildi:** madde 2, [ADR-195](195-ikilik-kayan-nokta.md) ile
+  daraltıldı (K-588). Öbür maddeler yürürlüktedir.
 
 ## Bağlam
 

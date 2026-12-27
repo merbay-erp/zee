@@ -5,6 +5,26 @@
 Her sürüm: ne eklendi, ne değişti, neyin sözü verildi. Kırıcı değişiklik
 sessizce yapılamaz (master plan bölüm 23) — burada duyurulur.
 
+## 27 Aralık 2026 — Kayan nokta türleri (geliştirme)
+
+- **İki yeni tür (K-588).** `kayan 3,14` bir `Kayan64`, `kayan32 3,14` bir
+  `Kayan32` değeridir. Hızlı ve sabit boyutlu sayısal hesap içindir; sonuçlar
+  yuvarlanır (`kayan 0,1 ile kayan 0,2 nin toplamı` 0,30000000000000004 verir).
+- **`Ondalık` değişmez.** `0,1 ile 0,2 nin toplamı` yine tam 0,3'tür. Para ve
+  kesin hesap için `Ondalık` kullanın.
+- **Örtük dönüşüm yoktur.** Kayan değer başka sayı türüyle karışırsa T072 verir.
+  Dönüşüm açık yazılır: `değerin kayan64 yaklaşığı`, `değerin genişletilmişi`,
+  `değerin ondalığını almayı dene`.
+- **Taşma ve sıfıra bölme hata değildir;** sonuç `sonsuz` ya da `sayı değil`dir.
+- **Sınırlar.** Kayan listede değerle arama (`listede x varsa`, T021) ve silme
+  (`listeden x i sil`, T011) bu sürümde derleme hatasıdır. Kayan değer sözlük
+  değeri olamaz ve sıralanamaz. Karekök ve tipli dizi henüz yoktur.
+- **Playground.** Site kaynağındaki ve çevrimdışı playground 1.4.0-dev
+  kaynağından yeniden üretildi; Kayan türleri orada da çalışır.
+
+**Göç:** gerekmez. `kayan` ayrılmış sözcük değildir; bu adı kullanan programlar
+aynı çalışır. Bu değişiklik yayımlanmış sürümlerde yoktur.
+
 ## K-594 — Site dağıtımının aktarım klasörü (27 Aralık 2026)
 
 - Resmî sitenin dağıtım betikleri dosyaları artık sunucuda her koşuda yeni açılan,

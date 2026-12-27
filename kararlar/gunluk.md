@@ -16,6 +16,14 @@ Beşinci kararlı sürüm yayımlandı; K-498, K-581, K-582, K-584 ve K-586
 değişikliklerini taşır. Kaynak ağacı `1.4.0-dev` serisine döndü. Bu işte dil
 yüzeyinde değişiklik yok.
 
+## K-588 — RFC-0055 Dilim A başladı (26 Aralık 2026)
+
+Sahip kararı: `Kayan32`/`Kayan64` dilimi yerel arka uçla paralel yürür ve
+v1.3.0'a girmez. İlk adım ürün kaydıdır: ürün M, kod adıyla ve iki kaynağından
+küçültülmüş aynayla (F001 çarpım döngüsü, F002 hane büyümesi) kaydedildi.
+Derleyicide değişiklik yoktur; yeni yazımların hiçbiri henüz çalışmaz. Core
+freeze açılmadı, dilim `dogfood-change` olarak girecek.
+
 ## K-587 — v1.3.0 hazırlığı (26 Aralık 2026)
 
 Sahip kararı: sıradaki kararlı sürüm `v1.3.0`dır. K-498 yeni yüzey eklediği

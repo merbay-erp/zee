@@ -1,7 +1,7 @@
 {
   "schema": "zee-site-release-note-1",
-  "kayit": "K-594 — Site dağıtımının aktarım klasörü (27 Aralık 2026)",
+  "kayit": "27 Aralık 2026 — Kayan nokta türleri (geliştirme)",
   "sayfa": "/belge/surumler/",
-  "kaynak_sha256": "36d4b4a2d8067017d99a0512f8a3d5a8119bf318ba5a2883364ea889bdc7aa43",
-  "surum_notlari_sha256": "2c030ec5a209cd12d2c05585218baf32fa204d7a0f373b079240cbc6722fffde"
+  "kaynak_sha256": "cba1abed178f02ec85ce8b7540386ec2d510a3fbaef2d2cf946b151e477b35cd",
+  "surum_notlari_sha256": "8a510a57e3fe9cf8ec71d8b34c657e0e841bfae064443607132c261973aef260"
 }

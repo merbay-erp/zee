@@ -1,13 +1,16 @@
 # RFC-0055 — Sayısal altyapı: ikilik kayan nokta, tipli diziler ve sayısal ilkeller
 
-- **Durum:** **taslak; tasarım kararları verildi, gerçekleme başlamadı**
-  (25 Aralık 2026). Proje sahibi on üç kararı verdi ([Kararlar](#kararlar)).
-  Üretim kaynağında değişiklik yok: burada anlatılan türlerin, işlevlerin ve
-  yazımların hiçbiri derleyicide yoktur. Core freeze
+- **Durum:** **taslak; Dilim A geliştirme hattında gerçeklendi** (K-588,
+  26 Aralık 2026; [ADR-195](../adr/195-ikilik-kayan-nokta.md),
+  [spec/32](../spec/32-ikilik-kayan-nokta.md)). Proje sahibi on üç kararı verdi
+  ([Kararlar](#kararlar)). Dilim B ve sonrasının türleri, işlevleri ve
+  yazımları derleyicide yoktur. Core freeze
   ([ADR-059](../adr/059-paket-sahipligi-ve-core-freeze.md)) sürüyor. Uygulama
   sırasını proje sahibi ayrıca belirler.
 - **Tarih:** 23 Aralık 2026; kararlar 25 Aralık 2026
-- **İş:** K numarası yok; gerçekleme başlarken verilir.
+- **İş:** Dilim A: K-588, ürün M (`urun-m`). Ön koşul (ürün kaydı ve reproducer)
+  26 Aralık 2026'da tamamlandı; derleyici gerçeklemesi aynı gün yazıldı. Öbür
+  dilimlerin K numarası yok.
 - **İlgili belgeler:** [ADR-029](../adr/029-ondalik-binary-float-siniri.md),
   [spec/16](../spec/16-keyfi-hassasiyetli-ondalik.md),
   [spec/22](../spec/22-deterministik-io-profili.md),
@@ -191,6 +194,12 @@ Subnormaller tam desteklenir; kademeli alt taşma IEEE'deki gibidir. Çalışma
 zamanı "sıfıra yuvarla" ya da "subnormali sıfır say" kiplerini açmaz ve
 süreçte açıksa kapatmak ZORUNDADIR. Gerekçe: bu kipler platforma göre farklı
 sonuç verir ve belirlenimi bozar.
+
+**Sahip kararı (26 Aralık 2026, K-588):** yukarıdaki "kapatmak ZORUNDADIR"
+cümlesinin yerine şu geçer: çalışma zamanı kipi kapatmaz; Zee kodu yürüten her
+iş parçacığının başında sınar ve açıksa programı yürütmeden açık hatayla durur.
+Gerekçe: kapatmak işlemci yazmacına `unsafe` yazma ister; sınama güvenli kodla
+yapılır ve yanlış sonucu aynı biçimde önler.
 
 Başarım etkisi ölçülmedi. Bazı işlemcilerde subnormal işlemler yavaştır;
 politika hız için değiştirilmez. Ölçüm gerçeklemenin kabul ölçütüdür.
@@ -504,7 +513,8 @@ Her tanı öneri taşır; karışık türde öneri açık dönüşümün adını
 
 ## Dilimler
 
-Hiçbiri başlamadı. Dilimler arasındaki bağımlılık sırası:
+Dilim A gerçeklendi (K-588); öbürleri başlamadı. Dilimler arasındaki bağımlılık
+sırası:
 
 | Dilim | İçerik | Bağımlılık |
 |---|---|---|
@@ -555,8 +565,13 @@ yazılamadığı için bu koşul bugün sağlanmıyor.
 - Her dilim kendi kanıtıyla, ayrı bir `dogfood-change` olarak girer.
 
 Freeze'in bu kapsam için bir ADR ile topluca daraltılması seçilmedi. Ürün
-kaydı ve reproducer olmadan A dilimi başlamaz; bu belge ikisini de
-eklemez.
+kaydı ve reproducer olmadan A dilimi başlamaz.
+
+**Güncelleme (26 Aralık 2026, K-588):** ikisi de eklendi:
+[`dogfood/urun-m`](../dogfood/urun-m/KOKEN.md). Ürünün `Ondalık` denetim
+programları hane büyümesinden etkilenen gerçek Zee dosyalarıdır; bu yüzden
+yukarıdaki "koşul bugün sağlanmıyor" cümlesi yalnız Dilim A için geçerliliğini
+yitirdi. Aynanın döngüsü 100×100 boyutta C023 vermedi, 108×108 boyutta verdi.
 
 ## Kararlar
 
@@ -578,6 +593,15 @@ gerçeklemenin başladığı anlamına gelmez.
 | 11 | Kalan adım bütçesi sorgusu | evet |
 | 12 | İşaret, mutlak değer, küçüğü/büyüğü ilkelleri | evet |
 | 13 | Matematik gerçeklemesinin sürüm kimliği | evet |
+
+Proje sahibi Dilim A için 26 Aralık 2026'da dört ek karar verdi (K-588):
+
+| Konu | Karar |
+|---|---|
+| Bugün başka anlamı olan yazımlar (`x sayı değilse`, `değerin mutlak değeri`, `değerin eksilisi`) | yeni anlam yalnız `Kayan` nesnede; iki anlam birden mümkünse derleme hatası |
+| `sayı değil` değerinin bit deseni | üreten her işlem tek kanonik desen verir; işareti sorulunca yanlış döner |
+| `Kayan` değerin bileşimi | liste öğesi, yapı alanı, `Seçenek` ve `Sonuç` evet; sözlük değeri şimdilik hayır |
+| Subnormal kipi | kapatılmaz, sınanır ([5. bölüm](#5-subnormal-sayılar)) |
 
 Karara bağlanmayan ve gerçeklemeden önce kesinleşmesi gerekenler: ödünç
 ayrıntısı ve dilim ömrü (7, 8), bütçe değerleri (9), uygulama sırası.

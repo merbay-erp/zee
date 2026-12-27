@@ -1,5 +1,6 @@
 use crate::agac::Yapi;
 use crate::intrinsic::IntrinsicTuru;
+use crate::kayan::Genislik;
 use crate::semantic_model::{SozlukDegerTuru, Tur, VeriTuru};
 use crate::tani::Tani;
 
@@ -31,6 +32,8 @@ pub(super) fn alan_turu(yazim: &str) -> Option<Tur> {
     match yazim {
         "TamSayı" => Some(Tur::TamSayi),
         "Ondalık" => Some(Tur::Ondalik),
+        "Kayan32" => Some(Tur::Kayan(Genislik::Iki32)),
+        "Kayan64" => Some(Tur::Kayan(Genislik::Iki64)),
         "Metin" => Some(Tur::Metin),
         "Mantıksal" => Some(Tur::Mantiksal),
         _ => None,
@@ -43,6 +46,8 @@ pub(super) fn parametre_turu(yazim: &str, baglam: &Baglam) -> Option<Tur> {
     let basit = |ad: &str| match ad {
         "TamSayı" => Some(Tur::TamSayi),
         "Ondalık" => Some(Tur::Ondalik),
+        "Kayan32" => Some(Tur::Kayan(Genislik::Iki32)),
+        "Kayan64" => Some(Tur::Kayan(Genislik::Iki64)),
         "Metin" => Some(Tur::Metin),
         "Mantıksal" => Some(Tur::Mantiksal),
         "Tarih" => Some(Tur::Tarih),
@@ -101,6 +106,7 @@ pub(super) fn veri_turu_yap(tur: &Tur) -> Option<VeriTuru> {
         Tur::TamSayi => Some(VeriTuru::TamSayi),
         Tur::Metin => Some(VeriTuru::Metin),
         Tur::Ondalik => Some(VeriTuru::Ondalik),
+        Tur::Kayan(genislik) => Some(VeriTuru::Kayan(*genislik)),
         Tur::Sozluk(SozlukDegerTuru::TamSayi) => Some(VeriTuru::Sozluk),
         Tur::Sozluk(SozlukDegerTuru::Metin) => Some(VeriTuru::MetinSozluk),
         Tur::Liste(VeriTuru::MetinSozluk) => Some(VeriTuru::MetinSozlukListesi),
@@ -139,7 +145,8 @@ pub(super) fn yapi_turu_tanilari(yapilar: &[Yapi]) -> Vec<Tani> {
                         1,
                     )
                     .onerili(
-                        "Kullanılabilir alan türleri: TamSayı, Ondalık, Metin, Mantıksal.".into(),
+                        "Kullanılabilir alan türleri: TamSayı, Ondalık, Kayan32, Kayan64, Metin, Mantıksal."
+                            .into(),
                     ),
                 );
             }

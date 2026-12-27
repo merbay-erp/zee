@@ -339,3 +339,11 @@ değişmezlerinden kurar; değişmez değeri parser'ın kullandığı aynı lexe
 token'ından okunur (kaçış çözümünün ikinci kopyası reddedildi). Kenar
 adaptörden sözdizimine aşağı yönlüdür; `sozcukleyici` adaptöre dönmez,
 çevrim oluşmaz.
+
+## K-588 sahibi
+
+`kayan` (`temel`) IEEE 754 binary32 ve binary64 çekirdeğidir; IO, yetkinlik ve
+tanı bilmez. Yalnız `ondalik`a bağlıdır, çünkü açık dönüşümler tam onluk açılım
+ister; `ondalik` ona bağlı değildir. `agac`, `sozcukleyici`, `ayristirici`,
+`semantic_model`, `cozumleyici` ve `yorumlayici` genişliği ve değeri buradan
+alır. Yeni SCC ve ters katman geçişi yoktur.

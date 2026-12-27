@@ -44,7 +44,7 @@ impl Ayristirici {
 
     fn cumleyi_kurtararak_ayristir(&mut self) -> Option<Cumle> {
         let baslangic = self.konum;
-        match self.cumle_ayristir() {
+        match self.cumle_oku() {
             Ok(cumle) => Some(cumle),
             Err(tani) => {
                 let hata_satiri = tani.satir;

@@ -125,6 +125,7 @@ fn deger_heap_bayti(deger: &Deger, satir: usize) -> Result<usize, Tani> {
         match ziyaret {
             Ziyaret::Deger(deger) => match deger {
                 Deger::TamSayi(_)
+                | Deger::Kayan(_)
                 | Deger::Mantiksal(_)
                 | Deger::Yok
                 | Deger::Tarih { .. }
