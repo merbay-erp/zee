@@ -1,0 +1,10 @@
+işlem çift bul
+    sayıyı al
+    sayı çiftse
+        sayıyı döndür
+    yok döndür
+
+bulunan 4 için çift bul olsun
+bulunan varsa
+    bulunan 3 için çift bul olsun
+    bulunanın değeri yaz

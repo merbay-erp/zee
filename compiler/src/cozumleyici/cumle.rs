@@ -115,6 +115,7 @@ pub(super) fn blok_denetle(
                         crate::hir::HirKaynakAraligi::kesin(satir, *sutun, *uzunluk)
                             .ok_or_else(|| hir_kaynak_hatasi(satir))?;
                     sembol_yazimi_kaydet(baglam, kimlik, ad, kaynak_araligi);
+                    daraltmayi_dusur(baglam, ad);
                 }
                 Cumle::KezTekrarla { adet, govde, satir } => {
                     let satir = *satir;
@@ -128,6 +129,7 @@ pub(super) fn blok_denetle(
                             1,
                         ));
                     }
+                    dongu_oncesi_dusur(govde, ortam, baglam);
                     let kapsam = kapsam_baslat(ortam);
                     blok_denetle(govde, ortam, baglam)?;
                     kapsam_bitir(ortam, &kapsam);
@@ -152,6 +154,7 @@ pub(super) fn blok_denetle(
                             ));
                         }
                     }
+                    dongu_oncesi_dusur(govde, ortam, baglam);
                     // Döngü değişkeni gövde kapsamındadır ve gövdeyle ölür (RFC-0004).
                     let kapsam = kapsam_baslat(ortam);
                     let kimlik = ortam.insert(ad.clone(), Tur::TamSayi);
@@ -172,6 +175,8 @@ pub(super) fn blok_denetle(
                     satir,
                 } => {
                     let satir = *satir;
+                    // Koşul her turda yeniden okunur.
+                    dongu_oncesi_dusur(govde, ortam, baglam);
                     let tur = ifade_denetle(kosul, ortam, baglam, satir)?;
                     if tur != Tur::Mantiksal {
                         return Err(Tani::yeni(
@@ -193,6 +198,8 @@ pub(super) fn blok_denetle(
                 } => {
                     let satir = *satir;
                     let mut son_kol_daraltmasi: Option<(u8, String)> = None;
+                    let giris = Daraltmalar::al(baglam);
+                    let mut cikis = giris.clone();
                     for kol in kollar.iter_mut() {
                         let tur = ifade_denetle(&mut kol.kosul, ortam, baglam, satir)?;
                         if tur != Tur::Mantiksal {
@@ -207,15 +214,13 @@ pub(super) fn blok_denetle(
                         // Daraltma çıkarımı (RFC-0008 §4.2).
                         let daraltma = daraltma_cikar(&kol.kosul);
                         son_kol_daraltmasi = daraltma.clone();
-                        if let Some((tur_kodu, ad)) = &daraltma {
-                            daraltma_ekle(baglam, *tur_kodu, ad);
-                        }
                         let kapsam = kapsam_baslat(ortam);
-                        let sonuc = blok_denetle(&mut kol.govde, ortam, baglam);
-                        if let Some((tur_kodu, ad)) = &daraltma {
-                            daraltma_cikar_geri(baglam, *tur_kodu, ad);
-                        }
-                        sonuc?;
+                        dal_denetle(&giris, &mut cikis, baglam, |baglam| {
+                            if let Some((tur_kodu, ad)) = &daraltma {
+                                daraltma_ekle(baglam, *tur_kodu, ad);
+                            }
+                            blok_denetle(&mut kol.govde, ortam, baglam)
+                        })?;
                         kapsam_bitir(ortam, &kapsam);
                     }
                     if let Some(blok) = degilse {
@@ -230,17 +235,16 @@ pub(super) fn blok_denetle(
                                 _ => None,
                             },
                         );
-                        if let Some((tur_kodu, ad)) = &ters {
-                            daraltma_ekle(baglam, *tur_kodu, ad);
-                        }
                         let kapsam = kapsam_baslat(ortam);
-                        let sonuc = blok_denetle(blok, ortam, baglam);
-                        if let Some((tur_kodu, ad)) = &ters {
-                            daraltma_cikar_geri(baglam, *tur_kodu, ad);
-                        }
-                        sonuc?;
+                        dal_denetle(&giris, &mut cikis, baglam, |baglam| {
+                            if let Some((tur_kodu, ad)) = &ters {
+                                daraltma_ekle(baglam, *tur_kodu, ad);
+                            }
+                            blok_denetle(blok, ortam, baglam)
+                        })?;
                         kapsam_bitir(ortam, &kapsam);
                     }
+                    cikis.yukle(baglam);
                 }
                 Cumle::Ekle {
                     hedef,
@@ -389,6 +393,7 @@ pub(super) fn blok_denetle(
                     if kaynak_adi == *ad || baglam.gezilen_koleksiyonlar.contains(&kaynak_adi) {
                         return Err(gezilen_koleksiyonu_degistirme_tanisi(&kaynak_adi, satir));
                     }
+                    dongu_oncesi_dusur(govde, ortam, baglam);
                     let kapsam = kapsam_baslat(ortam);
                     let kimlik = ortam.insert(ad.clone(), oge_turu);
                     let kaynak_araligi = crate::hir::HirKaynakAraligi::satir(satir)
@@ -605,6 +610,7 @@ pub(super) fn blok_denetle(
                             .ok_or_else(|| hir_kaynak_hatasi(*gorev_satiri))?;
                         sembol_yazimi_kaydet(baglam, kimlik, ad, kaynak_araligi);
                         baglam.bekleyen_gorevler.insert(ad.clone());
+                        daraltmayi_dusur(baglam, ad);
                     }
                 }
                 Cumle::HepsiniBekle { satir } => {
@@ -694,6 +700,8 @@ pub(super) fn blok_denetle(
                             1,
                         ));
                     }
+                    let giris = Daraltmalar::al(baglam);
+                    let mut cikis = giris.clone();
                     for (deger, govde) in kollar.iter_mut() {
                         let kol_turu = ifade_denetle(deger, ortam, baglam, satir)?;
                         if kol_turu != konu_turu {
@@ -711,14 +719,19 @@ pub(super) fn blok_denetle(
                         ));
                         }
                         let kapsam = kapsam_baslat(ortam);
-                        blok_denetle(govde, ortam, baglam)?;
+                        dal_denetle(&giris, &mut cikis, baglam, |baglam| {
+                            blok_denetle(govde, ortam, baglam)
+                        })?;
                         kapsam_bitir(ortam, &kapsam);
                     }
                     if let Some(blok) = degilse {
                         let kapsam = kapsam_baslat(ortam);
-                        blok_denetle(blok, ortam, baglam)?;
+                        dal_denetle(&giris, &mut cikis, baglam, |baglam| {
+                            blok_denetle(blok, ortam, baglam)
+                        })?;
                         kapsam_bitir(ortam, &kapsam);
                     }
+                    cikis.yukle(baglam);
                 }
                 Cumle::IslemTanimi(islem) => {
                     // Hoist sonrası burada görünmemeli.

@@ -99,21 +99,6 @@ pub(super) fn daraltma_ekle(baglam: &mut Baglam, tur_kodu: u8, ad: &str) {
     }
 }
 
-pub(super) fn daraltma_cikar_geri(baglam: &mut Baglam, tur_kodu: u8, ad: &str) {
-    match tur_kodu {
-        1 => {
-            baglam.dolu_secenekler.remove(ad);
-        }
-        3 => {
-            baglam.basarili_sonuclar.remove(ad);
-        }
-        4 => {
-            baglam.basarisiz_sonuclar.remove(ad);
-        }
-        _ => {}
-    }
-}
-
 pub(super) fn bekleyen_gorev_olmadigini_denetle(
     baglam: &Baglam,
     giriste_bekleyenler: &std::collections::HashSet<String>,

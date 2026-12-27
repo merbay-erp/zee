@@ -1,5 +1,12 @@
 # zee — V1 öncesi öncelikli mühendislik backlog'u
 
+## K-558 · 27 Aralık 2026 · Yeniden atama daraltmayı düşürmüyordu
+
+**Kapandı.** `varsa`/`başarılıysa`/`başarısızsa` dalında yeniden atanan adın eski
+kontrolü geçerli sayılıyor, denetimden geçen program C008/C009 verebiliyordu.
+Yeniden atama daraltmayı düşürür; korumasız erişim T036'dır (spec/04). Kanıt:
+`daraltma-yeniden-atama` vakası ve `daraltma_testi`.
+
 ## K-594 · 27 Aralık 2026 · Site dağıtımının aktarım klasörü
 
 **Kapandı (K-594).** `dagit.sh` ve `yayina-al.sh` aktarımı bilinen adlı `/tmp`
