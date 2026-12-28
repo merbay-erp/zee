@@ -1,0 +1,3 @@
+adres "/kayitlar" olsun
+GET adres adresine istek geldiğinde
+    "tamam" yanıtını gönder

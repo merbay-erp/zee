@@ -1073,7 +1073,7 @@
   {
    "kod": "T002",
    "ne_oldu": "Değerin türü değiştirilmeye çalışıldı",
-   "cozum": "Tür sonradan değişmez; yeni ad kullan. K-398: `başlığı al` parametresi `başlık` adıyla bağlanır; gövdedeki `başlık … olsun` artık parametreye atamadır, öneri bunu söyler — yerel değere başka ad ver"
+   "cozum": "Tür sonradan değişmez; yeni ad kullan. Döngü adı ve `diye sor` cevabının `yanıt` adı da dıştaki aynı adı günceller (K-590). K-398: `başlığı al` parametresi `başlık` adıyla bağlanır; gövdedeki `başlık … olsun` artık parametreye atamadır, öneri bunu söyler — yerel değere başka ad ver"
   },
   {
    "kod": "T003",
@@ -1233,7 +1233,7 @@
   {
    "kod": "T034",
    "ne_oldu": "Ağ/süre/sunucu kalıbı tür uyuşmazlığı",
-   "cozum": "Kapı TamSayı, yol/adres Metin, `içinde`/`bekle` Süre ister"
+   "cozum": "Kapı TamSayı, yol/adres Metin, `içinde`/`bekle` Süre ister. Rota adresi ve dinleyici adı tırnak içinde doğrudan yazılır (K-589)"
   },
   {
    "kod": "T035",
