@@ -5,6 +5,16 @@
 Her sürüm: ne eklendi, ne değişti, neyin sözü verildi. Kırıcı değişiklik
 sessizce yapılamaz (master plan bölüm 23) — burada duyurulur.
 
+## 28 Aralık 2026 — CI, doğrulanmış yayın paketini kurabilir (geliştirme)
+
+- **`dil-kur` eylemi (K-602).** `paket-surum` ile `paket-sha256` verilirse
+  derleyici kaynaktan derlenmez; yayımlanmış Linux x64 paketi indirilir. Paketin
+  özeti deponuzda sabitlediğiniz değerle, ikilinin sürümü ve kaynağı paketle
+  eşleşmezse iş durur. İki girdi de boşsa davranış aynıdır: kaynaktan derlenir.
+
+**Göç:** Gerekmez. Kipi kullanmak için özeti sürüm sayfasındaki
+`ZEE-PAKETLERI.sha256` dosyasından alıp iş akışınıza yazın.
+
 ## 28 Aralık 2026 — Ayrık yazılmış "İ" doğru küçülür (geliştirme)
 
 - **Metin (K-600).** `I` ile birleşen noktadan (U+0307) oluşan "İ" de

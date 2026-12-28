@@ -1,5 +1,13 @@
 # zee — V1 öncesi öncelikli mühendislik backlog'u
 
+## K-602 · 28 Aralık 2026 · CI yayın paketini doğrulayarak kuramıyordu
+
+**Kapandı.** `dil-kur` her zaman kaynaktan derlediği için, kullanılan ikili
+yayın kaydındaki özetle karşılaştırılamıyordu. İsteğe bağlı paket kipi özeti
+çağıran depodan alır ve paketi açmadan önce doğrular. Kanıt:
+`yayin_paketi_sabit_ozeti_tutmadan_kurulmaz`. Açık: kip gerçek bir Linux x64
+işinde ilk kullanan depoda sınanacak; yayın imzası bu yolda ayrıca denetlenmez.
+
 ## K-601 · 28 Aralık 2026 · Ürünleşme planının yayın satırı eski kalmıştı
 
 **Kapandı.** P30 kararlı yayını hâlâ engelli gösteriyordu; v1.0.5'ten beri beş

@@ -3,6 +3,15 @@ description: >
   Bu commit'teki zee derleyicisini derler (önbellekli) ve PATH'e ekler. Organizasyon içi başka
   depolar (ör. site-b, site-c) kullanır: `uses: merbay-erp/zee/.github/actions/dil-kur@<tam-40-haneli-sha>`.
   Ana kaynak merbay-erp/zee public deposudur; Enterprise yalnız aynadır. Linux x64 (Mac runner ya da ubuntu-latest).
+  `paket-surum` ile `paket-sha256` birlikte verilirse derlemez; yayımlanmış Linux x64 paketini indirir ve
+  özeti çağıranın sabitlediği değerle eşleşmezse işi durdurur (K-602).
+inputs:
+  paket-surum:
+    description: Yayın paketi kipinde kararlı sürüm etiketi (vX.Y.Z). Boşsa kaynaktan derlenir.
+    default: ''
+  paket-sha256:
+    description: Yayın paketinin SHA-256 özeti. Çağıran depoda sabitlenir; yayın kaydından elle doğrulanıp yazılır.
+    default: ''
 outputs:
   surum:
     description: dil sürüm çıktısı
@@ -10,8 +19,26 @@ outputs:
 runs:
   using: composite
   steps:
+    - name: Kip
+      id: kip
+      shell: bash
+      env:
+        PAKET_SURUM: ${{ inputs.paket-surum }}
+        PAKET_SHA256: ${{ inputs.paket-sha256 }}
+      run: |
+        set -euo pipefail
+        if [[ -z "$PAKET_SURUM" && -z "$PAKET_SHA256" ]]; then
+          echo "paket=hayir" >> "$GITHUB_OUTPUT"; exit 0
+        fi
+        if [[ -z "$PAKET_SURUM" || -z "$PAKET_SHA256" ]]; then
+          echo "::error::paket-surum ile paket-sha256 birlikte verilmelidir"; exit 1
+        fi
+        [[ "$PAKET_SURUM" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::paket-surum vX.Y.Z biçiminde olmalı"; exit 1; }
+        [[ "$RUNNER_OS-$RUNNER_ARCH" == Linux-X64 ]] || { echo "::error::Yayın paketi kipi yalnız Linux x64 içindir"; exit 1; }
+        echo "paket=evet" >> "$GITHUB_OUTPUT"
     - name: Kaynak özeti
       id: ozet
+      if: steps.kip.outputs.paket == 'hayir'
       shell: bash
       run: |
         kok=$(cd "$GITHUB_ACTION_PATH/../../.." && pwd)
@@ -26,14 +53,29 @@ runs:
     - name: Önbellek dizinini temizle
       shell: bash
       run: rm -rf "${GITHUB_WORKSPACE:?}/.zee-dil-onbellek"
+    - name: Yayın paketi
+      if: steps.kip.outputs.paket == 'evet'
+      shell: bash
+      env:
+        PAKET_SURUM: ${{ inputs.paket-surum }}
+        PAKET_SHA256: ${{ inputs.paket-sha256 }}
+      run: |
+        set -euo pipefail
+        mkdir -p "$GITHUB_WORKSPACE/.zee-dil-onbellek"
+        paket=$(mktemp "$RUNNER_TEMP/zee-paket.XXXXXX")
+        trap 'rm -f "$paket"' EXIT
+        curl -fsSL --proto '=https' --proto-redir '=https' --tlsv1.2 --retry 3 --max-filesize 67108864 -o "$paket" \
+          "https://github.com/merbay-erp/zee/releases/download/$PAKET_SURUM/zee-$PAKET_SURUM-linux-x86_64.tar.gz"
+        bash "$GITHUB_ACTION_PATH/paket-dogrula.sh" "$paket" "$PAKET_SHA256" "$PAKET_SURUM" "$GITHUB_WORKSPACE/.zee-dil-onbellek/dil"
     - name: Önbellek
       id: onbellek
+      if: steps.kip.outputs.paket == 'hayir'
       uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: .zee-dil-onbellek
         key: ${{ steps.ozet.outputs.anahtar }}
     - name: Derle
-      if: steps.onbellek.outputs.cache-hit != 'true'
+      if: steps.kip.outputs.paket == 'hayir' && steps.onbellek.outputs.cache-hit != 'true'
       shell: bash
       env:
         CARGO_TARGET_DIR: ${{ runner.temp }}/zee-hedef
@@ -50,7 +92,7 @@ runs:
         mkdir -p "$GITHUB_WORKSPACE/.zee-dil-onbellek"
         install -m 0755 "$CARGO_TARGET_DIR/release/dil" "$GITHUB_WORKSPACE/.zee-dil-onbellek/dil"
     - name: Önbelleğe kaydet
-      if: steps.onbellek.outputs.cache-hit != 'true'
+      if: steps.kip.outputs.paket == 'hayir' && steps.onbellek.outputs.cache-hit != 'true'
       uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: .zee-dil-onbellek

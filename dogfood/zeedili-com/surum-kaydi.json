@@ -1,7 +1,7 @@
 {
   "schema": "zee-site-release-note-1",
-  "kayit": "28 Aralık 2026 — Ayrık yazılmış \"İ\" doğru küçülür (geliştirme)",
+  "kayit": "28 Aralık 2026 — CI, doğrulanmış yayın paketini kurabilir (geliştirme)",
   "sayfa": "/belge/surumler/",
   "kaynak_sha256": "b17d59a2e15360d7f35f7335fdf4c28dd70907b919e82d9957acb0164ba88ce3",
-  "surum_notlari_sha256": "fc575576a1c0c7048452fa5de00c2b0b1bbf42959d634c16e04e43c387c7e056"
+  "surum_notlari_sha256": "d0f24827a34cf4945f79d095f09b309bb92ba842b304c1a4831df8cb9a5935ca"
 }
