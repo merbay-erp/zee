@@ -26,6 +26,7 @@ yazılmış "İ" içeren eski kayıtları bir kez yeniden üretmelidir.
   o satırları hiç çalıştırmıyordu; içinde anlamsız yazı olsa bile uyarı yoktu.
 - Kural kökte, blokların içinde ve dosyanın ilk satırında aynıdır. Yorum ve boş
   satırların girintisi önemli değildir.
+- Site kaynağındaki ve çevrimdışı playground bu kuralla yeniden üretildi.
 
 **Göç:** S005 alan satırı üstündeki satırın hizasına getirin. Bu satırlar bugüne
 kadar çalışmıyordu: hizalayınca çalışmaya başlarlar, bu yüzden ne yaptıklarını
