@@ -31,18 +31,19 @@ fn signed_pilot_secici_exact_kripto_ve_proje_kapsamini_korur() {
         .is_file());
     assert!(Path::new(env!("CARGO_BIN_EXE_dillsp")).is_file());
     let repo = Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap();
+    let ikililer = ozel_ikili::ozel_klasor(
+        "secici",
+        &[
+            env!("CARGO_BIN_EXE_dil"),
+            env!("CARGO_BIN_EXE_dillsp"),
+            surum_araci.to_str().unwrap(),
+        ],
+    );
     let result = Command::new("python3")
         .arg("-I")
         .arg(repo.join("scripts/tests/derleyici-secici-test.py"))
         .arg("--compiler-dir")
-        .arg(ozel_ikili::ozel_klasor(
-            "secici",
-            &[
-                env!("CARGO_BIN_EXE_dil"),
-                env!("CARGO_BIN_EXE_dillsp"),
-                surum_araci.to_str().unwrap(),
-            ],
-        ))
+        .arg(&ikililer)
         .current_dir(repo)
         .output()
         .unwrap();

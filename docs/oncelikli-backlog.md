@@ -1,5 +1,14 @@
 # zee — V1 öncesi öncelikli mühendislik backlog'u
 
+## K-597 · 27 Aralık 2026 · Sınama artıkları ve yanıt süresi
+
+**Kapandı.** `ozel_ikili` kopyaları koşu sonunda silinmiyor, her tam takım
+geçici klasörde yer bırakıyordu; artık sahibi düşünce silinir. İki işçili
+sınamaların istemcisi yanıtı 60 saniye bekler ve düşerse isteği, geçen süreyi ve
+okunan baytı yazar. Windows'ta bir kez görülen `k404_giris_once_biterse…`
+düşüşünün nedeni **kanıtlanmadı**: yeniden görülürse bu kayıt yavaşlık ile
+takılmayı ayırır. Derleyici ve dil davranışı değişmedi.
+
 ## K-558 · 27 Aralık 2026 · Yeniden atama daraltmayı düşürmüyordu
 
 **Kapandı.** `varsa`/`başarılıysa`/`başarısızsa` dalında yeniden atanan adın eski
