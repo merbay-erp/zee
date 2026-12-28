@@ -9,6 +9,10 @@ okunan baytı yazar. Windows'ta bir kez görülen `k404_giris_once_biterse…`
 düşüşünün nedeni **kanıtlanmadı**: yeniden görülürse bu kayıt yavaşlık ile
 takılmayı ayırır. Derleyici ve dil davranışı değişmedi.
 
+Sitedeki ve çevrimdışı deneme alanının ikilisi K-558, K-589 ve K-590'dan önceki
+kaynaktan kalmıştı; ikisi de yeniden üretildi. Site ikilisinin kaynağı artık
+`playground-kaynak.txt` içinde kayıtlıdır ve eskiyse site dağıtımı durur.
+
 ## K-558 · 27 Aralık 2026 · Yeniden atama daraltmayı düşürmüyordu
 
 **Kapandı.** `varsa`/`başarılıysa`/`başarısızsa` dalında yeniden atanan adın eski
