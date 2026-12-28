@@ -26,6 +26,9 @@ tek biçimde ayrışır ya hatadır (RFC-0001).
 - Blok açan satırdan sonra girintili en az bir satır **ZORUNLU** (S007).
 - Bir satırın girintisi, açık bloklardan birinin hizasına inmiyorsa
   **YASAK** (S005).
+- Girinti yalnız blok açan bir satırın altında artabilir. Blok açmayan
+  satırdan sonra ya da dosyanın başında fazla girintili satır **YASAK**tır
+  (S005); hiçbir satır tanı verilmeden atlanamaz (K-598).
 - `değilse` yalnız bir `... ise` bloğunun hemen ardından ve aynı hizada
   gelebilir (S031).
 
