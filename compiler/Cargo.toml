@@ -29,6 +29,8 @@ num-bigint = "0.5.1"
 num-traits = "0.2.19"
 # K-460: Baytlar eşitliği sabit zamanlıdır; kilit dosyasındaki aynı sürüm, yeni crate yok. WASM dahil her hedefte.
 subtle = { version = "2.6.1", default-features = false }
+# K-600: küçük harfe çevirme birleşme sınıfını okur; kilit dosyasındaki aynı sürüm, yeni crate yok. WASM dahil her hedefte.
+unicode-normalization = "0.1.25"
 zeroize = { version = "1.9.0", default-features = false, features = ["alloc"] }
 
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
@@ -50,7 +52,6 @@ rpassword = "7.5.4"
 serde = { version = "1.0.220", features = ["derive"] }
 serde_json = "1.0.157"
 sha2 = "0.11.0"
-unicode-normalization = "0.1.25"
 ureq = { version = "=3.4.0", default-features = false, features = ["rustls"] }
 # K-381 A2b: sunucu TLS'i; ureq'in kilitli aynı rustls/ring yığını, yeni crate yok.
 rustls = { version = "=0.23.46", default-features = false, features = ["ring", "std", "tls12"] }
