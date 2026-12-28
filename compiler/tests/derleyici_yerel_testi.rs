@@ -15,18 +15,19 @@ fn yerel_bundle_import_ve_proje_launcher_kilit_sinirlarini_korur() {
     assert!(tools.join("surum_artefakti").is_file());
     assert!(Path::new(env!("CARGO_BIN_EXE_dillsp")).is_file());
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap();
+    let ikililer = ozel_ikili::ozel_klasor(
+        "yerel",
+        &[
+            env!("CARGO_BIN_EXE_dil"),
+            env!("CARGO_BIN_EXE_dillsp"),
+            tools.join("surum_artefakti").to_str().unwrap(),
+        ],
+    );
     let result = Command::new("python3")
         .arg("-I")
         .arg(root.join("scripts/tests/derleyici-yerel-test.py"))
         .arg("--compiler-dir")
-        .arg(ozel_ikili::ozel_klasor(
-            "yerel",
-            &[
-                env!("CARGO_BIN_EXE_dil"),
-                env!("CARGO_BIN_EXE_dillsp"),
-                tools.join("surum_artefakti").to_str().unwrap(),
-            ],
-        ))
+        .arg(&ikililer)
         .current_dir(root)
         .output()
         .unwrap();

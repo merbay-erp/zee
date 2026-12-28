@@ -198,9 +198,12 @@ WASM varlığı compiler kaynağından şu kapıyla yeniden üretilir:
 dogfood/zeedili-com/scripts/playground-uret.sh
 ```
 
-Betik kilitli release derlemesi yapar, `dil.wasm.sha256` kaydını yeniler ve
+Betik kilitli release derlemesi yapar, `dil.wasm.sha256` ile
+`playground-kaynak.txt` kayıtlarını yeniler ve
 pointer/boy, UTF-8, sahiplik ile kaynak bütçelerini gerçek ABI üzerinden
-doğrular.
+doğrular. İkili her derleyici PR'ında değil, sürüm hazırlığında ve site
+dağıtımından önce yenilenir: `scripts/dogrula.sh` kayıttaki kaynak kimlikleri
+`HEAD` ile aynı değilse dağıtımı durdurur (K-597).
 
 ## SEO ve erişilebilirlik sözleşmesi
 

@@ -14,6 +14,8 @@ sessizce yapılamaz (master plan bölüm 23) — burada duyurulur.
 - **Döngüler.** Gövdesinde yeniden atanan ad, gövdenin başında da yeniden
   kontrol ister; ikinci turda okunan değer birinci turda atanandır.
 - Atamadan önceki okuma ve kardeş dallar etkilenmez.
+- **Playground.** Site kaynağındaki ve çevrimdışı playground bu kuralla ve
+  aşağıdaki K-589, K-590 kurallarıyla yeniden üretildi (K-597).
 
 **Göç:** T036 alan program, atamadan sonra yeniden `varsa` (ya da `başarılıysa` /
 `başarısızsa`) ile kontrol etsin veya yeni değere başka bir ad versin. Bu

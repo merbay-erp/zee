@@ -121,6 +121,11 @@ fn sunucuyu_baslat_ayarlarla(kaynak: &Path, kapi: u16, ayarlar: &[&str]) -> Sunu
     }))
 }
 
+/// K-597: yalnız takılmayı yakalayan üst sınır; hız ölçütü değildir. Debug
+/// Argon2id ve öbür işçiyi bilerek bekleyen istekler yüklü CI makinesinde
+/// 10 saniyeyi aşabilir.
+const YANIT_UST_SINIRI: Duration = Duration::from_secs(60);
+
 fn istek(
     kapi: u16,
     kimlik: &str,
@@ -138,7 +143,7 @@ fn istek(
             Err(hata) => panic!("web worker {kapi} dinlemeye geçmedi: {hata}"),
         }
     };
-    akis.set_read_timeout(Some(Duration::from_secs(10)))
+    akis.set_read_timeout(Some(YANIT_UST_SINIRI))
         .expect("okuma timeout");
     let mut ham = format!(
         "{yontem} {yol} HTTP/1.1\r\nHost: panel.example\r\nForwarded: for={kimlik};proto=https;host=panel.example\r\nConnection: close\r\n"
@@ -157,10 +162,17 @@ fn istek(
     }
     ham.push_str("\r\n");
     ham.push_str(govde);
+    let baslangic = Instant::now();
     akis.write_all(ham.as_bytes()).expect("HTTP isteği");
     akis.shutdown(std::net::Shutdown::Write).ok();
     let mut yanit = String::new();
-    akis.read_to_string(&mut yanit).expect("HTTP yanıtı");
+    if let Err(hata) = akis.read_to_string(&mut yanit) {
+        panic!(
+            "HTTP yanıtı: {yontem} {yol} (kapı {kapi}) {:?} sonra, {} bayt okunmuşken: {hata}",
+            baslangic.elapsed(),
+            yanit.len()
+        );
+    }
     yanit
 }
 
@@ -2476,6 +2488,9 @@ POST "/diger" adresine istek geldiğinde
             "&mevcut=eski&yeni=yeni",
         )
     };
+    // Yakalanan çıktı yalnız sınama düşünce görünür: yavaşlık ile takılmayı ayırır.
+    let baslangic = Instant::now();
+    let adim = |ad: &str| eprintln!("k404 {:?}: {ad}", baslangic.elapsed());
     let (giris_yaniti, degisim_yaniti) = std::thread::scope(|kapsam| {
         let bekleyen = kapsam.spawn(|| {
             if giris_geciksin {
@@ -2484,7 +2499,7 @@ POST "/diger" adresine istek geldiğinde
                 degisim(a_kapi)
             }
         });
-        let son = Instant::now() + Duration::from_secs(12);
+        let son = Instant::now() + YANIT_UST_SINIRI;
         while !gecici.0.join("hazir.txt").exists() {
             assert!(
                 !bekleyen.is_finished() && Instant::now() < son,
@@ -2492,13 +2507,16 @@ POST "/diger" adresine istek geldiğinde
             );
             std::thread::sleep(Duration::from_millis(10));
         }
+        adim("ilk işçi durakta");
         let ikinci = if giris_geciksin {
             degisim(b_kapi)
         } else {
             giris(b_kapi)
         };
+        adim("ikinci işçi yanıtladı");
         std::fs::write(gecici.0.join("devam.txt"), "devam").unwrap();
         let ilk = bekleyen.join().unwrap();
+        adim("ilk işçi yanıtladı");
         if giris_geciksin {
             (ilk, ikinci)
         } else {

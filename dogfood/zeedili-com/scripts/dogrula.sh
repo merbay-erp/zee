@@ -52,6 +52,11 @@ fi
 grep -Fq "'wasm-unsafe-eval'" "$SITE_KOKU/deploy/nginx.zeedili.conf"
 grep -Fq "'wasm-unsafe-eval'" "$SITE_KOKU/scripts/yerel-onkapi.mjs"
 
+kaynak="$(bash "$BETIK_KOKU/playground-kaynak.sh")"
+if [[ "$kaynak" != "$(cat "$SITE_KOKU/playground-kaynak.txt")" ]]; then
+  echo "Playground ikilisi güncel derleyici kaynağından üretilmemiş: scripts/playground-uret.sh" >&2
+  exit 1
+fi
 (cd "$SITE_KOKU/static/playground" && shasum -a 256 -c dil.wasm.sha256)
 node "$DEPO_KOKU/scripts/wasm-abi-denetle.mjs" "$SITE_KOKU/static/playground/dil.wasm"
 
