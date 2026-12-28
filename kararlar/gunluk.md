@@ -28,6 +28,18 @@ Beşinci kararlı sürüm yayımlandı; K-498, K-581, K-582, K-584 ve K-586
 değişikliklerini taşır. Kaynak ağacı `1.4.0-dev` serisine döndü. Bu işte dil
 yüzeyinde değişiklik yok.
 
+## K-590 — Döngü ve soru adının türü (26 Aralık 2026)
+
+Sahip kararı: döngü adı ve `diye sor` cevabının `yanıt` adı dıştaki aynı adın
+türünü değiştiremez (T002). spec/03'ün var olan kuralı buralarda
+uygulanmıyordu. Yeni sözdizimi ve tanı kodu yoktur.
+
+## K-589 — Rota adresi ve dinleyici adı sabit metindir (26 Aralık 2026)
+
+Sahip kararı: ikisi de tırnak içinde doğrudan yazılır, adla verilirse derleme
+T034 verir. Seçilmeyen: adresi değişkenden okumak, çünkü rotalar değerler
+hesaplanmadan kaydedilir. Yeni sözdizimi ve tanı kodu yoktur.
+
 ## K-588 — RFC-0055 Dilim A başladı (26 Aralık 2026)
 
 Sahip kararı: `Kayan32`/`Kayan64` dilimi yerel arka uçla paralel yürür ve

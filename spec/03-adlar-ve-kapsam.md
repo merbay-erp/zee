@@ -101,6 +101,11 @@ metin benzerliğiyle hedef seçmek YASAKTIR.
 - Gövde içinde **dıştaki** ada `olsun` ile atama, dıştaki adı günceller ve
   kalıcıdır — gölgeleme yapısal olarak yoktur; tür değişmezliği (T002)
   aynen uygulanır.
+- ZORUNLU (K-590): Döngü adı da dıştaki aynı adı günceller. Dıştaki ad başka
+  türdeyse `her … için` ve aralık döngüsü T002'dir; gezilen listenin boş
+  olması ya da döngünün hiç çalışmaması sonucu değiştirmez. `diye sor`
+  cevabının bağlandığı örtük `yanıt` adı için de aynısı geçerlidir: dıştaki
+  `yanıt` Metin değilse T002.
 - Çözümleyici ve yorumlayıcı birebir aynı kuralı uygular.
 
 ## Benzersizlik

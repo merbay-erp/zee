@@ -29,6 +29,19 @@ klasöre yapar ve sonunda siler. Kanıt: `scripts/tests/zeedili-dagitim-test.py`
 yayın sonrası doğrulama geçti. Kanıt [kararlı V1 kaydındadır](kararli-v1-kanitlari.md).
 Geliştirme hattı aynı değişiklikte `1.4.0-dev` serisine döndü (ADR-064).
 
+## K-590 · 26 Aralık 2026 · Döngü ve soru adının türü
+
+**Düzeltildi, yayımlanmadı.** Döngü adı ve `diye sor` cevabının `yanıt` adı,
+dıştaki aynı adın türünü denetimsiz değiştiriyordu; gövde çalışmayınca program
+C000 veriyordu. Artık T002'dir. Kanıt: `dongu-adi-turu`, `aralik-adi-turu` ve
+`soru-yaniti-turu` vakaları. `v1.3.0`a girmez.
+
+## K-589 · 26 Aralık 2026 · Adla verilen rota adresi
+
+**Düzeltildi, yayımlanmadı.** Rota adresi ya da dinleyici adı adla verilince
+program derleniyor, istek C001 ile 500 alıyordu. Artık T034'tür. Kanıt:
+`adla-rota-adresi` vakası. `v1.3.0`a girmez.
+
 ## K-587 · 26 Aralık 2026 · v1.3.0 hazırlığı
 
 **Kapandı (K-592).** Sahip kararıyla sıradaki kararlı sürüm `v1.3.0`dır. K-498 ile DAV

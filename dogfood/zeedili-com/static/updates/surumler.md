@@ -5,6 +5,20 @@
 Her sürüm: ne eklendi, ne değişti, neyin sözü verildi. Kırıcı değişiklik
 sessizce yapılamaz (master plan bölüm 23) — burada duyurulur.
 
+## 27 Aralık 2026 — Yeniden atanan değer yeniden kontrol edilir (geliştirme)
+
+- **Erken hata (K-558).** `bulunan varsa` dalında `bulunan` yeniden atanırsa
+  değeri artık kontrol edilmeden okunamaz: derleme T036 verir. Önceden denetim
+  temiz geçiyor, yeni değer boşsa program çalışırken C008 ile duruyordu. Aynı
+  kural `başarılıysa` ve `başarısızsa` dallarında da geçerlidir.
+- **Döngüler.** Gövdesinde yeniden atanan ad, gövdenin başında da yeniden
+  kontrol ister; ikinci turda okunan değer birinci turda atanandır.
+- Atamadan önceki okuma ve kardeş dallar etkilenmez.
+
+**Göç:** T036 alan program, atamadan sonra yeniden `varsa` (ya da `başarılıysa` /
+`başarısızsa`) ile kontrol etsin veya yeni değere başka bir ad versin. Bu
+değişiklik yayımlanmış sürümlerde yoktur.
+
 ## 27 Aralık 2026 — Kayan nokta türleri (geliştirme)
 
 - **İki yeni tür (K-588).** `kayan 3,14` bir `Kayan64`, `kayan32 3,14` bir
@@ -24,6 +38,23 @@ sessizce yapılamaz (master plan bölüm 23) — burada duyurulur.
 
 **Göç:** gerekmez. `kayan` ayrılmış sözcük değildir; bu adı kullanan programlar
 aynı çalışır. Bu değişiklik yayımlanmış sürümlerde yoktur.
+
+## 26 Aralık 2026 — Döngü adları ve sabit adresler (geliştirme)
+
+Çalışırken bozulan üç yazım artık derlemede reddedilir. Bu değişiklik
+`v1.3.0`da yoktur; sonraki sürüme girer.
+
+- **Döngü adı (K-590).** `her öğe için` ve aralık döngüsü, dışarıda başka türde
+  tanımlı aynı adın türünü değiştiremez; derleme T002 verir. `diye sor`
+  cevabının yazıldığı `yanıt` adı için de aynısı geçerlidir. Önceden döngü hiç
+  çalışmayınca ad eski türünde kalıyor ve program C000 ile durabiliyordu.
+- **Rota adresi ve dinleyici adı (K-589).** İkisi de tırnak içinde doğrudan
+  yazılır; adla verilirse derleme T034 verir. Önceden program derleniyor, ama
+  o rotaya gelen istek 500 alıyordu.
+
+**Göç:** döngüde dıştaki adı başka türde kullanan bir program, döngü hep
+çalıştığı için bugün doğru sonuç veriyor olabilir; artık derlenmez. Döngüdeki
+ya da dıştaki ada başka bir ad verin.
 
 ## K-594 — Site dağıtımının aktarım klasörü (27 Aralık 2026)
 

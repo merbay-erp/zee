@@ -29,6 +29,7 @@ pub(super) fn denetle(
             let satir = *satir;
             let tur = ifade_denetle(dinleyici, ortam, baglam, satir)?;
             metin_olmali(tur, "Dinleyici adı", satir)?;
+            adlar::sabit_adres_olmali(dinleyici, "Dinleyici adı", satir)?;
             // UDP bloğu tam datagramı ayrı bir Baytlar değeri olarak görür.
             let mut baglanti_ortami = SembolTablosu::yeni(baglam.istek_kapsami(dinleyici, satir)?);
             baglanti_ortami.insert("bağlantı".into(), Tur::Sozluk(SozlukDegerTuru::Metin));
