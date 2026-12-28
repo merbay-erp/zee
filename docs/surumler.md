@@ -5,6 +5,18 @@
 Her sürüm: ne eklendi, ne değişti, neyin sözü verildi. Kırıcı değişiklik
 sessizce yapılamaz (master plan bölüm 23) — burada duyurulur.
 
+## 28 Aralık 2026 — Fazla girintili satır sessizce atlanmaz (geliştirme)
+
+- **Erken hata (K-598).** Üstünde onu açan bir blok satırı olmayan girintili
+  satır artık derlemede S005 verir. Önceden `dil denetle` temiz diyor, program
+  o satırları hiç çalıştırmıyordu; içinde anlamsız yazı olsa bile uyarı yoktu.
+- Kural kökte, blokların içinde ve dosyanın ilk satırında aynıdır. Yorum ve boş
+  satırların girintisi önemli değildir.
+
+**Göç:** S005 alan satırı üstündeki satırın hizasına getirin. Bu satırlar bugüne
+kadar çalışmıyordu: hizalayınca çalışmaya başlarlar, bu yüzden ne yaptıklarını
+okuyun. Yayımlanmış bütün 1.x sürümleri etkilenir.
+
 ## 27 Aralık 2026 — Yeniden atanan değer yeniden kontrol edilir (geliştirme)
 
 - **Erken hata (K-558).** `bulunan varsa` dalında `bulunan` yeniden atanırsa

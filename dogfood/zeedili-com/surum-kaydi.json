@@ -1,7 +1,7 @@
 {
   "schema": "zee-site-release-note-1",
-  "kayit": "27 Aralık 2026 — Yeniden atanan değer yeniden kontrol edilir (geliştirme)",
+  "kayit": "28 Aralık 2026 — Fazla girintili satır sessizce atlanmaz (geliştirme)",
   "sayfa": "/belge/surumler/",
   "kaynak_sha256": "207b0d5cd764ed79c9da5aa59367cd8829fd2abe454c5c6223ba3e4c5032af5e",
-  "surum_notlari_sha256": "24f7f8a8378fd37b6d240b6af062b54d0c6428a25ec435d4c31995eb3741a46f"
+  "surum_notlari_sha256": "9eb033f8453085a78d44c2603512534ae2cd42dcd56a8ce92253c8505216be00"
 }

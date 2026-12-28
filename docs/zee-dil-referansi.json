@@ -763,7 +763,7 @@
   {
    "kod": "S005",
    "ne_oldu": "Girinti hizası hiçbir açık blokla eşleşmiyor",
-   "cozum": "Satırı bloklardan birinin hizasına getir"
+   "cozum": "Satırı bloklardan birinin hizasına getir; üstünde onu açan bir blok satırı yoksa üstteki satırın hizasına al (K-598)"
   },
   {
    "kod": "S006",

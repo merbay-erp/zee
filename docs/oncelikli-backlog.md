@@ -1,5 +1,12 @@
 # zee — V1 öncesi öncelikli mühendislik backlog'u
 
+## K-598 · 28 Aralık 2026 · Fazla girintili satırlar sessizce atlanıyordu
+
+**Kapandı.** Hata kurtarma yolu ortada hata yokken de çalışıyor, hiçbir satırın
+açmadığı girintili bölge tanısız düşüyordu (K-113'ten beri). Bölge artık S005
+verir; önceki satır zaten hatalıysa ikinci tanı üretilmez (spec/02). Kanıt:
+`parser_kurtarma_testi` ve `regression/parser/` altında üç vaka (GB-248).
+
 ## K-597 · 27 Aralık 2026 · Sınama artıkları ve yanıt süresi
 
 **Kapandı.** `ozel_ikili` kopyaları koşu sonunda silinmiyor, her tam takım
