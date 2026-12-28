@@ -35,7 +35,7 @@ değildir. Zee'nin kendi paket bağımlılıkları (`proje.dil`, exact uzak sür
 | Native | `argon2`, `getrandom`, `rpassword` | Parola özeti, OS rastgeleliği, terminalde gizli giriş |
 | Native | `ed25519-dalek`, `sha2` | Yayın/metadata imzası ve özet |
 | Native | `serde`, `serde_json` | Kapalı metadata şemaları ve bakım çıktıları |
-| Native | `unicode-normalization` | NFC normalizasyonu |
+| Native ve WASM | `unicode-normalization` | NFC normalizasyonu; K-600 küçük harfte ayrık `İ` için birleşme sınıfı |
 | Native | `ureq` (rustls) | HTTPS outbound/registry taşıması |
 | Native | `ring` (`=0.17.14`) | K-390/ADR-177 DKIM `rsa-sha256`/`ed25519-sha256` doğrulaması; rustls'in kilitli aynı sürümü doğrudan açıldı, ağaca yeni paket girmedi |
 | Native | `postgres`, `postgres-native-tls`, `native-tls` | PostgreSQL ve TLS adaptörü |

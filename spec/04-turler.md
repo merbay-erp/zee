@@ -48,6 +48,14 @@ küçültülünce `i` olur. ASCII protokol adlarını (başlık adı, alan adı)
 karşılaştıran program bu dönüşüme güvenmemelidir: `"TITLE"`ın küçük harflisi
 `"tıtle"`dır.
 
+### Ayrık yazılmış `İ` (TANIMLI — K-600)
+
+`I` ile birleşen noktanın (U+0307) art arda yazımı `İ` ile aynı harftir:
+`küçük harflisi` ikisini de `i` yapar ve noktayı düşürür. Araya üste gelmeyen
+işaretler girebilir ve yerinde kalır. Araya yeni bir harf ya da üste gelen başka
+bir işaret (birleşme sınıfı 0 ya da 230) girerse nokta o `I`ya ait değildir ve
+`I` → `ı` olur.
+
 ## Sayısal genişleme (TANIMLI)
 
 TamSayı, Ondalık beklenen yerde kendiliğinden Ondalığa genişler — işlem

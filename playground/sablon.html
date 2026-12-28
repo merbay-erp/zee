@@ -42,7 +42,7 @@
       <label for="ornek" style="margin:0">Örnek:</label>
       <select id="ornek"></select>
       <label for="tohum" style="margin:0">Tohum:</label>
-      <input id="tohum" type="number" value="1" min="1" style="font:inherit;width:74px;padding:8px 10px;border:1px solid var(--cizgi);border-radius:6px">
+      <input id="tohum" type="text" inputmode="numeric" value="1" style="font:inherit;width:74px;padding:8px 10px;border:1px solid var(--cizgi);border-radius:6px">
       <button id="calistir">Çalıştır ▸</button>
       <span class="kisayol">(Ctrl/⌘ + Enter)</span>
     </div>
@@ -164,14 +164,26 @@ function metniBellege(metin, ad, azamiBayt, azamiSatir = null) {
   }
 }
 
+// Tohum u64'tür; Number'a çevrilirse 2^53'ün üstü yuvarlanır (K-599).
+function tohumuOku(deger) {
+  const metin = String(deger ?? "").trim();
+  if (!metin) return 1n;
+  const tohum = /^\d{1,20}$/.test(metin) ? BigInt(metin) : -1n;
+  if (tohum < 0n || tohum > 18446744073709551615n) {
+    throw new Error("Tohum 0 ile 18446744073709551615 arasında bir tam sayı olmalı.");
+  }
+  return tohum;
+}
+
 function calistir() {
   const ciktiAlani = document.getElementById("cikti");
   if (!wasm) { ciktiAlani.textContent = "Derleyici yükleniyor…"; return; }
   const kaynak = document.getElementById("kaynak").value;
   const girdiler = document.getElementById("girdiler").value;
-  const tohum = BigInt(Math.max(1, Number(document.getElementById("tohum").value) || 1));
+  let tohum;
   let kPtr = 0, kLen = 0, gPtr = 0, gLen = 0, sonucPtr = 0, sonucToplami = 0;
   try {
+    tohum = tohumuOku(document.getElementById("tohum").value);
     [kPtr, kLen] = metniBellege(
       kaynak, "Kaynak", playgroundSinirlari.kaynakBayti
     );

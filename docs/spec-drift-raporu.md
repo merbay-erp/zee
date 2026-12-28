@@ -9,7 +9,7 @@ Bu rapor K-171/ADR-065 kapısının güncel görünümüdür. Madde; `spec/` alt
 | `spec/01-sozcukleme.md` | 8 | 8 | 0 | 0 |
 | `spec/02-dizim.md` | 8 | 8 | 0 | 0 |
 | `spec/03-adlar-ve-kapsam.md` | 14 | 13 | 0 | 1 |
-| `spec/04-turler.md` | 18 | 18 | 0 | 0 |
+| `spec/04-turler.md` | 19 | 19 | 0 | 0 |
 | `spec/05-degerlendirme.md` | 10 | 10 | 0 | 0 |
 | `spec/06-hata-modeli.md` | 7 | 7 | 0 | 0 |
 | `spec/07-birimler.md` | 26 | 23 | 1 | 2 |
@@ -38,7 +38,7 @@ Bu rapor K-171/ADR-065 kapısının güncel görünümüdür. Madde; `spec/` alt
 | `spec/30-editor-analizi-ve-lint.md` | 13 | 12 | 0 | 1 |
 | `spec/31-dns-ve-posta-kimlik-dogrulama.md` | 46 | 43 | 0 | 3 |
 | `spec/32-ikilik-kayan-nokta.md` | 25 | 23 | 2 | 0 |
-| **Toplam** | **641** | **594** | **17** | **30** |
+| **Toplam** | **642** | **595** | **17** | **30** |
 
 ## Kısmi kanıtlı maddeler
 

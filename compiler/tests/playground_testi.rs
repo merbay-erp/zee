@@ -624,6 +624,16 @@ fn cevrimdisi_playground_gomulu_wasmi_gecerli_ve_site_abisiyle_uyumlu() {
         "site motoru host ABI sürümü"
     );
 
+    // K-599: adres içerik özetini taşır; eski derleyici önbellekten gelmez.
+    let ozet = depo_metni("dogfood/zeedili-com/static/playground/dil.wasm.sha256");
+    assert!(
+        motor.contains(&format!("dil.wasm?v={}'", &ozet[..16])),
+        "site motorunun WASM adresi güncel ikilinin özetini taşımalı"
+    );
+    for host in [&sablon, &motor] {
+        assert!(host.contains("BigInt(metin)"), "tohum metinden okunmalı");
+    }
+
     let liste = sablon
         .split_once("gerekliDisAktarimlar = [")
         .and_then(|(_, k)| k.split_once("];"))

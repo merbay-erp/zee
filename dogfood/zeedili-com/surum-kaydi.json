@@ -1,7 +1,7 @@
 {
   "schema": "zee-site-release-note-1",
-  "kayit": "28 Aralık 2026 — Fazla girintili satır sessizce atlanmaz (geliştirme)",
+  "kayit": "28 Aralık 2026 — Ayrık yazılmış \"İ\" doğru küçülür (geliştirme)",
   "sayfa": "/belge/surumler/",
-  "kaynak_sha256": "bbe08086b8da7aac0b07f7de1ef1e0716e24cdef716d40b3c39c03564dd4872e",
-  "surum_notlari_sha256": "c76249886791e193a165837c9a368ba9922c8ca6db024f092805f1b168a7ce21"
+  "kaynak_sha256": "b17d59a2e15360d7f35f7335fdf4c28dd70907b919e82d9957acb0164ba88ce3",
+  "surum_notlari_sha256": "fc575576a1c0c7048452fa5de00c2b0b1bbf42959d634c16e04e43c387c7e056"
 }

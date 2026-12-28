@@ -16,7 +16,10 @@ done
 [[ "$(curl "${R[@]}" -o /dev/null -w '%{http_code}' https://zeedili.com/playground)" == 308 ]]
 [[ "$(curl "${R[@]}" -o /dev/null -w '%{http_code}' https://zeedili.com/belge/dil-turu)" == 308 ]]
 [[ "$(curl "${R[@]}" -o /dev/null -w '%{redirect_url}' https://www.zeedili.com/)" == https://zeedili.com/ ]]
-wasm_basligi="$(curl "${R[@]}" -I "https://zeedili.com/assets/playground/dil.wasm?v=k531")"
+# Motorun istediği adres, içeriğin özetini taşır; yayımlanan bayt o özetle aynı olmalı (K-599).
+wasm_yolu="$(curl "${R[@]}" https://zeedili.com/assets/zee-motor.js | grep -oE '/assets/playground/dil\.wasm\?v=[0-9a-f]{16}')"
+[[ "$(curl "${R[@]}" "https://zeedili.com$wasm_yolu" | shasum -a 256 | cut -c1-16)" == "${wasm_yolu##*=}" ]]
+wasm_basligi="$(curl "${R[@]}" -I "https://zeedili.com$wasm_yolu")"
 grep -qi '^content-type: application/wasm' <<<"$wasm_basligi"
 ana_basligi="$(curl "${R[@]}" -I https://zeedili.com/)"
 grep -qi "^content-security-policy:.*'wasm-unsafe-eval'" <<<"$ana_basligi"
