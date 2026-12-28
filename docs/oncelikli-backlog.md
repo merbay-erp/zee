@@ -1,5 +1,11 @@
 # zee — V1 öncesi öncelikli mühendislik backlog'u
 
+## K-603 · 28 Aralık 2026 · Ortak derleme klasörü bir sınamayı yanlış düşürüyordu
+
+**Kapandı.** `CARGO_TARGET_DIR` verildiğinde Rust eşdeğeri başka klasöre
+derleniyor, `rust_esdegeri_zee_sayfasini_bayt_bayt_uretir` ikiliyi kendi
+klasöründe arayıp düşüyordu. Hedef klasör artık komutta açıkça verilir.
+
 ## K-602 · 28 Aralık 2026 · CI yayın paketini doğrulayarak kuramıyordu
 
 **Kapandı.** `dil-kur` her zaman kaynaktan derlediği için, kullanılan ikili
