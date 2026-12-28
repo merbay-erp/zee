@@ -261,4 +261,11 @@ yalnız korunmuş kayıtlarla dolulukta yeni anahtar hâlâ 503 alır. Ortak pro
 bütçesi ve ayrı worker/restart sınırı sürer. Ayarlar her worker’a verilir;
 canlı yeniden yapılandırma, sınırsız kapasite ve PostgreSQL backend’i yoktur.
 
+**Dolu tabloyu kota aşımından ayırma (K-563).** Dosyada ve belleğin
+varsayılan `reddet` kipinde yeni sayaç için yer yoksa işçi 503 döndürür.
+Örneğin aynı istemci `GET /bir` için kalan hakkını `GET /bir?q=1`
+ile kullanabilir. Kotayı aşan sonraki istek 429 alır. Ayrı bir sabit rota
+olan `GET /iki` için henüz sayaç yoksa tablo doluyken yanıt 503 olur.
+Süresi dolan kayıtlar bir sonraki sayaç artışında yer açar.
+
 K-220: form insan doğrulamasında POST doğrulaması kayıt/e-posta öncesinde yapılır. Native HTTPS başlıklı HTTP Sonucu, explicit `http_gizli_değişkenleri` ve kanonik HTTP JSON helper kullanılabilir. Yanlış hostname, JSON tür taklidi ve başarısız doğrulama reddedilir; erişim/bozuk yanıt kapalı başarısızlıktır. [Ürün helper](../dogfood/zee-cekirdek/http-post/turnstile.dil), [karar](../adr/091-http-post-baslik-ve-gizli-ortam.md). TLS/origin/IP/redirect sınırları korunur; canlı kurulum bu değişiklikte yapılmaz.

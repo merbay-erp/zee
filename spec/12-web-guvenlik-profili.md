@@ -277,11 +277,18 @@ AÇIK: Parola ve TOTP doğrulaması aşımda rotaya `yanlış` döndürüp rotay
 
 Özet üretimine ayrı kova ya da yakalanabilir `Sonuç` biçimi vermek grammar/API genişlemesidir; V1 core freeze altında K-364 CalDAV/CardDAV taslağının açık sorusudur.
 
-Sayaç artışı ile pencere sonu tek atomik transaction'dır. En çok 32768 canlı
-oran anahtarı tutulur. Süresi dolan anahtarlar temizlenir; tablo yalnız canlı
-kayıtlarla doluysa varsayılan doluluk seçiminde istek fail-closed 503 olur.
-K-219 explicit en-eski seçimi yalnız uç nokta kayıtlarına tahliye uygular;
-giriş/CSRF canlı kayıtları korunur.
+Sayaç artışı ve pencere sonu aynı atomik işlemde kaydedilir. Depoda en
+çok 32.768 canlı oran anahtarı tutulur.
+
+ZORUNLU (K-563): Dosya deposunda ve belleğin varsayılan `reddet` kipinde
+uç nokta sayacı artırılmadan önce süresi dolan kayıtlar temizlenir.
+Tablo hâlâ doluysa yeni anahtar gerektiren istek 503 alır. Bu ret canlı
+sayaçları değiştirmez. Mevcut anahtar kalan kotasını kullanabilir, eşiği
+aştığında 429 alır. Aynı istemcinin başka bir sabit rotaya ilk isteği
+yeni anahtar gerektirir. Yalnız sorgu değişirse anahtar aynı kalır.
+
+K-219 kapsamında açıkça seçilen `en-eski` yalnız uç nokta kayıtlarını
+tahliye eder. Canlı giriş ve CSRF kayıtları korunur.
 
 Oturum/çerez mutation'ı gönderilmemiş ilk yanıtla aynı request transaction'ına
 aittir. Mutation socket yanıtından önce ortak depoya atomik commit edilir.

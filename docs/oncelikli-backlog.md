@@ -1,5 +1,14 @@
 # zee — V1 öncesi öncelikli mühendislik backlog'u
 
+## K-563 · 29 Aralık 2026 · Dolu oran tablosunda yeni anahtar
+
+**Kapandı.** [ADR-090](../adr/090-web-oran-ayarlari.md) uyarınca
+varsayılan ret canlı kotaları korur. [İki işçi testi](../compiler/tests/web_cok_surec_testi.rs)
+dosyada ve bellekte yeni istemciye ve ikinci sabit rotaya 503 verildiğini,
+sorgu değişince son hakkın kullanılabildiğini ve sonraki isteğin 429 aldığını
+denetler. Dosya testi 32.768 kayıt arasından süresi dolan tek kaydın yerini
+yeni anahtarın aldığını da sınar. K-586 kapsamı ve eşikler değişmedi.
+
 ## K-601 · 28 Aralık 2026 · Ürünleşme planının yayın satırı eski kalmıştı
 
 **Kapandı.** P30 kararlı yayını hâlâ engelli gösteriyordu; v1.0.5'ten beri beş
