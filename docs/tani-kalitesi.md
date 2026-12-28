@@ -73,7 +73,7 @@ Yok.
 | 06-donguler.dil | `ingilizce-print` | 6 | S004 | 6 | var | 1 |
 | 06-donguler.dil | `buyuk-harf` | 6 | S004 | 6 | var | 1 |
 | 06-donguler.dil | `bos-blok` | 5 | S007 | 5 | var | 1 |
-| 07-sayi-tahmini.dil | `girinti-sil` | 9 | S007 | 8 | var | 1 |
+| 07-sayi-tahmini.dil | `girinti-sil` | 9 | S007 | 8 | var | 2 |
 | 07-sayi-tahmini.dil | `sekme-girinti` | 9 | S003 | 9 | var | 1 |
 | 07-sayi-tahmini.dil | `tirnak-kapatma` | 9 | S002 | 9 | var | 1 |
 | 07-sayi-tahmini.dil | `esittir` | 5 | S001 | 5 | var | 1 |
@@ -175,7 +175,7 @@ Yok.
 | 18-dosya-yazma.dil | `tirnak-kapatma` | 5 | S002 | 5 | var | 1 |
 | 18-dosya-yazma.dil | `ingilizce-print` | 5 | S004 | 5 | var | 1 |
 | 18-dosya-yazma.dil | `buyuk-harf` | 5 | S004 | 5 | var | 1 |
-| 19-csv-analizi.dil | `girinti-sil` | 11 | S007 | 10 | var | 2 |
+| 19-csv-analizi.dil | `girinti-sil` | 11 | S007 | 10 | var | 3 |
 | 19-csv-analizi.dil | `sekme-girinti` | 11 | S003 | 11 | var | 1 |
 | 19-csv-analizi.dil | `tirnak-kapatma` | 7 | S002 | 7 | var | 1 |
 | 19-csv-analizi.dil | `esittir` | 7 | S001 | 7 | var | 1 |
@@ -228,14 +228,14 @@ Yok.
 | 26-paralel-gorevler.dil | `ingilizce-print` | 24 | S004 | 24 | var | 1 |
 | 26-paralel-gorevler.dil | `buyuk-harf` | 24 | S004 | 24 | var | 1 |
 | 26-paralel-gorevler.dil | `bos-blok` | 9 | S007 | 9 | var | 3 |
-| 27-zaman-asimi.dil | `girinti-sil` | 7 | S007 | 6 | var | 2 |
+| 27-zaman-asimi.dil | `girinti-sil` | 7 | S007 | 6 | var | 3 |
 | 27-zaman-asimi.dil | `sekme-girinti` | 7 | S003 | 7 | var | 1 |
 | 27-zaman-asimi.dil | `tirnak-kapatma` | 7 | S002 | 7 | var | 1 |
 | 27-zaman-asimi.dil | `ingilizce-print` | 8 | S004 | 8 | var | 1 |
 | 27-zaman-asimi.dil | `buyuk-harf` | 8 | S004 | 8 | var | 1 |
 | 27-zaman-asimi.dil | `parantez` | 9 | S001 | 9 | var | 1 |
 | 27-zaman-asimi.dil | `bos-blok` | 6 | S007 | 6 | var | 2 |
-| 28-cli-araci.dil | `girinti-sil` | 7 | S007 | 6 | var | 1 |
+| 28-cli-araci.dil | `girinti-sil` | 7 | S007 | 6 | var | 2 |
 | 28-cli-araci.dil | `sekme-girinti` | 7 | S003 | 7 | var | 1 |
 | 28-cli-araci.dil | `tirnak-kapatma` | 7 | S002 | 7 | var | 1 |
 | 28-cli-araci.dil | `esittir` | 4 | S001 | 4 | var | 1 |
@@ -272,7 +272,7 @@ Yok.
 | 33-acik-islem-imzasi.dil | `buyuk-harf` | 14 | S004 | 14 | var | 1 |
 | 33-acik-islem-imzasi.dil | `nokta-ondalik` | 12 | S001 | 12 | var | 1 |
 | 33-acik-islem-imzasi.dil | `bos-blok` | 5 | S007 | 5 | var | 1 |
-| 34-liste-sira-erisimi.dil | `girinti-sil` | 16 | S007 | 15 | var | 1 |
+| 34-liste-sira-erisimi.dil | `girinti-sil` | 16 | S007 | 15 | var | 2 |
 | 34-liste-sira-erisimi.dil | `sekme-girinti` | 16 | S003 | 16 | var | 1 |
 | 34-liste-sira-erisimi.dil | `tirnak-kapatma` | 6 | S002 | 6 | var | 1 |
 | 34-liste-sira-erisimi.dil | `esittir` | 6 | S001 | 6 | var | 1 |

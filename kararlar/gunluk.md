@@ -1,5 +1,15 @@
 # Syntax karar günlüğü
 
+## K-598 — Bağsız girinti S005'tir (28 Aralık 2026)
+
+- spec/02'ye göre bir satır ya tek biçimde ayrışır ya hatadır; üstünde blok
+  açanı olmayan girintili satır ise tanısız atlanıyordu.
+- Karar: bölgenin ilk satırına S005. Hatalı bir satırın gövdesinde ikinci tanı
+  verilmez; bölge başına bir tanı yeter.
+- Reddedilen: satırları üst hizadaymış gibi çalıştırmak (niyet tahmini) ve
+  yalnız uyarı vermek (çalışmayan güvenlik denetimi gözden kaçar).
+- Yeni sözdizimi ve tanı kodu yoktur; core freeze sınıfı `correctness`tir.
+
 ## K-558 — Yeniden atama daraltmayı düşürür (27 Aralık 2026)
 
 - spec/04'e göre kullanıcı C008/C009 göremez; daraltılmış ad dalın içinde yeniden

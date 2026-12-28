@@ -19,7 +19,7 @@ kalır (ADR-025).
 | S002 | Metin sabiti kapanmadan satır bitti | Kapatan `"` ekle |
 | S003 | Girintide sekme (tab) | 4 boşluk kullan (RFC-0003) |
 | S004 | Cümle tanınmadı — satır bilinen bir eylemle bitmiyor | Desteklenen kalıplar öneride listelenir; işlem çağrısıysa işlem önce tanımlanmalı; gövde dışına düşen `sayıyı al` parametre satırında öneri satırı işlem başlığının altına almayı söyler |
-| S005 | Girinti hizası hiçbir açık blokla eşleşmiyor | Satırı bloklardan birinin hizasına getir |
+| S005 | Girinti hizası hiçbir açık blokla eşleşmiyor | Satırı bloklardan birinin hizasına getir; üstünde onu açan bir blok satırı yoksa üstteki satırın hizasına al (K-598) |
 | S006 | Sayı TamSayı sınırından büyük | Daha küçük değer kullan (i64 sınırı) |
 | S007 | Blok bekleyen satırdan sonra girinti yok | Alt satırları 4 boşluk içeriden yaz |
 | S008 | `olsun` tanımında ad ya da değer eksik | Örnek: `isim "Ayşe" olsun` |

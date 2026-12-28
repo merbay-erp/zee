@@ -226,3 +226,49 @@ fn basarisiz_tanimin_kullanimlari_kok_nedeni_tekrar_etmez() {
         "geçerli tanım korunur, gerçek tanımsız ad raporlanır"
     );
 }
+
+fn s005_satirlari(kaynak: &str) -> Vec<(usize, usize, usize)> {
+    let (_, tanilar) = kurtarmali(kaynak);
+    assert!(
+        tanilar.iter().all(|tani| tani.kod == "S005"),
+        "{kaynak}\n{tanilar:?}"
+    );
+    tanilar
+        .iter()
+        .map(|tani| (tani.satir, tani.sutun, tani.uzunluk))
+        .collect()
+}
+
+#[test]
+fn bagsiz_girinti_sessizce_atlanmaz() {
+    // K-598: üç konum — kökte, blokta ve dosyanın ilk satırında.
+    let kok = "\"bir\" yaz\n    \"iki\" yaz\n\"üç\" yaz\n";
+    assert_eq!(s005_satirlari(kok), [(2, 1, 4)]);
+    let blok = "2 kez tekrarla\n    \"a\" yaz\n        \"b\" yaz\n    \"c\" yaz\n";
+    assert_eq!(s005_satirlari(blok), [(3, 1, 8)]);
+    assert_eq!(
+        s005_satirlari("    \"bir\" yaz\n\"iki\" yaz\n"),
+        [(1, 1, 4)]
+    );
+    let islem = "işlem selamla\n    adı al\n        adı yaz\n    \"son\" yaz\n";
+    assert_eq!(s005_satirlari(islem), [(3, 1, 8)]);
+    // İçeriği tanınmayan satır da atlanamaz; bölge başına bir tanı yeter.
+    let anlamsiz = "\"bir\" yaz\n    tanınmayan bir satır\n    bir satır daha\n";
+    assert_eq!(s005_satirlari(anlamsiz), [(2, 1, 4)]);
+    // Biten bir bloktan sonra gelen cümle de blok açmaz.
+    let ardil =
+        "2 kez tekrarla\n    \"a\" yaz\n\"b\" yaz\n    \"c\" yaz\n\"d\" yaz\n    \"e\" yaz\n";
+    assert_eq!(s005_satirlari(ardil), [(4, 1, 4), (6, 1, 4)]);
+}
+
+#[test]
+fn hatali_satirin_govdesi_ikinci_tani_uretmez() {
+    let kaynak = "tanınmayan satır\n    \"iç\" yaz\n\"dış\" yaz\n    \"fazla\" yaz\n";
+    let (ast, tanilar) = kurtarmali(kaynak);
+    let kodlar: Vec<_> = tanilar
+        .iter()
+        .map(|tani| (tani.kod.as_str(), tani.satir))
+        .collect();
+    assert_eq!(kodlar, [("S004", 1), ("S005", 4)]);
+    assert_eq!(ast.cumleler().len(), 1);
+}

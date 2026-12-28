@@ -5,14 +5,16 @@ impl Ayristirici {
     /// Kök cümlelerini dosya sonuna veya tanı bütçesine kadar ayrıştırır.
     pub(super) fn koku_ayristir(&mut self) -> Vec<Cumle> {
         let mut cumleler = Vec::new();
+        let mut onceki_tani = self.tanilar.len();
         while !self.tani_limiti_doldu() {
             match self.bak().tur {
                 TokenTur::DosyaSonu => break,
                 TokenTur::SatirSonu | TokenTur::Cikinti => {
                     self.ilerle();
                 }
-                TokenTur::Girinti => self.dengeyi_atla(),
+                TokenTur::Girinti => self.bagsiz_girintiyi_atla(onceki_tani),
                 _ => {
+                    onceki_tani = self.tanilar.len();
                     if let Some(cumle) = self.cumleyi_kurtararak_ayristir() {
                         cumleler.push(cumle);
                     }
@@ -25,14 +27,16 @@ impl Ayristirici {
     /// Aynı girinti düzeyindeki cümleleri, kardeşleri koruyarak ayrıştırır.
     pub(super) fn blok_ayristir(&mut self) -> Vec<Cumle> {
         let mut cumleler = Vec::new();
+        let mut onceki_tani = self.tanilar.len();
         while !self.tani_limiti_doldu() {
             match self.bak().tur {
                 TokenTur::Cikinti | TokenTur::DosyaSonu => break,
                 TokenTur::SatirSonu => {
                     self.ilerle();
                 }
-                TokenTur::Girinti => self.dengeyi_atla(),
+                TokenTur::Girinti => self.bagsiz_girintiyi_atla(onceki_tani),
                 _ => {
+                    onceki_tani = self.tanilar.len();
                     if let Some(cumle) = self.cumleyi_kurtararak_ayristir() {
                         cumleler.push(cumle);
                     }
@@ -72,6 +76,29 @@ impl Ayristirici {
             }
         }
         self.bekleyen_govdeyi_atla();
+    }
+
+    /// K-598: hiçbir satırın açmadığı girintili bölge sessizce atlanamaz (S005).
+    /// Önceki cümle zaten tanı verdiyse bölge onun kalıntısıdır; ikinci tanı
+    /// yalnız gürültü olur.
+    fn bagsiz_girintiyi_atla(&mut self, onceki_tani: usize) {
+        if self.tanilar.len() == onceki_tani {
+            let girinti = self.bak();
+            let tani = Tani::yeni(
+                "S005",
+                "Bu satır fazla girintili: üstünde onu açan bir blok satırı yok.".into(),
+                girinti.satir,
+                1,
+                girinti.uzunluk.max(1),
+            )
+            .onerili(
+                "Satırı üstündeki satırın hizasına getir. Bir bloğun içinde olacaksa bloğu \
+                 açan satırı yaz; örneğin `10 kez tekrarla`."
+                    .into(),
+            );
+            self.tani_kaydet(tani);
+        }
+        self.dengeyi_atla();
     }
 
     /// İçi zaten tüketilmiş hatalı başlık/kolun varsa alt gövdesini atlar.
