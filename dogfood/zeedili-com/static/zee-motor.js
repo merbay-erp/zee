@@ -6,7 +6,7 @@
 (() => {
   'use strict';
 
-  const WASM_URL = '/assets/playground/dil.wasm?v=k531';
+  const WASM_URL = '/assets/playground/dil.wasm?v=__OZET__';
   let wasm = null;
   let limits = null;
   let loading = null;
@@ -65,7 +65,7 @@
   }
 
   async function instantiate() {
-    const response = await fetch(WASM_URL, {cache: 'force-cache'});
+    const response = await fetch(WASM_URL);
     if (!response.ok) throw new Error(`WASM indirilemedi (${response.status}).`);
     let instance;
     try {
@@ -106,8 +106,20 @@
     return loading;
   }
 
+  // Tohum u64'tür; Number'a çevrilirse 2^53'ün üstü yuvarlanır (K-599).
+  function tohumuOku(deger) {
+    const metin = String(deger ?? '').trim();
+    if (!metin) return 1n;
+    const tohum = /^\d{1,20}$/.test(metin) ? BigInt(metin) : -1n;
+    if (tohum < 0n || tohum > 18446744073709551615n) {
+      throw new Error('Tohum 0 ile 18446744073709551615 arasında bir tam sayı olmalı.');
+    }
+    return tohum;
+  }
+
   function run(source, input = '', seed = 1) {
     if (!wasm || !limits) throw new Error('Derleyici henüz hazır değil.');
+    const seedValue = tohumuOku(seed);
     const started = performance.now();
     let sourcePointer = 0;
     let sourceLength = 0;
@@ -122,7 +134,6 @@
     try {
       [sourcePointer, sourceLength] = writeMemory(source, 'Kaynak', limits.sourceBytes);
       [inputPointer, inputLength] = writeMemory(input, 'Soru girdisi', limits.inputBytes, limits.inputLines);
-      const seedValue = BigInt(Math.max(1, Math.floor(Number(seed)) || 1));
       resultPointer = wasm.dil_calistir(sourcePointer, sourceLength, inputPointer, inputLength, seedValue) >>> 0;
       if (!resultPointer) throw new Error('WASM sonuç tamponu ayrılamadı.');
       resultTotal = wasm.dil_sonuc_tamponu_uzunlugu(resultPointer) >>> 0;

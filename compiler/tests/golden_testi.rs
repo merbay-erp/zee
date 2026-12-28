@@ -241,6 +241,32 @@ fn turkce_buyuk_kucuk_harf_i_kurali() {
     assert_eq!(cikti, vec!["tıtle ß i", "TİTLE SS I"]);
 }
 
+/// K-600: `İ`nin bileşik ve ayrık yazımı aynı küçük harfi verir.
+#[test]
+fn ayrik_yazilan_noktali_i_kucultulunce_i_olur() {
+    for (buyuk, kucuk) in [
+        ("I\u{307}", "i"),
+        ("\u{130}\u{327}", "i\u{327}"),
+        ("I\u{327}\u{307}", "i\u{327}"),
+        ("I\u{323}\u{327}\u{307}X", "i\u{323}\u{327}x"),
+        // Araya üst işaret ya da başka harf girerse nokta `I`nın değildir.
+        ("I\u{301}\u{307}", "ı\u{301}\u{307}"),
+        ("IX\u{307}", "ıx\u{307}"),
+        ("I", "ı"),
+        ("II\u{307}I", "ıiı"),
+        ("I\u{307}\u{307}", "i\u{307}"),
+        ("İ\u{307}", "i\u{307}"),
+        ("\u{307}I", "\u{307}ı"),
+    ] {
+        let kaynak = format!("ad \"{buyuk}\" olsun\nadın küçük harflisi yaz\n");
+        assert_eq!(
+            kaynagi_calistir(&kaynak).expect("harf dönüşümü çalışmalı"),
+            vec![kucuk],
+            "{buyuk:?}"
+        );
+    }
+}
+
 /// K-466: çağrı adayları bölgenin son kelimesine göre elenir. En uzun ad yine
 /// önce denenir; `kabul` gibi yalnız soneki tutan ad `bul` çağrısıyla karışmaz.
 #[test]

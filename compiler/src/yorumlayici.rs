@@ -110,6 +110,7 @@ use std::pin::Pin;
 use std::rc::Rc;
 use std::sync::Arc;
 use std::task::{Context, Poll, Wake, Waker};
+use unicode_normalization::char::canonical_combining_class;
 
 /// Girdi/çıktı ve rastgelelik soyutlaması: testler deterministik kuyruk
 /// kullanır, CLI gerçek klavye/ekran ve gerçek rastgelelik.
@@ -856,16 +857,34 @@ fn turkce_buyuk(metin: &str) -> String {
         .collect()
 }
 
-/// Türkçe kurallarla küçük harfe çevirme: İ→i, I→ı.
+/// Türkçe kurallarla küçük harfe çevirme: İ→i, I→ı. Ayrık yazılmış İ de
+/// (`I` + birleşen nokta) `i` olur ve nokta düşer; araya giren işaretler kalır
+/// (K-600, Unicode SpecialCasing `tr` koşulları).
 fn turkce_kucuk(metin: &str) -> String {
-    metin
-        .chars()
-        .flat_map(|k| match k {
-            'İ' => vec!['i'],
-            'I' => vec!['ı'],
-            _ => k.to_lowercase().collect(),
-        })
-        .collect()
+    let harfler: Vec<char> = metin.chars().collect();
+    let mut sonuc = String::with_capacity(metin.len());
+    let mut dusen_nokta = None;
+    for (sira, &harf) in harfler.iter().enumerate() {
+        match harf {
+            'İ' => sonuc.push('i'),
+            'I' => {
+                dusen_nokta = ayrik_noktanin_yeri(&harfler[sira + 1..]).map(|yer| sira + 1 + yer);
+                sonuc.push(if dusen_nokta.is_some() { 'i' } else { 'ı' });
+            }
+            _ if dusen_nokta == Some(sira) => {}
+            _ => sonuc.extend(harf.to_lowercase()),
+        }
+    }
+    sonuc
+}
+
+/// `I`nın üst noktasının yerini bulur. Yeni bir taban harf ya da üste gelen
+/// başka bir işaret (birleşme sınıfı 0 ve 230) noktayı harften ayırır.
+fn ayrik_noktanin_yeri(ardi: &[char]) -> Option<usize> {
+    let yer = ardi
+        .iter()
+        .position(|&isaret| matches!(canonical_combining_class(isaret), 0 | 230))?;
+    (ardi[yer] == '\u{307}').then_some(yer)
 }
 
 pub fn calistir(program: &Program) -> Result<Vec<String>, Tani> {

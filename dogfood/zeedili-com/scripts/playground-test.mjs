@@ -118,4 +118,24 @@ assert.match(stil, /\.ders-yolu button \{ width: max\(2\.75rem, 44px\); height: 
   assert.equal(s.durum.dataset.state, "error");
 }
 
-console.log("playground betiği: çapa, dokunma hedefi ve onay sınamaları geçti.");
+// Tohum gerçek motor ve gerçek WASM ile u64 olarak taşınır (K-599).
+{
+  const oku = yol => readFileSync(new URL(yol, import.meta.url));
+  const pencere = {};
+  const ortam = createContext({
+    window: pencere, performance, TextEncoder, TextDecoder, WebAssembly, Response,
+    fetch: async () => new Response(oku("../static/playground/dil.wasm"), { headers: { "content-type": "application/wasm" } })
+  });
+  runInContext(oku("../static/zee-motor.js").toString("utf8"), ortam);
+  await pencere.ZeeMotor.load();
+  const kos = tohum => pencere.ZeeMotor.run('6 kez tekrarla\n    1 ile 100 arasında rastgele sayı yaz\n', "", tohum).output;
+  assert.equal(kos("9007199254740995"), "56\n66\n40\n42\n65\n59");
+  assert.equal(kos("9007199254740996"), "69\n84\n12\n2\n85\n44");
+  assert.equal(kos(""), kos("1"));
+  for (const gecerli of ["0", "18446744073709551615", 7]) kos(gecerli);
+  for (const bozuk of ["18446744073709551616", "1,5", "1.5", "-1", "1e3", "abc"]) {
+    assert.throws(() => kos(bozuk), /Tohum 0 ile 18446744073709551615/, bozuk);
+  }
+}
+
+console.log("playground betiği: tohum, çapa, dokunma hedefi ve onay sınamaları geçti.");

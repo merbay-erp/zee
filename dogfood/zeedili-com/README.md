@@ -199,7 +199,8 @@ dogfood/zeedili-com/scripts/playground-uret.sh
 ```
 
 Betik kilitli release derlemesi yapar, `dil.wasm.sha256` ile
-`playground-kaynak.txt` kayıtlarını yeniler ve
+`playground-kaynak.txt` kayıtlarını, `zee-motor.js` içindeki içerik özetli
+WASM adresini yeniler ve
 pointer/boy, UTF-8, sahiplik ile kaynak bütçelerini gerçek ABI üzerinden
 doğrular. İkili her derleyici PR'ında değil, sürüm hazırlığında ve site
 dağıtımından önce yenilenir: `scripts/dogrula.sh` kayıttaki kaynak kimlikleri

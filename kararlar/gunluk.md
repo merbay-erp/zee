@@ -1,5 +1,22 @@
 # Syntax karar günlüğü
 
+## K-600 — Ayrık "İ" de `i` olur (28 Aralık 2026)
+
+- spec/04 yalnız tek karakterlik `İ`yi yazıyordu; `I` + U+0307 küçültülünce
+  noktalı `ı` kalıyordu.
+- Karar: Unicode SpecialCasing'in Türkçe koşulları (`Before_Dot`, `After_I`).
+- Reddedilen: metni önce NFC yapmak. Kullanıcının öteki karakterleri de sessizce
+  değişirdi.
+- Büyük harfe çevirme, sıralama ve eşitlik değişmedi; yeni sözdizimi ve tanı yok.
+  Core freeze sınıfı `correctness`tir.
+
+## K-599 — Tohum metinden okunur, ikilinin adresi özetini taşır (28 Aralık 2026)
+
+- Karar: geçersiz tohum sessizce 1 sayılmaz, hata verir; boş alan 1'dir ve 0
+  geçerlidir (`zee-io-1` bütün u64 tohumları kabul eder).
+- Karar: WASM adresindeki sürümü üretim betiği içerik özetinden yazar. Elle
+  değişen sürüm, ikili yenilendiğinde iki kez unutulmuştu.
+
 ## K-598 — Bağsız girinti S005'tir (28 Aralık 2026)
 
 - spec/02'ye göre bir satır ya tek biçimde ayrışır ya hatadır; üstünde blok

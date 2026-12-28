@@ -1,5 +1,26 @@
 # zee — V1 öncesi öncelikli mühendislik backlog'u
 
+## K-601 · 28 Aralık 2026 · Ürünleşme planının yayın satırı eski kalmıştı
+
+**Kapandı.** P30 kararlı yayını hâlâ engelli gösteriyordu; v1.0.5'ten beri beş
+kararlı sürüm yayımlandı. Satır güncel durumu başta söyler, tarihsel metin
+yerinde durur. P27, P29 ve dış güvenlik incelemesi açık kalır.
+
+## K-600 · 28 Aralık 2026 · Ayrık yazılmış "İ" yanlış küçülüyordu
+
+**Kapandı.** `I` + U+0307, `i` yerine `ı` + U+0307 oluyordu. `küçük harflisi`
+artık Unicode'un Türkçe koşullarını uygular (spec/04). Harf sıralaması ve büyük
+harfe çevirme değişmedi. Kanıt: `ayrik_yazilan_noktali_i_kucultulunce_i_olur` ve
+`regression/runtime/ayrik-noktali-i-kucuk-harf.dil`.
+
+## K-599 · 28 Aralık 2026 · Deneme alanı büyük tohumu yuvarlıyordu
+
+**Kapandı.** İki playground da tohumu Number üzerinden okuyor, 2^53'ün üstünde
+başka bir tohumun sonucunu gösteriyordu. Tohum artık metinden u64 olarak okunur,
+geçersizi reddedilir. Aynı incelemede çıktı: `force-cache` ve değişmeyen adres
+yüzünden eski ziyaretçi eski derleyicide kalabiliyordu; adres artık ikilinin
+özetini taşır. Kanıt: `playground-test.mjs` gerçek WASM ile, `playground_testi`.
+
 ## K-598 · 28 Aralık 2026 · Fazla girintili satırlar sessizce atlanıyordu
 
 **Kapandı.** Hata kurtarma yolu ortada hata yokken de çalışıyor, hiçbir satırın
