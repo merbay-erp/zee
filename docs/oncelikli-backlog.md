@@ -48,6 +48,12 @@ bütçe altındaki büyük bir katsayının JSON ve para gösterimlerinin
 uzunluklarını korur. Düzeltme `regression/v2.tsv` içinde
 `ondalik-hane-siniri` kimliğiyle kayıtlıdır.
 
+## K-603 · 28 Aralık 2026 · Ortak derleme klasörü bir sınamayı yanlış düşürüyordu
+
+**Kapandı.** `CARGO_TARGET_DIR` verildiğinde Rust eşdeğeri başka klasöre
+derleniyor, `rust_esdegeri_zee_sayfasini_bayt_bayt_uretir` ikiliyi kendi
+klasöründe arayıp düşüyordu. Hedef klasör artık komutta açıkça verilir.
+
 ## K-601 · 28 Aralık 2026 · Ürünleşme planının yayın satırı eski kalmıştı
 
 **Kapandı.** P30 kararlı yayını hâlâ engelli gösteriyordu; v1.0.5'ten beri beş

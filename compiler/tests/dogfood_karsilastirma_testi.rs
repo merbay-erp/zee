@@ -183,7 +183,9 @@ fn zee_kaynaklari() -> Vec<String> {
 
 #[test]
 fn rust_esdegeri_zee_sayfasini_bayt_bayt_uretir() {
-    let manifest = depo().join("dogfood/kanit-ozeti-karsilastirma/rust/Cargo.toml");
+    let kok = depo().join("dogfood/kanit-ozeti-karsilastirma/rust");
+    // K-603: çağıranın ortak CARGO_TARGET_DIR ayarı ikilinin yerini değiştirmesin.
+    let hedef = kok.join("target");
     let derleme = Command::new(env!("CARGO"))
         .args([
             "build",
@@ -192,11 +194,13 @@ fn rust_esdegeri_zee_sayfasini_bayt_bayt_uretir() {
             "--quiet",
             "--manifest-path",
         ])
-        .arg(&manifest)
+        .arg(kok.join("Cargo.toml"))
+        .arg("--target-dir")
+        .arg(&hedef)
         .status()
         .expect("cargo çalışmalı");
     assert!(derleme.success(), "Rust eşdeğeri derlenmeli");
-    let ikili = depo().join("dogfood/kanit-ozeti-karsilastirma/rust/target/release/kanit_ozeti_rs");
+    let ikili = hedef.join("release/kanit_ozeti_rs");
     let cikti = Command::new(&ikili)
         .arg(depo())
         .output()
