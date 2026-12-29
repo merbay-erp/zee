@@ -5,6 +5,17 @@
 Her sürüm: ne eklendi, ne değişti, neyin sözü verildi. Kırıcı değişiklik
 sessizce yapılamaz (master plan bölüm 23) — burada duyurulur.
 
+## 29 Aralık 2026 — DAV yöntemleri ve takvim keşfi (geliştirme)
+
+- Ayrı DAV adresinde COPY ve MOVE artık doğru kökende denetleniyor. Geçerli
+  istek, desteklenmeyen yöntem için 501 alır. Kaynak taşınmaz, kopya oluşmaz.
+- Zamanlama için DAV POST rotası bulunan yolda OPTIONS yanıtı artık
+  `calendar-auto-schedule` özelliğini de bildiriyor. Normal form rotaları
+  bunu açmaz.
+
+K-608 için göç gerekmiyor. Bir önek birden çok koleksiyona hizmet veriyorsa
+uygulamanın ilan ettiği zamanlama alanını da kontrol edin.
+
 ## 29 Aralık 2026 — Site kaydırırken bölümler beklemeden görünür (geliştirme)
 
 - **Site (K-607).** Aşağı kaydırırken kartlar ve kod örnekleri artık hiçbir an gizli
