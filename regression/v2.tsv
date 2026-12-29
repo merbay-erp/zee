@@ -127,3 +127,4 @@ bagsiz-anlamsiz-satir	K-598	7cad073191b6b6a2127bd0f68354fa067aa66203	2ac33379490
 ayrik-noktali-i-kucuk-harf	K-600	c1fd9dceb78625be03b7da881e4cfc560a96155e	f9b7496b3708ea8b21c2cfcc36a6420ae9be276f	1.4.0-dev	runtime	run	-	-	0	izmir	regression/runtime/ayrik-noktali-i-kucuk-harf.dil
 ondalik-hane-siniri	K-566	312107741ee1e59885943e059287297db62bd27b	4a264d706a268f4c113b949a30c801df77fafc7d	1.4.0-dev	runtime	run	-	-	0	65539\n87385	regression/runtime/ondalik-hane-siniri.dil
 aktarim-dilimi	K-565	ab432d5798388980402674b084866151bc2dbe72	bd2d95c82163c80c86155fcbb7612f9fea8e3b59	1.4.0-dev	runtime	baglanti	-	-	0	262145\n262145	regression/runtime/aktarim-dilimi.dil
+son-adimda-dolu-hedef	K-570	137c5d2d4da513a17cc0bc74900d113393e52687	d82a9cda7bc443ba084e98f6077c78207e2b6d98	1.4.0-dev	runtime	run	-	-	0	C013\n41\n42	regression/runtime/son-adimda-dolu-hedef.dil
