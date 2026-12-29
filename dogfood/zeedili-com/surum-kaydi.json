@@ -1,7 +1,7 @@
 {
   "schema": "zee-site-release-note-1",
-  "kayit": "29 Aralık 2026 — Sitenin yeni görünümü: canlı çini duvarı (geliştirme)",
+  "kayit": "29 Aralık 2026 — Site kaydırırken bölümler beklemeden görünür (geliştirme)",
   "sayfa": "/belge/surumler/",
-  "kaynak_sha256": "5f4c93e7e594da130913c82c50a3a93c282015a3039e3677901aca5027c370ce",
-  "surum_notlari_sha256": "4faf17e43e905b398759276920d7a71f5f5a32e7be5c6b8b7f8c5832d6fd6cd1"
+  "kaynak_sha256": "27c224596fe933f82bfa09a0f29b6068444519045c821b4af0ea4fc39415ce26",
+  "surum_notlari_sha256": "a65d654b6e2058458d266d7bafc7e1af9bb1c12dbe4179a8b18df920a0f1ba6f"
 }

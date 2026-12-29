@@ -242,12 +242,12 @@ void main(){
       bekliyor = false;
       const k = serit.getBoundingClientRect();
       if (k.bottom < 0 || k.top > innerHeight) return;
-      const pay = Math.min(1, Math.max(0, (innerHeight * .92 - k.top) / (innerHeight * .82)));
+      const pay = Math.min(1, Math.max(0, (innerHeight - k.top) / (innerHeight * .7)));
       yollar.forEach((o, i) => {
         const bas = (i / yollar.length) * .72;
         o.style.strokeDashoffset = String(1 - Math.min(1, Math.max(0, (pay - bas) / .28)));
       });
-      sozcukler.forEach((o, i) => o.classList.toggle('yandi', pay > .42 + (i / sozcukler.length) * .5));
+      sozcukler.forEach((o, i) => o.classList.toggle('yandi', pay > .25 + (i / sozcukler.length) * .4));
     };
     addEventListener('scroll', () => { if (!bekliyor) { bekliyor = true; requestAnimationFrame(guncelle); } }, { passive: true });
     addEventListener('resize', guncelle);
@@ -291,24 +291,24 @@ void main(){
     [...metin].forEach((_, i) => sonraya(() => { cikti.textContent = metin.slice(0, i + 1); }, gecikme + i * 38));
   }
 
-  /* ---------- Belirme: kartlar baklava biçiminde açılır, satırlar sırayla gelir ---------- */
+  /* ---------- Belirme: içerik hiçbir an gizlenmez ----------
+     Öğe ekrana girmeden hemen önce yerine doğru kaymaya başlar. Hızlı kaydırmada
+     çoktan görünmüşse oynatılmaz; yavaş kaydıran hareketi, hızlı kaydıran içeriği görür. */
 
   const gruplar = '.karolar, .komutlar, .kitle, .kartlar, .zaman, .ilkeler, .durum-listesi, .dongu-iz';
   const tekler = '.bolum-basligi, .sol-baslik, .metin-blogu, .defter, .iki-sutun .terminal, .akis-ust, .cagri, .alinti';
   const gozcu = new IntersectionObserver(girdiler => {
-    girdiler.forEach(({ isIntersecting, target }) => {
+    girdiler.forEach(({ isIntersecting, boundingClientRect, target }) => {
       if (!isIntersecting) return;
-      target.classList.add('gorundu'); gozcu.unobserve(target);
-      const omur = target.classList.contains('acilir') ? 1500 : 1200;
-      setTimeout(() => target.classList.remove('acilir', 'belir', 'gorundu'), omur + parseFloat(target.style.animationDelay || 0));
+      gozcu.unobserve(target);
+      if (boundingClientRect.top < innerHeight * .92) return;
+      target.classList.add('kayar');
+      target.addEventListener('animationend', olay => { if (olay.target === target) target.classList.remove('kayar'); });
     });
-  }, { rootMargin: '0px 0px -10% 0px' });
-  const izle = (oge, sinif, sira) => {
-    if (oge.getBoundingClientRect().top < innerHeight * .9) return;
-    oge.classList.add(sinif); oge.style.animationDelay = `${sira * 85}ms`; gozcu.observe(oge);
-  };
-  document.querySelectorAll(gruplar).forEach(grup => [...grup.children].forEach((o, i) => izle(o, 'acilir', i % 6)));
-  document.querySelectorAll(tekler).forEach(o => izle(o, 'belir', 0));
+  }, { rootMargin: '0px 0px 6% 0px' });
+  const izle = (oge, sira) => { oge.style.setProperty('--sira', sira); gozcu.observe(oge); };
+  document.querySelectorAll(gruplar).forEach(grup => [...grup.children].forEach((o, i) => izle(o, i % 6)));
+  document.querySelectorAll(tekler).forEach(o => izle(o, 0));
 
   /* ---------- Örnek defteri: sekme değişince kod satır satır yazılır ---------- */
 

@@ -6,6 +6,14 @@
 kararlı sürüm yayımlandı. Satır güncel durumu başta söyler, tarihsel metin
 yerinde durur. P27, P29 ve dış güvenlik incelemesi açık kalır.
 
+## K-607 · 29 Aralık 2026 · Site bölümleri kaydırırken geç görünüyordu
+
+**Durum:** Uygulandı; yayım kurucunun onayını bekler. K-606'nın belirme etkisi öğeleri
+ekrana girene kadar saydam ya da kırpılmış tutuyordu. Tekerlekle kaydırma ölçümünde 217
+karenin 200'ünde ekranda gizli içerik vardı; düzeltmeden sonra üç sayfa ve üç hızda sıfır.
+Etki artık yalnız `transform` kullanır ve ekranda görünmüş öğeyi oynatmaz. Derleyici
+değişmedi.
+
 ## K-606 · 29 Aralık 2026 · Sitenin Selçuklu çini tasarımı
 
 **Durum:** Uygulandı; yayım kurucunun onayını bekler. Kurucu, zeedili.com için motifleri

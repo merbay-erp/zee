@@ -731,7 +731,7 @@ a.kart:hover { border-color: var(--altin); transform: translateY(-2px); color: i
 .manifesto-seridi .ayrac { display: none; }
 .pergel { position: absolute; left: 50%; top: 50%; width: min(128vmin, 76rem); height: auto; max-width: none; translate: -50% -50%; fill: none; stroke: var(--altin); stroke-width: .22; opacity: .6; -webkit-mask: radial-gradient(ellipse 34% 26%, transparent 55%, #000 100%); mask: radial-gradient(ellipse 34% 26%, transparent 55%, #000 100%); }
 .manifesto-seridi blockquote { font-size: min(clamp(2.1rem, 5vw, 4.4rem), 10vh); line-height: 1.14; text-wrap: balance; }
-.manifesto-seridi blockquote span { opacity: .22; transition: opacity .6s, color .6s; }
+.manifesto-seridi blockquote span { opacity: .45; transition: opacity .35s; }
 .manifesto-seridi blockquote span.yandi { opacity: 1; }
 .manifesto-seridi p { color: var(--krem-2); }
 
@@ -799,21 +799,17 @@ a.kart:hover { border-color: var(--altin); transform: translateY(-2px); color: i
   .devinim .cozumleme .sozcuk.oturdu { opacity: 1; animation: otur .5s var(--oturus) both; }
   .devinim .cozumleme .sozcuk.yuklem.oturdu { animation: otur .5s var(--oturus) both, yuklem-isik 1.4s .18s ease-out both; }
 
-  .devinim .belir { opacity: 0; }
-  .devinim .belir.gorundu { animation: yuksel .9s var(--oturus) both; }
-  .devinim .acilir { opacity: 0; }
-  .devinim .acilir.gorundu { animation: baklava .95s cubic-bezier(.3, .7, .2, 1) both; }
+  .kayar { animation: kay .6s var(--oturus) both; animation-delay: calc(var(--sira, 0) * 35ms); }
 
-  .yaziliyor .kod pre { animation: satirlar .85s steps(12) both; }
-  .yaziliyor .defter-cikti pre { animation: yuksel .45s .7s var(--oturus) both; }
-
-  .iki-sutun .terminal.gorundu pre { animation: satirlar 1.5s .35s steps(16) both; }
+  .yaziliyor .kod pre { animation: satirlar .4s steps(10) both; }
+  .yaziliyor .defter-cikti pre { animation: yuksel .3s .3s var(--oturus) both; }
 
   @view-transition { navigation: auto; }
   ::view-transition-old(root) { animation: sayfa-git .3s ease both; }
   ::view-transition-new(root) { animation: baklava .6s cubic-bezier(.3, .7, .2, 1) both; }
 }
 @keyframes yuksel { from { opacity: 0; transform: translateY(1.75rem); } }
+@keyframes kay { from { transform: translateY(calc(2.25rem + var(--sira, 0) * .5rem)); } }
 @keyframes otur { from { opacity: 0; transform: translateY(-1.5rem) rotate(-5deg) scale(1.12); } 60% { opacity: 1; } }
 @keyframes yuklem-isik { 0% { box-shadow: 0 0 0 0 rgba(15, 124, 121, .55); } 100% { box-shadow: 0 0 0 1.5rem rgba(15, 124, 121, 0); } }
 @keyframes baklava { from { opacity: 0; clip-path: polygon(50% 50%, 50% 50%, 50% 50%, 50% 50%); } 25% { opacity: 1; } to { opacity: 1; clip-path: polygon(50% -60%, 160% 50%, 50% 160%, -60% 50%); } }
@@ -883,4 +879,4 @@ a.kart:hover { border-color: var(--altin); transform: translateY(-2px); color: i
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
 }
-@media print { .ust, .alt-bilgi, .cini-duvar { display: none; } .belir, .acilir, .sozcuk { opacity: 1 !important; } }
+@media print { .ust, .alt-bilgi, .cini-duvar { display: none; } .sozcuk { opacity: 1 !important; } }
