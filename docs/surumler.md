@@ -5,6 +5,20 @@
 Her sürüm: ne eklendi, ne değişti, neyin sözü verildi. Kırıcı değişiklik
 sessizce yapılamaz (master plan bölüm 23) — burada duyurulur.
 
+## 29 Aralık 2026 — Sitenin yeni görünümü: canlı çini duvarı (geliştirme)
+
+- **Site (K-606).** Ana sayfanın kapağı ve iç sayfaların başlıkları artık canlı bir
+  Selçuklu çini duvarıdır: önce altın çizgiler çekilir, sonra karolar sırlanır; ışık
+  imleci izler. Örnek cümlenin sözcükleri sırayla oturur, yüklem yerine geçince
+  duvardan bir ışık dalgası geçer.
+- Örnek defteri, dört söz karoları ve manifesto şeridi yenilendi. Manifestodaki on
+  altı kollu yıldız sayfa kaydıkça çizilir. Sekiz köşeli yıldız, İznik bordürü ve
+  lale korunur.
+- Cihazda hareketi azalt seçeneği açıksa animasyonlar kapanır, duvar durağan çizilir.
+  WebGL ya da betik yoksa içerik ve durağan desen görünür.
+
+**Göç:** Yok. Dil, derleyici ve örnek kodlar değişmedi.
+
 ## 28 Aralık 2026 — Ayrık yazılmış "İ" doğru küçülür (geliştirme)
 
 - **Metin (K-600).** `I` ile birleşen noktadan (U+0307) oluşan "İ" de

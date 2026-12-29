@@ -5,6 +5,47 @@
 Her sürüm: ne eklendi, ne değişti, neyin sözü verildi. Kırıcı değişiklik
 sessizce yapılamaz (master plan bölüm 23) — burada duyurulur.
 
+## 29 Aralık 2026 — Sitenin yeni görünümü: canlı çini duvarı (geliştirme)
+
+- **Site (K-606).** Ana sayfanın kapağı ve iç sayfaların başlıkları artık canlı bir
+  Selçuklu çini duvarıdır: önce altın çizgiler çekilir, sonra karolar sırlanır; ışık
+  imleci izler. Örnek cümlenin sözcükleri sırayla oturur, yüklem yerine geçince
+  duvardan bir ışık dalgası geçer.
+- Örnek defteri, dört söz karoları ve manifesto şeridi yenilendi. Manifestodaki on
+  altı kollu yıldız sayfa kaydıkça çizilir. Sekiz köşeli yıldız, İznik bordürü ve
+  lale korunur.
+- Cihazda hareketi azalt seçeneği açıksa animasyonlar kapanır, duvar durağan çizilir.
+  WebGL ya da betik yoksa içerik ve durağan desen görünür.
+
+**Göç:** Yok. Dil, derleyici ve örnek kodlar değişmedi.
+
+## 28 Aralık 2026 — Ayrık yazılmış "İ" doğru küçülür (geliştirme)
+
+- **Metin (K-600).** `I` ile birleşen noktadan (U+0307) oluşan "İ" de
+  `küçük harflisi` ile `i` olur. Önceden noktalı bir `ı` çıkıyordu; ekranda aynı
+  görünen iki ad küçültülünce eşit olmuyordu. Tek karakterlik `İ` hep doğruydu.
+- **Playground (K-599).** Tohum artık tam okunur: 0 ile 18446744073709551615
+  arasındaki her tam sayı kendi sonucunu verir. 9007199254740992'nin üstü
+  yuvarlanıyordu. Geçersiz tohum 1 sayılmaz, açık hata verir; boş alan 1'dir.
+- **Playground.** Derleyicinin adresi içeriğiyle değişir. Sayfayı daha önce açmış
+  tarayıcı eski derleyiciyi önbellekten kullanmayı sürdürebiliyordu.
+
+**Göç:** Kaynak değişikliği gerekmez. Küçültülmüş metni saklayan program, ayrık
+yazılmış "İ" içeren eski kayıtları bir kez yeniden üretmelidir.
+
+## 28 Aralık 2026 — Fazla girintili satır sessizce atlanmaz (geliştirme)
+
+- **Erken hata (K-598).** Üstünde onu açan bir blok satırı olmayan girintili
+  satır artık derlemede S005 verir. Önceden `dil denetle` temiz diyor, program
+  o satırları hiç çalıştırmıyordu; içinde anlamsız yazı olsa bile uyarı yoktu.
+- Kural kökte, blokların içinde ve dosyanın ilk satırında aynıdır. Yorum ve boş
+  satırların girintisi önemli değildir.
+- Site kaynağındaki ve çevrimdışı playground bu kuralla yeniden üretildi.
+
+**Göç:** S005 alan satırı üstündeki satırın hizasına getirin. Bu satırlar bugüne
+kadar çalışmıyordu: hizalayınca çalışmaya başlarlar, bu yüzden ne yaptıklarını
+okuyun. Yayımlanmış bütün 1.x sürümleri etkilenir.
+
 ## 27 Aralık 2026 — Yeniden atanan değer yeniden kontrol edilir (geliştirme)
 
 - **Erken hata (K-558).** `bulunan varsa` dalında `bulunan` yeniden atanırsa
@@ -14,6 +55,8 @@ sessizce yapılamaz (master plan bölüm 23) — burada duyurulur.
 - **Döngüler.** Gövdesinde yeniden atanan ad, gövdenin başında da yeniden
   kontrol ister; ikinci turda okunan değer birinci turda atanandır.
 - Atamadan önceki okuma ve kardeş dallar etkilenmez.
+- **Playground.** Site kaynağındaki ve çevrimdışı playground bu kuralla ve
+  aşağıdaki K-589, K-590 kurallarıyla yeniden üretildi (K-597).
 
 **Göç:** T036 alan program, atamadan sonra yeniden `varsa` (ya da `başarılıysa` /
 `başarısızsa`) ile kontrol etsin veya yeni değere başka bir ad versin. Bu
