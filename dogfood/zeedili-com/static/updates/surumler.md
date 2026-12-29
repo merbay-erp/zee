@@ -19,6 +19,13 @@ sessizce yapılamaz (master plan bölüm 23) — burada duyurulur.
 
 **Göç:** Yok. Dil, derleyici ve örnek kodlar değişmedi.
 
+## 28 Aralık 2026 — Uzun Ondalık değerlerde metin bütçesi (geliştirme)
+
+32 bit hedeflerde çok büyük Ondalık değerlerin metin, JSON ve para gösterimi
+için gereken alan eksik hesaplanabiliyordu. K-566 ile 16 MiB sınırı metin
+üretilmeden önce denetlenir. Sınırı aşan dönüşüm C024 verir. Sayıların
+hassasiyeti ve yazımı değişmez. Kaynak kodunda değişiklik gerekmez.
+
 ## 28 Aralık 2026 — Ayrık yazılmış "İ" doğru küçülür (geliştirme)
 
 - **Metin (K-600).** `I` ile birleşen noktadan (U+0307) oluşan "İ" de
