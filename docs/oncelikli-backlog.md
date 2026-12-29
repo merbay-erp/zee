@@ -9,9 +9,9 @@ sorgu değişince son hakkın kullanılabildiğini ve sonraki isteğin 429 aldı
 denetler. Dosya testi 32.768 kayıt arasından süresi dolan tek kaydın yerini
 yeni anahtarın aldığını da sınar. K-586 kapsamı ve eşikler değişmedi.
 
-`34ce25af` kaynağındaki tam Cargo koşusunda atlanan 38 testten
-[macOS’ta çalışabilen 28’i](p36-ignored-kampanyasi-20261229.md) ayrıca geçti.
-Altı Windows ve dört Linux testi bu kaynak için açık kaldı.
+`34ce25af` kaynağındaki tam Cargo koşusunda atlanan
+[38 testin tamamı](p36-ignored-kampanyasi-20261229.md) ayrı koşularda geçti.
+macOS’ta 28, Linux’ta 4 ve Windows’ta 6 test doğrulandı.
 
 ## K-601 · 28 Aralık 2026 · Ürünleşme planının yayın satırı eski kalmıştı
 

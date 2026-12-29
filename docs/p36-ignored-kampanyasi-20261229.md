@@ -1,15 +1,15 @@
 # K-563 ortam testleri · 29 Aralık 2026
 
-**macOS’ta çalışabilen 28 testin tamamı geçti.** Tam Cargo koşusunda
-1.981 test geçti, 0 test başarısız oldu ve 38 test atlandı. Bu 38 test
-ayrıca incelendi. Altı Windows ve dört Linux testi bu kaynakta açık kaldı.
+**Atlanan 38 testin tamamı ayrı koşularda geçti.** Tam Cargo koşusunda
+1.981 test geçti, 0 test başarısız oldu ve 38 test atlandı. Aynı kaynakla
+macOS’ta 28, Linux’ta 4 ve Windows’ta 6 farklı test ayrıca çalıştırıldı.
 Faz matrisindeki 22 fazın sonuçları bu sayılara eklenmedi.
 
 ## Kaynak ve kapsam
 
 - Git kaynağı `34ce25af47eedef2d5382b78491f3967d21e2548`, ağaç `0166f39689d107bbd8913ce0e1c3f0b7ebfc897e`.
 - macOS 26.6.2 arm64, Rust 1.93.1, `release` profili ve PostgreSQL 16.15.
-- Sınanan `dil` ikilisinin SHA-256 değeri `b3e1e643b7bb767999a80b6bf16eaa85fcb6b40820dcf3fdab2f88d233693e2e`.
+- macOS’ta sınanan `dil` ikilisinin SHA-256 değeri `b3e1e643b7bb767999a80b6bf16eaa85fcb6b40820dcf3fdab2f88d233693e2e`.
 - Tam Cargo günlüğünün SHA-256 değeri `e158dca2a1ceabe3b2a787d08d940063b21207408570ac7416f0fb02b10fea2b`.
 
 [Önceki listede](p36-ignored-20261214.tsv) `51266b8a` ile başlayan
@@ -20,7 +20,7 @@ Yeni vaka `postgresql_testi` hedefindeki
 `hedef<TAB>test<LF>` biçiminde UTF-8 ile yazıldığında SHA-256 değeri
 `210710a3f0a114917681f8950e27650b097c99045c6c948833bba126fbea158a` olur.
 
-## Tekrar ve sayım
+## macOS’ta tekrar ve sayım
 
 [Ortam hazırlığı ve komutlar](p36-ignored-kampanyasi-20261214.md#tekrar-koşma)
 bu koşu için de geçerli. Yerel TLS ve göç koşucuları boş geçici kümeler
@@ -56,11 +56,34 @@ içeriği doğrulanarak koşunun özel dizinine alındı.
 | İmzalı PDF eklentisiyle istek ve yanıt | 1 | `f00f4ab966842fc872c4a49bce77d5e78de11946c2254793d7f2d804170f6c3f` |
 | 20.081 satırlık projede LSP düzenlemesi | 1 | `a47cc5d5ce20ab58594e3581af861ffe741fd8e37b078b700f951d8f2dd06879` |
 
-## Başka işletim sistemi gerektiren testler
+## Linux ve Windows
 
-- Windows’ta üç `ReplaceFileW` birim testi ve üç gerçek süreç regresyonu kaldı.
-- Linux’ta aygıtlar arası taşıma, işçi kapanışı ve iki systemd hizmet
-  testi kaldı. Bunlar ayrı bir `/dev/shm`, `ptrace` ve kullanıcıya ait
-  systemd oturumu gerektiriyor.
+Linux ve Windows test ikilileri Rust 1.93.1 ile `test` profilinde derlendi.
+Her test kendi konuğunda `--exact` ile ayrı çalıştırıldı. On günlüğün
+her birinde tek test geçti, hata ve atlama olmadı. Tüm süreçler 0 ile çıktı.
 
-Önceki sürümlerin bu iki platformdaki sonuçları K-563 için kullanılmadı.
+- Ubuntu ARM64 konuğunda aygıtlar arası taşıma ve işçi kapanışı sınandı.
+  İlk denemede kaynak dosyalarının gruba yazılabilir olması hizmetlerin
+  hazırlığını engelledi. Yalnızca yalıtılmış kopyada grup yazma izni
+  kaldırıldı ve dört test birlikte tekrarlandı. PostgreSQL 16.15 ve
+  kullanıcıya ait systemd oturumunda iş dağıtımının dört, HTTP hizmetinin
+  yedi alt adımı geçti. Aşağıdaki özetler ikinci koşuya aittir.
+- Ağ bağdaştırıcısı olmayan Windows x64 Validation OS 10.0.26100.10068
+  konuğunda üç `ReplaceFileW` birim testi ve üç gerçek süreç regresyonu
+  ayrı bir NTFS bölümünde çalıştırıldı. İkililer macOS üzerinde
+  `x86_64-pc-windows-gnu` hedefi için çapraz derlendi. Regresyon testinin
+  derleme sırasında aldığı geçici dizin, proje dizini ve ikili yolu
+  konuktaki konumlara uyarlandı.
+
+| Ortam | Tam test adı | Günlüğün SHA-256 değeri |
+|---|---|---|
+| Linux | `dispatcher_service_native_linux` | `ace54509df5f738074319615338e407c04f4ff69b37db885e493c0b1a0fcbac9` |
+| Linux | `http_service_native_linux` | `a2818c3f1d102fa57b2757201faba3407e9491e8d08a663b70a3bc9aafc2e4a7` |
+| Linux | `native_dosya_exdev_regresyonu_gercek_aygit_siniri_ile_korunur` | `72fc0344f7148fff53f9ff13aaec1a54df725198df7d88db95e29ebe7ab5faa2` |
+| Linux | `native_isci_kabul_term_regresyonu_gercek_isci_ile_korunur` | `ff24ac0fc0591b793840c111d92fed7848622244f5031d62f2119c34716aa748` |
+| Windows | `kalici_dosya::adim::tests::kismi_replace_bulunamadi_eski_butunu_yedekten_geri_kurar` | `5645d7ec49187f908db5511e511f976db097f959a0aa3a7bb3f56a115b2e07a6` |
+| Windows | `kalici_dosya::adim::tests::replace_bulunamadi_hedef_varken_ilk_yerlestirmeye_sapmaz` | `f537fbd522563cd0e49cd89598e1ccd7318116e308d495d80ee653dfe77a4ba5` |
+| Windows | `kalici_dosya::adim::tests::yedek_silinemezse_basarili_yazim_hata_olmaz_ve_artik_temizlenir` | `9f8b2321297aae8e6e47b445956d2a741e178e256cee685c55b81ebff5290b09` |
+| Windows | `native_coken_degistirme_regresyonu_gercek_surecle_korunur` | `aa1874a9766a05feaf5c63f4560dd536e518f14fd0d572769c3413473b68adcd` |
+| Windows | `native_dosya_okuma_penceresi_regresyonu_gercek_okuyucu_ile_korunur` | `77aef2f2e69a8bb7c708f4c9ca0b3303a562fcf11efffd62d4c30cf4afa7f7eb` |
+| Windows | `native_yedek_artigi_regresyonu_gercek_surecle_korunur` | `21314704344b6b670602d9c21a56218940a32c7591f007aad66b8e96900378cb` |
