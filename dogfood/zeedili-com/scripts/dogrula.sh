@@ -14,6 +14,7 @@ python3 "$BETIK_KOKU/surum-notlarini-denetle.py" --denetle
 "$DIL_BIN" denetle "$SITE_KOKU"
 "$DIL_BIN" dene "$SITE_KOKU"
 node --check "$SITE_KOKU/static/site.js"
+node --check "$SITE_KOKU/static/devinim.js"
 node --check "$SITE_KOKU/static/oturum/oturum.js"
 node --check "$SITE_KOKU/static/oturum/programlar.js"
 python3 "$BETIK_KOKU/oturum-programlari-uret.py" --denetle
@@ -27,9 +28,9 @@ python3 -m json.tool "$SITE_KOKU/static/manifest.webmanifest" >/dev/null
 
 for dosya in \
   favicon.ico favicon.svg og-cover.svg og-cover.png manifest.webmanifest \
-  robots.txt sitemap.xml site.css site.js playground.css playground.js \
+  robots.txt sitemap.xml site.css site.js devinim.js playground.css playground.js \
   zee-motor.js fonts/fraunces-latin.woff2 fonts/figtree-latin.woff2 \
-  fonts/jetbrains-mono-latin.woff2 brand/yildiz.svg brand/cini-bordur-ince.svg brand/nav-bordur.svg brand/yildiz-altin.svg brand/lale.svg \
+  fonts/jetbrains-mono-latin.woff2 brand/yildiz.svg brand/yildiz-cizgi.svg brand/cini-bordur-ince.svg brand/nav-bordur.svg brand/yildiz-altin.svg brand/lale.svg \
   brand/ayrac.svg brand/karo.svg brand/cini-bordur.svg brand/yildiz-desen-acik.svg brand/yildiz-desen-koyu.svg \
   playground/dil.wasm playground/dil.wasm.sha256 \
   brand/zee-mark-koyu.svg brand/zee-mark-acik.svg brand/zee-z-acik.svg \
@@ -40,8 +41,8 @@ done
 
 grep -Fq '#2b2f36' "$SITE_KOKU/static/brand/zee-mark-koyu.svg"
 grep -Fq '#d9b877' "$SITE_KOKU/static/brand/zee-mark-koyu.svg"
-grep -Fq '/assets/brand/zee-mark-koyu.svg?v=k190a1' "$SITE_KOKU/kaynak/gorunum.dil"
-grep -Fq '/assets/site.css?v=k434a2' "$SITE_KOKU/kaynak/gorunum.dil"
+grep -Fq '/assets/brand/zee-mark-acik.svg?v=k190a1' "$SITE_KOKU/kaynak/gorunum.dil"
+grep -Fq '/assets/site.css?v=k606a1' "$SITE_KOKU/kaynak/gorunum.dil"
 grep -Fq '/assets/zee-motor.js?v=k599' "$SITE_KOKU/kaynak/gorunum.dil"
 grep -Fq '/assets/playground.js?v=k531a1' "$SITE_KOKU/kaynak/gorunum.dil"
 grep -Fq "/assets/playground/dil.wasm?v=$(cut -c1-16 "$SITE_KOKU/static/playground/dil.wasm.sha256")'" "$SITE_KOKU/static/zee-motor.js"

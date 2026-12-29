@@ -1,7 +1,7 @@
 {
   "schema": "zee-site-release-note-1",
-  "kayit": "28 Aralık 2026 — Ayrık yazılmış \"İ\" doğru küçülür (geliştirme)",
+  "kayit": "29 Aralık 2026 — Sitenin yeni görünümü: canlı çini duvarı (geliştirme)",
   "sayfa": "/belge/surumler/",
-  "kaynak_sha256": "b17d59a2e15360d7f35f7335fdf4c28dd70907b919e82d9957acb0164ba88ce3",
-  "surum_notlari_sha256": "fc575576a1c0c7048452fa5de00c2b0b1bbf42959d634c16e04e43c387c7e056"
+  "kaynak_sha256": "5f4c93e7e594da130913c82c50a3a93c282015a3039e3677901aca5027c370ce",
+  "surum_notlari_sha256": "4faf17e43e905b398759276920d7a71f5f5a32e7be5c6b8b7f8c5832d6fd6cd1"
 }

@@ -6,6 +6,15 @@
 kararlı sürüm yayımlandı. Satır güncel durumu başta söyler, tarihsel metin
 yerinde durur. P27, P29 ve dış güvenlik incelemesi açık kalır.
 
+## K-606 · 29 Aralık 2026 · Sitenin Selçuklu çini tasarımı
+
+**Durum:** Uygulandı; yayım kurucunun onayını bekler. Kurucu, zeedili.com için motifleri
+koruyan, daha hareketli ve çağdaş bir tasarım istedi. Kapak ve başlık bantları
+`static/devinim.js` içindeki tek WebGL gölgelendiricisiyle çizilir; dış kitaplık ve yeni
+CSP izni yoktur. On bir sayfa altı görünür alanda taşma ve yatay kayma vermez. Hareketi
+azalt tercihi, betiksiz görünüm ve WebGL'siz yedek desen ayrıca denendi. Derleyici,
+WASM, dil belirtimi ve örnek kodlar değişmedi; mimari karar gerekmez.
+
 ## K-600 · 28 Aralık 2026 · Ayrık yazılmış "İ" yanlış küçülüyordu
 
 **Kapandı.** `I` + U+0307, `i` yerine `ı` + U+0307 oluyordu. `küçük harflisi`

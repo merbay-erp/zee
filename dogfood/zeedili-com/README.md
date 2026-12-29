@@ -116,6 +116,15 @@ kuruldu:
   `prefers-reduced-motion`'a uyan yumuşak belirmedir. Teslimden önce altı
   görünür alanda (2560×1310 … 412×780) taşma ölçümü temiz olmalıdır.
 
+- **Çini kubbe (K-606, 29.12.2026):** Üst çubuk, giriş, başlık bantları, manifesto ve
+  alt bilgi gece çinisi (`#0a2a2d`), firuze (`#63cdbf`) ve altındır; gövde kağıt zeminde
+  kalır. `static/devinim.js` sekizgen + baklava döşemesini WebGL ile çizer: altın çizgi,
+  karo sırlanması, imleci izleyen ışık ve yüklem oturunca yayılan dalga. Haç biçimi
+  yoktur. Çözünürlük 1,5 katla sınırlıdır; görünmeyen duvar durur, etkileşim yokken 30
+  kare hızında çizilir. `prefers-reduced-motion` tek durağan kare verir; WebGL yoksa
+  `yildiz-desen-koyu.svg` görünür. Bu madde önceki giriş, karo, manifesto ve belirme
+  tariflerinin yerine geçer; tam ekran bölüm ölçüleri aynen geçerlidir.
+
 ## Belgeler sitede (`/belge/`)
 
 Depodaki Markdown belgeleri (docs, spec, RFC, ADR, editör) GitHub'a
