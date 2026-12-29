@@ -1153,35 +1153,11 @@ fn head_get_rotasinda_gercek_surecte_200_govdesiz() {
     assert_eq!(baslik(&head, "Allow"), ["POST"]);
 }
 
-/// RFC-0047 E/F (ADR-182 dilim C): gerçek worker'da DAV istemci rotası.
-/// `--web-proxy` profilinde DAV ayrı `dav_kökeni` origin'indedir; Basic +
-/// uygulama parolası credential dosyasındaki HMAC anahtarıyla doğrulanır.
 #[cfg(unix)]
-fn dav_ham_istek(kapi: u16, host: &str, istek: &str) -> (String, Vec<u8>) {
-    let adres = SocketAddr::from(([127, 0, 0, 1], kapi));
-    let mut akis = TcpStream::connect_timeout(&adres, Duration::from_secs(5)).expect("bağlantı");
-    akis.set_read_timeout(Some(Duration::from_secs(30)))
-        .expect("okuma süresi");
-    let (istek, govde) = istek.split_once("<GÖVDE>").unwrap_or((istek, ""));
-    let (satir, ek) = istek.split_once('\n').unwrap_or((istek, ""));
-    write!(
-        akis,
-        "{satir} HTTP/1.1\r\nHost: {host}\r\nForwarded: for=203.0.113.9;proto=https;host={host}\r\n{ek}Content-Length: {}\r\nConnection: close\r\n\r\n{govde}",
-        govde.len()
-    )
-    .expect("istek");
-    let mut ham = Vec::new();
-    akis.read_to_end(&mut ham).expect("yanıt");
-    let son = ham
-        .windows(4)
-        .position(|p| p == b"\r\n\r\n")
-        .expect("başlık sonu")
-        + 4;
-    (
-        String::from_utf8(ham[..son].to_vec()).expect("başlık"),
-        ham[son..].to_vec(),
-    )
-}
+#[path = "ortak/dav_http.rs"]
+mod dav_http;
+#[cfg(unix)]
+use dav_http::dav_ham_istek;
 
 #[cfg(unix)]
 fn dav_basic(kullanici: &str, parola: &str) -> String {
@@ -1473,6 +1449,12 @@ fn dav_istemci_rotasi_gercek_worker_ayri_origin_basic_ve_csrf_muafiyeti() {
     }
     let (b, _) = dav_ham_istek(kapi, "dav.example", "OPTIONS /dav/giden/ali/");
     assert_eq!(baslik(&b, "Allow"), ["POST, PUT, PROPFIND, OPTIONS"]);
+    assert_eq!(
+        baslik(&b, "DAV"),
+        ["calendar-access, addressbook, calendar-auto-schedule"]
+    );
+    assert!(baslik(&b, "Set-Cookie").is_empty());
+    assert!(baslik(&b, "Access-Control-Allow-Origin").is_empty());
     let (b, _) = dav_ham_istek(kapi, "dav.example", "OPTIONS /dav/form");
     assert_eq!(baslik(&b, "Allow"), ["PUT, PROPFIND, OPTIONS"]);
     let (b, _) = dav_ham_istek(
@@ -1528,6 +1510,27 @@ fn dav_istemci_rotasi_gercek_worker_ayri_origin_basic_ve_csrf_muafiyeti() {
     assert!(b.starts_with("HTTP/1.1 200 OK\r\n"), "{b}");
     assert_eq!(baslik(&b, "Allow"), ["PUT, PROPFIND, MKCALENDAR, OPTIONS"]);
     assert_eq!(baslik(&b, "DAV"), ["calendar-access, addressbook"]);
+    // Yalnız kayıt dışı DAV yöntemlerinin reddi. Ne çerez ne yönlendirme var.
+    for yontem in ["MOVE", "COPY"] {
+        for hedef in ["", "Destination: https://dav.example/dav/b.ics\r\n"] {
+            let istek = format!("{yontem} /dav/a.ics?x=1\n{hedef}");
+            let (b, _) = dav_ham_istek(kapi, "dav.example", &istek);
+            assert!(b.starts_with("HTTP/1.1 501 "), "{b}");
+            for ad in ["Set-Cookie", "Allow", "ETag", "Location", "Schedule-Tag"] {
+                assert!(baslik(&b, ad).is_empty(), "{b}");
+            }
+            let (b, _) = dav_ham_istek(kapi, "panel.example", &istek);
+            assert!(b.starts_with("HTTP/1.1 400 "), "{b}");
+            let (b, _) = dav_ham_istek(
+                kapi,
+                "dav.example",
+                &format!("{istek}Origin: https://panel.example\r\n"),
+            );
+            assert!(b.starts_with("HTTP/1.1 403 "), "{b}");
+        }
+        let (b, _) = dav_ham_istek(kapi, "dav.example", &format!("{yontem} /"));
+        assert!(b.starts_with("HTTP/1.1 400 "), "{b}");
+    }
     // Ayrı origin: DAV yolu web origin'inde sunulmaz; web rotası DAV origin'inde sunulmaz.
     let (b, _) = dav_ham_istek(kapi, "panel.example", &format!("PROPFIND /dav/\n{dogru}"));
     assert!(b.starts_with("HTTP/1.1 400 "), "{b}");

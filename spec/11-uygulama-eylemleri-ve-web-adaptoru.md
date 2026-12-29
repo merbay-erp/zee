@@ -293,8 +293,10 @@ PROPFIND "/dav/" önekli adrese istek geldiğinde
 - ZORUNLU (RFC-0047 A, soru 4): DAV rotasının yolu altındaki `OPTIONS`
   isteği kimlik ve rota çalışmadan 200 ile yanıtlanır: `Allow` o yolun
   DAV yöntemleri (kanonik sırayla) ve `OPTIONS`, `DAV: calendar-access,
-  addressbook`; CORS başlığı yazılmaz. DAV yolu olmayan yerde `OPTIONS`
-  501'dir.
+  addressbook` içerir. Native işçi yalnız eşleşen DAV yöntemleri arasında
+  zamanlama POST'u da varsa `DAV` değerinin sonuna `calendar-auto-schedule`
+  ekler. Olağan POST bu ilanı açmaz. CORS başlığı yazılmaz. DAV yolu
+  olmayan yerde `OPTIONS` 501'dir.
 - ZORUNLU (RFC-0047 B, dilim D): `isteğin "<ad>" başlığı` ifadesinde ad
   kaynakta görünen tırnaklı literaldir ve kapalı listeyle (büyük/küçük harf
   duyarsız) eşleşir: `Depth` → `Metin` (`0`, `1`, `infinity`; küçük harf;

@@ -8,6 +8,20 @@
   (türlü metin yanıtı), ADR-178 (rota sonu), ADR-179 (makine uç noktası),
   ADR-036 (kanonik proxy origin), spec/11 §4, spec/12 §RFC-0047, GB-185, GB-186, GB-187, GB-188
 
+## K-608 eki · 29 Aralık 2026
+
+Bu karar aşağıdaki ilk dilimin 4. sorusunu günceller. DAV POST yalnız takvim
+zamanlaması kabul ettiği için native işçi `Allow` listesindeki bu yöntemi
+[RFC 6638 §2](https://www.rfc-editor.org/rfc/rfc6638.html#section-2) uyarınca
+`calendar-auto-schedule` ilanına bağlar. Genel POST ve eşleşmeyen yollar
+etkilenmez. Geniş önek kullanan ürün, gerçek koleksiyon sınırını ayrıca gözetir.
+
+COPY ve MOVE zamanlama işlemi olarak kayıtlı değildir. Aynı DAV yolunda
+panel kökeni aranması geçerli isteği hatalı 400 ile kesiyordu. Kökeni DAV
+üzerinden seçmek 501 kararını mevcut yöntem kapısına bırakır. Host, HTTPS,
+Forwarded ve yabancı Origin denetimleri sürer. Hedef başlığı okunmaz, yeni
+yazma yetkisi, rota yöntemi veya WebDAV sınıfı eklenmez. GB-252.
+
 ## ZM-ZEE-04 eki (K-364, GB-222, 14 Aralık 2026)
 
 **Karar.** Ürün H'nin [koleksiyon ve zamanlama gereksinimi](../dogfood/urun-h/dav-reproducer.md)

@@ -1,5 +1,13 @@
 # zee — V1 öncesi öncelikli mühendislik backlog'u
 
+## K-608 · 29 Aralık 2026 · DAV kökeni ve zamanlama ilanı
+
+**Yerel düzeltme.** Geçerli DAV kökeninde COPY ve MOVE 501 döner. Zamanlama
+POST'u ile eşleşen yolda OPTIONS o yeteneği bildirir. [Karar](../adr/182-dav-istemci-rotasi-ilk-dilim.md)
+ve [gerçek işçi sınaması](../compiler/tests/dosya_yaniti_testi.rs) yanlış
+kökeni, normal formu ve hedefli isteği de kapsar. Taşıma ve kopyalama
+uygulaması kapsam dışında.
+
 ## K-607 · 29 Aralık 2026 · Site bölümleri kaydırırken geç görünüyordu
 
 **Durum:** Uygulandı; yayım kurucunun onayını bekler. K-606'nın belirme etkisi öğeleri

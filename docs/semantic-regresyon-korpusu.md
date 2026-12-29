@@ -418,6 +418,26 @@ için `izinli <içerik>` (SHA-256 özeti CSP `script-src` içinde) ya da
 `engelli <içerik>` satırıdır. Düzeltme öncesi kaynakta yansıyan saldırgan
 betiği `izinli` görünür. Toplu replay bu kipi atlar; Unix dışında görünür
 ignored durumundadır.
+
+## Native web DAV kipi (K-608)
+
+`security` fazındaki `native-web-dav` kipi, Cargo geçici dizininde her
+örnek için ayrı bir proje oluşturur. Gerçek `dil` işçisi `--web-proxy`
+profilinde çalışır. Panelin ve DAV'ın kökenleri farklıdır. İstekler yalnız
+yerel döngü adresine gider. Deney özel bir örnek anahtar kullanır.
+
+- `dav-copy-move-kokeni` aynı DAV yoluna COPY ve MOVE gönderir. İki
+  yöntemin de durum kodu 501 olmalıdır. Önceki köken seçimi 400 veriyordu.
+  Bu yanıt, kopyalama ve taşımanın desteklenmediğini bildirir.
+- `dav-options-zamanlama` iki DAV yolunda OPTIONS yanıtının durumunu
+  ve DAV başlığının tamamını karşılaştırır. İki yanıt da 200 olmalıdır.
+  `calendar-auto-schedule` yalnız DAV POST ile eşleşen giden kutusunda
+  görünür. Yalnız PROPFIND ile eşleşen rehberde görünmez.
+
+İşçi son yanıttan sonra hâlâ çalışıyorsa çıkış 0 kabul edilir. Toplu
+yeniden oynatma bu kipi atlar. Ayrı test her iki vakayı da zorunlu tutar
+ve Unix dışında `ignored` olarak görünür.
+
 ## Taşıma sırasında hedefin korunması (K-570)
 
 [K-570 vakası](../regression/runtime/son-adimda-dolu-hedef.dil) `run` kipinde

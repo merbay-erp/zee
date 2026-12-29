@@ -31,6 +31,14 @@
 - **Freeze sınıfı adayı:** `dogfood-change` (semantic-change); ürün `urun-h`.
   Bu taslak kendi başına hiçbir dil, CLI, tanı ya da API yüzeyi açmaz.
 
+## 29 Aralık 2026 eki — K-608
+
+[ADR-182](../adr/182-dav-istemci-rotasi-ilk-dilim.md) uyarınca aynı yola
+ait DAV POST varsa otomatik OPTIONS ilanında `calendar-auto-schedule` da
+bulunur. COPY ve MOVE yalnız DAV kökeninin seçimine katılır. Doğru kökende
+desteklenmeyen yöntem yanıtı 501'dir. `Destination` yorumlanmaz. Okuma,
+yazma ve hedef doğrulamasının kapsamı değişmedi.
+
 ## Özet
 
 RFC-0040, CalDAV/CardDAV için gereken web adaptörü eksiklerini yedi katmana

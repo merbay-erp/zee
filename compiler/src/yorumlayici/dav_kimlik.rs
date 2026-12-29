@@ -206,7 +206,8 @@ pub(super) fn rota_sozlukleri(
 }
 
 /// OPTIONS: yolda en az bir DAV rotası varsa kimliksiz 200 + `Allow` +
-/// `DAV: calendar-access, addressbook` (RFC-0047 soru 4); değilse 501.
+/// DAV başlığı (RFC-0047 soru 4), aksi durumda 501. Native adaptör
+/// zamanlama ilanını yalnız bu listede DAV POST varsa ekler.
 pub(super) fn secenekler(
     program: CalistirmaProgrami<'_>,
     io: &mut dyn GirdiCikti,

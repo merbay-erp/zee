@@ -1,5 +1,13 @@
 # Syntax karar günlüğü
 
+## K-608 — DAV kökeninde desteklenmeyen yöntemler ve zamanlama (29 Aralık 2026)
+
+- COPY ve MOVE panel kökenine gidip Host hatası veriyordu. DAV yolu
+  eşleşince mevcut DAV denetimi çalışır. Yöntem kaydı değişmez.
+- Zamanlama ilanı aynı yola ait DAV yöntemlerinden türetilir. Paneldeki
+  POST veya başka bir DAV yolundaki POST bu kararı etkilemez.
+- [ADR-182](../adr/182-dav-istemci-rotasi-ilk-dilim.md) ve RFC-0047 geçerlidir.
+
 ## K-570 · Taşımanın son adımında hedef korunur (29 Aralık 2026)
 
 İlk dosya denetimi ile adlandırma arasında başka bir yazar hedefi
