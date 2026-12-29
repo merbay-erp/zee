@@ -124,6 +124,9 @@ kuruldu:
   kare hızında çizilir. `prefers-reduced-motion` tek durağan kare verir; WebGL yoksa
   `yildiz-desen-koyu.svg` görünür. Bu madde önceki giriş, karo, manifesto ve belirme
   tariflerinin yerine geçer; tam ekran bölüm ölçüleri aynen geçerlidir.
+- **Belirme içerik gizlemez (K-607, 29.12.2026):** Kaydırma etkisi `opacity` ya da
+  `clip-path` ile içerik saklamaz; öğe yalnız `transform` ile kısa mesafe kayar ve
+  ekranda görünmüşse oynatılmaz.
 
 ## Belgeler sitede (`/belge/`)
 

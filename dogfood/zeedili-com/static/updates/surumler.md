@@ -5,6 +5,15 @@
 Her sürüm: ne eklendi, ne değişti, neyin sözü verildi. Kırıcı değişiklik
 sessizce yapılamaz (master plan bölüm 23) — burada duyurulur.
 
+## 29 Aralık 2026 — Site kaydırırken bölümler beklemeden görünür (geliştirme)
+
+- **Site (K-607).** Aşağı kaydırırken kartlar ve kod örnekleri artık hiçbir an gizli
+  kalmaz. Önceden öğe ekrana girdikten sonra açılıyor, hızlı kaydırmada bölümler geç
+  yüklenmiş gibi görünüyordu. Şimdi içerik hep yerindedir; yalnız kısa bir kayma yapar.
+- Örnek defterinde sekme değişince kod daha çabuk açılır.
+
+**Göç:** Yok.
+
 ## 29 Aralık 2026 — Sitenin yeni görünümü: canlı çini duvarı (geliştirme)
 
 - **Site (K-606).** Ana sayfanın kapağı ve iç sayfaların başlıkları artık canlı bir

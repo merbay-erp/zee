@@ -1,5 +1,13 @@
 # zee — V1 öncesi öncelikli mühendislik backlog'u
 
+## K-607 · 29 Aralık 2026 · Site bölümleri kaydırırken geç görünüyordu
+
+**Durum:** Uygulandı; yayım kurucunun onayını bekler. K-606'nın belirme etkisi öğeleri
+ekrana girene kadar saydam ya da kırpılmış tutuyordu. Tekerlekle kaydırma ölçümünde 217
+karenin 200'ünde ekranda gizli içerik vardı; düzeltmeden sonra üç sayfa ve üç hızda sıfır.
+Etki artık yalnız `transform` kullanır ve ekranda görünmüş öğeyi oynatmaz. Derleyici
+değişmedi.
+
 ## K-570 · 29 Aralık 2026 · Dosya taşıma sırasında hedefin dolması
 
 **Kapandı.** Hedef adını son anda alan yazarın dosyası ve taşımanın kaynağı
