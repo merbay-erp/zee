@@ -75,15 +75,17 @@ her birinde tek test geçti, hata ve atlama olmadı. Tüm süreçler 0 ile çık
   derleme sırasında aldığı geçici dizin, proje dizini ve ikili yolu
   konuktaki konumlara uyarlandı.
 
-| Ortam | Tam test adı | Günlüğün SHA-256 değeri |
+Bağlantılar, sınanan `34ce25af` kaynağındaki test işlevlerini gösterir.
+
+| Ortam | Test ve kaynak satırı | Günlüğün SHA-256 değeri |
 |---|---|---|
-| Linux | `dispatcher_service_native_linux` | `ace54509df5f738074319615338e407c04f4ff69b37db885e493c0b1a0fcbac9` |
-| Linux | `http_service_native_linux` | `a2818c3f1d102fa57b2757201faba3407e9491e8d08a663b70a3bc9aafc2e4a7` |
-| Linux | `native_dosya_exdev_regresyonu_gercek_aygit_siniri_ile_korunur` | `72fc0344f7148fff53f9ff13aaec1a54df725198df7d88db95e29ebe7ab5faa2` |
-| Linux | `native_isci_kabul_term_regresyonu_gercek_isci_ile_korunur` | `ff24ac0fc0591b793840c111d92fed7848622244f5031d62f2119c34716aa748` |
-| Windows | `kalici_dosya::adim::tests::kismi_replace_bulunamadi_eski_butunu_yedekten_geri_kurar` | `5645d7ec49187f908db5511e511f976db097f959a0aa3a7bb3f56a115b2e07a6` |
-| Windows | `kalici_dosya::adim::tests::replace_bulunamadi_hedef_varken_ilk_yerlestirmeye_sapmaz` | `f537fbd522563cd0e49cd89598e1ccd7318116e308d495d80ee653dfe77a4ba5` |
-| Windows | `kalici_dosya::adim::tests::yedek_silinemezse_basarili_yazim_hata_olmaz_ve_artik_temizlenir` | `9f8b2321297aae8e6e47b445956d2a741e178e256cee685c55b81ebff5290b09` |
-| Windows | `native_coken_degistirme_regresyonu_gercek_surecle_korunur` | `aa1874a9766a05feaf5c63f4560dd536e518f14fd0d572769c3413473b68adcd` |
-| Windows | `native_dosya_okuma_penceresi_regresyonu_gercek_okuyucu_ile_korunur` | `77aef2f2e69a8bb7c708f4c9ca0b3303a562fcf11efffd62d4c30cf4afa7f7eb` |
-| Windows | `native_yedek_artigi_regresyonu_gercek_surecle_korunur` | `21314704344b6b670602d9c21a56218940a32c7591f007aad66b8e96900378cb` |
+| Linux | [İş dağıtıcı hizmeti](../compiler/tests/dispatcher_service_testi.rs#L37) | `ace54509df5f738074319615338e407c04f4ff69b37db885e493c0b1a0fcbac9` |
+| Linux | [HTTP hizmeti](../compiler/tests/http_service_testi.rs#L24) | `a2818c3f1d102fa57b2757201faba3407e9491e8d08a663b70a3bc9aafc2e4a7` |
+| Linux | [Aygıtlar arası taşıma](../compiler/tests/semantic_regresyon_korpusu_testi.rs#L1741) | `72fc0344f7148fff53f9ff13aaec1a54df725198df7d88db95e29ebe7ab5faa2` |
+| Linux | [İşçinin kapanması](../compiler/tests/semantic_regresyon_korpusu_testi.rs#L1706) | `ff24ac0fc0591b793840c111d92fed7848622244f5031d62f2119c34716aa748` |
+| Windows | [Yarım kalan dosyayı yedekten geri yükleme](../compiler/src/kalici_dosya/adim.rs#L372) | `5645d7ec49187f908db5511e511f976db097f959a0aa3a7bb3f56a115b2e07a6` |
+| Windows | [Var olan hedefi koruma](../compiler/src/kalici_dosya/adim.rs#L351) | `f537fbd522563cd0e49cd89598e1ccd7318116e308d495d80ee653dfe77a4ba5` |
+| Windows | [Yedek silinemediğinde yazma](../compiler/src/kalici_dosya/adim.rs#L331) | `9f8b2321297aae8e6e47b445956d2a741e178e256cee685c55b81ebff5290b09` |
+| Windows | [Değiştirme sırasında süreç kapanması](../compiler/tests/semantic_regresyon_korpusu_testi.rs#L1823) | `aa1874a9766a05feaf5c63f4560dd536e518f14fd0d572769c3413473b68adcd` |
+| Windows | [Dosya okunurken değiştirme](../compiler/tests/semantic_regresyon_korpusu_testi.rs#L1782) | `77aef2f2e69a8bb7c708f4c9ca0b3303a562fcf11efffd62d4c30cf4afa7f7eb` |
+| Windows | [Yedek artıklarını temizleme](../compiler/tests/semantic_regresyon_korpusu_testi.rs#L1858) | `21314704344b6b670602d9c21a56218940a32c7591f007aad66b8e96900378cb` |
