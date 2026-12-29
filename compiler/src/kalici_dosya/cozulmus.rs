@@ -144,7 +144,7 @@ fn ham_dosyayi_yaz_uygula(
 }
 
 #[cfg(any(target_os = "linux", target_os = "macos"))]
-fn ezmeden_adlandir(eski: &Path, yeni: &Path) -> io::Result<()> {
+pub(super) fn ezmeden_adlandir(eski: &Path, yeni: &Path) -> io::Result<()> {
     use std::ffi::CString;
     use std::os::unix::ffi::OsStrExt;
 

@@ -1,5 +1,15 @@
 # zee — V1 öncesi öncelikli mühendislik backlog'u
 
+## K-570 · 29 Aralık 2026 · Dosya taşıma sırasında hedefin dolması
+
+**Kapandı.** Hedef adını son anda alan yazarın dosyası ve taşımanın kaynağı
+korunur. [ADR-061](../adr/061-binary-yukleme-sahipligi.md) ve
+[spec 26](../spec/26-binary-yukleme-ve-dosya-yasam-dongusu.md) son adımı
+tanımlar. İki dosya testi doğrudan taşıma ve EXDEV yolunda adlandırmadan
+hemen önce hedefi doldurur. [Regresyon](../regression/runtime/son-adimda-dolu-hedef.dil)
+C013 kodunu ve iki dosyanın içeriğini doğrular.
+
+
 ## K-565 · 29 Aralık 2026 · Dosya aktarımında son parçanın boyu
 
 **Kapandı.** Ham ve satırlı Base64 aktarımı tek turda en çok 256 KiB

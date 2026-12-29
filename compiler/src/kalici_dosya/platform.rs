@@ -282,21 +282,29 @@ mod uygulama {
         // aynı hacimde atomik ve write-through MoveFileExW ile yapılır;
         // arada beliren hedef ezilmez (REPLACE_EXISTING yok).
         nokta(Adim::MoveFileExW).map_err(sar(Adim::MoveFileExW))?;
-        // SAFETY: NUL sonlu yollar çağrı boyunca yaşamda.
-        let sonuc = unsafe { MoveFileExW(eski.as_ptr(), yeni.as_ptr(), MOVEFILE_WRITE_THROUGH) };
-        if sonuc != 0 {
-            Ok(())
-        } else {
-            let tasima = io::Error::last_os_error();
+        ezmeden_adlandir(gecici, hedef).map_err(|tasima| {
             // Önceki ReplaceFileW kodu da metinde kalır: NotFound iki
             // çağrıdan hangisinin olduğu ayırt edilir.
-            Err(baglamla(
+            baglamla(
                 Adim::MoveFileExW,
                 io::Error::new(
                     tasima.kind(),
                     format!("{tasima} (önceki ReplaceFileW: {hata})"),
                 ),
-            ))
+            )
+        })
+    }
+
+    /// İlk yerleştirme ve K-570 taşıması yalnız boş bir ada yapılır.
+    pub fn ezmeden_adlandir(eski: &Path, yeni: &Path) -> io::Result<()> {
+        let eski = genis_yol(eski)?;
+        let yeni = genis_yol(yeni)?;
+        // SAFETY: genis_yol iki yolu da NUL ile sonlandırır. Tamponlar çağrı boyunca canlıdır.
+        let sonuc = unsafe { MoveFileExW(eski.as_ptr(), yeni.as_ptr(), MOVEFILE_WRITE_THROUGH) };
+        if sonuc == 0 {
+            Err(io::Error::last_os_error())
+        } else {
+            Ok(())
         }
     }
 

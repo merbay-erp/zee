@@ -19,6 +19,16 @@ sessizce yapılamaz (master plan bölüm 23) — burada duyurulur.
 
 **Göç:** Yok. Dil, derleyici ve örnek kodlar değişmedi.
 
+## 29 Aralık 2026 — Dosya taşırken mevcut hedef korunur (geliştirme)
+
+Başka bir program taşıma sırasında aynı adla dosya oluşturursa Zee
+kaynağı ve o dosyayı korur. `atomik taşımayı dene` işlemi C013 döndürür.
+Aygıtlar arası kopyanın son adımında da aynı kural geçerlidir. Hedefi tek
+adımda koruyamayan dosya sistemlerinde taşıma başarısız olur.
+
+Kaynak kodunda değişiklik gerekmiyor. Çakışma durumunda yeni bir hedef
+adıyla tekrar deneyebilirsiniz.
+
 ## 29 Aralık 2026 — Dosya aktarımında tur sınırı (geliştirme)
 
 - **Dosya aktarımı (K-565).** Giden tampon kısmen doluyken son parça,

@@ -67,7 +67,7 @@ Güvenlik/mimari sınır değişikliği ADR ister (master plan bölüm 25).
 | ADR-058 | [Sürümlü public API facade'ı](058-public-api-facade.md) | **kabul** (K-159/B-069) |
 | ADR-059 | [Paket sahipliği ve core freeze](059-paket-sahipligi-ve-core-freeze.md) | **kabul** (K-160/K-160A, B-070/B-071) |
 | ADR-060 | [PostgreSQL adaptör sahipliği ve güven sınırı](060-postgresql-adaptor-siniri.md) | **kabul** (K-163/B-073) |
-| ADR-061 | [Binary yükleme ve dosya yaşam döngüsü sahipliği](061-binary-yukleme-sahipligi.md) | **kabul** (K-163/F030) |
+| ADR-061 | [Binary yükleme ve dosya yaşam döngüsü sahipliği](061-binary-yukleme-sahipligi.md) | **kabul** (K-163/F030, K-570) |
 | ADR-062 | [PostgreSQL TLS ve sınırlı havuz sahipliği](062-postgresql-tls-ve-havuz.md) | **kabul** (K-163/F031) |
 | ADR-063 | [Sabit HTTP durumlu yanıt sınırı](063-sabit-http-durumlu-yanit.md) | **kabul** (K-163/F014/F032) |
 | ADR-064 | [Yürütülebilir uyumluluk ve deprecation kapısı](064-uyumluluk-kapisi.md) | **kabul** (K-167/B-072) |

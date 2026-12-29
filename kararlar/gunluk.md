@@ -1,5 +1,12 @@
 # Syntax karar günlüğü
 
+## K-570 · Taşımanın son adımında hedef korunur (29 Aralık 2026)
+
+İlk dosya denetimi ile adlandırma arasında başka bir yazar hedefi
+oluşturabiliyordu. [ADR-061](../adr/061-binary-yukleme-sahipligi.md)
+gereği dosya sistemi yalnız boş ada taşır. K-329 kopyası da aynı adımı
+kullanır. C013, var olan hedefte beklendiği gibi döner.
+
 ## K-565 — Dosya aktarımında çıktı baytları sayılır (29 Aralık 2026)
 
 - spec/12 A2c ve A2d tek turu 256 KiB ile sınırlar. Tampon önceden veri

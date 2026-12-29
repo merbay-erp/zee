@@ -418,6 +418,15 @@ için `izinli <içerik>` (SHA-256 özeti CSP `script-src` içinde) ya da
 `engelli <içerik>` satırıdır. Düzeltme öncesi kaynakta yansıyan saldırgan
 betiği `izinli` görünür. Toplu replay bu kipi atlar; Unix dışında görünür
 ignored durumundadır.
+## Taşıma sırasında hedefin korunması (K-570)
+
+[K-570 vakası](../regression/runtime/son-adimda-dolu-hedef.dil) `run` kipinde
+dolu hedefe taşımadan sonra C013 ve iki dosyanın ilk baytlarını (`41`, `42`)
+denetler. Hermetik adaptör adlandırma sırasını modellemez.
+[İki birim testi](../compiler/src/kalici_dosya/yasam_dongusu.rs) doğrudan
+taşımada ve EXDEV yolunda ilk denetimden sonra hedefi oluşturur ve gerçek
+dosya sisteminde son adımın bu hedefi koruduğunu sınar.
+
 ## Native dosya EXDEV kipi (K-329)
 
 `runtime` fazındaki `native-dosya-exdev` kipi gerçek native `dil` sürecini
