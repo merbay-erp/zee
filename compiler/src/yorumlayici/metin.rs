@@ -227,3 +227,6 @@ fn json_metin_ekle(cikti: &mut String, metin: &str, satir: usize) -> Result<(), 
 fn ekle(cikti: &mut String, parca: &str, satir: usize) -> Result<(), Tani> {
     metin_parcasi_ekle(cikti, parca, satir)
 }
+
+#[cfg(test)]
+mod testler;

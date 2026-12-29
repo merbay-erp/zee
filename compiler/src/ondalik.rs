@@ -99,9 +99,8 @@ impl Ondalik {
     /// `metne`/`json_metni` çağrısından önce allocation bütçesi denetimi için
     /// sonucu kapsayan ucuz bir üst sınır verir.
     pub fn metin_bayti_ust_siniri(&self) -> usize {
-        let rakam = self
-            .katsayi_onluk_hanesi_ust_siniri()
-            .max((self.olcek as usize).saturating_add(1));
+        let rakam =
+            onluk_hane_ust_siniri(self.govde.bits()).max((self.olcek as usize).saturating_add(1));
         rakam
             .saturating_add(usize::from(self.negatif_mi()))
             .saturating_add(1)
@@ -109,11 +108,11 @@ impl Ondalik {
 
     /// Kuruşlu basımın işaret, ayraç ve olası binlik noktaları dahil üst sınırı.
     pub fn kuruslu_metin_bayti_ust_siniri(&self, binlikli: bool) -> usize {
+        let hane = onluk_hane_ust_siniri(self.govde.bits());
         let kurus_hanesi = if self.olcek > 2 {
-            self.katsayi_onluk_hanesi_ust_siniri().saturating_add(1)
+            hane.saturating_add(1)
         } else {
-            self.katsayi_onluk_hanesi_ust_siniri()
-                .saturating_add((2 - self.olcek) as usize)
+            hane.saturating_add((2 - self.olcek) as usize)
         }
         .max(3);
         let tam_hanesi = kurus_hanesi.saturating_sub(2).max(1);
@@ -126,15 +125,6 @@ impl Ondalik {
             .saturating_add(tam_hanesi)
             .saturating_add(binlik)
             .saturating_add(3)
-    }
-
-    fn katsayi_onluk_hanesi_ust_siniri(&self) -> usize {
-        let bit = usize::try_from(self.govde.bits()).unwrap_or(usize::MAX);
-        bit.saturating_mul(30_103)
-            .saturating_add(99_999)
-            .checked_div(100_000)
-            .unwrap_or(usize::MAX)
-            .max(1)
     }
 
     pub fn metne(&self) -> String {
@@ -247,6 +237,13 @@ impl Ondalik {
     }
 }
 
+/// 30_103 / 100_000, log10(2) için üst sınırdır. K-566: çarpım u128'e
+/// sığar. Bölmeden önce doyurmak 32 bitte sonucu 42.949 haneye kilitler.
+fn onluk_hane_ust_siniri(bit: u64) -> usize {
+    let hane = (u128::from(bit) * 30_103).div_ceil(100_000);
+    usize::try_from(hane).unwrap_or(usize::MAX).max(1)
+}
+
 fn on_us(us: u32) -> BigInt {
     BigInt::from(10u8).pow(us)
 }
@@ -347,6 +344,26 @@ mod testler {
             eksi_bir.bol(&alti).unwrap().metne(),
             "-0,1666666666666666666666666666666667"
         );
+    }
+
+    #[test]
+    fn ondalik_hane_siniri_ara_carpimda_doymaz() {
+        assert_eq!(onluk_hane_ust_siniri(0), 1);
+        assert_eq!(onluk_hane_ust_siniri(100_000), 30_103);
+        assert_eq!(onluk_hane_ust_siniri(142_673), 42_949);
+        assert_eq!(onluk_hane_ust_siniri(142_674), 42_950);
+        // 64 bitlik hedefte de ara değeri usize ile çarpmak bu sınamayı kırar.
+        assert_eq!(
+            onluk_hane_ust_siniri(u64::MAX),
+            usize::try_from(5_553_023_368_508_786_323u64).unwrap_or(usize::MAX)
+        );
+
+        // -2^149999 katsayısı 45.155 hanelidir. İşaret, ayraç, kuruş ve
+        // binlik noktaları da metin bütçesine girer.
+        let sayi = Ondalik::yeni(BigInt::from(-1i8) << 149_999u32, 1);
+        assert_eq!(sayi.metin_bayti_ust_siniri(), 45_157);
+        assert_eq!(sayi.kuruslu_metin_bayti_ust_siniri(false), 45_158);
+        assert_eq!(sayi.kuruslu_metin_bayti_ust_siniri(true), 60_209);
     }
 
     #[test]

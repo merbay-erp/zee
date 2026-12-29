@@ -42,6 +42,9 @@ kaynaklarla aynı sözleşmeye bağlar.
 8. K-130 tek metni 16 MiB, çalışma/istek başına muhafazakâr saklanan değer
    tahsisini yaklaşık 64 MiB ve süreç-geneli inbound+outbound ağ bağlantısını
    64 ile sınırlar. Metin/değer aşımı ayrı append-only C024 kimliğidir.
+   K-566 ile Ondalık hane sayısı yalnız son adımda `usize` sınırına
+   doyurulur. Ara çarpımı hedef sözcük boyunda doyurmak 32 bitte uzun
+   sayıların metin maliyetini eksik sayıyordu.
 9. K-131 davranış değerlerini değiştirmeden HTTP/ağ, web oturumu, IO izi,
    LSP, paket/registry, tanı ve kalıcı dosya limitlerini domain görünümlerine
    ayırır. Eski sabit adları gerekirse API uyumu için yalnız bu görünümlere

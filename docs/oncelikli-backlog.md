@@ -1,5 +1,19 @@
 # zee — V1 öncesi öncelikli mühendislik backlog'u
 
+## K-566 · 28 Aralık 2026 · Ondalık metin büyüklüğü 32 bitte eksik sayılıyordu
+
+**Düzeltildi, yayımlanmadı.** Ondalık hane hesabı bölmeden önce geniş
+tamsayı kullanır. `ondalik_hane_siniri_ara_carpimda_doymaz` eski 32 bit
+eşiğinin iki yanını ve en büyük bit sayısını denetler.
+[Yorumlayıcı sınaması](../compiler/src/yorumlayici/metin/testler.rs)
+metin, JSON, kuruşlu ve binlikli kuruşlu yazımları küçük değerle ve 16 MiB
+sınırında doğrular. Üst sınır 16.777.217 bayt olduğunda her gösterim
+çıktı vermeden C024 üretir. WASM32 üzerinde ABI v3 ve 11 sınır denetimi
+geçti. [Regresyon örneği](../regression/runtime/ondalik-hane-siniri.dil)
+bütçe altındaki büyük bir katsayının JSON ve para gösterimlerinin
+uzunluklarını korur. Düzeltme `regression/v2.tsv` içinde
+`ondalik-hane-siniri` kimliğiyle kayıtlıdır.
+
 ## K-601 · 28 Aralık 2026 · Ürünleşme planının yayın satırı eski kalmıştı
 
 **Kapandı.** P30 kararlı yayını hâlâ engelli gösteriyordu; v1.0.5'ten beri beş

@@ -62,6 +62,9 @@ denetlenir. Reddedilen LSP güncellemesi önceki belgeyi ve toplam sayacı korur
 K-130'da metin birleştirme/değiştirme, HTML kaçışı, değer metni, keyfî
 hassasiyetli sayı/para, JSON ve CSV sonucu bütçeli yazıcıyla büyür; bilinen
 büyüme tahsisten önce reddedilir.
+K-566, Ondalık katsayısının hane sayısını bit uzunluğundan yukarı yuvarlar.
+Hesap önce geniş tamsayıda tamamlanır. Böylece 32 bit hedeflerde de sayı ve
+para metni oluşturulmadan önce aynı bütçe denetlenir.
 Ortam/list/sözlük yazımları ve görev ortamı klonları muhafazakâr saklama
 fişleri tüketir. Bu fiş gerçek resident-memory ölçümü değildir; üst sınırı
 güvenli tarafta tutar. K-393 (ADR-171): düşen değerin fişi iade edilir, iade

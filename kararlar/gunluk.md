@@ -1,5 +1,17 @@
 # Syntax karar günlüğü
 
+## K-566 — Ondalık hane hesabı ara çarpımda doymaz (28 Aralık 2026)
+
+K-130 kapsamında metin üretiminden önce ayrılacak alan hesaplanır. Eski
+hesap, katsayının bit sayısını `usize` içinde 30.103 ile çarpıp yukarı
+yuvarlıyordu. Ara değer doyunca 32 bit hedefte bölüm en çok 42.949 oldu.
+Örneğin `−2^149999` katsayısı 45.155 hanelidir.
+
+Hane üst sınırı `ceil(bit × 30_103 / 100_000)` olarak `u128` ile hesaplanır.
+Çarpım her `u64` bit sayısı için sığar. Yalnız sonuç hedefin `usize` aralığına
+daralır. Sıfırın bir hanesi vardır. İkilik kayan nokta veya yeni bir hane
+sınırı gerekmez. Kaynak profili ve C024 korunur (ADR-033, spec/16 ve spec/24).
+
 ## K-600 — Ayrık "İ" de `i` olur (28 Aralık 2026)
 
 - spec/04 yalnız tek karakterlik `İ`yi yazıyordu; `I` + U+0307 küçültülünce
