@@ -1,5 +1,13 @@
 # zee — V1 öncesi öncelikli mühendislik backlog'u
 
+## K-565 · 29 Aralık 2026 · Dosya aktarımında son parçanın boyu
+
+**Kapandı.** Ham ve satırlı Base64 aktarımı tek turda en çok 256 KiB
+çıktı ekler. CLI birim testleri son parçayı ve sonraki turdaki devamı,
+[regresyon vakası](../regression/runtime/aktarim-dilimi.dil) iki toplamı
+korur. IPv6 öneki K-586 kapsamında sınanmıştı.
+
+
 ## K-566 · 28 Aralık 2026 · Ondalık metin büyüklüğü 32 bitte eksik sayılıyordu
 
 **Düzeltildi, yayımlanmadı.** Ondalık hane hesabı bölmeden önce geniş

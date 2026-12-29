@@ -477,3 +477,20 @@ geri döngü, tek bağlantıdan kesintisiz komut seli) düzeltme öncesi beş
 yeni bağlantının ikisi dört saniyede karşılama alamadı; sonrası beşi de
 iki milisaniyede aldı. Linux sonucu CI koşusuna bağlıdır. Gerçek ağ ve
 üretim yükü ölçülmedi.
+
+## Ek — K-565 · Dosya aktarımının son parçası (29 Aralık 2026)
+
+Giden tamponun ilk baytı daha önce yazılmışsa dört tam boşaltmada dosyadan
+262.143 bayt eklenir. Turda bir bayt kalır. Önceki döngü sıradaki parçaya
+başlamadan önce bütçeyi denetliyor, parçanın uzunluğuna uygulamıyordu.
+
+Her adımda ham dosyadan okunacak veya satırlı Base64 penceresinden
+kopyalanacak bayt sayısı o turda kalan bütçeyle de sınırlanır. Kodlayıcı
+önceden hazırladığı baytları aynı konumdan sürdürür. Önceden tamponda
+bulunan baytlar bu çağrının bütçesine girmez. spec/12 A2c ve A2d ile
+ADR-172'deki sınırlar aynıdır.
+
+`ham_aktarim_dilimi_son_bayti_sonraki_tura_birakir` ve
+`base64_aktarim_dilimi_cikti_baytlarini_sayar` bir ve 30.000 bayt kalan
+turlarda gerçek dosyadan doldurmayı, sıfır bütçeyi ve iki turun birleşik
+çıktısını sınar. İkinci test ilk satır sonunun ortasından başlar.

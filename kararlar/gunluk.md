@@ -1,5 +1,15 @@
 # Syntax karar günlüğü
 
+## K-565 — Dosya aktarımında çıktı baytları sayılır (29 Aralık 2026)
+
+- spec/12 A2c ve A2d tek turu 256 KiB ile sınırlar. Tampon önceden veri
+  içeriyorsa son parça için daha az yer kalabilir.
+- Ham okumada istenen uzunluğu ve kodlanmış çıktıda kopyalanan uzunluğu
+  her parçada kalan tur bütçesiyle sınırlıyoruz. Base64 için bekleyen
+  parçanın geri kalanı sonraki turda kullanılır.
+- Süre, toplam uzunluk ve dil yüzeyi korunur. Core freeze sınıfı
+  `correctness`. IPv6 istemci gruplaması K-586 kapsamındadır.
+
 ## K-566 — Ondalık hane hesabı ara çarpımda doymaz (28 Aralık 2026)
 
 K-130 kapsamında metin üretiminden önce ayrılacak alan hesaplanır. Eski

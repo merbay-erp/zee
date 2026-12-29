@@ -19,6 +19,13 @@ sessizce yapılamaz (master plan bölüm 23) — burada duyurulur.
 
 **Göç:** Yok. Dil, derleyici ve örnek kodlar değişmedi.
 
+## 29 Aralık 2026 — Dosya aktarımında tur sınırı (geliştirme)
+
+- **Dosya aktarımı (K-565).** Giden tampon kısmen doluyken son parça,
+  256 KiB sınırını aşabiliyordu. Ham dosya ve satırlı Base64 aktarımında
+  kalan baytlar sonraki turda gönderilir. İçerik, dönen bayt sayısı ve
+  süre hesabı değişmedi. Uygulamalarda değişiklik gerekmiyor.
+
 ## 28 Aralık 2026 — Uzun Ondalık değerlerde metin bütçesi (geliştirme)
 
 32 bit hedeflerde çok büyük Ondalık değerlerin metin, JSON ve para gösterimi

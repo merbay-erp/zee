@@ -273,6 +273,14 @@ baytlık nokta bloğundan sonra 10 500 000 adımlık işlemi `250 2000` ile
 bitirir; eski sabit 10 M birim bütçesi `[günlük] C023 satır 1: …` yazıyordu
 (blok birimi bütçesi `10 M + 1024 × bayt`).
 
+[K-565 vakası](../regression/runtime/aktarim-dilimi.dil) bir baytlık
+önekten sonra ham dosya ve satırlı Base64 penceresi için ayrı ayrı
+262.145 bayt döndüğünü doğrular. Hermetik adaptör ara turları gözlemez.
+CLI içindeki `ham_aktarim_dilimi_son_bayti_sonraki_tura_birakir` ve
+`base64_aktarim_dilimi_cikti_baytlarini_sayar` gerçek dosya ile ilk
+turda 262.144, ikinci turda bir bayt eklendiğini ve içerik eşliğini sınar.
+Ham yolda ilk değişiklik `bd2d95c8`, kodlanmış yolda `ab34540e` idi.
+
 `postgresql`, `runtime` fazına aittir. Kaynakta tam bir
 `# postgresql-sorgu-suresi-ms: N` yorum satırı bulunur; hermetik `ToplayanIo`
 her okuma/değişiklikte sanal saati `N` ile adaptöre verilen bütçenin küçüğü

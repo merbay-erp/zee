@@ -1294,6 +1294,7 @@ impl Reaktor {
             }
             let n = (k.bekleyen.len() - k.bas)
                 .min(GIDEN_TAMPON_BAYTI - giden.len())
+                .min(butce - eklenen)
                 .min(usize::try_from(k.cikti_kalan).unwrap_or(usize::MAX));
             giden.extend_from_slice(&k.bekleyen[k.bas..k.bas + n]);
             k.bas += n;
@@ -1331,6 +1332,7 @@ impl Reaktor {
         while aktarim.kalan > 0 && giden.len() < GIDEN_TAMPON_BAYTI && eklenen < butce {
             let alan = (GIDEN_TAMPON_BAYTI - giden.len())
                 .min(parca.len())
+                .min(butce - eklenen)
                 .min(aktarim.kalan as usize);
             match aktarim.dosya.read(&mut parca[..alan]) {
                 Ok(n) if n > 0 => {
@@ -1616,6 +1618,79 @@ fn tls_on_kosulu(b: &Baglanti, istemci: Option<&str>) -> Option<BaglantiSonucu> 
 #[cfg(test)]
 mod testler {
     use super::*;
+
+    // K-565: Dört boşaltmadan sonra ilk tamponun doluluğu kadar bütçe,
+    // çıktı penceresinde ise bundan bir bayt fazla kalır. 30.000 baytlık
+    // bütçede aynı çağrı içinde birden çok parça işlenir.
+    fn aktarim_dilimini_sina(kodlu: bool, doluluk: usize) {
+        use std::io::Seek;
+        let ham: Vec<u8> = (0..=BLOK_DILIMI).map(|i| (i % 251) as u8).collect();
+        let yol = std::env::temp_dir().join(format!("zee-k565-{}-{kodlu}", std::process::id()));
+        let mut dosya = std::fs::OpenOptions::new()
+            .create_new(true)
+            .read(true)
+            .write(true)
+            .open(&yol)
+            .unwrap();
+        std::fs::remove_file(yol).unwrap();
+        dosya.write_all(&ham).unwrap();
+        dosya.rewind().unwrap();
+        let mut aktarim = Aktarim {
+            dosya,
+            kalan: ham.len() as u64,
+            toplam: ham.len() as u64,
+            son: Instant::now(),
+            kodlu: None,
+        };
+        let mut satirlar = Vec::new();
+        let beklenen = if kodlu {
+            // İlk CRLF'nin ortasından başla, son kodlanmış parçayı böl.
+            Reaktor::kodlu_pencereyi_ac(&mut aktarim, 77, ham.len() as u64).unwrap();
+            dil::kodlama::base64_satirlari_kodla(&ham, &mut satirlar);
+            &satirlar[77..77 + ham.len()]
+        } else {
+            &ham[..]
+        };
+        let mut giden = vec![0xff; doluluk];
+        let mut cikti = Vec::new();
+        while cikti.len() < BLOK_DILIMI {
+            let once = giden.len();
+            let butce = BLOK_DILIMI - cikti.len();
+            let n = butce.min(GIDEN_TAMPON_BAYTI - once);
+            assert_eq!(
+                Reaktor::aktarim_doldur(&mut aktarim, &mut giden, butce),
+                (n, false)
+            );
+            assert_eq!(giden.len(), once + n);
+            cikti.extend_from_slice(&giden[once..]);
+            giden.clear();
+        }
+        assert!(!aktarim.bitti());
+        assert_eq!(
+            Reaktor::aktarim_doldur(&mut aktarim, &mut giden, 0),
+            (0, false)
+        );
+        assert!(giden.is_empty());
+        assert_eq!(
+            Reaktor::aktarim_doldur(&mut aktarim, &mut giden, BLOK_DILIMI),
+            (1, false)
+        );
+        assert!(aktarim.bitti());
+        cikti.extend_from_slice(&giden);
+        assert_eq!(cikti, beklenen);
+    }
+
+    #[test]
+    fn ham_aktarim_dilimi_son_bayti_sonraki_tura_birakir() {
+        aktarim_dilimini_sina(false, 1);
+        aktarim_dilimini_sina(false, 30_000);
+    }
+
+    #[test]
+    fn base64_aktarim_dilimi_cikti_baytlarini_sayar() {
+        aktarim_dilimini_sina(true, 1);
+        aktarim_dilimini_sina(true, 30_000);
+    }
 
     #[test]
     fn ham_yazim_kisa_yazmada_son_ekten_surer_hata_verince_tekrarlamaz() {
