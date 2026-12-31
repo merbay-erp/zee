@@ -10,7 +10,7 @@ uygulaması kapsam dışında.
 
 ## K-607 · 29 Aralık 2026 · Site bölümleri kaydırırken geç görünüyordu
 
-**Durum:** Uygulandı; yayım kurucunun onayını bekler. K-606'nın belirme etkisi öğeleri
+**Kapandı.** Site 29 Aralık 2026'da yayımlandı ve canlı sayfada ölçüldü. K-606'nın belirme etkisi öğeleri
 ekrana girene kadar saydam ya da kırpılmış tutuyordu. Tekerlekle kaydırma ölçümünde 217
 karenin 200'ünde ekranda gizli içerik vardı; düzeltmeden sonra üç sayfa ve üç hızda sıfır.
 Etki artık yalnız `transform` kullanır ve ekranda görünmüş öğeyi oynatmaz. Derleyici
@@ -56,7 +56,7 @@ yerinde durur. P27, P29 ve dış güvenlik incelemesi açık kalır.
 
 ## K-606 · 29 Aralık 2026 · Sitenin Selçuklu çini tasarımı
 
-**Durum:** Uygulandı; yayım kurucunun onayını bekler. Kurucu, zeedili.com için motifleri
+**Kapandı.** Site 29 Aralık 2026'da yayımlandı ve canlı sayfada ölçüldü. Kurucu, zeedili.com için motifleri
 koruyan, daha hareketli ve çağdaş bir tasarım istedi. Kapak ve başlık bantları
 `static/devinim.js` içindeki tek WebGL gölgelendiricisiyle çizilir; dış kitaplık ve yeni
 CSP izni yoktur. On bir sayfa altı görünür alanda taşma ve yatay kayma vermez. Hareketi
