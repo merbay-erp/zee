@@ -1,0 +1,18 @@
+# K-565. Öndeki tek bayt ilk tamponu daraltır. Dosyaya yazılan LF ile
+# 262.145 bayt olur. Her iki aktarımda da son bayt ikinci tura kalır.
+# bağlantı-dinleyici: dosya
+içerik "a" olsun
+18 kez tekrarla
+    içerik içerik ile içerik olsun
+"veri.bin" dosyasına içerik yaz
+"dosya" dinleyicisinde bağlantı geldiğinde
+    bağlantıya "+" parçasını yaz
+    ham bağlantıya "veri.bin" dosyasını aktarmayı dene olsun
+    ham başarılıysa
+        adet hamın değeri olsun
+        bağlantıya adetin metni satırını yaz
+    bağlantıya "+" parçasını yaz
+    kodlu "veri.bin" dosyasının base64 satırlarının 77 baytından 262145 baytını bağlantıya aktarmayı dene olsun
+    kodlu başarılıysa
+        sayı kodlunun değeri olsun
+        bağlantıya sayının metni satırını yaz

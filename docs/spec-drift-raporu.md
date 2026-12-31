@@ -21,7 +21,7 @@ Bu rapor K-171/ADR-065 kapısının güncel görünümüdür. Madde; `spec/` alt
 | `spec/13-surumlu-morfoloji-profili.md` | 9 | 8 | 0 | 1 |
 | `spec/14-yapilandirilmis-eszamanlilik.md` | 2 | 2 | 0 | 0 |
 | `spec/15-yapilandirilmis-hata-degeri.md` | 7 | 5 | 1 | 1 |
-| `spec/16-keyfi-hassasiyetli-ondalik.md` | 2 | 2 | 0 | 0 |
+| `spec/16-keyfi-hassasiyetli-ondalik.md` | 3 | 3 | 0 | 0 |
 | `spec/17-deger-semantigi-ve-gezme.md` | 11 | 11 | 0 | 0 |
 | `spec/18-paket-yayini.md` | 14 | 13 | 1 | 0 |
 | `spec/19-registry-metadata-guveni.md` | 10 | 10 | 0 | 0 |
@@ -31,14 +31,14 @@ Bu rapor K-171/ADR-065 kapısının güncel görünümüdür. Madde; `spec/` alt
 | `spec/23-yetkinlik-ve-outbound-guvenligi.md` | 65 | 58 | 4 | 3 |
 | `spec/24-kaynak-guvenlik-profili.md` | 12 | 12 | 0 | 0 |
 | `spec/25-postgresql-veri-erisimi.md` | 17 | 16 | 0 | 1 |
-| `spec/26-binary-yukleme-ve-dosya-yasam-dongusu.md` | 85 | 75 | 4 | 6 |
+| `spec/26-binary-yukleme-ve-dosya-yasam-dongusu.md` | 86 | 76 | 4 | 6 |
 | `spec/27-uyumluluk-ve-surumleme.md` | 14 | 11 | 2 | 1 |
 | `spec/28-gorunum-blogu.md` | 2 | 2 | 0 | 0 |
 | `spec/29-test-kapsami.md` | 5 | 5 | 0 | 0 |
 | `spec/30-editor-analizi-ve-lint.md` | 13 | 12 | 0 | 1 |
 | `spec/31-dns-ve-posta-kimlik-dogrulama.md` | 46 | 43 | 0 | 3 |
 | `spec/32-ikilik-kayan-nokta.md` | 25 | 23 | 2 | 0 |
-| **Toplam** | **642** | **595** | **17** | **30** |
+| **Toplam** | **644** | **597** | **17** | **30** |
 
 ## Kısmi kanıtlı maddeler
 

@@ -18,6 +18,9 @@ mod lsp_uri_fixture;
 #[path = "semantic_regresyon/lsp_utf16.rs"]
 mod lsp_utf16_fixture;
 
+#[cfg(unix)]
+#[path = "ortak/dav_http.rs"]
+mod dav_http;
 #[path = "semantic_regresyon/native_ayri_port_birincil.rs"]
 mod native_ayri_port_birincil_fixture;
 #[path = "semantic_regresyon/native_buyuk_dosya_tasima.rs"]
@@ -68,6 +71,9 @@ mod native_tls_blok_dilim_fixture;
 mod native_unicode_kimlik_fixture;
 #[path = "semantic_regresyon/native_veri_koku_sert_bag.rs"]
 mod native_veri_koku_sert_bag_fixture;
+#[cfg(unix)]
+#[path = "semantic_regresyon/native_web_dav.rs"]
+mod native_web_dav_fixture;
 #[path = "semantic_regresyon/native_web_depo_cekismesi.rs"]
 mod native_web_depo_cekismesi_fixture;
 #[path = "semantic_regresyon/native_web_kopma.rs"]
@@ -114,6 +120,7 @@ const KIPLER: &[&str] = &[
     "native-web-kopma",
     "native-web-yazim-butcesi",
     "native-web-erken-red",
+    "native-web-dav",
     "native-web-csp",
     "native-dosya-exdev",
     "native-web-yukleme",
@@ -363,6 +370,7 @@ fn faz_kipi_kabul_eder(faz: &str, kip: &str) -> bool {
                 | "native-web-kopma"
                 | "native-web-yazim-butcesi"
                 | "native-web-erken-red"
+                | "native-web-dav"
                 | "native-web-csp"
                 | "native-web-yukleme"
                 | "native-web-depo-cekismesi"
@@ -484,6 +492,15 @@ fn vakayi_calistir(vaka: &Vaka, kaynak: &str) -> Gozlem {
     if vaka.kip == "native-web-erken-red" {
         let (cikis, cikti) =
             native_web_kopma_fixture::erken_red_calistir(&depo().join(&vaka.dosya));
+        return Gozlem {
+            tani: None,
+            cikis,
+            cikti,
+        };
+    }
+    #[cfg(unix)]
+    if vaka.kip == "native-web-dav" {
+        let (cikis, cikti) = native_web_dav_fixture::calistir(&vaka.ad, kaynak);
         return Gozlem {
             tani: None,
             cikis,
@@ -1217,6 +1234,7 @@ fn duzeltilmis_semantic_buglar_tani_span_cikis_ve_ciktiyi_korur() {
                 | "native-web-kopma"
                 | "native-web-yazim-butcesi"
                 | "native-web-erken-red"
+                | "native-web-dav"
                 | "native-web-csp"
                 | "native-dosya-exdev"
                 | "native-web-yukleme"
@@ -1515,6 +1533,39 @@ fn native_web_yazim_butcesi_regresyonu_gercek_worker_ile_korunur() {
             vaka.ad
         );
         assert_eq!(gozlem.cikti, vaka.cikti, "{}: sonraki istek", vaka.ad);
+    }
+}
+
+/// K-608: gerçek DAV kökenini ve yola bağlı OPTIONS ilanını aynı işçi kipinde sınar.
+#[test]
+#[cfg_attr(not(unix), ignore = "actual Unix owned socket capability unavailable")]
+fn native_web_dav_regresyonlari_gercek_worker_ile_korunur() {
+    let kip = "native-web-dav";
+    assert!(KIPLER.contains(&kip));
+    for faz in FAZLAR {
+        assert_eq!(faz_kipi_kabul_eder(faz, kip), *faz == "security");
+    }
+    let vakalar: Vec<_> = vakalari_oku()
+        .into_iter()
+        .filter(|vaka| vaka.kip == kip)
+        .collect();
+    let adlar = vakalar
+        .iter()
+        .map(|vaka| vaka.ad.as_str())
+        .collect::<BTreeSet<_>>();
+    assert_eq!(
+        adlar,
+        BTreeSet::from(["dav-copy-move-kokeni", "dav-options-zamanlama"])
+    );
+    for vaka in vakalar {
+        assert_eq!(vaka.bug, "K-608");
+        assert!(vaka.tani.is_none() && vaka.span.is_none());
+        assert_eq!(vaka.cikis, 0);
+        let kaynak = std::fs::read_to_string(depo().join(&vaka.dosya)).expect("DAV kaynağı");
+        let gozlem = vakayi_calistir(&vaka, &kaynak);
+        assert!(gozlem.tani.is_none());
+        assert_eq!(gozlem.cikis, vaka.cikis, "{}: DAV işçisi durdu", vaka.ad);
+        assert_eq!(gozlem.cikti, vaka.cikti, "{}: DAV yanıtları", vaka.ad);
     }
 }
 

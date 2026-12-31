@@ -1,5 +1,42 @@
 # Syntax karar günlüğü
 
+## K-608 — DAV kökeninde desteklenmeyen yöntemler ve zamanlama (29 Aralık 2026)
+
+- COPY ve MOVE panel kökenine gidip Host hatası veriyordu. DAV yolu
+  eşleşince mevcut DAV denetimi çalışır. Yöntem kaydı değişmez.
+- Zamanlama ilanı aynı yola ait DAV yöntemlerinden türetilir. Paneldeki
+  POST veya başka bir DAV yolundaki POST bu kararı etkilemez.
+- [ADR-182](../adr/182-dav-istemci-rotasi-ilk-dilim.md) ve RFC-0047 geçerlidir.
+
+## K-570 · Taşımanın son adımında hedef korunur (29 Aralık 2026)
+
+İlk dosya denetimi ile adlandırma arasında başka bir yazar hedefi
+oluşturabiliyordu. [ADR-061](../adr/061-binary-yukleme-sahipligi.md)
+gereği dosya sistemi yalnız boş ada taşır. K-329 kopyası da aynı adımı
+kullanır. C013, var olan hedefte beklendiği gibi döner.
+
+## K-565 — Dosya aktarımında çıktı baytları sayılır (29 Aralık 2026)
+
+- spec/12 A2c ve A2d tek turu 256 KiB ile sınırlar. Tampon önceden veri
+  içeriyorsa son parça için daha az yer kalabilir.
+- Ham okumada istenen uzunluğu ve kodlanmış çıktıda kopyalanan uzunluğu
+  her parçada kalan tur bütçesiyle sınırlıyoruz. Base64 için bekleyen
+  parçanın geri kalanı sonraki turda kullanılır.
+- Süre, toplam uzunluk ve dil yüzeyi korunur. Core freeze sınıfı
+  `correctness`. IPv6 istemci gruplaması K-586 kapsamındadır.
+
+## K-566 — Ondalık hane hesabı ara çarpımda doymaz (28 Aralık 2026)
+
+K-130 kapsamında metin üretiminden önce ayrılacak alan hesaplanır. Eski
+hesap, katsayının bit sayısını `usize` içinde 30.103 ile çarpıp yukarı
+yuvarlıyordu. Ara değer doyunca 32 bit hedefte bölüm en çok 42.949 oldu.
+Örneğin `−2^149999` katsayısı 45.155 hanelidir.
+
+Hane üst sınırı `ceil(bit × 30_103 / 100_000)` olarak `u128` ile hesaplanır.
+Çarpım her `u64` bit sayısı için sığar. Yalnız sonuç hedefin `usize` aralığına
+daralır. Sıfırın bir hanesi vardır. İkilik kayan nokta veya yeni bir hane
+sınırı gerekmez. Kaynak profili ve C024 korunur (ADR-033, spec/16 ve spec/24).
+
 ## K-600 — Ayrık "İ" de `i` olur (28 Aralık 2026)
 
 - spec/04 yalnız tek karakterlik `İ`yi yazıyordu; `I` + U+0307 küçültülünce

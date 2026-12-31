@@ -5542,7 +5542,7 @@ impl dil::yorumlayici::GirdiCikti for GercekIo {
         self.web_taslagini_birak(WebYanitTaslagi::Ozel(429, ek, govde));
     }
     fn secenekler_gonder(&mut self, izinli: &str) {
-        let ek = format!("Allow: {izinli}\r\nDAV: calendar-access, addressbook\r\n");
+        let ek = dav_ucu::secenek_basliklari(izinli);
         self.web_taslagini_birak(WebYanitTaslagi::Ozel(200, ek, String::new()));
     }
     fn durum_yaniti_gonder(&mut self, durum: u16, yanit: &str) {

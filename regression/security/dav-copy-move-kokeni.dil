@@ -1,0 +1,13 @@
+işlem kimlik_coz
+    kullanıcıyı Metin olarak al
+    öneki Metin olarak al
+    Metin sözlüğü döndürür
+    bilgi boş sözlük olsun
+    bilginin "önek" değeri önek olsun
+    bilgiyi döndür
+
+8080 kapısında sunucu başlat
+
+PROPFIND "/dav/" önekli adrese istek geldiğinde
+    dav istemcisi gerekli
+    "x" yanıtını 207 durumuyla gönder

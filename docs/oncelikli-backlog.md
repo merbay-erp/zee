@@ -1,22 +1,62 @@
 # zee — V1 öncesi öncelikli mühendislik backlog'u
 
+## K-608 · 29 Aralık 2026 · DAV kökeni ve zamanlama ilanı
+
+**Yerel düzeltme.** Geçerli DAV kökeninde COPY ve MOVE 501 döner. Zamanlama
+POST'u ile eşleşen yolda OPTIONS o yeteneği bildirir. [Karar](../adr/182-dav-istemci-rotasi-ilk-dilim.md)
+ve [gerçek işçi sınaması](../compiler/tests/dosya_yaniti_testi.rs) yanlış
+kökeni, normal formu ve hedefli isteği de kapsar. Taşıma ve kopyalama
+uygulaması kapsam dışında.
+
+## K-607 · 29 Aralık 2026 · Site bölümleri kaydırırken geç görünüyordu
+
+**Kapandı.** Site 29 Aralık 2026'da yayımlandı ve canlı sayfada ölçüldü. K-606'nın belirme etkisi öğeleri
+ekrana girene kadar saydam ya da kırpılmış tutuyordu. Tekerlekle kaydırma ölçümünde 217
+karenin 200'ünde ekranda gizli içerik vardı; düzeltmeden sonra üç sayfa ve üç hızda sıfır.
+Etki artık yalnız `transform` kullanır ve ekranda görünmüş öğeyi oynatmaz. Derleyici
+değişmedi.
+
+## K-570 · 29 Aralık 2026 · Dosya taşıma sırasında hedefin dolması
+
+**Kapandı.** Hedef adını son anda alan yazarın dosyası ve taşımanın kaynağı
+korunur. [ADR-061](../adr/061-binary-yukleme-sahipligi.md) ve
+[spec 26](../spec/26-binary-yukleme-ve-dosya-yasam-dongusu.md) son adımı
+tanımlar. İki dosya testi doğrudan taşıma ve EXDEV yolunda adlandırmadan
+hemen önce hedefi doldurur. [Regresyon](../regression/runtime/son-adimda-dolu-hedef.dil)
+C013 kodunu ve iki dosyanın içeriğini doğrular.
+
+
+## K-565 · 29 Aralık 2026 · Dosya aktarımında son parçanın boyu
+
+**Kapandı.** Ham ve satırlı Base64 aktarımı tek turda en çok 256 KiB
+çıktı ekler. CLI birim testleri son parçayı ve sonraki turdaki devamı,
+[regresyon vakası](../regression/runtime/aktarim-dilimi.dil) iki toplamı
+korur. IPv6 öneki K-586 kapsamında sınanmıştı.
+
+
+## K-566 · 28 Aralık 2026 · Ondalık metin büyüklüğü 32 bitte eksik sayılıyordu
+
+**Düzeltildi, yayımlanmadı.** Ondalık hane hesabı bölmeden önce geniş
+tamsayı kullanır. `ondalik_hane_siniri_ara_carpimda_doymaz` eski 32 bit
+eşiğinin iki yanını ve en büyük bit sayısını denetler.
+[Yorumlayıcı sınaması](../compiler/src/yorumlayici/metin/testler.rs)
+metin, JSON, kuruşlu ve binlikli kuruşlu yazımları küçük değerle ve 16 MiB
+sınırında doğrular. Üst sınır 16.777.217 bayt olduğunda her gösterim
+çıktı vermeden C024 üretir. WASM32 üzerinde ABI v3 ve 11 sınır denetimi
+geçti. [Regresyon örneği](../regression/runtime/ondalik-hane-siniri.dil)
+bütçe altındaki büyük bir katsayının JSON ve para gösterimlerinin
+uzunluklarını korur. Düzeltme `regression/v2.tsv` içinde
+`ondalik-hane-siniri` kimliğiyle kayıtlıdır.
+
 ## K-601 · 28 Aralık 2026 · Ürünleşme planının yayın satırı eski kalmıştı
 
 **Kapandı.** P30 kararlı yayını hâlâ engelli gösteriyordu; v1.0.5'ten beri beş
 kararlı sürüm yayımlandı. Satır güncel durumu başta söyler, tarihsel metin
 yerinde durur. P27, P29 ve dış güvenlik incelemesi açık kalır.
 
-## K-607 · 29 Aralık 2026 · Site bölümleri kaydırırken geç görünüyordu
-
-**Durum:** Uygulandı; yayım kurucunun onayını bekler. K-606'nın belirme etkisi öğeleri
-ekrana girene kadar saydam ya da kırpılmış tutuyordu. Tekerlekle kaydırma ölçümünde 217
-karenin 200'ünde ekranda gizli içerik vardı; düzeltmeden sonra üç sayfa ve üç hızda sıfır.
-Etki artık yalnız `transform` kullanır ve ekranda görünmüş öğeyi oynatmaz. Derleyici
-değişmedi.
-
 ## K-606 · 29 Aralık 2026 · Sitenin Selçuklu çini tasarımı
 
-**Durum:** Uygulandı; yayım kurucunun onayını bekler. Kurucu, zeedili.com için motifleri
+**Kapandı.** Site 29 Aralık 2026'da yayımlandı ve canlı sayfada ölçüldü. Kurucu, zeedili.com için motifleri
 koruyan, daha hareketli ve çağdaş bir tasarım istedi. Kapak ve başlık bantları
 `static/devinim.js` içindeki tek WebGL gölgelendiricisiyle çizilir; dış kitaplık ve yeni
 CSP izni yoktur. On bir sayfa altı görünür alanda taşma ve yatay kayma vermez. Hareketi

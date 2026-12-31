@@ -1,7 +1,7 @@
 {
   "schema": "zee-site-release-note-1",
-  "kayit": "29 Aralık 2026 — Site kaydırırken bölümler beklemeden görünür (geliştirme)",
+  "kayit": "29 Aralık 2026 — DAV yöntemleri ve takvim keşfi (geliştirme)",
   "sayfa": "/belge/surumler/",
-  "kaynak_sha256": "27c224596fe933f82bfa09a0f29b6068444519045c821b4af0ea4fc39415ce26",
-  "surum_notlari_sha256": "a65d654b6e2058458d266d7bafc7e1af9bb1c12dbe4179a8b18df920a0f1ba6f"
+  "kaynak_sha256": "7dac298ec244ada2c6d5d60e836cbee171d2281b50d7c7fc3004ccc241d242e0",
+  "surum_notlari_sha256": "f3eb8aeb86d61e9fc1a17b4f13f55c7c9b89fe70ba5025041d4b8e1557d75d1e"
 }

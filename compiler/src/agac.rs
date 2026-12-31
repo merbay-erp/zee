@@ -174,7 +174,10 @@ impl DavYollari {
 
     pub fn eslesir(&self, yol: &str, yontem: &str) -> bool {
         let post = yontem == "POST";
-        (yontem == "OPTIONS" || HttpYontemi::ayristir(yontem).is_some_and(HttpYontemi::dav_yontemi))
+        // COPY/MOVE tanınan DAV istekleridir, kayıtlı rota yöntemi değildir.
+        // Yalnız eşleşen yolda DAV kökeni denetlenir, sonra 501 döner.
+        (matches!(yontem, "OPTIONS" | "COPY" | "MOVE")
+            || HttpYontemi::ayristir(yontem).is_some_and(HttpYontemi::dav_yontemi))
             && self.0.iter().any(|(kayitli, onekli, dav_post)| {
                 (!post || *dav_post) && (yol == kayitli || (*onekli && yol.starts_with(kayitli)))
             })

@@ -118,6 +118,12 @@ içindeki rename görünürlük sınırını kullanır. Silme bulunmayan hedefte
 dosyalarını, göreli ve sıralı verir; symlink/dizin döndürmez. Özetleme en çok
 32 MiB'ı akışla okur (K-401; önce yükleme tavanı 16 MiB idi).
 
+ZORUNLU (K-570): Taşıma, hedef adını yalnız boşsa alır. İlk denetimden sonra
+başka bir yazar hedefi oluşturursa doğrudan taşıma da aygıtlar arası kopyanın
+son adımı da C013 ile sonuçlanır. Kaynak ve diğer yazarın dosyası korunur,
+geçici kopya kaldırılır. Sistem bu koşulu tek adımda uygulayamıyorsa
+taşıma başarısız olur.
+
 ZORUNLU (K-401): Eylem dışındaki taşıma geri alma kaydı tutmaz ve içeriği
 belleğe OKUMAZ; boyut sınırı yoktur, 16 MiB veri okuma sınırını aşan dosya da
 taşınır. Eylem içindeki taşıma geri alma için içeriği kilit altında okur ve

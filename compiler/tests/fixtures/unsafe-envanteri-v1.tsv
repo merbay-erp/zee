@@ -17,7 +17,7 @@ compiler/src/kalici_dosya.rs	6	dosya öznitelikleri	fgetxattr/fsetxattr ile geni
 compiler/src/kalici_dosya/cozulmus.rs	2	atomik taşıma	renameat2 (Linux) ve renamex_np (macOS) ile üzerine yazmayan atomik yeniden adlandırma
 compiler/src/kalici_dosya/metadata.rs	7	dosya öznitelikleri	sahiplik, genişletilmiş öznitelik ve fcopyfile ile metadata korunur
 compiler/src/kalici_dosya/ozel.rs	6	güvenli dosya oluşturma	yalnız sahibine açık dosya: macOS ACL/filesec ile openx_np, Windows güvenlik tanımlayıcısı ile CreateFileW
-compiler/src/kalici_dosya/platform.rs	10	dosya kilidi ve taşıma	flock (Unix), LockFileEx ve MoveFileExW/ReplaceFileW (Windows)
+compiler/src/kalici_dosya/platform.rs	10	dosya kilidi ve taşıma	flock (Unix), LockFileEx, ilk yerleştirme ve taşıma için MoveFileExW, değiştirme için ReplaceFileW (Windows)
 compiler/src/kaynak_sinirlari/degistirme_penceresi.rs	4	dosya kilidi	flock (Unix) ve LockFileEx/UnlockFileEx (Windows) ile paylaşımlı okuma kilidi
 compiler/src/kaynak_sinirlari/okuma/bagsiz_okuma.rs	1	tanımlayıcı bayrağı	fcntl ile bayrak okunur
 compiler/src/main.rs	8	test düzeneği	yalnız testler: boru, tanımlayıcı çoğaltma ve kapatma, sinyal yarışı
