@@ -148,3 +148,22 @@ uygulamalarında yetimler diskte birikir (istek başına en çok 16 MiB).
   `security/yetim-yukleme-parcasi` (`native-web-yukleme` kipi: gerçek `dil`
   worker'ı açılışta 16 dk'lık yetimi siler, 1 dk'lık canlıyı ve ürün adlı
   dosyayı korur; düzeltme öncesi `yetim kaldı`). GB-132.
+
+## K-570 · Hedefin son adımda korunması (29 Aralık 2026)
+
+Klasör kilitleri aynı kurala uyan yazarların sırasını belirler. Başka bir
+program ilk denetim ile adlandırma arasında hedefi oluşturabilir. Hedefin
+boş olması koşulunu dosya sistemi adlandırma ile birlikte uygulamalıdır.
+
+Doğrudan taşıma ve K-329 kopyasının son adımı Linux'ta `RENAME_NOREPLACE`,
+macOS'ta `RENAME_EXCL`, Windows'ta üzerine yazma bayrağı olmadan
+`MoveFileExW` kullanır. Aynı mekanizmalar ham kopyada veya Windows'taki
+ilk yerleştirmede zaten kullanılıyor. Bu işlemi desteklemeyen sistemde
+taşıma hata verir. Koşulsuz adlandırmaya geri dönüş yoktur.
+
+İzli ve izsiz taşıma aynı son adımı çağırır. Var olan hedefi erken reddetme,
+iki klasörün kilit sırası, geçici kopyanın izinleri ve dizin eşzamanlaması
+korunur. İki birim testi, adlandırmadan hemen önce dolan hedefi, kaynağı ve
+geçici dosya kalmadığını denetler. İkinci test `EXDEV` dönüşünü üretir.
+[Dosya yaşam döngüsü](../spec/26-binary-yukleme-ve-dosya-yasam-dongusu.md)
+C013 sonucunu tanımlar.

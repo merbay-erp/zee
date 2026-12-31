@@ -7,25 +7,34 @@ use std::path::Path;
 
 use crate::kaynak_sinirlari::degistirme_penceresi::yarim_degistirme as yarim;
 
+// K-570: klasör kilidi yalnız Zee yazarlarını sıraya koyar. Hem doğrudan
+// taşıma hem EXDEV kopyasının son adımı dolu hedefi çekirdekte reddeder.
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+use super::cozulmus::ezmeden_adlandir as tasimayi_yayinla;
+#[cfg(windows)]
+use super::platform::ezmeden_adlandir as tasimayi_yayinla;
+
+#[cfg(not(any(target_os = "linux", target_os = "macos", windows)))]
+fn tasimayi_yayinla(_: &Path, _: &Path) -> io::Result<()> {
+    Err(io::Error::new(
+        io::ErrorKind::Unsupported,
+        "bu platformda hedefi ezmeden atomik taşıma desteklenmiyor",
+    ))
+}
+
 /// Var olan hedefi ezmeden hazırlanmış dosyayı tek adlandırma adımıyla
 /// görünür kılar. K-329: kaynak ile hedef ayrı bağlama noktalarındaysa
 /// (`EXDEV`; systemd `ReadWritePaths=` her yolu ayrı bind mount eder) hedef
 /// klasöründe geçici kopya üzerinden yine atomik görünürlükle taşır.
 pub fn atomik_tasi(kaynak: &Path, hedef: &Path) -> io::Result<()> {
-    atomik_tasi_ile(kaynak, hedef, false, |eski, yeni| {
-        std::fs::rename(eski, yeni)
-    })
-    .map(|_| ())
+    atomik_tasi_ile(kaynak, hedef, false, tasimayi_yayinla).map(|_| ())
 }
 
 /// K-347: [`atomik_tasi`] ile aynı taşıma; taşınan bütün içeriği adlandırmayla
 /// aynı kilit penceresinden döndürür. Eylem geri alması kaynağa bu içeriği
 /// koyar; kilit dışında okunan kopya araya giren yazarın satırını içermiyordu.
 pub fn atomik_tasi_izli(kaynak: &Path, hedef: &Path) -> io::Result<Vec<u8>> {
-    atomik_tasi_ile(kaynak, hedef, true, |eski, yeni| {
-        std::fs::rename(eski, yeni)
-    })
-    .map(Option::unwrap_or_default)
+    atomik_tasi_ile(kaynak, hedef, true, tasimayi_yayinla).map(Option::unwrap_or_default)
 }
 
 /// K-347: kaynak ve hedef klasörlerinin yazma kilitleri. Aynı klasörde tek
@@ -294,6 +303,38 @@ mod tests {
         );
         assert_eq!(std::fs::read(&kaynak).unwrap(), b"yeni");
         assert_eq!(std::fs::read(&hedef).unwrap(), [0, 255, 1]);
+    }
+
+    // K-570: ilk kontrolden sonra başka bir yazar aynı adı alır. Gerçek
+    // adlandırmayı çağıran kanca sıralamayı uykusuz ve kesin kılar.
+    fn son_adimda_dolu_hedef(ayri_aygit: bool) {
+        let gecici = GeciciKlasor::yeni();
+        let kaynak = gecici.0.join("kaynak");
+        let hedef = gecici.0.join("hedef");
+        std::fs::write(&kaynak, b"yeni").unwrap();
+        let hata = atomik_tasi_ile(&kaynak, &hedef, ayri_aygit, |eski, yeni| {
+            if ayri_aygit && eski == kaynak {
+                return Err(aygitlar_arasi_hatasi());
+            }
+            assert_eq!(yeni, hedef);
+            std::fs::write(yeni, b"ilk").unwrap();
+            tasimayi_yayinla(eski, yeni)
+        })
+        .unwrap_err();
+        assert_eq!(hata.kind(), io::ErrorKind::AlreadyExists);
+        assert_eq!(std::fs::read(&hedef).unwrap(), b"ilk");
+        assert_eq!(std::fs::read(&kaynak).unwrap(), b"yeni");
+        assert_eq!(klasor_adlari(&gecici.0), ["hedef", "kaynak"]);
+    }
+
+    #[test]
+    fn tasima_son_adimda_var_olan_hedefi_ezmez() {
+        son_adimda_dolu_hedef(false);
+    }
+
+    #[test]
+    fn tasima_son_adimda_aygitlar_arasi_hedefi_ezmez() {
+        son_adimda_dolu_hedef(true);
     }
 
     fn aygitlar_arasi_hatasi() -> io::Error {

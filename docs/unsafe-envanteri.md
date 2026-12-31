@@ -28,6 +28,10 @@ sinyal kaydı, dosya kilidi, atomik taşıma, güvenli dosya açma ve dosya
 | dosya kimliği | 1 | `eposta/mime/dosya.rs` |
 | tanımlayıcı bayrağı | 1 | `kaynak_sinirlari/okuma/bagsiz_okuma.rs` |
 
+K-570 kapsamında Windows'ta ilk yerleştirme ve taşıma, üzerine yazma
+bayrağı almayan aynı `MoveFileExW` çağrısını paylaşır. Linux ve macOS
+mevcut ham kopya yordamını kullanır. Blok sayısı değişmedi.
+
 ## Kapılar
 
 1. **Gerekçe zorunlu.** `compiler/Cargo.toml` içinde

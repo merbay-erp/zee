@@ -119,25 +119,6 @@
     guncelle();
   });
 
-  /* ---------- Yumuşak belirme ---------- */
-
-  if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    const secici = '.bolum-basligi, .sol-baslik, .karo, .komut, .kitle article, .defter, .iki-sutun > *, .cagri, .kartlar > *, .zaman li, .manifesto-seridi .kabuk > *, .gelismeler > *, .manifesto-govde > *';
-    const gozcu = new IntersectionObserver(girdiler => {
-      girdiler.forEach(girdi => {
-        if (!girdi.isIntersecting) return;
-        girdi.target.classList.add('gorundu');
-        gozcu.unobserve(girdi.target);
-      });
-    }, { rootMargin: '0px 0px -8% 0px' });
-    document.querySelectorAll(secici).forEach((oge, sira) => {
-      oge.classList.add('belir');
-      oge.style.transitionDelay = `${(sira % 4) * 70}ms`;
-      gozcu.observe(oge);
-    });
-    document.documentElement.classList.add('js');
-  }
-
   /* ---------- Belge araması ---------- */
 
   const search = document.querySelector('#belge-arama');

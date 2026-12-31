@@ -67,7 +67,7 @@ Güvenlik/mimari sınır değişikliği ADR ister (master plan bölüm 25).
 | ADR-058 | [Sürümlü public API facade'ı](058-public-api-facade.md) | **kabul** (K-159/B-069) |
 | ADR-059 | [Paket sahipliği ve core freeze](059-paket-sahipligi-ve-core-freeze.md) | **kabul** (K-160/K-160A, B-070/B-071) |
 | ADR-060 | [PostgreSQL adaptör sahipliği ve güven sınırı](060-postgresql-adaptor-siniri.md) | **kabul** (K-163/B-073) |
-| ADR-061 | [Binary yükleme ve dosya yaşam döngüsü sahipliği](061-binary-yukleme-sahipligi.md) | **kabul** (K-163/F030) |
+| ADR-061 | [Binary yükleme ve dosya yaşam döngüsü sahipliği](061-binary-yukleme-sahipligi.md) | **kabul** (K-163/F030, K-570) |
 | ADR-062 | [PostgreSQL TLS ve sınırlı havuz sahipliği](062-postgresql-tls-ve-havuz.md) | **kabul** (K-163/F031) |
 | ADR-063 | [Sabit HTTP durumlu yanıt sınırı](063-sabit-http-durumlu-yanit.md) | **kabul** (K-163/F014/F032) |
 | ADR-064 | [Yürütülebilir uyumluluk ve deprecation kapısı](064-uyumluluk-kapisi.md) | **kabul** (K-167/B-072) |
@@ -169,7 +169,7 @@ Güvenlik/mimari sınır değişikliği ADR ister (master plan bölüm 25).
 | ADR-162 | [Adlı dinleyici devri ve systemd hizmet bildirimi](162-adli-dinleyici-devri-ve-hizmet-bildirimi.md) | **kabul** (K-376/GB-152, RFC-0054 UDP eki/GB-226) |
 | ADR-163 | [İkili dosya yanıtı, multipart yükleme ve SMTP ek türü kaydı](163-ikili-yanit-multipart-ve-ek-turu-kaydi.md) | **kabul** (K-378/GB-154–156; K-401 dosya yanıtı 32 MiB) |
 | ADR-164 | [Satır içi betik CSP özeti yalnız kaynak değişmezinden](164-satir-ici-betik-csp-ozeti.md) | **kabul** (K-379/GB-153) |
-| ADR-165 | [Adlı dinleyici bağlantı yüzeyi ve bağlantı scheduler'ı](165-ag-dinleyici-baglanti-yuzeyi.md) | **kabul** (K-381/GB-157, GB-158; A2c eki K-384/GB-159; birim bütçesi eki K-388/GB-162, ham G/Ç K-473/GB-221, yazma ilerleme süresi K-471/GB-224) |
+| ADR-165 | [Adlı dinleyici bağlantı yüzeyi ve bağlantı scheduler'ı](165-ag-dinleyici-baglanti-yuzeyi.md) | **kabul** (K-381/GB-157, GB-158; A2c eki K-384/GB-159; birim bütçesi eki K-388/GB-162, ham G/Ç K-473/GB-221, yazma ilerleme süresi K-471/GB-224, aktarım dilimi K-565/GB-250) |
 | ADR-166 | [Liste sıra erişimi: dar sıra eki tokeni ve ödünç alan O(1) okuma](166-liste-sira-erisimi.md) | **kabul** (K-386, RFC-0029) |
 | ADR-167 | [Dosya ↔ kodlanmış içerik ve bellekte SHA-256](167-dosya-kodlanmis-icerik-ve-bellek-ozeti.md) | **kabul** (K-389/GB-163; RFC-0043 Dilim 1; K-395 eki 32 MiB hedef tavanı/GB-167; K-401 eki özet/dosya yanıtı 32 MiB, izsiz taşıma/GB-169; K-402 eki Dilim 2 bellekteki metin ↔ bayt/GB-178, ham pencere K-473/GB-221) |
 | ADR-168 | [İstek boyut sınırları: multipart metin alanı, gövde aşımı rotası, rota bazlı gövde ve SQL parametre tavanı](168-istek-boyut-sinirlari-ve-govde-asimi.md) | **kabul** (K-391/GB-164, GB-165; Dilim 1 ve 2 uygulandı) |

@@ -273,6 +273,14 @@ baytlık nokta bloğundan sonra 10 500 000 adımlık işlemi `250 2000` ile
 bitirir; eski sabit 10 M birim bütçesi `[günlük] C023 satır 1: …` yazıyordu
 (blok birimi bütçesi `10 M + 1024 × bayt`).
 
+[K-565 vakası](../regression/runtime/aktarim-dilimi.dil) bir baytlık
+önekten sonra ham dosya ve satırlı Base64 penceresi için ayrı ayrı
+262.145 bayt döndüğünü doğrular. Hermetik adaptör ara turları gözlemez.
+CLI içindeki `ham_aktarim_dilimi_son_bayti_sonraki_tura_birakir` ve
+`base64_aktarim_dilimi_cikti_baytlarini_sayar` gerçek dosya ile ilk
+turda 262.144, ikinci turda bir bayt eklendiğini ve içerik eşliğini sınar.
+Ham yolda ilk değişiklik `bd2d95c8`, kodlanmış yolda `ab34540e` idi.
+
 `postgresql`, `runtime` fazına aittir. Kaynakta tam bir
 `# postgresql-sorgu-suresi-ms: N` yorum satırı bulunur; hermetik `ToplayanIo`
 her okuma/değişiklikte sanal saati `N` ile adaptöre verilen bütçenin küçüğü
@@ -410,6 +418,35 @@ için `izinli <içerik>` (SHA-256 özeti CSP `script-src` içinde) ya da
 `engelli <içerik>` satırıdır. Düzeltme öncesi kaynakta yansıyan saldırgan
 betiği `izinli` görünür. Toplu replay bu kipi atlar; Unix dışında görünür
 ignored durumundadır.
+
+## Native web DAV kipi (K-608)
+
+`security` fazındaki `native-web-dav` kipi, Cargo geçici dizininde her
+örnek için ayrı bir proje oluşturur. Gerçek `dil` işçisi `--web-proxy`
+profilinde çalışır. Panelin ve DAV'ın kökenleri farklıdır. İstekler yalnız
+yerel döngü adresine gider. Deney özel bir örnek anahtar kullanır.
+
+- `dav-copy-move-kokeni` aynı DAV yoluna COPY ve MOVE gönderir. İki
+  yöntemin de durum kodu 501 olmalıdır. Önceki köken seçimi 400 veriyordu.
+  Bu yanıt, kopyalama ve taşımanın desteklenmediğini bildirir.
+- `dav-options-zamanlama` iki DAV yolunda OPTIONS yanıtının durumunu
+  ve DAV başlığının tamamını karşılaştırır. İki yanıt da 200 olmalıdır.
+  `calendar-auto-schedule` yalnız DAV POST ile eşleşen giden kutusunda
+  görünür. Yalnız PROPFIND ile eşleşen rehberde görünmez.
+
+İşçi son yanıttan sonra hâlâ çalışıyorsa çıkış 0 kabul edilir. Toplu
+yeniden oynatma bu kipi atlar. Ayrı test her iki vakayı da zorunlu tutar
+ve Unix dışında `ignored` olarak görünür.
+
+## Taşıma sırasında hedefin korunması (K-570)
+
+[K-570 vakası](../regression/runtime/son-adimda-dolu-hedef.dil) `run` kipinde
+dolu hedefe taşımadan sonra C013 ve iki dosyanın ilk baytlarını (`41`, `42`)
+denetler. Hermetik adaptör adlandırma sırasını modellemez.
+[İki birim testi](../compiler/src/kalici_dosya/yasam_dongusu.rs) doğrudan
+taşımada ve EXDEV yolunda ilk denetimden sonra hedefi oluşturur ve gerçek
+dosya sisteminde son adımın bu hedefi koruduğunu sınar.
+
 ## Native dosya EXDEV kipi (K-329)
 
 `runtime` fazındaki `native-dosya-exdev` kipi gerçek native `dil` sürecini

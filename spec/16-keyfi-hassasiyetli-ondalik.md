@@ -64,6 +64,9 @@ hassasiyet ayarı yoktur.
 
 - Normal basım Türkçe virgül, `json metni` JSON noktası kullanır; ikisi de
   bilimsel gösterime kendiliğinden geçmez.
+- Ondalık, JSON ve para metni üretilmeden önce hesaplanan bayt üst sınırının
+  32 ve 64 bit hedeflerde çıktıyı kapsaması ZORUNLUDUR (K-566).
+  [Metin bütçesi](24-kaynak-guvenlik-profili.md) aşılırsa C024 verilir.
 - `kuruşlusu` ve `binlikli kuruşlusu` iki haneye aynı sıfırdan-uzağa kuralıyla
   yuvarlar; büyük katsayıyı daraltmaz.
 - `tam kısmı` sıfıra doğru kırpar, `yuvarlanmışı` en yakına yuvarlar. Sonuç
@@ -95,3 +98,12 @@ dönüşümü, değer karşılaştırması, JSON, para biçimi ve i64 daraltma t
 kilitler. `ffi_sinir_testi.rs` ayrıca binary float'ın tür/değer envanterine
 sızmamasını ve eski FFI taslak eşlemesinin geri gelmemesini korur. V1-P1-01
 ile V1-P0-28 bu sözleşmeyle kapalıdır.
+
+K-566 için [hane hesabı](../compiler/src/ondalik.rs) eski 32 bit doyma
+eşiğinin iki yanında sınanır. [Yorumlayıcı testi](../compiler/src/yorumlayici/metin/testler.rs)
+aynı bağlı yaz cümlesini küçük ve büyük katsayılarla çalıştırır. Metin,
+JSON, kuruşlu ve binlikli kuruşlu gösterimlerin her birinde küçük değer
+doğru yazılır. Bayt üst sınırı 16.777.217 olduğunda yorumlayıcı çıktı
+üretmeden C024 verir. Bir bit kısa katsayıda yalnız bütçe denetlenir.
+Bu durumda binlikli gösterimin üst sınırı 16.777.215, diğer üç gösteriminki
+16.777.216 bayttır.

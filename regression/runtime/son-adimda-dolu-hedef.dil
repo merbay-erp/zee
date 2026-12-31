@@ -1,0 +1,13 @@
+# K-570: Taşımayı reddeden dosya işlemi her iki içeriği de korur.
+"kaynak.txt" dosyasına "A" yaz
+"hedef.txt" dosyasına "B" yaz
+sonuç "kaynak.txt" dosyasını "hedef.txt" yoluna atomik taşımayı dene olsun
+sonuç başarısızsa
+    hata sonucun hatası olsun
+    hatanın kodu yaz
+ilk "kaynak.txt" dosyasının ilk 1 baytını onaltılık okumayı dene olsun
+ilk başarılıysa
+    ilkin değeri yaz
+son "hedef.txt" dosyasının ilk 1 baytını onaltılık okumayı dene olsun
+son başarılıysa
+    sonun değeri yaz

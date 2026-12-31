@@ -90,6 +90,17 @@ fn dav_icerik_turu(baslik: &HttpIstekBasligi<'_>) -> Result<(), (u16, &'static s
     Ok(())
 }
 
+/// RFC-0047'de DAV POST yalnız zamanlama içindir. Kanonik Allow
+/// listesine bu yolla eşleşen DAV rotaları girer, olağan POST girmez.
+pub(super) fn secenek_basliklari(izinli: &str) -> String {
+    let zamanlama = if izinli.split(", ").any(|yontem| yontem == "POST") {
+        ", calendar-auto-schedule"
+    } else {
+        ""
+    };
+    format!("Allow: {izinli}\r\nDAV: calendar-access, addressbook{zamanlama}\r\n")
+}
+
 /// Geçerli isteğin DAV kimlik durumu. `kullanici` yoksa başlık eksik ya da
 /// bozuktur; `parola` biçim kapısından geçen (önek, gizli) çiftidir.
 #[derive(Default)]
@@ -102,7 +113,9 @@ pub(super) struct DavIstegi {
 
 impl GercekIo {
     /// Sorgusuz yol derlenen DAV yol kümesinde (tam ya da önekli) ve yöntem
-    /// DAV yöntemlerinden biri (OPTIONS dahil).
+    /// DAV yöntemlerinden biri (OPTIONS dahil). Henüz kayıt dışı olan
+    /// COPY/MOVE için de DAV kökeni denetlenir. Bunlar rota veya Allow
+    /// girdisi kazanmaz, doğrulanmış isteği yöntem kapısı 501 ile reddeder.
     pub(super) fn dav_istegi_mi(&self, baslik: &HttpIstekBasligi<'_>) -> bool {
         let yol = baslik.hedef().split('?').next().unwrap_or_default();
         let yontem = baslik.yontem().to_ascii_uppercase();
