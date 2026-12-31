@@ -143,7 +143,8 @@ belirtecine geçilmez.
    `--git-nesnesi` yalnız gözlem raporu üretir. Bu kip derleme, imza veya yayın yapmaz.
    Başarı doğrulanmadan etiket gönderme.
 2. [Dış RC paketini](rc-kaniti.md) ve güvenilir SHA-256 değerini aynı temiz
-   kaynakta değerlendir. [Yerel kabul aracı](../scripts/yayin-yetkisi.py)
+   kaynakta değerlendir. Özetin kaynağını ve köken incelemesini
+   [teslim kaydına](rc-kanit-devri.md#teslim-kaydı) yaz. [Yerel kabul aracı](../scripts/yayin-yetkisi.py)
    `--sha`, `--etiket`, `--paket` (mutlak yol), `--ozet`, `--acik`
    (açık anahtar dosyası), `--onay` (tam `ETİKET@SHA`) ve `--cikti`
    (yeni, depo dışı dosya) ister. Araç etiket oluşturmaz. Gerçek

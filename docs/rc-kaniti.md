@@ -5,6 +5,9 @@ S için üretilen kanıt, depo dışında S'ye bağlı bir pakette doğrulanır.
 S'nin kendi SHA'sı önceden bilinemediği için bu kayıt sonraki arşiv
 commit'i E'ye eklenir. E, S'nin doğrulamasını devralmaz.
 
+Var olan bir paketi teslim alan veya inceleyen kişi
+[kanıt devri rehberini](rc-kanit-devri.md) izler.
+
 `scripts/rc-kampanyasi.py` yalnız macOS arm64 üzerinde
 `nightly-2026-08-31` ve `cargo-fuzz 0.13.2` ile çalışır. Üretici araç ve
 makine bilgilerini, kendi özetini ve kaynak kimliğini kaydeder. Ana depo
