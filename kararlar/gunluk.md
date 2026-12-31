@@ -37,6 +37,15 @@ Hane üst sınırı `ceil(bit × 30_103 / 100_000)` olarak `u128` ile hesaplanı
 daralır. Sıfırın bir hanesi vardır. İkilik kayan nokta veya yeni bir hane
 sınırı gerekmez. Kaynak profili ve C024 korunur (ADR-033, spec/16 ve spec/24).
 
+## K-602 — `dil-kur` yayın paketi kipi (28 Aralık 2026)
+
+- Karar: güven kökü çağıran depoda sabitlenen özettir. Özet paketle aynı yerden
+  indirilseydi değişen paketle birlikte değişirdi.
+- Karar: varsayılan kip değişmez; tek girdi verilirse iş durur, sessizce
+  kaynaktan derlemeye dönülmez.
+- Karar: arşivden yalnız `dil` ve `GIT_SHA` akıtılarak okunur, arşivin yolları
+  kullanılmaz.
+
 ## K-600 — Ayrık "İ" de `i` olur (28 Aralık 2026)
 
 - spec/04 yalnız tek karakterlik `İ`yi yazıyordu; `I` + U+0307 küçültülünce

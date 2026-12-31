@@ -1168,3 +1168,106 @@ fn calisma_ortami_kaydi_exact_kaynak_ve_ikili_hashleriyle_program_lsp_kaniti_tas
         assert!(cevaplar[1]["result"].is_null());
     }
 }
+
+/// K-602: dil-kur'un yayın paketi kipi, sabitlenen özeti tutmayan paketi açmadan
+/// reddeder; başarısız hiçbir yol hedefe dosya bırakmaz.
+#[cfg(unix)]
+#[test]
+fn yayin_paketi_sabit_ozeti_tutmadan_kurulmaz() {
+    let alan = std::env::temp_dir().join(format!("zee-paket-dogrula-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&alan);
+    std::fs::create_dir_all(&alan).unwrap();
+    let kaynak = "a".repeat(40);
+    let betik_yolu = depo().join(".github/actions/dil-kur/paket-dogrula.sh");
+    let paketle = |ad: &str, surum: &str, uyeler: &[&str]| {
+        let ic = alan.join(format!("{ad}-ic"));
+        std::fs::create_dir(&ic).unwrap();
+        std::fs::write(
+            ic.join("dil"),
+            format!("#!/bin/sh\necho 'dil {surum} (aaaaaaaaaaaa, 2026-12-28, stable)'\n"),
+        )
+        .unwrap();
+        std::fs::write(ic.join("GIT_SHA"), format!("{kaynak}\n")).unwrap();
+        let paket = alan.join(format!("{ad}.tar.gz"));
+        let durum = Command::new("tar")
+            .arg("-czf")
+            .arg(&paket)
+            .arg("-C")
+            .arg(&ic)
+            .args(uyeler)
+            .status()
+            .unwrap();
+        assert!(durum.success());
+        paket
+    };
+    let hedef = alan.join("dil");
+    let kos = |paket: &Path, ozet: &str, surum: &str| {
+        Command::new("bash")
+            .arg(&betik_yolu)
+            .arg(paket)
+            .args([ozet, surum])
+            .arg(&hedef)
+            .output()
+            .unwrap()
+    };
+    let saglam = paketle("saglam", "1.2.3", &["./dil", "./GIT_SHA"]);
+    let ozet = sha256_hex(&saglam);
+    let baska_surum = paketle("baska", "1.2.4", &["./dil", "./GIT_SHA"]);
+    let ikilisiz = paketle("ikilisiz", "1.2.3", &["./GIT_SHA"]);
+    let kaynaksiz = paketle("kaynaksiz", "1.2.3", &["./dil"]);
+
+    for (paket, ozet, surum, neden) in [
+        (&saglam, "0".repeat(64), "v1.2.3", "paket özeti uyuşmuyor"),
+        (
+            &saglam,
+            ozet[..63].to_string(),
+            "v1.2.3",
+            "64 küçük onaltılık",
+        ),
+        (&saglam, ozet.clone(), "1.2.3", "vX.Y.Z"),
+        (
+            &baska_surum,
+            sha256_hex(&baska_surum),
+            "v1.2.3",
+            "paketle uyuşmuyor",
+        ),
+        (
+            &ikilisiz,
+            sha256_hex(&ikilisiz),
+            "v1.2.3",
+            "dil ikilisi yok",
+        ),
+        (&kaynaksiz, sha256_hex(&kaynaksiz), "v1.2.3", "GIT_SHA yok"),
+    ] {
+        let sonuc = kos(paket, &ozet, surum);
+        let hata = String::from_utf8_lossy(&sonuc.stderr);
+        assert_eq!(sonuc.status.code(), Some(1), "{neden}: {hata}");
+        assert!(hata.contains(neden), "{neden}: {hata}");
+        assert!(!hedef.exists(), "{neden}: reddedilen paketten ikili kaldı");
+    }
+
+    let sonuc = kos(&saglam, &ozet, "v1.2.3");
+    assert!(
+        sonuc.status.success(),
+        "{}",
+        String::from_utf8_lossy(&sonuc.stderr)
+    );
+    let surum = Command::new(&hedef).arg("sürüm").output().unwrap();
+    assert!(String::from_utf8_lossy(&surum.stdout).starts_with("dil 1.2.3 (aaaaaaaaaaaa,"));
+    std::fs::remove_dir_all(&alan).unwrap();
+
+    let eylem = oku(".github/actions/dil-kur/action.yml");
+    for parca in [
+        "paket-surum ile paket-sha256 birlikte verilmelidir",
+        "if: steps.kip.outputs.paket == 'evet'",
+        "--proto '=https' --proto-redir '=https'",
+        "bash \"$GITHUB_ACTION_PATH/paket-dogrula.sh\"",
+    ] {
+        assert!(eylem.contains(parca), "dil-kur eylemi eksik: {parca}");
+    }
+    assert_eq!(
+        eylem.matches("steps.kip.outputs.paket == 'hayir'").count(),
+        4,
+        "kaynaktan derleme adımları varsayılan kipe bağlı kalmalı"
+    );
+}
