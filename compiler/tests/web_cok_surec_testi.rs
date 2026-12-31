@@ -703,6 +703,109 @@ GET \"/saglik\" adresine istek geldiğinde
     assert_eq!(yeniden_dene(&baska), None, "{baska}");
 }
 
+// K-563: örnek IPv6 ağında iki ayrı /64, K-586'ya göre iki istemcidir.
+fn doluluk_istegi(kapi: u16, ag: u16, yol: &str) -> String {
+    let kimlik = format!(r#""[2001:db8:{ag:x}::1]""#);
+    istek(kapi, &kimlik, "GET", yol, None, "")
+}
+
+fn oran_iscisini_baslat(gecici: &GeciciKlasor, ayarlar: &[&str]) -> (Sunucu, u16) {
+    let kaynak = gecici.0.join("oran.dil");
+    std::fs::write(
+        &kaynak,
+        r#"8080 kapısında sunucu başlat
+
+GET "/bir" adresine istek geldiğinde
+    "bir" yanıtını gönder
+
+GET "/iki" adresine istek geldiğinde
+    "iki" yanıtını gönder
+"#,
+    )
+    .unwrap();
+    let kapi = bos_kapi();
+    let sunucu = sunucuyu_baslat_ayarlarla(&kaynak, kapi, ayarlar);
+    let ilk = doluluk_istegi(kapi, 1, "/bir");
+    assert_eq!(durum(&ilk), 200, "{ilk}");
+    (sunucu, kapi)
+}
+
+fn dolu_tabloda_son_hakki_dene(kapi: u16) {
+    for (ag, yol) in [(2, "/bir"), (1, "/iki")] {
+        let ret = doluluk_istegi(kapi, ag, yol);
+        assert_eq!(durum(&ret), 503, "{ret}");
+        assert!(ret.contains("anahtar kapasitesi dolu"), "{ret}");
+    }
+    let son = doluluk_istegi(kapi, 1, "/bir?q=1");
+    assert_eq!(durum(&son), 200, "{son}");
+    let asim = doluluk_istegi(kapi, 1, "/bir");
+    assert_eq!(durum(&asim), 429, "{asim}");
+}
+
+#[test]
+fn bellek_oran_tablosu_dolunca_yeni_anahtar_reddedilir_kota_surur() {
+    let gecici = GeciciKlasor::yeni();
+    // Doluluk seçimini vermeden varsayılan reddi sına.
+    let (_sunucu, kapi) = oran_iscisini_baslat(
+        &gecici,
+        &[
+            "--web-oran-deposu",
+            "bellek",
+            "--web-oran-kapasitesi",
+            "1",
+            "--web-oran-siniri",
+            "2",
+        ],
+    );
+    dolu_tabloda_son_hakki_dene(kapi);
+    assert!(!gecici.0.join(".zee/web-durumu-v1.json").exists());
+}
+
+#[test]
+fn dosya_oran_tablosu_dolunca_kota_surur_ve_suresi_dolan_kayit_yer_acar() {
+    let gecici = GeciciKlasor::yeni();
+    let (_sunucu, kapi) = oran_iscisini_baslat(&gecici, &[]);
+    let yol = gecici.0.join(".zee/web-durumu-v1.json");
+    let oku =
+        || serde_json::from_slice::<serde_json::Value>(&std::fs::read(&yol).unwrap()).unwrap();
+    let yaz = |depo: &serde_json::Value| {
+        dil::kalici_dosya::atomik_yaz(&yol, &serde_json::to_vec(depo).unwrap()).unwrap();
+    };
+
+    // İşçinin ürettiği anahtarı koru. Binlerce istek göndermeden tabloyu
+    // doldur ve bu sayaca tek hak bırak. Süreyi beklemeden sınayacağız.
+    let mut depo = oku();
+    let oranlar = depo["oranlar"].as_object_mut().unwrap();
+    assert_eq!(oranlar.len(), 1);
+    let mevcut = oranlar.keys().next().unwrap().clone();
+    let canli = serde_json::json!({"pencere_sonu_ms": i64::MAX, "sayi": 1});
+    oranlar[&mevcut]["sayi"] = 99.into();
+    oranlar[&mevcut]["pencere_sonu_ms"] = i64::MAX.into();
+    for i in 1..32_768 {
+        assert!(oranlar.insert(format!("{i:064x}"), canli.clone()).is_none());
+    }
+    yaz(&depo);
+    dolu_tabloda_son_hakki_dene(kapi);
+    let mut guncel = oku();
+    assert!(guncel["oranlar"][&mevcut]["sayi"].as_u64().unwrap() >= 100);
+    depo["oranlar"][&mevcut]["sayi"] = guncel["oranlar"][&mevcut]["sayi"].clone();
+    assert!(
+        guncel["oranlar"] == depo["oranlar"],
+        "diğer sayaçlar korunmalı"
+    );
+
+    let dolan = format!("{:064x}", 1);
+    guncel["oranlar"][&dolan]["pencere_sonu_ms"] = 0.into();
+    yaz(&guncel);
+    let yeni = doluluk_istegi(kapi, 2, "/bir");
+    assert_eq!(durum(&yeni), 200, "{yeni}");
+    let sonra = oku();
+    let oranlar = sonra["oranlar"].as_object().unwrap();
+    assert_eq!(oranlar.len(), 32_768);
+    assert!(!oranlar.contains_key(&dolan));
+    assert_eq!(oranlar[&mevcut], depo["oranlar"][&mevcut]);
+}
+
 #[test]
 fn ayarli_bellek_worker_kapasiteyi_asinca_hizmet_eder_ve_kotayi_uygular() {
     let gecici = GeciciKlasor::yeni();

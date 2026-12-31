@@ -1,5 +1,18 @@
 # zee — V1 öncesi öncelikli mühendislik backlog'u
 
+## K-563 · 29 Aralık 2026 · Dolu oran tablosunda yeni anahtar
+
+**Kapandı.** [ADR-090](../adr/090-web-oran-ayarlari.md) uyarınca
+varsayılan ret canlı kotaları korur. [İki işçi testi](../compiler/tests/web_cok_surec_testi.rs)
+dosyada ve bellekte yeni istemciye ve ikinci sabit rotaya 503 verildiğini,
+sorgu değişince son hakkın kullanılabildiğini ve sonraki isteğin 429 aldığını
+denetler. Dosya testi 32.768 kayıt arasından süresi dolan tek kaydın yerini
+yeni anahtarın aldığını da sınar. K-586 kapsamı ve eşikler değişmedi.
+
+`34ce25af` kaynağındaki tam Cargo koşusunda atlanan
+[38 testin tamamı](p36-ignored-kampanyasi-20261229.md) ayrı koşularda geçti.
+macOS’ta 28, Linux’ta 4 ve Windows’ta 6 test doğrulandı.
+
 ## K-608 · 29 Aralık 2026 · DAV kökeni ve zamanlama ilanı
 
 **Yerel düzeltme.** Geçerli DAV kökeninde COPY ve MOVE 501 döner. Zamanlama

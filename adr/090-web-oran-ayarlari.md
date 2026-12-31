@@ -73,3 +73,16 @@ aynıdır.
 Reddedilen: önekli rotayı tek sayaçla ölçmek. Çok görselli sayfa ve arama
 motoru aynı önekten bir dakikada 100'den çok dosya isteyebilir. Ortak sayaçta
 rastlantıyla çakışan yollar birlikte sayılır; bu bilinçli sınırdır.
+
+## K-563 · 28 Aralık 2026 · Dolu tabloda hangi istek reddedilir?
+
+GB-051 ve GB-052 kapsamındaki varsayılan ret korunur. Dolu tabloda canlı
+bir sayacı atmak, aynı uç noktaya yeniden tam kota verir. Bu nedenle dosya
+deposu ve belleğin `reddet` kipi yalnız yeni anahtar isteyen isteği 503 ile
+reddeder. Bu durum bilinen bir istemciyi de etkileyebilir. Süresi dolan bir
+kayıt yer açana kadar o istemci ikinci bir sabit rotaya erişemeyebilir.
+
+[İşçi testleri](../compiler/tests/web_cok_surec_testi.rs) kalan hakkın
+kullanılmasını ve sonrasındaki 429 yanıtını iki depoda da sınar.
+[K-563 kuralı](../spec/12-web-guvenlik-profili.md) K-586 anahtarlarını
+ve bellekte isteğe bağlı `en-eski` seçimini korur.

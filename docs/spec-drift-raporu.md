@@ -17,7 +17,7 @@ Bu rapor K-171/ADR-065 kapısının güncel görünümüdür. Madde; `spec/` alt
 | `spec/09-son-tarih-ve-iptal.md` | 1 | 1 | 0 | 0 |
 | `spec/10-disari-acik-islem-sozlesmesi.md` | 4 | 4 | 0 | 0 |
 | `spec/11-uygulama-eylemleri-ve-web-adaptoru.md` | 50 | 50 | 0 | 0 |
-| `spec/12-web-guvenlik-profili.md` | 123 | 113 | 0 | 10 |
+| `spec/12-web-guvenlik-profili.md` | 124 | 114 | 0 | 10 |
 | `spec/13-surumlu-morfoloji-profili.md` | 9 | 8 | 0 | 1 |
 | `spec/14-yapilandirilmis-eszamanlilik.md` | 2 | 2 | 0 | 0 |
 | `spec/15-yapilandirilmis-hata-degeri.md` | 7 | 5 | 1 | 1 |
@@ -38,7 +38,7 @@ Bu rapor K-171/ADR-065 kapısının güncel görünümüdür. Madde; `spec/` alt
 | `spec/30-editor-analizi-ve-lint.md` | 13 | 12 | 0 | 1 |
 | `spec/31-dns-ve-posta-kimlik-dogrulama.md` | 46 | 43 | 0 | 3 |
 | `spec/32-ikilik-kayan-nokta.md` | 25 | 23 | 2 | 0 |
-| **Toplam** | **644** | **597** | **17** | **30** |
+| **Toplam** | **645** | **598** | **17** | **30** |
 
 ## Kısmi kanıtlı maddeler
 
