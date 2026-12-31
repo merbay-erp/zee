@@ -1624,6 +1624,10 @@ Kod/test/spec aynı dilimdedir; exact 1800 sn soak, 786/786 yerel faz, ürün
 kapasite yükü ve Gitsrv #26 kabulü [kanıt sayfasında](incelemeler/k219/README.md)
 tamamlandı. Ürün sunucusu yükseltilmedi.
 
+K-563 kapsamında [varsayılan doluluk kuralı](web-production-profili.md)
+dosya ve bellek depoları için netleşti. Tablo doluyken mevcut sayaçlar
+işler. Yeni anahtar için yer açılana kadar erişim sınırlı kalır.
+
 ### K-220 — Ürün HTTP POST ve başlıklar
 
 [ADR-091](../adr/091-http-post-baslik-ve-gizli-ortam.md) / RFC-0033: native

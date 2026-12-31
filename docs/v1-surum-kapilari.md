@@ -581,6 +581,10 @@ Kod/test/spec aynı dilimdedir; exact 1800 sn soak, 786/786 yerel faz, ürün
 kapasite yükü ve Gitsrv #26 kabulü [kanıt sayfasında](incelemeler/k219/README.md)
 tamamlandı. Ürün sunucusu yükseltilmedi.
 
+K-563 için [dosya ve bellek işçi testleri](../compiler/tests/web_cok_surec_testi.rs)
+varsayılan dolulukta yeni anahtar reddi (503) ile mevcut anahtarın kota
+aşımını (429) ayrı denetler. Bu kontroller yük ölçümü yapmaz.
+
 ### K-220 — Ürün HTTP POST ve başlıklar
 
 [ADR-091](../adr/091-http-post-baslik-ve-gizli-ortam.md) / RFC-0033: native
