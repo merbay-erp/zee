@@ -1,5 +1,12 @@
 # Syntax karar günlüğü
 
+## K-508 · RC kanıtının devri için rehber (31 Aralık 2026)
+
+[Rehber](../docs/rc-kanit-devri.md) teslim kaydını, beklenen özetin ayrı
+kanaldan alınmasını, salt okuma denetimini ve saklama kurallarını toplar.
+17 Aralık'ta hazırlanan metin kararlı yayınlarda kullanılan akışa göre
+gözden geçirildi. Yayın akışı, araçlar ve kabul koşulları değişmez.
+
 ## K-608 — DAV kökeninde desteklenmeyen yöntemler ve zamanlama (29 Aralık 2026)
 
 - COPY ve MOVE panel kökenine gidip Host hatası veriyordu. DAV yolu

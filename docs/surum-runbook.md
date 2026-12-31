@@ -13,7 +13,8 @@ atlanmaz.
 2. **Temiz kaynak ve kapılar.** `bash scripts/guvenlik-kapisi.sh --surum-adayi`
    aynı HEAD için RC fuzz kanıtını, clippy, tam test ve korukları denetler.
    Yeni S için [dış RC kanıtını](rc-kaniti.md) doğrulayan kapı
-   [K-508 etiket yetkisinin](yayin-kabulu.md) içinde çalışır. Ayrıca `tani_kalitesi`, `spec_drift`,
+   [K-508 etiket yetkisinin](yayin-kabulu.md) içinde çalışır. Teslim alınan
+   paketi önce [devir rehberine](rc-kanit-devri.md) göre incele. Ayrıca `tani_kalitesi`, `spec_drift`,
    `islev_egilimi` ve faz matrisi geçmelidir. Kapı ile etiket arasında S
    değişirse yeni kaynak için kanıtları ve kontrolleri yenile.
 3. **Etiket öncesi kabul.** [P29 sistem kayıtlarını](derleme-ve-bagimliliklar.md#p29-sistem-denemeleri)
