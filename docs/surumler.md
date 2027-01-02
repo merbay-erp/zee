@@ -10,6 +10,7 @@ sessizce yapılamaz (master plan bölüm 23) — burada duyurulur.
 - **Derleyici (K-611).** Öğesi sözlük ya da yapı olan listede
   `kayıtlardan kaydı sil` artık derleme hatasıdır (T011). Önceden derleniyor ama
   hiçbir öğeyi çıkarmıyordu. Sayı ve metin listelerinde silme değişmedi.
+- **Deneme alanı (K-611).** Tarayıcıda çalışan derleyici bu değişiklikle yeniden üretildi.
 
 **Göç:** Bu satırı kullanan program yeni sürümde derlenmez. Kalacak öğeleri yeni bir
 listeye ekleyin. Satır yalnız türü belli boş bir liste kurmak için yazıldıysa
