@@ -147,7 +147,7 @@ pub(super) fn esit(sol: &[u8], sag: &[u8]) -> bool {
 pub(super) async fn kendine_ekle(
     ad: &str,
     kalan: &[Ifade],
-    ortam: &mut HashMap<String, Deger>,
+    ortam: &mut Ortam,
     program: CalistirmaProgrami<'_>,
     cikti: &mut dyn GirdiCikti,
     derinlik: usize,

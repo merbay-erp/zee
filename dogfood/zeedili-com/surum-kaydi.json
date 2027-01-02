@@ -1,7 +1,7 @@
 {
   "schema": "zee-site-release-note-1",
-  "kayit": "29 Aralık 2026 — DAV yöntemleri ve takvim keşfi (geliştirme)",
+  "kayit": "2 Ocak 2027 — Blok maliyeti (geliştirme)",
   "sayfa": "/belge/surumler/",
-  "kaynak_sha256": "344bbc6e14c74e6b9ecebc49bae0bbcd306f70041be3c6433e6197680ae33961",
-  "surum_notlari_sha256": "8ac148e782d27ddb9e3014a1c4217ae383e9fb45c23d66337ce6c5f336a30827"
+  "kaynak_sha256": "97b72d2b0490d8b80989c7e492529d4e4c692474b449e3251d3d933ad12ba91c",
+  "surum_notlari_sha256": "c0e949087886d2fffd67701f42fc3376f14263aff93f236bf138397cfbd38831"
 }

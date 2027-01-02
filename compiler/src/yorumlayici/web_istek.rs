@@ -62,7 +62,7 @@ pub(super) fn web_istegini_calistir(
         else {
             continue;
         };
-        let mut rota_ortami = HashMap::new();
+        let mut rota_ortami = Ortam::default();
         let kayitli_degeri = degerlendir(kayitli, &rota_ortami, program, io, 0, *satir)?;
         let kayitli = metne_sinirli(&kayitli_degeri, *satir)?;
         let uydu = if *onekli {

@@ -34,7 +34,7 @@ pub(super) fn ayir(
 /// olmayan bir rotaya (önekli yol) düşerse gövde verilmez; o rota CSRF
 /// belirtecini bulamaz ve 403 ile kapanır.
 pub(super) fn ortama_ekle(
-    rota_ortami: &mut HashMap<String, Deger>,
+    rota_ortami: &mut Ortam,
     kip: RotaKipi,
     ham_govde: &Option<String>,
     satir: usize,

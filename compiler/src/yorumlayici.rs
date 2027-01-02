@@ -34,6 +34,7 @@ mod makine_istegi;
 mod makine_kimlik;
 mod metin;
 mod metin_kodlama;
+mod ortam;
 mod paylasilan_io;
 mod posta;
 mod rota_sonu;
@@ -70,6 +71,7 @@ use self::kaynak::*;
 use self::kendine_ekleme::kendine_metin_ekle;
 pub use self::makine_kimlik::{bearer_ozeti, MakineAnahtari, MAKINE_KIMLIK_REDDI};
 use self::metin::{csv_yaz, dogrulama_detayi, json_yaz, metne_sinirli};
+use self::ortam::{kapsam_baslat, kapsam_bitir, Ortam};
 use self::siralama::deger_sirasi;
 pub use self::toplayan_baglanti::{SahteBaglanti, ToplayanBaglanti};
 pub use self::toplayan_io::{GuvenliCerezKaydi, ToplayanIo};
@@ -935,7 +937,7 @@ fn calistir_program_kodla_ic(
             )
         })
     };
-    let mut ortam: HashMap<String, Deger> = HashMap::new();
+    let mut ortam = Ortam::default();
     match blok_calistir(&program.program().cumleler, &mut ortam, program, io, 0) {
         // "programı bitir" olağan bir sonlanmadır (Ç000 iç nöbetçisi).
         Err(tani) if tani.kod == "Ç000" => return Ok(kodu(&tani)),
@@ -1016,7 +1018,7 @@ pub fn test_calistir(
 ) -> Result<(), Tani> {
     kayan::kipi_denetle()?;
     let _butce = CalistirmaButcesiNobetcisi::yeni();
-    let mut ortam: HashMap<String, Deger> = HashMap::new();
+    let mut ortam = Ortam::default();
     match blok_calistir(
         &test.govde,
         &mut ortam,
@@ -1349,7 +1351,7 @@ struct BekleyenGorev<'a> {
     ad: String,
     ifade: &'a Ifade,
     satir: usize,
-    ortam: HashMap<String, Deger>,
+    ortam: Ortam,
 }
 
 type GorevGelecegi<'a> = Pin<Box<dyn Future<Output = Result<Deger, Tani>> + 'a>>;
@@ -1550,31 +1552,12 @@ async fn gorevleri_calistir<'a>(
     sonuc
 }
 
-/// Blok kapsamı (RFC-0004): gövdede doğan adlar gövde bitince düşer;
-/// dıştaki ada atama kalıcıdır. Çözümleyicideki kuralın birebir aynısı.
-fn kapsam_baslat(ortam: &HashMap<String, Deger>) -> std::collections::HashSet<String> {
-    ortam.keys().cloned().collect()
-}
-
-/// K-393: kapsamda doğup düşen adların zarf payı iade edilir.
-fn kapsam_bitir(ortam: &mut HashMap<String, Deger>, kapsam: &std::collections::HashSet<String>) {
-    let mut iade = 0usize;
-    ortam.retain(|ad, deger| {
-        let kalir = kapsam.contains(ad);
-        if !kalir {
-            iade = iade.saturating_add(ortam_girdisi_iade_bayti(ad, deger));
-        }
-        kalir
-    });
-    heap_butcesini_iade_et(iade);
-}
-
 /// K-093 değer-sonuç gezme imleci: turun son döngü değerini kaynak listenin
 /// aynı sırasına kopyalar. Kaynağın biçimi denetleyicide T053 ile sabitlenir;
 /// bu yüzden sıra kayması ya da başka bir listeye sessiz yazma mümkün değildir.
 /// K-393: kopya zarftan tüketilir, yerinden çıkan eski öğe iade edilir.
 fn gezme_ogesini_geri_yaz(
-    ortam: &mut HashMap<String, Deger>,
+    ortam: &mut Ortam,
     kaynak_adi: Option<&str>,
     dongu_adi: &str,
     sira: usize,
@@ -1598,7 +1581,7 @@ fn gezme_ogesini_geri_yaz(
 
 fn blok_calistir(
     cumleler: &[Cumle],
-    ortam: &mut HashMap<String, Deger>,
+    ortam: &mut Ortam,
     program: CalistirmaProgrami<'_>,
     cikti: &mut dyn GirdiCikti,
     derinlik: usize,
@@ -1639,7 +1622,7 @@ async fn islem_cagir(
         .ok_or_else(|| ic_hata(satir))?;
     let ad = islem.ad.as_str();
     let eylem = islem.tur == IslemTuru::Eylem;
-    let mut yerel: HashMap<String, Deger> = HashMap::new();
+    let mut yerel = Ortam::default();
     for (param, deger) in islem.parametreler.iter().zip(argumanlar) {
         let yazim = param.tur_yazimi.as_deref().or(param.cikarilan_yazim);
         let deger = parametre_degerini_genislet(deger, yazim);
@@ -1737,7 +1720,7 @@ fn parametre_degerini_genislet(deger: Deger, tur_yazimi: Option<&str>) -> Deger 
 async fn guncelle(
     hedef: &Ifade,
     miktar: &Ifade,
-    ortam: &mut HashMap<String, Deger>,
+    ortam: &mut Ortam,
     program: CalistirmaProgrami<'_>,
     io: &mut dyn GirdiCikti,
     derinlik: usize,

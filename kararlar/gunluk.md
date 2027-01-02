@@ -1,5 +1,11 @@
 # Syntax karar günlüğü
 
+## K-610 · Kapsam, doğan adların sırasıyla kapanır (2 Ocak 2027)
+
+Yorumlayıcı her blokta bütün adları kopyalıyordu. Çözümleyicideki K-207
+yöntemi çalışma ortamına da uygulandı: sınır, adların doğuş sırasındaki
+yerdir. Dil kuralı ve zarf hesabı değişmez; RFC gerekmez.
+
 ## K-508 · RC kanıtının devri için rehber (31 Aralık 2026)
 
 [Rehber](../docs/rc-kanit-devri.md) teslim kaydını, beklenen özetin ayrı

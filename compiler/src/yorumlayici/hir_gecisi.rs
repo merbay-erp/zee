@@ -82,7 +82,7 @@ pub fn test_calistir_baglanmis(
 ) -> Result<(), Tani> {
     super::kayan::kipi_denetle()?;
     let _butce = CalistirmaButcesiNobetcisi::yeni();
-    let mut ortam: HashMap<String, Deger> = HashMap::new();
+    let mut ortam = Ortam::default();
     match blok_calistir(
         &test.govde,
         &mut ortam,

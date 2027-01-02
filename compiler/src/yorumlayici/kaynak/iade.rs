@@ -8,7 +8,7 @@ use super::*;
 /// eski değerin ölçüsü iade edilir. Önce tüketim, sonra iade: geçiş anındaki
 /// iki kopya da zarfa sığmalıdır.
 pub(in crate::yorumlayici) fn ortama_yaz(
-    ortam: &mut HashMap<String, Deger>,
+    ortam: &mut Ortam,
     ad: &str,
     deger: Deger,
     satir: usize,

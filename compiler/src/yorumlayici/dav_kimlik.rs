@@ -93,7 +93,7 @@ fn cozucuyu_cagir(
     let Some(islem) = program.program().islemler.get(ad) else {
         return Ok(None);
     };
-    let mut yerel = HashMap::new();
+    let mut yerel = Ortam::default();
     let argumanlar = [kullanici, onek];
     for (param, deger) in islem.parametreler.iter().zip(argumanlar) {
         ortama_yaz(&mut yerel, &param.ad, Deger::Metin(deger.into()), satir)?;
