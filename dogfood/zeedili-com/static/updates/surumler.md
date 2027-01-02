@@ -10,6 +10,7 @@ sessizce yapılamaz (master plan bölüm 23) — burada duyurulur.
 - **Yorumlayıcı (K-610).** Bir bloğa girip çıkmanın maliyeti artık programdaki ad
   sayısıyla büyümüyor; yalnız o blokta doğan adlara bağlı. Çok adlı programlarda
   sık çalışan `eşitse` ve döngü blokları hızlanır. Programların davranışı değişmez.
+- **Deneme alanı (K-610).** Tarayıcıda çalışan derleyici bu değişiklikle yeniden üretildi.
 
 **Göç:** Yok.
 
