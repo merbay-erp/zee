@@ -6638,6 +6638,10 @@ günlüğünü okuyordu (üç kaydın varlığı beklenir); stdout okuyucu geçe
 UTF-8 satırında sayımı bırakmaz. Kanıt: son kodda 4×3 paralel koşu 12/12,
 6×3 iki tur 36/36.
 Bulunan ürün hatası ayrı: K-345.
+Ek (2 Ocak 2027): K-338 regresyon vakası tam takımda bir kez "başlatma 1,
+durma yok" ile düştü; seç-bırak-bağla penceresinde dolan kapı aynı sonucu
+verir. Fixture artık yalnız kendi kapısı "Address already in use" verdiğinde
+yeni kapıyla en çok beş kez dener ve yönetici günlüğünü çıktıya yazar.
 Ek (test tanısı): `credential_metrik_native_worker_hup_ve_grup_temizligi`
 bir tam paket koşusunda SIGHUP sonrası 15 sn içinde `ready` görmedi; master'da
 3 tam koşu ve 20 bağımsız koşuda yeniden üretilemedi. Kök neden iddia
