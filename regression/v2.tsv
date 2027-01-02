@@ -130,3 +130,4 @@ aktarim-dilimi	K-565	ab432d5798388980402674b084866151bc2dbe72	bd2d95c82163c80c86
 son-adimda-dolu-hedef	K-570	137c5d2d4da513a17cc0bc74900d113393e52687	d82a9cda7bc443ba084e98f6077c78207e2b6d98	1.4.0-dev	runtime	run	-	-	0	C013\n41\n42	regression/runtime/son-adimda-dolu-hedef.dil
 dav-copy-move-kokeni	K-608	d7fe25c0a69f9794e4fca4f0b6094d05207bd878	35d1617916f93c973ca2a9efb46155ccc3c96b75	1.4.0-dev	security	native-web-dav	-	-	0	COPY 501\nMOVE 501	regression/security/dav-copy-move-kokeni.dil
 dav-options-zamanlama	K-608	d7fe25c0a69f9794e4fca4f0b6094d05207bd878	4264027540717c6bf4e8868017d0f3cb7b164f2a	1.4.0-dev	security	native-web-dav	-	-	0	giden 200 calendar-access, addressbook, calendar-auto-schedule\nrehber 200 calendar-access, addressbook	regression/security/dav-options-zamanlama.dil
+yapili-ogede-sil	K-611	9f62072d5668f308b19ce186cd9cb4ca40bfe8c3	550f0fc2bcdb11a9c9602388516fdeb45d281e59	1.4.0-dev	checker	compile	T011	5:1:1	1	-	regression/checker/yapili-ogede-sil.dil
