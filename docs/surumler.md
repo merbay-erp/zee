@@ -5,6 +5,17 @@
 Her sürüm: ne eklendi, ne değişti, neyin sözü verildi. Kırıcı değişiklik
 sessizce yapılamaz (master plan bölüm 23) — burada duyurulur.
 
+## 2 Ocak 2027 — Sözlük ve yapı listesinden silme (geliştirme)
+
+- **Derleyici (K-611).** Öğesi sözlük ya da yapı olan listede
+  `kayıtlardan kaydı sil` artık derleme hatasıdır (T011). Önceden derleniyor ama
+  hiçbir öğeyi çıkarmıyordu. Sayı ve metin listelerinde silme değişmedi.
+
+**Göç:** Bu satırı kullanan program yeni sürümde derlenmez. Kalacak öğeleri yeni bir
+listeye ekleyin. Satır yalnız türü belli boş bir liste kurmak için yazıldıysa
+`0 kez tekrarla` bloğunun içinde bir örnek eklemek yeter: blok çalışmaz, öğe türü
+belirlenir.
+
 ## 29 Aralık 2026 — DAV yöntemleri ve takvim keşfi (geliştirme)
 
 - Ayrı DAV adresinde COPY ve MOVE artık doğru kökende denetleniyor. Geçerli

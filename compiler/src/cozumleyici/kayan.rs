@@ -332,22 +332,6 @@ pub(super) fn ondaligi_dene_turu(tur: &Tur, satir: usize) -> Result<Tur, Tani> {
     Ok(Tur::Sonuc(VeriTuru::Ondalik))
 }
 
-/// Değerle arama Kayan listede açılmadı; `sayı değil` hiçbir öğeyle
-/// eşleşmez ve silme sessizce boşa giderdi.
-pub(super) fn degerle_silmeyi_reddet(kap: &Tur, satir: usize) -> Result<(), Tani> {
-    let Tur::Liste(oge @ VeriTuru::Kayan(_)) = kap else {
-        return Ok(());
-    };
-    Err(Tani::yeni(
-        "T011",
-        format!("{} listesinden değerle silme yapılamaz.", oge.adi()),
-        satir,
-        1,
-        1,
-    )
-    .onerili("Kalacak öğeleri yeni bir listeye ekle.".into()))
-}
-
 /// `x i y ye böl`: iki TamSayı tam bölünür, Ondalık karışımı Ondalık verir;
 /// Kayan yalnız kendi türüyle bölünür.
 pub(super) fn bolum_turu(pay: Tur, payda: Tur, satir: usize) -> Result<Tur, Tani> {

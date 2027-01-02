@@ -13,6 +13,17 @@ yeni anahtarın aldığını da sınar. K-586 kapsamı ve eşikler değişmedi.
 [38 testin tamamı](p36-ignored-kampanyasi-20261229.md) ayrı koşularda geçti.
 macOS’ta 28, Linux’ta 4 ve Windows’ta 6 test doğrulandı.
 
+## K-611 · 2 Ocak 2027 · Sözlük ve yapı listesinden silme sessizce boşa gidiyordu
+
+Öğesi sözlük ya da yapı olan listede `listeden x i sil` derleniyor, öğeyi
+çıkarmıyor ve tanı vermiyordu. Silme eşit öğeyi arar; bu türlerde arama için
+eşitlik tanımlı değildir. `listede x varsa` aynı durumda zaten T021 verir.
+Proje sahibi kararı: derleme hatası (T011).
+
+Kayan listelerdeki ret (K-588) aynı denetime taşındı. Çalışma zamanı
+değişmez. Kanıt: `koleksiyon_testi::esitligi_olmayan_ogede_silme_derlenmez`,
+regression `yapili-ogede-sil`; spec/04.
+
 ## K-608 · 29 Aralık 2026 · DAV kökeni ve zamanlama ilanı
 
 **Yerel düzeltme.** Geçerli DAV kökeninde COPY ve MOVE 501 döner. Zamanlama
