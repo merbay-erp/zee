@@ -1678,6 +1678,22 @@ fn native_isci_grubu_regresyonu_gercek_yonetici_ile_korunur() {
     }
 }
 
+/// Fixture yalnız yöneticinin kendi kapısı doluyken yeniden dener; öteki
+/// çıkışlar ve başka kapının hatası vakanın sonucudur.
+#[test]
+#[cfg(unix)]
+fn native_isci_grubu_fixture_yalniz_dolu_kapida_yeniden_dener() {
+    let tutulan = std::net::TcpListener::bind(("127.0.0.1", 0)).expect("dolu kapı");
+    let kapi = tutulan.local_addr().expect("kapı").port();
+    let kaynak = depo().join("regression/cli/isci-grubu-ardisik-cokus.dil");
+    let (cikis, metin) = native_isci_grubu_fixture::yoneticiyi_kos(&kaynak, kapi);
+    let dolu = native_isci_grubu_fixture::kapi_dolu;
+    assert!(dolu(cikis, &metin, kapi), "çıkış {cikis}: {metin}");
+    assert!(!dolu(0, &metin, kapi));
+    assert!(!dolu(cikis, &metin, kapi ^ 1));
+    assert!(!dolu(1, "zee-web işçi 2 art arda 10 kez çıktı", kapi));
+}
+
 #[test]
 fn native_ayri_port_birincil_kipi_yalniz_cli_fazina_aittir() {
     assert!(KIPLER.contains(&"native-ayri-port-birincil"));
