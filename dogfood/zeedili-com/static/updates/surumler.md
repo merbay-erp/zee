@@ -5,6 +5,14 @@
 Her sürüm: ne eklendi, ne değişti, neyin sözü verildi. Kırıcı değişiklik
 sessizce yapılamaz (master plan bölüm 23) — burada duyurulur.
 
+## 2 Ocak 2027 — Blok maliyeti (geliştirme)
+
+- **Yorumlayıcı (K-610).** Bir bloğa girip çıkmanın maliyeti artık programdaki ad
+  sayısıyla büyümüyor; yalnız o blokta doğan adlara bağlı. Çok adlı programlarda
+  sık çalışan `eşitse` ve döngü blokları hızlanır. Programların davranışı değişmez.
+
+**Göç:** Yok.
+
 ## 29 Aralık 2026 — DAV yöntemleri ve takvim keşfi (geliştirme)
 
 - Ayrı DAV adresinde COPY ve MOVE artık doğru kökende denetleniyor. Geçerli
