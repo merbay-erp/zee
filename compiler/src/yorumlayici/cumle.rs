@@ -6,7 +6,7 @@ use gorunum::gorunum_yaz_async;
 
 pub(super) fn blok_calistir_async<'a>(
     cumleler: &'a [Cumle],
-    ortam: &'a mut HashMap<String, Deger>,
+    ortam: &'a mut Ortam,
     program: CalistirmaProgrami<'a>,
     cikti: &'a mut dyn GirdiCikti,
     derinlik: usize,

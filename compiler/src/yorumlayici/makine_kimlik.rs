@@ -50,7 +50,7 @@ fn kaydi_coz(
     else {
         return Ok(None);
     };
-    let mut yerel = HashMap::new();
+    let mut yerel = Ortam::default();
     if let [parametre] = islem.parametreler.as_slice() {
         let ozet = Deger::Metin(anahtar.ozet.clone());
         ortama_yaz(&mut yerel, &parametre.ad, ozet, satir)?;

@@ -7,7 +7,7 @@ fn yaz(program: CalistirmaProgrami<'_>, sayi: Ondalik) -> (Result<(), Tani>, Vec
     // Milyonlarca basamağı ayrıştırmamak için yalnız ilk atamanın değerini
     // hazır bağla. İkinci satırdaki dönüşüm ve çıktı denetimi yorumlayıcıda.
     let _butce = CalistirmaButcesiNobetcisi::yeni();
-    let mut ortam = HashMap::new();
+    let mut ortam = Ortam::default();
     ortama_yaz(&mut ortam, "sayı", ondalik_degeri(sayi), 1).unwrap();
     let mut io = ToplayanIo::yeni(Vec::new());
     let cumleler = &program.program().cumleler[1..];

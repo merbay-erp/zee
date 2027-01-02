@@ -168,3 +168,13 @@ C024); `baglanti_butce_yenileme_testi::birimler_arasi_buyuyen_deger_okunurken_c0
 boyundan bağımsız; kap kopyası geri konunca düşer);
 `koleksiyon_testi::buyuk_sozluk_ve_liste_okumasi_dogru_sonuc_verir`.
 Ölçüm `docs/olcumler.md` içindedir; performans tarihçesine taban yazılmadı.
+
+## Ek — Kapsam sonu iadesinin maliyeti (2 Ocak 2027, K-610)
+
+Kapsam sonu, düşen adları bulmak için bütün ortamı girişte kopyalanan ad
+kümesiyle karşılaştırıyordu. Ortam artık adların doğuş sırasını da tutar;
+kapsam sonu yalnız girişteki sınırdan sonra doğanları gezer. Ad yalnız
+burada düşer, yeni ad yalnız `Ortam::insert` ile doğar; iki kayıt bu yüzden
+ayrışmaz. Hata ya da erken dönüşle kapanmadan kalan iç kapsamın adları dış
+kapsamla birlikte düşer ve iade edilir. İade edilen ölçü, zarf ve C024
+sınırı aynıdır. Görev ortamının klonu sırayı da taşır.

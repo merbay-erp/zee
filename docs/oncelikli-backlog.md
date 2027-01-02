@@ -13,6 +13,19 @@ yeni anahtarın aldığını da sınar. K-586 kapsamı ve eşikler değişmedi.
 [38 testin tamamı](p36-ignored-kampanyasi-20261229.md) ayrı koşularda geçti.
 macOS’ta 28, Linux’ta 4 ve Windows’ta 6 test doğrulandı.
 
+## K-610 · 2 Ocak 2027 · Her blok bütün adları kopyalıyordu
+
+Yorumlayıcı bir bloğa girerken o an görünen bütün adların kümesini
+kopyalıyor, çıkarken bütün ortamı tarıyordu. Boş sayılabilecek bir `eşitse`
+bile programdaki ad sayısıyla orantılı iş yapıyordu. Çözümleyicide aynı
+kusur K-207 ile kapanmıştı.
+
+Ortam artık adların doğuş sırasını tutar. Blok girişi bu sıranın boyunu
+alır, çıkışı yalnız ondan sonra doğan adları düşürür. Görünürlük, dış ada
+atamanın kalıcılığı, K-393 iadesi ve tanılar değişmez; eski ad kümesi kuralı
+8.192 adımlık sınamada ölçüt olarak kullanılır. Kanıt:
+`yorumlayici::ortam::testler`; [ADR-171 eki](../adr/171-heap-zarfi-iadesi.md).
+
 ## K-608 · 29 Aralık 2026 · DAV kökeni ve zamanlama ilanı
 
 **Yerel düzeltme.** Geçerli DAV kökeninde COPY ve MOVE 501 döner. Zamanlama

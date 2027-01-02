@@ -10,7 +10,7 @@ use super::*;
 pub(super) async fn kendine_metin_ekle(
     ad: &str,
     deger: &Ifade,
-    ortam: &mut HashMap<String, Deger>,
+    ortam: &mut Ortam,
     program: CalistirmaProgrami<'_>,
     cikti: &mut dyn GirdiCikti,
     derinlik: usize,

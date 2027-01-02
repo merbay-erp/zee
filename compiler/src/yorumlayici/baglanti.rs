@@ -724,7 +724,7 @@ fn tls_kaydi_sozlugu(k: TlsIstemciKaydi) -> Deger {
 /// K-381 cümlelerinin yürütülmesi (bağlantı bloğu kaydı, yazma, kapatma).
 pub(super) async fn cumle_yurut(
     cumle: &Cumle,
-    ortam: &mut HashMap<String, Deger>,
+    ortam: &mut Ortam,
     program: CalistirmaProgrami<'_>,
     cikti: &mut dyn GirdiCikti,
     derinlik: usize,
@@ -768,7 +768,7 @@ pub(super) async fn cumle_yurut(
 fn kaydet(
     ad: &str,
     datagram: bool,
-    ortam: &mut HashMap<String, Deger>,
+    ortam: &mut Ortam,
     io: &mut dyn GirdiCikti,
     satir: usize,
 ) -> Result<(), Tani> {
@@ -1009,7 +1009,7 @@ impl<'a> BaglantiSunucusu<'a> {
         let mut gorev_io = PaylasilanIo {
             ic: Rc::clone(&self.ortak),
         };
-        let mut gorev_ortami = HashMap::new();
+        let mut gorev_ortami = Ortam::default();
         gorev_ortami.insert("bağlantı".to_string(), baglanti_sozlugu(&yeni));
         if let Some(yuk) = yuk {
             gorev_ortami.insert("datagram".to_string(), Deger::Baytlar(yuk));
