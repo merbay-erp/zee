@@ -912,7 +912,7 @@ deneme başarısızsa
 | T008 | Aritmetik sayılar arasında | Metni sayıya çevir: `<metnin> sayısı` |
 | T009 | `sayısı` kalıbı Metin ister | — |
 | T010 | Rastgele uçları TamSayı değil | `1 ile 100 arasında rastgele sayı` |
-| T011 | Liste öğe türü uyuşmazlığı | Bir listenin bütün öğeleri aynı türden |
+| T011 | Liste öğe türü uyuşmazlığı | Bir listenin bütün öğeleri aynı türden; değerle silme yalnız sayı ve metin listelerinde |
 | T012 | Ekleme hedefi liste değil | Önce `boş liste olsun` |
 | T013 | `her ... için` kaynağı liste/sözlük değil | — |
 | T014 | Özellik bu türe uygulanamaz | adedi/ilki/sonu → liste; uzunluğu/kelimeleri → metin; yılı → tarih |

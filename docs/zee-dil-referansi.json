@@ -1118,7 +1118,7 @@
   {
    "kod": "T011",
    "ne_oldu": "Liste öğe türü uyuşmazlığı",
-   "cozum": "Bir listenin bütün öğeleri aynı türden"
+   "cozum": "Bir listenin bütün öğeleri aynı türden; değerle silme yalnız sayı ve metin listelerinde"
   },
   {
    "kod": "T012",
