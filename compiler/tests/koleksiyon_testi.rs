@@ -141,6 +141,59 @@ fn silme_tur_bekcileri() {
 }
 
 #[test]
+fn esitligi_olmayan_ogede_silme_derlenmez() {
+    // K-611: bu silmeler önce derleniyor, hiçbir öğeyi çıkarmıyordu.
+    let sozluk = "\
+kayıtlar boş liste olsun
+örnek boş sözlük olsun
+örneğin \"kod\" değeri \"\" olsun
+kayıtlara örneği ekle
+kayıtlardan örneği sil
+";
+    let sayili = sozluk.replace("değeri \"\" olsun", "değeri 1 olsun");
+    let yapi = "\
+yapı Kayıt
+    kod Metin
+
+örnek yeni Kayıt olsun
+örneğin kodu \"a\" olsun
+kayıtlar boş liste olsun
+kayıtlara örneği ekle
+kayıtlardan örneği sil
+";
+    for (kaynak, satir) in [(sozluk, 5), (sayili.as_str(), 5), (yapi, 8)] {
+        let hata = kaynagi_calistir(kaynak).expect_err("T011");
+        assert_eq!((hata.kod.as_str(), hata.satir), ("T011", satir), "{kaynak}");
+        assert!(hata.mesaj.contains("değerle silme yapılamaz"));
+        assert!(hata.oneri.is_some());
+    }
+    // Önerilen yol: kalacak öğeler yeni listeye eklenir.
+    let yeni_liste = "\
+örnek boş sözlük olsun
+örneğin \"kod\" değeri \"a\" olsun
+öteki boş sözlük olsun
+ötekinin \"kod\" değeri \"b\" olsun
+parçalar boş liste olsun
+parçalara örneği ekle
+parçalara ötekini ekle
+kalanlar boş liste olsun
+her parça için
+    kod parçanın \"kod\" değeri olsun
+    kod \"a\" ya eşit değilse
+        kalanlara parçayı ekle
+her kalan için
+    kalanın \"kod\" değerini yaz
+";
+    assert_eq!(kaynagi_calistir(yeni_liste).expect("çalışmalı"), ["b"]);
+    let ondalik = "\
+oranlar 1,5, 2,5 listesi olsun
+oranlardan 1,50 yi sil
+oranların adedi yaz
+";
+    assert_eq!(kaynagi_calistir(ondalik).expect("çalışmalı"), ["1"]);
+}
+
+#[test]
 fn yapi_listesi_kayit_tablosu() {
     // K-060: Liste<Yapı> — kayıt tabloları. Ekleme türü somutlar, gezmede
     // alan erişimi çalışır, JSON nesne listesi üretir.

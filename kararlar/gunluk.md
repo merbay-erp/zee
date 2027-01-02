@@ -1,5 +1,12 @@
 # Syntax karar günlüğü
 
+## K-611 · Değerle silme, eşitliği tanımlı öğe ister (2 Ocak 2027)
+
+K-059 "ilk eşleşen öğe silinir" der, ama hangi öğelerin eşleşebileceğini
+yazmıyordu. Sözlük ve yapı öğeleri hiç eşleşmediği için silme boşa gidiyordu.
+Derin eşitlik seçilmedi: eski programların davranışını sessizce değiştirirdi.
+Bu listelerde silme artık T011'dir. [spec/04](../spec/04-turler.md).
+
 ## K-508 · RC kanıtının devri için rehber (31 Aralık 2026)
 
 [Rehber](../docs/rc-kanit-devri.md) teslim kaydını, beklenen özetin ayrı

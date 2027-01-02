@@ -36,6 +36,15 @@ olabilir (K-060: kayıt tabloları); CSV satırları Metin değerli sözlüklerd
 yeniden atamada iki yönde uzlaşır — bu T002 sayılmaz. Mantıksal bir ad
 tek başına koşuldur: `hazır ise` (K-044); Mantıksal olmayan ad T005.
 
+## Listeden değerle silme (TANIMLI — K-611)
+
+TANIMLI (K-611): `listeden x i sil`, `x`e eşit ilk öğeyi çıkarır; eşit öğe
+yoksa liste değişmez. TamSayı, Ondalık ve Metin listelerinde açıktır; Ondalık
+öğeler değerce karşılaştırılır (`1,5` ile `1,50` eşittir).
+
+YASAK (K-611): Öğesi sözlük, yapı ya da başka bir tür olan listede değerle
+silme T011 derleme hatasıdır. Kalacak öğeler yeni bir listeye eklenir.
+
 ## Metin harf dönüşümü (TANIMLI — A07)
 
 `büyük harflisi` ve `küçük harflisi` Türkçe kuralla çevirir: `i` ↔ `İ`

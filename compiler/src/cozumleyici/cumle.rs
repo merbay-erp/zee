@@ -2,6 +2,7 @@ use super::*;
 mod adlar;
 mod baglanti;
 mod gorunum;
+mod silme;
 /// RFC-0050: değer metni `<N bayt>`tır; dosyaya içerik yerine bu özetin
 /// yazılması sessiz veri kaybı olurdu.
 fn baytlar_dosyaya_yazilamaz(icerik_turu: Tur, satir: usize) -> Result<(), Tani> {
@@ -470,7 +471,7 @@ pub(super) fn blok_denetle(
                     gezilen_hedefi_denetle(kap, baglam, satir)?;
                     let kap_turu = ifade_denetle(kap, ortam, baglam, satir)?;
                     let deger_turu = ifade_denetle(deger, ortam, baglam, satir)?;
-                    kayan::degerle_silmeyi_reddet(&kap_turu, satir)?;
+                    silme::degerle_silmeyi_reddet(&kap_turu, satir)?;
                     match kap_turu {
                         Tur::Liste(oge) if oge != VeriTuru::Bilinmeyen => {
                             if deger_turu != oge.ture() {

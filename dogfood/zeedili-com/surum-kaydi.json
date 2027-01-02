@@ -1,7 +1,7 @@
 {
   "schema": "zee-site-release-note-1",
-  "kayit": "29 Aralık 2026 — DAV yöntemleri ve takvim keşfi (geliştirme)",
+  "kayit": "2 Ocak 2027 — Sözlük ve yapı listesinden silme (geliştirme)",
   "sayfa": "/belge/surumler/",
-  "kaynak_sha256": "344bbc6e14c74e6b9ecebc49bae0bbcd306f70041be3c6433e6197680ae33961",
-  "surum_notlari_sha256": "8ac148e782d27ddb9e3014a1c4217ae383e9fb45c23d66337ce6c5f336a30827"
+  "kaynak_sha256": "c4764195a08db93b53f0f46d761b21771aeded092c4d6b5bab89b6c689efce16",
+  "surum_notlari_sha256": "5226858f0e13f6c8515a4fd4bc76f8596136ebc438272ed205cec8fd5308e493"
 }

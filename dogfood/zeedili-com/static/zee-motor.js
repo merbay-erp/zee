@@ -6,7 +6,7 @@
 (() => {
   'use strict';
 
-  const WASM_URL = '/assets/playground/dil.wasm?v=6da5986632faac51';
+  const WASM_URL = '/assets/playground/dil.wasm?v=5ee9427fb31b2053';
   let wasm = null;
   let limits = null;
   let loading = null;
